@@ -48,7 +48,7 @@ export default async function HelpPage() {
                   <div key={aud}>
                     <div className="xs muted" style={{ marginBottom: 4 }}>{AUDIENCE_LABELS[aud]}</div>
                     {items.map((a) => (
-                      <Link key={a.id} href={`/help/${a.slug}`} className="small" style={{ display: "block", padding: "4px 0", color: "var(--ink-2)" }}>· {a.title}</Link>
+                      <Link key={a.id} href={`/help/${a.slug}`} className="small help-link">· {a.title}</Link>
                     ))}
                   </div>
                 );
