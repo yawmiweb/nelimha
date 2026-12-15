@@ -38,7 +38,7 @@ export default async function TeacherHome() {
         FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE c.teacher_user_id = ?`, user.id)
     : [];
   const segCounts = {
-    top: allStudents.filter((r) => r.avg_score >= 75).length,
+    top: allStudents.filter((r) => r.avg_score >= 65).length,
     behind: allStudents.filter((r) => r.attempts > 0 && r.avg_score < 60).length,
     never: allStudents.filter((r) => r.completions === 0).length,
     unpaid: allStudents.filter((r) => r.paid === 0).length,
@@ -62,7 +62,7 @@ export default async function TeacherHome() {
         <StatTile href="/app/teacher/students?seg=all" label="طلاب مشتركون" value={students} icon={<Users size={17} />} hint="اضغط تشوف بيانات الطلاب وتفلتر" go="الطلاب" />
         <StatTile href="/app/teacher/orders" label="طلبات تحتاج مراجعة" value={pendingOrders.length} icon={<Wallet size={17} />} hint="اشتراكات بانتظار التأكيد" go="الطلبات" />
         <StatTile href="/app/teacher/orders?status=confirmed" label="إجمالي المؤكد" value={money(revenue)} icon={<ClipboardCheck size={17} />} hint="المبالغ تُحصَّل مباشرة عليك" go="المدفوعات" />
-        <StatTile href="/app/teacher/students?seg=top" label="الأوائل" value={segCounts.top} icon={<TrendingUp size={17} />} hint="أعلى ٢٠٪ في المتوسط" go="اعرض" />
+        <StatTile href="/app/teacher/students?seg=top" label="الأوائل" value={segCounts.top} icon={<TrendingUp size={17} />} hint="متوسط ٦٥٪ أو أعلى" go="اعرض" />
         <StatTile href="/app/teacher/students?seg=behind" label="متأخرون" value={segCounts.behind} icon={<Clock size={17} />} hint="متوسط أقل من ٦٠٪" go="اعرض" />
         <StatTile href="/app/teacher/students?seg=never" label="لم يدخلوا" value={segCounts.never} icon={<UserX size={17} />} hint="مشترك ولم يفتح أي محتوى" go="اعرض" />
         <StatTile href="/app/teacher/students?seg=unpaid" label="غير مدفوعين" value={segCounts.unpaid} icon={<BadgeDollarSign size={17} />} hint="اشتراك غير مؤكد" go="اعرض" />

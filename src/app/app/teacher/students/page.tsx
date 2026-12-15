@@ -8,7 +8,7 @@ import { Users } from "lucide-react";
 
 const SEGS: { key: string; label: string; hint: string }[] = [
   { key: "all", label: "كل الطلاب", hint: "كل المشتركين في كورساتك" },
-  { key: "top", label: "الأوائل", hint: "متوسط ٧٥٪ أو أعلى" },
+  { key: "top", label: "الأوائل", hint: "متوسط ٦٥٪ أو أعلى" },
   { key: "behind", label: "متأخرون", hint: "سلّموا ومتوسطهم أقل من ٦٠٪" },
   { key: "never", label: "لم يدخلوا", hint: "مشترك ولم يفتح أي محتوى" },
   { key: "unpaid", label: "غير مدفوعين", hint: "لا يوجد اشتراك مؤكد" },
@@ -31,7 +31,7 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
   );
 
   const filtered = rows.filter((r) => {
-    if (seg === "top") return r.avg_score >= 75;
+    if (seg === "top") return r.avg_score >= 65;
     if (seg === "behind") return r.attempts > 0 && r.avg_score < 60;
     if (seg === "never") return r.completions === 0;
     if (seg === "unpaid") return r.paid === 0;
@@ -39,7 +39,7 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
   });
   const counts: Record<string, number> = {
     all: rows.length,
-    top: rows.filter((r) => r.avg_score >= 75).length,
+    top: rows.filter((r) => r.avg_score >= 65).length,
     behind: rows.filter((r) => r.attempts > 0 && r.avg_score < 60).length,
     never: rows.filter((r) => r.completions === 0).length,
     unpaid: rows.filter((r) => r.paid === 0).length,

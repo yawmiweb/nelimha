@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/access";
-import { run, nowIso } from "@/lib/db";
+import { run } from "@/lib/db";
 import { audit } from "@/lib/system";
 
 const TYPES = ["result", "order", "ticket", "appeal", "reminder"];
@@ -18,7 +18,7 @@ export async function saveMyPrefsAction(formData: FormData) {
     );
   }
   const email = String(formData.get("email") ?? "").trim();
-  if (email) run(`UPDATE users SET email = ?, updated_at = ? WHERE id = ?`, email, nowIso(), user.id);
+  if (email) run(`UPDATE users SET email = ? WHERE id = ?`, email, user.id);
   audit(user.id, "settings.update", "user", user.id, {});
   revalidatePath("/app/settings");
   redirect("/app/settings?saved=1");
