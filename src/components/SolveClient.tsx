@@ -113,7 +113,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
   const timeText = left === null ? null : `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
   const imageBlock = (fullscreen: boolean) => (
     <div
-      className={fullscreen ? "fullscreen-img" : "q-image-wrap"}
+      className={fullscreen ? "fullscreen-img" : `q-image-wrap${q?.pages?.length ? "" : " text-only"}`}
       onTouchStart={(e) => {
         if (e.touches.length === 2) {
           const dx = e.touches[0].clientX - e.touches[1].clientX;

@@ -679,3 +679,6 @@ input.input[dir="ltr"] { text-align: left; }
 /* روابط أدلة الفئات في مركز المساعدة — تبان قابلة للضغط */
 .help-link { display: block; padding: 5px 0; color: var(--ink-2); border-radius: 8px; transition: color .15s ease, background .15s ease; }
 .help-link:hover { color: var(--primary); background: var(--primary-soft); padding-inline: 8px; }
+
+/* سؤال نصي بدون صورة: الصندوق ياخد حجم النص بدل ما يفضل فاضي */
+.q-image-wrap.text-only { min-height: 0; height: auto; padding: 18px 22px; align-items: flex-start; }
