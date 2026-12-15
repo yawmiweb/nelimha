@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, BookOpen, CheckCircle2, ClipboardCheck, Eye, FileText, ShieldCheck, Smartphone, Users } from "lucide-react";
 import { PublicFooter, PublicHeader } from "@/components/PublicChrome";
+import { TestModeBanner } from "@/components/TestModeBanner";
 import { CourseCard } from "@/components/CourseCard";
 import { publishedCourses } from "@/lib/catalog";
 import { all } from "@/lib/db";
@@ -10,6 +11,7 @@ export default async function Home() {
   const teachers = all<any>(`SELECT tp.*, u.id AS user_id FROM teacher_profiles tp JOIN users u ON u.id = tp.user_id WHERE tp.status = 'approved' LIMIT 3`);
   return (
     <>
+      <TestModeBanner />
       <PublicHeader />
       <section className="hero">
         <div className="container" style={{ display: "grid", gap: 28, gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", alignItems: "center" }}>
