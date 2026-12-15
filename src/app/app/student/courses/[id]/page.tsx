@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CheckCircle2, FileText, HelpCircle, Image as ImageIcon, Link2, Lock, Megaphone, PlayCircle, Unlock } from "lucide-react";
-import { PageHead, Progress, StatusBadge } from "@/components/ui";
+import { PageHead, Progress, StatusBadge, pl } from "@/components/ui";
 import { canAccessCourseContent, coursePermissions, getCourseRow, requireUser } from "@/lib/access";
 import { buildAccessContext, courseTree, evaluateRule, getRule } from "@/lib/content";
 import { courseProgress } from "@/lib/student";
@@ -32,7 +32,7 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
     <div className="page">
       <PageHead
         title={course.title}
-        sub={`${tree.length} وحدات · ${tree.reduce((n: number, u: any) => n + u.lectures.length, 0)} محاضرة`}
+        sub={`${pl(tree.length, "وحدة واحدة", "وحدتان", "وحدات")} · ${pl(tree.reduce((n: number, u: any) => n + u.lectures.length, 0), "محاضرة واحدة", "محاضرتان", "محاضرات")}`}
         actions={<Link href="/app/student/courses" className="btn btn-outline btn-sm">كورساتي</Link>}
       />
       <div className="card card-pad" style={{ marginBottom: 16 }}>
@@ -48,7 +48,7 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
           <section key={unit.id} className="card">
             <div className="card-head">
               <h3>{unit.title}</h3>
-              <span className="xs muted">{unit.lectures.length} محاضرة</span>
+              <span className="xs muted">{pl(unit.lectures.length, "محاضرة واحدة", "محاضرتان", "محاضرات")}</span>
             </div>
             <div className="card-body stack gap-12">
               {unit.lectures.map((l: any, li: number) => {
@@ -63,12 +63,13 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
                         {!l.is_published ? <StatusBadge value="draft" text="قيد الإعداد" /> : null}
                         {lectureLocked ? <Lock size={14} color="var(--accent)" /> : <Unlock size={14} color="var(--muted)" />}
                       </span>
-                      <span className="xs muted">{l.sections.reduce((n: number, s: any) => n + s.items.length, 0)} عنصر</span>
+                      <span className="xs muted">{pl(l.sections.reduce((n: number, s: any) => n + s.items.length, 0), "عنصر واحد", "عنصران", "عناصر")}</span>
                     </summary>
                     <div className="stack gap-6" style={{ marginTop: 10 }}>
                       {l.sections.map((s: any) => (
-                        <div key={s.id}>
+                        <div key={s.id} className="stack gap-6">
                           <div className="xs muted" style={{ marginBottom: 4 }}>{s.title}</div>
+                          <div className="outline-items">
                           {s.items.map((it: any) => {
                             const rule = getRule(it.unlock_rule_id ?? s.unlock_rule_id);
                             const res = evaluateRule(rule, ctx, it.unlock_rule_id ? "item" : "section", it.unlock_rule_id ? it.id : s.id);
@@ -78,7 +79,7 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
                             return (
                               <div key={it.id} className="row between gap-8" style={{ padding: "6px 0" }}>
                                 <span className="row gap-8">
-                                  {done ? <CheckCircle2 size={15} color="#0f9d58" /> : <Icon size={15} color="var(--muted)" />}
+                                  {done ? <CheckCircle2 size={15} color="var(--primary)" /> : <Icon size={15} color="var(--muted)" />}
                                   <span className="small">{it.title}</span>
                                   <span className="xs muted">{TYPE_LABELS[it.type] ?? it.type}</span>
                                 </span>
@@ -90,6 +91,7 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
                               </div>
                             );
                           })}
+                          </div>
                           {s.items.length === 0 ? <p className="xs muted">لا يوجد محتوى في هذا القسم.</p> : null}
                         </div>
                       ))}

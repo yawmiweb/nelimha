@@ -37,7 +37,7 @@ export default async function AssessmentIntro({ params, searchParams }: { params
           <div className="grid-kpi">
             <div className="soft-panel"><div className="xs muted">عدد الأسئلة</div><div className="strong">{questions.length}</div></div>
             <div className="soft-panel"><div className="xs muted">الدرجة</div><div className="strong">{questions.reduce((n, q) => n + q.points, 0)}</div></div>
-            <div className="soft-panel"><div className="xs muted">المحاولات</div><div className="strong">{attempts.length} / {settings.attempts_allowed}</div></div>
+            <div className="soft-panel"><div className="xs muted">المحاولات</div><div className="strong">{attempts.length} من {settings.attempts_allowed}</div></div>
             <div className="soft-panel"><div className="xs muted">النجاح</div><div className="strong">{settings.pass_percent}%</div></div>
           </div>
           <div className="stack gap-6 small muted">

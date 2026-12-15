@@ -29,20 +29,20 @@ doc = f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <style>
 @page {{ size: A4; margin: 0; }}
 * {{ box-sizing: border-box; }}
-body {{ margin:0; font-family:"Noto Naskh Arabic","Noto Sans Arabic",serif; color:#0a1f1a; }}
+body {{ margin:0; font-family:"Noto Naskh Arabic","Noto Sans Arabic",serif; color:#221a35; }}
 .page {{ width:210mm; height:297mm; padding:22mm 20mm; page-break-after:always; display:flex; flex-direction:column; background:#fff; }}
 .page:last-child {{ page-break-after:auto; }}
-header {{ display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0b6b57; padding-bottom:8px; margin-bottom:22px; }}
-.brand {{ font-weight:700; color:#0b6b57; font-size:15px; }}
-.meta {{ font-size:11px; color:#5f6f69; }}
-.qhead {{ display:flex; justify-content:space-between; font-size:12px; color:#5f6f69; margin-bottom:10px; }}
-.qno {{ background:#e5f3ee; color:#095645; padding:3px 12px; border-radius:99px; font-weight:700; }}
-.qpts {{ border:1px solid #e2e9e5; padding:3px 10px; border-radius:99px; }}
+header {{ display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #6b3fe0; padding-bottom:8px; margin-bottom:22px; }}
+.brand {{ font-weight:700; color:#6b3fe0; font-size:15px; }}
+.meta {{ font-size:11px; color:#6b6478; }}
+.qhead {{ display:flex; justify-content:space-between; font-size:12px; color:#6b6478; margin-bottom:10px; }}
+.qno {{ background:#f0e9ff; color:#4a2bb0; padding:3px 12px; border-radius:99px; font-weight:700; }}
+.qpts {{ border:1px solid #ece4fa; padding:3px 10px; border-radius:99px; }}
 .stem {{ font-size:20px; line-height:1.9; margin:14px 0 26px; direction:rtl; }}
 .opts {{ display:flex; flex-direction:column; gap:10px; }}
-.opt {{ display:flex; gap:12px; align-items:center; border:1px solid #cfdad4; border-radius:10px; padding:10px 14px; font-size:16px; }}
-.k {{ width:26px; height:26px; display:grid; place-items:center; background:#f4f7f5; border-radius:7px; font-weight:700; font-size:13px; }}
-footer {{ margin-top:auto; font-size:10px; color:#8b9a94; border-top:1px solid #e2e9e5; padding-top:8px; }}
+.opt {{ display:flex; gap:12px; align-items:center; border:1px solid #ded5f2; border-radius:10px; padding:10px 14px; font-size:16px; }}
+.k {{ width:26px; height:26px; display:grid; place-items:center; background:#f6f1ff; border-radius:7px; font-weight:700; font-size:13px; }}
+footer {{ margin-top:auto; font-size:10px; color:#8d86a0; border-top:1px solid #ece4fa; padding-top:8px; }}
 </style></head><body>{''.join(pages)}</body></html>"""
 p = pathlib.Path("data/fixtures/exam-10-pages.html")
 p.write_text(doc, encoding="utf-8")

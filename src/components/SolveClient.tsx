@@ -198,7 +198,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
           <button type="button" className="btn btn-outline" onClick={() => go(index - 1)} disabled={index === 0}>
             <ChevronRight size={16} /> السابق
           </button>
-          <span className="xs muted">{answeredCount} / {questions.length}</span>
+          <span className="xs muted">أُجيب {answeredCount} من {questions.length}</span>
           {index < questions.length - 1 ? (
             <button type="button" className="btn btn-primary" onClick={() => go(index + 1)}>
               التالي <ChevronLeft size={16} />

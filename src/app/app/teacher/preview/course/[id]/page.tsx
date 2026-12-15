@@ -1,3 +1,4 @@
+import { pl } from "@/components/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, FileText, PlayCircle } from "lucide-react";
@@ -40,7 +41,7 @@ export default async function PreviewCourse({ params }: { params: Promise<{ id: 
           </div>
         </div>
         <section className="card">
-          <div className="card-head"><h3>محتوى الكورس</h3><span className="xs muted">{lectures.length} محاضرة · {items.length} عنصر</span></div>
+          <div className="card-head"><h3>محتوى الكورس</h3><span className="xs muted">{pl(lectures.length, "محاضرة واحدة", "محاضرتان", "محاضرات")} · {pl(items.length, "عنصر واحد", "عنصران", "عناصر")}</span></div>
           <div className="card-body stack gap-8">
             {units.map((u) => (
               <div key={u.id} className="stack gap-4">

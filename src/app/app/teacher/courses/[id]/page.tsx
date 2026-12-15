@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Alert, PageHead, StatusBadge } from "@/components/ui";
+import { Alert, PageHead, StatusBadge, pl } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { assertCourseManager, coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
@@ -52,13 +52,13 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
       <div className="grid-2">
         <div className="stack gap-16">
           <section className="card">
-            <div className="card-head"><h3>هيكل الكورس</h3><span className="xs muted">{tree.reduce((n: number, u: any) => n + u.lectures.length, 0)} محاضرة</span></div>
+            <div className="card-head"><h3>هيكل الكورس</h3><span className="xs muted">{pl(tree.reduce((n: number, u: any) => n + u.lectures.length, 0), "محاضرة واحدة", "محاضرتان", "محاضرات")}</span></div>
             <div className="card-body stack gap-12">
               {tree.map((unit: any) => (
                 <div key={unit.id} className="soft-panel stack gap-8">
                   <div className="row between">
                     <span className="strong small">{unit.title}</span>
-                    <span className="xs muted">{unit.lectures.length} محاضرة</span>
+                    <span className="xs muted">{pl(unit.lectures.length, "محاضرة واحدة", "محاضرتان", "محاضرات")}</span>
                   </div>
                   {unit.lectures.map((l: any) => (
                     <div key={l.id} className="row between gap-8" style={{ background: "#fff", borderRadius: 10, padding: "6px 10px", border: "1px solid var(--line)" }}>
