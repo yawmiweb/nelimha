@@ -65,6 +65,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
           { href: "/app/teacher", label: "لوحة التحكم", icon: "dashboard" },
           { href: "/app/teacher/courses", label: "كورساتي", icon: "courses" },
           { href: "/app/teacher/students", label: "الطلاب", icon: "students" },
+          { href: "/app/teacher/stats", label: "الإحصائيات", icon: "stats" },
         ]},
         { label: "التشغيل", items: [
           { href: "/app/teacher/orders", label: "طلبات الاشتراك", icon: "orders", count: orders },
@@ -90,6 +91,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
           { href: "/app/academy/branches", label: "الفروع", icon: "branches" },
           { href: "/app/academy/courses", label: "الكورسات", icon: "courses" },
           { href: "/app/academy/orders", label: "الاشتراكات", icon: "receipts" },
+          { href: "/app/academy/stats", label: "الإحصائيات", icon: "stats" },
           { href: "/app/settings", label: "الإعدادات", icon: "settings" },
           { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
         ]},
@@ -103,6 +105,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
     groups: [
       { label: "الإدارة", items: [
         { href: "/app/admin", label: "لوحة التحكم", icon: "dashboard" },
+        { href: "/app/admin/stats", label: "الإحصائيات", icon: "stats" },
         { href: "/app/admin/queue", label: "قائمة الانتظار", icon: "queue", count: queue },
         { href: "/app/admin/users", label: "المستخدمون", icon: "users" },
         { href: "/app/admin/catalog", label: "الكتالوج التعليمي", icon: "catalog" },

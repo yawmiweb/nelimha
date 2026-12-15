@@ -23,7 +23,7 @@ export default async function AcademyHome() {
       <PageHead
         title={profile?.name ?? "الأكاديمية"}
         sub={profile?.status === "approved" ? "حساب معتمد" : "حسابك قيد الاعتماد"}
-        actions={<Link href="/app/teacher/courses" className="btn btn-primary btn-sm">إدارة الكورسات</Link>}
+        actions={<><Link href="/app/academy/stats" className="btn btn-ghost btn-sm">الإحصائيات</Link><Link href="/app/teacher/courses" className="btn btn-primary btn-sm">إدارة الكورسات</Link></>}
       />
       <div className="grid-kpi" style={{ marginBottom: 16 }}>
         <StatTile href="/app/academy/branches" label="الفروع" value={branches.length} icon={<MapPin size={17} />} hint="اضغط لإدارة الفروع" go="الفروع" />

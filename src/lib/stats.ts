@@ -1,0 +1,428 @@
+import { all, get } from "./db";
+import { fmtDate, money } from "./format";
+
+/**
+ * إحصائيات حقيقية محسوبة من جداول المنصة نفسها.
+ * كل رقم هنا جاي من استعلام على البيانات، مفيش رقم مكتوب بالإيد.
+ */
+
+export type PeriodKey = "7" | "30" | "90" | "all";
+
+export const PERIOD_OPTIONS: { key: PeriodKey; label: string }[] = [
+  { key: "7", label: "٧ أيام" },
+  { key: "30", label: "٣٠ يوم" },
+  { key: "90", label: "٩٠ يوم" },
+  { key: "all", label: "من البداية" },
+];
+
+export function parsePeriod(raw?: string): PeriodKey {
+  return raw === "7" || raw === "30" || raw === "90" || raw === "all" ? raw : "30";
+}
+
+const DAY = 864e5;
+const AR_NUM: Record<PeriodKey, string> = { "7": "٧", "30": "٣٠", "90": "٩٠", all: "" };
+
+export type Period = { key: PeriodKey; from: string | null; label: string; rangeLabel: string };
+
+export function periodOf(key: PeriodKey): Period {
+  const days = key === "all" ? null : Number(key);
+  const from = days ? new Date(Date.now() - days * DAY).toISOString() : null;
+  return {
+    key,
+    from,
+    label: days ? `آخر ${AR_NUM[key]} يوم` : "من البداية",
+    rangeLabel: from ? `من ${fmtDate(from)} لحد النهارده` : "كل اللي اتسجل من أول يوم",
+  };
+}
+
+/* ===== الرسوم الزمنية ===== */
+
+export type Bar = { label: string; value: number };
+
+function dayLabel(ms: number) {
+  const d = new Date(ms);
+  return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+}
+
+function buckets(key: PeriodKey) {
+  const today = Math.floor(Date.now() / DAY) * DAY;
+  if (key === "7" || key === "30") {
+    const n = key === "7" ? 7 : 30;
+    return Array.from({ length: n }, (_, i) => {
+      const s = today - (n - 1 - i) * DAY;
+      return { start: s, end: s + DAY, label: dayLabel(s) };
+    });
+  }
+  const weeks = key === "90" ? 13 : 8;
+  return Array.from({ length: weeks }, (_, i) => {
+    const s = today - ((weeks - 1 - i) * 7 + 6) * DAY;
+    return { start: s, end: s + 7 * DAY, label: dayLabel(s) };
+  });
+}
+
+export function toSeries(rows: { d: string; v: number }[], key: PeriodKey): Bar[] {
+  const bs = buckets(key);
+  return bs.map((b) => ({
+    label: b.label,
+    value: rows.reduce((sum, r) => {
+      const t = Date.parse(`${r.d}T00:00:00Z`);
+      return Number.isNaN(t) ? sum : t >= b.start && t < b.end ? sum + Number(r.v) : sum;
+    }, 0),
+  }));
+}
+
+/* ===== أشكال العرض ===== */
+
+export type IconKey =
+  | "students" | "money" | "attempts" | "check" | "clock" | "course" | "trend"
+  | "users" | "ticket" | "flag" | "play" | "alert" | "branch" | "teacher";
+
+export type Tile = { label: string; value: string; hint?: string; href?: string; icon: IconKey };
+export type Series = { title: string; unit: string; bars: Bar[]; total: number; hint?: string };
+export type TableRow = { title: string; href?: string; cells: string[] };
+export type Breakdown = { title: string; items: { label: string; value: number }[]; href?: string };
+
+export type StatsPayload = {
+  title: string;
+  sub: string;
+  period: PeriodKey;
+  periodLabel: string;
+  rangeLabel: string;
+  note: string;
+  tiles: Tile[];
+  series: Series[];
+  table: { title: string; headers: string[]; rows: TableRow[]; empty: string; action?: { href: string; label: string } };
+  breakdowns: Breakdown[];
+};
+
+const num = (n: number) => n.toLocaleString("ar-EG-u-nu-latn");
+const score = (avg: number | null | undefined) => (avg == null ? "—" : `${Math.round(Number(avg))}%`);
+
+/* ===== جوهر الحساب لأي نطاق ===== */
+
+type ScopeRow = { id: string; title: string; status: string };
+
+function scopeAggregates(courseIds: string[] | null, p: Period) {
+  const scoped = courseIds !== null;
+  const ids = courseIds ?? [];
+  const ph = ids.map(() => "?").join(",");
+  const hasFrom = !!p.from;
+  const from = p.from ?? "";
+
+  const enrollFilter = scoped ? `AND course_id IN (${ph})` : "";
+  const activeStudents = scoped
+    ? get<{ c: number }>(`SELECT COUNT(DISTINCT student_user_id) c FROM enrollments WHERE status='active' ${enrollFilter}`, ...ids)?.c ?? 0
+    : get<{ c: number }>(`SELECT COUNT(DISTINCT student_user_id) c FROM enrollments WHERE status='active'`)?.c ?? 0;
+
+  const newStudents = scoped
+    ? get<{ c: number }>(`SELECT COUNT(*) c FROM enrollments WHERE 1=1 ${enrollFilter} ${hasFrom ? "AND created_at >= ?" : ""}`, ...ids, ...(hasFrom ? [from] : []))?.c ?? 0
+    : get<{ c: number }>(`SELECT COUNT(*) c FROM enrollments WHERE 1=1 ${hasFrom ? "AND created_at >= ?" : ""}`, ...(hasFrom ? [from] : []))?.c ?? 0;
+
+  const attemptFilter = scoped ? `AND a.course_id IN (${ph})` : "";
+  const attemptWhere = `WHERE at.status <> 'in_progress' ${attemptFilter} ${hasFrom ? "AND at.submitted_at >= ?" : ""}`;
+  const attemptParams = [...(scoped ? ids : []), ...(hasFrom ? [from] : [])];
+  const attempts = get<{ c: number; avg: number | null }>(
+    `SELECT COUNT(*) c, AVG(at.score * 100.0 / NULLIF(at.max_score,0)) avg
+     FROM assessment_attempts at JOIN assessments a ON a.id = at.assessment_id ${attemptWhere}`,
+    ...attemptParams
+  );
+  const graded = get<{ c: number }>(
+    `SELECT COUNT(*) c FROM assessment_attempts at JOIN assessments a ON a.id = at.assessment_id ${attemptWhere} AND at.status = 'graded'`,
+    ...attemptParams
+  )?.c ?? 0;
+
+  const orderFilter = scoped ? `AND course_id IN (${ph})` : "";
+  const revenue = get<{ s: number; c: number }>(
+    `SELECT COALESCE(SUM(amount_cents),0) s, COUNT(*) c FROM subscription_orders
+     WHERE status = 'confirmed' ${orderFilter} ${hasFrom ? "AND updated_at >= ?" : ""}`,
+    ...(scoped ? ids : []), ...(hasFrom ? [from] : [])
+  );
+  const revenueAll = get<{ s: number }>(
+    `SELECT COALESCE(SUM(amount_cents),0) s FROM subscription_orders WHERE status='confirmed' ${orderFilter}`,
+    ...(scoped ? ids : [])
+  )?.s ?? 0;
+
+  const pendingOrders = get<{ c: number }>(
+    `SELECT COUNT(*) c FROM subscription_orders WHERE status IN ('proof_uploaded','under_review') ${orderFilter}`,
+    ...(scoped ? ids : [])
+  )?.c ?? 0;
+
+  const viewsFilter = scoped ? `AND cu.course_id IN (${ph})` : "";
+  const views = get<{ c: number }>(
+    `SELECT COUNT(*) c FROM content_completions cc
+     JOIN content_items ci ON ci.id = cc.content_item_id
+     JOIN lecture_sections ls ON ls.id = ci.section_id
+     JOIN lectures l ON l.id = ls.lecture_id
+     JOIN course_units cu ON cu.id = l.unit_id
+     WHERE 1=1 ${viewsFilter} ${hasFrom ? "AND cc.completed_at >= ?" : ""}`,
+    ...(scoped ? ids : []), ...(hasFrom ? [from] : [])
+  )?.c ?? 0;
+
+  // سلاسل يومية
+  const enrollDays = scoped
+    ? all<{ d: string; v: number }>(`SELECT substr(created_at,1,10) d, COUNT(*) v FROM enrollments WHERE 1=1 ${enrollFilter} ${hasFrom ? "AND created_at >= ?" : ""} GROUP BY d`, ...ids, ...(hasFrom ? [from] : []))
+    : all<{ d: string; v: number }>(`SELECT substr(created_at,1,10) d, COUNT(*) v FROM enrollments WHERE 1=1 ${hasFrom ? "AND created_at >= ?" : ""} GROUP BY d`, ...(hasFrom ? [from] : []));
+
+  const attemptDays = all<{ d: string; v: number }>(
+    `SELECT substr(at.submitted_at,1,10) d, COUNT(*) v
+     FROM assessment_attempts at JOIN assessments a ON a.id = at.assessment_id
+     ${attemptWhere} AND at.submitted_at IS NOT NULL GROUP BY d`,
+    ...attemptParams
+  );
+
+  const orderBreakdown = scoped
+    ? all<{ status: string; c: number }>(`SELECT status, COUNT(*) c FROM subscription_orders WHERE 1=1 ${orderFilter} GROUP BY status`, ...ids)
+    : all<{ status: string; c: number }>(`SELECT status, COUNT(*) c FROM subscription_orders GROUP BY status`);
+
+  return {
+    activeStudents, newStudents,
+    attempts: attempts?.c ?? 0,
+    avgScore: attempts?.avg ?? null,
+    graded, views,
+    revenue: revenue?.s ?? 0,
+    paidOrders: revenue?.c ?? 0,
+    revenueAll, pendingOrders,
+    enrollDays, attemptDays, orderBreakdown,
+  };
+}
+
+function courseTable(courseIds: string[] | null, p: Period, rows: ScopeRow[], hrefBase: string): TableRow[] {
+  const scoped = courseIds !== null;
+  const ids = courseIds ?? [];
+  const ph = ids.map(() => "?").join(",");
+  const from = p.from;
+  const hasFrom = !!from;
+  const f = from ?? "";
+
+  const enroll = new Map<string, number>();
+  const attempt = new Map<string, { n: number; avg: number | null }>();
+  const revenue = new Map<string, number>();
+  const views = new Map<string, number>();
+
+  if (!scoped || ids.length) {
+    const eRows = scoped
+      ? all<{ course_id: string; n: number }>(`SELECT course_id, COUNT(*) n FROM enrollments WHERE status='active' AND course_id IN (${ph}) GROUP BY course_id`, ...ids)
+      : all<{ course_id: string; n: number }>(`SELECT course_id, COUNT(*) n FROM enrollments WHERE status='active' GROUP BY course_id`);
+    eRows.forEach((r) => enroll.set(r.course_id, r.n));
+
+    const aRows = scoped
+      ? all<{ course_id: string; n: number; avg: number | null }>(
+          `SELECT a.course_id, COUNT(*) n, AVG(at.score*100.0/NULLIF(at.max_score,0)) avg
+           FROM assessment_attempts at JOIN assessments a ON a.id = at.assessment_id
+           WHERE at.status <> 'in_progress' AND a.course_id IN (${ph}) ${hasFrom ? "AND at.submitted_at >= ?" : ""}
+           GROUP BY a.course_id`, ...ids, ...(hasFrom ? [f] : []))
+      : all<{ course_id: string; n: number; avg: number | null }>(
+          `SELECT a.course_id, COUNT(*) n, AVG(at.score*100.0/NULLIF(at.max_score,0)) avg
+           FROM assessment_attempts at JOIN assessments a ON a.id = at.assessment_id
+           WHERE at.status <> 'in_progress' ${hasFrom ? "AND at.submitted_at >= ?" : ""}
+           GROUP BY a.course_id`, ...(hasFrom ? [f] : []));
+    aRows.forEach((r) => attempt.set(r.course_id, { n: r.n, avg: r.avg }));
+
+    const oRows = scoped
+      ? all<{ course_id: string; s: number }>(`SELECT course_id, COALESCE(SUM(amount_cents),0) s FROM subscription_orders WHERE status='confirmed' AND course_id IN (${ph}) ${hasFrom ? "AND updated_at >= ?" : ""} GROUP BY course_id`, ...ids, ...(hasFrom ? [f] : []))
+      : all<{ course_id: string; s: number }>(`SELECT course_id, COALESCE(SUM(amount_cents),0) s FROM subscription_orders WHERE status='confirmed' ${hasFrom ? "AND updated_at >= ?" : ""} GROUP BY course_id`, ...(hasFrom ? [f] : []));
+    oRows.forEach((r) => revenue.set(r.course_id, r.s));
+
+    const vRows = scoped
+      ? all<{ course_id: string; n: number }>(
+          `SELECT cu.course_id course_id, COUNT(*) n FROM content_completions cc
+           JOIN content_items ci ON ci.id = cc.content_item_id
+           JOIN lecture_sections ls ON ls.id = ci.section_id
+           JOIN lectures l ON l.id = ls.lecture_id
+           JOIN course_units cu ON cu.id = l.unit_id
+           WHERE cu.course_id IN (${ph}) ${hasFrom ? "AND cc.completed_at >= ?" : ""}
+           GROUP BY cu.course_id`, ...ids, ...(hasFrom ? [f] : []))
+      : all<{ course_id: string; n: number }>(
+          `SELECT cu.course_id course_id, COUNT(*) n FROM content_completions cc
+           JOIN content_items ci ON ci.id = cc.content_item_id
+           JOIN lecture_sections ls ON ls.id = ci.section_id
+           JOIN lectures l ON l.id = ls.lecture_id
+           JOIN course_units cu ON cu.id = l.unit_id
+           ${hasFrom ? "WHERE cc.completed_at >= ?" : ""}
+           GROUP BY cu.course_id`, ...(hasFrom ? [f] : []));
+    vRows.forEach((r) => views.set(r.course_id, r.n));
+  }
+
+  return rows.map((c) => {
+    const a = attempt.get(c.id);
+    return {
+      title: c.title,
+      href: `${hrefBase}/${c.id}`,
+      cells: [num(enroll.get(c.id) ?? 0), num(a?.n ?? 0), score(a?.avg), money(revenue.get(c.id) ?? 0), num(views.get(c.id) ?? 0)],
+    };
+  });
+}
+
+export const COURSE_HEADERS = ["الطلاب", "واجبات مستلمة", "متوسط الدرجة", "الإيراد", "دروس اتشاهدت"];
+
+/* ===== نطاق المدرس ===== */
+
+export function teacherStats(userId: string, key: PeriodKey): StatsPayload {
+  const p = periodOf(key);
+  const courses = all<ScopeRow & { status: string }>(
+    `SELECT id, title, status FROM courses WHERE teacher_user_id = ? ORDER BY created_at DESC`, userId
+  );
+  const ids = courses.map((c) => c.id);
+  const agg = scopeAggregates(ids, p);
+
+  const atRisk = ids.length
+    ? get<{ c: number }>(
+        `SELECT COUNT(*) c FROM (
+           SELECT at.student_user_id FROM assessment_attempts at JOIN assessments a ON a.id = at.assessment_id
+           WHERE a.course_id IN (${ids.map(() => "?").join(",")}) AND at.status <> 'in_progress'
+           GROUP BY at.student_user_id HAVING AVG(at.score * 100.0 / NULLIF(at.max_score,0)) < 60
+         )`, ...ids)?.c ?? 0
+    : 0;
+
+  const published = courses.filter((c) => c.status === "published").length;
+  const table = courseTable(ids, p, courses, "/app/teacher/courses");
+
+  return {
+    title: "الإحصائيات",
+    sub: "أرقام كورساتك محسوبة من بيانات الطلاب والواجبات والاشتراكات",
+    period: key,
+    periodLabel: p.label,
+    rangeLabel: p.rangeLabel,
+    note: "الأرقام بتتحدث مع كل تسليم واشتراك، مفيش رقم ثابت مكتوب.",
+    tiles: [
+      { label: "طلاب نشطين", value: num(agg.activeStudents), hint: "على كل كورساتك", href: "/app/teacher/students", icon: "students" },
+      { label: `طلاب جداد · ${p.label}`, value: num(agg.newStudents), hint: "اشتراك جديد في الفترة", href: "/app/teacher/students", icon: "users" },
+      { label: `واجبات مستلمة · ${p.label}`, value: num(agg.attempts), hint: `${num(agg.graded)} مصححة`, href: "/app/teacher/courses", icon: "attempts" },
+      { label: `متوسط الدرجات · ${p.label}`, value: score(agg.avgScore), hint: "من الواجبات المستلمة", icon: "trend" },
+      { label: `إيراد مؤكد · ${p.label}`, value: money(agg.revenue), hint: `${num(agg.paidOrders)} اشتراك`, href: "/app/teacher/orders", icon: "money" },
+      { label: "إجمالي الإيراد", value: money(agg.revenueAll), hint: "من أول يوم", href: "/app/teacher/orders", icon: "money" },
+      { label: "طلبات مستنية", value: num(agg.pendingOrders), hint: "إثبات دفع محتاج مراجعة", href: "/app/teacher/orders", icon: "clock" },
+      { label: "كورسات منشورة", value: `${num(published)} / ${num(courses.length)}`, hint: "منشور من الإجمالي", href: "/app/teacher/courses", icon: "course" },
+      { label: "دروس اتشاهدت", value: num(agg.views), hint: `${p.label}`, icon: "play" },
+      { label: "طلاب محتاجين متابعة", value: num(atRisk), hint: "متوسطهم أقل من ٦٠٪", href: "/app/teacher/students?seg=behind", icon: "alert" },
+    ],
+    series: [
+      { title: "واجبات مستلمة", unit: "تسليم", bars: toSeries(agg.attemptDays, key), total: agg.attempts },
+      { title: "طلاب جداد", unit: "اشتراك", bars: toSeries(agg.enrollDays, key), total: agg.newStudents },
+    ],
+    table: {
+      title: "تفصيل الكورسات",
+      headers: COURSE_HEADERS,
+      rows: table,
+      empty: "لسه مفيش كورسات على حسابك.",
+      action: { href: "/app/teacher/courses", label: "إدارة الكورسات" },
+    },
+    breakdowns: [
+      { title: "حالة طلبات الاشتراك", items: agg.orderBreakdown.map((r) => ({ label: r.status, value: r.c })), href: "/app/teacher/orders" },
+    ],
+  };
+}
+
+/* ===== نطاق الأكاديمية ===== */
+
+export function academyStats(userId: string, key: PeriodKey): StatsPayload {
+  const p = periodOf(key);
+  const courses = all<ScopeRow>(
+    `SELECT id, title, status FROM courses WHERE academy_user_id = ? OR teacher_user_id = ? ORDER BY created_at DESC`, userId, userId
+  );
+  const ids = courses.map((c) => c.id);
+  const agg = scopeAggregates(ids, p);
+  const branches = get<{ c: number }>(`SELECT COUNT(*) c FROM academy_branches WHERE academy_user_id = ?`, userId)?.c ?? 0;
+  const teachers = ids.length
+    ? get<{ c: number }>(`SELECT COUNT(DISTINCT teacher_user_id) c FROM courses WHERE id IN (${ids.map(() => "?").join(",")})`, ...ids)?.c ?? 0
+    : 0;
+  const members = get<{ c: number }>(`SELECT COUNT(*) c FROM academy_members WHERE academy_user_id = ?`, userId)?.c ?? 0;
+  const table = courseTable(ids, p, courses, "/app/teacher/courses");
+
+  return {
+    title: "إحصائيات الأكاديمية",
+    sub: "أداء الفروع والكورسات والمدرسين في مكان واحد",
+    period: key,
+    periodLabel: p.label,
+    rangeLabel: p.rangeLabel,
+    note: "الأرقام محسوبة من اشتراكات وواجبات الطلاب الفعليين.",
+    tiles: [
+      { label: "طلاب نشطين", value: num(agg.activeStudents), hint: "على كورسات الأكاديمية", href: "/app/academy/courses", icon: "students" },
+      { label: `طلاب جداد · ${p.label}`, value: num(agg.newStudents), hint: "اشتراك جديد", icon: "users" },
+      { label: `إيراد مؤكد · ${p.label}`, value: money(agg.revenue), hint: `${num(agg.paidOrders)} اشتراك`, href: "/app/academy/orders", icon: "money" },
+      { label: "إجمالي الإيراد", value: money(agg.revenueAll), hint: "من أول يوم", href: "/app/academy/orders", icon: "money" },
+      { label: `واجبات مستلمة · ${p.label}`, value: num(agg.attempts), hint: `${num(agg.graded)} مصححة`, icon: "attempts" },
+      { label: `متوسط الدرجات · ${p.label}`, value: score(agg.avgScore), icon: "trend" },
+      { label: "كورسات", value: `${num(courses.length)}`, hint: `${num(courses.filter((c) => c.status === "published").length)} منشور`, href: "/app/academy/courses", icon: "course" },
+      { label: "فروع", value: num(branches), hint: "فروع مسجلة", href: "/app/academy/branches", icon: "branch" },
+      { label: "مدرسين", value: num(teachers), hint: "بينشروا على كورساتك", icon: "teacher" },
+      { label: "فريق الأكاديمية", value: num(members), hint: "أعضاء بصلاحيات", icon: "users" },
+      { label: "طلبات مستنية", value: num(agg.pendingOrders), hint: "إثبات دفع للمراجعة", href: "/app/academy/orders", icon: "clock" },
+    ],
+    series: [
+      { title: "طلاب جداد", unit: "اشتراك", bars: toSeries(agg.enrollDays, key), total: agg.newStudents },
+      { title: "واجبات مستلمة", unit: "تسليم", bars: toSeries(agg.attemptDays, key), total: agg.attempts },
+    ],
+    table: {
+      title: "تفصيل الكورسات",
+      headers: COURSE_HEADERS,
+      rows: table,
+      empty: "لسه مفيش كورسات على الأكاديمية.",
+      action: { href: "/app/academy/courses", label: "كورسات الأكاديمية" },
+    },
+    breakdowns: [
+      { title: "حالة طلبات الاشتراك", items: agg.orderBreakdown.map((r) => ({ label: r.status, value: r.c })), href: "/app/academy/orders" },
+    ],
+  };
+}
+
+/* ===== نطاق المنصة (الإدارة) ===== */
+
+export function platformStats(key: PeriodKey): StatsPayload {
+  const p = periodOf(key);
+  const hasFrom = !!p.from;
+  const f = p.from ?? "";
+  const agg = scopeAggregates(null, p);
+
+  const users = get<{ c: number }>(`SELECT COUNT(*) c FROM users`)?.c ?? 0;
+  const newUsers = get<{ c: number }>(`SELECT COUNT(*) c FROM users WHERE 1=1 ${hasFrom ? "AND created_at >= ?" : ""}`, ...(hasFrom ? [f] : []))?.c ?? 0;
+  const roleRows = all<{ role_key: string; c: number }>(`SELECT role_key, COUNT(*) c FROM user_roles GROUP BY role_key`);
+  const courseStatus = all<{ status: string; c: number }>(`SELECT status, COUNT(*) c FROM courses GROUP BY status`);
+  const queue = get<{ c: number }>(`SELECT COUNT(*) c FROM verification_requests WHERE status = 'pending'`)?.c ?? 0;
+  const ticketsOpen = get<{ c: number }>(`SELECT COUNT(*) c FROM support_tickets WHERE status IN ('new','in_review','waiting_user','escalated')`)?.c ?? 0;
+  const ticketRows = all<{ status: string; c: number }>(`SELECT status, COUNT(*) c FROM support_tickets GROUP BY status`);
+  const newUserDays = all<{ d: string; v: number }>(`SELECT substr(created_at,1,10) d, COUNT(*) v FROM users WHERE 1=1 ${hasFrom ? "AND created_at >= ?" : ""} GROUP BY d`, ...(hasFrom ? [f] : []));
+
+  const courseRows = all<ScopeRow>(`SELECT id, title, status FROM courses ORDER BY created_at DESC LIMIT 40`);
+  const table = courseTable(null, p, courseRows, "/app/admin/courses");
+
+  const publishedCourses = courseStatus.find((r) => r.status === "published")?.c ?? 0;
+
+  return {
+    title: "إحصائيات المنصة",
+    sub: "صورة كاملة للمستخدمين والكورسات والاشتراكات والدعم",
+    period: key,
+    periodLabel: p.label,
+    rangeLabel: p.rangeLabel,
+    note: "كل رقم هنا استعلام مباشر على قاعدة بيانات المنصة.",
+    tiles: [
+      { label: "مستخدمين", value: num(users), hint: `${num(newUsers)} جداد في ${p.label}`, href: "/app/admin/users", icon: "users" },
+      { label: "طلاب نشطين", value: num(agg.activeStudents), hint: "عليهم اشتراك ساري", href: "/app/admin/users", icon: "students" },
+      { label: "كورسات منشورة", value: num(publishedCourses), hint: `من ${num(courseStatus.reduce((s, r) => s + r.c, 0))}`, href: "/app/admin/courses", icon: "course" },
+      { label: `إيراد مؤكد · ${p.label}`, value: money(agg.revenue), hint: `${num(agg.paidOrders)} اشتراك`, icon: "money" },
+      { label: "إجمالي الإيراد", value: money(agg.revenueAll), hint: "من أول يوم", icon: "money" },
+      { label: `واجبات مستلمة · ${p.label}`, value: num(agg.attempts), hint: `${num(agg.graded)} مصححة`, icon: "attempts" },
+      { label: `متوسط الدرجات · ${p.label}`, value: score(agg.avgScore), icon: "trend" },
+      { label: "قائمة انتظار التحقق", value: num(queue), hint: "طلب مستني قرار", href: "/app/admin/queue", icon: "flag" },
+      { label: "تذاكر دعم مفتوحة", value: num(ticketsOpen), hint: "محتاجة رد", href: "/app/admin/tickets", icon: "ticket" },
+      { label: `دروس اتشاهدت · ${p.label}`, value: num(agg.views), icon: "play" },
+    ],
+    series: [
+      { title: "مستخدمين جداد", unit: "حساب", bars: toSeries(newUserDays, key), total: newUsers },
+      { title: "واجبات مستلمة", unit: "تسليم", bars: toSeries(agg.attemptDays, key), total: agg.attempts },
+    ],
+    table: {
+      title: "الكورسات على المنصة",
+      headers: COURSE_HEADERS,
+      rows: table,
+      empty: "مفيش كورسات على المنصة لسه.",
+      action: { href: "/app/admin/courses", label: "إدارة الكورسات" },
+    },
+    breakdowns: [
+      { title: "توزيع الأدوار", items: roleRows.map((r) => ({ label: r.role_key, value: r.c })), href: "/app/admin/users" },
+      { title: "حالة الكورسات", items: courseStatus.map((r) => ({ label: r.status, value: r.c })), href: "/app/admin/courses" },
+      { title: "حالة طلبات الاشتراك", items: agg.orderBreakdown.map((r) => ({ label: r.status, value: r.c })) },
+      { title: "حالة تذاكر الدعم", items: ticketRows.map((r) => ({ label: r.status, value: r.c })), href: "/app/admin/tickets" },
+    ],
+  };
+}

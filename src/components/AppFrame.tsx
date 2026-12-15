@@ -6,7 +6,7 @@ import { Menu, X, LogOut, Bell, LifeBuoy, Search, Sparkles, Wallet, ChevronDown,
 import {
   LayoutDashboard, BookOpen, Search as SearchIcon, Trophy, ClipboardList, Headphones, NotebookPen,
   Users, UserCog, CreditCard, Settings, ShieldCheck, Library, MessageSquare, ClipboardCheck,
-  ScrollText, GraduationCap, GitBranch, Receipt, School, BellRing,
+  ScrollText, GraduationCap, GitBranch, Receipt, School, BellRing, BarChart3,
 } from "lucide-react";
 
 export interface NavItem { href: string; label: string; icon: string; count?: number }
@@ -22,7 +22,7 @@ const ICONS: Record<string, any> = {
   orders: Wallet, settings: Settings, queue: ShieldCheck, users: Users, catalog: Library,
   tickets: MessageSquare, audit: ScrollText, help: LifeBuoy, academy: School, branches: GitBranch,
   receipts: Receipt, notifications: BellRing, parent: Users, graduation: GraduationCap,
-  user: UserRound, eye: Eye, clipboard: ClipboardCheck,
+  user: UserRound, eye: Eye, clipboard: ClipboardCheck, stats: BarChart3,
 };
 
 const ROLE_CLASS: Record<string, string> = {

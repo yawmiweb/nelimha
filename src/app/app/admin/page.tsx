@@ -21,7 +21,7 @@ export default async function AdminHome() {
   };
   return (
     <div className="page">
-      <PageHead title="نظرة عامة" sub="المراجعة والاعتماد والدعم المركزي" actions={<Link href="/app/admin/queue" className="btn btn-primary btn-sm">قائمة الانتظار</Link>} />
+      <PageHead title="نظرة عامة" sub="المراجعة والاعتماد والدعم المركزي" actions={<><Link href="/app/admin/stats" className="btn btn-ghost btn-sm">الإحصائيات</Link><Link href="/app/admin/queue" className="btn btn-primary btn-sm">قائمة الانتظار</Link></>} />
       <div className="grid-kpi" style={{ marginBottom: 16 }}>
         <StatTile href="/app/admin/queue" label="طلبات بانتظار المراجعة" value={counts.pending} icon={<ClipboardList size={17} />} hint={`${counts.overdue} متأخرة أكثر من ٤٨ ساعة`} go="الانتظار" />
         <StatTile href="/app/admin/users" label="مستخدمون" value={counts.users} icon={<Users size={17} />} hint="كل الحسابات المسجلة" go="اعرض" />

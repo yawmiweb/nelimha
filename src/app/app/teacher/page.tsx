@@ -70,7 +70,7 @@ export default async function TeacherHome() {
       <PageHead
         title={`أهلًا ${profile?.display_name ?? user.full_name}`}
         sub={profile?.status === "approved" ? "حساب معتمد — يمكنك نشر الكورسات" : "حسابك غير معتمد بعد — لا يمكن نشر كورسات"}
-        actions={<Link href="/app/teacher/courses" className="btn btn-primary btn-sm">إدارة الكورسات</Link>}
+        actions={<><Link href="/app/teacher/stats" className="btn btn-ghost btn-sm">الإحصائيات</Link><Link href="/app/teacher/courses" className="btn btn-primary btn-sm">إدارة الكورسات</Link></>}
       />
       {profile && profile.status !== "approved" ? (
         <div className="alert alert-warn" style={{ marginBottom: 14 }}>
