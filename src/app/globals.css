@@ -784,5 +784,4 @@ input.input[dir="ltr"] { text-align: left; }
 .appbar-search { display: flex; align-items: center; gap: 8px; border-radius: 999px; border: 1px solid var(--line); background: #fff; padding: 0 12px; min-height: 38px; }
 .appbar-search input { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; outline: none; font: inherit; font-size: .86rem; text-align: start; }
 .appbar-search .search-ico { color: var(--muted); flex: 0 0 auto; }
-.appbar-search .kbd-hint { order: -1; }
 
