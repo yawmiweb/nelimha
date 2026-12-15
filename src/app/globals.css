@@ -650,3 +650,15 @@ h1, h2, h3 { letter-spacing: -.4px; }
 /* v9 */
 .public-nav nav { display: flex; gap: 16px; }
 input.input[dir="ltr"] { text-align: left; }
+
+/* ---- v10: role card ---- */
+.role-card { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; box-shadow: var(--shadow-soft, 0 6px 18px rgba(74,43,176,.06)); }
+.role-card-ico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #efe8ff; color: #4a2bb0; }
+.role-card-text { flex: 1 1 220px; }
+
+/* ---- v10: stat trend chip ---- */
+.st-val { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.st-trend { font-size: .68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+.st-trend.up { background: #efe8ff; color: #4a2bb0; }
+.st-trend.down { background: #fdeee4; color: #9a4b12; }
+.st-trend.flat { background: var(--line); color: var(--muted); }

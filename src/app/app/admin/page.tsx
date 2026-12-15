@@ -4,6 +4,7 @@ import { KPI, PageHead, StatusBadge } from "@/components/ui";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { fmtRelative } from "@/lib/format";
+import { RoleCard } from "@/components/RoleCard";
 
 export default async function AdminHome() {
   const user = await requireRoles(["admin", "support"], "/app/admin");
@@ -20,6 +21,7 @@ export default async function AdminHome() {
   };
   return (
     <div className="page">
+      <RoleCard user={user} />
       <PageHead title="لوحة إدارة نِلِمّها" sub="المراجعة والاعتماد والدعم المركزي" actions={<Link href="/app/admin/queue" className="btn btn-primary btn-sm">قائمة الانتظار</Link>} />
       <div className="grid-kpi" style={{ marginBottom: 16 }}>
         <KPI label="طلبات بانتظار المراجعة" value={counts.pending} icon={<ClipboardList size={16} />} hint={`${counts.overdue} متأخرة أكثر من ٤٨ ساعة`} />

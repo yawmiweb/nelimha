@@ -5,6 +5,7 @@ import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { fmtDateTime, fmtRelative, money } from "@/lib/format";
+import { RoleCard } from "@/components/RoleCard";
 
 export default async function TeacherHome() {
   const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], "/app/teacher");
@@ -27,6 +28,26 @@ export default async function TeacherHome() {
     ? get<any>(`SELECT COALESCE(SUM(amount_cents),0) s FROM subscription_orders WHERE course_id IN (${courseIds.map(() => "?").join(",")}) AND status='confirmed'`, ...courseIds)?.s ?? 0
     : 0;
 
+  const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString();
+  const twoWeeksAgo = new Date(Date.now() - 14 * 864e5).toISOString();
+  const newStudents7 = courseIds.length
+    ? get<any>(`SELECT COUNT(*) c FROM enrollments WHERE course_id IN (${courseIds.map(() => "?").join(",")}) AND created_at >= ?`, ...courseIds, weekAgo)?.c ?? 0
+    : 0;
+  const newStudentsPrev = courseIds.length
+    ? get<any>(`SELECT COUNT(*) c FROM enrollments WHERE course_id IN (${courseIds.map(() => "?").join(",")}) AND created_at >= ? AND created_at < ?`, ...courseIds, twoWeeksAgo, weekAgo)?.c ?? 0
+    : 0;
+  const revenue7 = courseIds.length
+    ? get<any>(`SELECT COALESCE(SUM(amount_cents),0) s FROM subscription_orders WHERE course_id IN (${courseIds.map(() => "?").join(",")}) AND status='confirmed' AND updated_at >= ?`, ...courseIds, weekAgo)?.s ?? 0
+    : 0;
+  const revenuePrev = courseIds.length
+    ? get<any>(`SELECT COALESCE(SUM(amount_cents),0) s FROM subscription_orders WHERE course_id IN (${courseIds.map(() => "?").join(",")}) AND status='confirmed' AND updated_at >= ? AND updated_at < ?`, ...courseIds, twoWeeksAgo, weekAgo)?.s ?? 0
+    : 0;
+  const trendOf = (now: number, prev: number, unit = "") => {
+    if (now === prev) return { dir: "flat" as const, text: "ثابت آخر ٧ أيام" };
+    const pct = prev ? Math.round(((now - prev) / prev) * 100) : 100;
+    return { dir: now > prev ? ("up" as const) : ("down" as const), text: `${pct > 0 ? "+" : ""}${pct}% آخر ٧ أيام${unit}` };
+  };
+
   const allStudents = courseIds.length
     ? all<any>(`SELECT e.student_user_id, e.status AS enroll_status, e.course_id,
           (SELECT COUNT(*) FROM assessment_attempts at JOIN assessments a ON a.id = at.assessment_id
@@ -46,6 +67,7 @@ export default async function TeacherHome() {
 
   return (
     <div className="page">
+      <RoleCard user={user} />
       <PageHead
         title={`لوحة ${profile?.display_name ?? user.full_name}`}
         sub={profile?.status === "approved" ? "حساب معتمد — يمكنك نشر الكورسات" : "حسابك غير معتمد بعد — لا يمكن نشر كورسات"}
@@ -59,9 +81,9 @@ export default async function TeacherHome() {
       ) : null}
       <div className="grid-kpi" style={{ marginBottom: 16 }}>
         <StatTile href="/app/teacher/courses" label="كورساتي" value={courses.length} icon={<BookOpen size={17} />} hint={`${courses.filter((c) => c.status === "published").length} منشور · اضغط للتفاصيل`} go="الكورسات" />
-        <StatTile href="/app/teacher/students?seg=all" label="طلاب مشتركون" value={students} icon={<Users size={17} />} hint="اضغط تشوف بيانات الطلاب وتفلتر" go="الطلاب" />
+        <StatTile href="/app/teacher/students?seg=all" label="طلاب مشتركون" value={students} icon={<Users size={17} />} hint="اضغط تشوف بيانات الطلاب وتفلتر" go="الطلاب" trend={trendOf(newStudents7, newStudentsPrev)} />
         <StatTile href="/app/teacher/orders" label="طلبات تحتاج مراجعة" value={pendingOrders.length} icon={<Wallet size={17} />} hint="اشتراكات بانتظار التأكيد" go="الطلبات" />
-        <StatTile href="/app/teacher/orders?status=confirmed" label="إجمالي المؤكد" value={money(revenue)} icon={<ClipboardCheck size={17} />} hint="المبالغ تُحصَّل مباشرة عليك" go="المدفوعات" />
+        <StatTile href="/app/teacher/orders?status=confirmed" label="إجمالي المؤكد" value={money(revenue)} icon={<ClipboardCheck size={17} />} hint={`${money(revenue7)} منهم آخر ٧ أيام`} go="المدفوعات" trend={trendOf(revenue7, revenuePrev)} />
         <StatTile href="/app/teacher/students?seg=top" label="الأوائل" value={segCounts.top} icon={<TrendingUp size={17} />} hint="متوسط ٦٥٪ أو أعلى" go="اعرض" />
         <StatTile href="/app/teacher/students?seg=behind" label="متأخرون" value={segCounts.behind} icon={<Clock size={17} />} hint="متوسط أقل من ٦٠٪" go="اعرض" />
         <StatTile href="/app/teacher/students?seg=never" label="لم يدخلوا" value={segCounts.never} icon={<UserX size={17} />} hint="مشترك ولم يفتح أي محتوى" go="اعرض" />

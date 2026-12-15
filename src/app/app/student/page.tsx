@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/access";
 import { get, all } from "@/lib/db";
 import { courseProgress, enrolledCourses, nextUp, pendingTasks, recentResults, studentStats } from "@/lib/student";
 import { fmtDateTime, label, money } from "@/lib/format";
+import { RoleCard } from "@/components/RoleCard";
 
 export default async function StudentHome() {
   const user = await requireUser("/app/student");
@@ -19,6 +20,9 @@ export default async function StudentHome() {
   const tasks = pendingTasks(user.id).slice(0, 4);
   const results = recentResults(user.id, 3);
   const notifications = all<any>(`SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 3`, user.id);
+  const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString();
+  const done7 = get<any>(`SELECT COUNT(*) c FROM assessment_attempts WHERE student_user_id = ? AND status <> 'in_progress' AND submitted_at >= ?`, user.id, weekAgo)?.c ?? 0;
+  const donePrev = get<any>(`SELECT COUNT(*) c FROM assessment_attempts WHERE student_user_id = ? AND status <> 'in_progress' AND submitted_at >= ? AND submitted_at < ?`, user.id, new Date(Date.now() - 14 * 864e5).toISOString(), weekAgo)?.c ?? 0;
 
   if (profile && profile.status !== "approved") {
     return (
@@ -42,6 +46,7 @@ export default async function StudentHome() {
 
   return (
     <div className="page stack gap-16">
+      <RoleCard user={user} />
       <div className="row between wrap gap-12">
         <div>
           <h1 style={{ fontSize: "1.5rem" }}>أهلًا {user.full_name.split(" ")[0]} 👋</h1>
@@ -54,7 +59,7 @@ export default async function StudentHome() {
       <div className="grid-kpi">
         <StatTile href="/app/student/courses" label="كورساتي" value={stats.courses} icon={<BookOpen size={17} />} hint="كل الكورسات المشترك فيها" go="اعرض" />
         <StatTile href="/app/student/results" label="متوسط الدرجات" value={`${Math.round(stats.avg)}%`} icon={<Award size={17} />} hint="متوسط كل التقييمات المسلّمة" go="النتائج" />
-        <StatTile href="/app/student/results" label="تقييمات مسلّمة" value={stats.done} icon={<ClipboardList size={17} />} hint="اضغط تشوف كل محاولاتك" go="اعرض" />
+        <StatTile href="/app/student/results" label="تقييمات مسلّمة" value={stats.done} icon={<ClipboardList size={17} />} hint="اضغط تشوف كل محاولاتك" go="اعرض" trend={{ dir: done7 > donePrev ? "up" : done7 === donePrev ? "flat" : "down", text: `${done7} آخر ٧ أيام` }} />
         <StatTile href="/app/student/points" label="نقاطي" value={stats.points} icon={<Flame size={17} />} hint="نقاط تحفيزية لا تغيّر درجاتك" go="النقاط" />
       </div>
 

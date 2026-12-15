@@ -5,6 +5,7 @@ import { all } from "@/lib/db";
 import { courseProgress, enrolledCourses, studentStats } from "@/lib/student";
 import { fmtDateTime } from "@/lib/format";
 import { Users } from "lucide-react";
+import { RoleCard } from "@/components/RoleCard";
 
 export default async function ParentHome() {
   const user = await requireRoles(["parent"], "/app/parent");
@@ -15,6 +16,7 @@ export default async function ParentHome() {
   const active = links.filter((l) => l.status === "active");
   return (
     <div className="page">
+      <RoleCard user={user} />
       <PageHead title="لوحة ولي الأمر" sub="متابعة الأبناء المرتبطين فقط" actions={<Link href="/app/parent/link" className="btn btn-primary btn-sm">ربط طالب</Link>} />
       {links.some((l) => l.status === "pending") ? (
         <div style={{ marginBottom: 14 }}><Alert tone="warn">يوجد {links.filter((l) => l.status === "pending").length} طلب ربط بانتظار التأكيد.</Alert></div>

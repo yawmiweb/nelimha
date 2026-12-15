@@ -64,7 +64,11 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     `SELECT role, scope_type, scope_id FROM user_roles WHERE user_id = ?`, row.id
   );
   const priority: Role[] = ["admin", "support", "teacher", "academy", "teacher_team", "parent", "student"];
-  const primary = priority.find((r) => roles.some((x) => x.role === r)) ?? "student";
+  const preferred = jar.get("nelimha_active_role")?.value as Role | undefined;
+  const primary =
+    (preferred && roles.some((x) => x.role === preferred) ? preferred : undefined) ??
+    priority.find((r) => roles.some((x) => x.role === r)) ??
+    "student";
   return {
     id: row.id, full_name: row.full_name, phone: row.phone, email: row.email,
     status: row.status, phone_verified_at: row.phone_verified_at, roles, primary_role: primary,
