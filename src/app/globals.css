@@ -5,33 +5,34 @@
 }
 
 :root {
-  --bg: #f4f7f5;
-  --bg-2: #eef3f0;
+  /* لوحة ألوان مستوحاة من نموذج نِلِمّها المرجعي: أخضر غامق + ليمون */
+  --bg: #f5f7f4;
+  --bg-2: #eef3ee;
   --surface: #ffffff;
-  --surface-2: #f8faf9;
-  --ink: #0a1f1a;
-  --ink-2: #24352f;
-  --muted: #5f6f69;
-  --line: #e2e9e5;
-  --line-2: #cfdad4;
-  --primary: #0b6b57;
-  --primary-600: #095645;
-  --primary-soft: #e5f3ee;
-  --accent: #e79a2b;
-  --accent-soft: #fdf2e0;
-  --info: #2563eb;
-  --info-soft: #e8efff;
-  --danger: #cf3f3f;
-  --danger-soft: #fdeaea;
-  --success: #0f9d58;
-  --success-soft: #e6f7ee;
-  --shadow-sm: 0 1px 2px rgba(10, 31, 26, .06), 0 1px 3px rgba(10, 31, 26, .04);
-  --shadow-md: 0 4px 14px rgba(10, 31, 26, .07), 0 1px 3px rgba(10, 31, 26, .05);
-  --shadow-lg: 0 18px 50px rgba(10, 31, 26, .13);
+  --surface-2: #f8faf7;
+  --ink: #17251f;
+  --ink-2: #33463c;
+  --muted: #7a8981;
+  --line: #e8ede8;
+  --line-2: #d7e0d8;
+  --primary: #1c6b50;
+  --primary-600: #15583f;
+  --primary-soft: #eaf4ee;
+  --accent: #d8f27b;
+  --accent-soft: #f2f9d9;
+  --info: #4775bb;
+  --info-soft: #eaf0fa;
+  --danger: #c45751;
+  --danger-soft: #fbeceb;
+  --success: #1c8b5f;
+  --success-soft: #e8f6ee;
+  --shadow-sm: 0 3px 12px rgba(28, 60, 43, .05);
+  --shadow-md: 0 12px 30px rgba(24, 47, 36, .08);
+  --shadow-lg: 0 20px 46px rgba(16, 37, 31, .16);
   --r-sm: 10px;
-  --r: 14px;
-  --r-lg: 20px;
-  --r-xl: 28px;
+  --r: 12px;
+  --r-lg: 16px;
+  --r-xl: 22px;
 }
 
 * { box-sizing: border-box; }
@@ -423,3 +424,46 @@ fieldset { border: 0; margin: 0; padding: 0; }
   color: #e7efec; text-align: center; padding: 22px; border-radius: var(--r);
 }
 .blackout strong { font-size: 1rem; }
+
+
+/* ============================================================
+   v3 — لغة النموذج المرجعي: سايدبار أخضر غامق، ليمون للأزرار البارزة
+   ============================================================ */
+.role-student { --role: #1c6b50; --role-2: #2f8a68; --role-soft: #eaf4ee; }
+.role-teacher { --role: #1c6b50; --role-2: #2f8a68; --role-soft: #eaf4ee; }
+.role-academy { --role: #1c6b50; --role-2: #2f8a68; --role-soft: #eaf4ee; }
+.role-admin { --role: #1c6b50; --role-2: #2f8a68; --role-soft: #eaf4ee; }
+.role-parent { --role: #1c6b50; --role-2: #2f8a68; --role-soft: #eaf4ee; }
+
+.rail { background: #10251f; border-inline-end: 0; width: 258px; flex: 0 0 258px; }
+.rail-brand { color: #fff; padding-bottom: 18px; }
+.rail-brand .brand-mark { background: var(--accent); color: #17372b; }
+.rail-brand .muted, .rail-brand .xs { color: #93a99e !important; }
+.rail-group { color: #7f958a; }
+.rail-item { color: #b8c9bf; }
+.rail-item:hover { background: #1b3a2e; color: #fff; }
+.rail-item.active { background: var(--accent); color: #17372b; font-weight: 800; }
+.rail-item .count { background: #c45751; }
+.rail > div:last-child .rail-item { color: #b8c9bf; }
+
+.btn-primary { background: var(--primary); box-shadow: 0 5px 13px rgba(28, 107, 80, .18); }
+.btn-primary:hover { background: var(--primary-600); }
+.btn-accent, .btn-lime { background: var(--accent); color: #17372b; }
+.btn-accent:hover, .btn-lime:hover { background: #cbe967; }
+.btn-secondary { background: var(--primary-soft); color: var(--primary); }
+
+.appbar { background: #fff; color: var(--ink); box-shadow: none; border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
+.appbar-search { background: #f3f6f2; box-shadow: none; border: 1px solid var(--line); }
+.appbar-btn { background: #f3f6f2; color: var(--ink-2); }
+.appbar-btn:hover { background: #e9efe8; }
+.appbar-chip { background: var(--accent-soft); color: #3d5a1f; box-shadow: none; border: 1px solid #e6efc8; }
+.appbar .avatar-ring { background: var(--primary); color: #fff; box-shadow: none; }
+.appbar-badge { background: #c45751; }
+.appbar-ticker { background: var(--primary-soft); color: #235a44; border-radius: 10px; }
+.stat-tile { border-radius: 15px; }
+.stat-tile .st-ico { background: #eef5ef; color: var(--primary); }
+.stat-tile .st-go { color: var(--primary); }
+.chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.support-bubble { background: var(--primary); }
+.lecture-hero { background: linear-gradient(135deg, #10251f, #1c6b50 70%, #2f8a68); }
+.cover-fallback { background: linear-gradient(135deg, #10251f, #1c6b50); }
