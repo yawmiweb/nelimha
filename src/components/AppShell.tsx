@@ -136,6 +136,7 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
       user={{
         name: user.full_name,
         phone: user.phone ?? undefined,
+        avatarUrl: (user as any).avatar_asset_id ? `/api/files/${(user as any).avatar_asset_id}` : undefined,
         role,
         roleLabel: ROLE_LABELS[role] ?? "مستخدم",
         unread,

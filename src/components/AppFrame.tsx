@@ -12,7 +12,7 @@ import {
 export interface NavItem { href: string; label: string; icon: string; count?: number }
 export interface NavGroup { label: string; items: NavItem[] }
 export interface FrameUser {
-  name: string; roleLabel: string; role: string; phone?: string;
+  name: string; roleLabel: string; role: string; phone?: string; avatarUrl?: string;
   unread: number; notificationsHref: string; points?: number; walletLabel?: string; walletHref?: string;
 }
 
@@ -118,7 +118,9 @@ export function AppFrame({
               <Bell size={18} />
               {user.unread > 0 ? <span className="appbar-badge">{user.unread}</span> : null}
             </Link>
-            <Link href={homeHref} className="avatar-ring" aria-label={user.name} title={user.name}>{initials || "ن"}</Link>
+            <Link href={homeHref} className="avatar-ring" aria-label={user.name} title={user.name}>
+              {user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : (initials || "ن")}
+            </Link>
           </div>
           {ticker ? (
             <div className="appbar-ticker">

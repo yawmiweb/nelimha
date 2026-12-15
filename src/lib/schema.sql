@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS users (
   full_name TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'active',      -- active | suspended
   phone_verified_at TEXT,
+  avatar_asset_id TEXT,
   created_at TEXT NOT NULL
 );
 

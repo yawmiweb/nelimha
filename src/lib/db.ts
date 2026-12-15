@@ -35,6 +35,14 @@ function applySchema(conn: Database.Database) {
   }
 }
 
+// أعمدة اتضافت بعد أول نسخة من المخطط — بنضيفها بهدوء لو مش موجودة.
+function ensureColumns(conn: Database.Database) {
+  const add = (table: string, column: string, type: string) => {
+    try { conn.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`); } catch {}
+  };
+  add("users", "avatar_asset_id", "TEXT");
+}
+
 function openDb(): Database.Database {
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   const conn = new Database(DB_PATH);
@@ -42,6 +50,7 @@ function openDb(): Database.Database {
   conn.pragma("journal_mode = WAL");
   conn.pragma("foreign_keys = ON");
   applySchema(conn);
+  ensureColumns(conn);
   return conn;
 }
 

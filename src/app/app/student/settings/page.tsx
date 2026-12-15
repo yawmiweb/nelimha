@@ -1,3 +1,4 @@
+import { AvatarForm } from "@/components/AvatarForm";
 import { Alert, PageHead } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireUser } from "@/lib/access";
@@ -12,10 +13,11 @@ const TYPES: [string, string][] = [
   ["reminder", "تذكيرات المواعيد"],
 ];
 
-export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
   const user = await requireUser("/app/student/settings");
   const prefs = all<any>(`SELECT * FROM notification_preferences WHERE user_id = ? AND channel = 'in_app'`, user.id);
+  const me = get<any>(`SELECT avatar_asset_id FROM users WHERE id = ?`, user.id);
   const profile = get<any>(`SELECT sp.*, g.name_ar AS grade_name, s.name_ar AS system_name FROM student_profiles sp
     LEFT JOIN grade_levels g ON g.id = sp.grade_level_id LEFT JOIN education_systems s ON s.id = sp.education_system_id WHERE sp.user_id = ?`, user.id);
 
@@ -23,6 +25,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     <div className="page" style={{ maxWidth: 760 }}>
       <PageHead title="الإعدادات والخصوصية" sub="بياناتك وتفضيلات الإشعارات" />
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم حفظ التفضيلات.</Alert></div> : null}
+      {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
+      <div className="card card-pad stack gap-12" style={{ marginBottom: 16 }}>
+        <h3 style={{ fontSize: "1rem" }}>صورة البروفايل</h3>
+        <AvatarForm back="/app/student/settings" currentUrl={me?.avatar_asset_id ? `/api/files/${me.avatar_asset_id}` : null} />
+      </div>
       <div className="card card-pad stack gap-8" style={{ marginBottom: 16 }}>
         <h3 style={{ fontSize: "1rem" }}>بياناتي</h3>
         <div className="row between small"><span className="muted">الاسم</span><span className="strong">{user.full_name}</span></div>

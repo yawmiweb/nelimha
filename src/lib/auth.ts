@@ -14,6 +14,7 @@ export interface SessionUser {
   email: string | null;
   status: string;
   phone_verified_at: string | null;
+  avatar_asset_id?: string | null;
   roles: { role: Role; scope_type: string; scope_id: string | null }[];
   primary_role: Role;
 }
@@ -71,7 +72,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     "student";
   return {
     id: row.id, full_name: row.full_name, phone: row.phone, email: row.email,
-    status: row.status, phone_verified_at: row.phone_verified_at, roles, primary_role: primary,
+    status: row.status, phone_verified_at: row.phone_verified_at, avatar_asset_id: row.avatar_asset_id ?? null, roles, primary_role: primary,
   };
 }
 

@@ -1,3 +1,4 @@
+import { AvatarForm } from "@/components/AvatarForm";
 import { Alert, PageHead } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
@@ -7,6 +8,7 @@ import { saveProfileAction } from "../actions";
 export default async function TeacherProfile({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
   const user = await requireRoles(["teacher"], "/app/teacher/profile");
+  const me = get<any>(`SELECT avatar_asset_id FROM users WHERE id = ?`, user.id);
   const profile = get<any>(`SELECT * FROM teacher_profiles WHERE user_id = ?`, user.id);
   const channels = all<any>(`SELECT * FROM teacher_support_channels WHERE teacher_user_id = ?`, user.id);
   const ch = (kind: string) => channels.find((c) => c.kind === kind)?.value ?? "";
@@ -15,6 +17,10 @@ export default async function TeacherProfile({ searchParams }: { searchParams: P
       <PageHead title="صفحتي العامة" sub="ما يراه الطلاب في صفحتك وصفحة كورساتك" />
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ.</Alert></div> : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
+      <div className="card card-pad stack gap-12" style={{ marginBottom: 16 }}>
+        <h3 style={{ fontSize: "1rem" }}>صورة البروفايل</h3>
+        <AvatarForm back="/app/teacher/profile" currentUrl={me?.avatar_asset_id ? `/api/files/${me.avatar_asset_id}` : null} />
+      </div>
       {profile && profile.status !== "approved" ? <div style={{ marginBottom: 14 }}><Alert tone="warn">حسابك {profile.status === "pending" ? "قيد الاعتماد" : profile.status}. النشر متاح بعد الاعتماد.</Alert></div> : null}
       <form noValidate action={saveProfileAction} className="card card-pad form-grid-1">
         <div className="form-grid">

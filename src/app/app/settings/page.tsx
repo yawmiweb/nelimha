@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AvatarForm } from "@/components/AvatarForm";
 import { Alert, PageHead } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireUser } from "@/lib/access";
@@ -40,17 +41,23 @@ const ROLE_SHORTCUTS: Record<string, { href: string; label: string; hint: string
   ],
 };
 
-export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
   const user = await requireUser("/app/settings");
   const prefs = all<any>(`SELECT * FROM notification_preferences WHERE user_id = ? AND channel = 'in_app'`, user.id);
   const shortcuts = ROLE_SHORTCUTS[user.primary_role] ?? [];
-  const account = get<any>(`SELECT full_name, phone, email, created_at FROM users WHERE id = ?`, user.id);
+  const account = get<any>(`SELECT full_name, phone, email, created_at, avatar_asset_id FROM users WHERE id = ?`, user.id);
 
   return (
     <div className="page stack gap-16" style={{ maxWidth: 860 }}>
       <PageHead title="الإعدادات" sub="بياناتك، إشعاراتك، واختصارات حسابك" />
       {sp.saved ? <Alert tone="success">تم الحفظ.</Alert> : null}
+      {sp.error ? <Alert tone="danger">{sp.error}</Alert> : null}
+
+      <section className="card card-pad stack gap-12">
+        <h3 style={{ fontSize: "1rem" }}>صورة البروفايل</h3>
+        <AvatarForm back="/app/settings" currentUrl={account.avatar_asset_id ? `/api/files/${account.avatar_asset_id}` : null} />
+      </section>
 
       <section className="card card-pad stack gap-8">
         <h3 style={{ fontSize: "1rem" }}>بيانات الحساب</h3>
