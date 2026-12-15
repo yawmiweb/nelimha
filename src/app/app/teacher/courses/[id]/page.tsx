@@ -7,7 +7,7 @@ import { all, get } from "@/lib/db";
 import { courseTree } from "@/lib/content";
 import { branches, grades, subjects } from "@/lib/catalog";
 import {
-  addLectureAction, addUnitAction, deleteLectureAction, toggleCoursePublishAction,
+  addLectureAction, addUnitAction, createCourseAssessmentAction, deleteLectureAction, toggleCoursePublishAction,
   toggleLecturePublishAction, updateCourseAction, manualUnlockAction,
 } from "../../actions";
 import { fmtDateTime, money } from "@/lib/format";
@@ -93,8 +93,19 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
 
           <section className="card">
             <div className="card-head"><h3>التقييمات</h3></div>
+            <form action={createCourseAssessmentAction} className="row gap-8 wrap" style={{ padding: "12px 14px", borderBottom: "1px solid var(--line)" }}>
+              <input type="hidden" name="courseId" value={course.id} />
+              <input className="input" name="title" placeholder="اسم الواجب أو الامتحان" required style={{ flex: "1 1 200px", minWidth: 160 }} />
+              <select className="input" name="kind" defaultValue="homework" style={{ flex: "0 0 120px" }}>
+                <option value="homework">واجب</option>
+                <option value="exam">امتحان</option>
+                <option value="quiz">تدريب</option>
+              </select>
+              <SubmitButton className="btn btn-primary btn-sm">إنشاء</SubmitButton>
+            </form>
             <div className="card-body stack gap-8">
-              {assessments.length === 0 ? <p className="small muted">لا تقييمات. أضف تقييمًا من داخل المحاضرة.</p> : assessments.map((a) => (
+              <p className="xs muted">بعد الإنشاء ارفع ملف الـ PDF من داخل التقييم: كل صفحة تتحول لسؤال، وبعدها اضبط مفتاح الإجابة وانشر.</p>
+              {assessments.length === 0 ? <p className="small muted">لا تقييمات بعد — أنشئ أول واحد من الفورم فوق.</p> : assessments.map((a) => (
                 <Link key={a.id} href={`/app/teacher/assessments/${a.id}`} className="soft-panel row between gap-8 hoverable">
                   <span className="small strong">{a.title}</span>
                   <StatusBadge value={a.status} />

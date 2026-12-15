@@ -188,6 +188,23 @@ export async function addItemAction(formData: FormData) {
   redirect(`/app/teacher/lectures/${section.lecture_id}?saved=1`);
 }
 
+/** إنشاء واجب/امتحان من صفحة الكورس مباشرة — بعدها يرفع المدرس الـ PDF من داخل التقييم */
+export async function createCourseAssessmentAction(formData: FormData) {
+  const user = await teacherUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "exams");
+  const title = String(formData.get("title") ?? "").trim();
+  if (!title) redirect(`/app/teacher/courses/${courseId}?error=${encodeURIComponent("اكتب اسم الواجب أو الامتحان")}`);
+  const created = createAssessment({
+    courseId, teacherId: course.teacher_user_id, title,
+    kind: String(formData.get("kind") ?? "homework"),
+  });
+  audit(user.id, "assessment.create", "assessment", created.assessmentId, { title });
+  revalidatePath(`/app/teacher/courses/${courseId}`);
+  redirect(`/app/teacher/assessments/${created.assessmentId}?saved=1`);
+}
+
 export async function deleteItemAction(formData: FormData) {
   const user = await teacherUser();
   const itemId = String(formData.get("itemId") ?? "");
