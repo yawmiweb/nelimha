@@ -36,15 +36,15 @@ export default async function AttemptsPage({ params, searchParams }: { params: P
       {attempts.length === 0 ? <div className="card"><Empty title="لا محاولات بعد" icon={<ClipboardList size={20} />} /></div> : (
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>الطالب</th><th>المحاولة</th><th>التسليم</th><th>الدرجة</th><th>صحيح/خطأ/بلا إجابة</th><th>الحالة</th><th>التفاصيل</th></tr></thead>
+            <thead><tr><th>الطالب</th><th>المحاولة</th><th>التسليم</th><th>الدرجة</th><th>صح / خطأ / فراغ</th><th>الحالة</th><th>التفاصيل</th></tr></thead>
             <tbody>
               {attempts.map((a) => (
                 <tr key={a.id}>
                   <td className="strong">{a.full_name}</td>
                   <td>{a.attempt_no}</td>
                   <td className="small muted">{fmtDateTime(a.submitted_at ?? a.started_at)}</td>
-                  <td className="strong">{a.status === "in_progress" ? "—" : `${Math.round(a.score ?? 0)} / ${Math.round(a.max_score ?? 0)}`}</td>
-                  <td className="small">{a.correct_count ?? 0} / {a.wrong_count ?? 0} / {a.unanswered_count ?? 0}</td>
+                  <td className="strong">{a.status === "in_progress" ? "—" : <span dir="ltr">{Math.round(a.score ?? 0)} / {Math.round(a.max_score ?? 0)}</span>}</td>
+                  <td className="small">{a.correct_count ?? 0} صح · {a.wrong_count ?? 0} خطأ · {a.unanswered_count ?? 0} فراغ</td>
                   <td><StatusBadge value={a.status} /></td>
                   <td className="small muted mono">{a.id}</td>
                 </tr>
