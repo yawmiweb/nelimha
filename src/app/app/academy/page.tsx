@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { KPI, PageHead, StatusBadge } from "@/components/ui";
+import { BookOpen, MapPin, Users, Wallet } from "lucide-react";
+import { PageHead, StatusBadge } from "@/components/ui";
+import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { money } from "@/lib/format";
@@ -26,10 +28,10 @@ export default async function AcademyHome() {
         actions={<Link href="/app/teacher/courses" className="btn btn-primary btn-sm">إدارة الكورسات</Link>}
       />
       <div className="grid-kpi" style={{ marginBottom: 16 }}>
-        <KPI label="الفروع" value={branches.length} />
-        <KPI label="الكورسات" value={courses.length} hint={`${courses.filter((c) => c.status === "published").length} منشور`} />
-        <KPI label="طلاب مشتركون" value={students} />
-        <KPI label="إجمالي المؤكد" value={money(revenue)} />
+        <StatTile href="/app/academy/branches" label="الفروع" value={branches.length} icon={<MapPin size={17} />} hint="اضغط لإدارة الفروع" go="الفروع" />
+        <StatTile href="/app/academy/courses" label="الكورسات" value={courses.length} icon={<BookOpen size={17} />} hint={`${courses.filter((c) => c.status === "published").length} منشور`} go="الكورسات" />
+        <StatTile href="/app/academy/courses" label="طلاب مشتركون" value={students} icon={<Users size={17} />} hint="موزعين على كورسات الأكاديمية" go="اعرض" />
+        <StatTile href="/app/academy/orders" label="إجمالي المؤكد" value={money(revenue)} icon={<Wallet size={17} />} hint="كل الاشتراكات المؤكدة" go="الطلبات" />
       </div>
       <div className="grid-2">
         <section className="card">

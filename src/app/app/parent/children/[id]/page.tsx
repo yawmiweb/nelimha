@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { KPI, PageHead, Progress, StatusBadge } from "@/components/ui";
+import { PageHead, Progress, StatusBadge } from "@/components/ui";
+import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { courseProgress, enrolledCourses, studentStats } from "@/lib/student";
 import { fmtDateTime, label } from "@/lib/format";
+import { BookOpen, ClipboardList, Percent, ShieldCheck } from "lucide-react";
 
 export default async function ChildPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -25,10 +27,10 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
     <div className="page">
       <PageHead title={child?.full_name ?? "الطالب"} sub={`${child?.system_name ?? ""} · ${child?.grade_name ?? ""}`} actions={<Link href="/app/parent" className="btn btn-outline btn-sm">رجوع</Link>} />
       <div className="grid-kpi" style={{ marginBottom: 16 }}>
-        <KPI label="متوسط الدرجات" value={`${Math.round(stats.avg)}%`} />
-        <KPI label="تقييمات مسلّمة" value={stats.done} />
-        <KPI label="كورسات مشترك بها" value={courses.length} />
-        <KPI label="حالة الحساب" value={<StatusBadge value={child?.status} />} />
+        <StatTile label="متوسط الدرجات" value={`${Math.round(stats.avg)}%`} icon={<Percent size={17} />} hint="متوسط كل التقييمات المسلّمة" />
+        <StatTile label="تقييمات مسلّمة" value={stats.done} icon={<ClipboardList size={17} />} hint="محاولات مصححة" />
+        <StatTile label="كورسات مشترك بها" value={courses.length} icon={<BookOpen size={17} />} hint="كل الكورسات النشطة" />
+        <StatTile label="حالة الحساب" value={<StatusBadge value={child?.status} />} icon={<ShieldCheck size={17} />} hint="حالة حساب الطالب" />
       </div>
       <div className="grid-2">
         <section className="card">

@@ -671,3 +671,7 @@ input.input[dir="ltr"] { text-align: left; }
 .st-trend.up { background: #efe8ff; color: #4a2bb0; }
 .st-trend.down { background: #fdeee4; color: #9a4b12; }
 .st-trend.flat { background: var(--line); color: var(--muted); }
+
+/* المربع الإحصائي الثابت (بدون رابط) — نفس شكل المربعات القابلة للضغط */
+.stat-tile.static { cursor: default; }
+.stat-tile.static:hover { box-shadow: 0 10px 28px rgba(60,40,90,.06); }

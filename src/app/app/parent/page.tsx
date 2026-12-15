@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { Alert, Empty, KPI, PageHead, Progress, StatusBadge } from "@/components/ui";
+import { Alert, Empty, PageHead, Progress, StatusBadge } from "@/components/ui";
+import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { courseProgress, enrolledCourses, studentStats } from "@/lib/student";
 import { fmtDateTime } from "@/lib/format";
-import { Users } from "lucide-react";
+import { BookOpen, ClipboardList, Flame, Percent, Users } from "lucide-react";
 import { RoleCard } from "@/components/RoleCard";
 
 export default async function ParentHome() {
@@ -51,10 +52,10 @@ export default async function ParentHome() {
                 </div>
                 <div className="card-body">
                   <div className="grid-kpi" style={{ marginBottom: 12 }}>
-                    <KPI label="متوسط الدرجات" value={`${Math.round(stats.avg)}%`} />
-                    <KPI label="تقييمات مسلّمة" value={stats.done} />
-                    <KPI label="كورسات" value={stats.courses} />
-                    <KPI label="نقاط" value={stats.points} />
+                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label="متوسط الدرجات" value={`${Math.round(stats.avg)}%`} icon={<Percent size={17} />} hint="متوسط كل التقييمات" go="التفاصيل" />
+                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label="تقييمات مسلّمة" value={stats.done} icon={<ClipboardList size={17} />} hint="اضغط تشوف المحاولات" go="اعرض" />
+                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label="كورسات" value={stats.courses} icon={<BookOpen size={17} />} hint="الكورسات المشترك فيها" go="اعرض" />
+                    <StatTile label="نقاط" value={stats.points} icon={<Flame size={17} />} hint="نقاط تحفيزية" />
                   </div>
                   <div className="grid-2">
                     <div className="stack gap-8">
