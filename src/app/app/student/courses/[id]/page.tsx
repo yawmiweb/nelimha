@@ -126,7 +126,7 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
               {support?.reply_note ? support.reply_note : "ابعت سؤالك والمدرس هيرد عليك هنا."}
             </p>
             {support?.whatsapp ? (
-              <a className="btn btn-outline btn-sm" href={`https://wa.me/2${String(support.whatsapp).replace(/^0/, "")}`} target="_blank" rel="noreferrer" style={{ marginBottom: 10 }}>
+              <a className="btn btn-outline btn-sm" href={`https://wa.me/20${String(support.whatsapp).replace(/^0+/, "")}`} target="_blank" rel="noreferrer" style={{ marginBottom: 10 }}>
                 واتساب المدرس
               </a>
             ) : null}
