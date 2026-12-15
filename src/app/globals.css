@@ -233,8 +233,8 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .q-chip.answered { background: var(--primary-soft); border-color: #b9dfd2; color: var(--primary-600); }
 .q-chip.current { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(11,107,87,.3); }
 .q-frame { background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
-.q-image-wrap { position: relative; background: #f3f4f6; overflow: auto; max-height: 62vh; touch-action: pan-x pan-y; }
-.q-image { display: block; width: 100%; height: auto; transition: transform .12s ease; transform-origin: center top; }
+.q-image-wrap { position: relative; background: #f4f1fb; overflow: auto; height: 62vh; max-height: 62vh; display: grid; place-items: start center; touch-action: pan-x pan-y; }
+.q-image { display: block; width: auto; max-width: 100%; max-height: 100%; height: auto; object-fit: contain; transition: transform .12s ease; transform-origin: center top; }
 .option-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border-radius: var(--r); border: 1.5px solid var(--line-2); background: #fff; cursor: pointer; font-weight: 700; font-size: 1rem; transition: .14s ease; text-align: start; }
 .option-btn:hover { border-color: var(--primary); background: #f6fbf9; }
 .option-btn.selected { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-600); box-shadow: 0 4px 12px rgba(11,107,87,.12); }
@@ -243,8 +243,8 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .solve-bar { position: sticky; bottom: 0; z-index: 20; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-top: 1px solid var(--line); padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); }
 .fullscreen-img { position: fixed; inset: 0; z-index: 80; background: #0b1210; display: flex; align-items: center; justify-content: center; overflow: auto; padding: 8px; }
 .tpl-compact .option-btn { padding: 10px 14px; min-height: 48px; }
-.tpl-compact .q-image-wrap { max-height: 46vh; }
-.tpl-focus .q-image-wrap { max-height: 68vh; }
+.tpl-compact .q-image-wrap { height: 46vh; max-height: 46vh; }
+.tpl-focus .q-image-wrap { height: 68vh; max-height: 68vh; }
 .tpl-focus .option-btn { min-height: 60px; font-size: 1.06rem; }
 
 /* answer review */
