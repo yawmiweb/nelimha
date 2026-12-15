@@ -467,3 +467,74 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .support-bubble { background: var(--primary); }
 .lecture-hero { background: linear-gradient(135deg, #10251f, #1c6b50 70%, #2f8a68); }
 .cover-fallback { background: linear-gradient(135deg, #10251f, #1c6b50); }
+
+/* ============================================================
+   v4 — هوية الأزرار والمساحات: شكل خاص بنِلِمّها، مش أزرار قوالب
+   ============================================================ */
+:root {
+  --btn-r: 13px;
+  --btn-h: 44px;
+  --ease: cubic-bezier(.22, .61, .36, 1);
+}
+
+/* الأزرار: شكل واحد ثابت + طبقة ظل سفلي + أيقونة اختيارية */
+.btn {
+  min-height: var(--btn-h);
+  padding: 0 20px;
+  border-radius: var(--btn-r);
+  font-weight: 800;
+  font-size: .9rem;
+  letter-spacing: -.1px;
+  gap: 9px;
+  box-shadow: 0 1px 0 rgba(16, 37, 31, .04), 0 6px 16px rgba(16, 37, 31, .06);
+  transition: background .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease), transform .18s var(--ease), border-color .18s var(--ease);
+}
+.btn svg { width: 17px; height: 17px; stroke-width: 2; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(1px); box-shadow: 0 1px 2px rgba(16, 37, 31, .1); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .5; box-shadow: none; transform: none; cursor: not-allowed; }
+
+.btn-primary {
+  background: linear-gradient(180deg, #20795b, #1c6b50);
+  border-color: #175a43;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 8px 18px rgba(28,107,80,.22);
+}
+.btn-primary:hover { background: linear-gradient(180deg, #23855f, #1b6449); }
+
+/* الزر المميز (ليمون) — للفعل الأساسي الواحد في الشاشة */
+.btn-accent, .btn-lime {
+  background: linear-gradient(180deg, #e2f79a, #d8f27b);
+  color: #17372b; border-color: #c7e166;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 8px 18px rgba(216,242,123,.35);
+}
+.btn-accent:hover, .btn-lime:hover { background: linear-gradient(180deg, #d9f186, #cbe967); }
+
+.btn-outline { background: #fff; border-color: var(--line-2); color: var(--ink-2); }
+.btn-outline:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+.btn-ghost { background: transparent; box-shadow: none; color: var(--ink-2); }
+.btn-ghost:hover { background: #eef3ee; }
+.btn-secondary { background: var(--primary-soft); color: var(--primary); border-color: #d9ebe0; box-shadow: none; }
+.btn-secondary:hover { background: #dff0e6; }
+.btn-danger { background: linear-gradient(180deg, #cf625c, #c45751); border-color: #ad4a45; color: #fff; }
+
+.btn-sm { min-height: 34px; padding: 0 13px; font-size: .8rem; border-radius: 10px; }
+.btn-sm svg { width: 14px; height: 14px; }
+.btn-lg { min-height: 50px; padding: 0 24px; font-size: .98rem; border-radius: 15px; }
+.btn-xl { min-height: 56px; padding: 0 28px; font-size: 1.02rem; border-radius: 16px; }
+.btn-icon { min-height: var(--btn-h); width: var(--btn-h); padding: 0; border-radius: 12px; }
+
+/* إيقاع المسافات والنصوص */
+.page, .page-wrap { display: flex; flex-direction: column; gap: 18px; }
+.page-wrap { padding: 20px 20px 96px; }
+h1, h2, h3 { letter-spacing: -.4px; }
+.stat-tile .st-val, .table td.strong, .mono { font-variant-numeric: tabular-nums; }
+.card { border-radius: 16px; }
+.card-head { padding: 14px 18px; }
+.card-body { padding: 18px; }
+.section-title { font-size: .78rem; font-weight: 800; color: var(--muted); letter-spacing: .4px; margin-bottom: 8px; }
+
+/* حركة هادئة */
+* { transition-duration: .18s; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
