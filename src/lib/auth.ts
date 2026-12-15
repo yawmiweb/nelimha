@@ -1,0 +1,113 @@
+import crypto from "node:crypto";
+import { cookies } from "next/headers";
+import { all, get, id, nowIso, run } from "./db";
+
+export const SESSION_COOKIE = process.env.SESSION_COOKIE ?? "nelimha_session";
+const SESSION_DAYS = 30;
+
+export type Role = "student" | "parent" | "teacher" | "teacher_team" | "academy" | "admin" | "support";
+
+export interface SessionUser {
+  id: string;
+  full_name: string;
+  phone: string | null;
+  email: string | null;
+  status: string;
+  phone_verified_at: string | null;
+  roles: { role: Role; scope_type: string; scope_id: string | null }[];
+  primary_role: Role;
+}
+
+export { hashPassword, verifyPassword } from "./password";
+
+/* ---------- sessions ---------- */
+function sha256(v: string) {
+  return crypto.createHash("sha256").update(v).digest("hex");
+}
+
+export async function createSession(userId: string, userAgent?: string | null) {
+  const token = crypto.randomBytes(32).toString("hex");
+  const expires = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString();
+  run(
+    `INSERT INTO sessions (id, user_id, token_hash, user_agent, created_at, expires_at, last_seen_at) VALUES (?,?,?,?,?,?,?)`,
+    id("ses"), userId, sha256(token), userAgent ?? null, nowIso(), expires, nowIso()
+  );
+  const jar = await cookies();
+  jar.set(SESSION_COOKIE, token, {
+    httpOnly: true, sameSite: "lax", path: "/", expires: new Date(expires),
+    secure: (process.env.APP_URL ?? "").startsWith("https"),
+  });
+}
+
+export async function destroySession() {
+  const jar = await cookies();
+  const token = jar.get(SESSION_COOKIE)?.value;
+  if (token) run(`DELETE FROM sessions WHERE token_hash = ?`, sha256(token));
+  jar.delete(SESSION_COOKIE);
+}
+
+export async function getSessionUser(): Promise<SessionUser | null> {
+  const jar = await cookies();
+  const token = jar.get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+  const row = get<any>(
+    `SELECT u.*, s.id AS session_id, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id
+     WHERE s.token_hash = ?`, sha256(token)
+  );
+  if (!row) return null;
+  if (new Date(row.expires_at).getTime() < Date.now()) {
+    run(`DELETE FROM sessions WHERE id = ?`, row.session_id);
+    return null;
+  }
+  if (row.status !== "active") return null;
+  const roles = all<{ role: Role; scope_type: string; scope_id: string | null }>(
+    `SELECT role, scope_type, scope_id FROM user_roles WHERE user_id = ?`, row.id
+  );
+  const priority: Role[] = ["admin", "support", "teacher", "academy", "teacher_team", "parent", "student"];
+  const primary = priority.find((r) => roles.some((x) => x.role === r)) ?? "student";
+  return {
+    id: row.id, full_name: row.full_name, phone: row.phone, email: row.email,
+    status: row.status, phone_verified_at: row.phone_verified_at, roles, primary_role: primary,
+  };
+}
+
+export function hasRole(user: SessionUser | null, ...roles: Role[]): boolean {
+  if (!user) return false;
+  return user.roles.some((r) => roles.includes(r.role));
+}
+
+/* ---------- OTP (sandbox) ---------- */
+export const OTP_SANDBOX = process.env.OTP_SANDBOX !== "false";
+
+export function requestOtp(phone: string) {
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const expires = new Date(Date.now() + 10 * 60_000).toISOString();
+  const recent = get<any>(`SELECT created_at FROM otp_codes WHERE phone = ? ORDER BY created_at DESC LIMIT 1`, phone);
+  if (recent && Date.now() - new Date(recent.created_at).getTime() < 30_000) {
+    return { ok: false as const, error: "تم إرسال رمز قبل قليل. انتظر ٣٠ ثانية قبل إعادة المحاولة." };
+  }
+  run(`INSERT INTO otp_codes (id, phone, code_hash, purpose, expires_at, created_at) VALUES (?,?,?,?,?,?)`,
+    id("otp"), phone, sha256(code), "verify_phone", expires, nowIso());
+  // في الإنتاج: هنا يُستدعى مزود SMS. لا نعلن الإرسال إن لم يتم.
+  return { ok: true as const, code: OTP_SANDBOX ? code : null };
+}
+
+export const SANDBOX_OTP_CODE = "123456";
+
+export function verifyOtp(phone: string, code: string) {
+  // وضع Sandbox للتطوير فقط: رمز ثابت معروف. في الإنتاج يجب ضبط مزود SMS وإطفاء OTP_SANDBOX.
+  if (OTP_SANDBOX && code.trim() === SANDBOX_OTP_CODE) {
+    run(`UPDATE otp_codes SET consumed_at = ? WHERE phone = ? AND consumed_at IS NULL`, nowIso(), phone);
+    return { ok: true as const };
+  }
+  const row = get<any>(`SELECT * FROM otp_codes WHERE phone = ? AND consumed_at IS NULL ORDER BY created_at DESC LIMIT 1`, phone);
+  if (!row) return { ok: false as const, error: "لا يوجد رمز فعال لهذا الرقم." };
+  if (new Date(row.expires_at).getTime() < Date.now()) return { ok: false as const, error: "انتهت صلاحية الرمز. اطلب رمزًا جديدًا." };
+  if (row.attempts >= 5) return { ok: false as const, error: "تجاوزت عدد المحاولات. اطلب رمزًا جديدًا." };
+  if (row.code_hash !== sha256(code)) {
+    run(`UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ?`, row.id);
+    return { ok: false as const, error: "الرمز غير صحيح." };
+  }
+  run(`UPDATE otp_codes SET consumed_at = ? WHERE id = ?`, nowIso(), row.id);
+  return { ok: true as const };
+}

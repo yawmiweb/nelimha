@@ -1,0 +1,111 @@
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { get, id, nowIso, run } from "./db";
+import type { AssetRow } from "./access";
+
+export const UPLOAD_DIR = process.env.UPLOAD_DIR ?? path.join(process.cwd(), "data", "uploads");
+const MAX_BYTES = 40 * 1024 * 1024;
+
+const KIND_BY_EXT: Record<string, { mime: string; kind: string }> = {
+  pdf: { mime: "application/pdf", kind: "pdf" },
+  png: { mime: "image/png", kind: "image" },
+  jpg: { mime: "image/jpeg", kind: "image" },
+  jpeg: { mime: "image/jpeg", kind: "image" },
+  webp: { mime: "image/webp", kind: "image" },
+  mp4: { mime: "video/mp4", kind: "video" },
+  webm: { mime: "video/webm", kind: "video" },
+  mp3: { mime: "audio/mpeg", kind: "audio" },
+  m4a: { mime: "audio/mp4", kind: "audio" },
+};
+
+export function sniff(buf: Buffer): string | null {
+  if (buf.length < 12) return null;
+  if (buf.subarray(0, 4).toString() === "%PDF") return "pdf";
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return "png";
+  if (buf[0] === 0xff && buf[1] === 0xd8) return "jpg";
+  if (buf.subarray(0, 4).toString() === "RIFF" && buf.subarray(8, 12).toString() === "WEBP") return "webp";
+  if (buf.subarray(4, 8).toString() === "ftyp") return "mp4";
+  if (buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3) return "webm";
+  if (buf.subarray(0, 3).toString() === "ID3") return "mp3";
+  return null;
+}
+
+export interface SaveOptions { ownerId: string | null; policy?: string; courseId?: string | null; originalName?: string }
+
+export function saveBuffer(buf: Buffer, opts: SaveOptions): AssetRow {
+  if (buf.length > MAX_BYTES) throw new Error("حجم الملف أكبر من الحد المسموح (40 ميجابايت).");
+  const sniffed = sniff(buf);
+  if (!sniffed) throw new Error("نوع الملف غير مدعوم. المسموح: PDF، صور، فيديو MP4/WebM، صوت.");
+  const meta = KIND_BY_EXT[sniffed] ?? { mime: "application/octet-stream", kind: "other" };
+  const assetId = id("ast");
+  const dir = path.join(UPLOAD_DIR, assetId.slice(0, 2));
+  fs.mkdirSync(dir, { recursive: true });
+  const storagePath = path.join(dir, `${assetId}.${sniffed}`);
+  fs.writeFileSync(storagePath, buf);
+  const pageCount = sniffed === "pdf" ? countPdfPages(storagePath) : null;
+  run(
+    `INSERT INTO media_assets (id, owner_user_id, kind, access_policy, course_id, storage_path, mime, byte_size, original_name, page_count, created_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+    assetId, opts.ownerId, meta.kind, opts.policy ?? "private", opts.courseId ?? null,
+    storagePath, meta.mime, buf.length, opts.originalName ?? null, pageCount, nowIso()
+  );
+  return get<AssetRow>(`SELECT * FROM media_assets WHERE id = ?`, assetId)!;
+}
+
+export async function saveUpload(file: File | null, opts: SaveOptions): Promise<AssetRow | null> {
+  if (!file || typeof file === "string" || file.size === 0) return null;
+  const buf = Buffer.from(await file.arrayBuffer());
+  return saveBuffer(buf, { ...opts, originalName: opts.originalName ?? file.name });
+}
+
+export function countPdfPages(filePath: string): number {
+  try {
+    const out = execFileSync("pdfinfo", [filePath], { encoding: "utf8" });
+    const m = out.match(/Pages:\s+(\d+)/);
+    return m ? Number(m[1]) : 1;
+  } catch {
+    return 1;
+  }
+}
+
+export function assetPath(asset: AssetRow): string {
+  return asset.storage_path;
+}
+
+/** يحول صفحات PDF إلى صور PNG ويحفظ كل صفحة كأصل مستقل */
+export function renderPdfPages(asset: AssetRow, policy = "question"): AssetRow[] {
+  const outDir = path.join(UPLOAD_DIR, "renders", asset.id);
+  fs.mkdirSync(outDir, { recursive: true });
+  const prefix = path.join(outDir, "page");
+  try {
+    execFileSync("pdftoppm", ["-png", "-r", "140", "-f", "1", "-l", "60", asset.storage_path, prefix], { stdio: "ignore" });
+  } catch {
+    throw new Error("تعذر تحويل صفحات PDF إلى صور. تأكد أن الملف PDF سليم.");
+  }
+  const files = fs.readdirSync(outDir).filter((f) => f.endsWith(".png")).sort((a, b) => {
+    const na = Number(a.match(/(\d+)/)?.[1] ?? 0);
+    const nb = Number(b.match(/(\d+)/)?.[1] ?? 0);
+    return na - nb;
+  });
+  const assets: AssetRow[] = [];
+  files.forEach((f, idx) => {
+    const full = path.join(outDir, f);
+    const buf = fs.readFileSync(full);
+    const pageAssetId = id("ast");
+    const storagePath = path.join(outDir, `${pageAssetId}.png`);
+    fs.writeFileSync(storagePath, buf);
+    run(
+      `INSERT INTO media_assets (id, owner_user_id, kind, access_policy, course_id, storage_path, mime, byte_size, original_name, page_count, parent_asset_id, created_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+      pageAssetId, asset.owner_user_id, "image", policy, asset.course_id, storagePath, "image/png", buf.length,
+      `صفحة ${idx + 1}`, null, asset.id, nowIso()
+    );
+    assets.push(get<AssetRow>(`SELECT * FROM media_assets WHERE id = ?`, pageAssetId)!);
+  });
+  return assets;
+}
+
+export function publicUrlForAsset(assetId: string) {
+  return `/api/files/${assetId}`;
+}

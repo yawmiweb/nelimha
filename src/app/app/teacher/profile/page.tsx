@@ -1,0 +1,46 @@
+import { Alert, PageHead } from "@/components/ui";
+import { SubmitButton } from "@/components/SubmitButton";
+import { requireRoles } from "@/lib/access";
+import { all, get } from "@/lib/db";
+import { saveProfileAction } from "../actions";
+
+export default async function TeacherProfile({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+  const sp = await searchParams;
+  const user = await requireRoles(["teacher"], "/app/teacher/profile");
+  const profile = get<any>(`SELECT * FROM teacher_profiles WHERE user_id = ?`, user.id);
+  const channels = all<any>(`SELECT * FROM teacher_support_channels WHERE teacher_user_id = ?`, user.id);
+  const ch = (kind: string) => channels.find((c) => c.kind === kind)?.value ?? "";
+  return (
+    <div className="page" style={{ maxWidth: 820 }}>
+      <PageHead title="صفحتي العامة" sub="ما يراه الطلاب في صفحتك وصفحة كورساتك" />
+      {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ.</Alert></div> : null}
+      {profile && profile.status !== "approved" ? <div style={{ marginBottom: 14 }}><Alert tone="warn">حسابك {profile.status === "pending" ? "قيد الاعتماد" : profile.status}. النشر متاح بعد الاعتماد.</Alert></div> : null}
+      <form action={saveProfileAction} className="card card-pad form-grid-1">
+        <div className="form-grid">
+          <label className="field"><span className="label">الاسم الظاهر</span><input className="input" name="displayName" defaultValue={profile?.display_name ?? ""} required /></label>
+          <label className="field"><span className="label">العنوان التعريفي</span><input className="input" name="headline" defaultValue={profile?.headline ?? ""} /></label>
+          <label className="field"><span className="label">المحافظة</span><input className="input" name="governorate" defaultValue={profile?.governorate ?? ""} /></label>
+          <label className="field"><span className="label">سنوات الخبرة</span><input className="input" type="number" name="years" min={0} defaultValue={profile?.years_experience ?? 0} /></label>
+          <label className="field"><span className="label">قناة YouTube</span><input className="input" name="youtube" defaultValue={profile?.youtube_channel ?? ""} /></label>
+          <label className="field"><span className="label">فيديو تعريفي (حتى ٥ دقائق)</span><input className="input" name="sample" defaultValue={profile?.sample_video_url ?? ""} /></label>
+          <label className="field"><span className="label">قالب الصفحة</span>
+            <select className="select" name="theme" defaultValue={profile?.theme_key ?? "clean"}>
+              <option value="clean">أبيض نظيف</option><option value="dark">داكن راقٍ</option><option value="fresh">أزرق تعليمي</option>
+            </select>
+          </label>
+          <label className="field"><span className="label">اللون الأساسي</span><input className="input" name="accent" type="color" defaultValue={profile?.accent_color ?? "#0B6B57"} /></label>
+        </div>
+        <label className="field"><span className="label">نبذة</span><textarea className="textarea" name="bio" defaultValue={profile?.bio ?? ""} /></label>
+        <div className="divider" />
+        <h3 style={{ fontSize: "1rem" }}>وسائل الدعم</h3>
+        <div className="form-grid">
+          <label className="field"><span className="label">واتساب</span><input className="input" name="whatsapp" defaultValue={ch("whatsapp")} /></label>
+          <label className="field"><span className="label">تليجرام</span><input className="input" name="telegram" defaultValue={ch("telegram")} /></label>
+          <label className="field"><span className="label">مواعيد الدعم</span><input className="input" name="hours" defaultValue={ch("hours")} /></label>
+          <label className="field"><span className="label">قواعد التواصل</span><input className="input" name="rules" defaultValue={ch("rules")} /></label>
+        </div>
+        <SubmitButton className="btn btn-primary">حفظ</SubmitButton>
+      </form>
+    </div>
+  );
+}

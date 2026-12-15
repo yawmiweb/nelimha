@@ -1,0 +1,126 @@
+import { SessionUser } from "@/lib/auth";
+import { get } from "@/lib/db";
+import { ShellUI, NavGroup } from "./ShellUI";
+
+const ROLE_LABELS: Record<string, string> = {
+  student: "طالب", parent: "ولي أمر", teacher: "مدرس", teacher_team: "فريق مدرس",
+  academy: "أكاديمية", admin: "إدارة نِلِمّها", support: "دعم نِلِمّها",
+};
+
+export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string } {
+  const role = user.primary_role;
+  const unread = get<any>(`SELECT COUNT(*) c FROM notifications WHERE user_id = ? AND read_at IS NULL`, user.id)?.c ?? 0;
+
+  if (role === "student") {
+    return {
+      home: "/app/student",
+      groups: [
+        { label: "التعلم", items: [
+          { href: "/app/student", label: "الرئيسية", icon: "dashboard" },
+          { href: "/app/student/courses", label: "كورساتي", icon: "courses" },
+          { href: "/courses", label: "اكتشف كورسات", icon: "discover" },
+        ]},
+        { label: "المتابعة", items: [
+          { href: "/app/student/results", label: "نتائجي", icon: "results" },
+          { href: "/app/student/mistakes", label: "دفتر الأخطاء", icon: "mistakes" },
+          { href: "/app/student/points", label: "النقاط والأوائل", icon: "points" },
+          { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
+        ]},
+        { label: "المساعدة", items: [
+          { href: "/app/support", label: "الدعم", icon: "support" },
+          { href: "/app/student/settings", label: "الإعدادات", icon: "settings" },
+        ]},
+      ],
+    };
+  }
+  if (role === "parent") {
+    return {
+      home: "/app/parent",
+      groups: [
+        { label: "المتابعة", items: [
+          { href: "/app/parent", label: "الأبناء", icon: "parent" },
+          { href: "/app/parent/link", label: "ربط طالب", icon: "users" },
+          { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
+        ]},
+        { label: "المساعدة", items: [
+          { href: "/app/support", label: "الدعم", icon: "support" },
+        ]},
+      ],
+    };
+  }
+  if (role === "teacher") {
+    const orders = get<any>(
+      `SELECT COUNT(*) c FROM subscription_orders o JOIN courses c2 ON c2.id = o.course_id
+       WHERE c2.teacher_user_id = ? AND o.status IN ('proof_uploaded','under_review')`, user.id
+    )?.c ?? 0;
+    const tickets = get<any>(
+      `SELECT COUNT(*) c FROM support_tickets WHERE scope = 'teacher' AND scope_id = ? AND status IN ('new','in_review')`, user.id
+    )?.c ?? 0;
+    return {
+      home: "/app/teacher",
+      groups: [
+        { label: "الكورسات", items: [
+          { href: "/app/teacher", label: "لوحة التحكم", icon: "dashboard" },
+          { href: "/app/teacher/courses", label: "كورساتي", icon: "courses" },
+          { href: "/app/teacher/students", label: "الطلاب", icon: "students" },
+        ]},
+        { label: "التشغيل", items: [
+          { href: "/app/teacher/orders", label: "طلبات الاشتراك", icon: "orders", count: orders },
+          { href: "/app/teacher/payments", label: "طرق الدفع", icon: "payments" },
+          { href: "/app/teacher/team", label: "الفريق والصلاحيات", icon: "team" },
+          { href: "/app/teacher/support", label: "دعم المدرس", icon: "support", count: tickets },
+          { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
+        ]},
+        { label: "الحساب", items: [
+          { href: "/app/teacher/profile", label: "صفحتي العامة", icon: "settings" },
+        ]},
+      ],
+    };
+  }
+  if (role === "academy") {
+    return {
+      home: "/app/academy",
+      groups: [
+        { label: "الأكاديمية", items: [
+          { href: "/app/academy", label: "لوحة التحكم", icon: "dashboard" },
+          { href: "/app/academy/branches", label: "الفروع", icon: "branches" },
+          { href: "/app/academy/courses", label: "الكورسات", icon: "courses" },
+          { href: "/app/academy/orders", label: "الاشتراكات", icon: "receipts" },
+          { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
+        ]},
+      ],
+    };
+  }
+  const queue = get<any>(`SELECT COUNT(*) c FROM verification_requests WHERE status = 'pending'`)?.c ?? 0;
+  const tickets = get<any>(`SELECT COUNT(*) c FROM support_tickets WHERE scope = 'platform' AND status IN ('new','in_review')`)?.c ?? 0;
+  return {
+    home: "/app/admin",
+    groups: [
+      { label: "الإدارة", items: [
+        { href: "/app/admin", label: "لوحة التحكم", icon: "dashboard" },
+        { href: "/app/admin/queue", label: "قائمة الانتظار", icon: "queue", count: queue },
+        { href: "/app/admin/users", label: "المستخدمون", icon: "users" },
+        { href: "/app/admin/catalog", label: "الكتالوج التعليمي", icon: "catalog" },
+        { href: "/app/admin/courses", label: "الكورسات", icon: "courses" },
+        { href: "/app/admin/tickets", label: "الدعم المركزي", icon: "tickets", count: tickets },
+        { href: "/app/admin/audit", label: "سجل التدقيق", icon: "audit" },
+        { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
+      ]},
+    ],
+  };
+}
+
+export function AppShell({ user, children }: { user: SessionUser; children: React.ReactNode }) {
+  const { groups, home } = buildNav(user);
+  const unread = get<any>(`SELECT COUNT(*) c FROM notifications WHERE user_id = ? AND read_at IS NULL`, user.id)?.c ?? 0;
+  const notificationsHref = "/app/notifications";
+  return (
+    <ShellUI
+      groups={groups}
+      homeHref={home}
+      user={{ name: user.full_name, roleLabel: ROLE_LABELS[user.primary_role] ?? "مستخدم", unread, notificationsHref }}
+    >
+      {children}
+    </ShellUI>
+  );
+}

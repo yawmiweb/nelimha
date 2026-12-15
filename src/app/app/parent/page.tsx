@@ -1,0 +1,89 @@
+import Link from "next/link";
+import { Alert, Empty, KPI, PageHead, Progress, StatusBadge } from "@/components/ui";
+import { requireRoles } from "@/lib/access";
+import { all } from "@/lib/db";
+import { courseProgress, enrolledCourses, studentStats } from "@/lib/student";
+import { fmtDateTime } from "@/lib/format";
+import { Users } from "lucide-react";
+
+export default async function ParentHome() {
+  const user = await requireRoles(["parent"], "/app/parent");
+  const links = all<any>(
+    `SELECT l.*, u.full_name, u.phone FROM parent_student_links l JOIN users u ON u.id = l.student_user_id
+     WHERE l.parent_user_id = ?`, user.id
+  );
+  const active = links.filter((l) => l.status === "active");
+  return (
+    <div className="page">
+      <PageHead title="لوحة ولي الأمر" sub="متابعة الأبناء المرتبطين فقط" actions={<Link href="/app/parent/link" className="btn btn-primary btn-sm">ربط طالب</Link>} />
+      {links.some((l) => l.status === "pending") ? (
+        <div style={{ marginBottom: 14 }}><Alert tone="warn">يوجد {links.filter((l) => l.status === "pending").length} طلب ربط بانتظار التأكيد.</Alert></div>
+      ) : null}
+      {active.length === 0 ? (
+        <div className="card"><Empty title="لا أبناء مرتبطون" hint="اربط حساب ابنك برقم هاتفه لمتابعة نتائجه." icon={<Users size={20} />} action={<Link href="/app/parent/link" className="btn btn-primary btn-sm">ربط طالب</Link>} /></div>
+      ) : (
+        <div className="stack gap-16">
+          {active.map((l) => {
+            const stats = studentStats(l.student_user_id);
+            const courses = enrolledCourses(l.student_user_id);
+            const results = all<any>(
+              `SELECT at.*, a.title FROM assessment_attempts at JOIN assessments a ON a.id = at.assessment_id
+               WHERE at.student_user_id = ? AND at.status <> 'in_progress' ORDER BY at.submitted_at DESC LIMIT 3`, l.student_user_id
+            );
+            const late = all<any>(
+              `SELECT a.id, a.title FROM assessments a JOIN enrollments e ON e.course_id = a.course_id AND e.student_user_id = ?
+               WHERE a.status = 'published' AND NOT EXISTS (SELECT 1 FROM assessment_attempts at WHERE at.assessment_id = a.id AND at.student_user_id = ?)`,
+              l.student_user_id, l.student_user_id
+            );
+            return (
+              <section key={l.id} className="card">
+                <div className="card-head">
+                  <div className="row gap-8">
+                    <span className="avatar">{l.full_name.slice(0, 2)}</span>
+                    <div>
+                      <div className="strong">{l.full_name}</div>
+                      <div className="xs muted">{l.phone}</div>
+                    </div>
+                  </div>
+                  <Link href={`/app/parent/children/${l.student_user_id}`} className="btn btn-outline btn-sm">التفاصيل</Link>
+                </div>
+                <div className="card-body">
+                  <div className="grid-kpi" style={{ marginBottom: 12 }}>
+                    <KPI label="متوسط الدرجات" value={`${Math.round(stats.avg)}%`} />
+                    <KPI label="تقييمات مسلّمة" value={stats.done} />
+                    <KPI label="كورسات" value={stats.courses} />
+                    <KPI label="نقاط" value={stats.points} />
+                  </div>
+                  <div className="grid-2">
+                    <div className="stack gap-8">
+                      <div className="small strong">آخر النتائج</div>
+                      {results.length === 0 ? <p className="small muted">لا نتائج بعد.</p> : results.map((r) => (
+                        <Link key={r.id} href={`/app/parent/results/${r.id}`} className="soft-panel row between gap-8 hoverable">
+                          <span className="small">{r.title}</span>
+                          <span className="row gap-8"><span className="xs muted">{fmtDateTime(r.submitted_at)}</span><span className="badge badge-success">{Math.round(r.score ?? 0)}/{Math.round(r.max_score ?? 0)}</span></span>
+                        </Link>
+                      ))}
+                    </div>
+                    <div className="stack gap-8">
+                      <div className="small strong">تقدم الكورسات</div>
+                      {courses.length === 0 ? <p className="small muted">لا كورسات.</p> : courses.map((c) => {
+                        const p = courseProgress(l.student_user_id, c.id);
+                        return (
+                          <div key={c.id} className="stack gap-4">
+                            <div className="row between small"><span>{c.title}</span><span className="xs muted">{p.percent}%</span></div>
+                            <Progress value={p.percent} />
+                          </div>
+                        );
+                      })}
+                      {late.length > 0 ? <div className="alert alert-warn" style={{ marginTop: 6 }}>لم يُسلَّم: {late.map((x) => x.title).join(" · ")}</div> : null}
+                    </div>
+                  </div>
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

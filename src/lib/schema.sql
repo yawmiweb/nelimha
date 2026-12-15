@@ -1,0 +1,354 @@
+-- نِلِمّها — مخطط قاعدة البيانات (SQLite، متوافق مع PostgreSQL بعد تعديل الأنواع)
+PRAGMA foreign_keys = ON;
+
+-- ===== المستخدمون والصلاحيات =====
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  phone TEXT UNIQUE,
+  email TEXT UNIQUE,
+  password_hash TEXT NOT NULL,
+  full_name TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active',      -- active | suspended
+  phone_verified_at TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS roles (key TEXT PRIMARY KEY, name_ar TEXT NOT NULL, description TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS user_roles (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  role TEXT NOT NULL REFERENCES roles(key),
+  scope_type TEXT NOT NULL DEFAULT 'global',  -- global | teacher | academy | course
+  scope_id TEXT,
+  granted_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, role, scope_type, scope_id)
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  user_agent TEXT,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  last_seen_at TEXT
+);
+CREATE TABLE IF NOT EXISTS otp_codes (
+  id TEXT PRIMARY KEY,
+  phone TEXT NOT NULL,
+  code_hash TEXT NOT NULL,
+  purpose TEXT NOT NULL DEFAULT 'verify_phone',
+  attempts INTEGER NOT NULL DEFAULT 0,
+  expires_at TEXT NOT NULL,
+  consumed_at TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_otp_phone ON otp_codes(phone, created_at);
+
+-- ===== الكتالوج التعليمي =====
+CREATE TABLE IF NOT EXISTS education_systems (id TEXT PRIMARY KEY, key TEXT UNIQUE NOT NULL, name_ar TEXT NOT NULL, sort INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS academic_years (id TEXT PRIMARY KEY, system_id TEXT NOT NULL REFERENCES education_systems(id), label TEXT NOT NULL, is_current INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS grade_levels (id TEXT PRIMARY KEY, system_id TEXT NOT NULL REFERENCES education_systems(id), name_ar TEXT NOT NULL, sort INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS branches (id TEXT PRIMARY KEY, grade_level_id TEXT NOT NULL REFERENCES grade_levels(id), name_ar TEXT NOT NULL, sort INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS subjects (id TEXT PRIMARY KEY, system_id TEXT NOT NULL REFERENCES education_systems(id), name_ar TEXT NOT NULL, code TEXT, sort INTEGER NOT NULL DEFAULT 0);
+
+-- ===== الملفات والوسائط =====
+CREATE TABLE IF NOT EXISTS media_assets (
+  id TEXT PRIMARY KEY,
+  owner_user_id TEXT REFERENCES users(id),
+  kind TEXT NOT NULL,                        -- pdf | image | video | audio | other
+  access_policy TEXT NOT NULL DEFAULT 'private', -- private | course | question | public
+  course_id TEXT,
+  storage_path TEXT NOT NULL,
+  mime TEXT NOT NULL,
+  byte_size INTEGER NOT NULL DEFAULT 0,
+  original_name TEXT,
+  page_count INTEGER,
+  parent_asset_id TEXT REFERENCES media_assets(id),
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_assets_owner ON media_assets(owner_user_id);
+
+-- ===== الطلاب وأولياء الأمور =====
+CREATE TABLE IF NOT EXISTS student_profiles (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  education_system_id TEXT REFERENCES education_systems(id),
+  academic_year_id TEXT REFERENCES academic_years(id),
+  grade_level_id TEXT REFERENCES grade_levels(id),
+  branch_id TEXT REFERENCES branches(id),
+  guardian_phone TEXT,
+  status TEXT NOT NULL DEFAULT 'draft',      -- draft | pending | needs_info | approved | rejected | suspended
+  submitted_at TEXT,
+  reviewed_at TEXT,
+  reviewed_by TEXT REFERENCES users(id),
+  decision_note TEXT
+);
+CREATE TABLE IF NOT EXISTS student_subjects (student_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, subject_id TEXT NOT NULL REFERENCES subjects(id), PRIMARY KEY (student_user_id, subject_id));
+CREATE TABLE IF NOT EXISTS parent_profiles (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, relation TEXT NOT NULL DEFAULT 'ولي أمر');
+CREATE TABLE IF NOT EXISTS parent_student_links (
+  id TEXT PRIMARY KEY,
+  parent_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  student_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status TEXT NOT NULL DEFAULT 'pending',    -- pending | active | rejected
+  requested_by TEXT NOT NULL,                -- parent | student
+  note TEXT,
+  created_at TEXT NOT NULL,
+  decided_at TEXT,
+  UNIQUE (parent_user_id, student_user_id)
+);
+CREATE TABLE IF NOT EXISTS verification_requests (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,                        -- student | teacher | academy | parent
+  payload_json TEXT NOT NULL DEFAULT '{}',
+  status TEXT NOT NULL DEFAULT 'pending',    -- pending | approved | rejected | needs_info
+  reviewer_id TEXT REFERENCES users(id),
+  decision_note TEXT,
+  created_at TEXT NOT NULL,
+  decided_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_vreq_status ON verification_requests(status, created_at);
+CREATE TABLE IF NOT EXISTS approval_history (
+  id TEXT PRIMARY KEY, request_id TEXT NOT NULL REFERENCES verification_requests(id) ON DELETE CASCADE,
+  actor_id TEXT REFERENCES users(id), action TEXT NOT NULL, note TEXT, created_at TEXT NOT NULL
+);
+
+-- ===== المدرس والأكاديمية =====
+CREATE TABLE IF NOT EXISTS teacher_profiles (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  display_name TEXT NOT NULL,
+  headline TEXT NOT NULL DEFAULT '',
+  bio TEXT NOT NULL DEFAULT '',
+  governorate TEXT,
+  specialty TEXT,
+  years_experience INTEGER NOT NULL DEFAULT 0,
+  youtube_channel TEXT,
+  sample_video_url TEXT,
+  status TEXT NOT NULL DEFAULT 'draft',      -- draft | pending | needs_info | approved | rejected | suspended
+  is_verified INTEGER NOT NULL DEFAULT 0,
+  theme_key TEXT NOT NULL DEFAULT 'clean',   -- clean | dark | fresh
+  accent_color TEXT NOT NULL DEFAULT '#0E6E5A',
+  avatar_svg TEXT,
+  submitted_at TEXT, reviewed_at TEXT, reviewed_by TEXT REFERENCES users(id), decision_note TEXT
+);
+CREATE TABLE IF NOT EXISTS academy_profiles (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL, about TEXT NOT NULL DEFAULT '', governorate TEXT, logo_svg TEXT,
+  status TEXT NOT NULL DEFAULT 'draft',
+  theme_key TEXT NOT NULL DEFAULT 'clean', accent_color TEXT NOT NULL DEFAULT '#1D4ED8',
+  submitted_at TEXT, reviewed_at TEXT, reviewed_by TEXT REFERENCES users(id), decision_note TEXT
+);
+CREATE TABLE IF NOT EXISTS academy_branches (id TEXT PRIMARY KEY, academy_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, name TEXT NOT NULL, address TEXT, phone TEXT, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS academy_members (id TEXT PRIMARY KEY, academy_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, user_id TEXT NOT NULL REFERENCES users(id), role_title TEXT NOT NULL, permissions_json TEXT NOT NULL DEFAULT '[]', created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS teacher_team_members (
+  id TEXT PRIMARY KEY,
+  teacher_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  role_title TEXT NOT NULL,
+  permissions_json TEXT NOT NULL DEFAULT '[]',  -- grading | content | students | payments | support | community | exams
+  status TEXT NOT NULL DEFAULT 'active',
+  created_at TEXT NOT NULL,
+  UNIQUE (teacher_user_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS teacher_support_channels (
+  id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,                        -- whatsapp | telegram | hours | rules | forum
+  label TEXT NOT NULL, value TEXT NOT NULL, is_public INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL
+);
+
+-- ===== الكورسات والمحتوى =====
+CREATE TABLE IF NOT EXISTS courses (
+  id TEXT PRIMARY KEY,
+  teacher_user_id TEXT NOT NULL REFERENCES users(id),
+  academy_user_id TEXT REFERENCES users(id),
+  title TEXT NOT NULL, slug TEXT UNIQUE, description TEXT NOT NULL DEFAULT '',
+  education_system_id TEXT REFERENCES education_systems(id),
+  academic_year_id TEXT REFERENCES academic_years(id),
+  grade_level_id TEXT REFERENCES grade_levels(id),
+  branch_id TEXT REFERENCES branches(id),
+  subject_id TEXT REFERENCES subjects(id),
+  pricing_type TEXT NOT NULL DEFAULT 'one_time', -- free | one_time | monthly | term | yearly
+  price_cents INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'draft',      -- draft | published | archived
+  theme_key TEXT NOT NULL DEFAULT 'clean',
+  cover_svg TEXT,
+  created_at TEXT NOT NULL, published_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_courses_teacher ON courses(teacher_user_id, status);
+CREATE TABLE IF NOT EXISTS course_units (id TEXT PRIMARY KEY, course_id TEXT NOT NULL REFERENCES courses(id) ON DELETE CASCADE, title TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS lectures (id TEXT PRIMARY KEY, unit_id TEXT NOT NULL REFERENCES course_units(id) ON DELETE CASCADE, title TEXT NOT NULL, summary TEXT NOT NULL DEFAULT '', position INTEGER NOT NULL DEFAULT 0, is_published INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS content_unlock_rules (
+  id TEXT PRIMARY KEY,
+  mode TEXT NOT NULL DEFAULT 'all',          -- all | any
+  conditions_json TEXT NOT NULL DEFAULT '[]' -- [{type:submission|score|date|manual|completion, ...}]
+);
+CREATE TABLE IF NOT EXISTS lecture_sections (
+  id TEXT PRIMARY KEY, lecture_id TEXT NOT NULL REFERENCES lectures(id) ON DELETE CASCADE,
+  title TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0, is_visible INTEGER NOT NULL DEFAULT 1,
+  unlock_rule_id TEXT REFERENCES content_unlock_rules(id)
+);
+CREATE TABLE IF NOT EXISTS content_items (
+  id TEXT PRIMARY KEY, section_id TEXT NOT NULL REFERENCES lecture_sections(id) ON DELETE CASCADE,
+  type TEXT NOT NULL,                        -- video_youtube | video_file | pdf | image | link | assessment | analysis_file | announcement
+  title TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0, is_visible INTEGER NOT NULL DEFAULT 1,
+  payload_json TEXT NOT NULL DEFAULT '{}',
+  media_asset_id TEXT REFERENCES media_assets(id),
+  assessment_id TEXT,
+  unlock_rule_id TEXT REFERENCES content_unlock_rules(id),
+  duration_sec INTEGER,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS video_chapters (id TEXT PRIMARY KEY, content_item_id TEXT NOT NULL REFERENCES content_items(id) ON DELETE CASCADE, title TEXT NOT NULL, start_sec INTEGER NOT NULL, end_sec INTEGER, position INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS content_completions (
+  id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  content_item_id TEXT NOT NULL REFERENCES content_items(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'view', position_sec INTEGER NOT NULL DEFAULT 0, completed_at TEXT NOT NULL,
+  UNIQUE (user_id, content_item_id)
+);
+CREATE TABLE IF NOT EXISTS enrollments (
+  id TEXT PRIMARY KEY, course_id TEXT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  student_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status TEXT NOT NULL DEFAULT 'active',     -- active | expired | revoked
+  source TEXT NOT NULL DEFAULT 'subscription',
+  starts_at TEXT NOT NULL, expires_at TEXT, created_at TEXT NOT NULL,
+  UNIQUE (course_id, student_user_id)
+);
+
+-- ===== الواجبات والامتحانات =====
+CREATE TABLE IF NOT EXISTS assessments (
+  id TEXT PRIMARY KEY,
+  course_id TEXT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  teacher_user_id TEXT NOT NULL REFERENCES users(id),
+  lecture_id TEXT REFERENCES lectures(id) ON DELETE SET NULL,
+  title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '',
+  kind TEXT NOT NULL DEFAULT 'homework',     -- homework | exam | practice
+  template_key TEXT NOT NULL DEFAULT 'classic', -- classic | compact | focus
+  status TEXT NOT NULL DEFAULT 'draft',      -- draft | published | archived
+  current_version_id TEXT,
+  created_at TEXT NOT NULL, published_at TEXT
+);
+CREATE TABLE IF NOT EXISTS assessment_versions (
+  id TEXT PRIMARY KEY, assessment_id TEXT NOT NULL REFERENCES assessments(id) ON DELETE CASCADE,
+  version_no INTEGER NOT NULL, settings_json TEXT NOT NULL DEFAULT '{}',
+  note TEXT, created_by TEXT REFERENCES users(id), created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS assessment_questions (
+  id TEXT PRIMARY KEY, version_id TEXT NOT NULL REFERENCES assessment_versions(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  type TEXT NOT NULL DEFAULT 'single',       -- single | multi | truefalse | manual
+  source_kind TEXT NOT NULL DEFAULT 'pdf_page', -- pdf_page | image | text
+  media_asset_id TEXT REFERENCES media_assets(id),
+  page_no INTEGER, group_key TEXT, stem_text TEXT,
+  points INTEGER NOT NULL DEFAULT 1,
+  options_json TEXT NOT NULL DEFAULT '["أ","ب","ج","د"]',
+  correct_key TEXT,                          -- "a" | "b" | "a,c" | null
+  explanation TEXT, requires_manual INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_questions_version ON assessment_questions(version_id, position);
+CREATE TABLE IF NOT EXISTS answer_key_history (id TEXT PRIMARY KEY, question_id TEXT NOT NULL, old_key TEXT, new_key TEXT, actor_id TEXT, reason TEXT, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS assessment_attempts (
+  id TEXT PRIMARY KEY,
+  assessment_id TEXT NOT NULL REFERENCES assessments(id) ON DELETE CASCADE,
+  version_id TEXT NOT NULL REFERENCES assessment_versions(id),
+  student_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  attempt_no INTEGER NOT NULL DEFAULT 1,
+  status TEXT NOT NULL DEFAULT 'in_progress', -- in_progress | submitted | graded
+  started_at TEXT NOT NULL, submitted_at TEXT, graded_at TEXT,
+  score REAL, max_score REAL, correct_count INTEGER, wrong_count INTEGER, unanswered_count INTEGER,
+  is_late INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_attempts_student ON assessment_attempts(student_user_id, assessment_id);
+CREATE TABLE IF NOT EXISTS student_answers (
+  id TEXT PRIMARY KEY, attempt_id TEXT NOT NULL REFERENCES assessment_attempts(id) ON DELETE CASCADE,
+  question_id TEXT NOT NULL REFERENCES assessment_questions(id) ON DELETE CASCADE,
+  selected_json TEXT NOT NULL DEFAULT '[]',
+  is_correct INTEGER, awarded_points REAL, updated_at TEXT NOT NULL,
+  UNIQUE (attempt_id, question_id)
+);
+CREATE TABLE IF NOT EXISTS grading_records (
+  id TEXT PRIMARY KEY, attempt_id TEXT NOT NULL REFERENCES assessment_attempts(id) ON DELETE CASCADE,
+  question_id TEXT REFERENCES assessment_questions(id), graded_by TEXT REFERENCES users(id),
+  kind TEXT NOT NULL DEFAULT 'auto', awarded_points REAL, note TEXT, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS regrading_events (
+  id TEXT PRIMARY KEY, assessment_id TEXT NOT NULL, version_id TEXT NOT NULL,
+  actor_id TEXT REFERENCES users(id), reason TEXT NOT NULL,
+  affected_attempts INTEGER NOT NULL DEFAULT 0, before_json TEXT, after_json TEXT, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS assessment_appeals (
+  id TEXT PRIMARY KEY, attempt_id TEXT NOT NULL REFERENCES assessment_attempts(id) ON DELETE CASCADE,
+  question_id TEXT REFERENCES assessment_questions(id),
+  student_user_id TEXT NOT NULL REFERENCES users(id),
+  body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', -- open | answered | closed
+  response TEXT, resolved_by TEXT, created_at TEXT NOT NULL, resolved_at TEXT
+);
+
+-- ===== الاشتراكات والدفع =====
+CREATE TABLE IF NOT EXISTS teacher_payment_methods (
+  id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL, label TEXT NOT NULL, instructions TEXT NOT NULL DEFAULT '',
+  account_value TEXT, link_url TEXT, is_active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS subscription_orders (
+  id TEXT PRIMARY KEY,
+  course_id TEXT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  student_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  payment_method_id TEXT REFERENCES teacher_payment_methods(id),
+  amount_cents INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'awaiting_payment', -- awaiting_payment | proof_uploaded | under_review | confirmed | rejected | cancelled | expired
+  reference TEXT UNIQUE, student_note TEXT,
+  reviewed_by TEXT REFERENCES users(id), reviewed_at TEXT, reject_reason TEXT,
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_orders_teacher ON subscription_orders(course_id, status);
+CREATE TABLE IF NOT EXISTS payment_proofs (id TEXT PRIMARY KEY, order_id TEXT NOT NULL REFERENCES subscription_orders(id) ON DELETE CASCADE, asset_id TEXT REFERENCES media_assets(id), transaction_ref TEXT, note TEXT, uploaded_by TEXT, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS subscriptions (
+  id TEXT PRIMARY KEY, order_id TEXT REFERENCES subscription_orders(id), course_id TEXT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  student_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status TEXT NOT NULL DEFAULT 'active', starts_at TEXT NOT NULL, ends_at TEXT, created_at TEXT NOT NULL
+);
+
+-- ===== النقاط =====
+CREATE TABLE IF NOT EXISTS points_ledger (
+  id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, course_id TEXT,
+  points INTEGER NOT NULL, reason_key TEXT NOT NULL, source_type TEXT NOT NULL, source_id TEXT NOT NULL,
+  note TEXT, created_at TEXT NOT NULL,
+  UNIQUE (source_type, source_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS leaderboard_settings (course_id TEXT PRIMARY KEY REFERENCES courses(id) ON DELETE CASCADE, is_visible INTEGER NOT NULL DEFAULT 1, display_mode TEXT NOT NULL DEFAULT 'masked');
+CREATE TABLE IF NOT EXISTS badges (key TEXT PRIMARY KEY, name_ar TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', icon TEXT NOT NULL DEFAULT 'award');
+CREATE TABLE IF NOT EXISTS achievements (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, badge_key TEXT NOT NULL REFERENCES badges(key), course_id TEXT, source_id TEXT, awarded_at TEXT NOT NULL, UNIQUE (user_id, badge_key, source_id));
+
+-- ===== الدعم =====
+CREATE TABLE IF NOT EXISTS support_tickets (
+  id TEXT PRIMARY KEY, scope TEXT NOT NULL DEFAULT 'platform', -- platform | teacher | academy
+  scope_id TEXT, requester_user_id TEXT NOT NULL REFERENCES users(id),
+  category TEXT NOT NULL, subject TEXT NOT NULL, priority TEXT NOT NULL DEFAULT 'normal',
+  status TEXT NOT NULL DEFAULT 'new',        -- new | in_review | waiting_user | resolved | closed | escalated
+  assignee_user_id TEXT REFERENCES users(id),
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_tickets_scope ON support_tickets(scope, scope_id, status);
+CREATE TABLE IF NOT EXISTS ticket_messages (id TEXT PRIMARY KEY, ticket_id TEXT NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE, author_user_id TEXT REFERENCES users(id), body TEXT NOT NULL, is_staff INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS ticket_attachments (id TEXT PRIMARY KEY, message_id TEXT NOT NULL REFERENCES ticket_messages(id) ON DELETE CASCADE, asset_id TEXT NOT NULL REFERENCES media_assets(id));
+CREATE TABLE IF NOT EXISTS help_articles (id TEXT PRIMARY KEY, slug TEXT UNIQUE NOT NULL, title TEXT NOT NULL, audience TEXT NOT NULL, category TEXT NOT NULL, body_md TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0, is_published INTEGER NOT NULL DEFAULT 1);
+
+-- ===== النظام =====
+CREATE TABLE IF NOT EXISTS notifications (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, type TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', link TEXT, read_at TEXT, created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, created_at);
+CREATE TABLE IF NOT EXISTS notification_preferences (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, type TEXT NOT NULL, channel TEXT NOT NULL DEFAULT 'in_app', enabled INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (user_id, type, channel));
+CREATE TABLE IF NOT EXISTS audit_logs (id TEXT PRIMARY KEY, actor_user_id TEXT REFERENCES users(id), action TEXT NOT NULL, entity_type TEXT, entity_id TEXT, meta_json TEXT NOT NULL DEFAULT '{}', ip TEXT, created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs(created_at);
+CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+
+-- ===== صفحات السؤال (لدمج/تقسيم صفحات PDF) =====
+CREATE TABLE IF NOT EXISTS assessment_question_pages (
+  id TEXT PRIMARY KEY,
+  question_id TEXT NOT NULL REFERENCES assessment_questions(id) ON DELETE CASCADE,
+  asset_id TEXT NOT NULL REFERENCES media_assets(id),
+  page_no INTEGER, position INTEGER NOT NULL DEFAULT 0
+);
+-- ===== فتح يدوي لمحتوى محدد =====
+CREATE TABLE IF NOT EXISTS manual_unlocks (
+  id TEXT PRIMARY KEY, user_id TEXT NOT NULL, scope_type TEXT NOT NULL, scope_id TEXT NOT NULL,
+  granted_by TEXT, note TEXT, created_at TEXT NOT NULL,
+  UNIQUE (user_id, scope_type, scope_id)
+);

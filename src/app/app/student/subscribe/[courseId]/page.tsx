@@ -1,0 +1,56 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { Alert, Money, PageHead } from "@/components/ui";
+import { SubmitButton } from "@/components/SubmitButton";
+import { getCourseRow, isEnrolled, requireUser } from "@/lib/access";
+import { all } from "@/lib/db";
+import { createOrderAction } from "../../actions";
+
+export default async function SubscribePage({ params, searchParams }: { params: Promise<{ courseId: string }>; searchParams: Promise<{ error?: string }> }) {
+  const { courseId } = await params;
+  const sp = await searchParams;
+  const user = await requireUser(`/app/student/subscribe/${courseId}`);
+  const course = getCourseRow(courseId);
+  if (!course || course.status !== "published") notFound();
+  if (isEnrolled(user.id, courseId)) redirect(`/app/student/courses/${courseId}`);
+  const methods = all<any>(`SELECT * FROM teacher_payment_methods WHERE teacher_user_id = ? AND is_active = 1`, course.teacher_user_id);
+
+  return (
+    <div className="page" style={{ maxWidth: 760 }}>
+      <PageHead title="الاشتراك في الكورس" sub={course.title} actions={<Link href={`/courses/${course.id}`} className="btn btn-outline btn-sm">صفحة الكورس</Link>} />
+      {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
+      <div className="card card-pad stack gap-12">
+        <div className="row between">
+          <span className="muted small">المبلغ المطلوب</span>
+          <Money cents={course.price_cents} free={course.pricing_type === "free"} />
+        </div>
+        <div className="divider" />
+        <form action={createOrderAction} className="form-grid-1">
+          <input type="hidden" name="courseId" value={course.id} />
+          <fieldset className="field">
+            <span className="label">اختار طريقة الدفع</span>
+            <div className="stack gap-8">
+              {methods.map((m, i) => (
+                <label key={m.id} className="soft-panel row gap-8" style={{ cursor: "pointer" }}>
+                  <input type="radio" name="methodId" value={m.id} defaultChecked={i === 0} required />
+                  <span>
+                    <span className="small strong">{m.label}</span>
+                    <span className="xs muted" style={{ display: "block" }}>{m.instructions}</span>
+                    {m.account_value ? <span className="xs mono" style={{ display: "block", color: "var(--primary)" }}>{m.account_value}</span> : null}
+                  </span>
+                </label>
+              ))}
+              {methods.length === 0 ? <Alert tone="warn">المدرس لم يضف طرق دفع بعد. تواصل مع دعم المدرس.</Alert> : null}
+            </div>
+          </fieldset>
+          <label className="field">
+            <span className="label">ملاحظة للمدرس (اختياري)</span>
+            <textarea className="textarea" name="note" placeholder="مثال: حوّلت من رقم والدي." />
+          </label>
+          <Alert tone="info">الاشتراك لا يُفعّل بمجرد رفع الصورة. المدرس يراجع التحويل ويؤكد الوصول، وبعدها يظهر الكورس في مكتبتك.</Alert>
+          <SubmitButton className="btn btn-primary btn-lg" pendingText="جارٍ إنشاء الطلب…">إنشاء طلب اشتراك</SubmitButton>
+        </form>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,81 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { MessageCircle, Send } from "lucide-react";
+import { PublicFooter, PublicHeader } from "@/components/PublicChrome";
+import { CourseCard } from "@/components/CourseCard";
+import { Avatar } from "@/components/ui";
+import { all, get } from "@/lib/db";
+
+export default async function TeacherPublicPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const teacher = get<any>(`SELECT tp.* FROM teacher_profiles tp WHERE tp.user_id = ?`, id);
+  if (!teacher || teacher.status !== "approved") notFound();
+  const courses = all<any>(
+    `SELECT c.*, sub.name_ar AS subject_name, g.name_ar AS grade_name, s.name_ar AS system_name,
+            tp.display_name AS teacher_display, tp.theme_key
+     FROM courses c LEFT JOIN subjects sub ON sub.id = c.subject_id
+     LEFT JOIN grade_levels g ON g.id = c.grade_level_id
+     LEFT JOIN education_systems s ON s.id = c.education_system_id
+     LEFT JOIN teacher_profiles tp ON tp.user_id = c.teacher_user_id
+     WHERE c.teacher_user_id = ? AND c.status = 'published' ORDER BY c.published_at DESC`, id
+  );
+  const channels = all<any>(`SELECT * FROM teacher_support_channels WHERE teacher_user_id = ? AND is_public = 1`, id);
+  return (
+    <>
+      <PublicHeader />
+      <div className={`theme-${teacher.theme_key}`} style={{ background: "var(--t-bg, var(--bg))", minHeight: "60vh" }}>
+        <div className="theme-head">
+          <div className="container row gap-16 wrap" style={{ alignItems: "center" }}>
+            <Avatar name={teacher.display_name} size="lg" />
+            <div>
+              <h1 style={{ color: "inherit", fontSize: "1.7rem" }}>{teacher.display_name}</h1>
+              <p style={{ opacity: .9 }}>{teacher.headline}</p>
+              <div className="row gap-6 wrap" style={{ marginTop: 8 }}>
+                <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>مدرس معتمد</span>
+                <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>{teacher.years_experience} سنة خبرة</span>
+                {teacher.specialty ? <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>{teacher.specialty}</span> : null}
+              </div>
+            </div>
+          </div>
+        </div>
+        <main className="container" style={{ paddingBlock: 24, display: "grid", gap: 20, gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))" }}>
+          <div className="stack gap-16">
+            <section className="card card-pad">
+              <h3>عن المدرس</h3>
+              <p className="small muted" style={{ marginTop: 8 }}>{teacher.bio}</p>
+              {teacher.youtube_channel ? (
+                <p className="small" style={{ marginTop: 10 }}>
+                  قناة يوتيوب: <a href={teacher.youtube_channel} target="_blank" rel="noreferrer" style={{ color: "var(--primary)", fontWeight: 700 }}>زيارة القناة</a>
+                </p>
+              ) : null}
+            </section>
+            <section>
+              <h3 style={{ marginBottom: 10 }}>كورسات المدرس</h3>
+              {courses.length === 0 ? <p className="muted small">لا توجد كورسات منشورة بعد.</p> : (
+                <div className="grid-cards">{courses.map((c) => <CourseCard key={c.id} course={c} />)}</div>
+              )}
+            </section>
+          </div>
+          <aside className="stack gap-16">
+            <section className="card card-pad">
+              <h3 style={{ fontSize: "1rem" }}>وسائل الدعم</h3>
+              <div className="stack gap-8" style={{ marginTop: 10 }}>
+                {channels.map((c) => (
+                  <div key={c.id} className="soft-panel">
+                    <div className="xs muted">{c.label}</div>
+                    <div className="small strong" style={{ wordBreak: "break-word" }}>{c.kind === "whatsapp" || c.kind === "telegram"
+                      ? <a href={c.value} target="_blank" rel="noreferrer" className="row gap-6" style={{ color: "var(--primary)" }}>{c.kind === "whatsapp" ? <MessageCircle size={14} /> : <Send size={14} />} فتح الرابط</a>
+                      : c.value}</div>
+                  </div>
+                ))}
+                {channels.length === 0 ? <p className="small muted">لم يحدد المدرس وسائل دعم عامة.</p> : null}
+              </div>
+              <p className="xs muted" style={{ marginTop: 10 }}>مشاكل الحساب والتطبيق تذهب إلى <Link href="/help" style={{ color: "var(--primary)" }}>دعم نِلِمّها</Link>.</p>
+            </section>
+          </aside>
+        </main>
+      </div>
+      <PublicFooter />
+    </>
+  );
+}

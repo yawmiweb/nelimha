@@ -1,0 +1,180 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { Alert, PageHead, StatusBadge } from "@/components/ui";
+import { SubmitButton } from "@/components/SubmitButton";
+import { assertCourseManager, coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
+import { all, get } from "@/lib/db";
+import { courseTree } from "@/lib/content";
+import { branches, grades, subjects } from "@/lib/catalog";
+import {
+  addLectureAction, addUnitAction, deleteLectureAction, toggleCoursePublishAction,
+  toggleLecturePublishAction, updateCourseAction, manualUnlockAction,
+} from "../../actions";
+import { fmtDateTime, money } from "@/lib/format";
+import { ExternalLink } from "lucide-react";
+
+export default async function CourseBuilder({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
+  const { id } = await params;
+  const sp = await searchParams;
+  const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], `/app/teacher/courses/${id}`);
+  const course = getCourseRow(id);
+  if (!course) notFound();
+  const perms = coursePermissions(user, course);
+  if (!perms.canManage) redirect("/app/teacher/courses");
+  const tree = courseTree(course.id);
+  const students = all<any>(
+    `SELECT u.id, u.full_name, u.phone, e.starts_at, e.expires_at FROM enrollments e JOIN users u ON u.id = e.student_user_id
+     WHERE e.course_id = ? AND e.status = 'active'`, course.id
+  );
+  const assessments = all<any>(`SELECT id, title, kind, status FROM assessments WHERE course_id = ? ORDER BY created_at DESC`, course.id);
+
+  return (
+    <div className="page">
+      <PageHead
+        title={course.title}
+        sub={`${course.status === "published" ? "منشور" : "مسودة"} · ${money(course.price_cents)} · ${students.length} طالب`}
+        actions={
+          <>
+            {course.status === "published" ? <Link href={`/courses/${course.id}`} className="btn btn-outline btn-sm" target="_blank">الصفحة العامة <ExternalLink size={14} /></Link> : null}
+            <form action={toggleCoursePublishAction}>
+              <input type="hidden" name="courseId" value={course.id} />
+              <SubmitButton className={course.status === "published" ? "btn btn-outline btn-sm" : "btn btn-primary btn-sm"}>
+                {course.status === "published" ? "إلغاء النشر" : "نشر الكورس"}
+              </SubmitButton>
+            </form>
+          </>
+        }
+      />
+      {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ.</Alert></div> : null}
+      {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
+
+      <div className="grid-2">
+        <div className="stack gap-16">
+          <section className="card">
+            <div className="card-head"><h3>هيكل الكورس</h3><span className="xs muted">{tree.reduce((n: number, u: any) => n + u.lectures.length, 0)} محاضرة</span></div>
+            <div className="card-body stack gap-12">
+              {tree.map((unit: any) => (
+                <div key={unit.id} className="soft-panel stack gap-8">
+                  <div className="row between">
+                    <span className="strong small">{unit.title}</span>
+                    <span className="xs muted">{unit.lectures.length} محاضرة</span>
+                  </div>
+                  {unit.lectures.map((l: any) => (
+                    <div key={l.id} className="row between gap-8" style={{ background: "#fff", borderRadius: 10, padding: "6px 10px", border: "1px solid var(--line)" }}>
+                      <Link href={`/app/teacher/lectures/${l.id}`} className="small strong">{l.title}</Link>
+                      <span className="row gap-6">
+                        <StatusBadge value={l.is_published ? "published" : "draft"} text={l.is_published ? "منشورة" : "مسودة"} />
+                        <form action={toggleLecturePublishAction}>
+                          <input type="hidden" name="lectureId" value={l.id} />
+                          <SubmitButton className="btn btn-ghost btn-sm">{l.is_published ? "إخفاء" : "نشر"}</SubmitButton>
+                        </form>
+                        <form action={deleteLectureAction}>
+                          <input type="hidden" name="lectureId" value={l.id} />
+                          <SubmitButton className="btn btn-ghost btn-sm" confirm="حذف المحاضرة وكل محتواها؟">حذف</SubmitButton>
+                        </form>
+                      </span>
+                    </div>
+                  ))}
+                  <form action={addLectureAction} className="row gap-6">
+                    <input type="hidden" name="unitId" value={unit.id} />
+                    <input className="input" name="title" placeholder="اسم محاضرة جديدة" />
+                    <SubmitButton className="btn btn-outline btn-sm">إضافة محاضرة</SubmitButton>
+                  </form>
+                </div>
+              ))}
+              <form action={addUnitAction} className="row gap-6">
+                <input type="hidden" name="courseId" value={course.id} />
+                <input className="input" name="title" placeholder="اسم وحدة جديدة (مثال: الشهر الأول)" />
+                <SubmitButton className="btn btn-outline btn-sm">إضافة وحدة</SubmitButton>
+              </form>
+            </div>
+          </section>
+
+          <section className="card">
+            <div className="card-head"><h3>التقييمات</h3></div>
+            <div className="card-body stack gap-8">
+              {assessments.length === 0 ? <p className="small muted">لا تقييمات. أضف تقييمًا من داخل المحاضرة.</p> : assessments.map((a) => (
+                <Link key={a.id} href={`/app/teacher/assessments/${a.id}`} className="soft-panel row between gap-8 hoverable">
+                  <span className="small strong">{a.title}</span>
+                  <StatusBadge value={a.status} />
+                </Link>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <div className="stack gap-16">
+          <section className="card card-pad">
+            <h3 style={{ fontSize: "1rem" }}>إعدادات الكورس</h3>
+            <form action={updateCourseAction} className="form-grid-1" style={{ marginTop: 10 }}>
+              <input type="hidden" name="courseId" value={course.id} />
+              <label className="field"><span className="label">الاسم</span><input className="input" name="title" defaultValue={course.title} /></label>
+              <label className="field"><span className="label">الوصف</span><textarea className="textarea" name="description" defaultValue={course.description} /></label>
+              <div className="form-grid">
+                <label className="field"><span className="label">الصف</span>
+                  <select className="select" name="grade_id" defaultValue={course.grade_level_id ?? ""}>
+                    <option value="">بدون</option>
+                    {grades().map((g) => <option key={g.id} value={g.id}>{g.system_name} — {g.name_ar}</option>)}
+                  </select>
+                </label>
+                <label className="field"><span className="label">الشعبة</span>
+                  <select className="select" name="branch_id" defaultValue={course.branch_id ?? ""}>
+                    <option value="">بدون</option>
+                    {branches().map((b) => <option key={b.id} value={b.id}>{b.name_ar} — {b.grade_name}</option>)}
+                  </select>
+                </label>
+                <label className="field"><span className="label">المادة</span>
+                  <select className="select" name="subject_id" defaultValue={course.subject_id ?? ""}>
+                    <option value="">بدون</option>
+                    {subjects().map((s) => <option key={s.id} value={s.id}>{s.name_ar}</option>)}
+                  </select>
+                </label>
+                <label className="field"><span className="label">نوع السعر</span>
+                  <select className="select" name="pricing_type" defaultValue={course.pricing_type}>
+                    <option value="free">مجاني</option><option value="one_time">دفعة واحدة</option>
+                    <option value="monthly">شهري</option><option value="term">بالترم</option><option value="yearly">سنوي</option>
+                  </select>
+                </label>
+                <label className="field"><span className="label">السعر (ج.م)</span><input className="input" name="price" type="number" min={0} defaultValue={Math.round(course.price_cents / 100)} /></label>
+                <label className="field"><span className="label">قالب الصفحة</span>
+                  <select className="select" name="theme_key" defaultValue={course.theme_key}>
+                    <option value="clean">أبيض نظيف</option><option value="dark">داكن راقٍ</option><option value="fresh">أزرق تعليمي</option>
+                  </select>
+                </label>
+              </div>
+              <SubmitButton className="btn btn-primary">حفظ الإعدادات</SubmitButton>
+            </form>
+          </section>
+
+          <section className="card card-pad">
+            <h3 style={{ fontSize: "1rem" }}>طلاب الكورس</h3>
+            <div className="stack gap-6" style={{ marginTop: 8 }}>
+              {students.length === 0 ? <p className="small muted">لا طلاب بعد.</p> : students.map((s) => (
+                <div key={s.id} className="row between gap-8 small">
+                  <span>{s.full_name}</span>
+                  <span className="xs muted mono">{s.phone}</span>
+                </div>
+              ))}
+            </div>
+            <p className="xs muted" style={{ marginTop: 8 }}>أرقام الهواتف تظهر للمدرس فقط لأغراض المتابعة.</p>
+          </section>
+
+          <section className="card card-pad">
+            <h3 style={{ fontSize: "1rem" }}>فتح يدوي لطالب</h3>
+            <form action={manualUnlockAction} className="form-grid-1" style={{ marginTop: 8 }}>
+              <input type="hidden" name="courseId" value={course.id} />
+              <label className="field"><span className="label">رقم هاتف الطالب</span><input className="input mono" name="phone" placeholder="01xxxxxxxxx" required /></label>
+              <label className="field"><span className="label">نوع العنصر</span>
+                <select className="select" name="scopeType" defaultValue="section">
+                  <option value="section">قسم محاضرة</option><option value="item">عنصر محتوى</option>
+                </select>
+              </label>
+              <label className="field"><span className="label">معرف العنصر</span><input className="input mono" name="scopeId" required placeholder="انسخه من صفحة المحاضرة" /></label>
+              <SubmitButton className="btn btn-outline btn-sm">فتح يدوي</SubmitButton>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,59 @@
+import { Alert, PageHead, StatusBadge } from "@/components/ui";
+import { SubmitButton } from "@/components/SubmitButton";
+import { requireRoles } from "@/lib/access";
+import { all } from "@/lib/db";
+import { addPaymentMethodAction, togglePaymentMethodAction } from "../actions";
+
+const KINDS: [string, string][] = [
+  ["instapay", "إنستاباي"], ["vodafone_cash", "فودافون كاش"], ["bank", "تحويل بنكي"],
+  ["cash", "دفع نقدي"], ["link", "رابط دفع خارجي"], ["other", "أخرى"],
+];
+
+export default async function PaymentsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
+  const sp = await searchParams;
+  const user = await requireRoles(["teacher", "academy"], "/app/teacher/payments");
+  const methods = all<any>(`SELECT * FROM teacher_payment_methods WHERE teacher_user_id = ? ORDER BY created_at`, user.id);
+  return (
+    <div className="page">
+      <PageHead title="طرق الدفع" sub="الطرق التي تظهر للطالب في صفحة الاشتراك — التحصيل يتم عليك مباشرة" />
+      {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ.</Alert></div> : null}
+      {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
+      <div className="grid-2">
+        <section className="card">
+          <div className="card-head"><h3>الطرق الحالية</h3><span className="xs muted">{methods.length}</span></div>
+          <div className="card-body stack gap-8">
+            {methods.length === 0 ? <p className="small muted">لا طرق دفع. أضف واحدة ليتمكن الطلاب من الاشتراك.</p> : methods.map((m) => (
+              <div key={m.id} className="soft-panel row between gap-8">
+                <span>
+                  <div className="small strong">{m.label}</div>
+                  <div className="xs muted">{m.instructions}</div>
+                  {m.account_value ? <div className="xs mono" style={{ color: "var(--primary)" }}>{m.account_value}</div> : null}
+                </span>
+                <span className="row gap-6">
+                  <StatusBadge value={m.is_active ? "active" : "closed"} text={m.is_active ? "مفعّلة" : "موقوفة"} />
+                  <form action={togglePaymentMethodAction}>
+                    <input type="hidden" name="pmId" value={m.id} />
+                    <SubmitButton className="btn btn-ghost btn-sm">{m.is_active ? "إيقاف" : "تفعيل"}</SubmitButton>
+                  </form>
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section className="card card-pad">
+          <h3 style={{ fontSize: "1rem" }}>إضافة طريقة دفع</h3>
+          <form action={addPaymentMethodAction} className="form-grid-1" style={{ marginTop: 10 }}>
+            <label className="field"><span className="label">النوع</span>
+              <select className="select" name="kind" defaultValue="instapay">{KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+            </label>
+            <label className="field"><span className="label">الاسم الظاهر</span><input className="input" name="label" required placeholder="مثال: إنستاباي" /></label>
+            <label className="field"><span className="label">بيانات الاستقبال</span><input className="input" name="account" placeholder="رقم المحفظة أو الحساب أو الرابط" /></label>
+            <label className="field"><span className="label">تعليمات للطالب</span><textarea className="textarea" name="instructions" placeholder="كيف يحوّل وماذا يرفع" /></label>
+            <SubmitButton className="btn btn-primary">إضافة</SubmitButton>
+          </form>
+          <p className="xs muted" style={{ marginTop: 8 }}>لا تُخزَّن بيانات بطاقات دفع. الطالب يرفع إثبات التحويل وتراجعه أنت.</p>
+        </section>
+      </div>
+    </div>
+  );
+}

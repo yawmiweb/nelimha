@@ -1,0 +1,243 @@
+"use client";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Check, ChevronLeft, ChevronRight, Maximize2, Minus, Plus, Timer, X } from "lucide-react";
+
+export interface SolveQuestion {
+  id: string; position: number; type: string; options: string[];
+  pages: { assetId: string }[]; stem: string | null; points: number; selected: string[];
+}
+export interface SolveProps {
+  attemptId: string; title: string; template: string; questions: SolveQuestion[];
+  startedAt: string; timeLimitMin: number | null; multiSelect?: boolean;
+}
+
+const LETTERS = ["a", "b", "c", "d", "e", "f"];
+
+export function SolveClient({ attemptId, title, template, questions, startedAt, timeLimitMin }: SolveProps) {
+  const router = useRouter();
+  const [index, setIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, string[]>>(() => {
+    const init: Record<string, string[]> = {};
+    questions.forEach((q) => { init[q.id] = q.selected ?? []; });
+    return init;
+  });
+  const [saving, setSaving] = useState<"idle" | "saving" | "saved">("idle");
+  const [zoom, setZoom] = useState(1);
+  const [full, setFull] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [left, setLeft] = useState<number | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const pinch = useRef<{ dist: number; zoom: number } | null>(null);
+  const submittedRef = useRef(false);
+
+  const q = questions[index];
+  const answeredCount = useMemo(() => Object.values(answers).filter((a) => a.length > 0).length, [answers]);
+
+  useEffect(() => {
+    if (!timeLimitMin) return;
+    const deadline = new Date(startedAt).getTime() + timeLimitMin * 60000;
+    const tick = () => {
+      const rest = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+      setLeft(rest);
+      if (rest === 0 && !submittedRef.current) void submit(true);
+    };
+    tick();
+    const t = setInterval(tick, 1000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timeLimitMin, startedAt]);
+
+  const save = useCallback(async (questionId: string, selected: string[]) => {
+    setSaving("saving");
+    try {
+      const res = await fetch(`/api/attempts/${attemptId}/answer`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ questionId, selected }),
+      });
+      if (!res.ok) throw new Error("save failed");
+      setSaving("saved");
+    } catch {
+      setSaving("idle");
+      setError("تعذر حفظ الإجابة. تأكد من الاتصال وسنعيد المحاولة عند التغيير التالي.");
+    }
+  }, [attemptId]);
+
+  const pick = (key: string) => {
+    if (!q) return;
+    const multi = q.type === "multi";
+    const current = answers[q.id] ?? [];
+    const next = multi
+      ? current.includes(key) ? current.filter((k) => k !== key) : [...current, key]
+      : [key];
+    setAnswers((prev) => ({ ...prev, [q.id]: next }));
+    void save(q.id, next);
+  };
+
+  async function submit(auto = false) {
+    if (submittedRef.current) return;
+    if (!auto) {
+      const unanswered = questions.length - answeredCount;
+      if (!confirmOpen) { setConfirmOpen(true); return; }
+      if (unanswered > 0 && !window.confirm(`فيه ${unanswered} سؤال بدون إجابة. تسلّم برضه؟`)) return;
+    }
+    submittedRef.current = true;
+    setSubmitting(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/attempts/${attemptId}/submit`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error ?? "تعذر التسليم");
+      router.push(`/app/student/results/${attemptId}`);
+    } catch (e: any) {
+      submittedRef.current = false;
+      setSubmitting(false);
+      setError(e.message ?? "تعذر التسليم. جرّب مرة أخرى.");
+    }
+  }
+
+  const go = (i: number) => { setIndex(Math.max(0, Math.min(questions.length - 1, i))); setZoom(1); };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") go(index + 1);
+      if (e.key === "ArrowRight") go(index - 1);
+      if (["1", "2", "3", "4"].includes(e.key)) pick(LETTERS[Number(e.key) - 1]);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, answers]);
+
+  const timeText = left === null ? null : `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
+  const imageBlock = (fullscreen: boolean) => (
+    <div
+      className={fullscreen ? "fullscreen-img" : "q-image-wrap"}
+      onTouchStart={(e) => {
+        if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinch.current = { dist: Math.hypot(dx, dy), zoom };
+        }
+      }}
+      onTouchMove={(e) => {
+        if (e.touches.length === 2 && pinch.current) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const ratio = Math.hypot(dx, dy) / pinch.current.dist;
+          setZoom(Math.min(4, Math.max(1, pinch.current.zoom * ratio)));
+        }
+      }}
+      onTouchEnd={() => { pinch.current = null; }}
+    >
+      {q?.pages?.length ? q.pages.map((p, i) => (
+        <img key={i} src={`/api/files/${p.assetId}`} alt={`صفحة السؤال ${q.position}`} className="q-image" style={{ transform: `scale(${zoom})` }} />
+      )) : (
+        <div style={{ padding: 22, fontSize: "1.15rem", lineHeight: 2 }}>{q?.stem}</div>
+      )}
+    </div>
+  );
+
+  return (
+    <div className={`stack gap-12 tpl-${template}`} style={{ paddingBottom: 8 }}>
+      <div className="card card-pad" style={{ padding: "12px 16px" }}>
+        <div className="row between gap-8 wrap">
+          <div>
+            <div className="strong">{title}</div>
+            <div className="xs muted">السؤال {index + 1} من {questions.length} · أُجيب {answeredCount}</div>
+          </div>
+          <div className="row gap-8">
+            {timeText ? <span className={`badge ${left !== null && left < 120 ? "badge-danger" : "badge-warn"}`}><Timer size={12} /> {timeText}</span> : null}
+            <span className="xs muted">{saving === "saving" ? "جارٍ الحفظ…" : saving === "saved" ? "محفوظ ✓" : ""}</span>
+          </div>
+        </div>
+        <div className="q-strip" style={{ marginTop: 10 }}>
+          {questions.map((qq, i) => (
+            <button key={qq.id} type="button"
+              className={`q-chip ${i === index ? "current" : ""} ${answers[qq.id]?.length ? "answered" : ""}`}
+              onClick={() => go(i)} aria-label={`سؤال ${i + 1}`}>
+              {i + 1}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {error ? <div className="alert alert-danger">{error}</div> : null}
+
+      <div className="q-frame">
+        <div className="row between gap-8" style={{ padding: "8px 12px", borderBottom: "1px solid var(--line)" }}>
+          <span className="row gap-6 xs muted"><span className="badge">سؤال {q?.position}</span> {q?.points} درجة</span>
+          <span className="row gap-6">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setZoom((z) => Math.max(1, z - 0.25))} aria-label="تصغير"><Minus size={16} /></button>
+            <span className="xs mono">{Math.round(zoom * 100)}%</span>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setZoom((z) => Math.min(4, z + 0.25))} aria-label="تكبير"><Plus size={16} /></button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setFull(true)} aria-label="ملء الشاشة"><Maximize2 size={16} /></button>
+          </span>
+        </div>
+        {imageBlock(false)}
+        <div className="card-body stack gap-8">
+          <p className="small muted">اختر الحرف الصحيح{q?.type === "multi" ? " (يمكن اختيار أكثر من إجابة)" : ""}:</p>
+          <div className="stack gap-8">
+            {(q?.options ?? []).map((opt, i) => {
+              const key = LETTERS[i];
+              const selected = (answers[q?.id ?? ""] ?? []).includes(key);
+              return (
+                <button key={key} type="button" className={`option-btn ${selected ? "selected" : ""}`} onClick={() => pick(key)}>
+                  <span className="option-key">{opt}</span>
+                  {selected ? <Check size={18} style={{ marginInlineStart: "auto" }} /> : null}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div className="solve-bar">
+        <div className="container row between gap-8">
+          <button type="button" className="btn btn-outline" onClick={() => go(index - 1)} disabled={index === 0}>
+            <ChevronRight size={16} /> السابق
+          </button>
+          <span className="xs muted">{answeredCount} / {questions.length}</span>
+          {index < questions.length - 1 ? (
+            <button type="button" className="btn btn-primary" onClick={() => go(index + 1)}>
+              التالي <ChevronLeft size={16} />
+            </button>
+          ) : (
+            <button type="button" className="btn btn-accent" onClick={() => submit(false)} disabled={submitting}>
+              {submitting ? "جارٍ التسليم…" : "تسليم"}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {confirmOpen && !submitting ? (
+        <div className="card card-pad" style={{ borderColor: "var(--accent)" }}>
+          <div className="row between gap-8">
+            <span className="strong">تأكيد التسليم</span>
+            <button className="btn btn-ghost btn-sm" onClick={() => setConfirmOpen(false)}><X size={16} /></button>
+          </div>
+          <p className="small muted" style={{ marginTop: 6 }}>
+            أُجبت على {answeredCount} من {questions.length}. فيه {questions.length - answeredCount} سؤال بدون إجابة.
+            بعد التسليم تُثبَّت المحاولة ولا يمكن تعديلها.
+          </p>
+          <div className="row gap-8" style={{ marginTop: 10 }}>
+            <button className="btn btn-primary" onClick={() => submit(false)}>تأكيد التسليم</button>
+            <button className="btn btn-outline" onClick={() => setConfirmOpen(false)}>رجوع للحل</button>
+          </div>
+        </div>
+      ) : null}
+
+      {full ? (
+        <div className="fullscreen-img" onClick={() => setFull(false)}>
+          <div className="row gap-8" style={{ position: "fixed", top: 12, insetInlineEnd: 12, zIndex: 90 }}>
+            <button className="btn btn-outline btn-sm" onClick={(e) => { e.stopPropagation(); setZoom((z) => Math.min(4, z + 0.25)); }}><Plus size={16} /></button>
+            <button className="btn btn-outline btn-sm" onClick={(e) => { e.stopPropagation(); setZoom((z) => Math.max(1, z - 0.25)); }}><Minus size={16} /></button>
+            <button className="btn btn-outline btn-sm" onClick={() => setFull(false)}><X size={16} /></button>
+          </div>
+          <div onClick={(e) => e.stopPropagation()} style={{ maxWidth: 900, width: "100%" }}>{imageBlock(true)}</div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

@@ -1,0 +1,11 @@
+node_modules/
+.next/
+data/nelimha.db
+data/nelimha.db-journal
+data/uploads/
+test-results/
+playwright-report/
+.env
+.env.local
+*.log
+.next-build.log

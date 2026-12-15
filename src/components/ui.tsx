@@ -1,0 +1,93 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { badgeClass, label } from "@/lib/format";
+
+export function StatusBadge({ value, text }: { value?: string | null; text?: string }) {
+  return <span className={`badge ${badgeClass(value)}`}>{text ?? label(value)}</span>;
+}
+
+export function Badge({ children, tone }: { children: ReactNode; tone?: string }) {
+  return <span className={`badge ${tone ? `badge-${tone}` : ""}`}>{children}</span>;
+}
+
+export function KPI({ label: l, value, hint, icon }: { label: string; value: ReactNode; hint?: string; icon?: ReactNode }) {
+  return (
+    <div className="kpi">
+      <div className="row between">
+        <span className="kpi-label">{l}</span>
+        {icon ? <span className="kpi-icon">{icon}</span> : null}
+      </div>
+      <span className="kpi-value">{value}</span>
+      {hint ? <span className="xs muted">{hint}</span> : null}
+    </div>
+  );
+}
+
+export function Empty({ title, hint, icon, action }: { title: string; hint?: string; icon?: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="empty">
+      <div className="empty-icon">{icon ?? "•"}</div>
+      <p className="strong">{title}</p>
+      {hint ? <p className="small muted" style={{ marginTop: 4 }}>{hint}</p> : null}
+      {action ? <div style={{ marginTop: 12 }}>{action}</div> : null}
+    </div>
+  );
+}
+
+export function Alert({ tone = "info", children }: { tone?: "info" | "success" | "warn" | "danger"; children: ReactNode }) {
+  return <div className={`alert alert-${tone}`}>{children}</div>;
+}
+
+export function Avatar({ name, size }: { name: string; size?: "lg" }) {
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("");
+  return <span className={`avatar ${size === "lg" ? "avatar-lg" : ""}`}>{initials}</span>;
+}
+
+export function Progress({ value, accent }: { value: number; accent?: boolean }) {
+  return (
+    <div className={`progress ${accent ? "accent" : ""}`}>
+      <span style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+    </div>
+  );
+}
+
+export function PageHead({ title, sub, actions }: { title: string; sub?: string; actions?: ReactNode }) {
+  return (
+    <div className="page-head">
+      <div>
+        <h1 className="page-title">{title}</h1>
+        {sub ? <p className="page-sub">{sub}</p> : null}
+      </div>
+      {actions ? <div className="row gap-8 wrap">{actions}</div> : null}
+    </div>
+  );
+}
+
+export function Tabs({ items, active }: { items: { href: string; label: string }[]; active: string }) {
+  return (
+    <div className="tabs" style={{ marginBottom: 16 }}>
+      {items.map((it) => (
+        <Link key={it.href} href={it.href} className={`tab ${active === it.href ? "active" : ""}`}>{it.label}</Link>
+      ))}
+    </div>
+  );
+}
+
+export function Money({ cents, free }: { cents: number; free?: boolean }) {
+  if (free || cents === 0) return <span className="badge badge-success">مجاني</span>;
+  return <span className="strong">{(cents / 100).toLocaleString("ar-EG-u-nu-latn")} ج.م</span>;
+}
+
+export function SectionCard({ title, action, children, pad }: { title?: string; action?: ReactNode; children: ReactNode; pad?: boolean }) {
+  return (
+    <section className="card">
+      {title ? (
+        <div className="card-head">
+          <h3>{title}</h3>
+          {action}
+        </div>
+      ) : null}
+      <div className={pad ? "card-body" : ""}>{children}</div>
+    </section>
+  );
+}

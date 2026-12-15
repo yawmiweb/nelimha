@@ -1,0 +1,140 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { requireUser, AppError, getCourseRow, isEnrolled } from "@/lib/access";
+import { all, get, id, nowIso, run } from "@/lib/db";
+import { startAttempt } from "@/lib/assessment";
+import { notify } from "@/lib/system";
+
+export async function startAttemptAction(formData: FormData) {
+  const user = await requireUser("/app/student");
+  const assessmentId = String(formData.get("assessmentId") ?? "");
+  const assessment = get<any>(`SELECT * FROM assessments WHERE id = ?`, assessmentId);
+  if (!assessment) redirect("/app/student");
+  if (!isEnrolled(user.id, assessment.course_id)) redirect(`/app/student/subscribe/${assessment.course_id}`);
+  let attemptId = "";
+  try {
+    attemptId = startAttempt(user.id, assessmentId).id;
+  } catch (e: any) {
+    redirect(`/app/student/assessments/${assessmentId}?error=${encodeURIComponent(e.message ?? "تعذر بدء المحاولة")}`);
+  }
+  redirect(`/app/student/attempts/${attemptId}`);
+}
+
+export async function submitAppealAction(formData: FormData) {
+  const user = await requireUser("/app/student");
+  const attemptId = String(formData.get("attemptId") ?? "");
+  const questionId = String(formData.get("questionId") ?? "");
+  const body = String(formData.get("body") ?? "").trim();
+  if (!body) redirect(`/app/student/results/${attemptId}?error=${encodeURIComponent("اكتب سبب الاعتراض")}`);
+  const attempt = get<any>(`SELECT * FROM assessment_attempts WHERE id = ? AND student_user_id = ?`, attemptId, user.id);
+  if (!attempt) throw new AppError("المحاولة غير موجودة", 404);
+  run(`INSERT INTO assessment_appeals (id, attempt_id, question_id, student_user_id, body, status, created_at) VALUES (?,?,?,?,?,?,?)`,
+    id("apl"), attemptId, questionId || null, user.id, body, "open", nowIso());
+  const assessment = get<any>(`SELECT a.*, c.teacher_user_id FROM assessments a JOIN courses c ON c.id = a.course_id WHERE a.id = ?`, attempt.assessment_id);
+  if (assessment?.teacher_user_id) {
+    notify(assessment.teacher_user_id, "appeal", "اعتراض جديد على تصحيح", `«${assessment.title}» — ${user.full_name}`, `/app/teacher/assessments/${assessment.id}/attempts`);
+  }
+  revalidatePath(`/app/student/results/${attemptId}`);
+  redirect(`/app/student/results/${attemptId}?appeal=1`);
+}
+
+export async function createOrderAction(formData: FormData) {
+  const user = await requireUser("/app/student");
+  const courseId = String(formData.get("courseId") ?? "");
+  const methodId = String(formData.get("methodId") ?? "");
+  const note = String(formData.get("note") ?? "").trim();
+  const course = getCourseRow(courseId);
+  if (!course || course.status !== "published") redirect("/courses");
+  if (isEnrolled(user.id, courseId)) redirect(`/app/student/courses/${courseId}`);
+  const profile = get<any>(`SELECT status FROM student_profiles WHERE user_id = ?`, user.id);
+  if (profile && profile.status !== "approved") redirect(`/app/student?error=${encodeURIComponent("حسابك قيد المراجعة، لا يمكن إنشاء طلب اشتراك الآن.")}`);
+  const method = get<any>(`SELECT * FROM teacher_payment_methods WHERE id = ? AND teacher_user_id = ?`, methodId, course.teacher_user_id);
+  if (!method) redirect(`/app/student/subscribe/${courseId}?error=${encodeURIComponent("اختر طريقة دفع متاحة")}`);
+  const existing = get<any>(
+    `SELECT * FROM subscription_orders WHERE course_id = ? AND student_user_id = ? AND status IN ('awaiting_payment','proof_uploaded','under_review')`,
+    courseId, user.id
+  );
+  if (existing) redirect(`/app/student/orders/${existing.id}`);
+  const orderId = id("ord");
+  const reference = `NLM-${Math.floor(1000 + Math.random() * 9000)}`;
+  run(`INSERT INTO subscription_orders (id, course_id, student_user_id, payment_method_id, amount_cents, status, reference, student_note, created_at, updated_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?)`,
+    orderId, courseId, user.id, methodId, course.price_cents, "awaiting_payment", reference, note || null, nowIso(), nowIso());
+  notify(course.teacher_user_id, "order", "طلب اشتراك جديد", `${user.full_name} — ${course.title} (${reference})`, "/app/teacher/orders");
+  redirect(`/app/student/orders/${orderId}`);
+}
+
+export async function uploadProofAction(formData: FormData) {
+  const user = await requireUser("/app/student");
+  const orderId = String(formData.get("orderId") ?? "");
+  const order = get<any>(`SELECT * FROM subscription_orders WHERE id = ? AND student_user_id = ?`, orderId, user.id);
+  if (!order) throw new AppError("الطلب غير موجود", 404);
+  if (["confirmed", "cancelled"].includes(order.status)) redirect(`/app/student/orders/${orderId}`);
+  const { saveUpload } = await import("@/lib/media");
+  const asset = await saveUpload(formData.get("proof") as File | null, { ownerId: user.id, policy: "private", courseId: order.course_id });
+  if (!asset) redirect(`/app/student/orders/${orderId}?error=${encodeURIComponent("ارفع صورة إثبات التحويل")}`);
+  run(`INSERT INTO payment_proofs (id, order_id, asset_id, transaction_ref, note, uploaded_by, created_at) VALUES (?,?,?,?,?,?,?)`,
+    id("prf"), orderId, asset!.id, String(formData.get("transactionRef") ?? ""), String(formData.get("note") ?? ""), user.id, nowIso());
+  run(`UPDATE subscription_orders SET status = 'proof_uploaded', updated_at = ? WHERE id = ?`, nowIso(), orderId);
+  const course = getCourseRow(order.course_id);
+  notify(course!.teacher_user_id, "order", "إثبات تحويل جديد", `${user.full_name} رفع إثبات لطلب ${order.reference}`, "/app/teacher/orders");
+  revalidatePath(`/app/student/orders/${orderId}`);
+  redirect(`/app/student/orders/${orderId}?uploaded=1`);
+}
+
+export async function createTicketAction(formData: FormData) {
+  const user = await requireUser("/app");
+  const scope = String(formData.get("scope") ?? "platform");
+  const scopeId = String(formData.get("scopeId") ?? "") || null;
+  const category = String(formData.get("category") ?? "عام");
+  const subject = String(formData.get("subject") ?? "").trim();
+  const body = String(formData.get("body") ?? "").trim();
+  if (!subject || !body) redirect(`/app/support?error=${encodeURIComponent("اكتب موضوع التذكرة وتفاصيلها")}`);
+  const ticketId = id("tkt");
+  run(`INSERT INTO support_tickets (id, scope, scope_id, requester_user_id, category, subject, priority, status, created_at, updated_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?)`,
+    ticketId, scope, scope === "platform" ? null : scopeId, user.id, category, subject, "normal", "new", nowIso(), nowIso());
+  run(`INSERT INTO ticket_messages (id, ticket_id, author_user_id, body, is_staff, created_at) VALUES (?,?,?,?,0,?)`,
+    id("tmsg"), ticketId, user.id, body, nowIso());
+  if (scope === "platform") {
+    all<any>(`SELECT user_id FROM user_roles WHERE role IN ('support','admin')`).forEach((s) => notify(s.user_id, "ticket", "تذكرة دعم جديدة", subject, "/app/admin/tickets"));
+  } else if (scope === "teacher" && scopeId) {
+    notify(scopeId, "ticket", "تذكرة دعم جديدة", subject, "/app/teacher/support");
+  }
+  redirect(`/app/support/${ticketId}`);
+}
+
+export async function replyTicketAction(formData: FormData) {
+  const user = await requireUser("/app");
+  const ticketId = String(formData.get("ticketId") ?? "");
+  const body = String(formData.get("body") ?? "").trim();
+  const ticket = get<any>(`SELECT * FROM support_tickets WHERE id = ?`, ticketId);
+  if (!ticket) throw new AppError("التذكرة غير موجودة", 404);
+  const isStaff = ["admin", "support"].includes(user.primary_role) || (ticket.scope === "teacher" && ticket.scope_id === user.id);
+  const canSee = ticket.requester_user_id === user.id || isStaff;
+  if (!canSee) throw new AppError("غير مصرح", 403);
+  if (!body) redirect(`/app/support/${ticketId}`);
+  run(`INSERT INTO ticket_messages (id, ticket_id, author_user_id, body, is_staff, created_at) VALUES (?,?,?,?,?,?)`,
+    id("tmsg"), ticketId, user.id, body, isStaff ? 1 : 0, nowIso());
+  run(`UPDATE support_tickets SET status = ?, updated_at = ? WHERE id = ?`, isStaff ? "waiting_user" : "in_review", nowIso(), ticketId);
+  if (isStaff) notify(ticket.requester_user_id, "ticket", "رد جديد على تذكرتك", body.slice(0, 120), `/app/support/${ticketId}`);
+  redirect(`/app/support/${ticketId}`);
+}
+
+export async function markNotificationsReadAction() {
+  const user = await requireUser("/app");
+  run(`UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL`, nowIso(), user.id);
+  revalidatePath("/app/notifications");
+}
+
+export async function saveNotificationPrefsAction(formData: FormData) {
+  const user = await requireUser("/app");
+  for (const t of ["result", "order", "ticket", "appeal", "reminder"]) {
+    const enabled = formData.get(`pref_${t}`) ? 1 : 0;
+    run(`INSERT INTO notification_preferences (user_id, type, channel, enabled) VALUES (?,?,?,?)
+         ON CONFLICT(user_id, type, channel) DO UPDATE SET enabled = excluded.enabled`, user.id, t, "in_app", enabled);
+  }
+  revalidatePath("/app/student/settings");
+  redirect("/app/student/settings?saved=1");
+}

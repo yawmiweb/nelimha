@@ -1,0 +1,47 @@
+import Link from "next/link";
+import { AlertTriangle, ClipboardList, MessageSquare, ShieldCheck, Users } from "lucide-react";
+import { KPI, PageHead, StatusBadge } from "@/components/ui";
+import { requireRoles } from "@/lib/access";
+import { all, get } from "@/lib/db";
+import { fmtRelative } from "@/lib/format";
+
+export default async function AdminHome() {
+  const user = await requireRoles(["admin", "support"], "/app/admin");
+  const queue = all<any>(
+    `SELECT v.*, u.full_name, u.phone FROM verification_requests v JOIN users u ON u.id = v.user_id
+     WHERE v.status = 'pending' ORDER BY v.created_at LIMIT 8`
+  );
+  const counts = {
+    pending: get<any>(`SELECT COUNT(*) c FROM verification_requests WHERE status = 'pending'`)?.c ?? 0,
+    overdue: get<any>(`SELECT COUNT(*) c FROM verification_requests WHERE status = 'pending' AND created_at < ?`, new Date(Date.now() - 48 * 3600e3).toISOString())?.c ?? 0,
+    users: get<any>(`SELECT COUNT(*) c FROM users`)?.c ?? 0,
+    tickets: get<any>(`SELECT COUNT(*) c FROM support_tickets WHERE scope = 'platform' AND status IN ('new','in_review')`)?.c ?? 0,
+    courses: get<any>(`SELECT COUNT(*) c FROM courses WHERE status = 'published'`)?.c ?? 0,
+  };
+  return (
+    <div className="page">
+      <PageHead title="لوحة إدارة نِلِمّها" sub="المراجعة والاعتماد والدعم المركزي" actions={<Link href="/app/admin/queue" className="btn btn-primary btn-sm">قائمة الانتظار</Link>} />
+      <div className="grid-kpi" style={{ marginBottom: 16 }}>
+        <KPI label="طلبات بانتظار المراجعة" value={counts.pending} icon={<ClipboardList size={16} />} hint={`${counts.overdue} متأخرة أكثر من ٤٨ ساعة`} />
+        <KPI label="مستخدمون" value={counts.users} icon={<Users size={16} />} />
+        <KPI label="تذاكر دعم مفتوحة" value={counts.tickets} icon={<MessageSquare size={16} />} />
+        <KPI label="كورسات منشورة" value={counts.courses} icon={<ShieldCheck size={16} />} />
+      </div>
+      {counts.overdue > 0 ? <div style={{ marginBottom: 14 }}><AlertTriangle size={16} /> <span className="small">يوجد طلبات تجاوزت الهدف التشغيلي (٤٨ ساعة). لا يتم القبول التلقائي.</span></div> : null}
+      <section className="card">
+        <div className="card-head"><h3>أحدث الطلبات</h3><Link href="/app/admin/queue" className="small">الكل</Link></div>
+        <div className="card-body stack gap-8">
+          {queue.length === 0 ? <p className="small muted">لا طلبات معلقة.</p> : queue.map((q) => (
+            <div key={q.id} className="soft-panel row between gap-8">
+              <span>
+                <div className="small strong">{q.full_name} — {q.kind === "student" ? "طالب" : q.kind === "teacher" ? "مدرس" : "أكاديمية"}</div>
+                <div className="xs muted mono">{q.phone} · {fmtRelative(q.created_at)}</div>
+              </span>
+              <StatusBadge value={q.status} />
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

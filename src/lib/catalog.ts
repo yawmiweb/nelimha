@@ -1,0 +1,43 @@
+import { all, get } from "./db";
+
+export function systems() {
+  return all<any>(`SELECT * FROM education_systems ORDER BY sort`);
+}
+export function grades() {
+  return all<any>(`SELECT g.*, s.name_ar AS system_name FROM grade_levels g JOIN education_systems s ON s.id = g.system_id ORDER BY s.sort, g.sort`);
+}
+export function branches() {
+  return all<any>(
+    `SELECT b.*, g.name_ar AS grade_name, s.name_ar AS system_name FROM branches b
+     JOIN grade_levels g ON g.id = b.grade_level_id JOIN education_systems s ON s.id = g.system_id
+     ORDER BY s.sort, g.sort, b.sort`
+  );
+}
+export function subjects() {
+  return all<any>(`SELECT sub.*, s.name_ar AS system_name FROM subjects sub JOIN education_systems s ON s.id = sub.system_id ORDER BY s.sort, sub.sort`);
+}
+export function currentYear(systemId: string) {
+  return get<any>(`SELECT * FROM academic_years WHERE system_id = ? AND is_current = 1`, systemId);
+}
+export function publishedCourses(filters: { system?: string; grade?: string; subject?: string; price?: string; q?: string } = {}) {
+  const where: string[] = [`c.status = 'published'`];
+  const params: any[] = [];
+  if (filters.system) { where.push(`c.education_system_id = ?`); params.push(filters.system); }
+  if (filters.grade) { where.push(`c.grade_level_id = ?`); params.push(filters.grade); }
+  if (filters.subject) { where.push(`c.subject_id = ?`); params.push(filters.subject); }
+  if (filters.price === "free") where.push(`c.price_cents = 0`);
+  if (filters.price === "paid") where.push(`c.price_cents > 0`);
+  if (filters.q) { where.push(`(c.title LIKE ? OR c.description LIKE ?)`); params.push(`%${filters.q}%`, `%${filters.q}%`); }
+  return all<any>(
+    `SELECT c.*, u.full_name AS teacher_name, tp.display_name AS teacher_display, tp.theme_key AS teacher_theme,
+            sub.name_ar AS subject_name, g.name_ar AS grade_name, s.name_ar AS system_name
+     FROM courses c
+     JOIN users u ON u.id = c.teacher_user_id
+     LEFT JOIN teacher_profiles tp ON tp.user_id = c.teacher_user_id
+     LEFT JOIN subjects sub ON sub.id = c.subject_id
+     LEFT JOIN grade_levels g ON g.id = c.grade_level_id
+     LEFT JOIN education_systems s ON s.id = c.education_system_id
+     WHERE ${where.join(" AND ")}
+     ORDER BY c.published_at DESC`, ...params
+  );
+}

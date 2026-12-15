@@ -1,0 +1,190 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { Alert, PageHead, StatusBadge } from "@/components/ui";
+import { SubmitButton } from "@/components/SubmitButton";
+import { coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
+import { all, get } from "@/lib/db";
+import {
+  getAssessment, getVersion, parseSettings, questionPages, questionsOf, validateForPublish,
+} from "@/lib/assessment";
+import {
+  addQuestionAction, deleteQuestionAction, mergeQuestionsAction, moveQuestionAction, newVersionAction,
+  publishAssessmentAction, saveAnswerKeyAction, saveAssessmentSettingsAction, splitQuestionAction, uploadAssessmentPdfAction,
+} from "../../actions";
+import { fmtDateTime } from "@/lib/format";
+
+const KEYS = [["a", "أ"], ["b", "ب"], ["c", "ج"], ["d", "د"]];
+
+export default async function AssessmentEditor({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string; published?: string }> }) {
+  const { id } = await params;
+  const sp = await searchParams;
+  const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], `/app/teacher/assessments/${id}`);
+  const assessment = getAssessment(id);
+  if (!assessment) notFound();
+  const course = getCourseRow(assessment.course_id);
+  if (!course) notFound();
+  if (!coursePermissions(user, course).canExams) redirect(`/app/teacher/courses/${course.id}`);
+  const version = getVersion(assessment.current_version_id);
+  const settings = parseSettings(version?.settings_json);
+  const questions = questionsOf(assessment.current_version_id);
+  const errors = validateForPublish(assessment.current_version_id);
+  const attemptsCount = get<any>(`SELECT COUNT(*) c FROM assessment_attempts WHERE assessment_id = ? AND status <> 'in_progress'`, id)?.c ?? 0;
+  const totalPoints = questions.reduce((n, q) => n + q.points, 0);
+  const keyed = questions.filter((q) => q.correct_key || q.requires_manual).length;
+
+  return (
+    <div className="page">
+      <PageHead
+        title={assessment.title}
+        sub={`${course.title} · نسخة ${version?.version_no ?? 1} · ${questions.length} سؤال · ${totalPoints} درجة`}
+        actions={
+          <>
+            <Link href={`/app/teacher/courses/${course.id}`} className="btn btn-outline btn-sm">الكورس</Link>
+            <Link href={`/app/teacher/assessments/${id}/attempts`} className="btn btn-outline btn-sm">المحاولات ({attemptsCount})</Link>
+            <form action={publishAssessmentAction}>
+              <input type="hidden" name="assessmentId" value={id} />
+              <SubmitButton className={assessment.status === "published" ? "btn btn-soft btn-sm" : "btn btn-primary btn-sm"}>
+                {assessment.status === "published" ? "إعادة نشر / تحديث" : "نشر التقييم"}
+              </SubmitButton>
+            </form>
+          </>
+        }
+      />
+      {sp.published ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم نشر التقييم. الطلاب يمكنهم الحل الآن.</Alert></div> : null}
+      {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ.</Alert></div> : null}
+      {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
+
+      <div className="grid-kpi" style={{ marginBottom: 14 }}>
+        <div className="kpi"><span className="kpi-label">الحالة</span><span className="kpi-value" style={{ fontSize: "1.1rem" }}><StatusBadge value={assessment.status} /></span></div>
+        <div className="kpi"><span className="kpi-label">مفتاح الإجابة</span><span className="kpi-value" style={{ fontSize: "1.4rem" }}>{keyed} / {questions.length}</span></div>
+        <div className="kpi"><span className="kpi-label">المحاولات المسلّمة</span><span className="kpi-value" style={{ fontSize: "1.4rem" }}>{attemptsCount}</span></div>
+        <div className="kpi"><span className="kpi-label">نُشر في</span><span className="kpi-value" style={{ fontSize: ".9rem" }}>{assessment.published_at ? fmtDateTime(assessment.published_at) : "لم يُنشر"}</span></div>
+      </div>
+
+      {errors.length > 0 ? (
+        <div style={{ marginBottom: 14 }}>
+          <Alert tone="warn">
+            <div>
+              <strong>لا يمكن النشر بعد:</strong>
+              <ul style={{ marginTop: 4, paddingInlineStart: 18 }}>{errors.map((e, i) => <li key={i}>{e}</li>)}</ul>
+            </div>
+          </Alert>
+        </div>
+      ) : null}
+
+      <div className="grid-2">
+        <div className="stack gap-16">
+          <section className="card card-pad">
+            <h3 style={{ fontSize: "1rem" }}>مصدر الأسئلة</h3>
+            <p className="xs muted" style={{ marginTop: 4 }}>ارفع PDF: كل صفحة تتحول لسؤال مستقل مرتبط بصورتها. يمكنك بعدها الدمج والتقسيم والحذف والترتيب.</p>
+            <form action={uploadAssessmentPdfAction} className="row gap-8 wrap" style={{ marginTop: 10 }}>
+              <input type="hidden" name="assessmentId" value={id} />
+              <input className="input" type="file" name="file" accept="application/pdf" required style={{ flex: 1, minWidth: 220 }} />
+              <SubmitButton className="btn btn-primary btn-sm" pendingText="جارٍ التحويل…">رفع PDF وتحويل الصفحات</SubmitButton>
+            </form>
+            <div className="divider" />
+            <form action={addQuestionAction} className="row gap-8 wrap">
+              <input type="hidden" name="assessmentId" value={id} />
+              <input className="input" name="stem" placeholder="أو أضف سؤالًا نصيًا" style={{ flex: 1, minWidth: 200 }} />
+              <SubmitButton className="btn btn-outline btn-sm">إضافة سؤال</SubmitButton>
+            </form>
+          </section>
+
+          <section className="stack gap-12">
+            {questions.map((q, i) => {
+              const pages = questionPages(q.id);
+              return (
+                <div key={q.id} className="card">
+                  <div className="card-head">
+                    <span className="row gap-8">
+                      <span className="badge">س{q.position}</span>
+                      <span className="xs muted">{pages.length} صفحة · {q.points} درجة</span>
+                      {!q.correct_key && !q.requires_manual ? <span className="badge badge-danger">مفتاح ناقص</span> : null}
+                    </span>
+                    <span className="row gap-4">
+                      <form action={moveQuestionAction}><input type="hidden" name="assessmentId" value={id} /><input type="hidden" name="questionId" value={q.id} /><input type="hidden" name="dir" value="-1" /><SubmitButton className="btn btn-ghost btn-sm">↑</SubmitButton></form>
+                      <form action={moveQuestionAction}><input type="hidden" name="assessmentId" value={id} /><input type="hidden" name="questionId" value={q.id} /><input type="hidden" name="dir" value="1" /><SubmitButton className="btn btn-ghost btn-sm">↓</SubmitButton></form>
+                      {questions[i + 1] ? (
+                        <form action={mergeQuestionsAction}>
+                          <input type="hidden" name="assessmentId" value={id} />
+                          <input type="hidden" name="keepId" value={q.id} />
+                          <input type="hidden" name="mergeId" value={questions[i + 1].id} />
+                          <SubmitButton className="btn btn-ghost btn-sm" confirm="دمج السؤال مع السؤال التالي؟">دمج</SubmitButton>
+                        </form>
+                      ) : null}
+                      <form action={splitQuestionAction}><input type="hidden" name="assessmentId" value={id} /><input type="hidden" name="questionId" value={q.id} /><SubmitButton className="btn btn-ghost btn-sm">تقسيم</SubmitButton></form>
+                      <form action={deleteQuestionAction}><input type="hidden" name="assessmentId" value={id} /><input type="hidden" name="questionId" value={q.id} /><SubmitButton className="btn btn-ghost btn-sm" confirm="حذف السؤال؟">حذف</SubmitButton></form>
+                    </span>
+                  </div>
+                  <div className="card-body stack gap-10" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                    {pages.length ? (
+                      <div className="row gap-8 wrap">
+                        {pages.map((p) => (
+                          <a key={p.id} href={`/api/files/${p.asset_id}`} target="_blank" rel="noreferrer" style={{ width: 110, border: "1px solid var(--line)", borderRadius: 8, overflow: "hidden", display: "block" }}>
+                            <img src={`/api/files/${p.asset_id}`} alt="صفحة" style={{ width: "100%", display: "block" }} />
+                          </a>
+                        ))}
+                      </div>
+                    ) : <p className="small">{q.stem_text}</p>}
+                    <form action={saveAnswerKeyAction} className="row gap-6 wrap" style={{ alignItems: "end" }}>
+                      <input type="hidden" name="assessmentId" value={id} />
+                      <input type="hidden" name="questionId" value={q.id} />
+                      <label className="field"><span className="label">الإجابة الصحيحة</span>
+                        <select className="select" name="key" defaultValue={q.requires_manual ? "manual" : (q.correct_key ?? "")} style={{ minWidth: 110 }}>
+                          <option value="">—</option>
+                          {KEYS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                          <option value="manual">تصحيح يدوي</option>
+                        </select>
+                      </label>
+                      <label className="field"><span className="label">الدرجة</span><input className="input" name="points" type="number" min={0} defaultValue={q.points} style={{ width: 80 }} /></label>
+                      <label className="field" style={{ flex: 1, minWidth: 180 }}><span className="label">شرح (اختياري)</span><input className="input" name="explanation" defaultValue={q.explanation ?? ""} /></label>
+                      <SubmitButton className="btn btn-outline btn-sm">حفظ</SubmitButton>
+                    </form>
+                  </div>
+                </div>
+              );
+            })}
+            {questions.length === 0 ? <div className="card card-pad"><p className="small muted">لا أسئلة بعد. ارفع PDF أو أضف سؤالًا.</p></div> : null}
+          </section>
+        </div>
+
+        <div className="stack gap-16">
+          <section className="card card-pad">
+            <h3 style={{ fontSize: "1rem" }}>إعدادات التقييم</h3>
+            <form action={saveAssessmentSettingsAction} className="form-grid-1" style={{ marginTop: 10 }}>
+              <input type="hidden" name="assessmentId" value={id} />
+              <div className="form-grid">
+                <label className="field"><span className="label">عدد المحاولات</span><input className="input" type="number" name="attempts" min={1} max={10} defaultValue={settings.attempts_allowed} /></label>
+                <label className="field"><span className="label">الوقت بالدقائق (فاضي = بلا حد)</span><input className="input" type="number" name="timeLimit" min={1} defaultValue={settings.time_limit_min ?? ""} /></label>
+                <label className="field"><span className="label">درجة النجاح %</span><input className="input" type="number" name="passPercent" min={0} max={100} defaultValue={settings.pass_percent} /></label>
+                <label className="field"><span className="label">إظهار الدرجة</span>
+                  <select className="select" name="showScore" defaultValue={settings.show_score}>
+                    <option value="immediate">فورًا بعد التسليم</option><option value="after_grading">بعد التصحيح</option><option value="hidden">مخفية</option>
+                  </select>
+                </label>
+                <label className="field"><span className="label">ترتيب الأسئلة</span>
+                  <select className="select" name="orderMode" defaultValue={settings.order_mode}>
+                    <option value="original">أصلي</option><option value="random">عشوائي</option>
+                  </select>
+                </label>
+              </div>
+              <label className="row gap-8 soft-panel"><input className="checkbox" type="checkbox" name="showAnswers" defaultChecked={settings.show_answers} /><span className="small">إظهار الإجابات الصحيحة في التحليل</span></label>
+              <label className="row gap-8 soft-panel"><input className="checkbox" type="checkbox" name="allowLate" defaultChecked={settings.allow_late} /><span className="small">السماح بالتسليم المتأخر</span></label>
+              <label className="row gap-8 soft-panel"><input className="checkbox" type="checkbox" name="notifyParent" defaultChecked={settings.notify_parent} /><span className="small">إشعار ولي الأمر بالنتيجة</span></label>
+              <SubmitButton className="btn btn-primary">حفظ الإعدادات</SubmitButton>
+            </form>
+          </section>
+
+          <section className="card card-pad">
+            <h3 style={{ fontSize: "1rem" }}>نسخة جديدة للتعديل</h3>
+            <p className="xs muted" style={{ marginTop: 4 }}>إنشاء نسخة جديدة يحافظ على محاولات الطلاب القديمة على نسختها الأصلية.</p>
+            <form action={newVersionAction} style={{ marginTop: 8 }}>
+              <input type="hidden" name="assessmentId" value={id} />
+              <SubmitButton className="btn btn-outline btn-sm" confirm="إنشاء نسخة جديدة وإرجاع التقييم لمسودة؟">إنشاء نسخة جديدة</SubmitButton>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

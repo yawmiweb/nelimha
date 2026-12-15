@@ -1,0 +1,87 @@
+import Link from "next/link";
+import { CheckCircle2, XCircle, MinusCircle } from "lucide-react";
+import { fmtDateTime } from "@/lib/format";
+import { StatusBadge } from "./ui";
+
+export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer: "student" | "parent"; appealForm?: (qid: string) => React.ReactNode }) {
+  const { attempt, assessment, settings, questions } = detail;
+  const percent = attempt.max_score ? Math.round((attempt.score / attempt.max_score) * 100) : 0;
+  const passed = percent >= settings.pass_percent;
+  const showScore = settings.show_score === "immediate" || attempt.status === "graded";
+  const showAnswers = settings.show_answers;
+
+  return (
+    <div className="stack gap-16">
+      <div className="card card-pad" style={{ background: passed ? "linear-gradient(135deg,#0b6b57,#17a67f)" : "linear-gradient(135deg,#7a3b12,#b06a25)", color: "#fff", border: 0 }}>
+        <div className="row between wrap gap-12">
+          <div>
+            <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>{assessment.kind === "exam" ? "امتحان" : assessment.kind === "homework" ? "واجب" : "تدريب"}</span>
+            <h2 style={{ color: "#fff", marginTop: 8 }}>{assessment.title}</h2>
+            <p className="small" style={{ opacity: .9, marginTop: 4 }}>{fmtDateTime(attempt.submitted_at ?? attempt.started_at)} · محاولة {attempt.attempt_no}</p>
+          </div>
+          <div style={{ textAlign: "center" }}>
+            <div style={{ fontSize: "2.4rem", fontWeight: 900, lineHeight: 1 }}>
+              {showScore ? `${Math.round(attempt.score)} / ${Math.round(attempt.max_score)}` : "—"}
+            </div>
+            <div className="small" style={{ opacity: .9 }}>{showScore ? `${percent}% · ${passed ? "ناجح" : "يحتاج مراجعة"}` : "الدرجة تظهر بعد التصحيح"}</div>
+          </div>
+        </div>
+        <div className="row gap-12 wrap small" style={{ marginTop: 14, opacity: .95 }}>
+          <span className="row gap-6"><CheckCircle2 size={15} /> {attempt.correct_count} صحيحة</span>
+          <span className="row gap-6"><XCircle size={15} /> {attempt.wrong_count} خطأ</span>
+          <span className="row gap-6"><MinusCircle size={15} /> {attempt.unanswered_count} بدون إجابة</span>
+          {attempt.is_late ? <span className="badge badge-warn">تسليم متأخر</span> : null}
+        </div>
+      </div>
+
+      <div className="row between wrap gap-8">
+        <h3>تحليل الأسئلة</h3>
+        <StatusBadge value={attempt.status} />
+      </div>
+
+      {questions.map((q: any, i: number) => {
+        const correct = q.is_correct === 1;
+        const unanswered = q.selected.length === 0;
+        return (
+          <div key={q.id} className="card">
+            <div className="card-head">
+              <span className="row gap-8">
+                <span className="badge">سؤال {q.position}</span>
+                {unanswered ? <span className="badge badge-warn">بدون إجابة</span> : correct ? <span className="badge badge-success">صحيحة</span> : <span className="badge badge-danger">خطأ</span>}
+              </span>
+              <span className="xs muted">{q.awarded_points ?? 0} / {q.points} درجة</span>
+            </div>
+            <div className="card-body stack gap-12">
+              {q.pages?.length ? (
+                <div style={{ maxWidth: 520, border: "1px solid var(--line)", borderRadius: 12, overflow: "hidden" }}>
+                  <img src={`/api/files/${q.pages[0].asset_id}`} alt={`سؤال ${q.position}`} style={{ width: "100%", display: "block" }} />
+                </div>
+              ) : <p className="strong">{q.stem_text}</p>}
+              <div className="row gap-8 wrap">
+                <span className="small muted">إجابتك:</span>
+                {q.selected.length ? q.selected.map((s: string) => (
+                  <span key={s} className={`badge ${correct ? "badge-success" : "badge-danger"}`}>{s.toUpperCase()}</span>
+                )) : <span className="badge">لم تُجب</span>}
+                {showAnswers ? (
+                  <>
+                    <span className="small muted" style={{ marginInlineStart: 12 }}>الصحيحة:</span>
+                    <span className="badge badge-success">{(q.correct_key ?? "—").toUpperCase()}</span>
+                  </>
+                ) : <span className="xs muted">(الإجابة الصحيحة مخفية حسب إعداد المدرس)</span>}
+              </div>
+              {showAnswers && q.explanation ? <p className="small muted">شرح المدرس: {q.explanation}</p> : null}
+              {viewer === "student" && appealForm ? <div>{appealForm(q.id)}</div> : null}
+            </div>
+          </div>
+        );
+      })}
+
+      <div className="card card-pad">
+        <div className="row between wrap gap-8">
+          <span className="small muted">نسخة التقييم محفوظة كما كانت وقت الحل — أي تعديل من المدرس لا يغيّر هذه المحاولة.</span>
+          <Link href={viewer === "student" ? "/app/student/results" : "/app/parent"} className="btn btn-outline btn-sm">رجوع</Link>
+        </div>
+      </div>
+    </div>
+  );
+}

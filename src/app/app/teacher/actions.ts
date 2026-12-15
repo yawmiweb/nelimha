@@ -1,0 +1,503 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { AppError, assertCourseManager, getCourseRow, requireRoles } from "@/lib/access";
+import { all, get, id, nowIso, run, tx } from "@/lib/db";
+import { audit, notify } from "@/lib/system";
+import { saveUpload, saveBuffer } from "@/lib/media";
+import {
+  createAssessment, ingestPdfAsQuestions, addBlankQuestion, deleteQuestion, mergeQuestions,
+  splitQuestion, moveQuestion, setCorrectKey, updateSettings, publishAssessment, startNewVersion,
+  validateForPublish, parseSettings, getAssessment, questionsOf,
+} from "@/lib/assessment";
+
+async function teacherUser() {
+  return requireRoles(["teacher", "teacher_team", "admin", "academy"], "/app/teacher");
+}
+
+function courseOrThrow(courseId: string) {
+  const course = getCourseRow(courseId);
+  if (!course) throw new AppError("الكورس غير موجود", 404);
+  return course;
+}
+
+/* ---------- الكورسات ---------- */
+export async function createCourseAction(formData: FormData) {
+  const user = await teacherUser();
+  const title = String(formData.get("title") ?? "").trim();
+  if (!title) redirect("/app/teacher/courses?error=" + encodeURIComponent("اكتب اسم الكورس"));
+  const courseId = id("crs");
+  const slug = `${title.replace(/\s+/g, "-").slice(0, 40)}-${courseId.slice(-6)}`;
+  run(`INSERT INTO courses (id, teacher_user_id, academy_user_id, title, slug, description, education_system_id, academic_year_id, grade_level_id, branch_id, subject_id, pricing_type, price_cents, status, theme_key, created_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    courseId, user.id, user.primary_role === "academy" ? user.id : null, title, slug,
+    String(formData.get("description") ?? ""), String(formData.get("system_id") ?? "") || null,
+    String(formData.get("year_id") ?? "") || null, String(formData.get("grade_id") ?? "") || null,
+    String(formData.get("branch_id") ?? "") || null, String(formData.get("subject_id") ?? "") || null,
+    String(formData.get("pricing_type") ?? "one_time"), Math.round(Number(formData.get("price") ?? 0) * 100),
+    "draft", String(formData.get("theme_key") ?? "clean"), nowIso());
+  audit(user.id, "course.create", "course", courseId, { title });
+  redirect(`/app/teacher/courses/${courseId}`);
+}
+
+export async function updateCourseAction(formData: FormData) {
+  const user = await teacherUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "manage");
+  run(`UPDATE courses SET title = ?, description = ?, pricing_type = ?, price_cents = ?, theme_key = ?, subject_id = ?, grade_level_id = ?, branch_id = ? WHERE id = ?`,
+    String(formData.get("title") ?? course.title), String(formData.get("description") ?? ""),
+    String(formData.get("pricing_type") ?? course.pricing_type), Math.round(Number(formData.get("price") ?? 0) * 100),
+    String(formData.get("theme_key") ?? course.theme_key), String(formData.get("subject_id") ?? "") || null,
+    String(formData.get("grade_id") ?? "") || null, String(formData.get("branch_id") ?? "") || null, courseId);
+  audit(user.id, "course.update", "course", courseId, {});
+  revalidatePath(`/app/teacher/courses/${courseId}`);
+  redirect(`/app/teacher/courses/${courseId}?saved=1`);
+}
+
+export async function toggleCoursePublishAction(formData: FormData) {
+  const user = await teacherUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "manage");
+  if (course.status === "published") {
+    run(`UPDATE courses SET status = 'draft' WHERE id = ?`, courseId);
+    audit(user.id, "course.unpublish", "course", courseId, {});
+  } else {
+    const teacherProfile = get<any>(`SELECT status FROM teacher_profiles WHERE user_id = ?`, course.teacher_user_id);
+    const academyProfile = course.academy_user_id ? get<any>(`SELECT status FROM academy_profiles WHERE user_id = ?`, course.academy_user_id) : null;
+    const approved = teacherProfile?.status === "approved" || academyProfile?.status === "approved" || user.primary_role === "admin";
+    if (!approved) redirect(`/app/teacher/courses/${courseId}?error=${encodeURIComponent("لا يمكن نشر الكورس قبل اعتماد حساب المدرس أو الأكاديمية.")}`);
+    const lectures = get<any>(`SELECT COUNT(*) c FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE u.course_id = ? AND l.is_published = 1`, courseId)?.c ?? 0;
+    if (lectures === 0) redirect(`/app/teacher/courses/${courseId}?error=${encodeURIComponent("أضف محاضرة منشورة واحدة على الأقل قبل النشر.")}`);
+    run(`UPDATE courses SET status = 'published', published_at = ? WHERE id = ?`, nowIso(), courseId);
+    audit(user.id, "course.publish", "course", courseId, { lectures });
+  }
+  revalidatePath(`/app/teacher/courses/${courseId}`);
+  redirect(`/app/teacher/courses/${courseId}?saved=1`);
+}
+
+/* ---------- الوحدات والمحاضرات ---------- */
+export async function addUnitAction(formData: FormData) {
+  const user = await teacherUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  assertCourseManager(user, courseOrThrow(courseId), "content");
+  const title = String(formData.get("title") ?? "").trim() || "وحدة جديدة";
+  const pos = (get<any>(`SELECT MAX(position) p FROM course_units WHERE course_id = ?`, courseId)?.p ?? 0) + 1;
+  run(`INSERT INTO course_units (id, course_id, title, position) VALUES (?,?,?,?)`, id("unt"), courseId, title, pos);
+  revalidatePath(`/app/teacher/courses/${courseId}`);
+  redirect(`/app/teacher/courses/${courseId}?saved=1`);
+}
+
+export async function addLectureAction(formData: FormData) {
+  const user = await teacherUser();
+  const unitId = String(formData.get("unitId") ?? "");
+  const unit = get<any>(`SELECT * FROM course_units WHERE id = ?`, unitId);
+  if (!unit) throw new AppError("الوحدة غير موجودة", 404);
+  assertCourseManager(user, courseOrThrow(unit.course_id), "content");
+  const title = String(formData.get("title") ?? "").trim() || "محاضرة جديدة";
+  const pos = (get<any>(`SELECT MAX(position) p FROM lectures WHERE unit_id = ?`, unitId)?.p ?? 0) + 1;
+  const lectureId = id("lec");
+  run(`INSERT INTO lectures (id, unit_id, title, summary, position, is_published) VALUES (?,?,?,?,?,0)`, lectureId, unitId, title, "", pos);
+  revalidatePath(`/app/teacher/courses/${unit.course_id}`);
+  redirect(`/app/teacher/lectures/${lectureId}?saved=1`);
+}
+
+export async function addSectionAction(formData: FormData) {
+  const user = await teacherUser();
+  const lectureId = String(formData.get("lectureId") ?? "");
+  const lecture = get<any>(`SELECT l.*, u.course_id FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE l.id = ?`, lectureId);
+  if (!lecture) throw new AppError("المحاضرة غير موجودة", 404);
+  assertCourseManager(user, courseOrThrow(lecture.course_id), "content");
+  const title = String(formData.get("title") ?? "").trim() || "قسم جديد";
+  const pos = (get<any>(`SELECT MAX(position) p FROM lecture_sections WHERE lecture_id = ?`, lectureId)?.p ?? 0) + 1;
+  run(`INSERT INTO lecture_sections (id, lecture_id, title, position, is_visible) VALUES (?,?,?,?,1)`, id("sec"), lectureId, title, pos);
+  revalidatePath(`/app/teacher/lectures/${lectureId}`);
+  redirect(`/app/teacher/lectures/${lectureId}?saved=1`);
+}
+
+export async function toggleLecturePublishAction(formData: FormData) {
+  const user = await teacherUser();
+  const lectureId = String(formData.get("lectureId") ?? "");
+  const lecture = get<any>(`SELECT l.*, u.course_id FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE l.id = ?`, lectureId);
+  if (!lecture) throw new AppError("المحاضرة غير موجودة", 404);
+  assertCourseManager(user, courseOrThrow(lecture.course_id), "content");
+  run(`UPDATE lectures SET is_published = ? WHERE id = ?`, lecture.is_published ? 0 : 1, lectureId);
+  revalidatePath(`/app/teacher/lectures/${lectureId}`);
+  redirect(`/app/teacher/lectures/${lectureId}?saved=1`);
+}
+
+export async function deleteLectureAction(formData: FormData) {
+  const user = await teacherUser();
+  const lectureId = String(formData.get("lectureId") ?? "");
+  const lecture = get<any>(`SELECT l.*, u.course_id FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE l.id = ?`, lectureId);
+  if (!lecture) return;
+  assertCourseManager(user, courseOrThrow(lecture.course_id), "content");
+  run(`DELETE FROM lectures WHERE id = ?`, lectureId);
+  revalidatePath(`/app/teacher/courses/${lecture.course_id}`);
+  redirect(`/app/teacher/courses/${lecture.course_id}?saved=1`);
+}
+
+/* ---------- عناصر المحتوى ---------- */
+export async function addItemAction(formData: FormData) {
+  const user = await teacherUser();
+  const sectionId = String(formData.get("sectionId") ?? "");
+  const section = get<any>(`SELECT s.*, l.id AS lecture_id, u.course_id FROM lecture_sections s
+     JOIN lectures l ON l.id = s.lecture_id JOIN course_units u ON u.id = l.unit_id WHERE s.id = ?`, sectionId);
+  if (!section) throw new AppError("القسم غير موجود", 404);
+  const course = courseOrThrow(section.course_id);
+  assertCourseManager(user, course, "content");
+  const type = String(formData.get("type") ?? "video_youtube");
+  const title = String(formData.get("title") ?? "").trim() || "عنصر جديد";
+  const pos = (get<any>(`SELECT MAX(position) p FROM content_items WHERE section_id = ?`, sectionId)?.p ?? 0) + 1;
+  let payload: any = {};
+  let assetId: string | null = null;
+  let assessmentId: string | null = null;
+
+  if (type === "video_youtube" || type === "link") {
+    const url = String(formData.get("url") ?? "").trim();
+    if (!url) redirect(`/app/teacher/lectures/${section.lecture_id}?error=${encodeURIComponent("أضف رابطًا صحيحًا")}`);
+    if (type === "video_youtube") {
+      const m = url.match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{11})/);
+      if (!m) redirect(`/app/teacher/lectures/${section.lecture_id}?error=${encodeURIComponent("رابط يوتيوب غير صالح")}`);
+      payload = { video_id: m![1], url };
+    } else payload = { url };
+  } else if (["pdf", "image", "video_file"].includes(type)) {
+    const asset = await saveUpload(formData.get("file") as File | null, { ownerId: user.id, policy: "course", courseId: course.id });
+    if (!asset) redirect(`/app/teacher/lectures/${section.lecture_id}?error=${encodeURIComponent("ارفع الملف المطلوب")}`);
+    assetId = asset!.id;
+    payload = { pages: asset!.page_count, size: asset!.byte_size };
+  } else if (type === "announcement") {
+    payload = { body: String(formData.get("body") ?? "") };
+  } else if (type === "assessment") {
+    const created = createAssessment({
+      courseId: course.id, teacherId: course.teacher_user_id, lectureId: section.lecture_id,
+      title, kind: String(formData.get("kind") ?? "homework"), templateKey: String(formData.get("template") ?? "classic"),
+    });
+    assessmentId = created.assessmentId;
+    run(`INSERT INTO content_items (id, section_id, type, title, position, is_visible, payload_json, assessment_id, created_at)
+         VALUES (?,?,?,?,?,1,?,?,?)`, id("itm"), sectionId, type, title, pos, "{}", assessmentId, nowIso());
+    revalidatePath(`/app/teacher/lectures/${section.lecture_id}`);
+    redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
+  }
+
+  run(`INSERT INTO content_items (id, section_id, type, title, position, is_visible, payload_json, media_asset_id, created_at)
+       VALUES (?,?,?,?,?,1,?,?,?)`, id("itm"), sectionId, type, title, pos, JSON.stringify(payload), assetId, nowIso());
+  audit(user.id, "content.add", "section", sectionId, { type, title });
+  revalidatePath(`/app/teacher/lectures/${section.lecture_id}`);
+  redirect(`/app/teacher/lectures/${section.lecture_id}?saved=1`);
+}
+
+export async function deleteItemAction(formData: FormData) {
+  const user = await teacherUser();
+  const itemId = String(formData.get("itemId") ?? "");
+  const item = get<any>(`SELECT i.*, s.lecture_id, u.course_id FROM content_items i JOIN lecture_sections s ON s.id = i.section_id
+     JOIN lectures l ON l.id = s.lecture_id JOIN course_units u ON u.id = l.unit_id WHERE i.id = ?`, itemId);
+  if (!item) return;
+  assertCourseManager(user, courseOrThrow(item.course_id), "content");
+  run(`DELETE FROM content_items WHERE id = ?`, itemId);
+  revalidatePath(`/app/teacher/lectures/${item.lecture_id}`);
+  redirect(`/app/teacher/lectures/${item.lecture_id}?saved=1`);
+}
+
+export async function setUnlockRuleAction(formData: FormData) {
+  const user = await teacherUser();
+  const scopeType = String(formData.get("scopeType") ?? "item");
+  const scopeId = String(formData.get("scopeId") ?? "");
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "content");
+  const ruleType = String(formData.get("ruleType") ?? "none");
+  let ruleId: string | null = null;
+  if (ruleType !== "none") {
+    const conditions: any[] = [];
+    if (ruleType === "submission") conditions.push({ type: "submission", assessment_id: String(formData.get("assessmentId") ?? "") });
+    if (ruleType === "score") conditions.push({ type: "score", assessment_id: String(formData.get("assessmentId") ?? ""), min_percent: Number(formData.get("minPercent") ?? 60) });
+    if (ruleType === "date") conditions.push({ type: "date", at: new Date(String(formData.get("date") ?? nowIso())).toISOString() });
+    ruleId = id("rul");
+    run(`INSERT INTO content_unlock_rules (id, mode, conditions_json) VALUES (?,?,?)`, ruleId, "all", JSON.stringify(conditions));
+  }
+  if (scopeType === "section") run(`UPDATE lecture_sections SET unlock_rule_id = ? WHERE id = ?`, ruleId, scopeId);
+  else run(`UPDATE content_items SET unlock_rule_id = ? WHERE id = ?`, ruleId, scopeId);
+  audit(user.id, "content.unlock_rule", scopeType, scopeId, { ruleType });
+  const lectureId = String(formData.get("lectureId") ?? "");
+  revalidatePath(`/app/teacher/lectures/${lectureId}`);
+  redirect(`/app/teacher/lectures/${lectureId}?saved=1`);
+}
+
+export async function manualUnlockAction(formData: FormData) {
+  const user = await teacherUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "content");
+  const phone = String(formData.get("phone") ?? "").trim();
+  const scopeType = String(formData.get("scopeType") ?? "item");
+  const scopeId = String(formData.get("scopeId") ?? "");
+  const student = get<any>(`SELECT id FROM users WHERE phone = ?`, phone);
+  if (!student) redirect(`/app/teacher/courses/${courseId}?error=${encodeURIComponent("لا يوجد طالب بهذا الرقم")}`);
+  run(`INSERT INTO manual_unlocks (id, user_id, scope_type, scope_id, granted_by, note, created_at) VALUES (?,?,?,?,?,?,?)
+       ON CONFLICT(user_id, scope_type, scope_id) DO NOTHING`, id("mun"), student!.id, scopeType, scopeId, user.id, "فتح يدوي", nowIso());
+  notify(student!.id, "reminder", "تم فتح محتوى لك", "فتح المدرس لك عنصرًا في الكورس يدويًا.", `/app/student/courses/${courseId}`);
+  audit(user.id, "content.manual_unlock", scopeType, scopeId, { phone });
+  revalidatePath(`/app/teacher/courses/${courseId}`);
+  redirect(`/app/teacher/courses/${courseId}?saved=1`);
+}
+
+/* ---------- التقييمات ---------- */
+export async function uploadAssessmentPdfAction(formData: FormData) {
+  const user = await teacherUser();
+  const assessmentId = String(formData.get("assessmentId") ?? "");
+  const assessment = getAssessment(assessmentId);
+  if (!assessment) throw new AppError("التقييم غير موجود", 404);
+  assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
+  const asset = await saveUpload(formData.get("file") as File | null, { ownerId: user.id, policy: "course", courseId: assessment.course_id });
+  if (!asset) redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("ارفع ملف PDF")}`);
+  if (asset!.kind !== "pdf") redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("الملف لازم يكون PDF")}`);
+  const count = ingestPdfAsQuestions(assessment.current_version_id, asset!.id);
+  audit(user.id, "assessment.pdf_ingest", "assessment", assessmentId, { pages: count });
+  revalidatePath(`/app/teacher/assessments/${assessmentId}`);
+  redirect(`/app/teacher/assessments/${assessmentId}?saved=${count}`);
+}
+
+export async function addQuestionAction(formData: FormData) {
+  const user = await teacherUser();
+  const assessmentId = String(formData.get("assessmentId") ?? "");
+  const assessment = getAssessment(assessmentId);
+  if (!assessment) throw new AppError("التقييم غير موجود", 404);
+  assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
+  const file = formData.get("file") as File | null;
+  if (file && typeof file !== "string" && file.size > 0) {
+    const asset = await saveUpload(file, { ownerId: user.id, policy: "course", courseId: assessment.course_id });
+    if (asset) addBlankQuestion(assessment.current_version_id, { assetId: asset.id });
+  } else {
+    addBlankQuestion(assessment.current_version_id, { stem: String(formData.get("stem") ?? "سؤال جديد") });
+  }
+  revalidatePath(`/app/teacher/assessments/${assessmentId}`);
+  redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
+}
+
+export async function deleteQuestionAction(formData: FormData) {
+  const user = await teacherUser();
+  const assessmentId = String(formData.get("assessmentId") ?? "");
+  const assessment = getAssessment(assessmentId);
+  assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
+  deleteQuestion(String(formData.get("questionId") ?? ""));
+  revalidatePath(`/app/teacher/assessments/${assessmentId}`);
+  redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
+}
+
+export async function mergeQuestionsAction(formData: FormData) {
+  const user = await teacherUser();
+  const assessmentId = String(formData.get("assessmentId") ?? "");
+  const assessment = getAssessment(assessmentId);
+  assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
+  try {
+    mergeQuestions(String(formData.get("keepId") ?? ""), String(formData.get("mergeId") ?? ""));
+  } catch (e: any) {
+    redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent(e.message)}`);
+  }
+  revalidatePath(`/app/teacher/assessments/${assessmentId}`);
+  redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
+}
+
+export async function splitQuestionAction(formData: FormData) {
+  const user = await teacherUser();
+  const assessmentId = String(formData.get("assessmentId") ?? "");
+  const assessment = getAssessment(assessmentId);
+  assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
+  try {
+    splitQuestion(String(formData.get("questionId") ?? ""));
+  } catch (e: any) {
+    redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent(e.message)}`);
+  }
+  revalidatePath(`/app/teacher/assessments/${assessmentId}`);
+  redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
+}
+
+export async function moveQuestionAction(formData: FormData) {
+  const user = await teacherUser();
+  const assessmentId = String(formData.get("assessmentId") ?? "");
+  const assessment = getAssessment(assessmentId);
+  assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
+  moveQuestion(String(formData.get("questionId") ?? ""), Number(formData.get("dir") ?? 1) > 0 ? 1 : -1);
+  revalidatePath(`/app/teacher/assessments/${assessmentId}`);
+  redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
+}
+
+export async function saveAnswerKeyAction(formData: FormData) {
+  const user = await teacherUser();
+  const assessmentId = String(formData.get("assessmentId") ?? "");
+  const assessment = getAssessment(assessmentId);
+  assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
+  const questionId = String(formData.get("questionId") ?? "");
+  const key = String(formData.get("key") ?? "");
+  const points = Number(formData.get("points") ?? 1);
+  const explanation = String(formData.get("explanation") ?? "");
+  if (key) setCorrectKey(questionId, key, user.id, "تعديل مفتاح الإجابة");
+  run(`UPDATE assessment_questions SET points = ?, explanation = ?, requires_manual = ? WHERE id = ?`,
+    points, explanation || null, key === "manual" ? 1 : 0, questionId);
+  revalidatePath(`/app/teacher/assessments/${assessmentId}`);
+  redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
+}
+
+export async function saveAssessmentSettingsAction(formData: FormData) {
+  const user = await teacherUser();
+  const assessmentId = String(formData.get("assessmentId") ?? "");
+  const assessment = getAssessment(assessmentId);
+  assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
+  updateSettings(assessment.current_version_id, {
+    attempts_allowed: Number(formData.get("attempts") ?? 1),
+    time_limit_min: formData.get("timeLimit") ? Number(formData.get("timeLimit")) : null,
+    pass_percent: Number(formData.get("passPercent") ?? 60),
+    show_score: String(formData.get("showScore") ?? "immediate") as any,
+    show_answers: !!formData.get("showAnswers"),
+    allow_late: !!formData.get("allowLate"),
+    notify_parent: !!formData.get("notifyParent"),
+    order_mode: String(formData.get("orderMode") ?? "original") as any,
+  });
+  revalidatePath(`/app/teacher/assessments/${assessmentId}`);
+  redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
+}
+
+export async function publishAssessmentAction(formData: FormData) {
+  const user = await teacherUser();
+  const assessmentId = String(formData.get("assessmentId") ?? "");
+  const assessment = getAssessment(assessmentId);
+  assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
+  const res = publishAssessment(assessmentId, user.id);
+  if (!res.ok) redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent(res.errors.join(" · "))}`);
+  const linked = get<any>(`SELECT id FROM content_items WHERE assessment_id = ?`, assessmentId);
+  if (linked) run(`UPDATE content_items SET is_visible = 1 WHERE id = ?`, linked.id);
+  revalidatePath(`/app/teacher/assessments/${assessmentId}`);
+  redirect(`/app/teacher/assessments/${assessmentId}?published=1`);
+}
+
+export async function newVersionAction(formData: FormData) {
+  const user = await teacherUser();
+  const assessmentId = String(formData.get("assessmentId") ?? "");
+  const assessment = getAssessment(assessmentId);
+  assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
+  startNewVersion(assessmentId, user.id);
+  revalidatePath(`/app/teacher/assessments/${assessmentId}`);
+  redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
+}
+
+export async function manualGradeAction(formData: FormData) {
+  const user = await teacherUser();
+  const attemptId = String(formData.get("attemptId") ?? "");
+  const questionId = String(formData.get("questionId") ?? "");
+  const points = Number(formData.get("points") ?? 0);
+  const attempt = get<any>(`SELECT at.*, a.course_id FROM assessment_attempts at JOIN assessments a ON a.id = at.assessment_id WHERE at.id = ?`, attemptId);
+  if (!attempt) throw new AppError("المحاولة غير موجودة", 404);
+  assertCourseManager(user, courseOrThrow(attempt.course_id), "grading");
+  run(`UPDATE student_answers SET awarded_points = ?, is_correct = ? WHERE attempt_id = ? AND question_id = ?`,
+    points, points > 0 ? 1 : 0, attemptId, questionId);
+  run(`INSERT INTO grading_records (id, attempt_id, question_id, graded_by, kind, awarded_points, note, created_at) VALUES (?,?,?,?,?,?,?,?)`,
+    id("grd"), attemptId, questionId, user.id, "manual", points, "تصحيح يدوي", nowIso());
+  const total = get<any>(`SELECT COALESCE(SUM(awarded_points),0) s FROM student_answers WHERE attempt_id = ?`, attemptId)?.s ?? 0;
+  const pending = get<any>(`SELECT COUNT(*) c FROM student_answers sa JOIN assessment_questions q ON q.id = sa.question_id
+     WHERE sa.attempt_id = ? AND q.requires_manual = 1 AND sa.awarded_points IS NULL`, attemptId)?.c ?? 0;
+  run(`UPDATE assessment_attempts SET score = ?, status = ?, graded_at = ? WHERE id = ?`, total, pending > 0 ? "submitted" : "graded", nowIso(), attemptId);
+  notify(attempt.student_user_id, "result", "تم تصحيح سؤالك المقالي", `أضاف المدرس درجة لسؤال في محاولتك.`, `/app/student/results/${attemptId}`);
+  revalidatePath(`/app/teacher/assessments/${attempt.assessment_id}/attempts`);
+  redirect(`/app/teacher/assessments/${attempt.assessment_id}/attempts?saved=1`);
+}
+
+/* ---------- الاشتراكات ---------- */
+export async function reviewOrderAction(formData: FormData) {
+  const user = await teacherUser();
+  const orderId = String(formData.get("orderId") ?? "");
+  const decision = String(formData.get("decision") ?? "confirm");
+  const order = get<any>(`SELECT * FROM subscription_orders WHERE id = ?`, orderId);
+  if (!order) throw new AppError("الطلب غير موجود", 404);
+  const course = courseOrThrow(order.course_id);
+  assertCourseManager(user, course, "payments");
+  if (decision === "confirm") {
+    tx(() => {
+      run(`UPDATE subscription_orders SET status = 'confirmed', reviewed_by = ?, reviewed_at = ?, updated_at = ? WHERE id = ?`, user.id, nowIso(), nowIso(), orderId);
+      const subId = id("sub");
+      run(`INSERT INTO subscriptions (id, order_id, course_id, student_user_id, status, starts_at, ends_at, created_at) VALUES (?,?,?,?,?,?,?,?)`,
+        subId, orderId, order.course_id, order.student_user_id, "active", nowIso(), new Date(Date.now() + 180 * 864e5).toISOString(), nowIso());
+      const existing = get<any>(`SELECT id FROM enrollments WHERE course_id = ? AND student_user_id = ?`, order.course_id, order.student_user_id);
+      if (existing) run(`UPDATE enrollments SET status = 'active', starts_at = ?, expires_at = ? WHERE id = ?`, nowIso(), new Date(Date.now() + 180 * 864e5).toISOString(), existing.id);
+      else run(`INSERT INTO enrollments (id, course_id, student_user_id, status, source, starts_at, expires_at, created_at) VALUES (?,?,?,?,?,?,?,?)`,
+        id("enr"), order.course_id, order.student_user_id, "active", "subscription", nowIso(), new Date(Date.now() + 180 * 864e5).toISOString(), nowIso());
+    });
+    notify(order.student_user_id, "order", "تم تفعيل اشتراكك", `طلبك ${order.reference} تم تأكيده. الكورس متاح الآن في مكتبتك.`, `/app/student/courses/${order.course_id}`);
+    audit(user.id, "order.confirm", "order", orderId, {});
+  } else {
+    run(`UPDATE subscription_orders SET status = 'rejected', reject_reason = ?, reviewed_by = ?, reviewed_at = ?, updated_at = ? WHERE id = ?`,
+      String(formData.get("reason") ?? "لم يتم التحقق من التحويل"), user.id, nowIso(), nowIso(), orderId);
+    notify(order.student_user_id, "order", "تم رفض طلب الاشتراك", String(formData.get("reason") ?? "لم يتم التحقق من التحويل"), `/app/student/orders/${orderId}`);
+    audit(user.id, "order.reject", "order", orderId, {});
+  }
+  revalidatePath("/app/teacher/orders");
+  redirect("/app/teacher/orders?saved=1");
+}
+
+/* ---------- طرق الدفع والفريق والملف ---------- */
+export async function addPaymentMethodAction(formData: FormData) {
+  const user = await requireRoles(["teacher", "academy"], "/app/teacher/payments");
+  const label = String(formData.get("label") ?? "").trim();
+  if (!label) redirect("/app/teacher/payments?error=" + encodeURIComponent("اكتب اسم طريقة الدفع"));
+  run(`INSERT INTO teacher_payment_methods (id, teacher_user_id, kind, label, instructions, account_value, link_url, is_active, created_at)
+       VALUES (?,?,?,?,?,?,?,1,?)`,
+    id("pm"), user.id, String(formData.get("kind") ?? "other"), label,
+    String(formData.get("instructions") ?? ""), String(formData.get("account") ?? "") || null,
+    String(formData.get("link") ?? "") || null, nowIso());
+  revalidatePath("/app/teacher/payments");
+  redirect("/app/teacher/payments?saved=1");
+}
+
+export async function togglePaymentMethodAction(formData: FormData) {
+  const user = await requireRoles(["teacher", "academy"], "/app/teacher/payments");
+  const pmId = String(formData.get("pmId") ?? "");
+  const pm = get<any>(`SELECT * FROM teacher_payment_methods WHERE id = ? AND teacher_user_id = ?`, pmId, user.id);
+  if (!pm) throw new AppError("طريقة الدفع غير موجودة", 404);
+  run(`UPDATE teacher_payment_methods SET is_active = ? WHERE id = ?`, pm.is_active ? 0 : 1, pmId);
+  revalidatePath("/app/teacher/payments");
+  redirect("/app/teacher/payments?saved=1");
+}
+
+export async function addTeamMemberAction(formData: FormData) {
+  const user = await requireRoles(["teacher"], "/app/teacher/team");
+  const phone = String(formData.get("phone") ?? "").trim();
+  const roleTitle = String(formData.get("roleTitle") ?? "عضو فريق").trim();
+  const perms = formData.getAll("perms").map(String);
+  const member = get<any>(`SELECT id FROM users WHERE phone = ?`, phone);
+  if (!member) redirect("/app/teacher/team?error=" + encodeURIComponent("لا يوجد مستخدم بهذا الرقم. اطلب منه إنشاء حساب أولًا."));
+  run(`INSERT INTO teacher_team_members (id, teacher_user_id, user_id, role_title, permissions_json, status, created_at)
+       VALUES (?,?,?,?,?, 'active', ?)
+       ON CONFLICT(teacher_user_id, user_id) DO UPDATE SET role_title = excluded.role_title, permissions_json = excluded.permissions_json`,
+    id("tm"), user.id, member!.id, roleTitle, JSON.stringify(perms), nowIso());
+  run(`INSERT INTO user_roles (user_id, role, scope_type, scope_id, granted_at) VALUES (?, 'teacher_team', 'teacher', ?, ?)
+       ON CONFLICT(user_id, role, scope_type, scope_id) DO NOTHING`, member!.id, user.id, nowIso());
+  notify(member!.id, "welcome", "أضافك مدرس إلى فريقه", `${user.full_name} — ${roleTitle}`, "/app/teacher");
+  revalidatePath("/app/teacher/team");
+  redirect("/app/teacher/team?saved=1");
+}
+
+export async function saveProfileAction(formData: FormData) {
+  const user = await requireRoles(["teacher"], "/app/teacher/profile");
+  const exists = get<any>(`SELECT user_id FROM teacher_profiles WHERE user_id = ?`, user.id);
+  if (!exists) throw new AppError("ملف المدرس غير موجود", 404);
+  run(`UPDATE teacher_profiles SET display_name = ?, headline = ?, bio = ?, governorate = ?, years_experience = ?, youtube_channel = ?, sample_video_url = ?, theme_key = ?, accent_color = ? WHERE user_id = ?`,
+    String(formData.get("displayName") ?? ""), String(formData.get("headline") ?? ""), String(formData.get("bio") ?? ""),
+    String(formData.get("governorate") ?? ""), Number(formData.get("years") ?? 0),
+    String(formData.get("youtube") ?? ""), String(formData.get("sample") ?? ""),
+    String(formData.get("theme") ?? "clean"), String(formData.get("accent") ?? "#0B6B57"), user.id);
+  const channels = all<any>(`SELECT * FROM teacher_support_channels WHERE teacher_user_id = ?`, user.id);
+  const upsert = (kind: string, label: string, value: string) => {
+    if (!value) return;
+    const existing = channels.find((c) => c.kind === kind);
+    if (existing) run(`UPDATE teacher_support_channels SET value = ?, label = ? WHERE id = ?`, value, label, existing.id);
+    else run(`INSERT INTO teacher_support_channels (id, teacher_user_id, kind, label, value, is_public, created_at) VALUES (?,?,?,?,?,1,?)`,
+      id("ch"), user.id, kind, label, value, nowIso());
+  };
+  upsert("whatsapp", "واتساب دعم المدرس", String(formData.get("whatsapp") ?? ""));
+  upsert("telegram", "جروب التليجرام", String(formData.get("telegram") ?? ""));
+  upsert("hours", "مواعيد الدعم", String(formData.get("hours") ?? ""));
+  upsert("rules", "قواعد التواصل", String(formData.get("rules") ?? ""));
+  revalidatePath("/app/teacher/profile");
+  redirect("/app/teacher/profile?saved=1");
+}

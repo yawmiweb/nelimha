@@ -1,0 +1,65 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { KPI, PageHead, Progress, StatusBadge } from "@/components/ui";
+import { requireRoles } from "@/lib/access";
+import { all, get } from "@/lib/db";
+import { courseProgress, enrolledCourses, studentStats } from "@/lib/student";
+import { fmtDateTime, label } from "@/lib/format";
+
+export default async function ChildPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const user = await requireRoles(["parent"], `/app/parent/children/${id}`);
+  const link = get<any>(`SELECT * FROM parent_student_links WHERE parent_user_id = ? AND student_user_id = ? AND status = 'active'`, user.id, id);
+  if (!link) notFound();
+  const child = get<any>(`SELECT u.full_name, u.phone, sp.status, g.name_ar AS grade_name, s.name_ar AS system_name FROM users u
+    LEFT JOIN student_profiles sp ON sp.user_id = u.id LEFT JOIN grade_levels g ON g.id = sp.grade_level_id
+    LEFT JOIN education_systems s ON s.id = sp.education_system_id WHERE u.id = ?`, id);
+  const stats = studentStats(id);
+  const courses = enrolledCourses(id);
+  const results = all<any>(
+    `SELECT at.*, a.title, a.kind, c.title AS course_title FROM assessment_attempts at JOIN assessments a ON a.id = at.assessment_id
+     JOIN courses c ON c.id = a.course_id WHERE at.student_user_id = ? AND at.status <> 'in_progress' ORDER BY at.submitted_at DESC`, id
+  );
+
+  return (
+    <div className="page">
+      <PageHead title={child?.full_name ?? "الطالب"} sub={`${child?.system_name ?? ""} · ${child?.grade_name ?? ""}`} actions={<Link href="/app/parent" className="btn btn-outline btn-sm">رجوع</Link>} />
+      <div className="grid-kpi" style={{ marginBottom: 16 }}>
+        <KPI label="متوسط الدرجات" value={`${Math.round(stats.avg)}%`} />
+        <KPI label="تقييمات مسلّمة" value={stats.done} />
+        <KPI label="كورسات مشترك بها" value={courses.length} />
+        <KPI label="حالة الحساب" value={<StatusBadge value={child?.status} />} />
+      </div>
+      <div className="grid-2">
+        <section className="card">
+          <div className="card-head"><h3>النتائج</h3></div>
+          <div className="card-body stack gap-8">
+            {results.length === 0 ? <p className="small muted">لا نتائج بعد.</p> : results.map((r) => (
+              <Link key={r.id} href={`/app/parent/results/${r.id}`} className="soft-panel row between gap-8 hoverable">
+                <span>
+                  <div className="small strong">{r.title}</div>
+                  <div className="xs muted">{r.course_title} · {fmtDateTime(r.submitted_at)}</div>
+                </span>
+                <span className="row gap-6"><span className="badge">{label(r.kind)}</span><span className="badge badge-success">{Math.round(r.score ?? 0)}/{Math.round(r.max_score ?? 0)}</span></span>
+              </Link>
+            ))}
+          </div>
+        </section>
+        <section className="card">
+          <div className="card-head"><h3>التقدم في الكورسات</h3></div>
+          <div className="card-body stack gap-12">
+            {courses.length === 0 ? <p className="small muted">لا كورسات.</p> : courses.map((c) => {
+              const p = courseProgress(id, c.id);
+              return (
+                <div key={c.id} className="stack gap-4">
+                  <div className="row between small"><span>{c.title}</span><span className="xs muted">{p.completed}/{p.total}</span></div>
+                  <Progress value={p.percent} />
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,53 @@
+import { Alert, PageHead, StatusBadge } from "@/components/ui";
+import { SubmitButton } from "@/components/SubmitButton";
+import { requireRoles } from "@/lib/access";
+import { all } from "@/lib/db";
+import { addRoleAction } from "../actions";
+
+const ROLES = [["student", "طالب"], ["parent", "ولي أمر"], ["teacher", "مدرس"], ["teacher_team", "فريق مدرس"], ["academy", "أكاديمية"], ["support", "دعم"], ["admin", "إدارة"]];
+
+export default async function AdminUsers({ searchParams }: { searchParams: Promise<{ saved?: string; q?: string }> }) {
+  const sp = await searchParams;
+  await requireRoles(["admin"], "/app/admin/users");
+  const q = sp.q?.trim();
+  const users = all<any>(
+    `SELECT u.*, GROUP_CONCAT(r.role) AS roles FROM users u LEFT JOIN user_roles r ON r.user_id = u.id
+     ${q ? "WHERE u.full_name LIKE ? OR u.phone LIKE ?" : ""}
+     GROUP BY u.id ORDER BY u.created_at DESC LIMIT 100`,
+    ...(q ? [`%${q}%`, `%${q}%`] : [])
+  );
+  return (
+    <div className="page">
+      <PageHead title="المستخدمون والأدوار" sub="إدارة الأدوار بأقل صلاحية لازمة" />
+      {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم تحديث الدور.</Alert></div> : null}
+      <form className="card card-pad row gap-8" style={{ marginBottom: 14 }}>
+        <input className="input" name="q" defaultValue={q ?? ""} placeholder="بحث بالاسم أو الهاتف" />
+        <SubmitButton className="btn btn-outline btn-sm">بحث</SubmitButton>
+      </form>
+      <div className="table-wrap">
+        <table className="table">
+          <thead><tr><th>الاسم</th><th>الهاتف</th><th>الأدوار</th><th>الحالة</th><th>منح دور</th></tr></thead>
+          <tbody>
+            {users.map((u) => (
+              <tr key={u.id}>
+                <td className="strong">{u.full_name}</td>
+                <td className="mono small">{u.phone}</td>
+                <td className="small">{(u.roles ?? "").split(",").filter(Boolean).join(" · ")}</td>
+                <td><StatusBadge value={u.status} /></td>
+                <td>
+                  <form action={addRoleAction} className="row gap-4">
+                    <input type="hidden" name="userId" value={u.id} />
+                    <select className="select" name="role" defaultValue="student" style={{ minHeight: 34, fontSize: ".78rem" }}>
+                      {ROLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                    </select>
+                    <SubmitButton className="btn btn-ghost btn-sm">إضافة</SubmitButton>
+                  </form>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

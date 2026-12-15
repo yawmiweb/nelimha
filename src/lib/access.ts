@@ -1,0 +1,138 @@
+import { redirect } from "next/navigation";
+import { getSessionUser, hasRole, Role, SessionUser } from "./auth";
+import { get } from "./db";
+
+export class AppError extends Error {
+  status: number;
+  constructor(message: string, status = 400) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export async function requireUser(next = "/app"): Promise<SessionUser> {
+  const u = await getSessionUser();
+  if (!u) redirect(`/login?next=${encodeURIComponent(next)}`);
+  return u;
+}
+
+export async function requireRoles(roles: Role[], next = "/app"): Promise<SessionUser> {
+  const u = await requireUser(next);
+  if (!roles.some((r) => hasRole(u, r))) redirect("/app?denied=1");
+  return u;
+}
+
+export interface CourseRow {
+  id: string; title: string; teacher_user_id: string; academy_user_id: string | null;
+  status: string; price_cents: number; pricing_type: string; subject_id: string | null;
+  grade_level_id: string | null; education_system_id: string | null; branch_id: string | null;
+  academic_year_id: string | null; description: string; slug: string | null; theme_key: string;
+  cover_svg: string | null; created_at: string; published_at: string | null;
+}
+
+export function getCourseRow(courseId: string): CourseRow | undefined {
+  return get<CourseRow>(`SELECT * FROM courses WHERE id = ?`, courseId);
+}
+
+export interface CoursePerms {
+  owner: boolean; admin: boolean; academy: boolean; teamPerms: string[];
+  canManage: boolean; canContent: boolean; canExams: boolean; canGrade: boolean;
+  canStudents: boolean; canPayments: boolean;
+}
+
+export function coursePermissions(user: SessionUser | null, course: CourseRow | undefined): CoursePerms {
+  const none: CoursePerms = { owner: false, admin: false, academy: false, teamPerms: [], canManage: false, canContent: false, canExams: false, canGrade: false, canStudents: false, canPayments: false };
+  if (!user || !course) return none;
+  const admin = hasRole(user, "admin");
+  const owner = course.teacher_user_id === user.id;
+  const academy = !!course.academy_user_id && course.academy_user_id === user.id;
+  let teamPerms: string[] = [];
+  if (!owner && !academy && !admin) {
+    const member = get<any>(`SELECT permissions_json, status FROM teacher_team_members WHERE teacher_user_id = ? AND user_id = ?`, course.teacher_user_id, user.id);
+    if (member && member.status === "active") {
+      try { teamPerms = JSON.parse(member.permissions_json); } catch { teamPerms = []; }
+    }
+  }
+  const full = admin || owner || academy;
+  return {
+    owner, admin, academy, teamPerms,
+    canManage: full || teamPerms.includes("content"),
+    canContent: full || teamPerms.includes("content"),
+    canExams: full || teamPerms.includes("exams"),
+    canGrade: full || teamPerms.includes("grading"),
+    canStudents: full || teamPerms.includes("students"),
+    canPayments: full || teamPerms.includes("payments"),
+  };
+}
+
+export function isEnrolled(userId: string | undefined, courseId: string): boolean {
+  if (!userId) return false;
+  const row = get<any>(
+    `SELECT id, status, expires_at FROM enrollments WHERE course_id = ? AND student_user_id = ?`, courseId, userId
+  );
+  if (!row || row.status !== "active") return false;
+  if (row.expires_at && new Date(row.expires_at).getTime() < Date.now()) return false;
+  return true;
+}
+
+export function canViewCourse(user: SessionUser | null, course: CourseRow | undefined): boolean {
+  if (!user || !course) return false;
+  const perms = coursePermissions(user, course);
+  if (perms.canManage || perms.admin) return true;
+  if (course.status !== "published") return false;
+  return true;
+}
+
+export function canAccessCourseContent(user: SessionUser | null, course: CourseRow | undefined): boolean {
+  if (!user || !course) return false;
+  if (coursePermissions(user, course).canManage) return true;
+  return isEnrolled(user.id, course.id);
+}
+
+export function assertCourseManager(user: SessionUser, course: CourseRow | undefined, perm: "content" | "exams" | "grading" | "students" | "payments" | "manage" = "manage") {
+  const p = coursePermissions(user, course);
+  const ok =
+    perm === "manage" ? p.canManage :
+    perm === "content" ? p.canContent :
+    perm === "exams" ? p.canExams :
+    perm === "grading" ? p.canGrade :
+    perm === "students" ? p.canStudents : p.canPayments;
+  if (!ok) throw new AppError("لا تملك صلاحية تنفيذ هذا الإجراء.", 403);
+}
+
+export function assertEnrolled(user: SessionUser, courseId: string) {
+  if (!isEnrolled(user.id, courseId)) throw new AppError("هذا المحتوى متاح للمشتركين فقط.", 403);
+}
+
+/* ---------- ملفات ووسائط ---------- */
+export interface AssetRow {
+  id: string; owner_user_id: string | null; kind: string; access_policy: string;
+  course_id: string | null; storage_path: string; mime: string; byte_size: number;
+  original_name: string | null; page_count: number | null; parent_asset_id: string | null; created_at: string;
+}
+
+export function getAsset(assetId: string): AssetRow | undefined {
+  return get<AssetRow>(`SELECT * FROM media_assets WHERE id = ?`, assetId);
+}
+
+export function canAccessAsset(user: SessionUser | null, asset: AssetRow | undefined): boolean {
+  if (!asset) return false;
+  if (asset.access_policy === "public") return true;
+  if (!user) return false;
+  if (hasRole(user, "admin")) return true;
+  if (asset.owner_user_id === user.id) return true;
+  if (asset.access_policy === "private") return false;
+  const course = asset.course_id ? getCourseRow(asset.course_id) : undefined;
+  if (course && coursePermissions(user, course).canManage) return true;
+  if (course && isEnrolled(user.id, course.id)) return true;
+  if (asset.access_policy === "question") {
+    const row = get<any>(
+      `SELECT 1 AS ok FROM assessment_question_pages qp
+       JOIN assessment_questions q ON q.id = qp.question_id
+       JOIN assessment_attempts a ON a.version_id = q.version_id
+       WHERE qp.asset_id = ? AND a.student_user_id = ? LIMIT 1`, asset.id, user.id
+    );
+    if (row) return true;
+  }
+  return false;
+}
