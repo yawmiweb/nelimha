@@ -15,10 +15,13 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
     || (ticket.scope === "course" && !!ticket.scope_id && get<any>(`SELECT teacher_user_id FROM courses WHERE id = ?`, ticket.scope_id)?.teacher_user_id === user.id);
   if (ticket.requester_user_id !== user.id && !isStaff) notFound();
   const messages = all<any>(`SELECT * FROM ticket_messages WHERE ticket_id = ? ORDER BY created_at`, id);
+  const courseOfTicket = ticket.scope === "course" && ticket.scope_id
+    ? get<any>(`SELECT title FROM courses WHERE id = ?`, ticket.scope_id)
+    : null;
 
   return (
     <div className="page" style={{ maxWidth: 820 }}>
-      <PageHead title={ticket.subject} sub={`${ticket.scope === "platform" ? "دعم نِلِمّها" : ticket.scope === "course" ? "سؤال في الكورس" : "دعم المدرس"} · ${ticket.category}`} actions={<StatusBadge value={ticket.status} />} />
+      <PageHead title={ticket.subject} sub={ticket.scope === "platform" ? `دعم نِلِمّها · ${ticket.category}` : ticket.scope === "course" ? `سؤال في كورس ${courseOfTicket?.title ?? ""}`.trim() : `دعم المدرس · ${ticket.category}`} actions={<StatusBadge value={ticket.status} />} />
       <div className="stack gap-8">
         {messages.map((m) => {
           const mine = m.author_user_id === user.id;
