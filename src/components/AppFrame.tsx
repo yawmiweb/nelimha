@@ -105,7 +105,7 @@ export function AppFrame({
               {user.unread > 0 ? <span className="appbar-badge">{user.unread}</span> : null}
             </Link>
             <Link href="/app/support" className="appbar-btn hide-mobile" aria-label="الدعم"><LifeBuoy size={18} /></Link>
-            <Link href={homeHref} className="avatar-ring" aria-label={user.name} title={user.name}>{initials || "ن"}</Link>
+            <Link href={homeHref} className="avatar-ring hide-mobile" aria-label={user.name} title={user.name}>{initials || "ن"}</Link>
           </div>
           {ticker ? (
             <div className="appbar-ticker">
