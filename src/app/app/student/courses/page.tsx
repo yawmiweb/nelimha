@@ -10,7 +10,7 @@ export default async function MyCourses() {
   const courses = enrolledCourses(user.id);
   return (
     <div className="page">
-      <PageHead title="كورساتي" sub="كل الكورسات المشترك بها حاليًا" actions={<Link href="/courses" className="btn btn-primary btn-sm">اكتشف كورس جديد</Link>} />
+      <PageHead title="كورساتي" sub="كل الكورسات المشترك بها حاليًا" />
       {courses.length === 0 ? (
         <div className="card"><Empty title="لا توجد كورسات بعد" hint="اختار مدرس وكورس وابدأ." icon={<BookOpen size={20} />} action={<Link href="/courses" className="btn btn-primary btn-sm">تصفح الكورسات</Link>} /></div>
       ) : (
@@ -33,6 +33,11 @@ export default async function MyCourses() {
               </Link>
             );
           })}
+          <Link href="/courses" className="discover-tile">
+            <span className="discover-ico"><BookOpen size={20} /></span>
+            <span className="strong">اكتشف كورس جديد</span>
+            <span className="xs muted">تصفح كورسات المدرسين المتاحة واشترك في اللي يناسبك.</span>
+          </Link>
         </div>
       )}
     </div>
