@@ -107,10 +107,10 @@ img, svg { max-width: 100%; }
 /* ===== Badges ===== */
 .badge { white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: var(--bg-2); color: var(--ink-2); border: 1px solid transparent; white-space: nowrap; }
 .badge-brand { background: var(--primary-soft); color: var(--primary-600); }
-.badge-success { background: var(--success-soft); color: #0a7a44; }
+.badge-success { background: #efe8ff; color: #4a2bb0; }
 .badge-warn { background: var(--accent-soft); color: #8a5a06; }
 .badge-danger { background: var(--danger-soft); color: #a02a2a; }
-.badge-info { background: var(--info-soft); color: #1d4ed8; }
+.badge-info { background: #efe8ff; color: #4a2bb0; }
 .badge-dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
 /* ===== Forms ===== */
@@ -646,3 +646,7 @@ h1, h2, h3 { letter-spacing: -.4px; }
 .grid-kpi .soft-panel { padding: 12px 14px; }
 .rail { scrollbar-width: none; }
 .rail::-webkit-scrollbar { display: none; }
+
+/* v9 */
+.public-nav nav { display: flex; gap: 16px; }
+input.input[dir="ltr"] { text-align: left; }

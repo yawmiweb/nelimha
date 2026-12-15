@@ -125,7 +125,7 @@ CREATE TABLE IF NOT EXISTS teacher_profiles (
   status TEXT NOT NULL DEFAULT 'draft',      -- draft | pending | needs_info | approved | rejected | suspended
   is_verified INTEGER NOT NULL DEFAULT 0,
   theme_key TEXT NOT NULL DEFAULT 'clean',   -- clean | dark | fresh
-  accent_color TEXT NOT NULL DEFAULT '#0E6E5A',
+  accent_color TEXT NOT NULL DEFAULT '#8859FF',
   avatar_svg TEXT,
   submitted_at TEXT, reviewed_at TEXT, reviewed_by TEXT REFERENCES users(id), decision_note TEXT
 );
@@ -133,7 +133,7 @@ CREATE TABLE IF NOT EXISTS academy_profiles (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   name TEXT NOT NULL, about TEXT NOT NULL DEFAULT '', governorate TEXT, logo_svg TEXT,
   status TEXT NOT NULL DEFAULT 'draft',
-  theme_key TEXT NOT NULL DEFAULT 'clean', accent_color TEXT NOT NULL DEFAULT '#1D4ED8',
+  theme_key TEXT NOT NULL DEFAULT 'clean', accent_color TEXT NOT NULL DEFAULT '#8859FF',
   submitted_at TEXT, reviewed_at TEXT, reviewed_by TEXT REFERENCES users(id), decision_note TEXT
 );
 CREATE TABLE IF NOT EXISTS academy_branches (id TEXT PRIMARY KEY, academy_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, name TEXT NOT NULL, address TEXT, phone TEXT, created_at TEXT NOT NULL);

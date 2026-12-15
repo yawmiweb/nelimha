@@ -6,6 +6,8 @@ import { addRoleAction } from "../actions";
 
 const ROLES = [["student", "طالب"], ["parent", "ولي أمر"], ["teacher", "مدرس"], ["teacher_team", "فريق مدرس"], ["academy", "أكاديمية"], ["support", "دعم"], ["admin", "إدارة"]];
 
+const ROLE_AR: Record<string, string> = { student: "طالب", parent: "ولي أمر", teacher: "مدرس", academy: "أكاديمية", admin: "إدارة", support: "دعم", team: "فريق" };
+
 export default async function AdminUsers({ searchParams }: { searchParams: Promise<{ saved?: string; q?: string }> }) {
   const sp = await searchParams;
   await requireRoles(["admin"], "/app/admin/users");
@@ -32,12 +34,12 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
               <tr key={u.id}>
                 <td className="strong">{u.full_name}</td>
                 <td className="mono small">{u.phone}</td>
-                <td className="small">{(u.roles ?? "").split(",").filter(Boolean).join(" · ")}</td>
+                <td className="small">{(u.roles ?? "").split(",").filter(Boolean).map((r: string) => ROLE_AR[r] ?? r).join(" · ")}</td>
                 <td><StatusBadge value={u.status} /></td>
                 <td>
                   <form action={addRoleAction} className="row gap-4">
                     <input type="hidden" name="userId" value={u.id} />
-                    <select className="select" name="role" defaultValue="student" style={{ minHeight: 34, fontSize: ".78rem" }}>
+                    <select className="select" name="role" defaultValue="student" aria-label="الدور المطلوب منحه" style={{ minHeight: 34, fontSize: ".78rem" }}>
                       {ROLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                     </select>
                     <SubmitButton className="btn btn-ghost btn-sm">إضافة</SubmitButton>

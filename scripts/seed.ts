@@ -135,14 +135,14 @@ run(`INSERT INTO teacher_profiles (user_id, display_name, headline, bio, governo
   uTeacher, "أ. محمود الشريف", "مدرس الرياضيات للثانوية العامة — التفاضل والتكامل",
   "١٢ سنة في تدريس الرياضيات للثانوية العامة. الشرح من الأساس، وتدريب على نمط الامتحان، ومتابعة أسبوعية لكل طالب.",
   "القاهرة", "الرياضيات", 12, "https://www.youtube.com/@3blue1brown", "https://www.youtube.com/watch?v=WUvTyaaNkzM",
-  "approved", 1, "clean", "#0B6B57", at(-40), at(-38), uAdmin);
+  "approved", 1, "clean", "#8859FF", at(-40), at(-38), uAdmin);
 run(`INSERT INTO teacher_profiles (user_id, display_name, headline, bio, governorate, specialty, years_experience, status, theme_key, accent_color, submitted_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
   uTeacher2, "أ. هدى منصور", "مدرسة الفيزياء — الثانوية العامة", "خبرة ٧ سنوات في تدريس الفيزياء، أسلوب مبني على التجربة والفهم قبل الحفظ.",
-  "الجيزة", "الفيزياء", 7, "pending", "fresh", "#1D4ED8", at(-2));
+  "الجيزة", "الفيزياء", 7, "pending", "fresh", "#8859FF", at(-2));
 run(`INSERT INTO academy_profiles (user_id, name, about, governorate, status, theme_key, accent_color, submitted_at, reviewed_at, reviewed_by)
      VALUES (?,?,?,?,?,?,?,?,?,?)`,
-  uAcademy, "أكاديمية النخبة", "أكاديمية تعليمية للمرحلة الثانوية، فرعان في القاهرة، ومدرسون متخصصون لكل مادة.", "القاهرة", "approved", "fresh", "#1D4ED8", at(-30), at(-28), uAdmin);
+  uAcademy, "أكاديمية النخبة", "أكاديمية تعليمية للمرحلة الثانوية، فرعان في القاهرة، ومدرسون متخصصون لكل مادة.", "القاهرة", "approved", "fresh", "#8859FF", at(-30), at(-28), uAdmin);
 run(`INSERT INTO academy_branches (id, academy_user_id, name, address, phone, created_at) VALUES (?,?,?,?,?,?)`,
   id("br"), uAcademy, "فرع مدينة نصر", "شارع عباس العقاد، مدينة نصر", "0223456789", at(-28));
 run(`INSERT INTO academy_branches (id, academy_user_id, name, address, phone, created_at) VALUES (?,?,?,?,?,?)`,
