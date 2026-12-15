@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { ArrowLeft, Award, BookOpen, CalendarClock, CheckCircle2, ClipboardList, Flame, PlayCircle } from "lucide-react";
-import { KPI, PageHead, Progress, StatusBadge, Empty } from "@/components/ui";
+import { ArrowLeft, Award, BookOpen, CheckCircle2, ClipboardList, Flame, PlayCircle, Sparkles, Timer } from "lucide-react";
+import { Empty, PageHead, Progress, StatusBadge } from "@/components/ui";
+import { StatTile } from "@/components/StatTile";
 import { requireUser } from "@/lib/access";
 import { get, all } from "@/lib/db";
 import { courseProgress, enrolledCourses, nextUp, pendingTasks, recentResults, studentStats } from "@/lib/student";
-import { fmtDateTime, label } from "@/lib/format";
+import { fmtDateTime, label, money } from "@/lib/format";
 
 export default async function StudentHome() {
   const user = await requireUser("/app/student");
@@ -40,34 +41,63 @@ export default async function StudentHome() {
   }
 
   return (
-    <div className="page">
-      <PageHead
-        title={`أهلًا ${user.full_name.split(" ")[0]}`}
-        sub={profile?.grade_name ? `${profile.system_name} · ${profile.grade_name}${profile.branch_name ? ` · ${profile.branch_name}` : ""}` : "جاهز لمذاكرة النهارده؟"}
-        actions={<Link href="/courses" className="btn btn-outline btn-sm">اكتشف كورسات</Link>}
-      />
+    <div className="page stack gap-16">
+      <div className="row between wrap gap-12">
+        <div>
+          <h1 style={{ fontSize: "1.5rem" }}>أهلًا {user.full_name.split(" ")[0]} 👋</h1>
+          <p className="small muted" style={{ marginTop: 4 }}>
+            {profile?.grade_name ? `${profile.system_name} · ${profile.grade_name}${profile.branch_name ? ` · ${profile.branch_name}` : ""}` : "جاهز لمذاكرة النهارده؟"}
+          </p>
+        </div>
+        <Link href="/courses" className="btn btn-primary"><Sparkles size={16} /> اكتشف كورسات</Link>
+      </div>
 
-      <div className="grid-kpi" style={{ marginBottom: 16 }}>
-        <KPI label="كورساتي" value={stats.courses} icon={<BookOpen size={16} />} />
-        <KPI label="متوسط الدرجات" value={`${Math.round(stats.avg)}%`} icon={<Award size={16} />} />
-        <KPI label="تقييمات مسلّمة" value={stats.done} icon={<ClipboardList size={16} />} />
-        <KPI label="نقاطي" value={stats.points} icon={<Flame size={16} />} hint="نقاط تحفيزية لا تغيّر درجاتك" />
+      <div className="grid-kpi">
+        <StatTile href="/app/student/courses" label="كورساتي" value={stats.courses} icon={<BookOpen size={17} />} hint="كل الكورسات المشترك فيها" go="اعرض" />
+        <StatTile href="/app/student/results" label="متوسط الدرجات" value={`${Math.round(stats.avg)}%`} icon={<Award size={17} />} hint="متوسط كل التقييمات المسلّمة" go="النتائج" />
+        <StatTile href="/app/student/results" label="تقييمات مسلّمة" value={stats.done} icon={<ClipboardList size={17} />} hint="اضغط تشوف كل محاولاتك" go="اعرض" />
+        <StatTile href="/app/student/points" label="نقاطي" value={stats.points} icon={<Flame size={17} />} hint="نقاط تحفيزية لا تغيّر درجاتك" go="النقاط" />
       </div>
 
       <div className="grid-2">
         <div className="stack gap-16">
           {next ? (
-            <div className="card card-pad" style={{ background: "linear-gradient(135deg,#0b6b57,#17a67f)", color: "#fff", border: 0 }}>
+            <div className="lecture-hero">
               <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>أكمل من حيث توقفت</span>
-              <h3 style={{ marginTop: 10, color: "#fff" }}>{next.item_title}</h3>
+              <h2 style={{ marginTop: 10, color: "#fff", fontSize: "1.25rem" }}>{next.item_title}</h2>
               <p className="small" style={{ opacity: .9, marginTop: 4 }}>{next.course_title} · {next.lecture_title}</p>
-              <Link href={`/app/student/items/${next.item_id}`} className="btn btn-lg" style={{ background: "#fff", color: "#0b6b57", marginTop: 14 }}>
-                <PlayCircle size={18} /> تابع الآن
-              </Link>
+              <div className="row gap-8 wrap" style={{ marginTop: 16 }}>
+                <Link href={`/app/student/items/${next.item_id}`} className="btn btn-lg" style={{ background: "#fff", color: "var(--role, #0b6b57)" }}>
+                  <PlayCircle size={18} /> تابع الآن
+                </Link>
+                <Link href={`/app/student/courses/${next.course_id}`} className="btn btn-lg" style={{ background: "rgba(255,255,255,.18)", color: "#fff" }}>تفاصيل الكورس</Link>
+              </div>
             </div>
           ) : (
             <div className="card"><Empty title="لا يوجد محتوى متبقٍ" hint="كل المحاضرات المفتوحة أكملتها. شوف نتائجك أو اكتشف كورس جديد." icon={<CheckCircle2 size={20} />} /></div>
           )}
+
+          <section className="card">
+            <div className="card-head"><h3>كورساتي</h3><Link href="/app/student/courses" className="small strong" style={{ color: "var(--role)" }}>كل الكورسات <ArrowLeft size={13} /></Link></div>
+            <div className="card-body grid-2">
+              {courses.length === 0 ? (
+                <p className="small muted">لم تشترك في كورس بعد. <Link href="/courses" style={{ color: "var(--role)" }}>اكتشف الكورسات</Link></p>
+              ) : courses.slice(0, 4).map((c) => {
+                const p = courseProgress(user.id, c.id);
+                return (
+                  <Link key={c.id} href={`/app/student/courses/${c.id}`} className="cover-card">
+                    <div className="cover cover-fallback">{c.title}</div>
+                    <div className="cover-body">
+                      <h3 style={{ fontSize: ".95rem", lineHeight: 1.5 }}>{c.title}</h3>
+                      <div className="cover-meta"><span>{c.teacher_name}</span></div>
+                      <Progress value={p.percent} />
+                      <div className="row between"><span className="xs muted">{p.percent}% مكتمل</span><span className="st-go" style={{ marginTop: 0 }}>ادخل الكورس <ArrowLeft size={12} /></span></div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
 
           <section className="card">
             <div className="card-head"><h3>مهام اليوم</h3><Link href="/app/student/courses" className="small">كل كورساتي</Link></div>
@@ -81,24 +111,6 @@ export default async function StudentHome() {
                   <span className="xs muted">{t.course_title}</span>
                 </Link>
               ))}
-            </div>
-          </section>
-
-          <section className="card">
-            <div className="card-head"><h3>كورساتي</h3><Link href="/app/student/courses" className="small">الكل</Link></div>
-            <div className="card-body stack gap-12">
-              {courses.length === 0 ? <p className="small muted">لم تشترك في كورس بعد. <Link href="/courses" style={{ color: "var(--primary)" }}>اكتشف الكورسات</Link></p> : courses.map((c) => {
-                const p = courseProgress(user.id, c.id);
-                return (
-                  <Link key={c.id} href={`/app/student/courses/${c.id}`} className="stack gap-6">
-                    <div className="row between gap-8">
-                      <span className="small strong">{c.title}</span>
-                      <span className="xs muted">{p.percent}%</span>
-                    </div>
-                    <Progress value={p.percent} />
-                  </Link>
-                );
-              })}
             </div>
           </section>
         </div>
@@ -132,7 +144,7 @@ export default async function StudentHome() {
           </section>
 
           <section className="card card-pad" style={{ background: "var(--accent-soft)", border: 0 }}>
-            <div className="row gap-8"><CalendarClock size={18} /><span className="strong small">نصيحة اليوم</span></div>
+            <div className="row gap-8"><Timer size={18} /><span className="strong small">نصيحة اليوم</span></div>
             <p className="small" style={{ marginTop: 6 }}>راجع دفتر الأخطاء قبل أي امتحان: بيجمع كل سؤال أخطأت فيه ويعرضه لك من جديد.</p>
             <Link href="/app/student/mistakes" className="btn btn-sm btn-outline" style={{ marginTop: 10 }}>افتح دفتر الأخطاء <ArrowLeft size={14} /></Link>
           </section>

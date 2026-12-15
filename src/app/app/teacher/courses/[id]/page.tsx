@@ -35,6 +35,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
         sub={`${course.status === "published" ? "منشور" : "مسودة"} · ${money(course.price_cents)} · ${students.length} طالب`}
         actions={
           <>
+            <Link href={`/app/teacher/preview/course/${course.id}`} className="btn btn-secondary btn-sm">معاينة كطالب</Link>
             {course.status === "published" ? <Link href={`/courses/${course.id}`} className="btn btn-outline btn-sm" target="_blank">الصفحة العامة <ExternalLink size={14} /></Link> : null}
             <form action={toggleCoursePublishAction}>
               <input type="hidden" name="courseId" value={course.id} />

@@ -1,6 +1,6 @@
 import { SessionUser } from "@/lib/auth";
 import { get } from "@/lib/db";
-import { ShellUI, NavGroup } from "./ShellUI";
+import { AppFrame, NavGroup } from "./AppFrame";
 
 const ROLE_LABELS: Record<string, string> = {
   student: "طالب", parent: "ولي أمر", teacher: "مدرس", teacher_team: "فريق مدرس",
@@ -40,6 +40,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { label: "المتابعة", items: [
           { href: "/app/parent", label: "الأبناء", icon: "parent" },
           { href: "/app/parent/link", label: "ربط طالب", icon: "users" },
+          { href: "/app/settings", label: "الإعدادات", icon: "settings" },
           { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
         ]},
         { label: "المساعدة", items: [
@@ -72,7 +73,9 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
           { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
         ]},
         { label: "الحساب", items: [
-          { href: "/app/teacher/profile", label: "صفحتي العامة", icon: "settings" },
+          { href: "/app/teacher/profile", label: "صفحتي العامة", icon: "user" },
+          { href: "/app/teacher/preview/profile", label: "معاينة صفحتي", icon: "eye" },
+          { href: "/app/settings", label: "الإعدادات", icon: "settings" },
         ]},
       ],
     };
@@ -86,6 +89,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
           { href: "/app/academy/branches", label: "الفروع", icon: "branches" },
           { href: "/app/academy/courses", label: "الكورسات", icon: "courses" },
           { href: "/app/academy/orders", label: "الاشتراكات", icon: "receipts" },
+          { href: "/app/settings", label: "الإعدادات", icon: "settings" },
           { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
         ]},
       ],
@@ -104,6 +108,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { href: "/app/admin/courses", label: "الكورسات", icon: "courses" },
         { href: "/app/admin/tickets", label: "الدعم المركزي", icon: "tickets", count: tickets },
         { href: "/app/admin/audit", label: "سجل التدقيق", icon: "audit" },
+        { href: "/app/settings", label: "الإعدادات", icon: "settings" },
         { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
       ]},
     ],
@@ -113,14 +118,31 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
 export function AppShell({ user, children }: { user: SessionUser; children: React.ReactNode }) {
   const { groups, home } = buildNav(user);
   const unread = get<any>(`SELECT COUNT(*) c FROM notifications WHERE user_id = ? AND read_at IS NULL`, user.id)?.c ?? 0;
-  const notificationsHref = "/app/notifications";
+  const role = user.primary_role;
+  const points = get<any>(`SELECT COALESCE(SUM(points),0) p FROM points_ledger WHERE user_id = ?`, user.id)?.p ?? 0;
+  const studentWallet = role === "student" ? { points, walletHref: "/app/student/points", walletLabel: "نقاطي" } : {};
+  const nextItem = role === "student"
+    ? get<any>(`SELECT ci.title FROM content_items ci ORDER BY ci.position LIMIT 1`)
+    : null;
+  const ticker = role === "student"
+    ? (nextItem ? `المهمة الأولى في برنامجك: ${nextItem.title}` : "برنامجك جاهز — ابدأ بأول محاضرة")
+    : undefined;
   return (
-    <ShellUI
+    <AppFrame
       groups={groups}
       homeHref={home}
-      user={{ name: user.full_name, roleLabel: ROLE_LABELS[user.primary_role] ?? "مستخدم", unread, notificationsHref }}
+      ticker={ticker}
+      user={{
+        name: user.full_name,
+        phone: user.phone ?? undefined,
+        role,
+        roleLabel: ROLE_LABELS[role] ?? "مستخدم",
+        unread,
+        notificationsHref: "/app/notifications",
+        ...studentWallet,
+      }}
     >
       {children}
-    </ShellUI>
+    </AppFrame>
   );
 }

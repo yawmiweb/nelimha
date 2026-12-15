@@ -30,6 +30,9 @@ export default async function LectureEditor({ params, searchParams }: { params: 
     ...sections.map((s) => s.id)
   );
   const assessments = all<any>(`SELECT id, title FROM assessments WHERE course_id = ? ORDER BY created_at DESC`, course.id);
+  const firstItem = get<any>(`SELECT ci.id FROM content_items ci JOIN lecture_sections ls ON ls.id = ci.section_id
+    WHERE ls.lecture_id = ? ORDER BY ls.position, ci.position LIMIT 1`, lecture.id);
+  const firstItemId = firstItem?.id ?? "";
 
   return (
     <div className="page">
@@ -39,6 +42,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
         actions={
           <>
             <Link href={`/app/teacher/courses/${course.id}`} className="btn btn-outline btn-sm">الكورس</Link>
+            <Link href={`/app/teacher/preview/lecture/${firstItemId ?? ""}`} className="btn btn-secondary btn-sm">معاينة كطالب</Link>
             <form action={toggleLecturePublishAction}>
               <input type="hidden" name="lectureId" value={lecture.id} />
               <SubmitButton className={lecture.is_published ? "btn btn-outline btn-sm" : "btn btn-primary btn-sm"}>

@@ -1,0 +1,140 @@
+"use client";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import { Menu, X, LogOut, Bell, LifeBuoy, Search, Sparkles, Wallet, ChevronDown, UserRound, Eye } from "lucide-react";
+import {
+  LayoutDashboard, BookOpen, Search as SearchIcon, Trophy, ClipboardList, Headphones, NotebookPen,
+  Users, UserCog, CreditCard, Settings, ShieldCheck, Library, MessageSquare,
+  ScrollText, GraduationCap, GitBranch, Receipt, School, BellRing,
+} from "lucide-react";
+
+export interface NavItem { href: string; label: string; icon: string; count?: number }
+export interface NavGroup { label: string; items: NavItem[] }
+export interface FrameUser {
+  name: string; roleLabel: string; role: string; phone?: string;
+  unread: number; notificationsHref: string; points?: number; walletLabel?: string; walletHref?: string;
+}
+
+const ICONS: Record<string, any> = {
+  dashboard: LayoutDashboard, courses: BookOpen, discover: SearchIcon, points: Trophy, results: ClipboardList,
+  support: Headphones, mistakes: NotebookPen, students: Users, team: UserCog, payments: CreditCard,
+  orders: Wallet, settings: Settings, queue: ShieldCheck, users: Users, catalog: Library,
+  tickets: MessageSquare, audit: ScrollText, help: LifeBuoy, academy: School, branches: GitBranch,
+  receipts: Receipt, notifications: BellRing, parent: Users, graduation: GraduationCap,
+  user: UserRound, eye: Eye,
+};
+
+const ROLE_CLASS: Record<string, string> = {
+  student: "role-student", teacher: "role-teacher", teacher_team: "role-teacher",
+  academy: "role-academy", admin: "role-admin", support: "role-admin", parent: "role-parent",
+};
+
+export function AppFrame({
+  groups, user, children, homeHref, ticker,
+}: { groups: NavGroup[]; user: FrameUser; children: React.ReactNode; homeHref: string; ticker?: string }) {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
+  const [q, setQ] = useState("");
+  const all = groups.flatMap((g) => g.items);
+  const bottom = all.slice(0, 4);
+  const initials = user.name.split(" ").slice(0, 2).map((w) => w[0]).join("");
+
+  function submitSearch(e: React.FormEvent) {
+    e.preventDefault();
+    const term = q.trim();
+    router.push(term ? `/courses?q=${encodeURIComponent(term)}` : "/courses");
+  }
+
+  return (
+    <div className={`app-frame ${ROLE_CLASS[user.role] ?? "role-student"}`}>
+      <aside className={`rail ${open ? "open" : ""}`} aria-label="التنقل الرئيسي">
+        <div className="rail-brand">
+          <span className="brand-mark">ن</span>
+          <div>
+            <div style={{ fontWeight: 900, fontSize: "1.05rem" }}>نِلِمّها</div>
+            <div className="xs muted">{user.roleLabel}</div>
+          </div>
+          <button className="btn btn-ghost btn-sm btn-icon mobile-nav" style={{ marginInlineStart: "auto" }} onClick={() => setOpen(false)} aria-label="إغلاق القائمة">
+            <X size={18} />
+          </button>
+        </div>
+        {groups.map((g) => (
+          <div key={g.label}>
+            <div className="rail-group">{g.label}</div>
+            {g.items.map((it) => {
+              const Icon = ICONS[it.icon] ?? LayoutDashboard;
+              const active = pathname === it.href || (it.href !== homeHref && pathname.startsWith(it.href + "/"));
+              return (
+                <Link key={it.href} href={it.href} className={`rail-item ${active ? "active" : ""}`} onClick={() => setOpen(false)}>
+                  <Icon size={17} />
+                  <span>{it.label}</span>
+                  {it.count ? <span className="count">{it.count}</span> : null}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
+        <div style={{ marginTop: "auto", paddingTop: 14 }}>
+          <Link href="/help" className="rail-item" onClick={() => setOpen(false)}><LifeBuoy size={17} /><span>مركز المساعدة</span></Link>
+          <form action="/api/auth/logout" method="post">
+            <button type="submit" className="rail-item" style={{ width: "100%", background: "transparent", border: 0, cursor: "pointer", textAlign: "start" }}>
+              <LogOut size={17} /><span>تسجيل الخروج</span>
+            </button>
+          </form>
+        </div>
+      </aside>
+      {open ? <div className="rail-scrim mobile-nav" onClick={() => setOpen(false)} /> : null}
+
+      <div className="app-body">
+        <header className="appbar">
+          <div className="appbar-inner">
+            <button className="appbar-btn mobile-nav" onClick={() => setOpen(true)} aria-label="فتح القائمة"><Menu size={20} /></button>
+            <Link href={homeHref} className="avatar-ring hide-mobile" aria-label="الرئيسية">{initials || "ن"}</Link>
+            <form className="appbar-search" onSubmit={submitSearch} role="search">
+              <Search size={17} />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن كورس أو مدرس…" aria-label="بحث" />
+            </form>
+            {user.walletHref ? (
+              <Link href={user.walletHref} className="appbar-chip hide-mobile" title={user.walletLabel ?? "المحفظة"}>
+                <Wallet size={15} /> {user.points ?? 0}
+              </Link>
+            ) : null}
+            <Link href={user.notificationsHref} className="appbar-btn" aria-label="الإشعارات">
+              <Bell size={18} />
+              {user.unread > 0 ? <span className="appbar-badge">{user.unread}</span> : null}
+            </Link>
+            <Link href="/app/support" className="appbar-btn hide-mobile" aria-label="الدعم"><LifeBuoy size={18} /></Link>
+            <Link href={homeHref} className="avatar-ring" aria-label={user.name} title={user.name}>{initials || "ن"}</Link>
+          </div>
+          {ticker ? (
+            <div className="appbar-ticker">
+              <Sparkles size={14} /> <span className="grow">{ticker}</span>
+              <ChevronDown size={14} />
+            </div>
+          ) : null}
+        </header>
+
+        <main className="page-wrap">{children}</main>
+      </div>
+
+      <Link href="/app/support" className="support-bubble" aria-label="تواصل مع الدعم">
+        <LifeBuoy size={18} /> تواصل مع الدعم
+      </Link>
+
+      <nav className="bottom-nav" aria-label="تنقل سريع">
+        {bottom.map((it) => {
+          const Icon = ICONS[it.icon] ?? LayoutDashboard;
+          const active = pathname === it.href;
+          return (
+            <Link key={it.href} href={it.href} className={active ? "active" : ""}>
+              <Icon size={20} />
+              <span>{it.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}

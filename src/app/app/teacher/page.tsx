@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { BookOpen, ClipboardCheck, Users, Wallet } from "lucide-react";
-import { KPI, PageHead, StatusBadge, Empty } from "@/components/ui";
+import { BookOpen, ClipboardCheck, Users, Wallet, TrendingUp, UserX, Clock, BadgeDollarSign } from "lucide-react";
+import { PageHead, StatusBadge, Empty } from "@/components/ui";
+import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { fmtDateTime, fmtRelative, money } from "@/lib/format";
@@ -26,6 +27,23 @@ export default async function TeacherHome() {
     ? get<any>(`SELECT COALESCE(SUM(amount_cents),0) s FROM subscription_orders WHERE course_id IN (${courseIds.map(() => "?").join(",")}) AND status='confirmed'`, ...courseIds)?.s ?? 0
     : 0;
 
+  const allStudents = courseIds.length
+    ? all<any>(`SELECT e.student_user_id, e.status AS enroll_status, e.course_id,
+          (SELECT COUNT(*) FROM assessment_attempts at JOIN assessments a ON a.id = at.assessment_id
+            WHERE a.course_id = e.course_id AND at.student_user_id = e.student_user_id AND at.status <> 'in_progress') AS attempts,
+          (SELECT COALESCE(AVG(at.score * 100.0 / NULLIF(at.max_score,0)),0) FROM assessment_attempts at JOIN assessments a ON a.id = at.assessment_id
+            WHERE a.course_id = e.course_id AND at.student_user_id = e.student_user_id AND at.status <> 'in_progress') AS avg_score,
+          (SELECT COUNT(*) FROM content_completions cc WHERE cc.user_id = e.student_user_id) AS completions,
+          (SELECT COUNT(*) FROM subscription_orders o WHERE o.course_id = e.course_id AND o.student_user_id = e.student_user_id AND o.status = 'confirmed') AS paid
+        FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE c.teacher_user_id = ?`, user.id)
+    : [];
+  const segCounts = {
+    top: allStudents.filter((r) => r.avg_score >= 75).length,
+    behind: allStudents.filter((r) => r.attempts > 0 && r.avg_score < 60).length,
+    never: allStudents.filter((r) => r.completions === 0).length,
+    unpaid: allStudents.filter((r) => r.paid === 0).length,
+  };
+
   return (
     <div className="page">
       <PageHead
@@ -40,10 +58,14 @@ export default async function TeacherHome() {
         </div>
       ) : null}
       <div className="grid-kpi" style={{ marginBottom: 16 }}>
-        <KPI label="كورساتي" value={courses.length} icon={<BookOpen size={16} />} hint={`${courses.filter((c) => c.status === "published").length} منشور`} />
-        <KPI label="طلاب مشتركون" value={students} icon={<Users size={16} />} />
-        <KPI label="طلبات تحتاج مراجعة" value={pendingOrders.length} icon={<Wallet size={16} />} />
-        <KPI label="إجمالي المؤكد" value={money(revenue)} icon={<ClipboardCheck size={16} />} hint="المبالغ تُحصَّل مباشرة عليك" />
+        <StatTile href="/app/teacher/courses" label="كورساتي" value={courses.length} icon={<BookOpen size={17} />} hint={`${courses.filter((c) => c.status === "published").length} منشور · اضغط للتفاصيل`} go="الكورسات" />
+        <StatTile href="/app/teacher/students?seg=all" label="طلاب مشتركون" value={students} icon={<Users size={17} />} hint="اضغط تشوف بيانات الطلاب وتفلتر" go="الطلاب" />
+        <StatTile href="/app/teacher/orders" label="طلبات تحتاج مراجعة" value={pendingOrders.length} icon={<Wallet size={17} />} hint="اشتراكات بانتظار التأكيد" go="الطلبات" />
+        <StatTile href="/app/teacher/orders?status=confirmed" label="إجمالي المؤكد" value={money(revenue)} icon={<ClipboardCheck size={17} />} hint="المبالغ تُحصَّل مباشرة عليك" go="المدفوعات" />
+        <StatTile href="/app/teacher/students?seg=top" label="الأوائل" value={segCounts.top} icon={<TrendingUp size={17} />} hint="أعلى ٢٠٪ في المتوسط" go="اعرض" />
+        <StatTile href="/app/teacher/students?seg=behind" label="متأخرون" value={segCounts.behind} icon={<Clock size={17} />} hint="متوسط أقل من ٦٠٪" go="اعرض" />
+        <StatTile href="/app/teacher/students?seg=never" label="لم يدخلوا" value={segCounts.never} icon={<UserX size={17} />} hint="مشترك ولم يفتح أي محتوى" go="اعرض" />
+        <StatTile href="/app/teacher/students?seg=unpaid" label="غير مدفوعين" value={segCounts.unpaid} icon={<BadgeDollarSign size={17} />} hint="اشتراك غير مؤكد" go="اعرض" />
       </div>
       <div className="grid-2">
         <section className="card">
