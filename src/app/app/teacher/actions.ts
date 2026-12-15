@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { AppError, assertCourseManager, getCourseRow, requireRoles } from "@/lib/access";
 import { all, get, id, nowIso, run, tx } from "@/lib/db";
 import { audit, notify } from "@/lib/system";
+import { checkCourse, firstError } from "@/lib/validate";
 import { saveUpload, saveBuffer } from "@/lib/media";
 import {
   createAssessment, ingestPdfAsQuestions, addBlankQuestion, deleteQuestion, mergeQuestions,
@@ -24,8 +25,12 @@ function courseOrThrow(courseId: string) {
 /* ---------- الكورسات ---------- */
 export async function createCourseAction(formData: FormData) {
   const user = await teacherUser();
+  const problems = checkCourse(formData);
+  if (problems.length) {
+    const { error, field } = firstError(problems);
+    redirect(`/app/teacher/courses?error=${encodeURIComponent(error!)}&field=${encodeURIComponent(field!)}`);
+  }
   const title = String(formData.get("title") ?? "").trim();
-  if (!title) redirect("/app/teacher/courses?error=" + encodeURIComponent("اكتب اسم الكورس"));
   const courseId = id("crs");
   const slug = `${title.replace(/\s+/g, "-").slice(0, 40)}-${courseId.slice(-6)}`;
   run(`INSERT INTO courses (id, teacher_user_id, academy_user_id, title, slug, description, education_system_id, academic_year_id, grade_level_id, branch_id, subject_id, pricing_type, price_cents, status, theme_key, created_at)

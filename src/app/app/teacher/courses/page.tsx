@@ -8,7 +8,7 @@ import { createCourseAction } from "../actions";
 import { money } from "@/lib/format";
 import { BookOpen } from "lucide-react";
 
-export default async function TeacherCourses({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
+export default async function TeacherCourses({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string; field?: string }> }) {
   const sp = await searchParams;
   const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], "/app/teacher/courses");
   const courses = all<any>(
@@ -37,8 +37,8 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
         </section>
         <section className="card card-pad">
           <h3 style={{ fontSize: "1rem" }}>كورس جديد</h3>
-          <form action={createCourseAction} className="form-grid-1" style={{ marginTop: 10 }}>
-            <label className="field"><span className="label">اسم الكورس</span><input className="input" name="title" required placeholder="مثال: الرياضيات — التفاضل والتكامل" /></label>
+          <form action={createCourseAction} noValidate className="form-grid-1" style={{ marginTop: 10 }}>
+            <label className={`field${sp.field === "title" ? " field-invalid" : ""}`}><span className="label">اسم الكورس</span><input className="input" name="title" aria-invalid={sp.field === "title" ? true : undefined} placeholder="مثال: الرياضيات — التفاضل والتكامل" /></label>
             <label className="field"><span className="label">وصف مختصر</span><textarea className="textarea" name="description" placeholder="عن الكورس ومحتواه" /></label>
             <div className="form-grid">
               <label className="field"><span className="label">النظام</span>
