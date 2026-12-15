@@ -353,6 +353,16 @@ run(`INSERT INTO subscriptions (id, order_id, course_id, student_user_id, status
 run(`INSERT INTO enrollments (id, course_id, student_user_id, status, source, starts_at, expires_at, created_at) VALUES (?,?,?,?,?,?,?,?)`,
   id("enr"), courseId, uStudent2, "active", "manual", at(-9), at(170), at(-9));
 
+/* ---------- حركة حديثة عشان اتجاهات آخر ٧ أيام تبان حقيقية ---------- */
+const order3 = "ord_recent";
+run(`INSERT INTO subscription_orders (id, course_id, student_user_id, payment_method_id, amount_cents, status, reference, reviewed_by, reviewed_at, created_at, updated_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+  order3, courseId, uStudent3, pmInsta, 35000, "confirmed", "NLM-1003", uTeacher, at(-3), at(-3), at(-3));
+run(`INSERT INTO subscriptions (id, order_id, course_id, student_user_id, status, starts_at, ends_at, created_at) VALUES (?,?,?,?,?,?,?,?)`,
+  id("sub"), order3, courseId, uStudent3, "active", at(-3), at(170), at(-3));
+run(`INSERT INTO enrollments (id, course_id, student_user_id, status, source, starts_at, expires_at, created_at) VALUES (?,?,?,?,?,?,?,?)`,
+  id("enr"), courseId, uStudent3, "active", "subscription", at(-3), at(170), at(-3));
+
 /* ---------- محاولة مصححة للطالب الثاني ---------- */
 const attempt = startAttempt(uStudent2, hw.assessmentId);
 const STUD2_ANSWERS = ["c", "a", "b", "a", "b", "c", "c", "b", "a", "a"];
