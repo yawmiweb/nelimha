@@ -527,3 +527,27 @@ export async function saveProfileAction(formData: FormData) {
   revalidatePath("/app/teacher/profile");
   redirect("/app/teacher/profile?saved=1");
 }
+
+/* ---------- دعم الكورس ---------- */
+export async function saveCourseSupportAction(formData: FormData) {
+  const user = await teacherUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "content");
+  const replyHours = String(formData.get("replyHours") ?? "").trim().slice(0, 160);
+  const replyNote = String(formData.get("replyNote") ?? "").trim().slice(0, 400);
+  const whatsapp = String(formData.get("whatsapp") ?? "").trim().slice(0, 60);
+  const enabled = formData.get("enabled") ? 1 : 0;
+  const existing = get<any>(`SELECT course_id FROM course_support_settings WHERE course_id = ?`, courseId);
+  if (existing) {
+    run(`UPDATE course_support_settings SET is_enabled = ?, reply_hours = ?, reply_note = ?, whatsapp = ?, updated_at = ? WHERE course_id = ?`,
+      enabled, replyHours, replyNote, whatsapp, nowIso(), courseId);
+  } else {
+    run(`INSERT INTO course_support_settings (course_id, is_enabled, reply_hours, reply_note, whatsapp, updated_at) VALUES (?,?,?,?,?,?)`,
+      courseId, enabled, replyHours, replyNote, whatsapp, nowIso());
+  }
+  audit(user.id, "course.support.update", "course", courseId, { enabled });
+  revalidatePath(`/app/teacher/courses/${courseId}`);
+  revalidatePath(`/app/student/courses/${courseId}`);
+  redirect(`/app/teacher/courses/${courseId}?saved=1`);
+}

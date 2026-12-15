@@ -8,8 +8,11 @@ import { LifeBuoy } from "lucide-react";
 export default async function TeacherSupport() {
   const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/support");
   const tickets = all<any>(
-    `SELECT t.*, u.full_name FROM support_tickets t JOIN users u ON u.id = t.requester_user_id
-     WHERE t.scope = 'teacher' AND t.scope_id = ? ORDER BY t.updated_at DESC`, user.id
+    `SELECT t.*, u.full_name, c.title AS course_title FROM support_tickets t JOIN users u ON u.id = t.requester_user_id
+     LEFT JOIN courses c ON t.scope = 'course' AND c.id = t.scope_id
+     WHERE (t.scope = 'teacher' AND t.scope_id = ?)
+        OR (t.scope = 'course' AND t.scope_id IN (SELECT id FROM courses WHERE teacher_user_id = ?))
+     ORDER BY t.updated_at DESC`, user.id, user.id
   );
   const channels = all<any>(`SELECT * FROM teacher_support_channels WHERE teacher_user_id = ?`, user.id);
   return (
@@ -23,7 +26,7 @@ export default async function TeacherSupport() {
               <Link key={t.id} href={`/app/support/${t.id}`} className="soft-panel row between gap-8 hoverable">
                 <span>
                   <div className="small strong">{t.subject}</div>
-                  <div className="xs muted">{t.full_name} · {fmtRelative(t.updated_at)}</div>
+                  <div className="xs muted">{t.full_name}{t.course_title ? ` · ${t.course_title}` : ""} · {fmtRelative(t.updated_at)}</div>
                 </span>
                 <StatusBadge value={t.status} />
               </Link>

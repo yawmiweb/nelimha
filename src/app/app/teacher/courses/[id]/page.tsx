@@ -8,9 +8,9 @@ import { courseTree } from "@/lib/content";
 import { branches, grades, subjects } from "@/lib/catalog";
 import {
   addLectureAction, addUnitAction, createCourseAssessmentAction, deleteLectureAction, toggleCoursePublishAction,
-  toggleLecturePublishAction, updateCourseAction, manualUnlockAction,
+  toggleLecturePublishAction, updateCourseAction, manualUnlockAction, saveCourseSupportAction,
 } from "../../actions";
-import { fmtDateTime, money } from "@/lib/format";
+import { fmtDateTime, fmtRelative, money } from "@/lib/format";
 import { ExternalLink } from "lucide-react";
 
 export default async function CourseBuilder({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
@@ -27,6 +27,11 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
      WHERE e.course_id = ? AND e.status = 'active'`, course.id
   );
   const assessments = all<any>(`SELECT id, title, kind, status FROM assessments WHERE course_id = ? ORDER BY created_at DESC`, course.id);
+  const support = get<any>(`SELECT * FROM course_support_settings WHERE course_id = ?`, course.id);
+  const courseTickets = all<any>(
+    `SELECT t.*, u.full_name FROM support_tickets t JOIN users u ON u.id = t.requester_user_id
+     WHERE t.scope = 'course' AND t.scope_id = ? ORDER BY t.updated_at DESC`, course.id
+  );
 
   return (
     <div className="page">
@@ -172,6 +177,44 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
               ))}
             </div>
             <p className="xs muted" style={{ marginTop: 8 }}>أرقام الهواتف تظهر للمدرس فقط لأغراض المتابعة.</p>
+          </section>
+
+          <section className="card card-pad" id="support">
+            <div className="row between gap-8">
+              <h3 style={{ fontSize: "1rem" }}>دعم الكورس</h3>
+              <span className="pill">{courseTickets.length} سؤال</span>
+            </div>
+            <p className="xs muted" style={{ marginTop: 4 }}>
+              ده الدعم اللي الطلاب بيشوفوه جوه صفحة الكورس. دعم نِلِمّها للحساب والتطبيق منفصل عنه.
+            </p>
+            <form action={saveCourseSupportAction} className="form-grid-1" style={{ marginTop: 10 }}>
+              <input type="hidden" name="courseId" value={course.id} />
+              <label className="field"><span className="label">مواعيد الرد</span>
+                <input className="input" name="replyHours" defaultValue={support?.reply_hours ?? ""} placeholder="مثال: كل يوم من ٤ لـ ٩ مساءً" />
+              </label>
+              <label className="field"><span className="label">ملاحظة للطلاب</span>
+                <input className="input" name="replyNote" defaultValue={support?.reply_note ?? ""} placeholder="مثال: بنرد في خلال ٢٤ ساعة" />
+              </label>
+              <label className="field"><span className="label">رقم واتساب للكورس (اختياري)</span>
+                <input className="input mono" name="whatsapp" defaultValue={support?.whatsapp ?? ""} placeholder="01xxxxxxxxx" />
+              </label>
+              <label className="row gap-8 small" style={{ alignItems: "center" }}>
+                <input type="checkbox" name="enabled" defaultChecked={support ? support.is_enabled === 1 : true} />
+                دعم الكورس مفتوح للطلاب
+              </label>
+              <SubmitButton className="btn btn-primary btn-sm">حفظ إعدادات الدعم</SubmitButton>
+            </form>
+            <div className="stack gap-6" style={{ marginTop: 12 }}>
+              {courseTickets.length === 0 ? <p className="small muted">مفيش أسئلة من الطلاب على الكورس ده لسه.</p> : courseTickets.map((t) => (
+                <Link key={t.id} href={`/app/support/${t.id}`} className="soft-panel row between gap-8 hoverable">
+                  <span>
+                    <div className="small strong">{t.subject}</div>
+                    <div className="xs muted">{t.full_name} · {fmtRelative(t.updated_at)}</div>
+                  </span>
+                  <StatusBadge value={t.status} />
+                </Link>
+              ))}
+            </div>
           </section>
 
           <section className="card card-pad">

@@ -85,8 +85,10 @@ export async function uploadProofAction(formData: FormData) {
 
 export async function createTicketAction(formData: FormData) {
   const user = await requireUser("/app");
-  const scope = String(formData.get("scope") ?? "platform");
+  const rawScope = String(formData.get("scope") ?? "platform");
+  const scope = ["platform", "teacher", "course"].includes(rawScope) ? rawScope : "platform";
   const scopeId = String(formData.get("scopeId") ?? "") || null;
+  if (scope !== "platform" && !scopeId) redirect(`/app/support?error=${encodeURIComponent("التذكرة محتاجة كورس أو مدرس محدد")}`);
   const category = String(formData.get("category") ?? "عام");
   const subject = String(formData.get("subject") ?? "").trim();
   const body = String(formData.get("body") ?? "").trim();
@@ -101,6 +103,9 @@ export async function createTicketAction(formData: FormData) {
     all<any>(`SELECT user_id FROM user_roles WHERE role IN ('support','admin')`).forEach((s) => notify(s.user_id, "ticket", "تذكرة دعم جديدة", subject, "/app/admin/tickets"));
   } else if (scope === "teacher" && scopeId) {
     notify(scopeId, "ticket", "تذكرة دعم جديدة", subject, "/app/teacher/support");
+  } else if (scope === "course" && scopeId) {
+    const course = get<any>(`SELECT teacher_user_id, title FROM courses WHERE id = ?`, scopeId);
+    if (course) notify(course.teacher_user_id, "ticket", `سؤال جديد في ${course.title}`, subject, `/app/teacher/courses/${scopeId}`);
   }
   redirect(`/app/support/${ticketId}`);
 }
@@ -111,7 +116,8 @@ export async function replyTicketAction(formData: FormData) {
   const body = String(formData.get("body") ?? "").trim();
   const ticket = get<any>(`SELECT * FROM support_tickets WHERE id = ?`, ticketId);
   if (!ticket) throw new AppError("التذكرة غير موجودة", 404);
-  const isStaff = ["admin", "support"].includes(user.primary_role) || (ticket.scope === "teacher" && ticket.scope_id === user.id);
+  const isStaff = ["admin", "support"].includes(user.primary_role) || (ticket.scope === "teacher" && ticket.scope_id === user.id)
+    || (ticket.scope === "course" && !!ticket.scope_id && get<any>(`SELECT teacher_user_id FROM courses WHERE id = ?`, ticket.scope_id)?.teacher_user_id === user.id);
   const canSee = ticket.requester_user_id === user.id || isStaff;
   if (!canSee) throw new AppError("غير مصرح", 403);
   if (!body) redirect(`/app/support/${ticketId}`);

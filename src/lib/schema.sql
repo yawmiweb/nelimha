@@ -353,3 +353,13 @@ CREATE TABLE IF NOT EXISTS manual_unlocks (
   granted_by TEXT, note TEXT, created_at TEXT NOT NULL,
   UNIQUE (user_id, scope_type, scope_id)
 );
+
+-- ===== دعم الكورس (جوه الكورس نفسه) =====
+CREATE TABLE IF NOT EXISTS course_support_settings (
+  course_id TEXT PRIMARY KEY REFERENCES courses(id) ON DELETE CASCADE,
+  is_enabled INTEGER NOT NULL DEFAULT 1,
+  reply_hours TEXT NOT NULL DEFAULT '',
+  reply_note TEXT NOT NULL DEFAULT '',
+  whatsapp TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL
+);

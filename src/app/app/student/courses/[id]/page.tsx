@@ -2,9 +2,13 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CheckCircle2, FileText, HelpCircle, Image as ImageIcon, Link2, Lock, Megaphone, PlayCircle, Unlock } from "lucide-react";
 import { PageHead, Progress, StatusBadge, pl } from "@/components/ui";
+import { SubmitButton } from "@/components/SubmitButton";
+import { createTicketAction } from "@/app/app/student/actions";
+import { fmtRelative } from "@/lib/format";
 import { canAccessCourseContent, coursePermissions, getCourseRow, requireUser } from "@/lib/access";
 import { buildAccessContext, courseTree, evaluateRule, getRule } from "@/lib/content";
 import { courseProgress } from "@/lib/student";
+import { all, get } from "@/lib/db";
 
 const ICONS: Record<string, any> = {
   video_youtube: PlayCircle, video_file: PlayCircle, pdf: FileText, image: ImageIcon,
@@ -27,13 +31,19 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
   const tree = courseTree(course.id);
   const ctx = buildAccessContext(user.id, course.id);
   const progress = courseProgress(user.id, course.id);
+  const support = get<any>(`SELECT * FROM course_support_settings WHERE course_id = ?`, course.id);
+  const supportOpen = support ? support.is_enabled === 1 : false;
+  const myTickets = all<any>(
+    `SELECT * FROM support_tickets WHERE scope = 'course' AND scope_id = ? AND requester_user_id = ? ORDER BY updated_at DESC`,
+    course.id, user.id
+  );
 
   return (
     <div className="page">
       <PageHead
         title={course.title}
         sub={`${pl(tree.length, "وحدة واحدة", "وحدتان", "وحدات")} · ${pl(tree.reduce((n: number, u: any) => n + u.lectures.length, 0), "محاضرة واحدة", "محاضرتان", "محاضرات")}`}
-        actions={<Link href="/app/student/courses" className="btn btn-outline btn-sm">كورساتي</Link>}
+        actions={<><a href="#support" className="btn btn-ghost btn-sm">الدعم</a><Link href="/app/student/courses" className="btn btn-outline btn-sm">كورساتي</Link></>}
       />
       <div className="card card-pad" style={{ marginBottom: 16 }}>
         <div className="row between small" style={{ marginBottom: 6 }}>
@@ -103,6 +113,56 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
           </section>
         ))}
       </div>
+
+      <section className="card card-pad" id="support" style={{ marginTop: 16 }}>
+        <div className="row between gap-8">
+          <h3 style={{ fontSize: "1rem" }}>الدعم</h3>
+          <span className="pill">دعم الكورس</span>
+        </div>
+        {supportOpen ? (
+          <>
+            <p className="small muted" style={{ marginTop: 4 }}>
+              {support?.reply_hours ? `مواعيد الرد: ${support.reply_hours}. ` : ""}
+              {support?.reply_note ? support.reply_note : "ابعت سؤالك والمدرس هيرد عليك هنا."}
+            </p>
+            {support?.whatsapp ? (
+              <a className="btn btn-outline btn-sm" href={`https://wa.me/2${String(support.whatsapp).replace(/^0/, "")}`} target="_blank" rel="noreferrer" style={{ marginBottom: 10 }}>
+                واتساب المدرس
+              </a>
+            ) : null}
+            <form action={createTicketAction} className="form-grid-1">
+              <input type="hidden" name="scope" value="course" />
+              <input type="hidden" name="scopeId" value={course.id} />
+              <input type="hidden" name="category" value="سؤال في الكورس" />
+              <label className="field"><span className="label">عنوان السؤال</span>
+                <input className="input" name="subject" required placeholder="اكتب عنوان قصير للسؤال" />
+              </label>
+              <label className="field"><span className="label">التفاصيل</span>
+                <textarea className="textarea" name="body" required placeholder="اشرح سؤالك بالتفصيل" />
+              </label>
+              <SubmitButton className="btn btn-primary btn-sm">ابعت السؤال للمدرس</SubmitButton>
+            </form>
+          </>
+        ) : (
+          <p className="small muted" style={{ marginTop: 4 }}>
+            المدرس مقفل دعم الكورس دلوقتي. لو عندك مشكلة في الحساب أو التطبيق، دعم نِلِمّها موجود دايمًا.
+          </p>
+        )}
+        <div className="stack gap-6" style={{ marginTop: 12 }}>
+          {myTickets.length === 0 ? null : myTickets.map((t) => (
+            <Link key={t.id} href={`/app/support/${t.id}`} className="soft-panel row between gap-8 hoverable">
+              <span>
+                <div className="small strong">{t.subject}</div>
+                <div className="xs muted">{fmtRelative(t.updated_at)}</div>
+              </span>
+              <StatusBadge value={t.status} />
+            </Link>
+          ))}
+        </div>
+        <p className="xs muted" style={{ marginTop: 10 }}>
+          للفواتير والحساب والتطبيق: <Link href="/app/support">دعم نِلِمّها</Link>.
+        </p>
+      </section>
     </div>
   );
 }
