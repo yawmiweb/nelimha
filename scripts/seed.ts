@@ -284,8 +284,15 @@ const EXAM_STEMS = [
   "lim(x→∞) 1/x تساوي",
   "إذا كانت f متصلة عند a فإن",
 ];
+const EXAM_OPTIONS = [
+  ["6", "3", "0", "غير موجودة"],
+  ["غير معرفة", "تساوي صفرًا", "تساوي ١", "تساوي ∞"],
+  ["∞", "0", "1", "غير موجودة"],
+  ["lim(x→a) f(x) = f(a)", "f(a) = 0", "f'(a) = 0", "النهاية غير موجودة"],
+];
 EXAM_STEMS.forEach((stem, i) => {
   const qid = addBlankQuestion(exam.versionId, { stem });
+  run(`UPDATE assessment_questions SET options_json = ? WHERE id = ?`, JSON.stringify(EXAM_OPTIONS[i]), qid);
   setCorrectKey(qid, ["a", "a", "b", "a"][i], uTeacher, "مفتاح الإجابة");
 });
 publishAssessment(exam.assessmentId, uTeacher);
