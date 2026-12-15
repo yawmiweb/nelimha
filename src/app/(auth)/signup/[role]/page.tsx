@@ -24,7 +24,7 @@ export default async function SignupRolePage({ params, searchParams }: { params:
       <p className="muted small" style={{ marginTop: 4, marginBottom: 18 }}>
         {role === "teacher" || role === "academy"
           ? "الحساب يُنشأ فورًا، لكن نشر الكورسات يتطلب اعتماد الإدارة."
-          : role === "student" ? "بعد التسجيل نؤكد رقم هاتفك، ثم يُراجع طلبك قبل قبول الحساب." : "اربط حساب ابنك بعد التسجيل من لوحة ولي الأمر."}
+          : role === "student" ? "بعد التسجيل نؤكد رقم هاتفك، ثم يُراجع طلبك قبل قبول الحساب." : "اربط حساب ابنك بعد التسجيل من صفحة حسابك."}
       </p>
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
 
@@ -122,7 +122,7 @@ export default async function SignupRolePage({ params, searchParams }: { params:
               <span className="label">نبذة عن طريقة التدريس</span>
               <textarea className="textarea" name="bio" placeholder="اشرح أسلوبك وطريقة المتابعة." />
             </label>
-            <Alert tone="info">رفع مستندات الهوية متاح داخل لوحة المدرس بعد إنشاء الحساب. لا يمكن نشر أي كورس قبل الاعتماد.</Alert>
+            <Alert tone="info">رفع مستندات الهوية متاح من صفحة حسابك بعد إنشاء الحساب. لا يمكن نشر أي كورس قبل الاعتماد.</Alert>
           </>
         )}
 

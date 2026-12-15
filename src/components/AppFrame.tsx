@@ -40,6 +40,9 @@ export function AppFrame({
   const all = groups.flatMap((g) => g.items);
   const bottom = all.slice(0, 4);
   const initials = user.name.split(" ").slice(0, 2).map((w) => w[0]).join("");
+  const here = all
+    .filter((i) => pathname === i.href || pathname.startsWith(i.href + "/"))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.label ?? "الرئيسية";
 
   function submitSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -54,7 +57,6 @@ export function AppFrame({
           <span className="brand-mark">ن</span>
           <div>
             <div style={{ fontWeight: 900, fontSize: "1.05rem" }}>نِلِمّها</div>
-            <div className="xs muted">{user.roleLabel}</div>
           </div>
           <button className="btn btn-ghost btn-sm btn-icon mobile-nav" style={{ marginInlineStart: "auto" }} onClick={() => setOpen(false)} aria-label="إغلاق القائمة">
             <X size={18} />
@@ -94,7 +96,7 @@ export function AppFrame({
             <Link href={homeHref} className="appbar-crumb hide-mobile">
               <span className="crumb-root">نِلِمّها</span>
               <span className="crumb-sep">/</span>
-              <span className="crumb-here">{user.roleLabel}</span>
+              <span className="crumb-here">{here}</span>
             </Link>
             <span className="appbar-date hide-mobile" suppressHydrationWarning>
               {new Date().toLocaleDateString("ar-EG", { weekday: "short", day: "numeric", month: "long" })}

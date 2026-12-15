@@ -5,7 +5,6 @@ import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { fmtDateTime, fmtRelative, money } from "@/lib/format";
-import { RoleCard } from "@/components/RoleCard";
 
 export default async function TeacherHome() {
   const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], "/app/teacher");
@@ -68,9 +67,8 @@ export default async function TeacherHome() {
 
   return (
     <div className="page">
-      <RoleCard user={user} />
       <PageHead
-        title={`لوحة ${profile?.display_name ?? user.full_name}`}
+        title={`أهلًا ${profile?.display_name ?? user.full_name}`}
         sub={profile?.status === "approved" ? "حساب معتمد — يمكنك نشر الكورسات" : "حسابك غير معتمد بعد — لا يمكن نشر كورسات"}
         actions={<Link href="/app/teacher/courses" className="btn btn-primary btn-sm">إدارة الكورسات</Link>}
       />

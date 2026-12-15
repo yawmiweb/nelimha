@@ -6,7 +6,6 @@ import { requireUser } from "@/lib/access";
 import { get, all } from "@/lib/db";
 import { courseProgress, enrolledCourses, nextUp, pendingTasks, recentResults, studentStats } from "@/lib/student";
 import { fmtDateTime, label, money } from "@/lib/format";
-import { RoleCard } from "@/components/RoleCard";
 
 export default async function StudentHome() {
   const user = await requireUser("/app/student");
@@ -46,7 +45,6 @@ export default async function StudentHome() {
 
   return (
     <div className="page stack gap-16">
-      <RoleCard user={user} />
       <div className="row between wrap gap-12">
         <div>
           <h1 style={{ fontSize: "1.5rem" }}>أهلًا {user.full_name.split(" ")[0]} 👋</h1>

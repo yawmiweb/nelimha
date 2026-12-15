@@ -5,7 +5,6 @@ import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { money } from "@/lib/format";
-import { RoleCard } from "@/components/RoleCard";
 
 export default async function AcademyHome() {
   const user = await requireRoles(["academy"], "/app/academy");
@@ -21,7 +20,6 @@ export default async function AcademyHome() {
     : 0;
   return (
     <div className="page">
-      <RoleCard user={user} />
       <PageHead
         title={profile?.name ?? "الأكاديمية"}
         sub={profile?.status === "approved" ? "حساب معتمد" : "حسابك قيد الاعتماد"}
