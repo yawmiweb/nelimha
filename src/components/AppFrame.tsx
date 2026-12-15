@@ -101,11 +101,17 @@ export function AppFrame({
               <span className="crumb-sep">/</span>
               <span className="crumb-here">{here}</span>
             </Link>
-            <span className="appbar-date hide-mobile" suppressHydrationWarning>
-              {new Date().toLocaleDateString("ar-EG", { weekday: "short", day: "numeric", month: "long" })}
-            </span>
+            <Link href={user.notificationsHref} className="appbar-alert" aria-label="الإشعارات">
+              <span className="alert-ico">
+                <Bell size={16} />
+                {user.unread > 0 ? <span className="alert-dot" /> : null}
+              </span>
+              <span className="alert-text hide-mobile" suppressHydrationWarning>
+                التنبيه <span className="alert-date">{new Date().toLocaleDateString("ar-EG", { day: "numeric", month: "long" })}</span>
+              </span>
+            </Link>
             <form className="appbar-search" onSubmit={submitSearch} role="search">
-              <Search size={17} />
+              <Search size={17} className="search-ico" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن كورس أو مدرس…" aria-label="بحث" />
               <span className="kbd-hint hide-mobile">Ctrl K</span>
             </form>
@@ -114,10 +120,6 @@ export function AppFrame({
                 <Wallet size={15} /> {user.points ?? 0}
               </Link>
             ) : null}
-            <Link href={user.notificationsHref} className="appbar-btn" aria-label="الإشعارات">
-              <Bell size={18} />
-              {user.unread > 0 ? <span className="appbar-badge">{user.unread}</span> : null}
-            </Link>
             <Link href={homeHref} className="avatar-ring" aria-label={user.name} title={user.name}>
               {user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : (initials || "ن")}
             </Link>
