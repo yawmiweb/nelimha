@@ -59,7 +59,7 @@ export default async function StudentHome() {
       <div className="grid-kpi">
         <StatTile href="/app/student/courses" label="كورساتي" value={stats.courses} icon={<BookOpen size={17} />} hint="كل الكورسات المشترك فيها" go="اعرض" />
         <StatTile href="/app/student/results" label="متوسط الدرجات" value={`${Math.round(stats.avg)}%`} icon={<Award size={17} />} hint="متوسط كل التقييمات المسلّمة" go="النتائج" />
-        <StatTile href="/app/student/results" label="تقييمات مسلّمة" value={stats.done} icon={<ClipboardList size={17} />} hint="اضغط تشوف كل محاولاتك" go="اعرض" trend={{ dir: done7 > donePrev ? "up" : done7 === donePrev ? "flat" : "down", text: `${done7} آخر ٧ أيام` }} />
+        <StatTile href="/app/student/results" label="تقييمات مسلّمة" value={stats.done} icon={<ClipboardList size={17} />} hint="اضغط تشوف كل محاولاتك" go="اعرض" trend={{ dir: done7 > donePrev ? "up" : done7 === donePrev ? "flat" : "down", text: `${done7} في آخر ٧ أيام` }} />
         <StatTile href="/app/student/points" label="نقاطي" value={stats.points} icon={<Flame size={17} />} hint="نقاط تحفيزية لا تغيّر درجاتك" go="النقاط" />
       </div>
 
@@ -71,10 +71,10 @@ export default async function StudentHome() {
               <h2 style={{ marginTop: 10, color: "#fff", fontSize: "1.25rem" }}>{next.item_title}</h2>
               <p className="small" style={{ opacity: .9, marginTop: 4 }}>{next.course_title} · {next.lecture_title}</p>
               <div className="row gap-8 wrap" style={{ marginTop: 16 }}>
-                <Link href={`/app/student/items/${next.item_id}`} className="btn btn-lg" style={{ background: "#fff", color: "var(--role, var(--primary))" }}>
+                <Link href={`/app/student/items/${next.item_id}`} className="btn btn-lg btn-on-hero">
                   <PlayCircle size={18} /> تابع الآن
                 </Link>
-                <Link href={`/app/student/courses/${next.course_id}`} className="btn btn-lg" style={{ background: "rgba(255,255,255,.18)", color: "#fff", border: "1px solid rgba(255,255,255,.4)" }}>تفاصيل الكورس</Link>
+                <Link href={`/app/student/courses/${next.course_id}`} className="btn btn-lg btn-on-hero-2">تفاصيل الكورس</Link>
               </div>
             </div>
           ) : (
