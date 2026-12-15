@@ -791,3 +791,6 @@ input.input[dir="ltr"] { text-align: left; }
 .filepick-input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .filepick-name { font-size: .78rem; color: var(--muted); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .filepick-name.has-file { color: var(--role, var(--primary)); font-weight: 700; }
+
+/* صف صورة البروفايل: الصورة والاختيار والحفظ في سطر واحد متلاصق */
+.avatar-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-start; }
