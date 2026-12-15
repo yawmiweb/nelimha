@@ -376,7 +376,7 @@ export function platformStats(key: PeriodKey): StatsPayload {
 
   const users = get<{ c: number }>(`SELECT COUNT(*) c FROM users`)?.c ?? 0;
   const newUsers = get<{ c: number }>(`SELECT COUNT(*) c FROM users WHERE 1=1 ${hasFrom ? "AND created_at >= ?" : ""}`, ...(hasFrom ? [f] : []))?.c ?? 0;
-  const roleRows = all<{ role_key: string; c: number }>(`SELECT role_key, COUNT(*) c FROM user_roles GROUP BY role_key`);
+  const roleRows = all<{ role: string; c: number }>(`SELECT role, COUNT(*) c FROM user_roles GROUP BY role`);
   const courseStatus = all<{ status: string; c: number }>(`SELECT status, COUNT(*) c FROM courses GROUP BY status`);
   const queue = get<{ c: number }>(`SELECT COUNT(*) c FROM verification_requests WHERE status = 'pending'`)?.c ?? 0;
   const ticketsOpen = get<{ c: number }>(`SELECT COUNT(*) c FROM support_tickets WHERE status IN ('new','in_review','waiting_user','escalated')`)?.c ?? 0;
@@ -419,7 +419,7 @@ export function platformStats(key: PeriodKey): StatsPayload {
       action: { href: "/app/admin/courses", label: "إدارة الكورسات" },
     },
     breakdowns: [
-      { title: "توزيع الأدوار", items: roleRows.map((r) => ({ label: r.role_key, value: r.c })), href: "/app/admin/users" },
+      { title: "توزيع الأدوار", items: roleRows.map((r) => ({ label: r.role, value: r.c })), href: "/app/admin/users" },
       { title: "حالة الكورسات", items: courseStatus.map((r) => ({ label: r.status, value: r.c })), href: "/app/admin/courses" },
       { title: "حالة طلبات الاشتراك", items: agg.orderBreakdown.map((r) => ({ label: r.status, value: r.c })) },
       { title: "حالة تذاكر الدعم", items: ticketRows.map((r) => ({ label: r.status, value: r.c })), href: "/app/admin/tickets" },
