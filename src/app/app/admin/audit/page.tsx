@@ -22,7 +22,9 @@ export default async function AuditPage() {
                 <td className="small mono" style={{ whiteSpace: "nowrap" }}>{r.action}</td>
                 <td className="small muted">{r.entity_type}</td>
                 <td className="xs mono muted">{r.entity_id}</td>
-                <td className="xs mono muted" style={{ maxWidth: 320, overflow: "hidden", textOverflow: "ellipsis" }}>{r.meta_json}</td>
+                <td className="xs mono muted">
+                  <span dir="ltr" title={r.meta_json ?? ""} style={{ display: "inline-block", maxWidth: 260, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", verticalAlign: "middle" }}>{r.meta_json}</span>
+                </td>
               </tr>
             ))}
           </tbody>
