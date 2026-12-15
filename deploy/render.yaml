@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: nelimha
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: OTP_SANDBOX
+        value: "true"
+      - key: DATABASE_PATH
+        value: /app/data/nelimha.db
+      - key: UPLOAD_DIR
+        value: /app/data/uploads

@@ -1,6 +1,7 @@
 node_modules
 .next
 data
+!data/fixtures
 artifacts
 test-results
 .git
