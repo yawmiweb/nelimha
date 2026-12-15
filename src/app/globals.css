@@ -182,8 +182,8 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .kpi .kpi-label { font-size: .78rem; color: var(--muted); font-weight: 700; }
 .kpi .kpi-value { font-size: 1.7rem; font-weight: 800; line-height: 1.2; }
 .kpi .kpi-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary-600); }
-.grid-kpi { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (min-width: 900px) { .grid-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.grid-kpi { display: flex; flex-wrap: wrap; gap: 12px; }
+.grid-kpi > * { flex: 1 1 200px; min-width: 0; }
 .grid-2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
 .grid-3 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .grid-cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }

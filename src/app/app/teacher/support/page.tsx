@@ -17,7 +17,7 @@ export default async function TeacherSupport() {
       <PageHead title="دعم المدرس" sub="تذاكر الطلاب الخاصة بكورساتك — منفصلة عن دعم نِلِمّها" actions={<Link href="/app/support" className="btn btn-outline btn-sm">دعم نِلِمّها</Link>} />
       <div className="grid-2">
         <section className="card">
-          <div className="card-head"><h3>تذاكر الطلاب</h3><span className="xs muted">{tickets.length}</span></div>
+          <div className="card-head"><h3>تذاكر الطلاب</h3><span className="xs muted">{tickets.length} تذكرة</span></div>
           <div className="card-body stack gap-8">
             {tickets.length === 0 ? <Empty title="لا تذاكر" hint="الأسئلة العلمية للطلاب ستظهر هنا." icon={<LifeBuoy size={20} />} /> : tickets.map((t) => (
               <Link key={t.id} href={`/app/support/${t.id}`} className="soft-panel row between gap-8 hoverable">

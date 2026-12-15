@@ -22,7 +22,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       <div className="grid-2">
         <section className="card">
-          <div className="card-head"><h3>أعضاء الفريق</h3><span className="xs muted">{members.length}</span></div>
+          <div className="card-head"><h3>أعضاء الفريق</h3><span className="xs muted">{members.length} عضو</span></div>
           <div className="card-body stack gap-8">
             {members.length === 0 ? <p className="small muted">لا أعضاء. أضف مصححًا أو مسؤول محتوى.</p> : members.map((m) => {
               let perms: string[] = [];

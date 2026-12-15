@@ -23,7 +23,7 @@ export default function SignupChooser() {
               <div className="feature-icon"><Icon size={20} /></div>
               <h3>{r.title}</h3>
               <p className="small muted" style={{ marginTop: 4 }}>{r.desc}</p>
-              <span className="small strong" style={{ color: "var(--primary)", display: "inline-block", marginTop: 10 }}>ابدأ ←</span>
+              <span className="small strong" style={{ color: "var(--primary)", display: "inline-block", marginTop: 10 }}>ابدأ</span>
             </Link>
           );
         })}

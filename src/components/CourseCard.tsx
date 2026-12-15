@@ -3,8 +3,8 @@ import { Users } from "lucide-react";
 import { Money } from "./ui";
 
 export function CourseCard({ course }: { course: any }) {
-  const bg = course.theme_key === "fresh" ? { background: "linear-gradient(135deg,#1d4ed8,#3b82f6)" }
-    : course.theme_key === "dark" ? { background: "linear-gradient(135deg,#111d19,#1d3a31)" } : undefined;
+  const bg = course.theme_key === "fresh" ? { background: "linear-gradient(135deg,#4a2bb0,#8859ff)" }
+    : course.theme_key === "dark" ? { background: "linear-gradient(135deg,#241a3f,#3a2a63)" } : undefined;
   return (
     <Link href={`/courses/${course.id}`} className="course-card hoverable">
       <div className="course-cover" style={bg}><span>{course.subject_name ?? "كورس"}</span></div>
