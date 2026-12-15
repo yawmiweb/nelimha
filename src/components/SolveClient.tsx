@@ -186,7 +186,8 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
               const selected = (answers[q?.id ?? ""] ?? []).includes(key);
               return (
                 <button key={key} type="button" className={`option-btn ${selected ? "selected" : ""}`} onClick={() => pick(key)}>
-                  <span className="option-key">{opt}</span>
+                  <span className="option-key">{letterOnly ? opt : key}</span>
+                  {letterOnly ? null : <span className="option-text">{opt}</span>}
                   {selected ? <Check size={18} style={{ marginInlineStart: "auto" }} /> : null}
                 </button>
               );
