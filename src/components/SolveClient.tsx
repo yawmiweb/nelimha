@@ -139,6 +139,8 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
     </div>
   );
 
+  const letterOnly = (q?.options ?? []).every((o) => /^[أ-يA-Fa-f]$/.test(String(o).trim()));
+
   return (
     <div className={`stack gap-12 tpl-${template}`} style={{ paddingBottom: 8 }}>
       <div className="card card-pad" style={{ padding: "12px 16px" }}>
@@ -177,7 +179,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
         </div>
         {imageBlock(false)}
         <div className="card-body stack gap-8">
-          <p className="small muted">اختر الحرف الصحيح{q?.type === "multi" ? " (يمكن اختيار أكثر من إجابة)" : ""}:</p>
+          <p className="small muted">{letterOnly ? "اختر الحرف الصحيح" : "اختر الإجابة الصحيحة"}{q?.type === "multi" ? " (يمكن اختيار أكثر من إجابة)" : ""}:</p>
           <div className="stack gap-8">
             {(q?.options ?? []).map((opt, i) => {
               const key = LETTERS[i];
