@@ -803,3 +803,7 @@ input.input[dir="ltr"] { text-align: left; }
 .stat-bar:hover i { background: linear-gradient(180deg, #bda6ff, #6f3bff); }
 .brk-row { display: flex; flex-direction: column; gap: 6px; }
 .brk-row .progress { height: 6px; }
+
+/* عناصر أسفل الشريط كانت شايلة لون الثيم الغامق القديم فبقت باهتة على الأبيض */
+.rail > div:last-child .rail-item { color: var(--ink-2); }
+.rail > div:last-child .rail-item:hover { background: var(--primary-soft); color: var(--primary); }
