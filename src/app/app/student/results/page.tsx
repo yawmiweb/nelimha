@@ -28,7 +28,7 @@ export default async function ResultsList() {
                   <td className="small muted">{r.course_title}</td>
                   <td><span className="badge">{label(r.kind)}</span></td>
                   <td className="small muted">{fmtDateTime(r.submitted_at ?? r.started_at)}</td>
-                  <td className="strong">{r.status === "in_progress" ? "—" : `${Math.round(r.score ?? 0)} / ${Math.round(r.max_score ?? 0)}`}</td>
+                  <td className="strong">{r.status === "in_progress" ? "—" : <span dir="ltr">{Math.round(r.score ?? 0)} / {Math.round(r.max_score ?? 0)}</span>}</td>
                   <td><StatusBadge value={r.status} /></td>
                   <td>{r.status === "in_progress"
                     ? <Link href={`/app/student/attempts/${r.id}`} className="btn btn-ghost btn-sm">متابعة</Link>

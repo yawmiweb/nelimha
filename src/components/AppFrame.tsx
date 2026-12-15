@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Menu, X, LogOut, Bell, LifeBuoy, Search, Sparkles, Wallet, ChevronDown, UserRound, Eye } from "lucide-react";
 import {
   LayoutDashboard, BookOpen, Search as SearchIcon, Trophy, ClipboardList, Headphones, NotebookPen,
-  Users, UserCog, CreditCard, Settings, ShieldCheck, Library, MessageSquare,
+  Users, UserCog, CreditCard, Settings, ShieldCheck, Library, MessageSquare, ClipboardCheck,
   ScrollText, GraduationCap, GitBranch, Receipt, School, BellRing,
 } from "lucide-react";
 
@@ -22,7 +22,7 @@ const ICONS: Record<string, any> = {
   orders: Wallet, settings: Settings, queue: ShieldCheck, users: Users, catalog: Library,
   tickets: MessageSquare, audit: ScrollText, help: LifeBuoy, academy: School, branches: GitBranch,
   receipts: Receipt, notifications: BellRing, parent: Users, graduation: GraduationCap,
-  user: UserRound, eye: Eye,
+  user: UserRound, eye: Eye, clipboard: ClipboardCheck,
 };
 
 const ROLE_CLASS: Record<string, string> = {

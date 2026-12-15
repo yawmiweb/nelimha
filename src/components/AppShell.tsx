@@ -21,6 +21,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
           { href: "/courses", label: "اكتشف كورسات", icon: "discover" },
         ]},
         { label: "المتابعة", items: [
+          { href: "/app/student/tasks", label: "مركز المهام", icon: "clipboard" },
           { href: "/app/student/results", label: "نتائجي", icon: "results" },
           { href: "/app/student/mistakes", label: "دفتر الأخطاء", icon: "mistakes" },
           { href: "/app/student/points", label: "النقاط والأوائل", icon: "points" },
