@@ -31,7 +31,7 @@ export default async function AssessmentIntro({ params, searchParams }: { params
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       {assessment.status !== "published" ? <div style={{ marginBottom: 14 }}><Alert tone="warn">هذا التقييم غير منشور حاليًا.</Alert></div> : null}
 
-      <div className="grid-2">
+      <div className={attempts.length > 0 ? "grid-2" : "stack gap-16"}>
         <div className="card card-pad stack gap-12">
           <p className="muted small">{assessment.description}</p>
           <div className="grid-kpi">
