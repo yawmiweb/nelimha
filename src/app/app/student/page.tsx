@@ -129,7 +129,7 @@ export default async function StudentHome() {
                     <div className="small strong">{r.title}</div>
                     <div className="xs muted">{fmtDateTime(r.submitted_at)}</div>
                   </span>
-                  <span className="badge badge-success">{Math.round(r.score)} / {Math.round(r.max_score)}</span>
+                  <span className="badge badge-success" dir="ltr">{Math.round(r.score)} / {Math.round(r.max_score)}</span>
                 </Link>
               ))}
             </div>

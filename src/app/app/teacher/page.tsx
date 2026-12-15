@@ -111,7 +111,7 @@ export default async function TeacherHome() {
             {attempts.length === 0 ? <Empty title="لا تسليمات بعد" /> : attempts.map((a) => (
               <div key={a.id} className="row between gap-8 small">
                 <span>{a.full_name} — {a.title}</span>
-                <span className="row gap-8"><span className="xs muted">{fmtDateTime(a.submitted_at)}</span><span className="badge badge-success">{Math.round(a.score ?? 0)}/{Math.round(a.max_score ?? 0)}</span></span>
+                <span className="row gap-8"><span className="xs muted">{fmtDateTime(a.submitted_at)}</span><span className="badge badge-success" dir="ltr">{Math.round(a.score ?? 0)} / {Math.round(a.max_score ?? 0)}</span></span>
               </div>
             ))}
           </div>

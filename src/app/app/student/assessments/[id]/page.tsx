@@ -80,7 +80,7 @@ export default async function AssessmentIntro({ params, searchParams }: { params
                   <StatusBadge value={a.status} />
                   {a.status === "in_progress"
                     ? <Link href={`/app/student/attempts/${a.id}`} className="btn btn-ghost btn-sm">متابعة</Link>
-                    : <Link href={`/app/student/results/${a.id}`} className="btn btn-ghost btn-sm">{Math.round(a.score ?? 0)} / {Math.round(a.max_score ?? 0)}</Link>}
+                    : <Link href={`/app/student/results/${a.id}`} className="btn btn-ghost btn-sm"><span dir="ltr">{Math.round(a.score ?? 0)} / {Math.round(a.max_score ?? 0)}</span></Link>}
                 </span>
               </div>
             ))}

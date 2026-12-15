@@ -42,7 +42,7 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
                   <div className="small strong">{r.title}</div>
                   <div className="xs muted">{r.course_title} · {fmtDateTime(r.submitted_at)}</div>
                 </span>
-                <span className="row gap-6"><span className="badge">{label(r.kind)}</span><span className="badge badge-success">{Math.round(r.score ?? 0)}/{Math.round(r.max_score ?? 0)}</span></span>
+                <span className="row gap-6"><span className="badge">{label(r.kind)}</span><span className="badge badge-success" dir="ltr">{Math.round(r.score ?? 0)} / {Math.round(r.max_score ?? 0)}</span></span>
               </Link>
             ))}
           </div>

@@ -63,7 +63,7 @@ export default async function ParentHome() {
                       {results.length === 0 ? <p className="small muted">لا نتائج بعد.</p> : results.map((r) => (
                         <Link key={r.id} href={`/app/parent/results/${r.id}`} className="soft-panel row between gap-8 hoverable">
                           <span className="small">{r.title}</span>
-                          <span className="row gap-8"><span className="xs muted">{fmtDateTime(r.submitted_at)}</span><span className="badge badge-success">{Math.round(r.score ?? 0)}/{Math.round(r.max_score ?? 0)}</span></span>
+                          <span className="row gap-8"><span className="xs muted">{fmtDateTime(r.submitted_at)}</span><span className="badge badge-success" dir="ltr">{Math.round(r.score ?? 0)} / {Math.round(r.max_score ?? 0)}</span></span>
                         </Link>
                       ))}
                     </div>
