@@ -40,6 +40,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
                   <form action={addRoleAction} className="row gap-4">
                     <input type="hidden" name="userId" value={u.id} />
                     <select className="select" name="role" defaultValue="student" aria-label="الدور المطلوب منحه" style={{ minHeight: 34, fontSize: ".78rem" }}>
+                      <option value="" disabled>اختر دورًا</option>
                       {ROLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                     </select>
                     <SubmitButton className="btn btn-ghost btn-sm">إضافة</SubmitButton>

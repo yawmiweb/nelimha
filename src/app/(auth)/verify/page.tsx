@@ -20,7 +20,7 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
       {OTP_SANDBOX ? (
         <div style={{ marginBottom: 14 }}>
           <Alert tone="warn">
-            وضع تطوير (Sandbox): لا يوجد مزود SMS متصل، استخدم الرمز <span className="mono strong">{SANDBOX_OTP_CODE}</span>. عند تفعيل مزود SMS يُلغى هذا الوضع.
+            وضع تجريبي: مفيش مزود رسائل متصل. استخدم الرمز <span className="mono strong" dir="ltr">{SANDBOX_OTP_CODE}</span>، ولما يتوصل مزود رسائل حقيقي الوضع ده يتلغي.
           </Alert>
         </div>
       ) : null}

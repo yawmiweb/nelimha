@@ -21,10 +21,10 @@ export function TestModeBanner({ compact = false }: { compact?: boolean }) {
         <TriangleAlert size={compact ? 17 : 20} style={{ flex: "0 0 auto", marginTop: 2 }} />
         <div style={{ display: "grid", gap: 2 }}>
           <strong style={{ fontSize: compact ? "0.82rem" : "0.9rem" }}>
-            نسخة تجريبية للعرض فقط — بيانات وهمية، مش للاستخدام الحقيقي
+            نسخة تجريبية للعرض فقط — بيانات وهمية، ومش للاستخدام الحقيقي
           </strong>
           <span style={{ fontSize: compact ? "0.75rem" : "0.82rem", lineHeight: 1.7 }}>
-            الموقع ده نموذج تجريبي عام (Trial) للعرض، وكل البيانات اللي فيه وهمية وبتتمسح مع كل إعادة تشغيل.
+            الموقع ده نموذج تجريبي للعرض، وكل البيانات اللي فيه وهمية وبتتمسح مع كل إعادة تشغيل.
             من فضلك متكتبش اسم طالب حقيقي، ولا رقم موبايل حقيقي، ولا درجات حقيقية، ومترفعش ملف واجب حقيقي.
           </span>
         </div>
