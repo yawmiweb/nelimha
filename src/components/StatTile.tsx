@@ -8,10 +8,14 @@ export function StatTile({
       <div className="st-top">
         <span className="st-ico">{icon}</span>
       </div>
-      <div className="st-val">
-        {value}
-        {trend ? <span className={`st-trend ${trend.dir}`}>{trend.dir === "up" ? "▲" : trend.dir === "down" ? "▼" : "•"} {trend.text}</span> : null}
-      </div>
+      <div className="st-val">{value}</div>
+      {trend ? (
+        <div className="st-trend-row">
+          <span className={`st-trend ${trend.dir}`}>
+            {trend.dir === "up" ? "▲" : trend.dir === "down" ? "▼" : "•"} {trend.text}
+          </span>
+        </div>
+      ) : null}
       <div className="st-label">{label}</div>
       {hint ? <div className="xs muted" style={{ marginTop: 4 }}>{hint}</div> : null}
     </Link>

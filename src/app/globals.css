@@ -341,7 +341,7 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .appbar-chip { display: inline-flex; align-items: center; gap: 6px; background: #fff; color: var(--role, var(--primary)); border-radius: 999px; padding: 7px 12px; font-weight: 900; font-size: .82rem; box-shadow: 0 2px 8px rgba(0,0,0,.10); white-space: nowrap; }
 .appbar-btn { width: 42px; height: 42px; border-radius: 999px; display: grid; place-items: center; background: rgba(255,255,255,.16); color: #fff; border: 0; cursor: pointer; position: relative; }
 .appbar-btn:hover { background: rgba(255,255,255,.26); }
-.appbar-badge { position: absolute; top: 2px; inset-inline-end: 2px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 800; border-radius: 999px; padding: 0 5px; }
+.appbar-badge { position: absolute; top: 3px; inset-inline-end: 3px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 800; border-radius: 999px; min-width: 17px; height: 17px; display: inline-grid; place-items: center; padding: 0 4px; line-height: 1; box-shadow: 0 0 0 2px rgba(255,255,255,.9); }
 .appbar-ticker { max-width: 1320px; margin: 8px auto 0; background: rgba(255,255,255,.16); border-radius: 999px; padding: 6px 14px; font-size: .78rem; display: flex; align-items: center; gap: 8px; }
 
 /* ---- side rail v2 ---- */
@@ -350,7 +350,8 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .rail-item { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px; font-weight: 700; font-size: .9rem; color: var(--ink-2); }
 .rail-item:hover { background: var(--bg-2); }
 .rail-item.active { background: var(--role-soft, var(--primary-soft)); color: var(--role, var(--primary)); font-weight: 900; }
-.rail-item .count { margin-inline-start: auto; background: var(--danger); color: #fff; border-radius: 999px; font-size: .68rem; padding: 1px 7px; font-weight: 800; }
+.rail-item .count { margin-inline-start: auto; flex: 0 0 auto; background: var(--danger); color: #fff; border-radius: 999px; font-size: .68rem; padding: 0 6px; font-weight: 800; min-width: 19px; height: 19px; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.rail-item > span:not(.count) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rail-group { font-size: .72rem; font-weight: 800; color: var(--muted); padding: 14px 12px 6px; letter-spacing: .3px; }
 
 /* ---- chips / tabs ---- */
@@ -663,8 +664,10 @@ input.input[dir="ltr"] { text-align: left; }
 .role-card-text { flex: 1 1 220px; }
 
 /* ---- v10: stat trend chip ---- */
-.st-val { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.st-trend { font-size: .68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+.st-val { display: block; }
+/* الشيب تحت الرقم في كل المربعات، مش جنبه — عشان الرقم ياخد مساحته وما يتزنقش */
+.st-trend-row { margin-top: 6px; display: flex; align-items: center; }
+.st-trend { display: inline-flex; align-items: center; gap: 4px; font-size: .68rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; line-height: 1.45; }
 .st-trend.up { background: #efe8ff; color: #4a2bb0; }
 .st-trend.down { background: #fdeee4; color: #9a4b12; }
 .st-trend.flat { background: var(--line); color: var(--muted); }
