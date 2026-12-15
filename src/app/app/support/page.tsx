@@ -38,7 +38,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
         </section>
         <section className="card card-pad">
           <h3 style={{ fontSize: "1rem" }}>تذكرة جديدة</h3>
-          <form action={createTicketAction} className="form-grid-1" style={{ marginTop: 10 }}>
+          <form noValidate action={createTicketAction} className="form-grid-1" style={{ marginTop: 10 }}>
             <label className="field">
               <span className="label">نوع الدعم</span>
               <select className="select" name="scope" defaultValue="platform">

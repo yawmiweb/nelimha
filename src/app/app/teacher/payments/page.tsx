@@ -42,7 +42,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
         </section>
         <section className="card card-pad">
           <h3 style={{ fontSize: "1rem" }}>إضافة طريقة دفع</h3>
-          <form action={addPaymentMethodAction} className="form-grid-1" style={{ marginTop: 10 }}>
+          <form noValidate action={addPaymentMethodAction} className="form-grid-1" style={{ marginTop: 10 }}>
             <label className="field"><span className="label">النوع</span>
               <select className="select" name="kind" defaultValue="instapay">{KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
             </label>

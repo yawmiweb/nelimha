@@ -503,6 +503,10 @@ export async function saveProfileAction(formData: FormData) {
   const user = await requireRoles(["teacher"], "/app/teacher/profile");
   const exists = get<any>(`SELECT user_id FROM teacher_profiles WHERE user_id = ?`, user.id);
   if (!exists) throw new AppError("ملف المدرس غير موجود", 404);
+  const displayName = String(formData.get("displayName") ?? "").trim();
+  if (displayName.length < 3) redirect("/app/teacher/profile?error=" + encodeURIComponent("اكتب الاسم الظاهر — ٣ حروف على الأقل."));
+  const years = Number(formData.get("years") ?? 0);
+  if (!Number.isFinite(years) || years < 0 || years > 60) redirect("/app/teacher/profile?error=" + encodeURIComponent("سنين الخبرة لازم تكون رقم بين ٠ و ٦٠."));
   run(`UPDATE teacher_profiles SET display_name = ?, headline = ?, bio = ?, governorate = ?, years_experience = ?, youtube_channel = ?, sample_video_url = ?, theme_key = ?, accent_color = ? WHERE user_id = ?`,
     String(formData.get("displayName") ?? ""), String(formData.get("headline") ?? ""), String(formData.get("bio") ?? ""),
     String(formData.get("governorate") ?? ""), Number(formData.get("years") ?? 0),

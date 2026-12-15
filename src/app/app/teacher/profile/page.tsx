@@ -4,7 +4,7 @@ import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { saveProfileAction } from "../actions";
 
-export default async function TeacherProfile({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+export default async function TeacherProfile({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
   const user = await requireRoles(["teacher"], "/app/teacher/profile");
   const profile = get<any>(`SELECT * FROM teacher_profiles WHERE user_id = ?`, user.id);
@@ -14,8 +14,9 @@ export default async function TeacherProfile({ searchParams }: { searchParams: P
     <div className="page" style={{ maxWidth: 820 }}>
       <PageHead title="صفحتي العامة" sub="ما يراه الطلاب في صفحتك وصفحة كورساتك" />
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ.</Alert></div> : null}
+      {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       {profile && profile.status !== "approved" ? <div style={{ marginBottom: 14 }}><Alert tone="warn">حسابك {profile.status === "pending" ? "قيد الاعتماد" : profile.status}. النشر متاح بعد الاعتماد.</Alert></div> : null}
-      <form action={saveProfileAction} className="card card-pad form-grid-1">
+      <form noValidate action={saveProfileAction} className="card card-pad form-grid-1">
         <div className="form-grid">
           <label className="field"><span className="label">الاسم الظاهر</span><input className="input" name="displayName" defaultValue={profile?.display_name ?? ""} required /></label>
           <label className="field"><span className="label">العنوان التعريفي</span><input className="input" name="headline" defaultValue={profile?.headline ?? ""} /></label>
