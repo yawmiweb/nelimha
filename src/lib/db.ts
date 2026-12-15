@@ -1,4 +1,4 @@
-import Database from "better-sqlite3";
+import Database from "libsql";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -6,7 +6,22 @@ const DB_PATH = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "n
 
 declare global {
   // eslint-disable-next-line no-var
-  var __nelimha_db: Database.Database | undefined;
+  var __nelimha_db: any;
+}
+
+// قاعدة البيانات على Turso (libSQL): النسخة المحلية بتتزامن مع نسخة سحابية،
+// فالداتا بتفضل موجودة بعد أي إعادة نشر على Render (اللي ماعندهاش قرص ثابت).
+const SYNC_URL = process.env.TURSO_DATABASE_URL;
+const AUTH_TOKEN = process.env.TURSO_AUTH_TOKEN;
+const REMOTE = Boolean(SYNC_URL && AUTH_TOKEN);
+
+function pullRemote(conn: any, where: string) {
+  if (!REMOTE) return;
+  try {
+    conn.sync();
+  } catch (err) {
+    console.error(`[db] turso sync failed (${where})`, String((err as Error)?.message ?? err));
+  }
 }
 
 function sleepSync(ms: number) {
@@ -15,7 +30,7 @@ function sleepSync(ms: number) {
 
 // المخطط بيتنفّذ من كذا عملية في نفس الوقت وقت البناء، وده بيخلّي SQLite يرمي
 // "database is locked". بنعيد المحاولة بهدوء بدل ما نبني صورة من غير build.
-function applySchema(conn: Database.Database) {
+function applySchema(conn: any) {
   const schema = fs.readFileSync(path.join(process.cwd(), "src", "lib", "schema.sql"), "utf8");
   let attempt = 0;
   for (;;) {
@@ -36,25 +51,31 @@ function applySchema(conn: Database.Database) {
 }
 
 // أعمدة اتضافت بعد أول نسخة من المخطط — بنضيفها بهدوء لو مش موجودة.
-function ensureColumns(conn: Database.Database) {
+function ensureColumns(conn: any) {
   const add = (table: string, column: string, type: string) => {
     try { conn.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`); } catch {}
   };
   add("users", "avatar_asset_id", "TEXT");
 }
 
-function openDb(): Database.Database {
+function openDb(): any {
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-  const conn = new Database(DB_PATH);
-  conn.pragma("busy_timeout = 15000");
-  conn.pragma("journal_mode = WAL");
-  conn.pragma("foreign_keys = ON");
+  const conn: any = new Database(
+    DB_PATH,
+    (REMOTE ? { syncUrl: SYNC_URL, authToken: AUTH_TOKEN, syncPeriod: 30 } : {}) as any
+  );
+  for (const pragma of ["busy_timeout = 15000", "journal_mode = WAL", "foreign_keys = ON"]) {
+    try { conn.pragma(pragma); } catch {}
+  }
+  // نجيب آخر نسخة من السحابة قبل ما نفتح المخطط، وبعدين نرفع أي تغيير محلي.
+  pullRemote(conn, "boot-before");
   applySchema(conn);
   ensureColumns(conn);
+  pullRemote(conn, "boot-after");
   return conn;
 }
 
-export const db: Database.Database = global.__nelimha_db ?? openDb();
+export const db: any = global.__nelimha_db ?? openDb();
 if (process.env.NODE_ENV !== "production") global.__nelimha_db = db;
 
 export function all<T = any>(sql: string, ...params: any[]): T[] {
