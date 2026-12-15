@@ -346,7 +346,9 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .appbar-ticker { max-width: 1320px; margin: 8px auto 0; background: rgba(255,255,255,.16); border-radius: 999px; padding: 6px 14px; font-size: .78rem; display: flex; align-items: center; gap: 8px; }
 
 /* ---- side rail v2 ---- */
-.rail { width: 264px; flex: 0 0 264px; background: #fff; border-inline-end: 1px solid var(--line); padding: 16px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.rail { width: 264px; flex: 0 0 264px; background: #fff; border-inline-end: 1px solid var(--line); padding: 16px 12px; position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+.rail-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline: -4px; padding-inline: 4px; }
+.rail-foot { flex: 0 0 auto; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
 .rail-brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px 16px; }
 .rail-item { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px; font-weight: 700; font-size: .9rem; color: var(--ink-2); }
 .rail-item:hover { background: var(--bg-2); }
@@ -747,3 +749,19 @@ input.input[dir="ltr"] { text-align: left; }
   .page-shell, .page-shell .page > *, .disclosure[data-open="true"] > *, .rail-scrim { animation: none !important; }
   .btn, .btn:hover, .btn:active, .rail-item, .card, .soft-panel, .hoverable:hover { transition: none !important; transform: none !important; }
 }
+
+/* الشريط الجانبي: قائمة بتتمرر لوحدها، وأزرار الدعم والخروج تحت في التدفق الطبيعي */
+.rail-scroll { scrollbar-width: thin; }
+.rail-foot .rail-item { width: 100%; }
+
+/* رأس الصفحة: العنوان والإجراء في شريط واحد مقروء */
+.page-head { align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.page-head > div:first-child { min-width: 0; }
+.page-head .page-title { margin: 0; }
+
+/* كارت الرقم: الشريحة تاخد مساحتها ومتلمسش العنوان */
+.stat-tile .st-trend-row { margin-top: 8px; margin-bottom: 8px; }
+.stat-tile .st-label { margin-top: 2px; }
+
+/* زر الدعم العائم للموبايل بس — الديسكتوب عنده الزرار جوه الشريط */
+@media (min-width: 981px) { .support-bubble { display: none; } }

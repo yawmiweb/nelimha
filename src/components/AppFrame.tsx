@@ -62,6 +62,7 @@ export function AppFrame({
             <X size={18} />
           </button>
         </div>
+        <div className="rail-scroll">
         {groups.map((g) => (
           <div key={g.label}>
             <div className="rail-group">{g.label}</div>
@@ -78,7 +79,9 @@ export function AppFrame({
             })}
           </div>
         ))}
-        <div style={{ marginTop: "auto", paddingTop: 14 }}>
+        </div>
+        <div className="rail-foot">
+          <Link href="/app/support" className="rail-item" onClick={() => setOpen(false)}><LifeBuoy size={17} /><span>تواصل مع الدعم</span></Link>
           <Link href="/help" className="rail-item" onClick={() => setOpen(false)}><LifeBuoy size={17} /><span>مركز المساعدة</span></Link>
           <form action="/api/auth/logout" method="post">
             <button type="submit" className="rail-item" style={{ width: "100%", background: "transparent", border: 0, cursor: "pointer", textAlign: "start" }}>
