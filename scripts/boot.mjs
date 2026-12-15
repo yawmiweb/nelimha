@@ -2,16 +2,18 @@
 // لو Turso مضبوط، بنقرأ آخر نسخة من السحابة الأول، فالداتا بتفضل بعد أي إعادة نشر.
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { execSync } from "node:child_process";
 import Database from "libsql";
-
-const dbPath = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "nelimha.db");
-fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-fs.mkdirSync(process.env.UPLOAD_DIR ?? path.join(process.cwd(), "data", "uploads"), { recursive: true });
 
 const syncUrl = process.env.TURSO_DATABASE_URL;
 const authToken = process.env.TURSO_AUTH_TOKEN;
 const remote = Boolean(syncUrl && authToken);
+const dbPath = remote
+  ? (process.env.TURSO_LOCAL_PATH ?? path.join(os.tmpdir(), "nelimha-replica.db"))
+  : (process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "nelimha.db"));
+fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+fs.mkdirSync(process.env.UPLOAD_DIR ?? path.join(process.cwd(), "data", "uploads"), { recursive: true });
 
 function open() {
   const conn = new Database(dbPath, remote ? { syncUrl, authToken, syncPeriod: 30 } : {});

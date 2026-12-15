@@ -1,8 +1,14 @@
 import Database from "libsql";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
-const DB_PATH = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "nelimha.db");
+// مع Turso بنستخدم ملف نسخة محلية منفصل عن ملف الصورة، لأن libSQL بيرفض يزامن
+// ملف قاعدة موجود من غير بيانات المزامنة.
+const REMOTE_DB_PATH = process.env.TURSO_LOCAL_PATH ?? path.join(os.tmpdir(), "nelimha-replica.db");
+const DB_PATH = process.env.TURSO_DATABASE_URL && process.env.TURSO_AUTH_TOKEN
+  ? REMOTE_DB_PATH
+  : process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "nelimha.db");
 
 declare global {
   // eslint-disable-next-line no-var
