@@ -17,9 +17,9 @@ export default async function AuditPage() {
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
-                <td className="xs muted">{fmtDateTime(r.created_at)}</td>
-                <td className="small">{r.full_name ?? "النظام"}</td>
-                <td className="small mono">{r.action}</td>
+                <td className="xs muted" style={{ whiteSpace: "nowrap" }}>{fmtDateTime(r.created_at)}</td>
+                <td className="small" style={{ whiteSpace: "nowrap" }}>{r.full_name ?? "النظام"}</td>
+                <td className="small mono" style={{ whiteSpace: "nowrap" }}>{r.action}</td>
                 <td className="small muted">{r.entity_type}</td>
                 <td className="xs mono muted">{r.entity_id}</td>
                 <td className="xs mono muted" style={{ maxWidth: 320, overflow: "hidden", textOverflow: "ellipsis" }}>{r.meta_json}</td>

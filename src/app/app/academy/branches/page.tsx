@@ -18,7 +18,7 @@ export default async function AcademyBranches({ searchParams }: { searchParams: 
           <label className="field"><span className="label">اسم الفرع</span><input className="input" name="name" required /></label>
           <label className="field"><span className="label">العنوان</span><input className="input" name="address" /></label>
           <label className="field"><span className="label">الهاتف</span><input className="input mono" name="phone" /></label>
-          <div className="field" style={{ justifyContent: "end" }}><SubmitButton className="btn btn-primary">إضافة فرع</SubmitButton></div>
+          <div style={{ gridColumn: "1 / -1", display: "flex" }}><SubmitButton className="btn btn-primary">إضافة فرع</SubmitButton></div>
         </form>
       </div>
       <div className="stack gap-8">
