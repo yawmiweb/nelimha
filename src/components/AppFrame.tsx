@@ -125,7 +125,7 @@ export function AppFrame({
           ) : null}
         </header>
 
-        <main className="page-wrap">{children}</main>
+        <main className="page-wrap"><div key={pathname} className="page-shell">{children}</div></main>
       </div>
 
       <Link href="/app/support" className="support-bubble" aria-label="تواصل مع الدعم">

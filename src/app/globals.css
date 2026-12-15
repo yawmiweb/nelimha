@@ -687,3 +687,63 @@ input.input[dir="ltr"] { text-align: left; }
 /* حقول فيها خطأ تحقق */
 .field-invalid .input, .field-invalid .textarea, .field-invalid .select { border-color: #d94b4b; background: #fff6f6; }
 .field-invalid .label { color: #b03333; }
+
+/* ===== Motion layer =====
+   One system for the whole product: buttons lift and settle, panels open and close
+   from their own edge, and every page rises into place once. Nothing loops, nothing
+   bounces for decoration. All of it collapses to nothing under prefers-reduced-motion. */
+:root {
+  --ease-out: cubic-bezier(.22,.9,.24,1);
+  --ease-settle: cubic-bezier(.34,1.28,.48,1);
+  --dur-1: 130ms;
+  --dur-2: 220ms;
+  --dur-3: 340ms;
+}
+
+/* buttons: a small lift on hover, a real press on click, a glow that grows with it */
+.btn {
+  transition: transform var(--dur-2) var(--ease-settle), box-shadow var(--dur-2) var(--ease-out),
+              background-color var(--dur-1) linear, border-color var(--dur-1) linear, color var(--dur-1) linear;
+  will-change: transform;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0) scale(.975); transition-duration: 90ms; }
+.btn-primary { box-shadow: 0 6px 16px rgba(11,107,87,.22), inset 0 1px 0 rgba(255,255,255,.22); }
+.btn-primary:hover { box-shadow: 0 12px 26px rgba(136,89,255,.34), inset 0 1px 0 rgba(255,255,255,.3); }
+.btn-outline:hover, .btn-soft:hover, .btn-ghost:hover { box-shadow: 0 6px 16px rgba(31,27,46,.08); }
+.btn-icon:active { transform: scale(.9); }
+
+/* open / close: height, fade and a 6px settle from the panel's own edge */
+.disclosure { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--dur-3) var(--ease-out), opacity var(--dur-2) var(--ease-out); }
+.disclosure[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
+.disclosure > * { overflow: hidden; }
+.disclosure[data-open="true"] > * { animation: settle-in var(--dur-3) var(--ease-out) both; }
+@keyframes settle-in { from { transform: translateY(-6px); } to { transform: none; } }
+
+/* page enter: the canvas rises once per navigation, top-level blocks follow it in */
+.page-shell { animation: page-in var(--dur-2) var(--ease-out) both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.page-shell .page > * { animation: block-in var(--dur-3) var(--ease-out) both; }
+.page-shell .page > *:nth-child(1) { animation-delay: 0ms; }
+.page-shell .page > *:nth-child(2) { animation-delay: 34ms; }
+.page-shell .page > *:nth-child(3) { animation-delay: 62ms; }
+.page-shell .page > *:nth-child(4) { animation-delay: 84ms; }
+.page-shell .page > *:nth-child(5) { animation-delay: 102ms; }
+.page-shell .page > *:nth-child(n+6) { animation-delay: 116ms; }
+@keyframes block-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* rail and scrim share the same curve so the drawer feels like one piece of glass */
+.rail { transition: transform var(--dur-3) var(--ease-out); }
+.rail-scrim { animation: scrim-in var(--dur-2) var(--ease-out) both; }
+@keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+.rail-item { transition: background-color var(--dur-1) linear, color var(--dur-1) linear, padding-inline-start var(--dur-2) var(--ease-out); }
+.rail-item:hover { padding-inline-start: 16px; }
+
+/* cards answer the pointer without jumping */
+.card, .soft-panel { transition: box-shadow var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-settle), border-color var(--dur-1) linear; }
+.hoverable:hover { transform: translateY(-2px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-shell, .page-shell .page > *, .disclosure[data-open="true"] > *, .rail-scrim { animation: none !important; }
+  .btn, .btn:hover, .btn:active, .rail-item, .card, .soft-panel, .hoverable:hover { transition: none !important; transform: none !important; }
+}
