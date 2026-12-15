@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Award, BookOpen, CheckCircle2, ClipboardList, Flame, PlayCircle, Sparkles, Timer } from "lucide-react";
+import { Award, BookOpen, CheckCircle2, ClipboardList, Flame, PlayCircle, Sparkles, Timer } from "lucide-react";
 import { Empty, PageHead, Progress, StatusBadge } from "@/components/ui";
 import { StatTile } from "@/components/StatTile";
 import { requireUser } from "@/lib/access";
@@ -66,11 +66,10 @@ export default async function StudentHome() {
               <h2 style={{ marginTop: 10, color: "#fff", fontSize: "1.25rem" }}>{next.item_title}</h2>
               <p className="small" style={{ opacity: .9, marginTop: 4 }}>{next.course_title} · {next.lecture_title}</p>
               <div className="row gap-8 wrap" style={{ marginTop: 16 }}>
-                <Link href={`/app/student/items/${next.item_id}`} className="btn btn-lg" style={{ background: "#fff", color: "var(--role, #0b6b57)" }}>
+                <Link href={`/app/student/items/${next.item_id}`} className="btn btn-lg" style={{ background: "#fff", color: "var(--role, var(--primary))" }}>
                   <PlayCircle size={18} /> تابع الآن
                 </Link>
                 <Link href={`/app/student/courses/${next.course_id}`} className="btn btn-lg" style={{ background: "rgba(255,255,255,.18)", color: "#fff", border: "1px solid rgba(255,255,255,.4)" }}>تفاصيل الكورس</Link>
-                <Link href="/courses" className="btn btn-lg" style={{ background: "rgba(255,255,255,.14)", color: "#fff", border: "1px solid rgba(255,255,255,.3)" }}><Sparkles size={16} /> اكتشف كورسات</Link>
               </div>
             </div>
           ) : (
@@ -78,7 +77,7 @@ export default async function StudentHome() {
           )}
 
           <section className="card">
-            <div className="card-head"><h3>كورساتي</h3><Link href="/app/student/courses" className="small strong" style={{ color: "var(--role)" }}>كل الكورسات <ArrowLeft size={13} /></Link></div>
+            <div className="card-head"><h3>كورساتي</h3><div className="row gap-8"><Link href="/courses" className="btn btn-ghost btn-sm"><Sparkles size={14} /> اكتشف كورسات</Link><Link href="/app/student/courses" className="small strong" style={{ color: "var(--role)" }}>كل الكورسات</Link></div></div>
             <div className="card-body grid-2">
               {courses.length === 0 ? (
                 <p className="small muted">لم تشترك في كورس بعد. <Link href="/courses" style={{ color: "var(--role)" }}>اكتشف الكورسات</Link></p>
@@ -91,7 +90,7 @@ export default async function StudentHome() {
                       <h3 style={{ fontSize: ".95rem", lineHeight: 1.5 }}>{c.title}</h3>
                       <div className="cover-meta"><span>{c.teacher_name}</span></div>
                       <Progress value={p.percent} />
-                      <div className="row between"><span className="xs muted">{p.percent}% مكتمل</span><span className="st-go" style={{ marginTop: 0 }}>ادخل الكورس <ArrowLeft size={12} /></span></div>
+                      <div className="row between"><span className="xs muted">{p.percent}% مكتمل</span><span className="st-go" style={{ marginTop: 0 }}>ادخل الكورس</span></div>
                     </div>
                   </Link>
                 );
@@ -146,7 +145,7 @@ export default async function StudentHome() {
           <section className="card card-pad" style={{ background: "var(--accent-soft)", border: 0 }}>
             <div className="row gap-8"><Timer size={18} /><span className="strong small">نصيحة اليوم</span></div>
             <p className="small" style={{ marginTop: 6 }}>راجع دفتر الأخطاء قبل أي امتحان: بيجمع كل سؤال أخطأت فيه ويعرضه لك من جديد.</p>
-            <Link href="/app/student/mistakes" className="btn btn-sm btn-outline" style={{ marginTop: 10 }}>افتح دفتر الأخطاء <ArrowLeft size={14} /></Link>
+            <Link href="/app/student/mistakes" className="btn btn-sm btn-outline" style={{ marginTop: 10 }}>افتح دفتر الأخطاء</Link>
           </section>
         </div>
       </div>

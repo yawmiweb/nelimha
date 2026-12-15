@@ -43,7 +43,7 @@ export function LectureView(props: LectureViewProps) {
         </div>
         <h1 style={{ marginTop: 10 }}>{item.title}</h1>
         <div className="row gap-8 wrap" style={{ marginTop: 14 }}>
-          <Link href={courseHref} className="btn btn-sm" style={{ background: "#fff", color: "var(--role, #0b6b57)" }}>
+          <Link href={courseHref} className="btn btn-sm" style={{ background: "#fff", color: "var(--role, var(--primary))" }}>
             <ArrowRight size={15} /> رجوع للكورس
           </Link>
           {completion ? <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}><CheckCircle2 size={13} /> تم تسجيل تقدمك</span> : null}

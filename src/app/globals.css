@@ -335,7 +335,7 @@ fieldset { border: 0; margin: 0; padding: 0; }
 }
 .appbar-inner { display: flex; align-items: center; gap: 10px; max-width: 1320px; margin-inline: auto; }
 .appbar .avatar-ring { width: 40px; height: 40px; border-radius: 999px; background: #fff; color: var(--role, var(--primary)); display: grid; place-items: center; font-weight: 900; box-shadow: 0 3px 10px rgba(0,0,0,.18); }
-.appbar-search { flex: 1; display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 999px; padding: 0 14px; min-height: 42px; color: var(--muted); box-shadow: 0 2px 8px rgba(0,0,0,.10); }
+.appbar-search { flex: 1; max-width: 460px; display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 999px; padding: 0 14px; min-height: 42px; color: var(--muted); box-shadow: 0 2px 8px rgba(0,0,0,.10); }
 .appbar-search input { flex: 1; border: 0; background: transparent; outline: none; min-width: 0; color: var(--ink); font-size: .9rem; }
 .appbar-chip { display: inline-flex; align-items: center; gap: 6px; background: #fff; color: var(--role, var(--primary)); border-radius: 999px; padding: 7px 12px; font-weight: 900; font-size: .82rem; box-shadow: 0 2px 8px rgba(0,0,0,.10); white-space: nowrap; }
 .appbar-btn { width: 42px; height: 42px; border-radius: 999px; display: grid; place-items: center; background: rgba(255,255,255,.16); color: #fff; border: 0; cursor: pointer; position: relative; }
@@ -625,3 +625,6 @@ h1, h2, h3 { letter-spacing: -.4px; }
 .bottom-nav { background: rgba(255,255,255,.94); border-top: 1px solid var(--line); }
 .preview-bar { background: #241a3d; }
 .hero, .hero-lead { background: transparent; }
+
+/* v7: appbar date chip */
+.appbar-date { display: inline-flex; align-items: center; gap: 6px; background: #fff; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; font-weight: 800; font-size: .8rem; white-space: nowrap; box-shadow: 0 6px 16px rgba(60,40,90,.05); }

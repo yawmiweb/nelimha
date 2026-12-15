@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
 };
 export const viewport: Viewport = {
-  themeColor: "#0B6B57",
+  themeColor: "#8859FF",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,

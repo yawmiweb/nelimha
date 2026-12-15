@@ -96,6 +96,9 @@ export function AppFrame({
               <span className="crumb-sep">/</span>
               <span className="crumb-here">{user.roleLabel}</span>
             </Link>
+            <span className="appbar-date hide-mobile" suppressHydrationWarning>
+              {new Date().toLocaleDateString("ar-EG", { weekday: "short", day: "numeric", month: "long" })}
+            </span>
             <form className="appbar-search" onSubmit={submitSearch} role="search">
               <Search size={17} />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن كورس أو مدرس…" aria-label="بحث" />

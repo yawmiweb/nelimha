@@ -16,7 +16,7 @@ export default async function Home() {
       <section className="hero">
         <div className="container" style={{ display: "grid", gap: 28, gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", alignItems: "center" }}>
           <div>
-            <span className="pill"><CheckCircle2 size={14} color="#0B6B57" /> للثانوية العامة والأزهر والبكالوريا</span>
+            <span className="pill"><CheckCircle2 size={14} color="#8859FF" /> للثانوية العامة والأزهر والبكالوريا</span>
             <h1 style={{ marginTop: 14 }}>كل اللي يخص مذاكرتك في مكان واحد</h1>
             <p className="hero-lead">
               كورسات منظمة، محاضرات وفيديوهات بفصول، واجبات وامتحانات مصورة من PDF بتتصحح فورًا،
@@ -31,7 +31,7 @@ export default async function Home() {
             </p>
           </div>
           <div className="hero-art">
-            <div style={{ background: "#08221c", padding: 14, color: "#fff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ background: "linear-gradient(160deg,#2a1b4d,#1c1130)", padding: 14, color: "#fff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span className="row gap-6 strong"><BookOpen size={16} /> واجب المحاضرة الأولى</span>
               <span className="badge badge-warn">٧ / ١٠</span>
             </div>
@@ -146,7 +146,7 @@ export default async function Home() {
 
       <section className="section">
         <div className="container">
-          <div className="card card-pad" style={{ background: "#08221c", color: "#e8f5f1", padding: 30, border: 0 }}>
+          <div className="card card-pad" style={{ background: "linear-gradient(160deg,#2a1b4d,#1c1130)", color: "#efe9ff", padding: 30, border: 0 }}>
             <h2 style={{ color: "#fff" }}>جرّبها الآن بحساب تجريبي</h2>
             <p style={{ color: "#a9c9bf", marginTop: 6 }}>حسابات جاهزة لكل دور: طالب، مدرس، ولي أمر، أكاديمية، فريق مدرس، وإدارة.</p>
             <div className="row gap-8 wrap" style={{ marginTop: 16 }}>

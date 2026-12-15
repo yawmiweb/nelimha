@@ -12,7 +12,7 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
 
   return (
     <div className="stack gap-16">
-      <div className="card card-pad" style={{ background: passed ? "linear-gradient(135deg,#0b6b57,#17a67f)" : "linear-gradient(135deg,#7a3b12,#b06a25)", color: "#fff", border: 0 }}>
+      <div className="card card-pad" style={{ background: passed ? "linear-gradient(135deg,#6a3fd6,#8859FF)" : "linear-gradient(135deg,#7a3b12,#b06a25)", color: "#fff", border: 0 }}>
         <div className="row between wrap gap-12">
           <div>
             <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>{assessment.kind === "exam" ? "امتحان" : assessment.kind === "homework" ? "واجب" : "تدريب"}</span>

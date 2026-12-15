@@ -12,7 +12,7 @@ const ACCOUNTS: [string, string, string][] = [
 
 export function DemoLogin() {
   return (
-    <div className="card card-pad" style={{ padding: 22, background: "#08221c", color: "#d7e7e1", border: 0 }}>
+    <div className="card card-pad" style={{ padding: 22, background: "linear-gradient(160deg,#2a1b4d,#1c1130)", color: "#e9e2ff", border: 0 }}>
       <h2 style={{ fontSize: "1.05rem", color: "#fff" }}>حسابات تجريبية</h2>
       <p className="small" style={{ color: "#9dbdb2", marginTop: 4, marginBottom: 14 }}>
         ادخل مباشرة بأي دور. كلمة المرور للجميع: <span className="mono" style={{ color: "#fff" }}>Nelimha!2026</span>

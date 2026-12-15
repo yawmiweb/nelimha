@@ -85,7 +85,7 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
                                 {res.locked ? (
                                   <span className="badge badge-warn" title={res.reasons.join(" · ")}><Lock size={11} /> مقفول</span>
                                 ) : (
-                                  <Link href={href} className="btn btn-ghost btn-sm">فتح ←</Link>
+                                  <Link href={href} className="btn btn-ghost btn-sm">افتح</Link>
                                 )}
                               </div>
                             );

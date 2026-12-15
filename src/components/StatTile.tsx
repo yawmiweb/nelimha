@@ -7,7 +7,6 @@ export function StatTile({
     <Link href={href} className="stat-tile">
       <div className="st-top">
         <span className="st-ico">{icon}</span>
-        <span className="st-go">{go}</span>
       </div>
       <div className="st-val">{value}</div>
       <div className="st-label">{label}</div>

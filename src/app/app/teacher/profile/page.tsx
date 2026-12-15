@@ -28,7 +28,7 @@ export default async function TeacherProfile({ searchParams }: { searchParams: P
               <option value="clean">أبيض نظيف</option><option value="dark">داكن راقٍ</option><option value="fresh">أزرق تعليمي</option>
             </select>
           </label>
-          <label className="field"><span className="label">اللون الأساسي</span><input className="input" name="accent" type="color" defaultValue={profile?.accent_color ?? "#0B6B57"} /></label>
+          <label className="field"><span className="label">اللون الأساسي</span><input className="input" name="accent" type="color" defaultValue={profile?.accent_color ?? "#8859FF"} /></label>
         </div>
         <label className="field"><span className="label">نبذة</span><textarea className="textarea" name="bio" defaultValue={profile?.bio ?? ""} /></label>
         <div className="divider" />
