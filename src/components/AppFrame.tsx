@@ -91,7 +91,6 @@ export function AppFrame({
         <header className="appbar">
           <div className="appbar-inner">
             <button className="appbar-btn mobile-nav" onClick={() => setOpen(true)} aria-label="فتح القائمة"><Menu size={20} /></button>
-            <Link href={homeHref} className="avatar-ring hide-mobile" aria-label="الرئيسية">{initials || "ن"}</Link>
             <form className="appbar-search" onSubmit={submitSearch} role="search">
               <Search size={17} />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن كورس أو مدرس…" aria-label="بحث" />
