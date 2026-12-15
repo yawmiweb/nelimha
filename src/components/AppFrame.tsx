@@ -91,9 +91,15 @@ export function AppFrame({
         <header className="appbar">
           <div className="appbar-inner">
             <button className="appbar-btn mobile-nav" onClick={() => setOpen(true)} aria-label="فتح القائمة"><Menu size={20} /></button>
+            <Link href={homeHref} className="appbar-crumb hide-mobile">
+              <span className="crumb-root">نِلِمّها</span>
+              <span className="crumb-sep">/</span>
+              <span className="crumb-here">{user.roleLabel}</span>
+            </Link>
             <form className="appbar-search" onSubmit={submitSearch} role="search">
               <Search size={17} />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن كورس أو مدرس…" aria-label="بحث" />
+              <span className="kbd-hint hide-mobile">Ctrl K</span>
             </form>
             {user.walletHref ? (
               <Link href={user.walletHref} className="appbar-chip hide-mobile" title={user.walletLabel ?? "المحفظة"}>
@@ -104,8 +110,7 @@ export function AppFrame({
               <Bell size={18} />
               {user.unread > 0 ? <span className="appbar-badge">{user.unread}</span> : null}
             </Link>
-            <Link href="/app/support" className="appbar-btn hide-mobile" aria-label="الدعم"><LifeBuoy size={18} /></Link>
-            <Link href={homeHref} className="avatar-ring hide-mobile" aria-label={user.name} title={user.name}>{initials || "ن"}</Link>
+            <Link href={homeHref} className="avatar-ring" aria-label={user.name} title={user.name}>{initials || "ن"}</Link>
           </div>
           {ticker ? (
             <div className="appbar-ticker">
