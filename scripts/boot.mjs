@@ -40,7 +40,7 @@ if (ready) {
   console.log("[boot] database ready:", dbPath, remote ? "(turso)" : "(local)");
 } else {
   console.log("[boot] creating database + demo data:", dbPath, remote ? "(turso)" : "(local)");
-  execSync("npx --yes tsx scripts/seed.ts", { stdio: "inherit", env: process.env });
+  execSync("npx --yes tsx scripts/seed.ts", { stdio: "inherit", env: { ...process.env, TURSO_SEEDING: "1" } });
   conn = open();
   const seeded = hasUsers(conn);
   conn.close();

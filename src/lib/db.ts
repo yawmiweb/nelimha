@@ -20,9 +20,12 @@ declare global {
 const SYNC_URL = process.env.TURSO_DATABASE_URL;
 const AUTH_TOKEN = process.env.TURSO_AUTH_TOKEN;
 const REMOTE = Boolean(SYNC_URL && AUTH_TOKEN);
+// وقت البذر (seed) بنوقف المزامنة الدورية: الكتابة بتتبعت للسحابة على طول،
+// والمزامنة المتوازية مع الكتابة بتعمل تعارض في الـ WAL.
+const SEEDING = process.env.TURSO_SEEDING === "1";
 
 function pullRemote(conn: any, where: string) {
-  if (!REMOTE) return;
+  if (!REMOTE || SEEDING) return;
   try {
     conn.sync();
   } catch (err) {
@@ -68,7 +71,7 @@ function openDb(): any {
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   const conn: any = new Database(
     DB_PATH,
-    (REMOTE ? { syncUrl: SYNC_URL, authToken: AUTH_TOKEN, syncPeriod: 30 } : {}) as any
+    (REMOTE ? (SEEDING ? { syncUrl: SYNC_URL, authToken: AUTH_TOKEN } : { syncUrl: SYNC_URL, authToken: AUTH_TOKEN, syncPeriod: 30 }) : {}) as any
   );
   for (const pragma of ["busy_timeout = 15000", "journal_mode = WAL", "foreign_keys = ON"]) {
     try { conn.pragma(pragma); } catch {}
