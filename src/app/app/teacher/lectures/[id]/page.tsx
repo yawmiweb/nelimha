@@ -1,3 +1,4 @@
+import { FilePick } from "@/components/FilePick";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Alert, PageHead, StatusBadge } from "@/components/ui";
@@ -119,7 +120,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                   </label>
                   <label className="field"><span className="label">العنوان</span><input className="input" name="title" required placeholder="عنوان العنصر" /></label>
                   <label className="field"><span className="label">رابط (يوتيوب/خارجي)</span><input className="input" name="url" placeholder="https://youtube.com/watch?v=..." /></label>
-                  <label className="field"><span className="label">ملف (PDF/صورة/فيديو)</span><input className="input" type="file" name="file" accept=".pdf,image/*,video/mp4,video/webm" /></label>
+                  <label className="field"><span className="label">ملف (PDF/صورة/فيديو)</span><FilePick name="file" accept=".pdf,image/*,video/mp4,video/webm" label="اختار ملف" /></label>
                   <label className="field"><span className="label">نص التعليمات (للإعلان)</span><input className="input" name="body" /></label>
                   <label className="field"><span className="label">نوع التقييم (لو اخترت واجب/امتحان)</span>
                     <select className="select" name="kind" defaultValue="homework"><option value="homework">واجب</option><option value="exam">امتحان</option><option value="practice">تدريب</option></select>

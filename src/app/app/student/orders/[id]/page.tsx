@@ -1,3 +1,4 @@
+import { FilePick } from "@/components/FilePick";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Alert, PageHead, StatusBadge } from "@/components/ui";
@@ -55,7 +56,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
             <input type="hidden" name="orderId" value={order.id} />
             <label className="field">
               <span className="label">صورة الإثبات (JPG/PNG/PDF)</span>
-              <input className="input" type="file" name="proof" accept="image/*,application/pdf" required />
+              <FilePick name="proof" accept="image/*,application/pdf" label="اختار إثبات التحويل" required />
             </label>
             <label className="field">
               <span className="label">رقم العملية</span>
