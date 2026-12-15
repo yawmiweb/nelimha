@@ -49,7 +49,6 @@ export default async function StudentHome() {
             {profile?.grade_name ? `${profile.system_name} · ${profile.grade_name}${profile.branch_name ? ` · ${profile.branch_name}` : ""}` : "جاهز لمذاكرة النهارده؟"}
           </p>
         </div>
-        <Link href="/courses" className="btn btn-primary"><Sparkles size={16} /> اكتشف كورسات</Link>
       </div>
 
       <div className="grid-kpi">
@@ -63,14 +62,15 @@ export default async function StudentHome() {
         <div className="stack gap-16">
           {next ? (
             <div className="lecture-hero">
-              <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>أكمل من حيث توقفت</span>
+              <span className="badge" style={{ background: "rgba(255,255,255,.22)", color: "#fff" }}>أكمل من حيث توقفت</span>
               <h2 style={{ marginTop: 10, color: "#fff", fontSize: "1.25rem" }}>{next.item_title}</h2>
               <p className="small" style={{ opacity: .9, marginTop: 4 }}>{next.course_title} · {next.lecture_title}</p>
               <div className="row gap-8 wrap" style={{ marginTop: 16 }}>
                 <Link href={`/app/student/items/${next.item_id}`} className="btn btn-lg" style={{ background: "#fff", color: "var(--role, #0b6b57)" }}>
                   <PlayCircle size={18} /> تابع الآن
                 </Link>
-                <Link href={`/app/student/courses/${next.course_id}`} className="btn btn-lg" style={{ background: "rgba(255,255,255,.18)", color: "#fff" }}>تفاصيل الكورس</Link>
+                <Link href={`/app/student/courses/${next.course_id}`} className="btn btn-lg" style={{ background: "rgba(255,255,255,.18)", color: "#fff", border: "1px solid rgba(255,255,255,.4)" }}>تفاصيل الكورس</Link>
+                <Link href="/courses" className="btn btn-lg" style={{ background: "rgba(255,255,255,.14)", color: "#fff", border: "1px solid rgba(255,255,255,.3)" }}><Sparkles size={16} /> اكتشف كورسات</Link>
               </div>
             </div>
           ) : (

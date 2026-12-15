@@ -617,9 +617,9 @@ h1, h2, h3 { letter-spacing: -.4px; }
 .stat-tile .st-go { color: var(--primary); }
 .stat-tile:hover { border-color: var(--primary); }
 .chip.active { background: linear-gradient(160deg, #a98bff, #8859ff); border-color: #7a45ff; color: #fff; box-shadow: 0 8px 18px rgba(136,89,255,.28); }
-.lecture-hero { background: linear-gradient(135deg, #f6f1ff 0%, #efe6ff 45%, #fdfaf5 100%); color: var(--ink); border: 1px solid #e9dfff; }
-.lecture-hero h1, .lecture-hero h2 { color: var(--ink); }
-.lecture-hero .badge, .lecture-hero .btn-sm { background: #fff !important; color: var(--primary) !important; border: 1px solid #e4daff; }
+.lecture-hero { background: linear-gradient(135deg, #5b2fd6 0%, #8859ff 55%, #a98bff 100%); color: #fff; border: 0; box-shadow: 0 18px 40px rgba(136, 89, 255, .28); position: relative; overflow: hidden; }
+.lecture-hero::after { content: ""; position: absolute; inset-block-start: -60px; inset-inline-start: -40px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.35), transparent 65%); pointer-events: none; }
+.lecture-hero h1, .lecture-hero h2 { color: #fff; }
 .cover-fallback { background: linear-gradient(150deg, #f3ecff, #e5d8ff 60%, #fdfaf5); color: #5a3aa8; }
 .support-bubble { background: linear-gradient(160deg, #a98bff, #8859ff); box-shadow: 0 14px 30px rgba(136,89,255,.35); }
 .bottom-nav { background: rgba(255,255,255,.94); border-top: 1px solid var(--line); }
