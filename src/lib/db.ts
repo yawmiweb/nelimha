@@ -9,14 +9,39 @@ declare global {
   var __nelimha_db: Database.Database | undefined;
 }
 
+function sleepSync(ms: number) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+// المخطط بيتنفّذ من كذا عملية في نفس الوقت وقت البناء، وده بيخلّي SQLite يرمي
+// "database is locked". بنعيد المحاولة بهدوء بدل ما نبني صورة من غير build.
+function applySchema(conn: Database.Database) {
+  const schema = fs.readFileSync(path.join(process.cwd(), "src", "lib", "schema.sql"), "utf8");
+  let attempt = 0;
+  for (;;) {
+    try {
+      conn.exec(schema);
+      return;
+    } catch (err) {
+      const msg = String((err as Error)?.message ?? "");
+      const busy = /locked|busy/i.test(msg);
+      if (!busy || attempt >= 30) throw err;
+      attempt += 1;
+      sleepSync(100 + attempt * 50);
+      try {
+        conn.pragma("busy_timeout = 15000");
+      } catch {}
+    }
+  }
+}
+
 function openDb(): Database.Database {
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   const conn = new Database(DB_PATH);
+  conn.pragma("busy_timeout = 15000");
   conn.pragma("journal_mode = WAL");
   conn.pragma("foreign_keys = ON");
-  conn.pragma("busy_timeout = 5000");
-  const schema = fs.readFileSync(path.join(process.cwd(), "src", "lib", "schema.sql"), "utf8");
-  conn.exec(schema);
+  applySchema(conn);
   return conn;
 }
 
