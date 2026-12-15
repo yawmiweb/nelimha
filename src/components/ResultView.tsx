@@ -3,6 +3,8 @@ import { CheckCircle2, XCircle, MinusCircle } from "lucide-react";
 import { fmtDateTime } from "@/lib/format";
 import { StatusBadge } from "./ui";
 
+const AR_LETTER: Record<string, string> = { a: "أ", b: "ب", c: "ج", d: "د", e: "هـ" };
+
 export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer: "student" | "parent"; appealForm?: (qid: string) => React.ReactNode }) {
   const { attempt, assessment, settings, questions } = detail;
   const percent = attempt.max_score ? Math.round((attempt.score / attempt.max_score) * 100) : 0;
@@ -21,7 +23,7 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
           </div>
           <div style={{ textAlign: "center" }}>
             <div style={{ fontSize: "2.4rem", fontWeight: 900, lineHeight: 1 }}>
-              {showScore ? `${Math.round(attempt.score)} / ${Math.round(attempt.max_score)}` : "—"}
+              {showScore ? <span dir="ltr">{`${Math.round(attempt.score)} / ${Math.round(attempt.max_score)}`}</span> : "—"}
             </div>
             <div className="small" style={{ opacity: .9 }}>{showScore ? `${percent}% · ${passed ? "ناجح" : "يحتاج مراجعة"}` : "الدرجة تظهر بعد التصحيح"}</div>
           </div>
@@ -60,12 +62,12 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
               <div className="row gap-8 wrap">
                 <span className="small muted">إجابتك:</span>
                 {q.selected.length ? q.selected.map((s: string) => (
-                  <span key={s} className={`badge ${correct ? "badge-success" : "badge-danger"}`}>{s.toUpperCase()}</span>
+                  <span key={s} className={`badge ${correct ? "badge-success" : "badge-danger"}`}>{AR_LETTER[s.toLowerCase()] ?? s.toUpperCase()}</span>
                 )) : <span className="badge">لم تُجب</span>}
                 {showAnswers ? (
                   <>
                     <span className="small muted" style={{ marginInlineStart: 12 }}>الصحيحة:</span>
-                    <span className="badge badge-success">{(q.correct_key ?? "—").toUpperCase()}</span>
+                    <span className="badge badge-success">{q.correct_key ? (AR_LETTER[String(q.correct_key).toLowerCase()] ?? String(q.correct_key).toUpperCase()) : "—"}</span>
                   </>
                 ) : <span className="xs muted">(الإجابة الصحيحة مخفية حسب إعداد المدرس)</span>}
               </div>
