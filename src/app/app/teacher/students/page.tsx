@@ -14,7 +14,7 @@ const SEGS: { key: string; label: string; hint: string }[] = [
   { key: "unpaid", label: "غير مدفوعين", hint: "لا يوجد اشتراك مؤكد" },
 ];
 
-export default async function TeacherStudents({ searchParams }: { searchParams: Promise<{ seg?: string }> }) {
+export default async function TeacherStudents({ searchParams }: { searchParams: Promise<{ seg?: string; course?: string }> }) {
   const sp = await searchParams;
   const seg = SEGS.some((s) => s.key === sp.seg) ? sp.seg! : "all";
   const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], "/app/teacher/students");
@@ -30,7 +30,10 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
      WHERE c.teacher_user_id = ? ORDER BY e.created_at DESC`, user.id
   );
 
-  const filtered = rows.filter((r) => {
+  const myCourses = all<any>(`SELECT id, title FROM courses WHERE teacher_user_id = ? ORDER BY created_at DESC`, user.id);
+  const courseFilter = myCourses.some((c) => c.id === sp.course) ? sp.course! : "all";
+  const inCourse = courseFilter === "all" ? rows : rows.filter((r) => r.course_id === courseFilter);
+  const filtered = inCourse.filter((r) => {
     if (seg === "top") return r.avg_score >= 65;
     if (seg === "behind") return r.attempts > 0 && r.avg_score < 60;
     if (seg === "never") return r.completions === 0;
@@ -38,22 +41,43 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
     return true;
   });
   const counts: Record<string, number> = {
-    all: rows.length,
-    top: rows.filter((r) => r.avg_score >= 65).length,
-    behind: rows.filter((r) => r.attempts > 0 && r.avg_score < 60).length,
-    never: rows.filter((r) => r.completions === 0).length,
-    unpaid: rows.filter((r) => r.paid === 0).length,
+    all: inCourse.length,
+    top: inCourse.filter((r) => r.avg_score >= 65).length,
+    behind: inCourse.filter((r) => r.attempts > 0 && r.avg_score < 60).length,
+    never: inCourse.filter((r) => r.completions === 0).length,
+    unpaid: inCourse.filter((r) => r.paid === 0).length,
+  };
+  const qs = (o: { seg?: string; course?: string }) => {
+    const params = new URLSearchParams();
+    const nextSeg = o.seg ?? seg;
+    const nextCourse = o.course ?? courseFilter;
+    if (nextSeg !== "all") params.set("seg", nextSeg);
+    if (nextCourse !== "all") params.set("course", nextCourse);
+    const s = params.toString();
+    return `/app/teacher/students${s ? `?${s}` : ""}`;
   };
 
   return (
     <div className="page">
       <PageHead
         title="طلابي"
-        sub={SEGS.find((s) => s.key === seg)?.hint ?? "الطلاب المشتركون في كورساتك فقط"}
+        sub={courseFilter === "all" ? (SEGS.find((s) => s.key === seg)?.hint ?? "الطلاب المشتركون في كورساتك فقط") : `${SEGS.find((s) => s.key === seg)?.hint ?? ""} — ${myCourses.find((c) => c.id === courseFilter)?.title ?? ""}`}
       />
+      {myCourses.length > 1 ? (
+        <div className="chips" style={{ marginBottom: 10 }}>
+          <Link href={qs({ course: "all" })} className={`chip ${courseFilter === "all" ? "active" : ""}`}>
+            كل الكورسات <span className="xs">({rows.length})</span>
+          </Link>
+          {myCourses.map((c) => (
+            <Link key={c.id} href={qs({ course: c.id })} className={`chip ${courseFilter === c.id ? "active" : ""}`}>
+              {c.title} <span className="xs">({rows.filter((r) => r.course_id === c.id).length})</span>
+            </Link>
+          ))}
+        </div>
+      ) : null}
       <div className="chips" style={{ marginBottom: 14 }}>
         {SEGS.map((s) => (
-          <Link key={s.key} href={`/app/teacher/students?seg=${s.key}`} className={`chip ${seg === s.key ? "active" : ""}`}>
+          <Link key={s.key} href={qs({ seg: s.key })} className={`chip ${seg === s.key ? "active" : ""}`}>
             {s.label} <span className="xs">({counts[s.key] ?? 0})</span>
           </Link>
         ))}

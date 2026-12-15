@@ -159,7 +159,10 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
           </section>
 
           <section className="card card-pad">
-            <h3 style={{ fontSize: "1rem" }}>طلاب الكورس</h3>
+            <div className="row between gap-8">
+              <h3 style={{ fontSize: "1rem" }}>طلاب الكورس</h3>
+              <Link href={`/app/teacher/students?course=${course.id}`} className="btn btn-outline btn-sm">متابعة الطلاب</Link>
+            </div>
             <div className="stack gap-6" style={{ marginTop: 8 }}>
               {students.length === 0 ? <p className="small muted">لا طلاب بعد.</p> : students.map((s) => (
                 <div key={s.id} className="row between gap-8 small">
