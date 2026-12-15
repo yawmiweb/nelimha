@@ -219,13 +219,13 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .course-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 
 /* teacher themes */
-.theme-clean { --t-bg: #f7f9f8; --t-head: linear-gradient(135deg,#0b6b57,#17a67f); --t-accent: #0b6b57; }
-.theme-dark { --t-bg: #0d1512; --t-head: linear-gradient(135deg,#111d19,#1d3a31); --t-accent: #46d5a8; color: #e8f2ee; background: #0d1512; }
-.theme-dark .card, .theme-dark .feature { background: #14211d; border-color: #22322c; color: #e8f2ee; }
-.theme-dark .muted { color: #9db3ab; }
-.theme-fresh { --t-bg: #f3f7ff; --t-head: linear-gradient(135deg,#1d4ed8,#3b82f6); --t-accent: #1d4ed8; }
+.theme-clean { --t-bg: #FDFAF5; --t-head: linear-gradient(135deg,#6a3fd6,#8859FF); --t-accent: #6a3fd6; }
+.theme-dark { --t-bg: #1b1230; --t-head: linear-gradient(135deg,#241a3f,#3a2a63); --t-accent: #b9a3ff; color: #efe9ff; background: #1b1230; }
+.theme-dark .card, .theme-dark .feature { background: #241a3f; border-color: #382a5e; color: #efe9ff; }
+.theme-dark .muted { color: #b6a8d6; }
+.theme-fresh { --t-bg: #FBF4EE; --t-head: linear-gradient(135deg,#4a2bb0,#8859FF); --t-accent: #4a2bb0; }
 .theme-head { background: var(--t-head); color: #fff; padding: 28px 0; }
-.theme-dark.theme-head { color: #eafff7; }
+.theme-dark.theme-head { color: #f3eeff; }
 
 /* ===== Assessment solve ===== */
 .q-strip { display: flex; gap: 8px; overflow-x: auto; padding: 8px 2px; scrollbar-width: thin; }
