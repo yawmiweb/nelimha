@@ -55,7 +55,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ.</Alert></div> : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       <div className="alert alert-info" style={{ marginBottom: 14 }}>
-        حالة المحاضرة: <StatusBadge value={lecture.is_published ? "published" : "draft"} /> — المحاضرة المخفية لا تظهر للطلاب.
+        حالة المحاضرة: <StatusBadge value={lecture.is_published ? "published" : "draft"} /> — {lecture.is_published ? "المحاضرة ظاهرة للطلاب المشتركين." : "المحاضرة مسودة، لا تظهر للطلاب."}
       </div>
 
       <div className="stack gap-16">

@@ -50,7 +50,6 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
       <PageHead
         title="طلابي"
         sub={SEGS.find((s) => s.key === seg)?.hint ?? "الطلاب المشتركون في كورساتك فقط"}
-        actions={<Link href="/app/teacher" className="btn btn-outline btn-sm">رجوع للوحة</Link>}
       />
       <div className="chips" style={{ marginBottom: 14 }}>
         {SEGS.map((s) => (

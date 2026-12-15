@@ -79,7 +79,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
             <p className="xs muted" style={{ marginTop: 4 }}>ارفع PDF: كل صفحة تتحول لسؤال مستقل مرتبط بصورتها. يمكنك بعدها الدمج والتقسيم والحذف والترتيب.</p>
             <form action={uploadAssessmentPdfAction} className="row gap-8 wrap" style={{ marginTop: 10 }}>
               <input type="hidden" name="assessmentId" value={id} />
-              <input className="input" type="file" name="file" accept="application/pdf" required style={{ flex: 1, minWidth: 220 }} />
+              <input className="input file-input" type="file" name="file" accept="application/pdf" required lang="ar" style={{ flex: 1, minWidth: 220 }} />
               <SubmitButton className="btn btn-primary btn-sm" pendingText="جارٍ التحويل…">رفع PDF وتحويل الصفحات</SubmitButton>
             </form>
             <div className="divider" />
