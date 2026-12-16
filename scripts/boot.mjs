@@ -1,65 +1,56 @@
-// يجهّز قاعدة البيانات والبيانات التجريبية عند التشغيل (يعمل على أي مستضيف بحاوية).
-// لو Turso مضبوط، بنقرأ آخر نسخة من السحابة الأول، فالداتا بتفضل بعد أي إعادة نشر.
+// يجهّز قاعدة البيانات عند التشغيل.
+// مع Turso مفيش ملف محلي دائم: كل حاجه بتتقرا وتتكتب على السحابة،
+// فالبذر بيحصل مرة واحدة بس لو القاعدة السحابية فاضية.
 import fs from "node:fs";
 import path from "node:path";
-import os from "node:os";
 import { execSync } from "node:child_process";
-import Database from "libsql";
-import { restoreFromRemote } from "./restore.mjs";
 
-const syncUrl = process.env.TURSO_DATABASE_URL;
-const authToken = process.env.TURSO_AUTH_TOKEN;
-const remote = Boolean(syncUrl && authToken) && process.env.TURSO_ENABLED !== "0";
-const dbPath = remote
-  ? (process.env.TURSO_LOCAL_PATH ?? path.join(os.tmpdir(), "nelimha-replica.db"))
-  : (process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "nelimha.db"));
-fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-fs.mkdirSync(process.env.UPLOAD_DIR ?? path.join(process.cwd(), "data", "uploads"), { recursive: true });
+const uploadDir = process.env.UPLOAD_DIR ?? path.join(process.cwd(), "data", "uploads");
+fs.mkdirSync(uploadDir, { recursive: true });
 
-function open() {
-  const conn = new Database(dbPath, remote ? { syncUrl, authToken, syncPeriod: 30 } : {});
-  if (remote) {
-    try { conn.sync(); } catch (err) { console.error("[boot] sync failed:", String(err?.message ?? err)); }
-  }
-  return conn;
-}
+const url = (process.env.TURSO_DATABASE_URL ?? "").replace(/^libsql:\/\//, "https://");
+const token = process.env.TURSO_AUTH_TOKEN ?? "";
+const remote = Boolean(url && token) && process.env.TURSO_ENABLED !== "0";
 
-function hasUsers(conn) {
-  try {
-    const row = conn.prepare("SELECT count(*) AS c FROM users").get();
-    return !!(row && Number(row.c) > 0);
-  } catch {
-    return false;
-  }
-}
-
-// أول حاجه: نجيب البيانات من السحابة، لأن القاعدة المحلية بتتبني من جديد مع كل نشر.
-try {
-  const restored = await restoreFromRemote(dbPath);
-  if (!restored.skipped) console.log("[boot] restored from turso:", JSON.stringify(restored));
-} catch (err) {
-  console.error("[boot] restore failed:", String(err?.message ?? err));
-}
-
-const forceSeed = process.env.FORCE_SEED === "1";
-let conn = open();
-const ready = !forceSeed && hasUsers(conn);
-conn.close();
-
-if (ready) {
-  console.log("[boot] database ready:", dbPath, remote ? "(turso)" : "(local)");
-} else {
-  console.log("[boot] creating database + demo data:", dbPath);
-  execSync("npx --yes tsx scripts/seed.ts", {
-    stdio: "inherit",
-    env: { ...process.env, TURSO_SEEDING: "1", ...(remote ? { SEED_FRESH: "1" } : {}) },
+async function countUsers() {
+  const body = JSON.stringify({
+    requests: [
+      { type: "execute", stmt: { sql: "SELECT count(*) AS c FROM users" } },
+      { type: "close" },
+    ],
   });
-  conn = open();
-  const seeded = hasUsers(conn);
-  conn.close();
-  if (!seeded) {
-    console.error("[boot] seed finished but no users found — aborting so the failure is visible");
-    process.exit(1);
+  const res = await fetch(`${url}/v2/pipeline`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body,
+  });
+  if (!res.ok) throw new Error(`pipeline ${res.status}`);
+  const data = await res.json();
+  const row = data.results?.[0]?.response?.result?.rows?.[0];
+  return row ? Number(row[0].value ?? 0) : 0;
+}
+
+if (!remote) {
+  const dbPath = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "nelimha.db");
+  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+  console.log("[boot] local database:", dbPath);
+} else {
+  let users = 0;
+  try {
+    users = await countUsers();
+  } catch (err) {
+    console.error("[boot] turso check failed:", String(err?.message ?? err));
   }
-  console.log("[boot] seed complete:", dbPath);
+  if (users > 0) {
+    console.log(`[boot] turso ready with ${users} users`);
+  } else {
+    console.log("[boot] turso is empty — seeding once");
+    execSync("npx --yes tsx scripts/seed.ts", { stdio: "inherit", env: process.env });
+    const after = await countUsers().catch(() => 0);
+    if (!after) {
+      console.error("[boot] seed finished but turso still has no users");
+      process.exit(1);
+    }
+    console.log(`[boot] seed complete: ${after} users on turso`);
+  }
 }

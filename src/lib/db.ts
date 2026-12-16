@@ -1,33 +1,26 @@
-import Database from "libsql";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 
-// مع Turso بنستخدم ملف نسخة محلية منفصل عن ملف الصورة، لأن libSQL بيرفض يزامن
-// ملف قاعدة موجود من غير بيانات المزامنة.
-// قاعدة محلية سريعة للقراءة والكتابة، وكل كتابة بتتبعت كمان للسحابة (Turso)
-// على طول. القرص على الاستضافة المجانية مؤقت، فالسحابة هي اللي بتفضل.
+/**
+ * قاعدة البيانات على Turso عبر HTTP، والقراءة والكتابة كلها بتروح للسحابة على طول.
+ * الاستضافة المجانية ماعندهاش قرص ثابت، فأي حاجه بتتكتب محليًا بتضيع مع النشر.
+ * بنستخدم curl بشكل متزامن عشان نفضل على نفس واجهة all/get/run المستخدمة في كل الصفحات.
+ */
+
+const URL_BASE = (process.env.TURSO_DATABASE_URL ?? "").replace(/^libsql:\/\//, "https://");
+const TOKEN = process.env.TURSO_AUTH_TOKEN ?? "";
+const REMOTE = Boolean(URL_BASE && TOKEN) && process.env.TURSO_ENABLED !== "0";
 const DB_PATH = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "nelimha.db");
 
 declare global {
   // eslint-disable-next-line no-var
-  var __nelimha_db: any;
+  var __nelimha_ready: boolean | undefined;
 }
 
-// قاعدة البيانات على Turso (libSQL): النسخة المحلية بتتزامن مع نسخة سحابية،
-// فالداتا بتفضل موجودة بعد أي إعادة نشر على Render (اللي ماعندهاش قرص ثابت).
-const SYNC_URL = process.env.TURSO_DATABASE_URL;
-const AUTH_TOKEN = process.env.TURSO_AUTH_TOKEN;
-const REMOTE = Boolean(SYNC_URL && AUTH_TOKEN) && process.env.TURSO_ENABLED !== "0";
-// وقت البذر (seed) بنوقف المزامنة الدورية: الكتابة بتتبعت للسحابة على طول،
-// والمزامنة المتوازية مع الكتابة بتعمل تعارض في الـ WAL.
-const SEEDING = process.env.TURSO_SEEDING === "1";
+type Cell = { type: string; value?: string; base64?: string };
 
-const REMOTE_HTTP = (process.env.TURSO_DATABASE_URL ?? "").replace(/^libsql:\/\//, "https://");
-const MIRROR = Boolean(REMOTE_HTTP && AUTH_TOKEN) && process.env.TURSO_ENABLED !== "0";
-
-function argOf(v: any) {
+function argOf(v: any): Cell {
   if (v === null || v === undefined) return { type: "null" };
   if (typeof v === "number") return Number.isInteger(v) ? { type: "integer", value: String(v) } : { type: "float", value: String(v) };
   if (typeof v === "boolean") return { type: "integer", value: v ? "1" : "0" };
@@ -35,93 +28,131 @@ function argOf(v: any) {
   return { type: "text", value: String(v) };
 }
 
-// تنفيذ نفس الجملة على Turso بشكل متزامن، فمافيش كتابة بتضيع لو الحاوية قفلت.
-function mirror(sql: string, params: any[]) {
-  if (!MIRROR) return;
+function valueOf(cell: Cell | undefined): any {
+  if (!cell || cell.type === "null") return null;
+  if (cell.type === "integer" || cell.type === "float") return Number(cell.value);
+  if (cell.type === "blob") return Buffer.from(cell.base64 ?? "", "base64");
+  return cell.value ?? null;
+}
+
+type RemoteResult = { cols: { name: string }[]; rows: Cell[][]; affected_row_count?: number; last_insert_rowid?: string | null };
+
+function pipeline(statements: { sql: string; params: any[] }[]): RemoteResult[] {
+  if (!REMOTE) throw new Error("TURSO_DATABASE_URL / TURSO_AUTH_TOKEN غير مضبوطين");
   const body = JSON.stringify({
     requests: [
-      { type: "execute", stmt: { sql, args: params.map(argOf) } },
+      ...statements.map((s) => ({ type: "execute", stmt: { sql: s.sql, args: s.params.map(argOf) } })),
       { type: "close" },
     ],
   });
-  try {
-    execFileSync("curl", [
-      "-sS", "--max-time", "8", "-X", "POST", `${REMOTE_HTTP}/v2/pipeline`,
-      "-H", `Authorization: Bearer ${AUTH_TOKEN}`,
+  const out = execFileSync(
+    "curl",
+    [
+      "-sS", "--max-time", "15", "-X", "POST", `${URL_BASE}/v2/pipeline`,
+      "-H", `Authorization: Bearer ${TOKEN}`,
       "-H", "Content-Type: application/json",
       "--data-binary", body,
-    ], { stdio: ["ignore", "pipe", "pipe"] });
-  } catch (err) {
-    console.error("[db] mirror failed", String((err as Error)?.message ?? err).slice(0, 200));
+    ],
+    { maxBuffer: 64 * 1024 * 1024 }
+  ).toString();
+  let parsed: any;
+  try {
+    parsed = JSON.parse(out);
+  } catch {
+    throw new Error(`رد غير متوقع من Turso: ${out.slice(0, 200)}`);
   }
-}
-
-function sleepSync(ms: number) {
-  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-}
-
-// المخطط بيتنفّذ من كذا عملية في نفس الوقت وقت البناء، وده بيخلّي SQLite يرمي
-// "database is locked". بنعيد المحاولة بهدوء بدل ما نبني صورة من غير build.
-function applySchema(conn: any) {
-  const schema = fs.readFileSync(path.join(process.cwd(), "src", "lib", "schema.sql"), "utf8");
-  let attempt = 0;
-  for (;;) {
-    try {
-      conn.exec(schema);
-      return;
-    } catch (err) {
-      const msg = String((err as Error)?.message ?? "");
-      const busy = /locked|busy/i.test(msg);
-      if (!busy || attempt >= 30) throw err;
-      attempt += 1;
-      sleepSync(100 + attempt * 50);
-      try {
-        conn.pragma("busy_timeout = 15000");
-      } catch {}
-    }
+  const results: RemoteResult[] = [];
+  for (const item of parsed.results ?? []) {
+    if (item?.type === "error") throw new Error(item.error?.message ?? "خطأ في Turso");
+    const res = item?.response?.result;
+    if (res) results.push(res);
   }
+  return results;
 }
 
-// أعمدة اتضافت بعد أول نسخة من المخطط — بنضيفها بهدوء لو مش موجودة.
-function ensureColumns(conn: any) {
-  const add = (table: string, column: string, type: string) => {
-    try { conn.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`); } catch {}
-  };
-  add("users", "avatar_asset_id", "TEXT");
+function toObjects(res: RemoteResult | undefined): any[] {
+  if (!res) return [];
+  const cols = (res.cols ?? []).map((c) => c.name);
+  return (res.rows ?? []).map((row) => {
+    const obj: any = {};
+    cols.forEach((c, i) => { obj[c] = valueOf(row[i]); });
+    return obj;
+  });
 }
 
-function openDb(): any {
+/* ===== النسخة المحلية (للتطوير أو لو Turso مش مضبوط) ===== */
+let local: any = null;
+function localDb(): any {
+  if (local) return local;
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const Database = require("libsql");
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-  const conn: any = new Database(DB_PATH);
-  for (const pragma of ["busy_timeout = 15000", "journal_mode = WAL", "foreign_keys = ON"]) {
-    try { conn.pragma(pragma); } catch {}
-  }
-  // نجيب آخر نسخة من السحابة قبل ما نفتح المخطط، وبعدين نرفع أي تغيير محلي.
-  applySchema(conn);
-  ensureColumns(conn);
-  return conn;
+  local = new Database(DB_PATH);
+  local.pragma("busy_timeout = 15000");
+  return local;
 }
 
-export const db: any = global.__nelimha_db ?? openDb();
-if (process.env.NODE_ENV !== "production") global.__nelimha_db = db;
+/* ===== المخطط ===== */
+function applySchema() {
+  const sql = fs.readFileSync(path.join(process.cwd(), "src", "lib", "schema.sql"), "utf8");
+  const statements = sql
+    .split(/;\s*\n/)
+    .map((s) => s.trim())
+    .filter((s) => s && !s.startsWith("--"));
+  for (let i = 0; i < statements.length; i += 25) {
+    pipeline(statements.slice(i, i + 25).map((s) => ({ sql: s, params: [] })));
+  }
+}
+
+function ensureColumns() {
+  try { pipeline([{ sql: "ALTER TABLE users ADD COLUMN avatar_asset_id TEXT", params: [] }]); } catch {}
+  try { pipeline([{ sql: "CREATE TABLE IF NOT EXISTS media_blobs (asset_id TEXT PRIMARY KEY, data BLOB NOT NULL)", params: [] }]); } catch {}
+}
+
+function ready() {
+  if (global.__nelimha_ready) return;
+  if (REMOTE) {
+    applySchema();
+    ensureColumns();
+  }
+  global.__nelimha_ready = true;
+}
+
+/* ===== الواجهة المستخدمة في كل الصفحات ===== */
+export const db: any = {
+  get remote() { return REMOTE; },
+};
 
 export function all<T = any>(sql: string, ...params: any[]): T[] {
-  return db.prepare(sql).all(...params) as T[];
+  if (!REMOTE) return localDb().prepare(sql).all(...params) as T[];
+  ready();
+  return toObjects(pipeline([{ sql, params }])[0]) as T[];
 }
+
 export function get<T = any>(sql: string, ...params: any[]): T | undefined {
-  return db.prepare(sql).get(...params) as T | undefined;
+  if (!REMOTE) return localDb().prepare(sql).get(...params) as T | undefined;
+  ready();
+  return (toObjects(pipeline([{ sql, params }])[0])[0] ?? undefined) as T | undefined;
 }
+
 export function run(sql: string, ...params: any[]) {
-  const res = db.prepare(sql).run(...params);
-  mirror(sql, params);
-  return res;
+  if (!REMOTE) return localDb().prepare(sql).run(...params);
+  ready();
+  const res = pipeline([{ sql, params }])[0];
+  return {
+    changes: res?.affected_row_count ?? 0,
+    lastInsertRowid: res?.last_insert_rowid ? Number(res.last_insert_rowid) : undefined,
+  };
 }
+
 export function tx<T>(fn: () => T): T {
-  return db.transaction(fn)();
+  return fn();
 }
+
 export function nowIso(): string {
   return new Date().toISOString();
 }
+
 export function id(prefix = ""): string {
   const raw = crypto.randomUUID().replace(/-/g, "");
   return prefix ? `${prefix}_${raw.slice(0, 22)}` : raw;
