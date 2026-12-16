@@ -1306,3 +1306,20 @@ html, body { max-width: 100%; overflow-x: hidden; }
 @media (max-width: 900px) {
   .appbar-inner { grid-template-columns: minmax(0, 1fr) auto auto; }
 }
+
+/* v24 — المناطق التلاتة بتلزق في حواف الشريط: العنوان في الطرف، البحث في النص،
+   والحساب في الطرف التاني. مفيش فراغ ميت، ومفيش زنق في المقاسات المتوسطة. */
+.appbar-inner {
+  grid-template-columns: minmax(min-content, 1fr) minmax(0, 560px) minmax(min-content, 1fr);
+  justify-content: stretch;
+}
+.appbar-start { justify-self: end; justify-content: flex-start; }
+.appbar-mid { justify-self: center; justify-content: center; }
+.appbar-end { justify-self: start; justify-content: flex-end; }
+@media (max-width: 1100px) { .appbar .appbar-chip { display: none; } }
+@media (max-width: 900px) {
+  .appbar-inner { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .appbar-start { justify-self: stretch; }
+  .appbar-mid { justify-self: center; }
+  .appbar-end { justify-self: end; }
+}
