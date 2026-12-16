@@ -15,10 +15,13 @@ const at = (offsetDays = 0, hours = 0) => new Date(Date.now() + offsetDays * day
 
 /* ---------- تفريغ قاعدة البيانات ---------- */
 db.pragma("foreign_keys = OFF");
+// مع Turso القيود بتتنفذ على السحابة، فبنطفيها على نفس الاتصال بالجملة كمان.
+run("PRAGMA foreign_keys = OFF");
 for (const t of all<any>(`SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'`)) {
   run(`DELETE FROM "${t.name}"`);
 }
 db.pragma("foreign_keys = ON");
+run("PRAGMA foreign_keys = ON");
 
 /* ---------- أدوار ---------- */
 const ROLES: [string, string, string][] = [

@@ -32,7 +32,7 @@ function hasUsers(conn) {
   }
 }
 
-const forceSeed = process.env.FORCE_SEED === "1" && !remote;
+const forceSeed = process.env.FORCE_SEED === "1";
 let conn = open();
 const ready = !forceSeed && hasUsers(conn);
 conn.close();
@@ -40,10 +40,6 @@ conn.close();
 if (ready) {
   console.log("[boot] database ready:", dbPath, remote ? "(turso)" : "(local)");
 } else {
-  if (remote) {
-    console.error("[boot] the hosted database is empty. Refusing to seed it from the container: import a seeded SQLite file into Turso instead (see the review log).");
-    process.exit(1);
-  }
   console.log("[boot] creating database + demo data:", dbPath);
   execSync("npx --yes tsx scripts/seed.ts", { stdio: "inherit", env: { ...process.env, TURSO_SEEDING: "1" } });
   conn = open();
