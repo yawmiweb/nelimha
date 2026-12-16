@@ -12,6 +12,19 @@ const PERIODS = [
   { key: "all", label: "من بداية الكورس" },
 ];
 
+function Row({ cells, head, wide }: { cells: { k: string; v: React.ReactNode; cls?: string }[]; head?: boolean; wide?: number }) {
+  return (
+    <div className={`rpt-row${head ? " head" : ""}`} style={wide ? { gridTemplateColumns: `repeat(${wide}, 1fr)` } : undefined}>
+      {cells.map((c, i) => (
+        <div key={i} className={`rpt-cell${c.cls ? " " + c.cls : ""}`}>
+          <span className="k">{c.k}</span>
+          <span className="v">{c.v}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function fmt(d: string | null) {
   if (!d) return "—";
   try { return new Date(d).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }); }
@@ -63,53 +76,48 @@ export default async function ReportPage({ params, searchParams }: {
 
       <article className="rpt-sheet rpt-page">
         <h2 className="rpt-h2">المحاضرات</h2>
-        <table className="rpt-table">
-          <thead><tr><th>المحاضرة</th><th>التاريخ</th><th>الحالة</th></tr></thead>
-          <tbody>
-            {data.lectures.map((l: any) => (
-              <tr key={l.id}>
-                <td>{l.title}</td><td>{fmt(l.date)}</td>
-                <td className={l.watched ? "ok" : "miss"}>{l.watched ? "اتفرج عليها" : "ما اتفرجش"}</td>
-              </tr>
-            ))}
-            {!data.lectures.length && <tr><td colSpan={3}>مفيش محاضرات في الفترة دي.</td></tr>}
-          </tbody>
-        </table>
+        <div className="rpt-rows">
+          <Row head wide={3} cells={[{ k: "المحاضرة", v: "المحاضرة" }, { k: "التاريخ", v: "التاريخ" }, { k: "الحالة", v: "الحالة" }]} />
+          {data.lectures.map((l: any) => (
+            <Row key={l.id} wide={3} cells={[
+              { k: "المحاضرة", v: l.title },
+              { k: "التاريخ", v: fmt(l.date) },
+              { k: "الحالة", v: l.watched ? "اتفرج عليها" : "ما اتفرجش", cls: l.watched ? "ok" : "miss" },
+            ]} />
+          ))}
+          {!data.lectures.length && <div className="rpt-row"><div className="rpt-cell">مفيش محاضرات في الفترة دي.</div></div>}
+        </div>
       </article>
 
       <article className="rpt-sheet rpt-page">
         <h2 className="rpt-h2">الامتحانات</h2>
-        <table className="rpt-table">
-          <thead><tr><th>الامتحان</th><th>التاريخ</th><th>الدرجة</th></tr></thead>
-          <tbody>
-            {data.exams.map((e: any, i: number) => (
-              <tr key={i}>
-                <td>{e.title}</td><td>{fmt(e.date)}</td>
-                <td className={e.taken ? (e.percent !== null && e.percent >= 50 ? "ok" : "miss") : "miss"}>
-                  {e.taken ? e.grade : "ما دخلهوش"}
-                </td>
-              </tr>
-            ))}
-            {!data.exams.length && <tr><td colSpan={3}>مفيش امتحانات في الفترة دي.</td></tr>}
-          </tbody>
-        </table>
+        <div className="rpt-rows">
+          <Row head wide={3} cells={[{ k: "الامتحان", v: "الامتحان" }, { k: "التاريخ", v: "التاريخ" }, { k: "الدرجة", v: "الدرجة" }]} />
+          {data.exams.map((e: any, i: number) => (
+            <Row key={i} wide={3} cells={[
+              { k: "الامتحان", v: e.title },
+              { k: "التاريخ", v: fmt(e.date) },
+              { k: "الدرجة", v: e.taken ? e.grade : "ما دخلهوش", cls: e.taken ? ((e.percent ?? 0) >= 50 ? "ok" : "miss") : "miss" },
+            ]} />
+          ))}
+          {!data.exams.length && <div className="rpt-row"><div className="rpt-cell">مفيش امتحانات في الفترة دي.</div></div>}
+        </div>
       </article>
 
       <article className="rpt-sheet rpt-page">
         <h2 className="rpt-h2">الواجبات</h2>
-        <table className="rpt-table">
-          <thead><tr><th>الواجب</th><th>التاريخ</th><th>الحالة</th><th>الدرجة</th></tr></thead>
-          <tbody>
-            {data.homework.map((h: any, i: number) => (
-              <tr key={i}>
-                <td>{h.title}</td><td>{fmt(h.date)}</td>
-                <td className={h.submitted ? "ok" : "miss"}>{h.submitted ? "اتسلّم" : "مش مسلَّم"}</td>
-                <td>{h.grade ?? "—"}</td>
-              </tr>
-            ))}
-            {!data.homework.length && <tr><td colSpan={4}>مفيش واجبات في الفترة دي.</td></tr>}
-          </tbody>
-        </table>
+        <div className="rpt-rows">
+          <Row head wide={4} cells={[{ k: "الواجب", v: "الواجب" }, { k: "التاريخ", v: "التاريخ" }, { k: "الحالة", v: "الحالة" }, { k: "الدرجة", v: "الدرجة" }]} />
+          {data.homework.map((h: any, i: number) => (
+            <Row key={i} wide={4} cells={[
+              { k: "الواجب", v: h.title },
+              { k: "التاريخ", v: fmt(h.date) },
+              { k: "الحالة", v: h.submitted ? "اتسلّم" : "مش مسلَّم", cls: h.submitted ? "ok" : "miss" },
+              { k: "الدرجة", v: h.grade ?? "—" },
+            ]} />
+          ))}
+          {!data.homework.length && <div className="rpt-row"><div className="rpt-cell">مفيش واجبات في الفترة دي.</div></div>}
+        </div>
       </article>
 
       <article className="rpt-sheet rpt-page">

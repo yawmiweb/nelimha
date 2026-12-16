@@ -1417,3 +1417,19 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .rpt-sheet { padding: 0 0 12px; }
   .rpt-table { font-size: 12px; }
 }
+
+/* v27 — جداول التقرير: صفوف بتتحول لكروت على الموبايل */
+.rpt-rows { display: grid; gap: 6px; }
+.rpt-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; padding: 9px 10px; border-bottom: 1px solid #F0E9DE; align-items: center; font-size: 13.5px; }
+.rpt-row.head { background: #F7F4EE; border-radius: 8px; font-size: 12px; color: #6B6257; font-weight: 600; border-bottom: 0; }
+.rpt-cell { min-width: 0; overflow-wrap: anywhere; }
+.rpt-cell .k { display: none; }
+.rpt-cell.ok .v { color: #1F8A4C; font-weight: 600; }
+.rpt-cell.miss .v { color: #9B3A2A; }
+@media (max-width: 560px) {
+  .rpt-row { grid-template-columns: 1fr !important; gap: 4px; background: #FCFAF6; border: 1px solid #F0E9DE; border-radius: 10px; padding: 10px 12px; }
+  .rpt-row.head { display: none; }
+  .rpt-cell { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .rpt-cell .k { display: inline; font-size: 11.5px; color: #6B6257; flex: 0 0 auto; }
+  .rpt-cell .v { text-align: left; }
+}
