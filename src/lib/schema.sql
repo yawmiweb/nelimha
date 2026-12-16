@@ -455,3 +455,34 @@ CREATE TABLE IF NOT EXISTS wa_report_tokens (
   note TEXT,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS wallets (user_id TEXT PRIMARY KEY, balance_cents INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS wallet_txns (
+  id TEXT PRIMARY KEY, user_id TEXT NOT NULL, kind TEXT NOT NULL,
+  amount_cents INTEGER NOT NULL, balance_after INTEGER NOT NULL,
+  method_key TEXT, method_label TEXT, reference TEXT,
+  course_id TEXT, order_id TEXT, status TEXT NOT NULL DEFAULT 'posted',
+  actor_user_id TEXT, note TEXT, created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_wtx_user ON wallet_txns(user_id, created_at);
+CREATE TABLE IF NOT EXISTS wallet_methods (
+  id TEXT PRIMARY KEY, owner_user_id TEXT, owner_kind TEXT NOT NULL DEFAULT 'platform',
+  kind TEXT NOT NULL, label TEXT NOT NULL, account_value TEXT,
+  instructions TEXT NOT NULL DEFAULT '', is_active INTEGER NOT NULL DEFAULT 1,
+  sort INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS wallet_topups (
+  id TEXT PRIMARY KEY, user_id TEXT NOT NULL, amount_cents INTEGER NOT NULL,
+  method_id TEXT NOT NULL, method_label TEXT, reference TEXT, note TEXT,
+  proof_asset_id TEXT, status TEXT NOT NULL DEFAULT 'pending',
+  reviewed_by TEXT, reviewed_at TEXT, reject_reason TEXT, credited_txn_id TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_topups_status ON wallet_topups(status, created_at);
+CREATE TABLE IF NOT EXISTS money_settings (
+  user_id TEXT PRIMARY KEY, commission_rate REAL, plan TEXT, monthly_fee_cents INTEGER,
+  direct_payments INTEGER, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS payouts (
+  id TEXT PRIMARY KEY, owner_user_id TEXT NOT NULL, amount_cents INTEGER NOT NULL,
+  method_label TEXT, reference TEXT, paid_by TEXT, note TEXT, created_at TEXT NOT NULL
+);

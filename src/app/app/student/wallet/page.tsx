@@ -1,0 +1,103 @@
+import Link from "next/link";
+import { Alert, Empty, Money, PageHead } from "@/components/ui";
+import { SubmitButton } from "@/components/SubmitButton";
+import { requireUser } from "@/lib/access";
+import { all } from "@/lib/db";
+import { balanceOf, visibleMethods, walletHistory, myTopups } from "@/lib/wallet";
+import { topupRequestAction } from "./actions";
+
+export const metadata = { title: "المحفظة | نِلِمّها" };
+
+export default async function StudentWallet({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string }> }) {
+  const sp = await searchParams;
+  const user = await requireUser("/app/student/wallet");
+  const balance = balanceOf(user.id);
+  const methods = visibleMethods(null);
+  const txns = walletHistory(user.id);
+  const topups = myTopups(user.id);
+  const pending = topups.filter((t) => t.status === "pending");
+
+  return (
+    <div className="page" style={{ maxWidth: 860 }}>
+      <PageHead title="المحفظة" sub="تشحن رصيدك، وتشتري الكورس على طول من غير انتظار موافقة." />
+
+      {sp.error ? <div style={{ marginBottom: 12 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
+      {sp.ok ? <div style={{ marginBottom: 12 }}><Alert tone="success">طلب الشحن وصل، وهيتأكد ويتضاف للرصيد.</Alert></div> : null}
+
+      <div className="card card-pad" style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+        <div>
+          <div className="small muted">رصيدك الحالي</div>
+          <div style={{ fontSize: 30, fontWeight: 700, color: "var(--primary)" }}><Money cents={balance} /></div>
+        </div>
+        <Link href="/app/student/courses" className="btn btn-outline">كورساتي</Link>
+      </div>
+
+      {pending.length > 0 && (
+        <div className="card card-pad" style={{ marginBottom: 14 }}>
+          <div className="small strong" style={{ marginBottom: 8 }}>طلبات شحن مستنية التأكيد</div>
+          <div className="stack gap-8">
+            {pending.map((t) => (
+              <div key={t.id} className="row between soft-panel" style={{ padding: "8px 10px" }}>
+                <span className="small">{t.method_label} · {t.reference || "بدون مرجع"}</span>
+                <Money cents={Number(t.amount_cents)} />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <div className="small strong" style={{ marginBottom: 10 }}>اشحن المحفظة</div>
+        {methods.length === 0 ? (
+          <Alert tone="warn">مفيش طرق شحن متاحة دلوقتي. كلّم الدعم.</Alert>
+        ) : (
+          <form action={topupRequestAction} className="stack gap-12">
+            <fieldset className="field">
+              <span className="label">طريقة الشحن</span>
+              <div className="stack gap-8">
+                {methods.map((m, i) => (
+                  <label key={m.id} className="soft-panel row gap-8" style={{ cursor: "pointer", padding: "10px 12px" }}>
+                    <input type="radio" name="methodId" value={m.id} defaultChecked={i === 0} required />
+                    <span>
+                      <span className="small strong">{m.label}</span>
+                      {m.instructions ? <span className="xs muted" style={{ display: "block" }}>{m.instructions}</span> : null}
+                      {m.account_value ? <span className="xs mono" style={{ display: "block", color: "var(--primary)" }}>{m.account_value}</span> : null}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div className="form-grid-2">
+              <label className="field"><span className="label">المبلغ بالجنيه</span><input className="input" name="amount" type="number" min={10} step={5} placeholder="500" required /></label>
+              <label className="field"><span className="label">المرجع أو رقم العملية</span><input className="input" name="reference" placeholder="رقم التحويل أو كود فوري" /></label>
+            </div>
+            <label className="field"><span className="label">ملاحظة (اختياري)</span><input className="input" name="note" placeholder="مثال: حوّلت من رقم والدي" /></label>
+            <Alert tone="info">بعد ما تحوّل، اكتب المرجع هنا. الإدارة أو المدرس بيأكدوا التحويل والرصيد بيتضاف.</Alert>
+            <SubmitButton className="btn btn-primary">أرسل طلب الشحن</SubmitButton>
+          </form>
+        )}
+      </div>
+
+      <div className="card card-pad">
+        <div className="small strong" style={{ marginBottom: 10 }}>الحركات</div>
+        {txns.length === 0 ? <Empty title="مفيش حركات لسه" hint="أول شحن هيظهر هنا بالطريقة والمرجع." /> : (
+          <div className="stack gap-8">
+            {txns.map((t) => (
+              <div key={t.id} className="row between" style={{ padding: "8px 2px", borderBottom: "1px solid var(--line)" }}>
+                <span className="small">
+                  {t.kind === "topup" ? "شحن" : t.kind === "purchase" ? "شراء كورس" : t.kind === "payout" ? "تحويل مستحق" : "تسوية"}
+                  {t.method_label ? ` · ${t.method_label}` : ""}
+                  {t.reference ? ` · ${t.reference}` : ""}
+                  <span className="xs muted" style={{ display: "block" }}>{String(t.created_at).slice(0, 16).replace("T", " ")}</span>
+                </span>
+                <span className="small strong" style={{ color: Number(t.amount_cents) >= 0 ? "#1F8A4C" : "#9B3A2A" }}>
+                  {Number(t.amount_cents) >= 0 ? "+" : "−"}<Money cents={Math.abs(Number(t.amount_cents))} />
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

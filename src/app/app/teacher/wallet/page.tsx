@@ -1,0 +1,87 @@
+import { Empty, Money, PageHead, SectionCard, Alert } from "@/components/ui";
+import { SubmitButton } from "@/components/SubmitButton";
+import { requireUser } from "@/lib/access";
+import { all } from "@/lib/db";
+import { pendingTopups, METHOD_KINDS, ownerLedger, teacherMoneySettings } from "@/lib/wallet";
+import { saveTeacherMethodAction, deleteTeacherMethodAction, teacherApproveTopupAction, teacherRejectTopupAction } from "./actions";
+
+export const metadata = { title: "فلوسي | نِلِمّها" };
+
+export default async function TeacherWallet() {
+  const user = await requireUser("/app/teacher/wallet");
+  const methods = all<any>(`SELECT * FROM wallet_methods WHERE owner_user_id = ? ORDER BY created_at`, user.id);
+  const topups = pendingTopups({ kind: "teacher", ownerId: user.id });
+  const led = ownerLedger(user.id, "teacher");
+  const s = teacherMoneySettings(user.id);
+
+  return (
+    <div className="page">
+      <PageHead title="فلوسي" sub="مبيعاتك، عمولة المنصة، والمستحق ليك — وطرق الدفع اللي بتستلم عليها." />
+
+      <div className="grid-kpi" style={{ marginBottom: 14 }}>
+        <div className="stat-tile"><div className="st-label">إجمالي المبيعات</div><div className="st-value"><Money cents={led.gross} /></div></div>
+        <div className="stat-tile"><div className="st-label">عمولة المنصة ({led.rate}٪)</div><div className="st-value"><Money cents={led.commission} /></div></div>
+        <div className="stat-tile"><div className="st-label">المستحق ليك</div><div className="st-value"><Money cents={led.owed} /></div></div>
+        <div className="stat-tile"><div className="st-label">الباقة</div><div className="st-value">{s.plan === "paid" ? "مدفوع" : s.plan === "academy" ? "أكاديمية" : "مجاني"}</div></div>
+      </div>
+
+      <SectionCard title="طلبات شحن طلابك">
+        {topups.length === 0 ? <Empty title="مفيش طلبات مستنية" hint="لما طالب يشحن محفظته هتلاقي الطلب هنا." /> : (
+          <div className="stack gap-8">
+            {topups.map((t) => (
+              <div key={t.id} className="soft-panel" style={{ padding: 12, display: "grid", gap: 8 }}>
+                <div className="row between"><span className="small strong">{t.student_name}</span><Money cents={Number(t.amount_cents)} /></div>
+                <div className="xs muted">{t.method_label} · {t.reference || "بدون مرجع"}</div>
+                <div className="row gap-8" style={{ flexWrap: "wrap" }}>
+                  <form action={teacherApproveTopupAction}><input type="hidden" name="topupId" value={t.id} /><SubmitButton className="btn btn-primary btn-sm">أكّد التحويل</SubmitButton></form>
+                  <form action={teacherRejectTopupAction} className="row gap-8">
+                    <input type="hidden" name="topupId" value={t.id} />
+                    <input className="input input-sm" name="reason" placeholder="سبب الرفض" />
+                    <SubmitButton className="btn btn-outline btn-sm">ارفض</SubmitButton>
+                  </form>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </SectionCard>
+
+      <SectionCard title="طرق استلامي">
+        {methods.length === 0 ? <Alert tone="warn">ضيف رقم فوري أو إنستاباي بتاعك. اللي مش متضاف مش بيظهر للطالب.</Alert> : (
+          <div className="stack gap-8" style={{ marginBottom: 12 }}>
+            {methods.map((m) => (
+              <div key={m.id} className="row between soft-panel" style={{ padding: "8px 10px" }}>
+                <span className="small"><strong>{m.label}</strong><span className="xs muted" style={{ display: "block" }}>{m.account_value}</span></span>
+                <form action={deleteTeacherMethodAction}><input type="hidden" name="methodId" value={m.id} /><SubmitButton className="btn btn-outline btn-sm">حذف</SubmitButton></form>
+              </div>
+            ))}
+          </div>
+        )}
+        <form action={saveTeacherMethodAction} className="form-grid-2">
+          <label className="field"><span className="label">النوع</span>
+            <select className="input" name="kind" defaultValue="fawry">
+              {METHOD_KINDS.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}
+            </select>
+          </label>
+          <label className="field"><span className="label">الاسم الظاهر</span><input className="input" name="label" placeholder="فوري — أ. محمود" required /></label>
+          <label className="field"><span className="label">الرقم أو العنوان</span><input className="input" name="account_value" placeholder="010xxxxxxxx" /></label>
+          <label className="field"><span className="label">تعليمات</span><input className="input" name="instructions" placeholder="حوّل وابعت المرجع" /></label>
+          <SubmitButton className="btn btn-primary">أضف طريقة</SubmitButton>
+        </form>
+      </SectionCard>
+
+      <SectionCard title="سجل المبيعات">
+        {led.rows.length === 0 ? <Empty title="مفيش مبيعات لسه" /> : (
+          <div className="stack gap-6">
+            {led.rows.map((r, i) => (
+              <div key={i} className="row between" style={{ padding: "8px 2px", borderBottom: "1px solid var(--line)" }}>
+                <span className="small">{r.student_name}<span className="xs muted" style={{ display: "block" }}>{r.course_title} · {String(r.created_at).slice(0, 10)}</span></span>
+                <Money cents={Math.abs(Number(r.amount_cents))} />
+              </div>
+            ))}
+          </div>
+        )}
+      </SectionCard>
+    </div>
+  );
+}

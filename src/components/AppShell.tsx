@@ -18,6 +18,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { label: "التعلم", items: [
           { href: "/app/student", label: "الرئيسية", icon: "dashboard" },
           { href: "/app/student/courses", label: "كورساتي", icon: "courses" },
+          { href: "/app/student/wallet", label: "المحفظة", icon: "payments" },
           { href: "/courses", label: "اكتشف كورسات", icon: "discover" },
         ]},
         { label: "المتابعة", items: [
@@ -71,6 +72,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
           { href: "/app/teacher/orders", label: "طلبات الاشتراك", icon: "orders", count: orders },
           { href: "/app/teacher/payments", label: "طرق الدفع", icon: "payments" },
           { href: "/app/teacher/announcements", label: "الإعلانات", icon: "notifications" },
+          { href: "/app/teacher/wallet", label: "فلوسي", icon: "payments" },
           { href: "/app/teacher/whatsapp", label: "واتساب", icon: "tickets" },
           { href: "/app/teacher/whatsapp/send", label: "حملة إرسال", icon: "tickets" },
           { href: "/app/teacher/team", label: "الفريق والصلاحيات", icon: "team" },
@@ -118,7 +120,8 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { href: "/app/admin/courses", label: "الكورسات", icon: "courses" },
         { href: "/app/admin/tickets", label: "الدعم المركزي", icon: "tickets", count: tickets },
         { href: "/app/admin/announcements", label: "الإعلانات", icon: "notifications" },
-        { href: "/app/admin/whatsapp", label: "واتساب المنصة", icon: "tickets" },
+        { href: "/app/admin/wallet", label: "الفلوس", icon: "payments" },
+          { href: "/app/admin/whatsapp", label: "واتساب المنصة", icon: "tickets" },
           { href: "/app/admin/whatsapp/send", label: "حملة إرسال", icon: "tickets" },
         { href: "/app/admin/audit", label: "سجل التدقيق", icon: "audit" },
         { href: "/app/settings", label: "الإعدادات", icon: "settings" },
