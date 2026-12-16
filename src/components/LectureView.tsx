@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, FileText, Lock, PlayCircle } from "lucide-react";
 import { Alert } from "@/components/ui";
 import { VideoPlayer } from "@/components/VideoPlayer";
+import { PlatformPlayer } from "@/components/PlatformPlayer";
 import { PdfViewer } from "@/components/PdfViewer";
 import { Protected } from "@/components/Protect";
 
@@ -107,7 +108,7 @@ export function LectureView(props: LectureViewProps) {
           ) : null}
           {item.type === "video_file" ? (
             <Protected watermark={watermark} label="الفيديو محمي" note={false}>
-              <VideoPlayer kind="file" src={`/api/files/${item.media_asset_id}`} chapters={chapters} itemId={item.id} initialPosition={completion?.position_sec ?? 0} />
+              <PlatformPlayer src={`/api/files/${item.media_asset_id}`} startAt={completion?.position_sec ?? 0} itemId={item.id} />
             </Protected>
           ) : null}
           {item.type === "pdf" || item.type === "analysis_file" ? (() => {

@@ -9,17 +9,20 @@ export function PlatformPlayer({
   startAt = 0,
   onProgress,
   qualities = [],
+  itemId,
 }: {
   src: string;
   poster?: string;
   startAt?: number;
   onProgress?: (seconds: number, duration: number) => void;
   qualities?: { label: string; src: string }[];
+  itemId?: string;
 }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const hideTimer = useRef<number | null>(null);
   const lastTap = useRef(0);
+  const lastSaved = useRef(0);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -39,6 +42,20 @@ export function PlatformPlayer({
     const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
     return h ? `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}` : `${m}:${String(sec).padStart(2, "0")}`;
   };
+
+  // حفظ الموضع: كل ١٠ ثواني، وعلامة إكمال عند ٩٥٪.
+  const saveProgress = useCallback((sec: number, dur: number) => {
+    if (!itemId || !dur) return;
+    const now = Date.now();
+    const complete = sec / dur >= 0.95;
+    if (!complete && now - lastSaved.current < 10000) return;
+    lastSaved.current = now;
+    fetch("/api/progress", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ itemId, positionSec: Math.floor(sec), complete }),
+    }).catch(() => {});
+  }, [itemId]);
 
   const wake = useCallback(() => {
     setVisible(true);
@@ -75,6 +92,7 @@ export function PlatformPlayer({
       const b = v.buffered;
       if (b.length) setBuffered(b.end(b.length - 1));
       onProgress?.(v.currentTime, v.duration || 0);
+      saveProgress(v.currentTime, v.duration || 0);
     };
     const onMeta = () => { setDuration(v.duration || 0); setLoading(false); };
     const onWait = () => setLoading(true);
@@ -95,7 +113,7 @@ export function PlatformPlayer({
       v.removeEventListener("pause", onPause);
       v.removeEventListener("error", onErr);
     };
-  }, [onProgress, startAt, wake]);
+  }, [onProgress, saveProgress, startAt, wake]);
 
   useEffect(() => {
     const onFs = () => setFull(Boolean(document.fullscreenElement));
