@@ -10,6 +10,7 @@ import {
   approveTopupAction, rejectTopupAction, saveMethodAction, deleteMethodAction,
   saveMoneySettingsAction, saveTeacherMoneyAction, payoutAction, savePayoutDayAction,
 } from "./actions";
+import { StyledSelect } from "@/components/StyledSelect";
 
 export const metadata = { title: "الفلوس | نِلِمّها" };
 
@@ -70,9 +71,9 @@ export default async function AdminWallet() {
         </div>
         <form action={saveMethodAction} className="form-grid-2">
           <label className="field"><span className="label">النوع</span>
-            <select className="input" name="kind" defaultValue="vodafone_cash">
+            <StyledSelect className="input" name="kind" defaultValue="vodafone_cash">
               {METHOD_KINDS.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}
-            </select>
+            </StyledSelect>
           </label>
           <label className="field"><span className="label">الاسم الظاهر</span><input className="input" name="label" placeholder="فودافون كاش — نِلِمّها" required /></label>
           <label className="field"><span className="label">الرقم أو العنوان</span><input className="input" name="account_value" placeholder="010xxxxxxxx" /></label>
@@ -117,11 +118,11 @@ export default async function AdminWallet() {
                 <form action={saveTeacherMoneyAction} className="row gap-8" style={{ flexWrap: "wrap" }}>
                   <input type="hidden" name="userId" value={t.id} />
                   <input className="input input-sm" name="commission_rate" type="number" step="0.5" defaultValue={t.rate} style={{ width: 84 }} title="نسبة العمولة ٪" />
-                  <select className="input input-sm" name="plan" defaultValue={t.plan} style={{ width: 120 }}>
+                  <StyledSelect className="input input-sm" name="plan" defaultValue={t.plan} style={{ width: 120 }}>
                     <option value="free">مجاني</option>
                     <option value="paid">Pro</option>
                     <option value="academy">Premium</option>
-                  </select>
+                  </StyledSelect>
                   <SubmitButton className="btn btn-outline btn-sm">احفظ</SubmitButton>
                 </form>
                 <form action={payoutAction} className="row gap-8" style={{ flexWrap: "wrap" }}>

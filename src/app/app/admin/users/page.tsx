@@ -3,6 +3,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { addRoleAction } from "../actions";
+import { StyledSelect } from "@/components/StyledSelect";
 
 const ROLES = [["student", "طالب"], ["parent", "ولي أمر"], ["teacher", "مدرس"], ["teacher_team", "فريق مدرس"], ["freelancer", "فريلانسر"], ["support", "دعم"], ["admin", "إدارة"]];
 
@@ -39,10 +40,10 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
                 <td>
                   <form action={addRoleAction} className="row gap-4">
                     <input type="hidden" name="userId" value={u.id} />
-                    <select className="select" name="role" defaultValue="student" aria-label="الدور المطلوب منحه" style={{ minHeight: 34, fontSize: ".78rem" }}>
+                    <StyledSelect className="select" name="role" defaultValue="student" aria-label="الدور المطلوب منحه" style={{ minHeight: 34, fontSize: ".78rem" }}>
                       <option value="" disabled>اختر دورًا</option>
                       {ROLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                    </select>
+                    </StyledSelect>
                     <SubmitButton className="btn btn-ghost btn-sm">إضافة</SubmitButton>
                   </form>
                 </td>

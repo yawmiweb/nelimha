@@ -1988,3 +1988,8 @@ input[type="password"], input[type="tel"], input[type="email"], input[type="numb
 /* ===== v69: ترتيب روابط تحت زر التسجيل ===== */
 .link-strong { color: var(--primary); font-weight: 700; }
 .link-quiet { color: var(--muted); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* ===== v70: البديل الموحّد لعنصر select ===== */
+.styled-select { position: relative; min-width: 0; }
+.styled-select-native { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.sel-option.is-disabled { opacity: .45; cursor: not-allowed; }

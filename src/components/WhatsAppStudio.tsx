@@ -1,4 +1,5 @@
 "use client";
+import { StyledSelect } from "@/components/StyledSelect";
 import { useMemo, useState } from "react";
 import { WA_VARIABLES, WA_TRIGGERS, WA_RECIPIENTS, renderMessage, passcodeRisk } from "@/lib/whatsapp";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -167,9 +168,9 @@ export function WhatsAppStudio({
               </div>
               <label className="field">
                 <span className="label">لمين</span>
-                <select className="select" name="audience" defaultValue="student">
+                <StyledSelect className="select" name="audience" defaultValue="student">
                   {WA_RECIPIENTS.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
-                </select>
+                </StyledSelect>
               </label>
               {risky ? (
                 <p className="wa-warn">الرسالة فيها كود أو باسورد. الأكواد ممنوعة تتبعت في رسالة حرة — بتوصل من شاشة الدخول بس.</p>
@@ -198,9 +199,9 @@ export function WhatsAppStudio({
               <div className="wa-send">
                 <label className="field">
                   <span className="label">جرّبها على طالب حقيقي</span>
-                  <select className="select" value={studentId} onChange={(e) => setStudentId(e.target.value)}>
+                  <StyledSelect className="select" value={studentId} onChange={(e) => setStudentId(e.target.value)}>
                     {students.map((s) => <option key={s.id} value={s.id}>{s.full_name}</option>)}
-                  </select>
+                  </StyledSelect>
                 </label>
                 <a className="btn btn-primary btn-sm" href={waHref} target="_blank" rel="noreferrer">افتح واتساب وابعت</a>
                 <form action={markSentAction} className="wa-inline">
@@ -249,9 +250,9 @@ export function WhatsAppStudio({
             <form action={saveAutomationAction} className="wa-form wa-form-grid">
               <label className="field">
                 <span className="label">امتى</span>
-                <select className="select" name="trigger_key" defaultValue="before_lecture">
+                <StyledSelect className="select" name="trigger_key" defaultValue="before_lecture">
                   {WA_TRIGGERS.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
-                </select>
+                </StyledSelect>
               </label>
               <label className="field">
                 <span className="label">التوقيت</span>
@@ -259,23 +260,23 @@ export function WhatsAppStudio({
               </label>
               <label className="field">
                 <span className="label">الرسالة</span>
-                <select className="select" name="message_id" defaultValue={templates[0].id}>
+                <StyledSelect className="select" name="message_id" defaultValue={templates[0].id}>
                   {templates.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
-                </select>
+                </StyledSelect>
               </label>
               <label className="field">
                 <span className="label">لمين</span>
-                <select className="select" name="recipient" defaultValue="student">
+                <StyledSelect className="select" name="recipient" defaultValue="student">
                   {WA_RECIPIENTS.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
-                </select>
+                </StyledSelect>
               </label>
               {kind !== "admin" && courses.length ? (
                 <label className="field">
                   <span className="label">كورس معيّن</span>
-                  <select className="select" name="course_id" defaultValue="">
+                  <StyledSelect className="select" name="course_id" defaultValue="">
                     <option value="">كل الكورسات</option>
                     {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-                  </select>
+                  </StyledSelect>
                 </label>
               ) : null}
               <SubmitButton className="btn btn-primary btn-sm">أضف الأتمتة</SubmitButton>

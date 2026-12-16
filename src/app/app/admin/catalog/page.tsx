@@ -4,6 +4,7 @@ import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { branches, grades, subjects, systems } from "@/lib/catalog";
 import { addSubjectAction } from "../actions";
+import { StyledSelect } from "@/components/StyledSelect";
 
 export default async function CatalogPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
@@ -37,7 +38,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
             <h3 style={{ fontSize: "1rem" }}>إضافة مادة</h3>
             <form action={addSubjectAction} className="form-grid-1" style={{ marginTop: 8 }}>
               <label className="field"><span className="label">النظام</span>
-                <select className="select" name="systemId" required>{sys.map((s) => <option key={s.id} value={s.id}>{s.name_ar}</option>)}</select>
+                <StyledSelect className="select" name="systemId" required>{sys.map((s) => <option key={s.id} value={s.id}>{s.name_ar}</option>)}</StyledSelect>
               </label>
               <label className="field"><span className="label">اسم المادة</span><input className="input" name="name" required /></label>
               <SubmitButton className="btn btn-primary btn-sm">إضافة</SubmitButton>

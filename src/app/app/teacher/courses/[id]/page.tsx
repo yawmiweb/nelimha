@@ -12,6 +12,7 @@ import {
 } from "../../actions";
 import { fmtDateTime, fmtRelative, money } from "@/lib/format";
 import { ExternalLink } from "lucide-react";
+import { StyledSelect } from "@/components/StyledSelect";
 
 export default async function CourseBuilder({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
   const { id } = await params;
@@ -101,11 +102,11 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
             <form action={createCourseAssessmentAction} className="row gap-8 wrap" style={{ padding: "12px 14px", borderBottom: "1px solid var(--line)" }}>
               <input type="hidden" name="courseId" value={course.id} />
               <input className="input" name="title" placeholder="اسم الواجب أو الامتحان" required style={{ flex: "1 1 200px", minWidth: 160 }} />
-              <select className="input" name="kind" defaultValue="homework" style={{ flex: "0 0 120px" }}>
+              <StyledSelect className="input" name="kind" defaultValue="homework" style={{ flex: "0 0 120px" }}>
                 <option value="homework">واجب</option>
                 <option value="exam">امتحان</option>
                 <option value="quiz">تدريب</option>
-              </select>
+              </StyledSelect>
               <SubmitButton className="btn btn-primary btn-sm">إنشاء</SubmitButton>
             </form>
             <div className="card-body stack gap-8">
@@ -129,34 +130,34 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
               <label className="field"><span className="label">الوصف</span><textarea className="textarea" name="description" defaultValue={course.description} /></label>
               <div className="form-grid">
                 <label className="field"><span className="label">الصف</span>
-                  <select className="select" name="grade_id" defaultValue={course.grade_level_id ?? ""}>
+                  <StyledSelect className="select" name="grade_id" defaultValue={course.grade_level_id ?? ""}>
                     <option value="">بدون</option>
                     {grades().map((g) => <option key={g.id} value={g.id}>{g.system_name} — {g.name_ar}</option>)}
-                  </select>
+                  </StyledSelect>
                 </label>
                 <label className="field"><span className="label">الشعبة</span>
-                  <select className="select" name="branch_id" defaultValue={course.branch_id ?? ""}>
+                  <StyledSelect className="select" name="branch_id" defaultValue={course.branch_id ?? ""}>
                     <option value="">بدون</option>
                     {branches().map((b) => <option key={b.id} value={b.id}>{b.name_ar} — {b.grade_name}</option>)}
-                  </select>
+                  </StyledSelect>
                 </label>
                 <label className="field"><span className="label">المادة</span>
-                  <select className="select" name="subject_id" defaultValue={course.subject_id ?? ""}>
+                  <StyledSelect className="select" name="subject_id" defaultValue={course.subject_id ?? ""}>
                     <option value="">بدون</option>
                     {subjects().map((s) => <option key={s.id} value={s.id}>{s.name_ar}</option>)}
-                  </select>
+                  </StyledSelect>
                 </label>
                 <label className="field"><span className="label">نوع السعر</span>
-                  <select className="select" name="pricing_type" defaultValue={course.pricing_type}>
+                  <StyledSelect className="select" name="pricing_type" defaultValue={course.pricing_type}>
                     <option value="free">مجاني</option><option value="one_time">دفعة واحدة</option>
                     <option value="monthly">شهري</option><option value="term">بالترم</option><option value="yearly">سنوي</option>
-                  </select>
+                  </StyledSelect>
                 </label>
                 <label className="field"><span className="label">السعر (ج.م)</span><input className="input" name="price" type="number" min={0} defaultValue={Math.round(course.price_cents / 100)} /></label>
                 <label className="field"><span className="label">قالب الصفحة</span>
-                  <select className="select" name="theme_key" defaultValue={course.theme_key}>
+                  <StyledSelect className="select" name="theme_key" defaultValue={course.theme_key}>
                     <option value="clean">أبيض نظيف</option><option value="dark">داكن راقٍ</option><option value="fresh">أزرق تعليمي</option>
-                  </select>
+                  </StyledSelect>
                 </label>
               </div>
               <SubmitButton className="btn btn-primary">حفظ الإعدادات</SubmitButton>
@@ -223,9 +224,9 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
               <input type="hidden" name="courseId" value={course.id} />
               <label className="field"><span className="label">رقم هاتف الطالب</span><input className="input mono" name="phone" placeholder="01xxxxxxxxx" required /></label>
               <label className="field"><span className="label">نوع العنصر</span>
-                <select className="select" name="scopeType" defaultValue="section">
+                <StyledSelect className="select" name="scopeType" defaultValue="section">
                   <option value="section">قسم محاضرة</option><option value="item">عنصر محتوى</option>
-                </select>
+                </StyledSelect>
               </label>
               <label className="field"><span className="label">معرف العنصر</span><input className="input mono" name="scopeId" required placeholder="انسخه من صفحة المحاضرة" /></label>
               <SubmitButton className="btn btn-outline btn-sm">فتح يدوي</SubmitButton>

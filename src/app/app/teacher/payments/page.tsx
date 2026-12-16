@@ -3,6 +3,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { addPaymentMethodAction, togglePaymentMethodAction } from "../actions";
+import { StyledSelect } from "@/components/StyledSelect";
 
 const KINDS: [string, string][] = [
   ["instapay", "إنستاباي"], ["vodafone_cash", "فودافون كاش"], ["bank", "تحويل بنكي"],
@@ -44,7 +45,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
           <h3 style={{ fontSize: "1rem" }}>إضافة طريقة دفع</h3>
           <form noValidate action={addPaymentMethodAction} className="form-grid-1" style={{ marginTop: 10 }}>
             <label className="field"><span className="label">النوع</span>
-              <select className="select" name="kind" defaultValue="instapay">{KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+              <StyledSelect className="select" name="kind" defaultValue="instapay">{KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</StyledSelect>
             </label>
             <label className="field"><span className="label">الاسم الظاهر</span><input className="input" name="label" required placeholder="مثال: إنستاباي" /></label>
             <label className="field"><span className="label">بيانات الاستقبال</span><input className="input" name="account" placeholder="رقم المحفظة أو الحساب أو الرابط" /></label>

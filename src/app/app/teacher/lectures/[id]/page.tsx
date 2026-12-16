@@ -10,6 +10,7 @@ import {
   addItemAction, addSectionAction, deleteItemAction, setUnlockRuleAction, toggleLecturePublishAction,
 } from "../../actions";
 import { fmtDate } from "@/lib/format";
+import { StyledSelect } from "@/components/StyledSelect";
 
 const TYPES: [string, string][] = [
   ["video_youtube", "فيديو YouTube"], ["video_file", "رفع فيديو"], ["pdf", "ملف PDF"],
@@ -88,16 +89,16 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                           <input type="hidden" name="scopeId" value={it.id} />
                           <input type="hidden" name="courseId" value={course.id} />
                           <input type="hidden" name="lectureId" value={lecture.id} />
-                          <select className="select" name="ruleType" defaultValue="none" style={{ minHeight: 34, padding: "4px 8px", fontSize: ".78rem", minWidth: 120 }}>
+                          <StyledSelect className="select" name="ruleType" defaultValue="none" style={{ minHeight: 34, padding: "4px 8px", fontSize: ".78rem", minWidth: 120 }}>
                             <option value="none">بلا شرط</option>
                             <option value="submission">بعد تسليم</option>
                             <option value="score">بعد درجة</option>
                             <option value="date">بتاريخ</option>
-                          </select>
-                          <select className="select" name="assessmentId" defaultValue="" style={{ minHeight: 34, padding: "4px 8px", fontSize: ".78rem", maxWidth: 150 }}>
+                          </StyledSelect>
+                          <StyledSelect className="select" name="assessmentId" defaultValue="" style={{ minHeight: 34, padding: "4px 8px", fontSize: ".78rem", maxWidth: 150 }}>
                             <option value="">التقييم…</option>
                             {assessments.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
-                          </select>
+                          </StyledSelect>
                           <input className="input" name="minPercent" type="number" defaultValue={60} min={0} max={100} style={{ width: 64, minHeight: 34 }} />
                           <input className="input" name="date" type="datetime-local" style={{ minHeight: 34, fontSize: ".75rem" }} />
                           <SubmitButton className="btn btn-ghost btn-sm">تطبيق</SubmitButton>
@@ -114,19 +115,19 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                 <form action={addItemAction} className="form-grid" style={{ background: "var(--surface-2)", padding: 12, borderRadius: 12 }}>
                   <input type="hidden" name="sectionId" value={s.id} />
                   <label className="field"><span className="label">نوع العنصر</span>
-                    <select className="select" name="type" defaultValue="video_youtube">
+                    <StyledSelect className="select" name="type" defaultValue="video_youtube">
                       {TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                    </select>
+                    </StyledSelect>
                   </label>
                   <label className="field"><span className="label">العنوان</span><input className="input" name="title" required placeholder="عنوان العنصر" /></label>
                   <label className="field"><span className="label">رابط (يوتيوب/خارجي)</span><input className="input" name="url" placeholder="https://youtube.com/watch?v=..." /></label>
                   <label className="field"><span className="label">ملف (PDF/صورة/فيديو)</span><FilePick name="file" accept=".pdf,image/*,video/mp4,video/webm" label="اختار ملف" /></label>
                   <label className="field"><span className="label">نص التعليمات (للإعلان)</span><input className="input" name="body" /></label>
                   <label className="field"><span className="label">نوع التقييم (لو اخترت واجب/امتحان)</span>
-                    <select className="select" name="kind" defaultValue="homework"><option value="homework">واجب</option><option value="exam">امتحان</option><option value="practice">تدريب</option></select>
+                    <StyledSelect className="select" name="kind" defaultValue="homework"><option value="homework">واجب</option><option value="exam">امتحان</option><option value="practice">تدريب</option></StyledSelect>
                   </label>
                   <label className="field"><span className="label">قالب الحل</span>
-                    <select className="select" name="template" defaultValue="classic"><option value="classic">كلاسيكي</option><option value="compact">مختصر</option><option value="focus">تركيز</option></select>
+                    <StyledSelect className="select" name="template" defaultValue="classic"><option value="classic">كلاسيكي</option><option value="compact">مختصر</option><option value="focus">تركيز</option></StyledSelect>
                   </label>
                   <div className="field" style={{ justifyContent: "end" }}><SubmitButton className="btn btn-primary btn-sm">إضافة العنصر</SubmitButton></div>
                 </form>

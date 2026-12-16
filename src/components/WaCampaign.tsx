@@ -1,4 +1,5 @@
 "use client";
+import { StyledSelect } from "@/components/StyledSelect";
 import { useMemo, useRef, useState } from "react";
 import { MessageCircle, AlertTriangle, Check, Link2, Send, Filter, Save, Laptop } from "lucide-react";
 import { WA_VARIABLES } from "@/lib/whatsapp";
@@ -139,32 +140,32 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
         <div className="wac-grid">
           <label className="field">
             <span>الكورس</span>
-            <select value={courseId} onChange={(e) => { setCourseId(e.target.value); setLectureId(""); setFilterLecture(""); }}>
+            <StyledSelect value={courseId} onChange={(e) => { setCourseId(e.target.value); setLectureId(""); setFilterLecture(""); }}>
               {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-            </select>
+            </StyledSelect>
           </label>
           <label className="field">
             <span>المستلم</span>
-            <select value={recipient} onChange={(e) => setRecipient(e.target.value as any)}>
+            <StyledSelect value={recipient} onChange={(e) => setRecipient(e.target.value as any)}>
               <option value="student">الطالب</option>
               <option value="guardian">ولي الأمر</option>
-            </select>
+            </StyledSelect>
           </label>
           <label className="field">
             <span>المحاضرة في الرسالة</span>
-            <select value={mode} onChange={(e) => setMode(e.target.value as any)}>
+            <StyledSelect value={mode} onChange={(e) => setMode(e.target.value as any)}>
               <option value="behind">المحاضرة اللي كل طالب متأخر منها</option>
               <option value="latest">آخر محاضرة نزلت</option>
               <option value="broadcast">محاضرة واحدة للكل</option>
-            </select>
+            </StyledSelect>
           </label>
           {mode === "broadcast" && (
             <label className="field">
               <span>اختار المحاضرة</span>
-              <select value={lectureId} onChange={(e) => setLectureId(e.target.value)}>
+              <StyledSelect value={lectureId} onChange={(e) => setLectureId(e.target.value)}>
                 <option value="">— اختار —</option>
                 {courseLectures.map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}
-              </select>
+              </StyledSelect>
             </label>
           )}
         </div>
@@ -199,18 +200,18 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
         <div className="wac-grid">
           <label className="field">
             <span>حالة الطالب</span>
-            <select value={status} onChange={(e) => setStatus(e.target.value as any)}>
+            <StyledSelect value={status} onChange={(e) => setStatus(e.target.value as any)}>
               <option value="all">الكل</option>
               <option value="behind">متأخرين بس</option>
               <option value="ontrack">ماشيين في وقتهم</option>
-            </select>
+            </StyledSelect>
           </label>
           <label className="field">
             <span>متأخر من محاضرة</span>
-            <select value={filterLecture} onChange={(e) => setFilterLecture(e.target.value)}>
+            <StyledSelect value={filterLecture} onChange={(e) => setFilterLecture(e.target.value)}>
               <option value="">أي محاضرة</option>
               {courseLectures.map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}
-            </select>
+            </StyledSelect>
           </label>
           <label className="field">
             <span>آخر امتحان من ٪</span>
@@ -218,12 +219,12 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
           </label>
           <label className="field">
             <span>فترة التقرير</span>
-            <select value={periodDays} onChange={(e) => setPeriodDays(e.target.value)}>
+            <StyledSelect value={periodDays} onChange={(e) => setPeriodDays(e.target.value)}>
               <option value="all">من بداية الكورس</option>
               <option value="7">آخر أسبوع</option>
               <option value="30">آخر ٣٠ يوم</option>
               <option value="60">آخر ٦٠ يوم</option>
-            </select>
+            </StyledSelect>
           </label>
           <label className="field">
             <span>لـ ٪</span>

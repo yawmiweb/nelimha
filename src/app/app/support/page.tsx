@@ -6,6 +6,7 @@ import { all } from "@/lib/db";
 import { createTicketAction } from "@/app/app/student/actions";
 import { fmtRelative } from "@/lib/format";
 import { LifeBuoy } from "lucide-react";
+import { StyledSelect } from "@/components/StyledSelect";
 
 export default async function SupportPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const sp = await searchParams;
@@ -41,23 +42,23 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
           <form noValidate action={createTicketAction} className="form-grid-1" style={{ marginTop: 10 }}>
             <label className="field">
               <span className="label">نوع الدعم</span>
-              <select className="select" name="scope" defaultValue="platform">
+              <StyledSelect className="select" name="scope" defaultValue="platform">
                 <option value="platform">دعم نِلِمّها (حساب، تطبيق، خصوصية)</option>
                 {teacherScopes.map((t) => <option key={t.teacher_user_id} value="teacher">دعم المدرس: {t.display_name}</option>)}
-              </select>
+              </StyledSelect>
             </label>
             <label className="field">
               <span className="label">المدرس (لو اخترت دعم مدرس)</span>
-              <select className="select" name="scopeId" defaultValue="">
+              <StyledSelect className="select" name="scopeId" defaultValue="">
                 <option value="">—</option>
                 {teacherScopes.map((t) => <option key={t.teacher_user_id} value={t.teacher_user_id}>{t.display_name}</option>)}
-              </select>
+              </StyledSelect>
             </label>
             <label className="field">
               <span className="label">التصنيف</span>
-              <select className="select" name="category" defaultValue="الحساب وتسجيل الدخول">
+              <StyledSelect className="select" name="category" defaultValue="الحساب وتسجيل الدخول">
                 {["الحساب وتسجيل الدخول", "التحقق والقبول", "مشكلة في التطبيق", "الخصوصية والأمان", "الاشتراك والدفع", "استفسار تعليمي", "بلاغ", "أخرى"].map((c) => <option key={c}>{c}</option>)}
-              </select>
+              </StyledSelect>
             </label>
             <label className="field">
               <span className="label">الموضوع</span>

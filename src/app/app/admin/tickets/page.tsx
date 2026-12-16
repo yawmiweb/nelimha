@@ -6,6 +6,7 @@ import { all } from "@/lib/db";
 import { updateTicketStatusAction } from "../actions";
 import { fmtRelative } from "@/lib/format";
 import { MessageSquare } from "lucide-react";
+import { StyledSelect } from "@/components/StyledSelect";
 
 export default async function AdminTickets({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const sp = await searchParams;
@@ -30,9 +31,9 @@ export default async function AdminTickets({ searchParams }: { searchParams: Pro
                 <StatusBadge value={t.status} />
                 <form action={updateTicketStatusAction} className="row gap-4">
                   <input type="hidden" name="ticketId" value={t.id} />
-                  <select className="select" name="status" defaultValue="in_review" style={{ minHeight: 34, fontSize: ".78rem" }}>
+                  <StyledSelect className="select" name="status" defaultValue="in_review" style={{ minHeight: 34, fontSize: ".78rem" }}>
                     {[["in_review", "قيد المراجعة"], ["waiting_user", "بانتظار المستخدم"], ["resolved", "تم الحل"], ["escalated", "تصعيد"], ["closed", "مغلقة"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                  </select>
+                  </StyledSelect>
                   <SubmitButton className="btn btn-ghost btn-sm">تحديث</SubmitButton>
                 </form>
                 <Link href={`/app/support/${t.id}`} className="btn btn-outline btn-sm">فتح</Link>

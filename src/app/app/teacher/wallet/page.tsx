@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
 import { pendingTopups, METHOD_KINDS, ownerStatement, teacherMoneySettings } from "@/lib/wallet";
 import { saveTeacherMethodAction, deleteTeacherMethodAction, teacherApproveTopupAction, teacherRejectTopupAction, confirmPayoutAction } from "./actions";
+import { StyledSelect } from "@/components/StyledSelect";
 
 export const metadata = { title: "فلوسي | نِلِمّها" };
 
@@ -59,9 +60,9 @@ export default async function TeacherWallet() {
         )}
         <form action={saveTeacherMethodAction} className="form-grid-2">
           <label className="field"><span className="label">النوع</span>
-            <select className="input" name="kind" defaultValue="fawry">
+            <StyledSelect className="input" name="kind" defaultValue="fawry">
               {METHOD_KINDS.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}
-            </select>
+            </StyledSelect>
           </label>
           <label className="field"><span className="label">الاسم الظاهر</span><input className="input" name="label" placeholder="فوري — أ. محمود" required /></label>
           <label className="field"><span className="label">الرقم أو العنوان</span><input className="input" name="account_value" placeholder="010xxxxxxxx" /></label>

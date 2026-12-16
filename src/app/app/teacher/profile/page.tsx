@@ -4,6 +4,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { saveProfileAction } from "../actions";
+import { StyledSelect } from "@/components/StyledSelect";
 
 export default async function TeacherProfile({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
@@ -31,9 +32,9 @@ export default async function TeacherProfile({ searchParams }: { searchParams: P
           <label className="field"><span className="label">قناة YouTube</span><input className="input" name="youtube" dir="ltr" defaultValue={profile?.youtube_channel ?? ""} /></label>
           <label className="field"><span className="label">فيديو تعريفي (حتى ٥ دقائق)</span><input className="input" name="sample" dir="ltr" defaultValue={profile?.sample_video_url ?? ""} /></label>
           <label className="field"><span className="label">قالب الصفحة</span>
-            <select className="select" name="theme" defaultValue={profile?.theme_key ?? "clean"}>
+            <StyledSelect className="select" name="theme" defaultValue={profile?.theme_key ?? "clean"}>
               <option value="clean">أبيض نظيف</option><option value="dark">داكن راقٍ</option><option value="fresh">أزرق تعليمي</option>
-            </select>
+            </StyledSelect>
           </label>
           <label className="field"><span className="label">اللون الأساسي</span><input className="input" name="accent" type="color" defaultValue={profile?.accent_color ?? "#8859FF"} /></label>
         </div>

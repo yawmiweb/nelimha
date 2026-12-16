@@ -13,6 +13,7 @@ import {
   publishAssessmentAction, saveAnswerKeyAction, saveAssessmentSettingsAction, splitQuestionAction, uploadAssessmentPdfAction,
 } from "../../actions";
 import { fmtDateTime } from "@/lib/format";
+import { StyledSelect } from "@/components/StyledSelect";
 
 const KEYS = [["a", "أ"], ["b", "ب"], ["c", "ج"], ["d", "د"]];
 
@@ -131,11 +132,11 @@ export default async function AssessmentEditor({ params, searchParams }: { param
                       <input type="hidden" name="assessmentId" value={id} />
                       <input type="hidden" name="questionId" value={q.id} />
                       <label className="field"><span className="label">الإجابة الصحيحة</span>
-                        <select className="select" name="key" defaultValue={q.requires_manual ? "manual" : (q.correct_key ?? "")} style={{ minWidth: 110 }}>
+                        <StyledSelect className="select" name="key" defaultValue={q.requires_manual ? "manual" : (q.correct_key ?? "")} style={{ minWidth: 110 }}>
                           <option value="">—</option>
                           {KEYS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                           <option value="manual">تصحيح يدوي</option>
-                        </select>
+                        </StyledSelect>
                       </label>
                       <label className="field"><span className="label">الدرجة</span><input className="input" name="points" type="number" min={0} defaultValue={q.points} style={{ width: 80 }} /></label>
                       <label className="field" style={{ flex: 1, minWidth: 180 }}><span className="label">شرح (اختياري)</span><input className="input" name="explanation" defaultValue={q.explanation ?? ""} /></label>
@@ -159,14 +160,14 @@ export default async function AssessmentEditor({ params, searchParams }: { param
                 <label className="field"><span className="label">الوقت بالدقائق (فاضي = بلا حد)</span><input className="input" type="number" name="timeLimit" min={1} defaultValue={settings.time_limit_min ?? ""} /></label>
                 <label className="field"><span className="label">درجة النجاح %</span><input className="input" type="number" name="passPercent" min={0} max={100} defaultValue={settings.pass_percent} /></label>
                 <label className="field"><span className="label">إظهار الدرجة</span>
-                  <select className="select" name="showScore" defaultValue={settings.show_score}>
+                  <StyledSelect className="select" name="showScore" defaultValue={settings.show_score}>
                     <option value="immediate">فورًا بعد التسليم</option><option value="after_grading">بعد التصحيح</option><option value="hidden">مخفية</option>
-                  </select>
+                  </StyledSelect>
                 </label>
                 <label className="field"><span className="label">ترتيب الأسئلة</span>
-                  <select className="select" name="orderMode" defaultValue={settings.order_mode}>
+                  <StyledSelect className="select" name="orderMode" defaultValue={settings.order_mode}>
                     <option value="original">أصلي</option><option value="random">عشوائي</option>
-                  </select>
+                  </StyledSelect>
                 </label>
               </div>
               <label className="row gap-8 soft-panel"><input className="checkbox" type="checkbox" name="showAnswers" defaultChecked={settings.show_answers} /><span className="small">إظهار الإجابات الصحيحة في التحليل</span></label>
