@@ -39,23 +39,24 @@ export async function loginAction(formData: FormData) {
   if (idErr) loginErrors.identifier = idErr;
   if (!password) loginErrors.password = "اكتب كلمة المرور.";
   if (Object.keys(loginErrors).length) redirect(errsUrl("/login", loginErrors));
-  const backTo = (extra: Record<string, string>) =>
-    errsUrl("/login" + (next ? `?next=${encodeURIComponent(next)}` : ""), extra);
+  // رابط رجوع واحد بيتضاف عليه ? أو & بشكل صحيح، ومش بيفقد المعرّف اللي كتبه.
+  const loginBack = () => {
+    const qs = new URLSearchParams();
+    if (next) qs.set("next", next);
+    qs.set("id", rawIdentifier);
+    return `/login?${qs.toString()}`;
+  };
   if (loginBlocked(identifier)) {
-    redirect(backTo({ identifier: "محاولات دخول كتير على الحساب ده. جرّب تاني بعد ربع ساعة." }));
+    redirect(errsUrl(loginBack(), { identifier: "محاولات دخول كتير على الحساب ده. جرّب تاني بعد ربع ساعة." }));
   }
   const row = get<any>(`SELECT * FROM users WHERE phone = ? OR email = ?`, identifier, identifier);
   // رسالة واحدة للرقم الغلط ولكلمة المرور الغلط: مفيش أي إشارة إذا كان الحساب موجود.
   if (!row || !verifyPassword(password, row.password_hash)) {
     noteLoginFail(identifier);
-    redirect(errsUrl("/login" + (next ? `?next=${encodeURIComponent(next)}` : "") + "&id=" + encodeURIComponent(rawIdentifier), {
-      identifier: "بيانات الدخول غير صحيحة. راجع البيانات وحاول مرة أخرى.",
-    }));
+    redirect(errsUrl(loginBack(), { identifier: "بيانات الدخول غير صحيحة. راجع البيانات وحاول مرة أخرى." }));
   }
   if (row.status !== "active") {
-    redirect(errsUrl("/login" + (next ? `?next=${encodeURIComponent(next)}` : "") + "&id=" + encodeURIComponent(rawIdentifier), {
-      identifier: "الحساب ده موقوف. تواصل مع الدعم لو محتاج مساعدة.",
-    }));
+    redirect(errsUrl(loginBack(), { identifier: "الحساب ده موقوف. تواصل مع الدعم لو محتاج مساعدة." }));
   }
   loginFails.delete(identifier);
   await createSession(row.id);
