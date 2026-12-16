@@ -1215,3 +1215,48 @@ html, body { max-width: 100%; overflow-x: hidden; }
 }
 .wa-warn { background: #fff4e5; border: 1px solid #f0d9b5; color: #7a4a12; border-radius: 10px; padding: 8px 12px; font-size: .8rem; font-weight: 700; }
 .wa-row.is-paused { border-style: dashed; }
+
+/* ============================================================
+   v20 — الشريط العلوي كنظام واحد لكل الأدوار:
+   مقاسات الأيقونات والمسافات بتكبر مع الشاشة، والمسافة الدنيا مضمونة،
+   والعناصر الثانوية بتنسحب بالترتيب بدل ما تتزنق.
+   ============================================================ */
+.appbar { padding: 8px 14px; }
+.appbar-inner {
+  --ab-icon: clamp(16px, 2.2vw + 8px, 20px);
+  --ab-btn: clamp(32px, 6vw + 12px, 42px);
+  --ab-gap: clamp(6px, 1.2vw + 3px, 12px);
+  --ab-h: 56px;
+  gap: var(--ab-gap);
+  min-height: var(--ab-h);
+  flex-wrap: nowrap;
+}
+.appbar-inner > * { flex: 0 0 auto; min-width: 0; }
+.appbar svg { width: var(--ab-icon); height: var(--ab-icon); flex: 0 0 auto; }
+.appbar-btn, .appbar .avatar-ring { width: var(--ab-btn); height: var(--ab-btn); }
+.appbar-alert { height: var(--ab-btn); padding: 0 8px; gap: 6px; }
+.appbar-alert .alert-ico { width: calc(var(--ab-btn) - 12px); height: calc(var(--ab-btn) - 12px); }
+.appbar-search { flex: 1 1 auto; min-width: 0; min-height: var(--ab-btn); padding: 0 10px 0 12px; }
+.search-submit { display: grid; place-items: center; background: none; border: 0; padding: 0; margin: 0; color: var(--muted); cursor: pointer; flex: 0 0 auto; }
+.appbar-crumb { flex: 0 1 auto; min-width: 0; overflow: hidden; display: flex; }
+.appbar-crumb .crumb-root, .appbar-crumb .crumb-sep { flex: 0 0 auto; }
+.appbar-crumb .crumb-here { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+@media (min-width: 901px) { .appbar-inner { --ab-h: 64px; } }
+@media (max-width: 900px) {
+  .appbar-inner { --ab-h: 60px; }
+  .appbar .kbd-hint, .appbar .alert-date { display: none; }
+}
+@media (max-width: 700px) {
+  .appbar-inner { --ab-h: 56px; }
+  .appbar .appbar-chip { display: none; }
+  .appbar .appbar-crumb { display: flex; }
+  .appbar-crumb .crumb-root, .appbar-crumb .crumb-sep { display: none; }
+  .appbar .alert-text { display: none; }
+  .appbar-alert { padding: 0 6px; }
+}
+@media (max-width: 560px) {
+  .appbar-search { flex: 0 0 var(--ab-btn); width: var(--ab-btn); padding: 0; justify-content: center; }
+  .appbar-search input { display: none; }
+}
+@media (max-width: 400px) { .appbar-inner { --ab-h: 52px; } }
