@@ -6,6 +6,8 @@ import {
   upsertAutomation, toggleAutomation, deleteAutomation, setKillSwitch, addLog, getConnection,
 } from "@/lib/whatsapp-store";
 import { renderMessage } from "@/lib/whatsapp";
+import { passcodeRisk, recordWhatsAppSent, sendInApp } from "@/lib/wa-sender";
+import { setOptin } from "@/lib/whatsapp-store";
 import { all } from "@/lib/db";
 
 function ownerKind(user: any): "admin" | "academy" | "teacher" | null {
@@ -47,6 +49,7 @@ export async function saveTemplateAction(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
   const body = String(formData.get("body") ?? "").trim();
   if (!title || !body) return;
+  if (passcodeRisk(body)) return; // ممنوع أي كود أو باسورد في رسالة حرة
   upsertTemplate(user.id, {
     id: String(formData.get("id") ?? "") || undefined,
     title, body,
@@ -154,4 +157,38 @@ export async function studentsForOwner(ownerId: string, kind: string) {
 
 export async function connectionFor(ownerId: string) {
   return getConnection(ownerId);
+}
+
+export async function queueSentAction(formData: FormData) {
+  const user = await requireUser("/app");
+  const kind = ownerKind(user);
+  if (!kind) return;
+  const studentId = String(formData.get("student_id") ?? "");
+  const templateId = String(formData.get("template_id") ?? "");
+  const body = String(formData.get("body") ?? "").trim();
+  if (!studentId || !body) return;
+  recordWhatsAppSent(user.id, { studentId, templateId, body });
+  revalidatePath(pathFor(kind));
+}
+
+export async function queueInAppAction(formData: FormData) {
+  const user = await requireUser("/app");
+  const kind = ownerKind(user);
+  if (!kind) return;
+  const studentId = String(formData.get("student_id") ?? "");
+  const templateId = String(formData.get("template_id") ?? "");
+  const body = String(formData.get("body") ?? "").trim();
+  const title = String(formData.get("title") ?? "رسالة من مدرسك").trim();
+  if (!studentId || !body) return;
+  sendInApp(user.id, { studentId, templateId, body, title });
+  revalidatePath(pathFor(kind));
+}
+
+export async function setOptinAction(formData: FormData) {
+  const user = await requireUser("/app");
+  const on = String(formData.get("on") ?? "0") === "1";
+  if (!user.phone) return;
+  setOptin(user.phone, on, user.id);
+  revalidatePath("/app/student/settings");
+  revalidatePath("/app/settings");
 }

@@ -2,6 +2,7 @@ import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
 import { getConnection, listTemplates, listAutomations, listLog, killSwitchOn } from "@/lib/whatsapp-store";
 import { WhatsAppStudio } from "@/components/WhatsAppStudio";
+import { buildQueue, queueCounts } from "@/lib/wa-sender";
 
 export const metadata = { title: "واتساب المنصة | نِلِمّها" };
 
@@ -27,6 +28,8 @@ export default async function AdminWhatsApp() {
         kill={killSwitchOn()}
         students={students}
         courses={[]}
+        queue={buildQueue(user.id, "admin")}
+        queueInfo={queueCounts(user.id, "admin")}
       />
     </div>
   );

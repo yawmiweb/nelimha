@@ -66,3 +66,9 @@ export const WA_RECIPIENTS: { key: string; label: string }[] = [
   { key: "guardian", label: "ولي الأمر" },
   { key: "both", label: "الاتنين" },
 ];
+
+/* قاعدة صارمة: ممنوع أي كود أو باسورد يتبعت في رسالة حرة */
+const PASSCODE_RE = /(باسورد|باسوورد|كلمة\s*السر|كلمة\s*المرور|رمز\s*الدخول|كود\s*الدخول|otp|passcode|password|\b\d{4,6}\b\s*(هو|كود|رمز))/i;
+export function passcodeRisk(body: string): boolean {
+  return PASSCODE_RE.test(String(body ?? ""));
+}
