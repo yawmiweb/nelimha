@@ -64,11 +64,14 @@ interface SignupInput {
 export async function signupAction(formData: FormData) {
   const role = String(formData.get("role") ?? "student");
   const back = `/signup/${role}`;
-  const fullName = String(formData.get("full_name") ?? "").trim();
-  const phone = String(formData.get("phone") ?? "").trim();
+  const fullName = String(formData.get("full_name") ?? "").replace(/\s+/g, " ").trim();
+  const phone = String(formData.get("phone") ?? "").replace(/[^0-9]/g, "");
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  const passwordConfirm = String(formData.get("password_confirm") ?? "");
   if (!fullName || !phone || !password) redirect(err("الاسم ورقم الهاتف وكلمة المرور مطلوبة.", back));
+  if (fullName.split(" ").length < 2) redirect(err("اكتب الاسم الأول واسم العائلة على الأقل.", back));
+  if (passwordConfirm && passwordConfirm !== password) redirect(err("كلمة المرور وتأكيدها مش متطابقين.", back));
   if (password.length < 8) redirect(err("كلمة المرور لازم تكون ٨ أحرف على الأقل.", back));
   if (!/^01[0-9]{9}$/.test(phone)) redirect(err("رقم الهاتف لازم يكون رقم مصري صحيح (١١ رقمًا يبدأ بـ 01).", back));
   if (get<any>(`SELECT id FROM users WHERE phone = ? OR (email <> '' AND email = ?)`, phone, email)) {

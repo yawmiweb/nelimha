@@ -2,11 +2,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { signupAction } from "../../actions";
 import { SubmitButton } from "@/components/SubmitButton";
+import { PasswordField } from "@/components/PasswordField";
 import { Alert } from "@/components/ui";
 import { branches, grades, systems } from "@/lib/catalog";
+import { kashida } from "@/lib/kashida";
 
 const TITLES: Record<string, string> = {
   student: "حساب طالب", parent: "حساب ولي أمر", teacher: "حساب مدرس", academy: "حساب أكاديمية",
+};
+
+const SUBS: Record<string, string> = {
+  student: "بعد التسجيل نأكد رقم هاتفك، وبعدها بيتراجع طلبك قبل قبول الحساب.",
+  parent: "بعد التسجيل تربط حساب ابنك من صفحة حسابك.",
+  teacher: "الحساب بيتفتح فورًا، ونشر الكورسات بيبدأ بعد اعتماد الإدارة.",
+  academy: "الحساب بيتفتح فورًا، ونشر الكورسات بيبدأ بعد اعتماد الإدارة.",
 };
 
 export default async function SignupRolePage({ params, searchParams }: { params: Promise<{ role: string }>; searchParams: Promise<{ error?: string }> }) {
@@ -16,128 +25,156 @@ export default async function SignupRolePage({ params, searchParams }: { params:
   const sys = systems();
   const grd = grades();
   const brn = branches();
+  const isStudent = role === "student";
 
   return (
     <div className="card card-pad" style={{ width: "100%", maxWidth: 720, padding: 26 }}>
-      <h1 style={{ fontSize: "1.45rem" }}>{TITLES[role]}</h1>
-      <p className="muted small" style={{ marginTop: 4, marginBottom: 18 }}>
-        {role === "teacher" || role === "academy"
-          ? "الحساب يُنشأ فورًا، لكن نشر الكورسات يتطلب اعتماد الإدارة."
-          : role === "student" ? "بعد التسجيل نؤكد رقم هاتفك، ثم يُراجع طلبك قبل قبول الحساب." : "اربط حساب ابنك بعد التسجيل من صفحة حسابك."}
-      </p>
+      <h1 style={{ fontSize: "1.45rem" }}>{kashida(TITLES[role])}</h1>
+      <p className="muted small" style={{ marginTop: 4, marginBottom: 18 }}>{kashida(SUBS[role])}</p>
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
 
       <form action={signupAction} className="form-grid-1">
         <input type="hidden" name="role" value={role} />
-        <div className="form-grid">
-          <label className="field">
-            <span className="label">الاسم الكامل</span>
-            <input className="input" name="full_name" required placeholder="الاسم كما في المدرسة" />
-          </label>
-          <label className="field">
-            <span className="label">رقم الهاتف</span>
-            <input className="input mono" name="phone" required placeholder="01xxxxxxxxx" inputMode="tel" />
-          </label>
-          <label className="field">
-            <span className="label">البريد الإلكتروني (اختياري)</span>
-            <input className="input" name="email" type="email" placeholder="name@example.com" />
-          </label>
-          <label className="field">
-            <span className="label">كلمة المرور</span>
-            <input className="input" name="password" type="password" required minLength={8} placeholder="٨ أحرف على الأقل" />
-          </label>
-        </div>
+        <p className="field-note">{kashida("كل الحقول مطلوبة إلا اللي مكتوب جنبها اختياري.")}</p>
 
-        {role === "student" && (
-          <>
-            <div className="divider" />
+        <section className="form-section">
+          <h2 className="form-section-title">{kashida(isStudent ? "بيانات الطالب" : "بياناتك")}</h2>
+          <div className="form-grid">
+            <label className="field">
+              <span className="label">{kashida("الاسم الرباعي")}</span>
+              <input className="input" name="full_name" required placeholder="زي ما هو في شهادة الميلاد" autoComplete="name" />
+            </label>
+            <label className="field">
+              <span className="label">{kashida(isStudent ? "رقم هاتف الطالب" : "رقم الهاتف")}</span>
+              <input className="input mono" name="phone" required placeholder="01xxxxxxxxx" inputMode="tel" autoComplete="tel" />
+            </label>
+            {isStudent && (
+              <label className="field">
+                <span className="label">{kashida("رقم هاتف ولي الأمر")}</span>
+                <input className="input mono" name="guardian_phone" required placeholder="01xxxxxxxxx" inputMode="tel" />
+              </label>
+            )}
+          </div>
+        </section>
+
+        <section className="form-section">
+          <h2 className="form-section-title">{kashida("التواصل")}</h2>
+          <label className="field">
+            <span className="label">
+              {kashida("البريد الإلكتروني")} <span className="label-tag">{kashida("اختياري")}</span>
+            </span>
+            <input className="input" name="email" type="email" placeholder="name@example.com" autoComplete="email" />
+            <span className="field-hint">{kashida("مش شرط لإنشاء الحساب، ولو كتبته بيتحفظ على حسابك.")}</span>
+          </label>
+        </section>
+
+        {isStudent && (
+          <section className="form-section">
+            <h2 className="form-section-title">{kashida("الدراسة")}</h2>
             <div className="form-grid">
               <label className="field">
-                <span className="label">النظام التعليمي</span>
+                <span className="label">{kashida("النظام التعليمي")}</span>
                 <select className="select" name="system_id" required defaultValue="">
-                  <option value="" disabled>اختار النظام</option>
+                  <option value="" disabled>{kashida("اختار النظام")}</option>
                   {sys.map((s) => <option key={s.id} value={s.id}>{s.name_ar}</option>)}
                 </select>
               </label>
               <label className="field">
-                <span className="label">الصف</span>
+                <span className="label">{kashida("الصف")}</span>
                 <select className="select" name="grade_id" required defaultValue="">
-                  <option value="" disabled>اختار الصف</option>
+                  <option value="" disabled>{kashida("اختار الصف")}</option>
                   {grd.map((g) => <option key={g.id} value={g.id}>{g.system_name} — {g.name_ar}</option>)}
                 </select>
               </label>
               <label className="field">
-                <span className="label">الشعبة / المسار</span>
+                <span className="label">
+                  {kashida("الشعبة / المسار")} <span className="label-tag">{kashida("اختياري")}</span>
+                </span>
                 <select className="select" name="branch_id" defaultValue="">
-                  <option value="">بدون تحديد</option>
+                  <option value="">{kashida("بدون تحديد")}</option>
                   {brn.map((b) => <option key={b.id} value={b.id}>{b.system_name} — {b.grade_name} — {b.name_ar}</option>)}
                 </select>
               </label>
-              <label className="field">
-                <span className="label">رقم ولي الأمر</span>
-                <input className="input mono" name="guardian_phone" placeholder="01xxxxxxxxx" inputMode="tel" />
-              </label>
             </div>
-          </>
+          </section>
         )}
 
         {role === "teacher" && (
-          <>
-            <div className="divider" />
+          <section className="form-section">
+            <h2 className="form-section-title">{kashida("بيانات التدريس")}</h2>
             <div className="form-grid">
               <label className="field">
-                <span className="label">الاسم الظاهر للطلاب</span>
+                <span className="label">{kashida("الاسم الظاهر للطلاب")}</span>
                 <input className="input" name="display_name" required placeholder="أ. ..." />
               </label>
               <label className="field">
-                <span className="label">التخصص</span>
+                <span className="label">{kashida("التخصص")}</span>
                 <input className="input" name="specialty" required placeholder="الرياضيات" />
               </label>
               <label className="field">
-                <span className="label">المحافظة</span>
+                <span className="label">
+                  {kashida("المحافظة")} <span className="label-tag">{kashida("اختياري")}</span>
+                </span>
                 <input className="input" name="governorate" placeholder="القاهرة" />
               </label>
               <label className="field">
-                <span className="label">سنوات الخبرة</span>
+                <span className="label">{kashida("سنوات الخبرة")}</span>
                 <input className="input" name="years" type="number" min={0} max={60} defaultValue={0} />
               </label>
               <label className="field">
-                <span className="label">قناة YouTube (اختياري)</span>
+                <span className="label">
+                  {kashida("قناة YouTube")} <span className="label-tag">{kashida("اختياري")}</span>
+                </span>
                 <input className="input" name="youtube" placeholder="https://youtube.com/@..." />
               </label>
             </div>
             <label className="field">
-              <span className="label">نبذة عن طريقة التدريس</span>
+              <span className="label">
+                {kashida("نبذة عن طريقة التدريس")} <span className="label-tag">{kashida("اختياري")}</span>
+              </span>
               <textarea className="textarea" name="bio" placeholder="اشرح أسلوبك وطريقة المتابعة." />
             </label>
-            <Alert tone="info">رفع مستندات الهوية متاح من صفحة حسابك بعد إنشاء الحساب. لا يمكن نشر أي كورس قبل الاعتماد.</Alert>
-          </>
+            <Alert tone="info">{kashida("رفع مستندات الهوية متاح من صفحة حسابك بعد إنشاء الحساب، ومفيش كورس بيتنشر قبل الاعتماد.")}</Alert>
+          </section>
         )}
 
         {role === "academy" && (
-          <>
-            <div className="divider" />
+          <section className="form-section">
+            <h2 className="form-section-title">{kashida("عن الأكاديمية")}</h2>
             <div className="form-grid">
               <label className="field">
-                <span className="label">اسم الأكاديمية</span>
+                <span className="label">{kashida("اسم الأكاديمية")}</span>
                 <input className="input" name="academy_name" required />
               </label>
               <label className="field">
-                <span className="label">المحافظة</span>
+                <span className="label">
+                  {kashida("المحافظة")} <span className="label-tag">{kashida("اختياري")}</span>
+                </span>
                 <input className="input" name="governorate" placeholder="القاهرة" />
               </label>
             </div>
             <label className="field">
-              <span className="label">عن الأكاديمية</span>
+              <span className="label">
+                {kashida("عن الأكاديمية")} <span className="label-tag">{kashida("اختياري")}</span>
+              </span>
               <textarea className="textarea" name="about" />
             </label>
-          </>
+          </section>
         )}
 
-        <SubmitButton className="btn btn-primary btn-lg btn-block">إنشاء الحساب</SubmitButton>
+        <section className="form-section">
+          <h2 className="form-section-title">{kashida("بيانات الدخول")}</h2>
+          <div className="form-grid">
+            <PasswordField name="password" label="كلمة المرور" autoComplete="new-password" />
+            <PasswordField name="password_confirm" label="تأكيد كلمة المرور" autoComplete="new-password" />
+          </div>
+          <span className="field-hint">{kashida("٨ أحرف على الأقل.")}</span>
+        </section>
+
+        <SubmitButton className="btn btn-primary btn-lg btn-block" pendingText="بيتبعت…">{kashida("إرسال طلب إنشاء الحساب")}</SubmitButton>
       </form>
       <p className="small muted" style={{ marginTop: 14 }}>
-        <Link href="/signup">تغيير نوع الحساب</Link> · <Link href="/login">لدي حساب</Link>
+        <Link href="/signup">{kashida("تغيير نوع الحساب")}</Link> · <Link href="/login">{kashida("لدي حساب")}</Link>
       </p>
     </div>
   );
