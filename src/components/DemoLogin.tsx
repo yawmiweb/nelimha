@@ -11,25 +11,26 @@ const ACCOUNTS: [string, string, string][] = [
 
 export function DemoLogin() {
   return (
-    <div className="card card-pad" style={{ padding: 22, background: "linear-gradient(160deg,#2a1b4d,#1c1130)", color: "#e9e2ff", border: 0 }}>
-      <h2 style={{ fontSize: "1.05rem", color: "#fff" }}>حسابات تجريبية</h2>
-      <p className="small" style={{ color: "#9dbdb2", marginTop: 4, marginBottom: 14 }}>
-        ادخل مباشرة بأي دور. كلمة المرور للجميع: <span className="mono" style={{ color: "#fff" }}>Nelimha!2026</span>
-      </p>
-      <div className="stack gap-8">
+    <div className="card auth-demo">
+      <div className="auth-demo-head">
+        <h2>حسابات تجريبية</h2>
+        <span className="xs muted">كلمة المرور للجميع: <span className="mono">Nelimha!2026</span></span>
+      </div>
+      <div className="auth-demo-rows">
         {ACCOUNTS.map(([role, label, hint]) => (
           <form key={role} action={demoLoginAction}>
             <input type="hidden" name="role" value={role} />
-            <SubmitButton className="btn btn-outline btn-sm btn-block" pendingText="جارٍ الدخول…">
-              <span style={{ display: "flex", justifyContent: "space-between", width: "100%", gap: 10 }}>
-                <span className="strong">{label}</span>
-                <span className="xs" style={{ color: "var(--muted)" }}>{hint}</span>
+            <SubmitButton className="auth-demo-row" pendingText="جارٍ الدخول…">
+              <span className="auth-demo-main">
+                <span className="auth-demo-role">{label}</span>
+                <span className="auth-demo-name">{hint}</span>
               </span>
+              <span className="auth-demo-go">دخول</span>
             </SubmitButton>
           </form>
         ))}
       </div>
-      <p className="xs" style={{ color: "#7fa79b", marginTop: 14 }}>حسابات تعليمية تجريبية فقط — لا بيانات أشخاص حقيقيين.</p>
+      <p className="xs muted auth-demo-foot">حسابات تعليمية تجريبية فقط — لا بيانات أشخاص حقيقيين.</p>
     </div>
   );
 }
