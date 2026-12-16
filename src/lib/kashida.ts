@@ -69,7 +69,9 @@ export function justify(text: string): string {
       const { head, core, tail } = splitWord(token);
       if (Array.from(core).length < 4) return token;
       eligible += 1;
-      if (eligible % 2 === 1) return token;
+      // تلات كلمات ورا بعض: التانية والتالتة بياخدوا مدّة، والأولى لأ —
+      // فتقريبًا نص الكلمات في السطر بتتطوّل من غير ما السطر يبقى مزحوم.
+      if (eligible % 3 === 1) return token;
       const stretched = kashidaWord(core);
       return stretched === core ? token : head + stretched + tail;
     })
