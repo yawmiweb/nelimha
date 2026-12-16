@@ -4,6 +4,7 @@ import { createSession, destroySession, requestOtp, verifyOtp, verifyPassword, h
 import { all, get, id, nowIso, run, tx } from "@/lib/db";
 import { readIdDocument, saveIdDocument } from "@/lib/media";
 import { emailError, fieldError, nameError, normalizePhone, passwordError, phoneError, requiredError } from "@/lib/validate";
+import { DEMO_ACCOUNTS_ENABLED } from "@/lib/flags";
 import { reviewState } from "@/lib/review";
 import { audit, notify } from "@/lib/system";
 
@@ -281,6 +282,8 @@ const DEMO_USERS: Record<string, string> = {
 };
 
 export async function demoLoginAction(formData: FormData) {
+  // المفتاح مقفول: الإجراء نفسه بيرفض، مش الواجهة بس، فمفيش طريق للدخول التجريبي.
+  if (!DEMO_ACCOUNTS_ENABLED) redirect("/login");
   const role = String(formData.get("role") ?? "student");
   const userId = DEMO_USERS[role];
   if (!userId) redirect("/login?error=حساب تجريبي غير معروف");

@@ -6,6 +6,7 @@ import { DemoLogin } from "@/components/DemoLogin";
 import { PasswordField } from "@/components/PasswordField";
 import { kashida } from "@/lib/kashida";
 import { FieldValidation } from "@/components/FieldValidation";
+import { DEMO_ACCOUNTS_ENABLED } from "@/lib/flags";
 
 export const metadata = { title: "تسجيل الدخول | نِلِمّها" };
 
@@ -46,7 +47,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           {kashida("ليس لديك حساب؟")} <Link href="/signup" style={{ color: "var(--primary)", fontWeight: 700 }}>{kashida("أنشئ حسابًا")}</Link>
         </p>
       </div>
-      <DemoLogin />
+      {DEMO_ACCOUNTS_ENABLED ? <DemoLogin /> : null}
     </div>
   );
 }
