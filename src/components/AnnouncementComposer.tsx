@@ -1,5 +1,5 @@
 import { ANNOUNCEMENT_STYLES, FREQ_OPTIONS, ROLE_KEYS } from "@/lib/announcements";
-import { createAnnouncementAction, toggleAnnouncementAction } from "@/app/app/announcements/actions";
+import { createAnnouncementAction, toggleAnnouncementAction, deleteAnnouncementAction } from "@/app/app/announcements/actions";
 import { SubmitButton } from "@/components/SubmitButton";
 
 export interface ComposerCourse { id: string; title: string }
@@ -135,6 +135,10 @@ export function AnnouncementComposer({
             <form action={toggleAnnouncementAction}>
               <input type="hidden" name="id" value={a.id} />
               <SubmitButton className={`btn btn-sm ${a.is_active ? "btn-outline" : "btn-soft"}`}>{a.is_active ? "إيقاف" : "تشغيل"}</SubmitButton>
+            </form>
+            <form action={deleteAnnouncementAction}>
+              <input type="hidden" name="id" value={a.id} />
+              <SubmitButton className="btn btn-sm btn-ghost">حذف</SubmitButton>
             </form>
           </div>
         ))}

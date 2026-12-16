@@ -170,10 +170,10 @@ fieldset { border: 0; margin: 0; padding: 0; }
   .sidebar { position: fixed; inset-inline-start: 0; top: 0; bottom: 0; z-index: 60; transform: translateX(105%); transition: transform .22s ease; width: 280px; flex-basis: auto; }
   .sidebar.open { transform: translateX(0); }
   .mobile-nav { display: flex; }
-  .page { padding: 16px 14px 90px; }
+  .page { padding: 16px 14px calc(100px + env(safe-area-inset-bottom)); }
   .topbar { padding: 10px 14px; }
   .bottom-nav { position: fixed; inset-inline: 0; bottom: 0; z-index: 50; display: flex; background: #fff; border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
-  .bottom-nav a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .66rem; color: var(--muted); padding: 4px 0; font-weight: 700; }
+  .bottom-nav a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .66rem; color: var(--muted); padding: 4px 0; font-weight: 700; white-space: nowrap; }
   .bottom-nav a.active { color: var(--primary); }
 }
 

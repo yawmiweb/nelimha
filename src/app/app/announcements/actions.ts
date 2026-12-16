@@ -63,6 +63,20 @@ export async function toggleAnnouncementAction(formData: FormData) {
   revalidatePath(`/app/${kind}/announcements`);
 }
 
+export async function deleteAnnouncementAction(formData: FormData) {
+  const user = await requireUser("/app");
+  const kind = ownerKindFor(user);
+  if (!kind) return;
+  const aid = String(formData.get("id") ?? "");
+  if (!aid) return;
+  const row = get<any>(`SELECT owner_user_id FROM announcements WHERE id = ?`, aid);
+  if (!row || row.owner_user_id !== user.id) return;
+  run(`DELETE FROM announcement_views WHERE announcement_id = ?`, aid);
+  run(`DELETE FROM announcements WHERE id = ?`, aid);
+  revalidatePath(`/app/${kind}/announcements`);
+  revalidatePath("/app");
+}
+
 export async function markSeenAction(formData: FormData) {
   const user = await requireUser("/app");
   const aid = String(formData.get("id") ?? "");
