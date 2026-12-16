@@ -32,6 +32,7 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
   const [maxGrade, setMaxGrade] = useState<string>("");
   const [isNew, setIsNew] = useState(false);
   const [isTop, setIsTop] = useState(false);
+  const [periodDays, setPeriodDays] = useState<string>("all");
   const [rows, setRows] = useState<StudentRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -54,6 +55,7 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
       min_grade: minGrade ? Number(minGrade) : null,
       max_grade: maxGrade ? Number(maxGrade) : null,
       is_new: isNew, is_top: isTop,
+      period_days: periodDays === "all" ? null : Number(periodDays),
     };
   }
 
@@ -122,6 +124,7 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
     setMinGrade(f.min_grade != null ? String(f.min_grade) : "");
     setMaxGrade(f.max_grade != null ? String(f.max_grade) : "");
     setIsNew(!!f.is_new); setIsTop(!!f.is_top);
+    setPeriodDays(f.period_days ? String(f.period_days) : "all");
   }
 
   return (
@@ -212,6 +215,15 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
           <label className="field">
             <span>آخر امتحان من ٪</span>
             <input type="number" min={0} max={100} value={minGrade} onChange={(e) => setMinGrade(e.target.value)} placeholder="٠" />
+          </label>
+          <label className="field">
+            <span>فترة التقرير</span>
+            <select value={periodDays} onChange={(e) => setPeriodDays(e.target.value)}>
+              <option value="all">من بداية الكورس</option>
+              <option value="7">آخر أسبوع</option>
+              <option value="30">آخر ٣٠ يوم</option>
+              <option value="60">آخر ٦٠ يوم</option>
+            </select>
           </label>
           <label className="field">
             <span>لـ ٪</span>

@@ -23,6 +23,7 @@ export interface CampaignFilters {
   is_new?: boolean;
   is_top?: boolean;
   missing_phone_only?: boolean;
+  period_days?: number | null;
 }
 
 export interface StudentRow {
@@ -176,45 +177,88 @@ export function resolveLectureFor(
   return lectures.length ? lectures[lectures.length - 1] : null;
 }
 
-export function reportToken(studentId: string, courseId: string): string {
-  const found = get<any>(`SELECT token FROM wa_report_tokens WHERE student_user_id = ? AND course_id = ?`, studentId, courseId);
-  if (found) return found.token;
+export function reportToken(studentId: string, courseId: string, periodDays: number | null = null): string {
+  const found = get<any>(`SELECT token, period_days FROM wa_report_tokens WHERE student_user_id = ? AND course_id = ?`, studentId, courseId);
+  if (found) {
+    if ((found.period_days ?? null) !== (periodDays ?? null)) {
+      run(`UPDATE wa_report_tokens SET period_days = ? WHERE token = ?`, periodDays, found.token);
+    }
+    return found.token;
+  }
   const token = id("rpt").replace(/[^a-zA-Z0-9]/g, "").slice(-18) + Math.random().toString(36).slice(2, 8);
   run(`INSERT INTO wa_report_tokens (token, student_user_id, course_id, note, created_at) VALUES (?,?,?,NULL,?)`,
     token, studentId, courseId, nowIso());
   return token;
 }
 
-/** تقرير الطالب: نفس الأرقام اللي المتغيّرات بتستخدمها */
-export function reportData(studentId: string, courseId: string) {
+/** تقرير الطالب: صفحات كاملة، وكل رقم بيتحسب للفترة المختارة */
+export function reportData(studentId: string, courseId: string, periodDays: number | null = null) {
   const student = get<any>(`SELECT id, full_name, phone FROM users WHERE id = ?`, studentId);
-  const course = get<any>(`SELECT id, title FROM courses WHERE id = ?`, courseId);
+  const course = get<any>(
+    `SELECT c.*, u.full_name AS teacher_name, s.name_ar AS subject_name
+       FROM courses c JOIN users u ON u.id = c.teacher_user_id
+       LEFT JOIN subjects s ON s.id = c.subject_id WHERE c.id = ?`, courseId);
   if (!student || !course) return null;
-  const lectures = ownerLectures("", "admin", courseId);
-  const prog = studentProgress(studentId, lectures);
-  const homework = all<any>(
-    `SELECT a.title, a.lecture_id,
-            (SELECT at.score FROM assessment_attempts at WHERE at.assessment_id = a.id
-              AND at.student_user_id = ? AND at.status = 'graded' ORDER BY at.graded_at DESC LIMIT 1) AS score,
-            (SELECT at.max_score FROM assessment_attempts at WHERE at.assessment_id = a.id
-              AND at.student_user_id = ? AND at.status = 'graded' ORDER BY at.graded_at DESC LIMIT 1) AS max_score
-       FROM assessments a WHERE a.course_id = ? AND a.kind = 'homework' AND a.status != 'archived'
-      ORDER BY a.created_at LIMIT 200`, studentId, studentId, courseId);
+  const allLectures = ownerLectures("", "admin", courseId);
+  const cutoff = periodDays ? new Date(Date.now() - periodDays * 864e5).toISOString() : null;
+  const lectures = cutoff ? allLectures.filter((l) => !l.date || String(l.date) >= cutoff) : allLectures;
+  const prog = studentProgress(studentId, allLectures);
+  const progMap = new Map(prog.rows.map((r) => [r.id, r]));
+
+  const lectureRows = lectures.map((l) => {
+    const r = progMap.get(l.id);
+    return { id: l.id, title: l.title, date: l.date, watched: !!r?.watched, grade: r?.grade ?? null, passed: r?.passed ?? null };
+  });
+
+  const examRows = all<any>(
+    `SELECT a.id, a.title, a.created_at,
+            (SELECT at.score FROM assessment_attempts at WHERE at.assessment_id = a.id AND at.student_user_id = ? AND at.status = 'graded' ORDER BY at.graded_at DESC LIMIT 1) AS score,
+            (SELECT at.max_score FROM assessment_attempts at WHERE at.assessment_id = a.id AND at.student_user_id = ? AND at.status = 'graded' ORDER BY at.graded_at DESC LIMIT 1) AS max_score,
+            (SELECT at.graded_at FROM assessment_attempts at WHERE at.assessment_id = a.id AND at.student_user_id = ? AND at.status = 'graded' ORDER BY at.graded_at DESC LIMIT 1) AS graded_at
+       FROM assessments a
+      WHERE a.course_id = ? AND a.kind = 'exam' AND a.status != 'archived'
+      ORDER BY a.created_at LIMIT 300`, studentId, studentId, studentId, courseId)
+    .filter((e) => !cutoff || String(e.graded_at ?? e.created_at) >= cutoff)
+    .map((e) => ({
+      title: e.title, date: e.graded_at ?? e.created_at,
+      grade: e.score !== null && e.score !== undefined ? `${Math.round(e.score)} من ${Math.round(e.max_score)}` : null,
+      percent: e.score !== null && e.score !== undefined && e.max_score ? Math.round((e.score / e.max_score) * 100) : null,
+      taken: e.score !== null && e.score !== undefined,
+    }));
+
+  const homeworkRows = all<any>(
+    `SELECT a.id, a.title, a.created_at,
+            (SELECT at.score FROM assessment_attempts at WHERE at.assessment_id = a.id AND at.student_user_id = ? AND at.status = 'graded' ORDER BY at.graded_at DESC LIMIT 1) AS score,
+            (SELECT at.max_score FROM assessment_attempts at WHERE at.assessment_id = a.id AND at.student_user_id = ? AND at.status = 'graded' ORDER BY at.graded_at DESC LIMIT 1) AS max_score,
+            (SELECT COUNT(*) FROM assessment_attempts at WHERE at.assessment_id = a.id AND at.student_user_id = ?) AS tries
+       FROM assessments a
+      WHERE a.course_id = ? AND a.kind = 'homework' AND a.status != 'archived'
+      ORDER BY a.created_at LIMIT 300`, studentId, studentId, studentId, courseId)
+    .filter((h) => !cutoff || String(h.created_at) >= cutoff)
+    .map((h) => ({
+      title: h.title, date: h.created_at,
+      submitted: Number(h.tries) > 0,
+      grade: h.score !== null && h.score !== undefined ? `${Math.round(h.score)} من ${Math.round(h.max_score)}` : null,
+    }));
+
   const guardian = get<any>(
     `SELECT u.full_name, u.phone FROM parent_student_links pl JOIN users u ON u.id = pl.parent_user_id
       WHERE pl.student_user_id = ? AND pl.status = 'active' LIMIT 1`, studentId);
-  const total = lectures.length || 1;
-  const avg = prog.last_exam_max ? Math.round((prog.last_exam_grade! / prog.last_exam_max) * 100) : null;
-  const notWatched = prog.rows.filter((r) => !r.watched);
-  const missingHw = homework.filter((h) => h.score === null).length;
-  const note = closingNote({
-    watched: prog.watched, total, behind: prog.behind_count, avg,
-    missingHw, lastExam: prog.last_exam,
-  });
+
+  const watched = lectureRows.filter((l) => l.watched).length;
+  const behind = lectureRows.filter((l) => !l.watched).length;
+  const notPassed = examRows.filter((e) => !e.taken || (e.percent !== null && e.percent < 50)).length;
+  const missingHw = homeworkRows.filter((h) => !h.submitted).length;
+  const graded = examRows.filter((e) => e.percent !== null);
+  const avg = graded.length ? Math.round(graded.reduce((s, e) => s + (e.percent ?? 0), 0) / graded.length) : null;
+  const note = closingNote({ watched, total: lectureRows.length, behind, avg, missingHw, lastExam: prog.last_exam });
+
   return {
-    student, course, guardian: guardian ?? null, lectures: prog.rows, homework,
-    watched: prog.watched, total, behind: prog.behind_count, notWatched,
-    last_exam: prog.last_exam, avg, missingHw, note,
+    student, course, guardian: guardian ?? null,
+    period: periodDays ? `آخر ${periodDays} يوم` : "من بداية الكورس",
+    lectures: lectureRows, exams: examRows, homework: homeworkRows,
+    watched, total: lectureRows.length, behind, notPassed, missingHw, avg,
+    behindFrom: prog.behind_from, lastExam: prog.last_exam, note,
   };
 }
 
@@ -275,7 +319,7 @@ export function buildCampaign(ownerId: string, kind: OwnerKind, cfg: CampaignCon
     const phone = cfg.recipient === "guardian"
       ? normalizePhone(s.guardian_phone)
       : normalizePhone(s.phone);
-    const token = reportToken(s.id, cfg.course_id);
+    const token = reportToken(s.id, cfg.course_id, cfg.filters?.period_days ?? null);
     const body = renderMessage(cfg.message_body, {
       student_name: String(s.full_name ?? "").split(" ")[0],
       course_name: course?.title ?? null,
