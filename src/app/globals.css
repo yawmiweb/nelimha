@@ -1763,11 +1763,8 @@ main > *, .page > *, .page-shell > *, .page-wrap > *, .container > *, .card > *,
   .auth-main .card.card-pad { padding: 18px; }
 }
 
-/* v44: hero art is an empty reserved slot until the Flow artwork exists */
-.hero-art.is-slot {
-  min-height: 340px;
-  background: linear-gradient(160deg, #FBF7FF 0%, #FDFAF5 55%, #FDF1E7 100%);
-  border: 1px dashed #E4D9C8;
-  box-shadow: none;
-}
-@media (max-width: 640px) { .hero-art.is-slot { min-height: 200px; } }
+/* v45: the artwork slot stays reserved in the markup and the media document,
+   but is not drawn until there is artwork to put in it. The hero reads as
+   typography alone; when the artwork lands, drop it in and give the grid its
+   two columns back. */
+.hero-art.is-slot { display: none; }
