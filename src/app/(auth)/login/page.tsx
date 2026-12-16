@@ -9,8 +9,8 @@ export const metadata = { title: "تسجيل الدخول | نِلِمّها" };
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
   const sp = await searchParams;
   return (
-    <div style={{ width: "100%", maxWidth: 880, display: "grid", gap: 18, gridTemplateColumns: "repeat(auto-fit,minmax(min(300px,100%),1fr))" }}>
-      <div className="card card-pad" style={{ padding: 26 }}>
+    <div style={{ width: "100%", maxWidth: 880, minWidth: 0, display: "grid", gap: 18, gridTemplateColumns: "repeat(auto-fit,minmax(min(300px,100%),1fr))" }}>
+      <div className="card card-pad" style={{ padding: 26, minWidth: 0 }}>
         <h1 style={{ fontSize: "1.5rem" }}>تسجيل الدخول</h1>
         <p className="muted small" style={{ marginTop: 4, marginBottom: 18 }}>ادخل برقم الهاتف أو البريد الإلكتروني.</p>
         {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}

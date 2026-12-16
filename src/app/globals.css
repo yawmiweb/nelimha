@@ -1637,3 +1637,10 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .ccard-title { font-size: .86rem; }
 .ccard-avatar { flex: 0 0 auto; }
 @media (max-width: 420px) { .ccard-cta { font-size: .68rem; } .ccard-price, .ccard-price span { font-size: .7rem; } }
+
+/* v36 — كل صفحة تقف في نص الشاشة: منع أي عنصر إنه يفرض عرض أكبر من عموده */
+main, .page, .page-shell, .page-wrap, .container, .stack, .row, .grid-2, .grid-3, .form-grid-1 { min-width: 0; }
+main > *, .page > *, .page-shell > *, .page-wrap > *, .container > *, .card > *, .card-body > * { min-width: 0; }
+[style*="grid-template-columns"] > *, [style*="display: grid"] > * { min-width: 0; }
+[style*="display: grid"][style*="grid-template-columns"] { min-width: 0; }
+.card, .card-pad { overflow-wrap: anywhere; }
