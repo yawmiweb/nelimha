@@ -121,6 +121,11 @@ function ready() {
 /* ===== الواجهة المستخدمة في كل الصفحات ===== */
 export const db: any = {
   get remote() { return REMOTE; },
+  // سكربت البذور بيستخدم db.pragma زي أي كلاينت SQLite عادي.
+  // على Turso مفيش pragma، فبنطنشها؛ محليًا بننفذها على الملف.
+  pragma(sql: string) {
+    if (!REMOTE) localDb().pragma(sql);
+  },
 };
 
 export function all<T = any>(sql: string, ...params: any[]): T[] {
