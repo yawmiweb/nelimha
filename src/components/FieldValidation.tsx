@@ -37,7 +37,10 @@ export function FieldValidation({ initialErrors = {} }: { initialErrors?: Record
           node.setAttribute("data-for", el.name);
           node.id = `err-${el.name}`;
           node.setAttribute("role", "alert");
-          holder.appendChild(node);
+          // الرسالة بتتحط قبل سطر التوضيح عشان مفيش تداخل معاه في أي عرض.
+          const hint = holder.querySelector(":scope > .field-hint");
+          if (hint) holder.insertBefore(node, hint);
+          else holder.appendChild(node);
         }
         node.textContent = message;
         el.classList.add("is-invalid");
