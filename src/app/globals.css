@@ -1049,3 +1049,8 @@ input.input[dir="ltr"] { text-align: left; }
 .d-chips-scroll { flex: 1 1 auto; min-width: 0; }
 .d-seg { max-width: 100%; }
 .d-sticky { overflow: hidden; }
+
+/* v10 — قص أي زيادة أفقية على الموبايل */
+html, body { max-width: 100%; overflow-x: hidden; }
+.container { max-width: 100%; }
+.d-chips-scroll { max-width: 100%; }
