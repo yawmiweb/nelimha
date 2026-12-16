@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, BookOpen, ClipboardCheck, GraduationCap, Lock, Play, ShieldCheck, Ticket, Wallet, MessageCircle, Layers } from "lucide-react";
+import { ArrowLeft, ClipboardCheck, GraduationCap, ShieldCheck, Ticket, Wallet, MessageCircle, Layers } from "lucide-react";
 import { PublicFooter, PublicHeader } from "@/components/PublicChrome";
 import { TestModeBanner } from "@/components/TestModeBanner";
 import { CourseCard } from "@/components/CourseCard";
@@ -13,15 +13,14 @@ export default async function Home() {
       <TestModeBanner slim />
       <PublicHeader />
 
-      {/* الغلاف: جملة واحدة، وزرّين، ومعاها شكل المحاضرة نفسه */}
+      {/* الغلاف: كلام هادي بس، ومكان محجوز للرسمة */}
       <section className="hero">
         <div className="container hero-grid">
           <div className="hero-copy">
             <span className="pill"><GraduationCap size={14} color="#8859FF" /> للثانوية العامة والأزهر والبكالوريا</span>
-            <h1>مذاكرتك كلها في شجرة واحدة واضحة</h1>
+            <h1>مذاكرة الثانوية، مرتّبة في مكان واحد</h1>
             <p className="hero-lead">
-              محاضرات مرتّبة، وكل حاجة جواها لها مكانها: الشرح، الملزمة، الواجب، والامتحان.
-              بتفتح اللي بعده لما تخلّص، فمش بتتوه، ومش بتتأخر.
+              محاضرات وملازم وواجبات وامتحانات في شجرة واحدة، بتفتح بالترتيب.
             </p>
             <div className="row gap-8 wrap" style={{ marginTop: 22 }}>
               <Link href="/signup/student" className="btn btn-primary btn-lg">ابدأ كطالب</Link>
@@ -32,29 +31,7 @@ export default async function Home() {
             </p>
           </div>
 
-          <div className="hero-art" aria-hidden data-slot="landing.hero-visual">
-            <div className="mock-head">
-              <span className="mock-title">المحاضرة الأولى</span>
-              <span className="mock-meta">٣ عناصر</span>
-            </div>
-            <div className="mock-rows">
-              <div className="mock-row">
-                <span className="mock-ico"><Play size={13} /></span>
-                <span className="mock-txt"><b>شرح النهايات</b><i>فيديو · ٢١ دقيقة</i></span>
-                <span className="mock-act">مشاهدة</span>
-              </div>
-              <div className="mock-row">
-                <span className="mock-ico"><BookOpen size={13} /></span>
-                <span className="mock-txt"><b>ملزمة المحاضرة</b><i>ملف PDF · ٨ صفحات</i></span>
-                <span className="mock-act">فتح الملف</span>
-              </div>
-              <div className="mock-row is-locked">
-                <span className="mock-ico"><ClipboardCheck size={13} /></span>
-                <span className="mock-txt"><b>واجب المحاضرة</b><i><Lock size={10} /> يفتح بعد الشرح</i></span>
-                <span className="mock-act" />
-              </div>
-            </div>
-          </div>
+          <div className="hero-art is-slot" aria-hidden data-slot="landing.hero-visual" />
         </div>
       </section>
 
@@ -71,17 +48,17 @@ export default async function Home() {
             <div className="feature">
               <div className="feature-icon" data-slot="landing.student-icon"><Layers size={19} /></div>
               <h3>شجرة محاضرات مش قايمة</h3>
-              <p className="small muted">كل محاضرة مقسّمة لأقسام جواها أقسام، بعمق زي ما المدرس يحب — مش قايمة مسطّحة تتوه فيها.</p>
+              <p className="small muted">كل محاضرة أقسام جواها أقسام، بعمق زي ما المدرس يحب.</p>
             </div>
             <div className="feature">
               <div className="feature-icon"><ShieldCheck size={19} /></div>
               <h3>قفل بيحمي ترتيبك</h3>
-              <p className="small muted">العنصر بيفتح لما اللي قبله يخلص، والقفل قرار المدرس — تقدر تشوف سبب القفل على طول.</p>
+              <p className="small muted">العنصر بيفتح لما اللي قبله يخلص، وسبب القفل مكتوب على طول.</p>
             </div>
             <div className="feature">
               <div className="feature-icon"><ClipboardCheck size={19} /></div>
               <h3>تقرير محاضرة بمحاضرة</h3>
-              <p className="small muted">كل فيديو شوفته، كل واجب سلّمته، وكل امتحان حللته — تقرير تقدر تطبعه وتوريه لأهلك.</p>
+              <p className="small muted">كل فيديو وواجب وامتحان في تقرير واحد تقدر تطبعه.</p>
             </div>
           </div>
         </div>
@@ -100,17 +77,17 @@ export default async function Home() {
             <div className="feature">
               <div className="feature-icon" data-slot="landing.teacher-icon"><Layers size={19} /></div>
               <h3>ابني محتواك زي ما تحب</h3>
-              <p className="small muted">سمّي الأقسام بأسماءك، رتّبها، وحدّد إيه اللي يفتح بعد إيه — من غير ما تحتاج حد.</p>
+              <p className="small muted">سمّي الأقسام بأسماءك وحدّد إيه اللي يفتح بعد إيه.</p>
             </div>
             <div className="feature">
               <div className="feature-icon"><Wallet size={19} /></div>
               <h3>كل جنيه متسجّل</h3>
-              <p className="small muted">مبيعاتك، عمولة المنصة، وصافي اللي هيوصلك — كشف واحد وتاريخ تحويلات.</p>
+              <p className="small muted">مبيعاتك وعمولة المنصة وصافي اللي هيوصلك في كشف واحد.</p>
             </div>
             <div className="feature">
               <div className="feature-icon"><MessageCircle size={19} /></div>
               <h3>طمّن ولي الأمر</h3>
-              <p className="small muted">حملة رسائل جاهزة توصل لولي أمر كل طالب باللي حصل في المحاضرة، من غير ما تكتب كل رسالة.</p>
+              <p className="small muted">رسالة لولي أمر كل طالب باللي حصل في المحاضرة، من غير ما تكتبها.</p>
             </div>
           </div>
         </div>
