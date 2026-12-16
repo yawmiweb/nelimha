@@ -35,11 +35,14 @@ if (!remote) {
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   console.log("[boot] local database:", dbPath);
 } else {
-  let users = 0;
+  let users = null;
   try {
     users = await countUsers();
   } catch (err) {
-    console.error("[boot] turso check failed:", String(err?.message ?? err));
+    // قاعدة البيانات مش موجودة أو الشبكة وقعت: مانمسحش حاجه. البذر بيحصل
+    // بس لما نتأكد إن القاعدة شغالة وفاضية فعلًا.
+    console.error("[boot] turso check failed, refusing to seed:", String(err?.message ?? err));
+    process.exit(1);
   }
   if (users > 0) {
     console.log(`[boot] turso ready with ${users} users`);
