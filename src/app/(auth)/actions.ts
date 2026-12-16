@@ -140,14 +140,16 @@ export async function signupAction(formData: FormData) {
     if (role === "freelancer") {
       const rid = id("vrq");
       const picked = formData.getAll("specialties").map(String);
+      const other = String(formData.get("specialty_other") ?? "").replace(/\s+/g, " ").trim();
       if (picked.length === 0) throw new Error("اختار تخصص واحد على الأقل.");
+      if (picked.includes("fs_free") && !other) throw new Error("اكتب تخصصك لما تختار فريلانسر حر.");
       run(`INSERT INTO freelancer_profiles (user_id, country, specialties_json, years_experience, bio, portfolio_url, status, submitted_at)
            VALUES (?,?,?,?,?,?,?,?)`,
-        userId, String(formData.get("country") ?? "").trim(), JSON.stringify(picked),
+        userId, String(formData.get("country") ?? "").trim(), JSON.stringify(other ? [...picked, other] : picked),
         Number(formData.get("years") ?? 0), String(formData.get("bio") ?? "").trim(),
         String(formData.get("portfolio_url") ?? "").trim(), "pending", nowIso());
       run(`INSERT INTO verification_requests (id, user_id, kind, payload_json, status, created_at) VALUES (?,?,?,?,?,?)`,
-        rid, userId, "freelancer", JSON.stringify({ specialties: picked, years: Number(formData.get("years") ?? 0), country: String(formData.get("country") ?? "") }), "pending", nowIso());
+        rid, userId, "freelancer", JSON.stringify({ specialties: picked, specialty_other: other || null, years: Number(formData.get("years") ?? 0), country: String(formData.get("country") ?? "") }), "pending", nowIso());
     }
     if (role === "academy") {
       run(`INSERT INTO academy_profiles (user_id, name, about, governorate, status, submitted_at) VALUES (?,?,?,?,?,?)`,

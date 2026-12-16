@@ -6,6 +6,7 @@ import { PasswordField } from "@/components/PasswordField";
 import { Alert } from "@/components/ui";
 import { branches, freelancerSpecialties, grades, systems } from "@/lib/catalog";
 import { kashida } from "@/lib/kashida";
+import { FreelancerSpecialties } from "@/components/FreelancerSpecialties";
 
 const TITLES: Record<string, string> = {
   student: "حساب طالب", parent: "حساب ولي أمر", teacher: "حساب مدرس", academy: "حساب أكاديمية",
@@ -156,19 +157,7 @@ export default async function SignupRolePage({ params, searchParams }: { params:
             </div>
             <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
               <span className="label">{kashida("التخصصات")}</span>
-              {[...new Set(specialties.map((sp) => sp.group_ar))].map((group) => (
-                <div key={group} className="check-group">
-                  <div className="check-group-title">{kashida(group)}</div>
-                  <div className="check-grid">
-                    {specialties.filter((sp) => sp.group_ar === group).map((sp) => (
-                      <label key={sp.id} className="check-row">
-                        <input type="checkbox" name="specialties" value={sp.id} />
-                        <span>{kashida(sp.name_ar)}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              ))}
+              <FreelancerSpecialties items={specialties} />
               <span className="field-hint">{kashida("اختار تخصص واحد أو أكتر.")}</span>
             </fieldset>
             <label className="field">
@@ -180,7 +169,7 @@ export default async function SignupRolePage({ params, searchParams }: { params:
                 {kashida("روابط أعمالك")} <span className="label-tag">{kashida("اختياري")}</span>
               </span>
               <input className="input" name="portfolio_url" placeholder="https://..." dir="ltr" />
-              <span className="field-hint">{kashida("معرض أعمالك بيساعد الإدارة على فهم جودة الشغل.")}</span>
+              <span className="field-hint">{kashida("معرض أعمالك بيساعد الإدارة على فهم جودة الشغل، ولو اخترت فريلانسر حر بيساعد في الموافقة.")}</span>
             </label>
           </section>
         )}
