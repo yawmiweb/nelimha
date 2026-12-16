@@ -179,17 +179,28 @@ function ensureDemoIsolation() {
       },
     ]);
   } catch {}
-  // كل حذف في محاولة لوحده: لو جدول مش موجود في قاعدة قديمة، الباقي بيكمل.
-  try { pipeline([{ sql: "UPDATE courses SET academy_user_id = NULL WHERE academy_user_id = 'usr_academy'", params: [] }]); } catch {}
-  try { pipeline([{ sql: "DELETE FROM user_roles WHERE user_id = 'usr_academy'", params: [] }]); } catch {}
-  try { pipeline([{ sql: "DELETE FROM academy_members WHERE academy_user_id = 'usr_academy' OR user_id = 'usr_academy'", params: [] }]); } catch {}
-  try { pipeline([{ sql: "DELETE FROM academy_branches WHERE academy_user_id = 'usr_academy'", params: [] }]); } catch {}
-  try { pipeline([{ sql: "DELETE FROM academy_profiles WHERE user_id = 'usr_academy'", params: [] }]); } catch {}
-  try { pipeline([{ sql: "DELETE FROM verification_requests WHERE user_id = 'usr_academy'", params: [] }]); } catch {}
-  try { pipeline([{ sql: "DELETE FROM user_roles WHERE user_id IN (SELECT id FROM users WHERE id = 'usr_academy')", params: [] }]); } catch {}
-  try { pipeline([{ sql: "DELETE FROM sessions WHERE user_id = 'usr_academy'", params: [] }]); } catch {}
-  try { pipeline([{ sql: "DELETE FROM users WHERE id = 'usr_academy'", params: [] }]); } catch {}
-  try { pipeline([{ sql: "DELETE FROM roles WHERE key = 'academy'", params: [] }]); } catch {}
+  // دور الأكاديمية اتشال من المنصة: بنشيل الحساب التجريبي من كل جدول بيشاور عليه،
+  // وبعدين الحساب نفسه. كل خطوة لوحدها عشان قيد مفتاح واحد مايوقفش الباقي.
+  try {
+    const refs = toObjects(
+      pipeline([
+        {
+          sql: `SELECT m.name AS t, p.name AS c
+                FROM sqlite_master m JOIN pragma_table_info(m.name) p
+                WHERE m.type = 'table'
+                  AND p.name IN ('user_id','owner_user_id','actor_id','student_user_id','teacher_user_id',
+                                 'academy_user_id','reviewer_id','reviewed_by','handled_by','sender_id','uploaded_by')`,
+          params: [],
+        },
+      ])[0]
+    ) as { t: string; c: string }[];
+    for (const r of refs) {
+      try { pipeline([{ sql: `DELETE FROM "${r.t}" WHERE "${r.c}" = 'usr_academy'`, params: [] }]); } catch {}
+    }
+    try { pipeline([{ sql: "DELETE FROM user_roles WHERE user_id = 'usr_academy'", params: [] }]); } catch {}
+    try { pipeline([{ sql: "DELETE FROM users WHERE id = 'usr_academy'", params: [] }]); } catch {}
+    try { pipeline([{ sql: "DELETE FROM roles WHERE key = 'academy'", params: [] }]); } catch {}
+  } catch {}
 }
 
 function ready() {
