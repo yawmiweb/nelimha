@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, GraduationCap, ShieldCheck, Ticket, Layers, Search, BookOpen, LineChart, Users, ClipboardList, LifeBuoy, UserPlus, House } from "lucide-react";
+import { ArrowLeft, GraduationCap, ShieldCheck, Ticket, Layers, Search, BookOpen, LineChart, Users, ClipboardList, LifeBuoy, UserPlus, House, Wallet } from "lucide-react";
 import { PublicFooter, PublicHeader } from "@/components/PublicChrome";
 import { TestModeBanner } from "@/components/TestModeBanner";
 import { CourseCard } from "@/components/CourseCard";
@@ -92,6 +92,12 @@ export default async function Home() {
                 <h4>{kashidaTitle("كتب المدرس وأدواتك توصل للبيت")}</h4>
                 <p className="small muted">{justify("كتب ومذكرات المدرس، وأكواد الكتب، والأدوات المدرسية — توصلك لحد باب البيت.")}</p>
               </article>
+              <article className="benefit">
+                <div className="feature-icon"><Wallet size={19} /></div>
+                <h4>{kashidaTitle("محفظتك تشتغل من غير انتظار")}</h4>
+                <p className="small muted">{justify("اشحن رصيدك مرة، واشتري الكورس على طول من غير ما تستنى موافقة.")}</p>
+                <Link href="/app/student/wallet" className="benefit-link">{kashida("افتح محفظتك")} <ArrowLeft size={14} /></Link>
+              </article>
             </div>
           </div>
 
@@ -144,17 +150,11 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* الباقي: الإدارة — في سطر واحد */}
-      <section className="section">
+      {/* الإدارة: سطر واحد رفيع، مش باند لوحده */}
+      <section className="section is-strip">
         <div className="container">
-          <div className="section-title">
-            <div>
-              <span className="section-eyebrow">{kashida("وللباقي")}</span>
-              <h2>{kashida("الإدارة")}</h2>
-            </div>
-          </div>
           <ul className="plain-list">
-            <li><GraduationCap size={17} /><span><b>{kashida("إدارة بتراجع وبتقرر")}</b> — {justify("كل طلب بيتفتح بملفه كامل قبل القرار، والقرار متسجّل بمين وامتى.")}</span></li>
+            <li><GraduationCap size={17} /><span><b>{kashida("الإدارة بتراجع وبتقرر")}</b> — {justify("كل طلب بيتفتح بملفه كامل قبل القرار، والقرار متسجّل بمين وامتى.")}</span></li>
           </ul>
         </div>
       </section>

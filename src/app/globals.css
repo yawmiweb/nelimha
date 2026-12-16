@@ -1848,3 +1848,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #8859FF; outline-offs
 .feature-group-title::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--line); }
 .benefit h4 { font-size: 1rem; line-height: 1.5; margin: 0; font-weight: 600; }
 @media (max-width: 640px) { .feature-group-title { font-size: .9rem; } .feature-group { margin-top: 22px; } }
+
+/* v56: باند الإدارة بقى سطر رفيع — كان عنوان لوحده وسطر واحد، فكان بيبان كفراغ. */
+.section.is-strip { padding-top: 18px; padding-bottom: 18px; }
+.section.is-strip .plain-list li { background: transparent; border: 0; padding: 0; }
