@@ -370,3 +370,32 @@ CREATE TABLE IF NOT EXISTS media_blobs (
   asset_id TEXT PRIMARY KEY REFERENCES media_assets(id) ON DELETE CASCADE,
   data BLOB NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS wa_connections (
+  owner_user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  owner_kind TEXT NOT NULL,
+  phone TEXT, waba_id TEXT, phone_number_id TEXT,
+  status TEXT NOT NULL DEFAULT 'disconnected',
+  connected_at TEXT, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS wa_messages (
+  id TEXT PRIMARY KEY, owner_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  key TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL,
+  audience TEXT NOT NULL DEFAULT 'student', is_on INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS wa_automations (
+  id TEXT PRIMARY KEY, owner_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  course_id TEXT, trigger_key TEXT NOT NULL, timing TEXT,
+  audience_filter TEXT, recipient TEXT NOT NULL DEFAULT 'student',
+  message_id TEXT, is_on INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS wa_log (
+  id TEXT PRIMARY KEY, owner_user_id TEXT NOT NULL, student_user_id TEXT NOT NULL,
+  message_id TEXT, channel TEXT NOT NULL, body TEXT NOT NULL,
+  status TEXT NOT NULL, sent_at TEXT NOT NULL, error TEXT
+);
+CREATE TABLE IF NOT EXISTS wa_optins (
+  phone TEXT PRIMARY KEY, user_id TEXT, source TEXT,
+  opted_in_at TEXT NOT NULL, opted_out_at TEXT
+);

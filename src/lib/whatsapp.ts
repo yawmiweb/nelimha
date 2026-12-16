@@ -1,0 +1,68 @@
+/**
+ * رسائل المتابعة على واتساب.
+ * المتغيّرات بتتحسب لكل طالب وقت الإرسال، وأي قيمة ناقصة بترجع نص مفهوم
+ * بدل ما تطلع للطالب أو لولي الأمر كأنها /اسم_المتغير.
+ */
+
+export interface WaVariable {
+  key: string;
+  label: string;
+  sample: string;
+}
+
+export const WA_VARIABLES: WaVariable[] = [
+  { key: "student_name", label: "اسم الطالب", sample: "يوسف" },
+  { key: "course_name", label: "اسم الكورس", sample: "الرياضيات — التفاضل والتكامل" },
+  { key: "lecture_name", label: "اسم المحاضرة", sample: "المحاضرة الخامسة عشرة" },
+  { key: "lecture_date", label: "تاريخ المحاضرة", sample: "الخميس ١٨ ديسمبر" },
+  { key: "last_exam_grade", label: "درجة آخر امتحان", sample: "٧ من ١٠" },
+  { key: "last_exam_name", label: "اسم آخر امتحان", sample: "امتحان المحاضرة الرابعة" },
+  { key: "behind_lectures", label: "عدد المحاضرات المتأخرة", sample: "٣ محاضرات" },
+  { key: "missing_homework", label: "واجب مش مسلَّم", sample: "واجب المحاضرة الرابعة" },
+  { key: "progress_percent", label: "نسبة التقدم", sample: "٦٥٪" },
+  { key: "report_30", label: "تقرير آخر ٣٠ يوم", sample: "حضر ٦ محاضرات من ٨، ومتوسط الدرجات ٧٢٪" },
+  { key: "report_90", label: "تقرير آخر ٩٠ يوم", sample: "حضر ١٧ محاضرة من ٢٤، ومتوسط الدرجات ٦٨٪" },
+  { key: "teacher_name", label: "اسم المدرس", sample: "أ. محمود الشريف" },
+  { key: "platform_name", label: "اسم المنصة", sample: "نِلِمّها" },
+  { key: "guardian_name", label: "اسم ولي الأمر", sample: "سامي" },
+];
+
+/** بدائل مفهومة لما القيمة تكون مش موجودة */
+const FALLBACKS: Record<string, string> = {
+  student_name: "الطالب",
+  course_name: "الكورس",
+  lecture_name: "المحاضرة",
+  lecture_date: "الموعد الجاي",
+  last_exam_grade: "لسه مفيش درجة",
+  last_exam_name: "الامتحان الأخير",
+  behind_lectures: "مفيش تأخير",
+  missing_homework: "مفيش واجب متأخر",
+  progress_percent: "٠٪",
+  report_30: "مفيش بيانات كفاية لآخر ٣٠ يوم",
+  report_90: "مفيش بيانات كفاية لآخر ٩٠ يوم",
+  teacher_name: "المدرس",
+  platform_name: "نِلِمّها",
+  guardian_name: "حضرتك",
+};
+
+export function renderMessage(body: string, values: Record<string, string | null | undefined>): string {
+  return String(body ?? "").replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_m, key: string) => {
+    const v = values[key];
+    if (v !== null && v !== undefined && String(v).trim() !== "") return String(v);
+    return FALLBACKS[key] ?? "";
+  });
+}
+
+export const WA_TRIGGERS: { key: string; label: string }[] = [
+  { key: "before_lecture", label: "قبل المحاضرة" },
+  { key: "after_exam", label: "بعد الامتحان" },
+  { key: "absence", label: "عند الغياب" },
+  { key: "missed_homework", label: "واجب مش مسلَّم" },
+  { key: "weekly", label: "تقرير أسبوعي" },
+];
+
+export const WA_RECIPIENTS: { key: string; label: string }[] = [
+  { key: "student", label: "الطالب" },
+  { key: "guardian", label: "ولي الأمر" },
+  { key: "both", label: "الاتنين" },
+];
