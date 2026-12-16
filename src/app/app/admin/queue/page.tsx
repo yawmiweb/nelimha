@@ -6,10 +6,13 @@ import { fmtDateTime } from "@/lib/format";
 
 export default async function QueuePage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const sp = await searchParams;
-  await requireRoles(["admin"], "/app/admin/queue");
+  const admin = await requireRoles(["admin"], "/app/admin/queue");
+  // جلسة تجريبية: طلبات الحسابات التجريبية بس — مفيش أي متقدم حقيقي.
+  const demoFilter = admin.is_demo ? "WHERE u.is_demo = 1" : "";
   const requests = all<any>(
     `SELECT v.*, u.full_name, u.phone, u.email FROM verification_requests v
-     JOIN users u ON u.id = v.user_id ORDER BY CASE WHEN v.status = 'pending' THEN 0 ELSE 1 END, v.created_at DESC LIMIT 60`
+     JOIN users u ON u.id = v.user_id ${demoFilter}
+     ORDER BY CASE WHEN v.status = 'pending' THEN 0 ELSE 1 END, v.created_at DESC LIMIT 60`
   );
   const pending = requests.filter((r) => r.status === "pending");
   const decided = requests.filter((r) => r.status !== "pending");

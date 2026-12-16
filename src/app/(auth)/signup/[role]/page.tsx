@@ -218,8 +218,10 @@ export default async function SignupRolePage({ params, searchParams }: { params:
 
         <SubmitButton className="btn btn-primary btn-lg btn-block" pendingText="بيتبعت…">{kashida("إرسال طلب إنشاء الحساب")}</SubmitButton>
       </form>
-      <p className="small muted" style={{ marginTop: 14 }}>
-        <Link href="/signup">{kashida("تغيير نوع الحساب")}</Link> · <Link href="/login">{kashida("لدي حساب")}</Link>
+      <p className="small" style={{ marginTop: 14, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+        <Link href="/login" className="link-strong">{kashida("لدي حساب")}</Link>
+        <span className="muted" aria-hidden>·</span>
+        <Link href="/signup" className="link-quiet">{kashida("تغيير نوع الحساب")}</Link>
       </p>
     </div>
   );

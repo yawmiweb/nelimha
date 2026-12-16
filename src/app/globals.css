@@ -1984,3 +1984,7 @@ input[type="password"], input[type="tel"], input[type="email"], input[type="numb
 .sel-option .choice-tick { width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid var(--line-2); display: inline-flex; align-items: center; justify-content: center; color: #fff; flex: 0 0 auto; }
 .sel-option .choice-tick.is-on { background: var(--primary); border-color: var(--primary); }
 @media (max-width: 640px) { .sel-panel-multi { max-height: 260px; } }
+
+/* ===== v69: ترتيب روابط تحت زر التسجيل ===== */
+.link-strong { color: var(--primary); font-weight: 700; }
+.link-quiet { color: var(--muted); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }

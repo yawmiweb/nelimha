@@ -135,11 +135,57 @@ function ensureColumns() {
   try { pipeline([{ sql: "CREATE TABLE IF NOT EXISTS media_blobs (asset_id TEXT PRIMARY KEY, data BLOB NOT NULL)", params: [] }]); } catch {}
 }
 
+/* ===== عزل النسخة التجريبية ===== */
+// الحسابات المزروعة بتتعلّم كـ demo على مستوى البيانات (مش بالاسم)،
+// وجلسة demo بتشوف بيانات demo بس. ومستند الهوية التجريبي بيتزرع مرة واحدة.
+const DEMO_USER_IDS = ["usr_student", "usr_student2", "usr_student3", "usr_teacher", "usr_teacher2", "usr_parent", "usr_admin", "usr_support", "usr_team", "usr_academy"];
+const DEMO_PDF = [
+  "%PDF-1.4",
+  "1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj",
+  "2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj",
+  "3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 420 260]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj",
+  "4 0 obj<</Length 120>>stream",
+  "BT /F1 18 Tf 40 170 Td (SAMPLE DOCUMENT) Tj ET",
+  "BT /F1 11 Tf 40 140 Td (Demo only - not a real ID.) Tj ET",
+  "BT /F1 11 Tf 40 120 Td (Generated placeholder for testing.) Tj ET",
+  "endstream endobj",
+  "5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj",
+  "trailer<</Root 1 0 R>>",
+  "%%EOF",
+].join("\n");
+
+function ensureDemoIsolation() {
+  const now = new Date().toISOString();
+  const pdf = Buffer.from(DEMO_PDF, "latin1");
+  try {
+    pipeline([
+      { sql: "ALTER TABLE users ADD COLUMN is_demo INTEGER NOT NULL DEFAULT 0", params: [] },
+    ]);
+  } catch {}
+  try {
+    pipeline([
+      { sql: `UPDATE users SET is_demo = 1 WHERE id IN (${DEMO_USER_IDS.map(() => "?").join(",")})`, params: DEMO_USER_IDS },
+      {
+        sql: `INSERT OR IGNORE INTO media_assets (id, owner_user_id, kind, access_policy, course_id, storage_path, mime, byte_size, original_name, created_at)
+              VALUES ('ast_demo_sample', 'usr_admin', 'pdf', 'private', NULL, '/demo/sample.pdf', 'application/pdf', ?, 'نموذج مستند تجريبي.pdf', ?)`,
+        params: [pdf.length, now],
+      },
+      { sql: `INSERT OR REPLACE INTO media_blobs (asset_id, data) VALUES ('ast_demo_sample', ?)`, params: [pdf] },
+      {
+        sql: `UPDATE verification_requests SET document_asset_id = 'ast_demo_sample'
+              WHERE user_id = 'usr_student3' AND status = 'pending' AND (document_asset_id IS NULL OR document_asset_id = '')`,
+        params: [],
+      },
+    ]);
+  } catch {}
+}
+
 function ready() {
   if (global.__nelimha_ready) return;
   if (REMOTE) {
     applySchema();
     ensureColumns();
+    ensureDemoIsolation();
   }
   global.__nelimha_ready = true;
 }

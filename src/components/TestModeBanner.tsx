@@ -20,7 +20,7 @@ export function TestModeBanner({ compact = false, slim = false }: { compact?: bo
       >
         <TriangleAlert size={compact ? 17 : 20} style={{ flex: "0 0 auto", marginTop: 2 }} />
         {slim ? (
-          <strong style={{ fontSize: "0.78rem", lineHeight: 1.5 }}>نسخة تجريبية للعرض — بيانات وهمية</strong>
+          <strong style={{ fontSize: "0.78rem", lineHeight: 1.5 }}>نسخة تجريبية للعرض — بيانات وهمية، محفوظة على قاعدة بيانات خارجية ومش بتتمسح بإعادة التشغيل</strong>
         ) : (
         <div style={{ display: "grid", gap: 2 }}>
           <strong style={{ fontSize: compact ? "0.82rem" : "0.9rem" }}>
