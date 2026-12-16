@@ -1,11 +1,12 @@
+import { BRAND } from "@/brand/config";
 import type { Metadata, Viewport } from "next";
 import "./fonts.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+  title: `${BRAND.nameAr} | ${BRAND.tagline}`,
   description: "منصة تعليمية للثانوية المصرية: كورسات، محاضرات، واجبات وامتحانات مصورة، تصحيح ونتائج، ومتابعة لولي الأمر.",
-  applicationName: "نِلِمّها",
+  applicationName: BRAND.nameAr,
   manifest: "/manifest.webmanifest",
 };
 export const viewport: Viewport = {

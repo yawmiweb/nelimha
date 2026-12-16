@@ -8,6 +8,7 @@ import {
   publishAssessment, startAttempt, saveAnswer, submitAttempt,
 } from "../src/lib/assessment.ts";
 import { notify, audit } from "../src/lib/system.ts";
+import { ADMIN_IDENTITY } from "../src/brand/config.ts";
 
 const PW = hashPassword("Nelimha!2026");
 const day = 864e5;
@@ -134,7 +135,7 @@ function user(o: { id: string; name: string; phone: string; email: string; roles
   return o.id;
 }
 
-const uAdmin = user({ id: "usr_admin", name: "إدارة نِلِمّها", phone: "01000000099", email: "admin@demo.nelimha.app", roles: [["admin"]] });
+const uAdmin = user({ id: "usr_admin", name: ADMIN_IDENTITY.name, phone: ADMIN_IDENTITY.phone, email: ADMIN_IDENTITY.email, roles: [["admin"]] });
 const uSupport = user({ id: "usr_support", name: "فريق دعم نِلِمّها", phone: "01000000098", email: "support@demo.nelimha.app", roles: [["support"]] });
 const uTeacher = user({ id: "usr_teacher", name: "أ. محمود الشريف", phone: "01000000010", email: "teacher@demo.nelimha.app", roles: [["teacher"]] });
 const uTeacher2 = user({ id: "usr_teacher2", name: "أ. هدى منصور", phone: "01000000011", email: "teacher2@demo.nelimha.app", roles: [["teacher"]] });
