@@ -150,21 +150,51 @@ export const db: any = {
   },
 };
 
+/* ===== كاش قراءة قصير: كل استعلام = عملية curl + رحلة لـ Turso،
+   فتكرار نفس الاستعلام في نفس الصفحة كان بيكلّف ثواني. الكاش بيتفضى مع أي كتابة. ===== */
+const READ_TTL_MS = 15000;
+const readCache = new Map<string, { t: number; v: any }>();
+function cacheKey(sql: string, params: any[]) {
+  return params.length ? `${sql}\u0000${JSON.stringify(params)}` : sql;
+}
+function cacheGet<T>(k: string): T | undefined {
+  const hit = readCache.get(k);
+  if (!hit) return undefined;
+  if (Date.now() - hit.t > READ_TTL_MS) { readCache.delete(k); return undefined; }
+  return hit.v as T;
+}
+function cacheSet(k: string, v: any) {
+  if (readCache.size > 4000) readCache.clear();
+  readCache.set(k, { t: Date.now(), v });
+}
+export function cacheClear() { readCache.clear(); }
+
 export function all<T = any>(sql: string, ...params: any[]): T[] {
   if (!REMOTE) return localDb().prepare(sql).all(...params) as T[];
   ready();
-  return toObjects(pipeline([{ sql, params }])[0]) as T[];
+  const k = cacheKey(sql, params);
+  const hit = cacheGet<T[]>(k);
+  if (hit) return hit;
+  const rows = toObjects(pipeline([{ sql, params }])[0]) as T[];
+  cacheSet(k, rows);
+  return rows;
 }
 
 export function get<T = any>(sql: string, ...params: any[]): T | undefined {
   if (!REMOTE) return localDb().prepare(sql).get(...params) as T | undefined;
   ready();
-  return (toObjects(pipeline([{ sql, params }])[0])[0] ?? undefined) as T | undefined;
+  const k = cacheKey(sql, params);
+  const hit = cacheGet<T | undefined>(k);
+  if (hit !== undefined) return hit;
+  const row = (toObjects(pipeline([{ sql, params }])[0])[0] ?? undefined) as T | undefined;
+  cacheSet(k, row);
+  return row;
 }
 
 export function run(sql: string, ...params: any[]) {
   if (!REMOTE) return localDb().prepare(sql).run(...params);
   ready();
+  readCache.clear();
   const res = pipeline([{ sql, params }])[0];
   return {
     changes: res?.affected_row_count ?? 0,

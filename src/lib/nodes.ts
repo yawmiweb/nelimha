@@ -90,9 +90,16 @@ export function lectureTree(lectureId: string, studentId: string | null): LNode[
   const { doneItems, doneAssess } = studentId ? completionSets(lectureId, studentId) : { doneItems: new Set(), doneAssess: new Set() };
   const views = new Map<string, number>();
   if (studentId) {
-    all<any>(`SELECT content_item_id, COUNT(DISTINCT user_id) v FROM content_completions GROUP BY content_item_id`)
+    all<any>(`SELECT cc.content_item_id, COUNT(DISTINCT cc.user_id) v FROM content_completions cc
+              JOIN lecture_nodes n ON n.content_item_id = cc.content_item_id
+              WHERE n.lecture_id = ? GROUP BY cc.content_item_id`, lectureId)
       .forEach((r) => views.set(r.content_item_id, Number(r.v)));
   }
+  // مدد الفيديوهات كلها باستعلام واحد بدل استعلام لكل عقدة
+  const durations = new Map<string, any>();
+  all<any>(`SELECT id, duration_sec FROM content_items WHERE id IN (
+              SELECT content_item_id FROM lecture_nodes WHERE lecture_id = ? AND content_item_id IS NOT NULL)`, lectureId)
+    .forEach((r) => durations.set(r.id, r.duration_sec));
   const lecture = get<any>(`SELECT open_all FROM lectures WHERE id = ?`, lectureId);
   const openAll = Number(lecture?.open_all ?? 0) === 1;
   const build = (parentId: string | null): LNode[] => {
@@ -110,7 +117,7 @@ export function lectureTree(lectureId: string, studentId: string | null): LNode[
           : prevIncomplete.type === "exam" ? `خلّص «${prevIncomplete.title}» الأول عشان يفتح`
           : `افتح «${prevIncomplete.title}» الأول عشان يفتح`
         : null;
-      const item = r.content_item_id ? get<any>(`SELECT duration_sec FROM content_items WHERE id = ?`, r.content_item_id) : null;
+      const item = r.content_item_id ? { duration_sec: durations.get(r.content_item_id) ?? null } : null;
       const node: LNode = {
         id: r.id, lecture_id: r.lecture_id, parent_id: r.parent_id ?? null, position: Number(r.position),
         title: cleanTitle(r.title), type: r.type, content_item_id: r.content_item_id ?? null,
