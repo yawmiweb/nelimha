@@ -1043,3 +1043,9 @@ input.input[dir="ltr"] { text-align: left; }
   .crs-progress { min-width: 0; align-items: flex-start; }
   .item-lock { max-width: 52%; font-size: .64rem; }
 }
+
+/* v9 — منع أي تمرير أفقي على الموبايل */
+.d-row { overflow: hidden; }
+.d-chips-scroll { flex: 1 1 auto; min-width: 0; }
+.d-seg { max-width: 100%; }
+.d-sticky { overflow: hidden; }
