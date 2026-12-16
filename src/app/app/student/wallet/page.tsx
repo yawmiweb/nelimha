@@ -27,7 +27,7 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
       <div className="card card-pad" style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
         <div>
           <div className="small muted">رصيدك الحالي</div>
-          <div style={{ fontSize: 30, fontWeight: 700, color: "var(--primary)" }}><Money cents={balance} /></div>
+          <div style={{ fontSize: 30, fontWeight: 700, color: "var(--primary)" }}>{Math.round(balance / 100)} ج.م</div>
         </div>
         <Link href="/app/student/courses" className="btn btn-outline">كورساتي</Link>
       </div>
