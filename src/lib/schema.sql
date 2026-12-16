@@ -414,3 +414,44 @@ CREATE TABLE IF NOT EXISTS announcement_views (
   seen_count INTEGER NOT NULL DEFAULT 0, last_seen_at TEXT,
   PRIMARY KEY (announcement_id, user_id)
 );
+
+-- ===== حملات واتساب اليدوية + تقرير الطالب =====
+CREATE TABLE IF NOT EXISTS wa_campaigns (
+  id TEXT PRIMARY KEY,
+  owner_user_id TEXT NOT NULL,
+  title TEXT NOT NULL DEFAULT '',
+  course_id TEXT,
+  recipient TEXT NOT NULL DEFAULT 'student',   -- student | guardian
+  mode TEXT NOT NULL DEFAULT 'behind',         -- broadcast | latest | behind
+  lecture_id TEXT,
+  message_body TEXT NOT NULL DEFAULT '',
+  filters_json TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS wa_campaign_sends (
+  id TEXT PRIMARY KEY,
+  campaign_id TEXT NOT NULL,
+  student_user_id TEXT NOT NULL,
+  target_kind TEXT NOT NULL DEFAULT 'student',
+  target_phone TEXT,
+  body TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'sent',          -- sent | replied
+  sent_at TEXT NOT NULL,
+  reply_at TEXT,
+  UNIQUE (campaign_id, student_user_id, target_kind)
+);
+CREATE TABLE IF NOT EXISTS wa_presets (
+  id TEXT PRIMARY KEY,
+  owner_user_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  filters_json TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS wa_report_tokens (
+  token TEXT PRIMARY KEY,
+  student_user_id TEXT NOT NULL,
+  course_id TEXT NOT NULL,
+  note TEXT,
+  created_at TEXT NOT NULL
+);

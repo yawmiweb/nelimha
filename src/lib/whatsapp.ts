@@ -15,8 +15,7 @@ export const WA_VARIABLES: WaVariable[] = [
   { key: "course_name", label: "اسم الكورس", sample: "الرياضيات — التفاضل والتكامل" },
   { key: "lecture_name", label: "اسم المحاضرة", sample: "المحاضرة الخامسة عشرة" },
   { key: "lecture_date", label: "تاريخ المحاضرة", sample: "الخميس ١٨ ديسمبر" },
-  { key: "last_exam_grade", label: "درجة آخر امتحان", sample: "٧ من ١٠" },
-  { key: "last_exam_name", label: "اسم آخر امتحان", sample: "امتحان المحاضرة الرابعة" },
+  { key: "last_exam", label: "آخر امتحان (الاسم والدرجة)", sample: "امتحان المحاضرة الرابعة — ٧ من ١٠" },
   { key: "behind_lectures", label: "عدد المحاضرات المتأخرة", sample: "٣ محاضرات" },
   { key: "missing_homework", label: "واجب مش مسلَّم", sample: "واجب المحاضرة الرابعة" },
   { key: "progress_percent", label: "نسبة التقدم", sample: "٦٥٪" },
@@ -25,6 +24,7 @@ export const WA_VARIABLES: WaVariable[] = [
   { key: "teacher_name", label: "اسم المدرس", sample: "أ. محمود الشريف" },
   { key: "platform_name", label: "اسم المنصة", sample: "نِلِمّها" },
   { key: "guardian_name", label: "اسم ولي الأمر", sample: "سامي" },
+  { key: "report_link", label: "لينك تقرير الطالب", sample: "https://nelimha.onrender.com/r/xxxx" },
 ];
 
 /** بدائل مفهومة لما القيمة تكون مش موجودة */
@@ -33,8 +33,7 @@ const FALLBACKS: Record<string, string> = {
   course_name: "الكورس",
   lecture_name: "المحاضرة",
   lecture_date: "الموعد الجاي",
-  last_exam_grade: "لسه مفيش درجة",
-  last_exam_name: "الامتحان الأخير",
+  last_exam: "لسه مفيش امتحان متصحح",
   behind_lectures: "مفيش تأخير",
   missing_homework: "مفيش واجب متأخر",
   progress_percent: "٠٪",
@@ -43,6 +42,7 @@ const FALLBACKS: Record<string, string> = {
   teacher_name: "المدرس",
   platform_name: "نِلِمّها",
   guardian_name: "حضرتك",
+  report_link: "",
 };
 
 export function renderMessage(body: string, values: Record<string, string | null | undefined>): string {
