@@ -1708,3 +1708,9 @@ main > *, .page > *, .page-shell > *, .page-wrap > *, .container > *, .card > *,
 @media (max-width: 899px) {
   .hero-art { justify-self: center; }
 }
+
+/* v40 — الصفحات العامة على الكمبيوتر: عمود بعرض احترافي في نص الشاشة */
+@media (min-width: 900px) {
+  .container { max-width: 1180px; margin-inline: auto; padding-inline: 24px; }
+  .hero .container, .section .container, .site-footer .container { width: 100%; }
+}
