@@ -529,9 +529,12 @@ INSERT OR IGNORE INTO freelancer_specialties (id, name_ar, group_ar, sort) VALUE
   ('fs_proof', 'تدقيق لغوي للملازم والامتحانات', 'مساندة تعليمية', 17),
   ('fs_translate', 'ترجمة محتوى تعليمي', 'مساندة تعليمية', 18),
   ('fs_marking', 'تصحيح امتحانات وأوراق', 'مساندة تعليمية', 19),
-  ('fs_marketing', 'ماركتينج وتسويق تعليمي', 'تسويق وتقنية', 20),
-  ('fs_lms', 'إدارة منصة تعليمية (LMS)', 'تسويق وتقنية', 21);
-DELETE FROM freelancer_specialties WHERE id NOT IN ('fs_free', 'fs_books', 'fs_graphic', 'fs_print', 'fs_shipping', 'fs_video', 'fs_motion', 'fs_studio', 'fs_voice', 'fs_audio', 'fs_script', 'fs_slides', 'fs_iddesign', 'fs_elearning', 'fs_scireview', 'fs_worksheets', 'fs_assistant', 'fs_proof', 'fs_translate', 'fs_marking', 'fs_marketing', 'fs_lms');
+  ('fs_support', 'خدمة عملاء ورد على الطلاب', 'مساندة تعليمية', 20),
+  ('fs_social', 'إدارة صفحات السوشيال ميديا', 'تسويق وتقنية', 21),
+  ('fs_marketing', 'ماركتينج وتسويق تعليمي', 'تسويق وتقنية', 22),
+  ('fs_lms', 'إدارة منصة تعليمية (LMS)', 'تسويق وتقنية', 23),
+  ('fs_free', 'فريلانسر حر', 'أخرى', 24);
+DELETE FROM freelancer_specialties WHERE id NOT IN ('fs_books', 'fs_graphic', 'fs_print', 'fs_shipping', 'fs_video', 'fs_motion', 'fs_studio', 'fs_voice', 'fs_audio', 'fs_script', 'fs_slides', 'fs_iddesign', 'fs_elearning', 'fs_scireview', 'fs_worksheets', 'fs_assistant', 'fs_proof', 'fs_translate', 'fs_marking', 'fs_support', 'fs_social', 'fs_marketing', 'fs_lms', 'fs_free');
 
 CREATE TABLE IF NOT EXISTS freelancer_profiles (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
