@@ -10,7 +10,9 @@ import path from "node:path";
 
 const URL_BASE = (process.env.TURSO_DATABASE_URL ?? "").replace(/^libsql:\/\//, "https://");
 const TOKEN = process.env.TURSO_AUTH_TOKEN ?? "";
-const REMOTE = Boolean(URL_BASE && TOKEN) && process.env.TURSO_ENABLED !== "0";
+// وجود العنوان والتوكن كفاية. مفيش سبب إن علامة TURSO_ENABLED تقدر توقف
+// الاتصال بقاعدة البيانات المستضافة في التشغيل.
+const REMOTE = Boolean(URL_BASE && TOKEN);
 const DB_PATH = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "nelimha.db");
 
 declare global {

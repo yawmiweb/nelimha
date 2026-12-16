@@ -17,6 +17,10 @@ export async function GET() {
   }
   return NextResponse.json({
     store: db.remote ? "turso" : "local-file",
+    hasUrl: Boolean(process.env.TURSO_DATABASE_URL),
+    hasToken: Boolean(process.env.TURSO_AUTH_TOKEN),
+    urlHost: (process.env.TURSO_DATABASE_URL ?? "").replace(/^libsql:\/\//, "https://").replace(/^https:\/\//, "").split("/")[0] || null,
+    enabledFlag: process.env.TURSO_ENABLED ?? null,
     users,
     announcements,
     error,
