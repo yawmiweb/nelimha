@@ -822,3 +822,7 @@ input.input[dir="ltr"] { text-align: left; }
   .page-title { font-size: 1.25rem; }
   .table-wrap { overflow-x: auto; }
 }
+
+/* زر الدعم العائم اتشال: الدعم موجود في القائمة وفي صفحة الكورس،
+   وكان بيغطي محتوى الصفحة على الموبايل (فصول الفيديو مثلًا). */
+.support-bubble { display: none !important; }
