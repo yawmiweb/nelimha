@@ -6,6 +6,9 @@ import { PasswordField } from "@/components/PasswordField";
 import { Alert } from "@/components/ui";
 import { branches, freelancerSpecialties, governorates, grades, systems } from "@/lib/catalog";
 import { Select } from "@/components/Select";
+import { AcademicFields } from "@/components/AcademicFields";
+import { DocumentDropzone } from "@/components/DocumentDropzone";
+import { FieldValidation } from "@/components/FieldValidation";
 import { kashida } from "@/lib/kashida";
 import { FreelancerSpecialties } from "@/components/FreelancerSpecialties";
 
@@ -22,9 +25,15 @@ const SUBS: Record<string, string> = {
   freelancer: "بعد التسجيل بيتراجع حسابك خلال 48 ساعة، ومش بتظهر في السوق قبل الاعتماد.",
 };
 
-export default async function SignupRolePage({ params, searchParams }: { params: Promise<{ role: string }>; searchParams: Promise<{ error?: string }> }) {
+function parseErrs(raw?: string): Record<string, string> {
+  if (!raw) return {};
+  try { return JSON.parse(raw) as Record<string, string>; } catch { return {}; }
+}
+
+export default async function SignupRolePage({ params, searchParams }: { params: Promise<{ role: string }>; searchParams: Promise<{ error?: string; errs?: string }> }) {
   const { role } = await params;
   const sp = await searchParams;
+  const errs = parseErrs(sp.errs);
   if (!TITLES[role]) notFound();
   const sys = systems();
   const grd = grades();
@@ -32,9 +41,6 @@ export default async function SignupRolePage({ params, searchParams }: { params:
   const specialties = freelancerSpecialties();
   const govs = governorates();
   const govOptions = [{ value: "", label: "اختار المحافظة" }, ...govs.map((g) => ({ value: g.id, label: g.name_ar }))];
-  const systemOptions = [{ value: "", label: "اختار النظام" }, ...sys.map((x) => ({ value: x.id, label: x.name_ar }))];
-  const gradeOptions = [{ value: "", label: "اختار الصف" }, ...grd.map((g) => ({ value: g.id, label: `${g.system_name} — ${g.name_ar}`, group: g.system_name }))];
-  const branchOptions = [{ value: "", label: "بدون تحديد" }, ...brn.map((b) => ({ value: b.id, label: b.name_ar, group: `${b.system_name} — ${b.grade_name}` }))];
   const isStudent = role === "student";
 
   return (
@@ -43,7 +49,8 @@ export default async function SignupRolePage({ params, searchParams }: { params:
       <p className="muted small" style={{ marginTop: 4, marginBottom: 18 }}>{kashida(SUBS[role])}</p>
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
 
-      <form action={signupAction} className="form-grid-1">
+      <form action={signupAction} className="form-grid-1" encType="multipart/form-data" data-validate noValidate>
+        <FieldValidation initialErrors={errs} />
         <input type="hidden" name="role" value={role} />
         <p className="field-note">{kashida("كل الحقول مطلوبة إلا اللي مكتوب جنبها اختياري.")}</p>
 
@@ -81,21 +88,12 @@ export default async function SignupRolePage({ params, searchParams }: { params:
         {isStudent && (
           <section className="form-section">
             <h2 className="form-section-title">{kashida("الدراسة")}</h2>
+            <AcademicFields
+              systems={sys.map((x) => ({ id: x.id, name_ar: x.name_ar }))}
+              grades={grd.map((g) => ({ id: g.id, system_id: g.system_id, name_ar: g.name_ar }))}
+              branches={brn.map((b) => ({ id: b.id, grade_level_id: b.grade_level_id, name_ar: b.name_ar }))}
+            />
             <div className="form-grid">
-              <div className="field">
-                <span className="label">{kashida("النظام التعليمي")}</span>
-                <Select name="system_id" options={systemOptions} placeholder="اختار النظام" />
-              </div>
-              <div className="field">
-                <span className="label">{kashida("الصف")}</span>
-                <Select name="grade_id" options={gradeOptions} placeholder="اختار الصف" />
-              </div>
-              <div className="field">
-                <span className="label">
-                  {kashida("الشعبة / المسار")} <span className="label-tag">{kashida("اختياري")}</span>
-                </span>
-                <Select name="branch_id" options={branchOptions} placeholder="بدون تحديد" />
-              </div>
               <div className="field">
                 <span className="label">{kashida("المحافظة")}</span>
                 <Select name="governorate" options={govOptions} placeholder="اختار المحافظة" />
@@ -139,7 +137,7 @@ export default async function SignupRolePage({ params, searchParams }: { params:
               </span>
               <textarea className="textarea" name="bio" placeholder="اشرح أسلوبك وطريقة المتابعة." />
             </label>
-            <Alert tone="info">{kashida("رفع مستندات الهوية متاح من صفحة حسابك بعد إنشاء الحساب، ومفيش كورس بيتنشر قبل الاعتماد.")}</Alert>
+            <DocumentDropzone label="صورة بطاقة الرقم القومي" hint="بتتشاف من فريق المراجعة بس، ومش بتظهر لأي طالب." />
           </section>
         )}
 
@@ -196,6 +194,20 @@ export default async function SignupRolePage({ params, searchParams }: { params:
               </span>
               <textarea className="textarea" name="about" />
             </label>
+          </section>
+        )}
+
+        {isStudent && (
+          <section className="form-section">
+            <h2 className="form-section-title">{kashida("مستند الهوية")}</h2>
+            <DocumentDropzone label="صورة بطاقة الرقم القومي أو شهادة الميلاد" hint="الاعتماد بيتعمل على المستند ده، وبيتشاف من فريق المراجعة بس." />
+          </section>
+        )}
+
+        {role === "freelancer" && (
+          <section className="form-section">
+            <h2 className="form-section-title">{kashida("مستند الهوية")}</h2>
+            <DocumentDropzone label="صورة بطاقة الرقم القومي" hint="الاعتماد بيتعمل على المستند ده، وبيتشاف من فريق المراجعة بس." />
           </section>
         )}
 

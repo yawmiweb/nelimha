@@ -5,6 +5,7 @@ import { reviewState } from "@/lib/review";
 import { logoutAction } from "../../actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { kashida, justify } from "@/lib/kashida";
+import { get } from "@/lib/db";
 
 export const metadata = { title: "طلبك قيد المراجعة | نِلِمّها" };
 
@@ -22,6 +23,10 @@ export default async function ReviewPendingPage() {
   if (state.status === "none" || state.status === "approved") redirect("/app");
 
   const needsInfo = state.status === "needs_info";
+  const req = get<any>(
+    `SELECT document_asset_id FROM verification_requests WHERE user_id = ? ORDER BY created_at DESC LIMIT 1`,
+    user.id
+  );
   return (
     <div className="card card-pad" style={{ width: "100%", maxWidth: 560, padding: 26 }}>
       <h1 style={{ fontSize: "1.35rem" }}>
@@ -39,6 +44,13 @@ export default async function ReviewPendingPage() {
           <div className="xs muted">{kashida("المطلوب منك")}</div>
           <p className="small" style={{ marginTop: 4 }}>{state.note}</p>
         </div>
+      ) : null}
+      {req?.document_asset_id ? (
+        <p className="small" style={{ marginTop: 14 }}>
+          <a className="btn btn-outline btn-sm" href={`/api/files/${req.document_asset_id}`} target="_blank" rel="noopener">
+            {kashida("عرض المستند اللي رفعته")}
+          </a>
+        </p>
       ) : null}
       {state.createdAt ? (
         <p className="xs muted" style={{ marginTop: 16 }}>

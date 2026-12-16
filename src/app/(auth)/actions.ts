@@ -2,19 +2,27 @@
 import { redirect } from "next/navigation";
 import { createSession, destroySession, requestOtp, verifyOtp, verifyPassword, hashPassword, OTP_SANDBOX } from "@/lib/auth";
 import { all, get, id, nowIso, run, tx } from "@/lib/db";
+import { readIdDocument, saveIdDocument } from "@/lib/media";
+import { emailError, fieldError, nameError, normalizePhone, passwordError, phoneError, requiredError } from "@/lib/validate";
 import { reviewState } from "@/lib/review";
 import { audit, notify } from "@/lib/system";
 
 const err = (msg: string, path: string) => `${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(msg)}`;
+const errsUrl = (path: string, errors: Record<string, string>) => `${path}?errs=${encodeURIComponent(JSON.stringify(errors))}`;
 
 export async function loginAction(formData: FormData) {
-  const identifier = String(formData.get("identifier") ?? "").trim();
+  const rawIdentifier = String(formData.get("identifier") ?? "").trim();
+  const identifier = rawIdentifier.includes("@") ? rawIdentifier : normalizePhone(rawIdentifier);
   const password = String(formData.get("password") ?? "");
   const next = String(formData.get("next") ?? "");
-  if (!identifier || !password) redirect(err("اكتب رقم الهاتف أو البريد وكلمة المرور.", "/login"));
+  const loginErrors: Record<string, string> = {};
+  const idErr = fieldError("identifier", rawIdentifier);
+  if (idErr) loginErrors.identifier = idErr;
+  if (!password) loginErrors.password = "اكتب كلمة المرور.";
+  if (Object.keys(loginErrors).length) redirect(errsUrl("/login", loginErrors));
   const row = get<any>(`SELECT * FROM users WHERE phone = ? OR email = ?`, identifier, identifier);
   if (!row || !verifyPassword(password, row.password_hash)) {
-    redirect(err("بيانات الدخول غير صحيحة. جرّب مرة أخرى.", "/login" + (next ? `?next=${encodeURIComponent(next)}` : "")));
+    redirect(errsUrl("/login" + (next ? `?next=${encodeURIComponent(next)}` : ""), { identifier: "بيانات الدخول غير صحيحة. جرّب مرة أخرى." }));
   }
   if (row.status !== "active") redirect(err("هذا الحساب موقوف. تواصل مع الدعم.", "/login"));
   await createSession(row.id);
@@ -65,39 +73,93 @@ export async function signupAction(formData: FormData) {
   const role = String(formData.get("role") ?? "student");
   const back = `/signup/${role}`;
   const fullName = String(formData.get("full_name") ?? "").replace(/\s+/g, " ").trim();
-  const phone = String(formData.get("phone") ?? "").replace(/[^0-9]/g, "");
+  const phone = normalizePhone(String(formData.get("phone") ?? ""));
+  const guardianPhone = normalizePhone(String(formData.get("guardian_phone") ?? ""));
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const passwordConfirm = String(formData.get("password_confirm") ?? "");
-  if (!fullName || !phone || !password) redirect(err("الاسم ورقم الهاتف وكلمة المرور مطلوبة.", back));
-  if (fullName.split(" ").length < 2) redirect(err("اكتب الاسم الأول واسم العائلة على الأقل.", back));
-  if (passwordConfirm && passwordConfirm !== password) redirect(err("كلمة المرور وتأكيدها مش متطابقين.", back));
+  const systemId = String(formData.get("system_id") ?? "");
+  const gradeId = String(formData.get("grade_id") ?? "");
+  const branchId = String(formData.get("branch_id") ?? "");
   const governorate = String(formData.get("governorate") ?? "").trim();
+  const displayName = String(formData.get("display_name") ?? "").trim();
+  const specialty = String(formData.get("specialty") ?? "").trim();
+  const country = String(formData.get("country") ?? "").trim();
+  const bio = String(formData.get("bio") ?? "").trim();
+  const academyName = String(formData.get("academy_name") ?? "").trim();
+
+  // نفس قواعد المتصفح بالحرف — الطلب اللي بيتخطى الواجهة بيترفض بنفس الرسائل.
+  const errors: Record<string, string> = {};
+  const add = (key: string, message: string | null) => { if (message && !errors[key]) errors[key] = message; };
+  add("full_name", nameError(fullName));
+  add("phone", phoneError(phone));
+  if (role === "student") add("guardian_phone", phoneError(guardianPhone));
+  add("email", emailError(email));
+  add("password", passwordError(password));
+  add(
+    "password_confirm",
+    !passwordConfirm ? "أكد كلمة المرور." : passwordConfirm !== password ? "كلمة المرور وتأكيدها مش متطابقين." : null
+  );
   if (role === "student") {
-    if (!String(formData.get("system_id") ?? "")) redirect(err("اختار النظام التعليمي.", back));
-    if (!String(formData.get("grade_id") ?? "")) redirect(err("اختار الصف.", back));
-    if (!governorate) redirect(err("اختار المحافظة.", back));
+    if (!systemId) add("system_id", "اختار النظام التعليمي.");
+    if (!gradeId) add("grade_id", "اختار الصف.");
+    if (!governorate) add("governorate", "اختار المحافظة.");
+    // نفس السلسلة بتتحقق على السيرفر: الصف لازم يتبع النظام، والشعبة تتبع الصف.
+    if (systemId && gradeId) {
+      const gradeRow = get<any>(`SELECT system_id FROM grade_levels WHERE id = ?`, gradeId);
+      if (!gradeRow || gradeRow.system_id !== systemId) add("grade_id", "الصف المختار مش تابع للنظام التعليمي المختار.");
+    }
+    if (branchId) {
+      const br = get<any>(`SELECT grade_level_id FROM branches WHERE id = ?`, branchId);
+      if (!br || br.grade_level_id !== gradeId) add("branch_id", "الشعبة المختارة مش تابعة للصف المختار.");
+    }
+  } else if (branchId) {
+    add("branch_id", "الشعبة بتتحدد للطالب بس.");
   }
-  if (password.length < 8) redirect(err("كلمة المرور لازم تكون ٨ أحرف على الأقل.", back));
-  if (!/^01[0-9]{9}$/.test(phone)) redirect(err("رقم الهاتف لازم يكون رقم مصري صحيح (١١ رقمًا يبدأ بـ 01).", back));
+  if (role === "teacher") {
+    add("display_name", requiredError(displayName, "الاسم الظاهر للطلاب"));
+    add("specialty", requiredError(specialty, "التخصص"));
+  }
+  if (role === "freelancer") {
+    add("country", requiredError(country, "البلد"));
+    add("bio", requiredError(bio, "نبذة قصيرة"));
+  }
+  if (role === "academy") add("academy_name", requiredError(academyName, "اسم الأكاديمية"));
+  if (Object.keys(errors).length) redirect(errsUrl(back, errors));
+
   if (get<any>(`SELECT id FROM users WHERE phone = ? OR (email <> '' AND email = ?)`, phone, email)) {
-    redirect(err("يوجد حساب مسجل بنفس الرقم أو البريد.", back));
+    redirect(errsUrl(back, { phone: "يوجد حساب مسجل بنفس الرقم أو البريد." }));
+  }
+
+  // مستند الهوية مطلوب في الطالب والمدرس والفريلانسر، وبيتقرا ويتفحص قبل أي كتابة.
+  const needsDoc = role === "student" || role === "teacher" || role === "freelancer";
+  let doc: { buf: Buffer; name: string } | null = null;
+  if (needsDoc) {
+    const raw = formData.get("document");
+    if (!raw || typeof raw === "string" || raw.size === 0) {
+      redirect(errsUrl(back, { document: "ارفع صورة بطاقة الرقم القومي أو شهادة الميلاد." }));
+    }
+    let docError: string | null = null;
+    try {
+      doc = await readIdDocument(raw);
+    } catch (e: any) {
+      docError = e?.message ?? "تعذر قراءة المستند. جرّب تاني.";
+    }
+    if (docError || !doc) redirect(errsUrl(back, { document: docError ?? "ارفع صورة بطاقة الرقم القومي أو شهادة الميلاد." }));
   }
 
   const input: SignupInput = {
     role, fullName, phone, email, password,
-    systemId: String(formData.get("system_id") ?? ""),
-    gradeId: String(formData.get("grade_id") ?? ""),
-    branchId: String(formData.get("branch_id") ?? ""),
+    systemId, gradeId, branchId,
     subjects: formData.getAll("subjects").map(String),
-    guardianPhone: String(formData.get("guardian_phone") ?? ""),
-    displayName: String(formData.get("display_name") ?? "").trim(),
-    specialty: String(formData.get("specialty") ?? ""),
-    governorate: String(formData.get("governorate") ?? ""),
+    guardianPhone,
+    displayName,
+    specialty,
+    governorate,
     years: Number(formData.get("years") ?? 0),
     youtube: String(formData.get("youtube") ?? ""),
     bio: String(formData.get("bio") ?? ""),
-    academyName: String(formData.get("academy_name") ?? "").trim(),
+    academyName,
     about: String(formData.get("about") ?? ""),
   };
 
@@ -108,6 +170,10 @@ export async function signupAction(formData: FormData) {
     const map: Record<string, string> = { student: "student", parent: "parent", teacher: "teacher", academy: "academy", freelancer: "freelancer" };
     run(`INSERT INTO user_roles (user_id, role, scope_type, scope_id, granted_at) VALUES (?,?,?,?,?)`,
       userId, map[role] ?? "student", "global", null, nowIso());
+
+    // المستند بيتحفظ بعد إنشاء المستخدم جوه نفس المعاملة، فالملكية بتتربط بيه.
+    let docAssetId: string | null = null;
+    if (doc) docAssetId = saveIdDocument(doc.buf, userId, doc.name).id;
 
     if (role === "student") {
       const year = input.systemId ? get<any>(`SELECT id FROM academic_years WHERE system_id = ? AND is_current = 1`, input.systemId) : null;
@@ -124,8 +190,8 @@ export async function signupAction(formData: FormData) {
       }
       for (const s of picked) run(`INSERT OR IGNORE INTO student_subjects (student_user_id, subject_id) VALUES (?,?)`, userId, s);
       const rid = id("vrq");
-      run(`INSERT INTO verification_requests (id, user_id, kind, payload_json, status, created_at) VALUES (?,?,?,?,?,?)`,
-        rid, userId, "student", JSON.stringify({ grade: input.gradeId, branch: input.branchId, governorate }), "pending", nowIso());
+      run(`INSERT INTO verification_requests (id, user_id, kind, payload_json, document_asset_id, status, created_at) VALUES (?,?,?,?,?,?,?)`,
+        rid, userId, "student", JSON.stringify({ grade: input.gradeId, branch: input.branchId, governorate, system: input.systemId }), docAssetId, "pending", nowIso());
       run(`INSERT INTO approval_history (id, request_id, actor_id, action, note, created_at) VALUES (?,?,?,?,?,?)`,
         id("ah"), rid, userId, "submit", "طلب تسجيل جديد", nowIso());
     }
@@ -138,8 +204,8 @@ export async function signupAction(formData: FormData) {
         userId, input.displayName || fullName, "مدرس " + (input.specialty || ""), input.bio || "", input.governorate || null,
         input.specialty || null, input.years || 0, input.youtube || null, "pending", "clean", nowIso());
       const rid = id("vrq");
-      run(`INSERT INTO verification_requests (id, user_id, kind, payload_json, status, created_at) VALUES (?,?,?,?,?,?)`,
-        rid, userId, "teacher", JSON.stringify({ specialty: input.specialty, years: input.years }), "pending", nowIso());
+      run(`INSERT INTO verification_requests (id, user_id, kind, payload_json, document_asset_id, status, created_at) VALUES (?,?,?,?,?,?,?)`,
+        rid, userId, "teacher", JSON.stringify({ specialty: input.specialty, years: input.years, governorate }), docAssetId, "pending", nowIso());
       run(`INSERT INTO approval_history (id, request_id, actor_id, action, note, created_at) VALUES (?,?,?,?,?,?)`,
         id("ah"), rid, userId, "submit", "طلب انضمام مدرس", nowIso());
     }
@@ -154,8 +220,8 @@ export async function signupAction(formData: FormData) {
         userId, String(formData.get("country") ?? "").trim(), JSON.stringify(other ? [...picked, other] : picked),
         Number(formData.get("years") ?? 0), String(formData.get("bio") ?? "").trim(),
         String(formData.get("portfolio_url") ?? "").trim(), "pending", nowIso());
-      run(`INSERT INTO verification_requests (id, user_id, kind, payload_json, status, created_at) VALUES (?,?,?,?,?,?)`,
-        rid, userId, "freelancer", JSON.stringify({ specialties: picked, specialty_other: other || null, years: Number(formData.get("years") ?? 0), country: String(formData.get("country") ?? "") }), "pending", nowIso());
+      run(`INSERT INTO verification_requests (id, user_id, kind, payload_json, document_asset_id, status, created_at) VALUES (?,?,?,?,?,?,?)`,
+        rid, userId, "freelancer", JSON.stringify({ specialties: picked, specialty_other: other || null, years: Number(formData.get("years") ?? 0), country: String(formData.get("country") ?? "") }), docAssetId, "pending", nowIso());
     }
     if (role === "academy") {
       run(`INSERT INTO academy_profiles (user_id, name, about, governorate, status, submitted_at) VALUES (?,?,?,?,?,?)`,

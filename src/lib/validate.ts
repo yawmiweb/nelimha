@@ -28,3 +28,101 @@ export function firstError(errors: FieldError[]): { error?: string; field?: stri
   if (!errors.length) return {};
   return { error: errors[0].message, field: errors[0].field };
 }
+
+/** ===== قواعد الحقول المشتركة بين المتصفح والسيرفر ===== */
+
+const AR_DIGITS = /[\u0660-\u0669\u06F0-\u06F9]/g;
+
+/** بيحوّل الأرقام العربية/الفارسية لأرقام إنجليزية. */
+export function normalizeDigits(input: string): string {
+  return String(input ?? "").replace(AR_DIGITS, (d) => {
+    const code = d.charCodeAt(0);
+    const base = code >= 0x06f0 ? 0x06f0 : 0x0660;
+    return String(code - base);
+  });
+}
+
+/** بيشيل المسافات والشرطات والأقواس ويحوّل +20 / 0020 لصيغة 01. */
+export function normalizePhone(input: string): string {
+  let v = normalizeDigits(input).replace(/[\s\-()._]/g, "");
+  if (v.startsWith("0020")) v = "0" + v.slice(4);
+  else if (v.startsWith("+20")) v = "0" + v.slice(3);
+  else if (v.startsWith("20") && v.length === 12) v = "0" + v.slice(2);
+  return v;
+}
+
+export const PHONE_RE = /^01[0125][0-9]{8}$/;
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export function phoneError(raw: string): string | null {
+  const v = normalizePhone(raw);
+  if (!v) return "اكتب رقم الموبايل.";
+  if (/[^0-9]/.test(v)) return "رقم الموبايل أرقام بس، من غير حروف.";
+  if (v.length !== 11) return "رقم الموبايل لازم يكون ١١ رقم.";
+  if (!v.startsWith("01")) return "رقم الموبايل لازم يبدأ بـ 01.";
+  if (!"0125".includes(v[2])) return "بعد 01 لازم يكون 0 أو 1 أو 2 أو 5: 010 أو 011 أو 012 أو 015.";
+  return null;
+}
+
+export function emailError(raw: string): string | null {
+  const v = String(raw ?? "").trim();
+  if (!v) return null; // اختياري
+  return EMAIL_RE.test(v) ? null : "اكتب بريد إلكتروني صحيح، زي name@example.com.";
+}
+
+export function nameError(raw: string): string | null {
+  const v = String(raw ?? "").replace(/\s+/g, " ").trim();
+  if (!v) return "اكتب الاسم.";
+  if (v.split(" ").length < 2) return "اكتب الاسم الأول واسم العائلة على الأقل.";
+  return null;
+}
+
+export function passwordError(raw: string): string | null {
+  const v = String(raw ?? "");
+  if (!v) return "اكتب كلمة المرور.";
+  if (v.length < 8) return "كلمة المرور لازم تكون ٨ أحرف على الأقل.";
+  return null;
+}
+
+export function requiredError(raw: string, label: string): string | null {
+  return String(raw ?? "").trim() ? null : `اكتب ${label}.`;
+}
+
+/** بيحدد رسالة الحقل من اسمه. القيمة اللي مش معروفة بترجع null. */
+export function fieldError(
+  name: string,
+  value: string,
+  values: Record<string, string> = {}
+): string | null {
+  switch (name) {
+    case "full_name":
+      return nameError(value);
+    case "phone":
+    case "guardian_phone":
+      return phoneError(value);
+    case "identifier": {
+      const v = String(value ?? "").trim();
+      if (!v) return "اكتب رقم الموبايل أو البريد الإلكتروني.";
+      return v.includes("@") ? emailError(v) : phoneError(v);
+    }
+    case "email":
+      return emailError(value);
+    case "password":
+      return passwordError(value);
+    case "password_confirm":
+      if (!String(value ?? "")) return "أكد كلمة المرور.";
+      return value === values.password ? null : "كلمة المرور وتأكيدها مش متطابقين.";
+    case "display_name":
+      return requiredError(value, "الاسم الظاهر للطلاب");
+    case "specialty":
+      return requiredError(value, "التخصص");
+    case "country":
+      return requiredError(value, "البلد");
+    case "bio":
+      return requiredError(value, "نبذة قصيرة");
+    case "academy_name":
+      return requiredError(value, "اسم الأكاديمية");
+    default:
+      return null;
+  }
+}

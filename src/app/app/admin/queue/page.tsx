@@ -21,12 +21,21 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
         {pending.length === 0 ? <div className="card"><Empty title="لا طلبات معلقة" /></div> : pending.map((r) => (
           <div key={r.id} className="card card-pad stack gap-8">
             <div className="row between wrap gap-8">
-              <span className="strong">{r.full_name} — {r.kind === "student" ? "طلب طالب" : r.kind === "teacher" ? "طلب مدرس" : "طلب أكاديمية"}</span>
+              <span className="strong">{r.full_name} — {r.kind === "student" ? "طلب طالب" : r.kind === "teacher" ? "طلب مدرس" : r.kind === "freelancer" ? "طلب فريلانسر" : "طلب أكاديمية"}</span>
               <span className="row gap-6"><StatusBadge value={r.status} /><span className="xs muted">{fmtDateTime(r.created_at)}</span></span>
             </div>
             <div className="row gap-12 wrap small muted">
               <span className="mono">{r.phone}</span>
               <span className="mono">{r.email ?? "—"}</span>
+            </div>
+            <div className="row gap-8 wrap">
+              {r.document_asset_id ? (
+                <a className="btn btn-outline btn-sm" href={`/api/files/${r.document_asset_id}`} target="_blank" rel="noopener">
+                  عرض مستند الهوية
+                </a>
+              ) : (
+                <span className="xs muted">مفيش مستند هوية مرفوع</span>
+              )}
             </div>
             <form action={reviewVerificationAction} className="row gap-8 wrap" style={{ alignItems: "end" }}>
               <input type="hidden" name="requestId" value={r.id} />
@@ -47,12 +56,13 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
           <div className="card-head"><h3>قرارات سابقة</h3></div>
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>الاسم</th><th>النوع</th><th>الحالة</th><th>الملاحظة</th><th>التاريخ</th></tr></thead>
+              <thead><tr><th>الاسم</th><th>النوع</th><th>المستند</th><th>الحالة</th><th>الملاحظة</th><th>التاريخ</th></tr></thead>
               <tbody>
                 {decided.map((r) => (
                   <tr key={r.id}>
                     <td>{r.full_name}</td>
                     <td className="small muted">{r.kind}</td>
+                    <td>{r.document_asset_id ? <a className="small" href={`/api/files/${r.document_asset_id}`} target="_blank" rel="noopener">عرض</a> : <span className="xs muted">—</span>}</td>
                     <td><StatusBadge value={r.status} /></td>
                     <td className="small muted">{r.decision_note ?? "—"}</td>
                     <td className="xs muted">{r.decided_at ? fmtDateTime(r.decided_at) : "—"}</td>

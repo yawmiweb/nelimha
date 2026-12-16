@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Nelimha Display", system-ui, sans-serif;
+  --font-sans: "Nelimha Display", "Alexandria", system-ui, sans-serif;
 }
 
 :root {
@@ -67,7 +67,7 @@ img, svg { max-width: 100%; }
 .xs { font-size: .75rem }
 .strong { font-weight: 700 }
 .center-text { text-align: center }
-.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em }
+.mono { font-family: "Alexandria", var(--font-sans); font-size: .85em; font-variant-numeric: tabular-nums; letter-spacing: 0 }
 .nowrap { white-space: nowrap }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
@@ -1910,3 +1910,44 @@ a:focus-visible, button:focus-visible { outline: 2px solid #8859FF; outline-offs
 .sel-option.is-selected { color: var(--primary-600); font-weight: 600; }
 .sel-option.is-selected svg { color: var(--primary); }
 @media (max-width: 640px) { .sel-panel { max-height: 240px; } .sel-btn { min-height: 46px; } }
+
+/* ===== v63: رفع مستند الهوية ===== */
+.dz { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 18px 14px; background: var(--bg-2); border: 1.5px dashed #D9CDF2; border-radius: 14px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+.dz:hover, .dz.is-drag { border-color: var(--primary); background: #F6F1FF; }
+.dz:focus-visible { outline: 2px solid #8859FF; outline-offset: 2px; }
+.dz-icon { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 12px; background: #fff; color: var(--primary); border: 1px solid var(--line); margin-bottom: 4px; }
+.dz-title { font-size: .88rem; font-weight: 600; color: var(--ink); }
+.dz-sub { font-size: .76rem; color: var(--muted); }
+.dz-cam { margin-top: 8px; }
+.dz-file { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.dz-thumb { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); flex: 0 0 auto; background: var(--bg-2); }
+.dz-thumb-pdf { display: inline-flex; align-items: center; justify-content: center; color: var(--primary-600); }
+.dz-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; text-align: start; }
+.dz-name { font-size: .84rem; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dz-size { font-size: .74rem; color: var(--muted); }
+.dz-remove { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; }
+.dz-remove:hover { color: #C0392B; border-color: #F0C9C3; background: #FDF2F0; }
+.dz-err { font-size: .78rem; color: #C0392B; }
+
+/* ===== v64: أخطاء الحقول ===== */
+.input.is-invalid, .textarea.is-invalid { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(196,87,81,.14); }
+.input.is-invalid:focus, .textarea.is-invalid:focus { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(196,87,81,.2); }
+.field-err { display: block; margin-top: 4px; font-size: .78rem; color: var(--danger); font-weight: 600; }
+
+/* ===== v65: الخط داخل الحقول — عربي أولًا وبعده اللاتيني المطابق ===== */
+/* عائلة العرض فيها حروف عربية بس، فالنص اللاتيني والأرقام كانوا بيرجعوا لخط
+   المتصفح الافتراضي بشكل ووزن مختلف. Alexandria مستضافة محليًا ولها مجموعتان،
+   فبنتحط بعدها كرفيق لاتيني في نفس الستاك، والأرقام بتاخد عرض ثابت. */
+body { font-variant-numeric: tabular-nums; }
+input, textarea, select, button { font-family: var(--font-sans); }
+.input, .textarea, .pw-input, .sel-btn, .file-input, .field input, .field textarea {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+input[type="password"], input[type="tel"], input[type="email"], input[type="number"], input[type="search"] {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}

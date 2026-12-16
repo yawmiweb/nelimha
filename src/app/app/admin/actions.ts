@@ -43,7 +43,7 @@ export async function addRoleAction(formData: FormData) {
   const role = String(formData.get("role") ?? "");
   const target = get<any>(`SELECT id, full_name FROM users WHERE id = ?`, userId);
   if (!target) throw new AppError("المستخدم غير موجود", 404);
-  const valid = ["student", "parent", "teacher", "teacher_team", "academy", "admin", "support"];
+  const valid = ["student", "parent", "teacher", "teacher_team", "freelancer", "admin", "support"];
   if (!valid.includes(role)) throw new AppError("دور غير صالح", 400);
   run(`INSERT INTO user_roles (user_id, role, scope_type, scope_id, granted_at) VALUES (?,?, 'global', NULL, ?)
        ON CONFLICT(user_id, role, scope_type, scope_id) DO NOTHING`, userId, role, nowIso());

@@ -11,6 +11,7 @@ type Props = {
   placeholder?: string;
   id?: string;
   disabled?: boolean;
+  value?: string;
   onChange?: (value: string) => void;
 };
 
@@ -19,17 +20,20 @@ type Props = {
  * لوحة منسدلة، مجموعات، تمرير جوهري، ولوحة مفاتيح كاملة:
  * أسهم، Home/End، Enter، Esc، والكتابة للوصول السريع.
  */
-export function Select({ name, options, defaultValue = "", placeholder = "اختار", id, disabled, onChange }: Props) {
+export function Select({ name, options, defaultValue = "", placeholder = "اختار", id, disabled, value: valueProp, onChange }: Props) {
   const [open, setOpen] = useState(false);
   const [up, setUp] = useState(false);
-  const [value, setValue] = useState(defaultValue);
+  const [inner, setInner] = useState(defaultValue);
+  const value = valueProp !== undefined ? valueProp : inner;
+  // صف العنصر الفاضي مش خيار حقيقي: بنستبدله بنص placeholder، فمبيظهرش عليه علامة اختيار.
+  const items = useMemo(() => options.filter((o) => o.value !== ""), [options]);
   const [active, setActive] = useState(() => Math.max(0, options.findIndex((o) => o.value === defaultValue)));
   const [typed, setTyped] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
 
-  const selected = useMemo(() => options.find((o) => o.value === value), [options, value]);
+  const selected = useMemo(() => items.find((o) => o.value === value), [items, value]);
 
   useEffect(() => {
     if (!open) return;
@@ -59,9 +63,9 @@ export function Select({ name, options, defaultValue = "", placeholder = "اخت
   };
 
   const commit = (idx: number) => {
-    const opt = options[idx];
+    const opt = items[idx];
     if (!opt) return;
-    setValue(opt.value);
+    setInner(opt.value);
     onChange?.(opt.value);
     setOpen(false);
     btnRef.current?.focus();
@@ -70,8 +74,8 @@ export function Select({ name, options, defaultValue = "", placeholder = "اخت
   const move = (dir: 1 | -1) => {
     setActive((i) => {
       let next = i + dir;
-      if (next < 0) next = options.length - 1;
-      if (next >= options.length) next = 0;
+      if (next < 0) next = items.length - 1;
+      if (next >= items.length) next = 0;
       return next;
     });
   };
@@ -87,14 +91,14 @@ export function Select({ name, options, defaultValue = "", placeholder = "اخت
     if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
     else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
     else if (e.key === "Home") { e.preventDefault(); setActive(0); }
-    else if (e.key === "End") { e.preventDefault(); setActive(options.length - 1); }
+    else if (e.key === "End") { e.preventDefault(); setActive(items.length - 1); }
     else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); commit(active); }
     else if (e.key === "Escape") { e.preventDefault(); setOpen(false); btnRef.current?.focus(); }
     else if (e.key === "Tab") { setOpen(false); }
     else if (e.key.length === 1) {
       const next = typed + e.key;
       setTyped(next);
-      const idx = options.findIndex((o) => o.label.startsWith(next));
+      const idx = items.findIndex((o) => o.label.startsWith(next));
       if (idx >= 0) setActive(idx);
       window.setTimeout(() => setTyped(""), 600);
     }
@@ -114,7 +118,7 @@ export function Select({ name, options, defaultValue = "", placeholder = "اخت
         aria-haspopup="listbox"
         aria-controls={`${name}-listbox`}
         disabled={disabled}
-        onClick={() => (open ? setOpen(false) : openPanel())}
+        onClick={() => { if (disabled) return; if (open) setOpen(false); else openPanel(); }}
         onKeyDown={onKeyDown}
       >
         <span className="sel-value">{selected ? selected.label : placeholder}</span>
@@ -122,7 +126,7 @@ export function Select({ name, options, defaultValue = "", placeholder = "اخت
       </button>
       {open ? (
         <ul className={`sel-panel${up ? " is-up" : ""}`} id={`${name}-listbox`} role="listbox" ref={listRef} tabIndex={-1} aria-label={placeholder}>
-          {options.map((o, idx) => {
+          {items.map((o, idx) => {
             const head = o.group && o.group !== lastGroup ? o.group : null;
             lastGroup = o.group;
             return (

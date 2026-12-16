@@ -101,6 +101,7 @@ CREATE TABLE IF NOT EXISTS verification_requests (
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   kind TEXT NOT NULL,                        -- student | teacher | academy | parent
   payload_json TEXT NOT NULL DEFAULT '{}',
+  document_asset_id TEXT REFERENCES media_assets(id),  -- مستند الهوية اللي اترفع في التسجيل
   status TEXT NOT NULL DEFAULT 'pending',    -- pending | approved | rejected | needs_info
   reviewer_id TEXT REFERENCES users(id),
   decision_note TEXT,
