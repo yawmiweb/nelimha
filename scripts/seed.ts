@@ -27,7 +27,9 @@ const at = (offsetDays = 0, hours = 0) => new Date(Date.now() + offsetDays * day
 /* ---------- تفريغ قاعدة البيانات ---------- */
 // على قاعدة فاضية (زي الاستيراد الأول على السحابة) مفيش حاجه نمسحها،
 // والمسح هو اللي كان بيخبط في قيود المفاتيح على Turso.
-if (process.env.SEED_FRESH !== "1") {
+// على قاعدة فاضية مفيش حاجه نمسحها، والمسح على Turso بيخبط في قيود المفاتيح.
+const hasUsers = Number(get<any>(`SELECT COUNT(*) AS c FROM users`)?.c ?? 0) > 0;
+if (process.env.SEED_FRESH !== "1" && hasUsers) {
   db.pragma("foreign_keys = OFF");
   run("PRAGMA foreign_keys = OFF");
   for (const t of all<any>(`SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'`)) {
