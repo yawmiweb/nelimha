@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Nelimha Display", "Alexandria", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-sans: "Nelimha Display", system-ui, sans-serif;
 }
 
 :root {
@@ -1786,3 +1786,13 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 /* v49: balanced title lines. The kashida stretch widens a word, so titles can
    drop a single word onto the last line; balance keeps the lines even. */
 h1, h2 { text-wrap: balance; }
+
+/* v50: one family, five weights, chosen per level.
+   Black 900 display titles, Bold 700 section titles, SemiBold 600 card titles
+   and buttons, Medium 500 small labels, Regular 400 body. */
+h1 { font-weight: 900; }
+h2 { font-weight: 700; }
+h3, h4 { font-weight: 600; }
+body { font-weight: 400; }
+.btn, .tab, .badge, .pill, .section-eyebrow { font-weight: 600; }
+.strong, b, strong { font-weight: 700; }
