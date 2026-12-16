@@ -35,7 +35,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               defaultValue={sp.id ?? ""}
               required
               autoComplete="username"
-              dir="ltr"
+              inputMode="text"
             />
             <span className="field-hint">{kashida("تقدر تدخل ببريدك الإلكتروني بدل رقم الموبايل.")}</span>
           </label>
