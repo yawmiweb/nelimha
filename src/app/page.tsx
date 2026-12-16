@@ -1,119 +1,157 @@
 import Link from "next/link";
-import { ArrowLeft, BookOpen, CheckCircle2, ClipboardCheck, Eye, FileText, ShieldCheck, Smartphone, Users } from "lucide-react";
+import { ArrowLeft, BookOpen, ClipboardCheck, GraduationCap, Lock, Play, ShieldCheck, Ticket, Wallet, MessageCircle, Layers } from "lucide-react";
 import { PublicFooter, PublicHeader } from "@/components/PublicChrome";
 import { TestModeBanner } from "@/components/TestModeBanner";
 import { CourseCard } from "@/components/CourseCard";
 import { publishedCourses } from "@/lib/catalog";
-import { all } from "@/lib/db";
 
 export default async function Home() {
   const courses = publishedCourses().slice(0, 3);
-  const teachers = all<any>(`SELECT tp.*, u.id AS user_id FROM teacher_profiles tp JOIN users u ON u.id = tp.user_id WHERE tp.status = 'approved' LIMIT 3`);
+
   return (
     <>
       <TestModeBanner />
       <PublicHeader />
+
+      {/* الغلاف: جملة واحدة، وزرّين، ومعاها شكل المحاضرة نفسه */}
       <section className="hero">
-        <div className="container" style={{ display: "grid", gap: 28, gridTemplateColumns: "repeat(auto-fit,minmax(min(300px,100%),1fr))", alignItems: "center" }}>
-          <div>
-            <span className="pill"><CheckCircle2 size={14} color="#8859FF" /> للثانوية العامة والأزهر والبكالوريا</span>
-            <h1 style={{ marginTop: 14 }}>كل اللي يخص مذاكرتك في مكان واحد</h1>
+        <div className="container hero-grid">
+          <div className="hero-copy">
+            <span className="pill"><GraduationCap size={14} color="#8859FF" /> للثانوية العامة والأزهر والبكالوريا</span>
+            <h1>مذاكرتك كلها في شجرة واحدة واضحة</h1>
             <p className="hero-lead">
-              كورسات منظمة، محاضرات وفيديوهات بفصول، واجبات وامتحانات مصورة من PDF بتتصحح فورًا،
-              ونتيجة وتحليل لكل سؤال — وولي أمرك يشوف تقدمك من غير ما يزنّ عليك.
+              محاضرات مرتّبة، وكل حاجة جواها لها مكانها: الشرح، الملزمة، الواجب، والامتحان.
+              بتفتح اللي بعده لما تخلّص، فمش بتتوه، ومش بتتأخر.
             </p>
             <div className="row gap-8 wrap" style={{ marginTop: 22 }}>
               <Link href="/signup/student" className="btn btn-primary btn-lg">ابدأ كطالب</Link>
-              <Link href="/courses" className="btn btn-outline btn-lg">شوف الكورسات</Link>
+              <Link href="/signup/teacher" className="btn btn-outline btn-lg">انضم كمدرس</Link>
             </div>
             <p className="small muted" style={{ marginTop: 14 }}>
-              عندك حساب؟ <Link href="/login" style={{ color: "var(--primary)", fontWeight: 700 }}>دخول</Link> — وفيه حسابات تجريبية لكل دور جاهزة.
+              عندك حساب؟ <Link href="/login" style={{ color: "var(--primary)", fontWeight: 700 }}>دخول</Link>
             </p>
           </div>
-          <div className="hero-art">
-            <div style={{ background: "linear-gradient(160deg,#2a1b4d,#1c1130)", padding: 14, color: "#fff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span className="row gap-6 strong"><BookOpen size={16} /> واجب المحاضرة الأولى</span>
-              <span className="badge badge-warn">٧ / ١٠</span>
+
+          <div className="hero-art" aria-hidden>
+            <div className="mock-head">
+              <span className="mock-title">المحاضرة الأولى</span>
+              <span className="mock-meta">٣ عناصر</span>
             </div>
-            <div style={{ padding: 16, background: "#fff" }}>
-              <div className="row between small muted" style={{ marginBottom: 8 }}>
-                <span>السؤال ٣ من ١٠</span><span>الوقت: 18:42</span>
+            <div className="mock-rows">
+              <div className="mock-row">
+                <span className="mock-ico"><Play size={13} /></span>
+                <span className="mock-txt"><b>شرح النهايات</b><i>فيديو · ٢١ دقيقة</i></span>
+                <span className="mock-act">مشاهدة</span>
               </div>
-              <div className="row gap-6 wrap" style={{ marginBottom: 12 }}>
-                {Array.from({ length: 10 }).map((_, i) => (
-                  <span key={i} className={`q-chip ${i === 2 ? "current" : i < 3 ? "answered" : ""}`} style={{ width: 30, height: 30, borderRadius: 9, fontSize: ".75rem" }}>{i + 1}</span>
-                ))}
+              <div className="mock-row">
+                <span className="mock-ico"><BookOpen size={13} /></span>
+                <span className="mock-txt"><b>ملزمة المحاضرة</b><i>ملف PDF · ٨ صفحات</i></span>
+                <span className="mock-act">فتح الملف</span>
               </div>
-              <div style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 12, background: "#fafafa", textAlign: "center" }}>
-                <div className="small strong" style={{ marginBottom: 6 }}>مشتقة الدالة sin x هي</div>
-                <div className="xs muted">صفحة ٣ من ملف الواجب — كبّر بإصبعين</div>
-              </div>
-              <div className="stack gap-6" style={{ marginTop: 12 }}>
-                {["cos x", "−cos x", "sin x", "−sin x"].map((o, i) => (
-                  <div key={o} className={`option-btn ${i === 0 ? "selected" : ""}`} style={{ padding: "10px 12px", minHeight: 44 }}>
-                    <span className="option-key" style={{ width: 28, height: 28, flexBasis: 28, fontSize: ".8rem" }}>{["أ", "ب", "ج", "د"][i]}</span>
-                    <span className="small">{o}</span>
-                  </div>
-                ))}
+              <div className="mock-row is-locked">
+                <span className="mock-ico"><ClipboardCheck size={13} /></span>
+                <span className="mock-txt"><b>واجب المحاضرة</b><i><Lock size={10} /> يفتح بعد الشرح</i></span>
+                <span className="mock-act" />
               </div>
             </div>
           </div>
         </div>
       </section>
 
+      {/* الطالب */}
       <section className="section">
         <div className="container">
           <div className="section-title">
             <div>
-              <h2>إزاي نِلِمّها بتشتغل</h2>
-              <p className="muted small">رحلة واحدة واضحة من أول ما تفتح الكورس لحد ما تشوف تحليل إجاباتك.</p>
+              <span className="section-eyebrow">للطالب</span>
+              <h2>تعرف إنت فين، وتشوف اللي بعده</h2>
             </div>
           </div>
           <div className="grid-3">
-            {[
-              ["اختار مدرسك وكورسك", "فلتر بالنظام والصف والمادة والسعر، وشوف صفحة المدرس قبل ما تشترك.", Users],
-              ["ذاكر بترتيب المحاضرات", "فيديو بفصول زمنية، ملازم PDF، وشروط فتح بتحمي ترتيب المذاكرة.", BookOpen],
-              ["حل وسلّم وشوف نتيجتك", "واجب مصوّر من PDF، حفظ تلقائي، تصحيح فوري، وتحليل لكل سؤال.", ClipboardCheck],
-            ].map(([title, desc, Icon]: any) => (
-              <div className="feature" key={title}>
-                <div className="feature-icon"><Icon size={20} /></div>
-                <h3>{title}</h3>
-                <p className="small muted" style={{ marginTop: 4 }}>{desc}</p>
-              </div>
-            ))}
+            <div className="feature">
+              <div className="feature-icon"><Layers size={19} /></div>
+              <h3>شجرة محاضرات مش قايمة</h3>
+              <p className="small muted">كل محاضرة مقسّمة لأقسام جواها أقسام، بعمق زي ما المدرس يحب — مش قايمة مسطّحة تتوه فيها.</p>
+            </div>
+            <div className="feature">
+              <div className="feature-icon"><ShieldCheck size={19} /></div>
+              <h3>قفل بيحمي ترتيبك</h3>
+              <p className="small muted">العنصر بيفتح لما اللي قبله يخلص، والقفل قرار المدرس — تقدر تشوف سبب القفل على طول.</p>
+            </div>
+            <div className="feature">
+              <div className="feature-icon"><ClipboardCheck size={19} /></div>
+              <h3>تقرير محاضرة بمحاضرة</h3>
+              <p className="small muted">كل فيديو شوفته، كل واجب سلّمته، وكل امتحان حللته — تقرير تقدر تطبعه وتوريه لأهلك.</p>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="section" style={{ background: "#fff", borderBlock: "1px solid var(--line)" }}>
+      {/* المدرس */}
+      <section className="section is-plain">
         <div className="container">
-          <div className="section-title"><h2>مبني على اللي بيهم فعلاً</h2></div>
+          <div className="section-title">
+            <div>
+              <span className="section-eyebrow">للمدرس</span>
+              <h2>محتواك تحت إيدك، وحسابك واضح</h2>
+            </div>
+          </div>
           <div className="grid-3">
-            {[
-              ["امتحانات من PDF مصور", "ارفع ملف ١٠ صفحات ← ١٠ أسئلة مرتبطة بصورها. دمج، تقسيم، ترتيب، ومفتاح إجابة إجباري قبل النشر.", FileText],
-              ["تكبير صورة السؤال", "زووم وتحريك وملء شاشة بإصبعين، شريط أرقام للتنقل، وحفظ تلقائي لكل إجابة.", Eye],
-              ["تصحيح ونتيجة وتحليل", "تصحيح آلي للأسئلة الموضوعية، تحليل لكل سؤال، ونسخة ثابتة من التقييم لكل محاولة.", ClipboardCheck],
-              ["ولي أمر مطمّن", "يشوف نتائج أبنائه المرتبطين فقط، وتقارير واضحة، وإشعارات بالنتائج والتأخير.", ShieldCheck],
-              ["شغال على الموبايل", "واجهة عربية RTL من الأول، تعمل على الهاتف والتابلت والكمبيوتر بدون تطبيق.", Smartphone],
-              ["دعم منفصل", "دعم نِلِمّها للحساب والتطبيق، ودعم مستقل لكل مدرس أو أكاديمية للأسئلة العلمية.", Users],
-            ].map(([title, desc, Icon]: any) => (
-              <div className="feature" key={title}>
-                <div className="feature-icon"><Icon size={20} /></div>
-                <h3 style={{ fontSize: "1rem" }}>{title}</h3>
-                <p className="small muted" style={{ marginTop: 4 }}>{desc}</p>
-              </div>
-            ))}
+            <div className="feature">
+              <div className="feature-icon"><Layers size={19} /></div>
+              <h3>ابني محتواك زي ما تحب</h3>
+              <p className="small muted">سمّي الأقسام بأسماءك، رتّبها، وحدّد إيه اللي يفتح بعد إيه — من غير ما تحتاج حد.</p>
+            </div>
+            <div className="feature">
+              <div className="feature-icon"><Wallet size={19} /></div>
+              <h3>كل جنيه متسجّل</h3>
+              <p className="small muted">مبيعاتك، عمولة المنصة، وصافي اللي هيوصلك — كشف واحد وتاريخ تحويلات.</p>
+            </div>
+            <div className="feature">
+              <div className="feature-icon"><MessageCircle size={19} /></div>
+              <h3>طمّن ولي الأمر</h3>
+              <p className="small muted">حملة رسائل جاهزة توصل لولي أمر كل طالب باللي حصل في المحاضرة، من غير ما تكتب كل رسالة.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* الباقي: ولي الأمر والسنتر */}
+      <section className="section">
+        <div className="container">
+          <div className="section-title">
+            <div>
+              <span className="section-eyebrow">وللباقي</span>
+              <h2>ولي الأمر والسنتر والإدارة</h2>
+            </div>
+          </div>
+          <div className="grid-3">
+            <div className="feature">
+              <div className="feature-icon"><ShieldCheck size={19} /></div>
+              <h3>ولي أمر مطمّن</h3>
+              <p className="small muted">يشوف نتائج أبنائه المرتبطين بحسابه بس، وإشعار بالنتيجة والتأخير.</p>
+            </div>
+            <div className="feature">
+              <div className="feature-icon"><Ticket size={19} /></div>
+              <h3>أكواد السنتر</h3>
+              <p className="small muted">السنتر يطبع أكواد بقيمة، والطالب يفكّها فيحصل على الكورس في لحظتها.</p>
+            </div>
+            <div className="feature">
+              <div className="feature-icon"><GraduationCap size={19} /></div>
+              <h3>إدارة بتراجع وبتقرر</h3>
+              <p className="small muted">كل طلب بيتفتح بملفه كامل قبل القرار، والقرار متسجّل بمين وامتى.</p>
+            </div>
           </div>
         </div>
       </section>
 
       {courses.length > 0 && (
-        <section className="section">
+        <section className="section is-plain">
           <div className="container">
             <div className="section-title">
               <div>
+                <span className="section-eyebrow">من المنصة</span>
                 <h2>كورسات مفتوحة الآن</h2>
-                <p className="muted small">كل كورس له صفحة مدرس، ومحتوى منظم، وتقييمات.</p>
               </div>
               <Link href="/courses" className="btn btn-outline btn-sm">كل الكورسات <ArrowLeft size={15} /></Link>
             </div>
@@ -122,40 +160,21 @@ export default async function Home() {
         </section>
       )}
 
-      {teachers.length > 0 && (
-        <section className="section" style={{ background: "#fff", borderBlock: "1px solid var(--line)" }}>
-          <div className="container">
-            <div className="section-title"><h2>مدرسون معتمدون</h2></div>
-            <div className="grid-3">
-              {teachers.map((t) => (
-                <Link key={t.user_id} href={`/teachers/${t.user_id}`} className="feature hoverable" style={{ display: "block" }}>
-                  <div className="row gap-12">
-                    <span className="avatar avatar-lg">{t.display_name.split(" ").slice(-2).map((w: string) => w[0]).join("")}</span>
-                    <div>
-                      <div className="strong">{t.display_name}</div>
-                      <div className="xs muted">{t.headline}</div>
-                      <span className="badge badge-success" style={{ marginTop: 6 }}>مدرس معتمد</span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
       <section className="section">
         <div className="container">
-          <div className="card card-pad" style={{ background: "linear-gradient(160deg,#2a1b4d,#1c1130)", color: "#efe9ff", padding: 30, border: 0 }}>
-            <h2 style={{ color: "#fff" }}>جرّبها الآن بحساب تجريبي</h2>
-            <p style={{ color: "#a9c9bf", marginTop: 6 }}>حسابات جاهزة لكل دور: طالب، مدرس، ولي أمر، أكاديمية، فريق مدرس، وإدارة.</p>
-            <div className="row gap-8 wrap" style={{ marginTop: 16 }}>
-              <Link href="/login" className="btn btn-accent btn-lg">ادخل بحساب تجريبي</Link>
-              <Link href="/signup" className="btn btn-outline btn-lg" style={{ background: "transparent", color: "#e8f5f1", borderColor: "#2b4d44" }}>أنشئ حسابك</Link>
+          <div className="cta-band">
+            <div>
+              <h2>جرّبها بحساب تجريبي</h2>
+              <p className="small">حسابات جاهزة لكل دور — تشوف المنصة من جوه في دقيقة.</p>
+            </div>
+            <div className="row gap-8 wrap">
+              <Link href="/login" className="btn btn-primary btn-lg">ادخل بحساب تجريبي</Link>
+              <Link href="/signup" className="btn btn-outline btn-lg">أنشئ حسابك</Link>
             </div>
           </div>
         </div>
       </section>
+
       <PublicFooter />
     </>
   );
