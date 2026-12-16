@@ -1778,3 +1778,8 @@ h1, h2, h3, h4 { letter-spacing: 0; }
    not stranded in half a screen. Drop .is-solo when the artwork lands. */
 .hero-grid.is-solo { grid-template-columns: minmax(0, 1fr); }
 .hero-grid.is-solo .hero-copy { max-width: 660px; }
+/* v48: a one-column hero reads as designed when the block is centred, not
+   pushed to one edge with a void beside it. */
+.hero-grid.is-solo .hero-copy { max-width: 720px; margin-inline: auto; text-align: center; }
+.hero-grid.is-solo .hero-copy .row { justify-content: center; }
+@media (max-width: 640px) { .hero-grid.is-solo .hero-copy { text-align: start; } .hero-grid.is-solo .hero-copy .row { justify-content: flex-start; } }
