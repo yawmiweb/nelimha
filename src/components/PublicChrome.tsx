@@ -8,7 +8,7 @@ export async function PublicHeader() {
       <div className="container public-nav">
         <Link href="/" className="brand-lg">
           <span className="brand-mark-lg">ن</span>
-          <span>نِلِمّها</span>
+          <span>نِلِمّهــا</span>
         </Link>
         <nav className="row gap-16 hide-mobile" style={{ marginInlineStart: 18 }}>
           <Link href="/courses" className="navlink">الكورسات</Link>
@@ -35,7 +35,7 @@ export function PublicFooter() {
     <footer className="site-footer">
       <div className="container row between wrap gap-16">
         <div>
-          <div className="brand-lg" style={{ fontSize: "1rem" }}><span className="brand-mark-lg" style={{ width: 30, height: 30, borderRadius: 9, fontSize: ".9rem" }}>ن</span> نِلِمّها</div>
+          <div className="brand-lg" style={{ fontSize: "1rem" }}><span className="brand-mark-lg" style={{ width: 30, height: 30, borderRadius: 9, fontSize: ".9rem" }}>ن</span> نِلِمّهــا</div>
           <p className="small" style={{ marginTop: 6 }}>كل اللي يخص مذاكرتك في مكان واحد.</p>
         </div>
         <div className="row gap-16 wrap small">

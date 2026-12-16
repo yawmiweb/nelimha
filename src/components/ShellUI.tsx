@@ -34,7 +34,7 @@ export function ShellUI({ groups, user, children, homeHref }: { groups: NavGroup
         <div className="brand">
           <span className="brand-mark">ن</span>
           <div>
-            <div style={{ fontWeight: 900, fontSize: "1.05rem" }}>نِلِمّها</div>
+            <div style={{ fontWeight: 900, fontSize: "1.05rem" }}>نِلِمّهــا</div>
             <div className="xs" style={{ color: "#7fa79b" }}>{user.roleLabel}</div>
           </div>
           <button className="btn btn-ghost btn-sm mobile-nav" style={{ marginInlineStart: "auto", color: "#c9ded7" }} onClick={() => setOpen(false)} aria-label="إغلاق">

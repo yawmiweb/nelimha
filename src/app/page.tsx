@@ -18,7 +18,7 @@ export default async function Home() {
         <div className="container hero-grid is-solo">
           <div className="hero-copy">
             <span className="pill"><GraduationCap size={14} color="#8859FF" /> للثانوية العامة والأزهر والبكالوريا</span>
-            <h1>مذاكرة الثانوية، مرتّبة في مكان واحد</h1>
+            <h1>مذاكــرة الثانويــة، مرتبــة في مكــان واحــد</h1>
             <p className="hero-lead">
               محاضرات وملازم وواجبات وامتحانات في شجرة واحدة، بتفتح بالترتيب.
             </p>
@@ -41,23 +41,23 @@ export default async function Home() {
           <div className="section-title">
             <div>
               <span className="section-eyebrow">للطالب</span>
-              <h2>تعرف إنت فين، وتشوف اللي بعده</h2>
+              <h2>تعــرف إنت فين، وتشــوف اللي بعده</h2>
             </div>
           </div>
           <div className="grid-3">
             <div className="feature">
               <div className="feature-icon" data-slot="landing.student-icon"><Layers size={19} /></div>
-              <h3>شجرة محاضرات مش قايمة</h3>
+              <h3>شجــرة محاضرات مش قايمة</h3>
               <p className="small muted">كل محاضرة أقسام جواها أقسام، بعمق زي ما المدرس يحب.</p>
             </div>
             <div className="feature">
               <div className="feature-icon"><ShieldCheck size={19} /></div>
-              <h3>قفل بيحمي ترتيبك</h3>
+              <h3>قفــل بيحمي ترتيبك</h3>
               <p className="small muted">العنصر بيفتح لما اللي قبله يخلص، وسبب القفل مكتوب على طول.</p>
             </div>
             <div className="feature">
               <div className="feature-icon"><ClipboardCheck size={19} /></div>
-              <h3>تقرير محاضرة بمحاضرة</h3>
+              <h3>تقرير محاضــرة بمحاضرة</h3>
               <p className="small muted">كل فيديو وواجب وامتحان في تقرير واحد تقدر تطبعه.</p>
             </div>
           </div>
@@ -70,36 +70,36 @@ export default async function Home() {
           <div className="section-title">
             <div>
               <span className="section-eyebrow">للمدرس</span>
-              <h2>محتواك تحت إيدك، وحسابك واضح</h2>
+              <h2>محتــواك تحت إيدك، وحسابــك واضح</h2>
             </div>
           </div>
           <div className="grid-3">
             <div className="feature">
               <div className="feature-icon" data-slot="landing.teacher-icon"><Layers size={19} /></div>
-              <h3>ابني محتواك زي ما تحب</h3>
+              <h3>ابنــي محتواك زي ما تحب</h3>
               <p className="small muted">سمّي الأقسام بأسماءك وحدّد إيه اللي يفتح بعد إيه.</p>
             </div>
             <div className="feature">
               <div className="feature-icon"><Wallet size={19} /></div>
-              <h3>كل جنيه متسجّل</h3>
+              <h3>كل جنيه متسجّــل</h3>
               <p className="small muted">مبيعاتك وعمولة المنصة وصافي اللي هيوصلك في كشف واحد.</p>
             </div>
             <div className="feature">
               <div className="feature-icon"><MessageCircle size={19} /></div>
-              <h3>طمّن ولي الأمر</h3>
+              <h3>طمّــن ولي الأمر</h3>
               <p className="small muted">رسالة لولي أمر كل طالب باللي حصل في المحاضرة، من غير ما تكتبها.</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* الباقي: ولي الأمر والسنتر والإدارة — في سطر واحد لكل واحد */}
+      {/* الباقي: ولي الأمــر والسنتر والإدارة — في سطر واحد لكل واحد */}
       <section className="section">
         <div className="container">
           <div className="section-title">
             <div>
               <span className="section-eyebrow">وللباقي</span>
-              <h2>ولي الأمر والسنتر والإدارة</h2>
+              <h2>ولي الأمــر والسنتر والإدارة</h2>
             </div>
           </div>
           <ul className="plain-list">
@@ -116,7 +116,7 @@ export default async function Home() {
             <div className="section-title">
               <div>
                 <span className="section-eyebrow">من المنصة</span>
-                <h2>كورسات مفتوحة الآن</h2>
+                <h2>كورســات مفتوحة الآن</h2>
               </div>
               <Link href="/courses" className="btn btn-outline btn-sm">كل الكورسات <ArrowLeft size={15} /></Link>
             </div>
@@ -129,7 +129,7 @@ export default async function Home() {
         <div className="container">
           <div className="cta-band">
             <div>
-              <h2>جرّبها بحساب تجريبي</h2>
+              <h2>جرّبهــا بحساب تجريبي</h2>
               <p className="small">حسابات جاهزة لكل دور — تشوف المنصة من جوه في دقيقة.</p>
             </div>
             <div className="row gap-8 wrap">
