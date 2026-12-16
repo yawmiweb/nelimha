@@ -6,7 +6,7 @@ import path from "node:path";
 // مع Turso بنستخدم ملف نسخة محلية منفصل عن ملف الصورة، لأن libSQL بيرفض يزامن
 // ملف قاعدة موجود من غير بيانات المزامنة.
 const REMOTE_DB_PATH = process.env.TURSO_LOCAL_PATH ?? path.join(os.tmpdir(), "nelimha-replica.db");
-const DB_PATH = process.env.TURSO_DATABASE_URL && process.env.TURSO_AUTH_TOKEN
+const DB_PATH = (process.env.TURSO_DATABASE_URL && process.env.TURSO_AUTH_TOKEN && process.env.TURSO_ENABLED !== "0")
   ? REMOTE_DB_PATH
   : process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "nelimha.db");
 
@@ -19,7 +19,7 @@ declare global {
 // فالداتا بتفضل موجودة بعد أي إعادة نشر على Render (اللي ماعندهاش قرص ثابت).
 const SYNC_URL = process.env.TURSO_DATABASE_URL;
 const AUTH_TOKEN = process.env.TURSO_AUTH_TOKEN;
-const REMOTE = Boolean(SYNC_URL && AUTH_TOKEN);
+const REMOTE = Boolean(SYNC_URL && AUTH_TOKEN) && process.env.TURSO_ENABLED !== "0";
 // وقت البذر (seed) بنوقف المزامنة الدورية: الكتابة بتتبعت للسحابة على طول،
 // والمزامنة المتوازية مع الكتابة بتعمل تعارض في الـ WAL.
 const SEEDING = process.env.TURSO_SEEDING === "1";

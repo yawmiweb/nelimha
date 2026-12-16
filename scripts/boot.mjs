@@ -8,7 +8,7 @@ import Database from "libsql";
 
 const syncUrl = process.env.TURSO_DATABASE_URL;
 const authToken = process.env.TURSO_AUTH_TOKEN;
-const remote = Boolean(syncUrl && authToken);
+const remote = Boolean(syncUrl && authToken) && process.env.TURSO_ENABLED !== "0";
 const dbPath = remote
   ? (process.env.TURSO_LOCAL_PATH ?? path.join(os.tmpdir(), "nelimha-replica.db"))
   : (process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "nelimha.db"));
