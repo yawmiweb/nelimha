@@ -1151,3 +1151,6 @@ html, body { max-width: 100%; overflow-x: hidden; }
 @media (max-width: 359px) {
   .grid-2, .grid-3, .grid-cards, .outline-items { grid-template-columns: 1fr; }
 }
+
+/* v16 — عناصر الشبكة بتقدر تصغر جوه عمودها، مفيش عنصر بيكسر عرض الشاشة */
+.grid-2 > *, .grid-3 > *, .grid-cards > *, .outline-items > *, .stack { min-width: 0; }
