@@ -70,6 +70,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { label: "التشغيل", items: [
           { href: "/app/teacher/orders", label: "طلبات الاشتراك", icon: "orders", count: orders },
           { href: "/app/teacher/payments", label: "طرق الدفع", icon: "payments" },
+          { href: "/app/teacher/announcements", label: "الإعلانات", icon: "notifications" },
           { href: "/app/teacher/team", label: "الفريق والصلاحيات", icon: "team" },
           { href: "/app/teacher/support", label: "دعم المدرس", icon: "support", count: tickets },
           { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
@@ -92,6 +93,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
           { href: "/app/academy/courses", label: "الكورسات", icon: "courses" },
           { href: "/app/academy/orders", label: "الاشتراكات", icon: "receipts" },
           { href: "/app/academy/stats", label: "الإحصائيات", icon: "stats" },
+          { href: "/app/academy/announcements", label: "الإعلانات", icon: "notifications" },
           { href: "/app/settings", label: "الإعدادات", icon: "settings" },
           { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
         ]},
@@ -111,6 +113,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { href: "/app/admin/catalog", label: "الكتالوج التعليمي", icon: "catalog" },
         { href: "/app/admin/courses", label: "الكورسات", icon: "courses" },
         { href: "/app/admin/tickets", label: "الدعم المركزي", icon: "tickets", count: tickets },
+        { href: "/app/admin/announcements", label: "الإعلانات", icon: "notifications" },
         { href: "/app/admin/audit", label: "سجل التدقيق", icon: "audit" },
         { href: "/app/settings", label: "الإعدادات", icon: "settings" },
         { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
@@ -119,7 +122,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
   };
 }
 
-export function AppShell({ user, children }: { user: SessionUser; children: React.ReactNode }) {
+export function AppShell({ user, children, banner }: { user: SessionUser; children: React.ReactNode; banner?: React.ReactNode }) {
   const { groups, home } = buildNav(user);
   const unread = get<any>(`SELECT COUNT(*) c FROM notifications WHERE user_id = ? AND read_at IS NULL`, user.id)?.c ?? 0;
   const role = user.primary_role;
@@ -135,6 +138,7 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
     <AppFrame
       groups={groups}
       homeHref={home}
+      banner={banner}
       ticker={ticker}
       user={{
         name: user.full_name,

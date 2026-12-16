@@ -1,8 +1,22 @@
 export const dynamic = "force-dynamic";
 import { requireUser } from "@/lib/access";
 import { AppShell } from "@/components/AppShell";
+import { AnnouncementBanner } from "@/components/AnnouncementBanner";
+import { dueAnnouncements } from "@/lib/announcements";
+import { all } from "@/lib/db";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser("/app");
-  return <AppShell user={user}>{children}</AppShell>;
+  const roles = user.roles.map((r) => r.role as string);
+  const enrolled = all<any>(
+    `SELECT course_id FROM enrollments WHERE student_user_id = ? AND status = 'active'`, user.id
+  ).map((r) => r.course_id as string);
+  const banners = dueAnnouncements(user.id, roles, enrolled, "in").map((a) => ({
+    id: a.id, title: a.title, body: a.body, style_key: a.style_key, owner_kind: a.owner_kind,
+  }));
+  return (
+    <AppShell user={user} banner={banners.length ? <AnnouncementBanner items={banners} /> : null}>
+      {children}
+    </AppShell>
+  );
 }

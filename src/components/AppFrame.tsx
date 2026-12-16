@@ -31,8 +31,8 @@ const ROLE_CLASS: Record<string, string> = {
 };
 
 export function AppFrame({
-  groups, user, children, homeHref, ticker,
-}: { groups: NavGroup[]; user: FrameUser; children: React.ReactNode; homeHref: string; ticker?: string }) {
+  groups, user, children, homeHref, ticker, banner,
+}: { groups: NavGroup[]; user: FrameUser; children: React.ReactNode; homeHref: string; ticker?: string; banner?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
@@ -132,6 +132,7 @@ export function AppFrame({
           ) : null}
         </header>
 
+        {banner ? <div className="app-banner">{banner}</div> : null}
         <main className="page-wrap"><div key={pathname} className="page-shell">{children}</div></main>
       </div>
 

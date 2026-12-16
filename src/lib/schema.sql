@@ -399,3 +399,18 @@ CREATE TABLE IF NOT EXISTS wa_optins (
   phone TEXT PRIMARY KEY, user_id TEXT, source TEXT,
   opted_in_at TEXT NOT NULL, opted_out_at TEXT
 );
+
+CREATE TABLE IF NOT EXISTS announcements (
+  id TEXT PRIMARY KEY, owner_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  owner_kind TEXT NOT NULL DEFAULT 'admin', title TEXT NOT NULL, body TEXT NOT NULL,
+  style_key TEXT NOT NULL DEFAULT 'glow', placement TEXT NOT NULL DEFAULT 'in',
+  audience_json TEXT NOT NULL DEFAULT '{}', courses_json TEXT NOT NULL DEFAULT '[]',
+  freq_mode TEXT NOT NULL DEFAULT 'once', freq_n INTEGER NOT NULL DEFAULT 1,
+  starts_at TEXT, ends_at TEXT, is_active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS announcement_views (
+  announcement_id TEXT NOT NULL REFERENCES announcements(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  seen_count INTEGER NOT NULL DEFAULT 0, last_seen_at TEXT,
+  PRIMARY KEY (announcement_id, user_id)
+);
