@@ -10,7 +10,7 @@ fs.mkdirSync(uploadDir, { recursive: true });
 
 const url = (process.env.TURSO_DATABASE_URL ?? "").replace(/^libsql:\/\//, "https://");
 const token = process.env.TURSO_AUTH_TOKEN ?? "";
-const remote = Boolean(url && token) && process.env.TURSO_ENABLED !== "0";
+const remote = Boolean(url && token);
 
 async function countUsers() {
   const body = JSON.stringify({
