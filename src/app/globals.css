@@ -1625,3 +1625,15 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .d-search { margin-top: 8px; }
   .d-grid { margin-top: 10px; }
 }
+
+/* v35 — كارت الكورس: الإجراء كلمة صغيرة مش زر ممتلئ، والفوتر ميقصّش */
+.ccard-foot { flex-wrap: nowrap; gap: 8px; align-items: center; }
+.ccard-price { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none !important; padding: 0 !important; }
+.ccard-price, .ccard-price .money, .ccard-price span { font-size: .74rem; font-weight: 800; color: #4a1fc0; }
+.ccard-cta { flex: 0 0 auto; background: none !important; color: #6B3FE0 !important; padding: 0 !important;
+  font-size: .72rem; font-weight: 700; white-space: nowrap; }
+.ccard:hover .ccard-cta { text-decoration: underline; }
+.ccard-body { padding: 11px 12px 12px; gap: 5px; }
+.ccard-title { font-size: .86rem; }
+.ccard-avatar { flex: 0 0 auto; }
+@media (max-width: 420px) { .ccard-cta { font-size: .68rem; } .ccard-price, .ccard-price span { font-size: .7rem; } }
