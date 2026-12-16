@@ -93,8 +93,19 @@ export function all<T = any>(sql: string, ...params: any[]): T[] {
 export function get<T = any>(sql: string, ...params: any[]): T | undefined {
   return db.prepare(sql).get(...params) as T | undefined;
 }
+let lastFlush = 0;
+function flushRemote() {
+  if (!REMOTE || SEEDING) return;
+  const now = Date.now();
+  if (now - lastFlush < 400) return; // مش بنعمل sync مع كل سطر
+  lastFlush = now;
+  try { db.sync(); } catch (err) { console.error("[db] flush failed", String((err as Error)?.message ?? err)); }
+}
+
 export function run(sql: string, ...params: any[]) {
-  return db.prepare(sql).run(...params);
+  const res = db.prepare(sql).run(...params);
+  flushRemote();
+  return res;
 }
 export function tx<T>(fn: () => T): T {
   return db.transaction(fn)();
