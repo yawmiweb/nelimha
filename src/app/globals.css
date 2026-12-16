@@ -1128,3 +1128,21 @@ html, body { max-width: 100%; overflow-x: hidden; }
 /* v15 — البانر فوق محتوى الصفحة */
 .ann-stack { position: relative; z-index: 6; }
 .page-wrap { position: relative; }
+
+/* v16 — البانر كارت هادي فوق الترحيب، مش لوزنجة كبيرة */
+.ann-stack { padding: 4px 0 14px; }
+.ann-stack > .nb, .ann-stack .nb {
+  border-radius: 16px !important;
+  padding: 11px 13px !important;
+  gap: 10px !important;
+  max-width: 560px;
+  box-shadow: 0 8px 20px rgba(38, 16, 90, .10) !important;
+}
+.nb-title { font-size: .82rem !important; line-height: 1.4 !important; }
+.nb-body { font-size: .72rem !important; line-height: 1.5 !important; opacity: .88 !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nb-x { opacity: .55 !important; }
+@media (max-width: 560px) {
+  .ann-stack > .nb, .ann-stack .nb { border-radius: 14px !important; padding: 10px 12px !important; }
+  .nb-title { font-size: .78rem !important; }
+  .nb-body { font-size: .68rem !important; }
+}
