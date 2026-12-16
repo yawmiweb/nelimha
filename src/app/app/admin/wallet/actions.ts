@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/access";
 import {
   approveTopup, rejectTopup, upsertMethod, deleteMethod, setMoneySetting,
-  setTeacherMoney, recordPayout, MONEY_DEFAULTS,
+  setTeacherMoney, settlePayout, setPayoutDay, MONEY_DEFAULTS,
 } from "@/lib/wallet";
 
 const P = "/app/admin/wallet";
@@ -73,10 +73,22 @@ export async function saveTeacherMoneyAction(formData: FormData) {
 export async function payoutAction(formData: FormData) {
   const user = await requireUser(P);
   const ownerId = String(formData.get("ownerId") ?? "");
-  const amount = Math.round(Number(String(formData.get("amount") ?? "0")) * 100);
-  if (ownerId && amount > 0) {
-    recordPayout(ownerId, amount, String(formData.get("method") ?? ""), String(formData.get("reference") ?? ""), user.id, String(formData.get("note") ?? ""));
+  const deduction = Math.round(Number(String(formData.get("deduction") ?? "0")) * 100);
+  if (ownerId) {
+    settlePayout({
+      ownerId, deductionCents: deduction,
+      method: String(formData.get("method") ?? ""), reference: String(formData.get("reference") ?? ""),
+      actorId: user.id, note: String(formData.get("note") ?? ""),
+    });
   }
+  revalidatePath(P);
+  redirect(P);
+}
+
+export async function savePayoutDayAction(formData: FormData) {
+  await requireUser(P);
+  const day = Number(String(formData.get("payout_day") ?? "1"));
+  if (Number.isFinite(day)) setPayoutDay(day);
   revalidatePath(P);
   redirect(P);
 }

@@ -156,6 +156,7 @@ export function buyCourseWithWallet(userId: string, courseId: string) {
     const res = post(userId, "purchase", -price, { course_id: courseId, order_id: orderId, method_label: "محفظة نِلِمّها", note: course.title });
     if (!res.ok) return res;
   }
+  recordSale({ ownerId: course.teacher_user_id, courseId, orderId, studentId: userId, amountCents: price, source: "wallet" });
   run(`INSERT OR IGNORE INTO enrollments (id, course_id, student_user_id, status, source, starts_at, created_at)
        VALUES (?,?,?, 'active', 'wallet', ?, ?)`, id("enr"), courseId, userId, now, now);
   run(`INSERT INTO subscriptions (id, order_id, course_id, student_user_id, status, starts_at, created_at)
@@ -258,4 +259,87 @@ export function subscriptionRecords(limit = 100) {
        JOIN users t ON t.id = c.teacher_user_id
       WHERE o.status = 'confirmed'
       ORDER BY o.created_at DESC LIMIT ?`, limit);
+}
+
+/* ===== المبيعات والعمولة والتسوية ===== */
+export function recordSale(args: { ownerId: string; courseId: string; orderId: string; studentId: string; amountCents: number; source: "direct" | "wallet" }) {
+  const existing = get<any>(`SELECT id FROM sales WHERE order_id = ?`, args.orderId);
+  if (existing) return existing.id;
+  const rate = teacherMoneySettings(args.ownerId).commission_rate;
+  const commission = Math.round((args.amountCents * rate) / 100);
+  const sid = id("sal");
+  run(`INSERT OR IGNORE INTO sales (id, owner_user_id, course_id, order_id, student_user_id, amount_cents, source, commission_rate, commission_cents, commission_status, created_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+    sid, args.ownerId, args.courseId, args.orderId, args.studentId, args.amountCents, args.source, rate, commission,
+    args.source === "wallet" ? "settled" : "accrued", nowIso());
+  return sid;
+}
+
+/** حساب المدرس: اللي ليه (من المحفظة) واللي عليه (عمولة الدفع المباشر) والصافي */
+export function ownerStatement(ownerId: string) {
+  const rows = all<any>(`SELECT * FROM sales WHERE owner_user_id = ? ORDER BY created_at DESC LIMIT 300`, ownerId);
+  const walletGross = rows.filter((r) => r.source === "wallet").reduce((s, r) => s + Number(r.amount_cents), 0);
+  const walletCommission = rows.filter((r) => r.source === "wallet").reduce((s, r) => s + Number(r.commission_cents), 0);
+  const directGross = rows.filter((r) => r.source === "direct").reduce((s, r) => s + Number(r.amount_cents), 0);
+  const directDebt = rows.filter((r) => r.source === "direct" && r.commission_status === "accrued")
+    .reduce((s, r) => s + Number(r.commission_cents), 0);
+  const payouts = all<any>(`SELECT * FROM payouts WHERE owner_user_id = ? ORDER BY created_at DESC LIMIT 50`, ownerId);
+  const paidNet = payouts.reduce((s, p) => s + Number(p.net_cents || p.amount_cents), 0);
+  const deducted = payouts.reduce((s, p) => s + Number(p.deduction_cents || 0), 0);
+  const credit = walletGross - walletCommission;
+  const owedToTeacher = credit - paidNet;
+  const owedToPlatform = Math.max(0, directDebt - deducted);
+  const net = owedToTeacher - owedToPlatform;
+  return { rows, walletGross, walletCommission, directGross, directDebt, credit, paidNet, deducted, owedToTeacher, owedToPlatform, net, payouts };
+}
+
+/** تسوية: تحويل الصافي مع خصم المستحق، وتسجيل إشعار للمدرس */
+export function settlePayout(args: {
+  ownerId: string; deductionCents: number; method: string; reference: string; actorId: string; note: string;
+}) {
+  const st = ownerStatement(args.ownerId);
+  const deduction = Math.max(0, Math.min(Math.round(args.deductionCents), st.owedToPlatform));
+  const net = Math.max(0, Math.round(st.owedToTeacher - deduction));
+  const pid = id("pay");
+  run(`INSERT INTO payouts (id, owner_user_id, amount_cents, method_label, reference, paid_by, note, created_at, deduction_cents, net_cents)
+       VALUES (?,?,?,?,?,?,?,?,?,?)`,
+    pid, args.ownerId, net, args.method, args.reference, args.actorId, args.note, nowIso(), deduction, net);
+  if (deduction > 0) {
+    let left = deduction;
+    for (const r of st.rows.filter((x) => x.source === "direct" && x.commission_status === "accrued")) {
+      if (left <= 0) break;
+      left -= Number(r.commission_cents);
+      run(`UPDATE sales SET commission_status = 'settled' WHERE id = ?`, r.id);
+    }
+  }
+  const teacher = get<any>(`SELECT full_name FROM users WHERE id = ?`, args.ownerId);
+  run(`INSERT INTO notifications (id, user_id, type, title, body, link, read_at, created_at)
+       VALUES (?,?,?,?,?,?,NULL,?)`,
+    id("ntf"), args.ownerId, "payout", "تم تسجيل تحويل مستحقاتك",
+    `الصافي ${Math.round(net / 100)} ج.م${deduction ? ` بعد خصم ${Math.round(deduction / 100)} ج.م مستحقة للمنصة` : ""} — ${args.method || "تحويل"}${args.reference ? ` · ${args.reference}` : ""}.`,
+    "/app/teacher/wallet", nowIso());
+  return { ok: true as const, payoutId: pid, net, deduction };
+}
+
+export function confirmPayout(payoutId: string, ownerId: string) {
+  run(`UPDATE payouts SET confirmed_at = ? WHERE id = ? AND owner_user_id = ?`, nowIso(), payoutId, ownerId);
+}
+
+export function payoutDay(): number {
+  const row = get<any>(`SELECT value FROM app_settings WHERE key = 'money.payout_day'`);
+  const n = row ? Number(row.value) : NaN;
+  return Number.isFinite(n) && n >= 1 && n <= 28 ? n : 1;
+}
+
+export function setPayoutDay(day: number) {
+  const v = String(Math.min(28, Math.max(1, Math.round(day))));
+  const row = get<any>(`SELECT key FROM app_settings WHERE key = 'money.payout_day'`);
+  if (row) run(`UPDATE app_settings SET value = ? WHERE key = ?`, v, "money.payout_day");
+  else run(`INSERT INTO app_settings (key, value) VALUES (?, ?)`, "money.payout_day", v);
+}
+
+/** كل المدرسين بكشف واحد للصرف */
+export function settlementList() {
+  const teachers = all<any>(`SELECT u.id, u.full_name FROM users u JOIN user_roles r ON r.user_id = u.id AND r.role = 'teacher' ORDER BY u.full_name LIMIT 100`);
+  return teachers.map((t) => ({ ...t, ...ownerStatement(t.id) }));
 }

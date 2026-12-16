@@ -1,4 +1,5 @@
 "use server";
+import { recordSale } from "@/lib/wallet";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { AppError, assertCourseManager, getCourseRow, requireRoles } from "@/lib/access";
@@ -445,6 +446,7 @@ export async function reviewOrderAction(formData: FormData) {
       else run(`INSERT INTO enrollments (id, course_id, student_user_id, status, source, starts_at, expires_at, created_at) VALUES (?,?,?,?,?,?,?,?)`,
         id("enr"), order.course_id, order.student_user_id, "active", "subscription", nowIso(), new Date(Date.now() + 180 * 864e5).toISOString(), nowIso());
     });
+    recordSale({ ownerId: course.teacher_user_id, courseId: order.course_id, orderId, studentId: order.student_user_id, amountCents: Number(order.amount_cents ?? 0), source: "direct" });
     notify(order.student_user_id, "order", "تم تفعيل اشتراكك", `طلبك ${order.reference} تم تأكيده. الكورس متاح الآن في مكتبتك.`, `/app/student/courses/${order.course_id}`);
     audit(user.id, "order.confirm", "order", orderId, {});
   } else {

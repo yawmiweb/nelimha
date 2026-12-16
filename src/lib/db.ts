@@ -122,6 +122,10 @@ function applySchema() {
 function ensureColumns() {
   try { pipeline([{ sql: "ALTER TABLE users ADD COLUMN avatar_asset_id TEXT", params: [] }]); } catch {}
   try { pipeline([{ sql: "ALTER TABLE wa_report_tokens ADD COLUMN period_days INTEGER", params: [] }]); } catch {}
+  try { pipeline([{ sql: "ALTER TABLE payouts ADD COLUMN deduction_cents INTEGER NOT NULL DEFAULT 0", params: [] }]); } catch {}
+  try { pipeline([{ sql: "ALTER TABLE payouts ADD COLUMN net_cents INTEGER NOT NULL DEFAULT 0", params: [] }]); } catch {}
+  try { pipeline([{ sql: "ALTER TABLE payouts ADD COLUMN confirmed_at TEXT", params: [] }]); } catch {}
+  try { pipeline([{ sql: "ALTER TABLE money_settings ADD COLUMN payout_day INTEGER", params: [] }]); } catch {}
   try { pipeline([{ sql: "CREATE TABLE IF NOT EXISTS media_blobs (asset_id TEXT PRIMARY KEY, data BLOB NOT NULL)", params: [] }]); } catch {}
 }
 

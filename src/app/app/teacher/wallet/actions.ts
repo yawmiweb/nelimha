@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/access";
-import { upsertMethod, deleteMethod, approveTopup, rejectTopup } from "@/lib/wallet";
+import { upsertMethod, deleteMethod, approveTopup, rejectTopup, confirmPayout } from "@/lib/wallet";
 
 const P = "/app/teacher/wallet";
 
@@ -33,5 +33,11 @@ export async function teacherApproveTopupAction(formData: FormData) {
 export async function teacherRejectTopupAction(formData: FormData) {
   const user = await requireUser(P);
   rejectTopup(String(formData.get("topupId") ?? ""), user.id, String(formData.get("reason") ?? ""));
+  revalidatePath(P); redirect(P);
+}
+
+export async function confirmPayoutAction(formData: FormData) {
+  const user = await requireUser(P);
+  confirmPayout(String(formData.get("payoutId") ?? ""), user.id);
   revalidatePath(P); redirect(P);
 }

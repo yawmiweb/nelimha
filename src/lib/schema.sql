@@ -486,3 +486,11 @@ CREATE TABLE IF NOT EXISTS payouts (
   id TEXT PRIMARY KEY, owner_user_id TEXT NOT NULL, amount_cents INTEGER NOT NULL,
   method_label TEXT, reference TEXT, paid_by TEXT, note TEXT, created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS sales (
+  id TEXT PRIMARY KEY, owner_user_id TEXT NOT NULL, course_id TEXT, order_id TEXT,
+  student_user_id TEXT, amount_cents INTEGER NOT NULL,
+  source TEXT NOT NULL DEFAULT 'direct',
+  commission_rate REAL NOT NULL DEFAULT 0, commission_cents INTEGER NOT NULL DEFAULT 0,
+  commission_status TEXT NOT NULL DEFAULT 'accrued',
+  created_at TEXT NOT NULL, UNIQUE(order_id)
+);

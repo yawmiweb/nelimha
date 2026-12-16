@@ -2,8 +2,8 @@ import { Empty, Money, PageHead, SectionCard, Alert } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
-import { pendingTopups, METHOD_KINDS, ownerLedger, teacherMoneySettings } from "@/lib/wallet";
-import { saveTeacherMethodAction, deleteTeacherMethodAction, teacherApproveTopupAction, teacherRejectTopupAction } from "./actions";
+import { pendingTopups, METHOD_KINDS, ownerStatement, teacherMoneySettings } from "@/lib/wallet";
+import { saveTeacherMethodAction, deleteTeacherMethodAction, teacherApproveTopupAction, teacherRejectTopupAction, confirmPayoutAction } from "./actions";
 
 export const metadata = { title: "فلوسي | نِلِمّها" };
 
@@ -11,7 +11,7 @@ export default async function TeacherWallet() {
   const user = await requireUser("/app/teacher/wallet");
   const methods = all<any>(`SELECT * FROM wallet_methods WHERE owner_user_id = ? ORDER BY created_at`, user.id);
   const topups = pendingTopups({ kind: "teacher", ownerId: user.id });
-  const led = ownerLedger(user.id, "teacher");
+  const led = ownerStatement(user.id);
   const s = teacherMoneySettings(user.id);
 
   return (
@@ -19,9 +19,9 @@ export default async function TeacherWallet() {
       <PageHead title="فلوسي" sub="مبيعاتك، عمولة المنصة، والمستحق ليك — وطرق الدفع اللي بتستلم عليها." />
 
       <div className="grid-kpi" style={{ marginBottom: 14 }}>
-        <div className="stat-tile"><div className="st-label">إجمالي المبيعات</div><div className="st-value"><Money cents={led.gross} /></div></div>
-        <div className="stat-tile"><div className="st-label">عمولة المنصة ({led.rate}٪)</div><div className="st-value"><Money cents={led.commission} /></div></div>
-        <div className="stat-tile"><div className="st-label">المستحق ليك</div><div className="st-value"><Money cents={led.owed} /></div></div>
+        <div className="stat-tile"><div className="st-label">مبيعات المحفظة</div><div className="st-value"><Money cents={led.credit} /></div></div>
+        <div className="stat-tile"><div className="st-label">عليك للمنصة (دفع مباشر)</div><div className="st-value"><Money cents={led.owedToPlatform} /></div></div>
+        <div className="stat-tile"><div className="st-label">الصافي المستحق ليك</div><div className="st-value"><Money cents={Math.max(0, led.net)} /></div></div>
         <div className="stat-tile"><div className="st-label">الباقة</div><div className="st-value">{s.plan === "paid" ? "مدفوع" : s.plan === "academy" ? "أكاديمية" : "مجاني"}</div></div>
       </div>
 
@@ -68,6 +68,27 @@ export default async function TeacherWallet() {
           <label className="field"><span className="label">تعليمات</span><input className="input" name="instructions" placeholder="حوّل وابعت المرجع" /></label>
           <SubmitButton className="btn btn-primary">أضف طريقة</SubmitButton>
         </form>
+      </SectionCard>
+
+      <SectionCard title="تحويلات المنصة ليك">
+        {led.payouts.length === 0 ? <Empty title="مفيش تحويلات لسه" hint="لما المنصة تحوّل مستحقاتك هتلاقيها هنا مع التفاصيل." /> : (
+          <div className="stack gap-8">
+            {led.payouts.map((p: any) => (
+              <div key={p.id} className="soft-panel" style={{ padding: 12, display: "grid", gap: 6 }}>
+                <div className="row between" style={{ flexWrap: "wrap" }}>
+                  <span className="small strong"><Money cents={Number(p.net_cents || p.amount_cents)} /></span>
+                  <span className="xs muted">{String(p.created_at).slice(0, 10)}{p.method_label ? ` · ${p.method_label}` : ""}{p.reference ? ` · ${p.reference}` : ""}</span>
+                </div>
+                <div className="xs muted">
+                  الصافي بعد خصم {Math.round(Number(p.deduction_cents || 0) / 100)} ج مستحقة للمنصة
+                </div>
+                {p.confirmed_at
+                  ? <span className="pill ok">أكّدت الاستلام</span>
+                  : <form action={confirmPayoutAction}><input type="hidden" name="payoutId" value={p.id} /><SubmitButton className="btn btn-outline btn-sm">أكّد إنك استلمت المبلغ</SubmitButton></form>}
+              </div>
+            ))}
+          </div>
+        )}
       </SectionCard>
 
       <SectionCard title="سجل المبيعات">

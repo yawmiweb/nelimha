@@ -4,11 +4,11 @@ import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
 import {
   pendingTopups, allMethods, METHOD_KINDS, moneySetting, MONEY_DEFAULTS,
-  teacherMoneySettings, ownerLedger, subscriptionRecords,
+  teacherMoneySettings, ownerStatement, subscriptionRecords, payoutDay, settlementList,
 } from "@/lib/wallet";
 import {
   approveTopupAction, rejectTopupAction, saveMethodAction, deleteMethodAction,
-  saveMoneySettingsAction, saveTeacherMoneyAction, payoutAction,
+  saveMoneySettingsAction, saveTeacherMoneyAction, payoutAction, savePayoutDayAction,
 } from "./actions";
 
 export const metadata = { title: "الفلوس | نِلِمّها" };
@@ -18,7 +18,7 @@ export default async function AdminWallet() {
   const topups = pendingTopups({ kind: "admin" });
   const methods = allMethods();
   const subs = subscriptionRecords(60);
-  const teachers = all<any>(`SELECT u.id, u.full_name, u.phone FROM users u JOIN user_roles r ON r.user_id = u.id AND r.role = 'teacher' ORDER BY u.full_name LIMIT 100`);
+  const settlement = settlementList().map((t: any) => ({ ...t, rate: teacherMoneySettings(t.id).commission_rate, plan: teacherMoneySettings(t.id).plan }));
 
   return (
     <div className="page">
@@ -93,41 +93,55 @@ export default async function AdminWallet() {
         </form>
       </SectionCard>
 
-      <SectionCard title="المدرسين: العمولة والباقة والمستحق">
+      <SectionCard title={`التسوية والمستحقات · يوم الصرف ${payoutDay()}`}>
+        <form action={savePayoutDayAction} className="row gap-8" style={{ marginBottom: 14, flexWrap: "wrap" }}>
+          <label className="field" style={{ maxWidth: 180 }}>
+            <span className="label">يوم الصرف في الشهر</span>
+            <input className="input" name="payout_day" type="number" min={1} max={28} defaultValue={payoutDay()} />
+          </label>
+          <SubmitButton className="btn btn-outline btn-sm">احفظ اليوم</SubmitButton>
+        </form>
         <div className="stack gap-10">
-          {teachers.map((t) => {
-            const s = teacherMoneySettings(t.id);
-            const led = ownerLedger(t.id, "teacher");
-            return (
-              <div key={t.id} className="soft-panel" style={{ padding: 12, display: "grid", gap: 8 }}>
-                <div className="row between">
-                  <span className="small strong">{t.full_name}</span>
-                  <span className="xs muted">مبيعات {Math.round(led.gross / 100)} ج · عمولة {led.rate}٪ · مستحق {Math.round(led.owed / 100)} ج</span>
-                </div>
-                <div className="row gap-8" style={{ flexWrap: "wrap" }}>
-                  <form action={saveTeacherMoneyAction} className="row gap-8" style={{ flexWrap: "wrap" }}>
-                    <input type="hidden" name="userId" value={t.id} />
-                    <input className="input input-sm" name="commission_rate" type="number" step="0.5" defaultValue={s.commission_rate} style={{ width: 90 }} />
-                    <select className="input input-sm" name="plan" defaultValue={s.plan} style={{ width: 130 }}>
-                      <option value="free">مجاني</option>
-                      <option value="paid">مدفوع</option>
-                      <option value="academy">أكاديمية</option>
-                    </select>
-                    <SubmitButton className="btn btn-outline btn-sm">احفظ</SubmitButton>
-                  </form>
-                  <form action={payoutAction} className="row gap-8" style={{ flexWrap: "wrap" }}>
-                    <input type="hidden" name="ownerId" value={t.id} />
-                    <input className="input input-sm" name="amount" type="number" placeholder="مبلغ" style={{ width: 100 }} />
-                    <input className="input input-sm" name="method" placeholder="طريقة الدفع" style={{ width: 130 }} />
-                    <input className="input input-sm" name="reference" placeholder="مرجع" style={{ width: 110 }} />
-                    <SubmitButton className="btn btn-outline btn-sm">سجّل صرف</SubmitButton>
-                  </form>
-                </div>
-                {led.payouts.length > 0 && <div className="xs muted">اتصرف قبل كده: {Math.round(led.paidOut / 100)} ج</div>}
+          {settlement.map((t: any) => (
+            <div key={t.id} className="soft-panel" style={{ padding: 12, display: "grid", gap: 8 }}>
+              <div className="row between" style={{ flexWrap: "wrap" }}>
+                <span className="small strong">{t.full_name}</span>
+                <span className="xs muted">
+                  محفظة: {Math.round(t.credit / 100)} ج · عليه للمنصة: {Math.round(t.owedToPlatform / 100)} ج · الصافي: {Math.round(t.net / 100)} ج
+                </span>
               </div>
-            );
-          })}
-          {teachers.length === 0 && <Empty title="مفيش مدرسين" />}
+              <div className="xs muted">
+                مبيعات مباشرة {Math.round(t.directGross / 100)} ج (عمولة مستحقة {Math.round(t.directDebt / 100)} ج) · مبيعات محفظة {Math.round(t.walletGross / 100)} ج (عمولة مخصومة {Math.round(t.walletCommission / 100)} ج) · اتصرف قبل كده {Math.round(t.paidNet / 100)} ج
+              </div>
+              <div className="row gap-8" style={{ flexWrap: "wrap" }}>
+                <form action={saveTeacherMoneyAction} className="row gap-8" style={{ flexWrap: "wrap" }}>
+                  <input type="hidden" name="userId" value={t.id} />
+                  <input className="input input-sm" name="commission_rate" type="number" step="0.5" defaultValue={t.rate} style={{ width: 84 }} title="نسبة العمولة ٪" />
+                  <select className="input input-sm" name="plan" defaultValue={t.plan} style={{ width: 120 }}>
+                    <option value="free">مجاني</option>
+                    <option value="paid">Pro</option>
+                    <option value="academy">Premium</option>
+                  </select>
+                  <SubmitButton className="btn btn-outline btn-sm">احفظ</SubmitButton>
+                </form>
+                <form action={payoutAction} className="row gap-8" style={{ flexWrap: "wrap" }}>
+                  <input type="hidden" name="ownerId" value={t.id} />
+                  <input className="input input-sm" name="deduction" type="number" placeholder="خصم" style={{ width: 90 }} title="خصم من المستحق للمنصة (جنيه)" />
+                  <input className="input input-sm" name="method" placeholder="طريقة الدفع" style={{ width: 120 }} />
+                  <input className="input input-sm" name="reference" placeholder="مرجع" style={{ width: 100 }} />
+                  <SubmitButton className="btn btn-primary btn-sm">سجّل تحويل الصافي</SubmitButton>
+                </form>
+              </div>
+              {t.payouts.length > 0 && (
+                <div className="xs muted">
+                  آخر تحويل: {Math.round(Number(t.payouts[0].net_cents || t.payouts[0].amount_cents) / 100)} ج
+                  {Number(t.payouts[0].deduction_cents) ? ` (خصم ${Math.round(Number(t.payouts[0].deduction_cents) / 100)} ج)` : ""}
+                  {t.payouts[0].confirmed_at ? " · المدرس أكّد الاستلام" : " · لسه ما أكّدش الاستلام"}
+                </div>
+              )}
+            </div>
+          ))}
+          {!settlement.length && <Empty title="مفيش مدرسين" />}
         </div>
       </SectionCard>
 
