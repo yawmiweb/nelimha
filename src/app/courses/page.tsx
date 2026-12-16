@@ -41,30 +41,24 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
           <input className="d-search-input" name="q" defaultValue={sp.q ?? ""} placeholder="ابحث عن كورس أو مدرس..." aria-label="بحث" />
         </form>
 
-        <div className="d-sticky">
-          <div className="d-seg" role="group" aria-label="النظام التعليمي">
-            <Link className={`d-seg-item ${!sp.system ? "on" : ""}`} href={href({ system: undefined, grade: undefined, subject: undefined })}>الكل</Link>
-            {systemList.map((s: any) => (
-              <Link key={s.id} className={`d-seg-item ${sp.system === s.id ? "on" : ""}`} href={href({ system: s.id, grade: undefined, subject: undefined })}>{s.name_ar}</Link>
-            ))}
-          </div>
-
-          <div className="d-chips d-chips-scroll">
-            <Link className={`chip ${!sp.grade ? "chip-on" : ""}`} href={href({ grade: undefined })}>كل الصفوف</Link>
-            {gradeList.map((g: any) => (
-              <Link key={g.id} className={`chip ${sp.grade === g.id ? "chip-on" : ""}`} href={href({ grade: g.id })}>{g.name_ar}</Link>
-            ))}
-            <Link className={`chip chip-free ${sp.price === "free" ? "chip-on" : ""}`} href={href({ price: sp.price === "free" ? undefined : "free" })}>
-              <span className="chip-dot" /> مجاني
-            </Link>
-          </div>
-
-          <div className="d-chips d-chips-scroll">
-            <Link className={`chip ${!sp.subject ? "chip-on" : ""}`} href={href({ subject: undefined })}>كل المواد</Link>
-            {subjectList.map((s: any) => (
-              <Link key={s.id} className={`chip ${sp.subject === s.id ? "chip-on" : ""}`} href={href({ subject: s.id })}>{s.name_ar}</Link>
-            ))}
-          </div>
+        <div className="d-chips d-chips-scroll d-filters">
+          <Link className={`chip ${!sp.system ? "chip-on" : ""}`} href={href({ system: undefined, grade: undefined, subject: undefined })}>كل الأنظمة</Link>
+          {systemList.map((s: any) => (
+            <Link key={s.id} className={`chip ${sp.system === s.id ? "chip-on" : ""}`} href={href({ system: s.id, grade: undefined, subject: undefined })}>{s.name_ar}</Link>
+          ))}
+          <span className="d-chip-sep" aria-hidden />
+          <Link className={`chip ${!sp.grade ? "chip-on" : ""}`} href={href({ grade: undefined })}>كل الصفوف</Link>
+          {gradeList.map((g: any) => (
+            <Link key={g.id} className={`chip ${sp.grade === g.id ? "chip-on" : ""}`} href={href({ grade: g.id })}>{g.name_ar}</Link>
+          ))}
+          <span className="d-chip-sep" aria-hidden />
+          <Link className={`chip ${!sp.subject ? "chip-on" : ""}`} href={href({ subject: undefined })}>كل المواد</Link>
+          {subjectList.map((s: any) => (
+            <Link key={s.id} className={`chip ${sp.subject === s.id ? "chip-on" : ""}`} href={href({ subject: s.id })}>{s.name_ar}</Link>
+          ))}
+          <Link className={`chip chip-free ${sp.price === "free" ? "chip-on" : ""}`} href={href({ price: sp.price === "free" ? undefined : "free" })}>
+            <span className="chip-dot" /> مجاني
+          </Link>
         </div>
 
         {courses.length === 0 ? (
