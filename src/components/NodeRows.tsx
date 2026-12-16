@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { ChevronDown, Lock, Check, Play, FileText, ClipboardCheck, PenLine, Image as ImageIcon, Link2, Folder, BookOpen } from "lucide-react";
-import type { LNode } from "@/lib/nodes";
+import { cleanTitle, type LNode } from "@/lib/nodes";
 
 function nodeAction(type: string): string {
   if (type === "homework") return "تسليم الواجب";
@@ -29,6 +29,15 @@ function fmtMin(sec?: number | null) {
   return m > 0 ? `${m} دقيقة` : `${sec} ثانية`;
 }
 
+function metaText(n: LNode, dur: string | null) {
+  const kind = n.type === "video" ? "فيديو" : n.type === "pdf" ? "ملف PDF" : n.type === "exam" ? "امتحان"
+    : n.type === "homework" ? "واجب" : n.type === "image" ? "صورة" : n.type === "link" ? "رابط" : "محتوى";
+  const bits = [kind];
+  if (dur) bits.push(dur);
+  if (n.type === "video") bits.push(`${n.meta?.views ?? 0} مشاهدة`);
+  return bits.join(" · ");
+}
+
 export function NodeRows({ nodes, depth = 0 }: { nodes: LNode[]; depth?: number }) {
   return (
     <div className={`nrows${depth > 0 ? " nrows-sub" : ""}`}>
@@ -40,18 +49,20 @@ export function NodeRows({ nodes, depth = 0 }: { nodes: LNode[]; depth?: number 
           <details key={n.id} className={`nrow t-${n.type}${n.locked ? " is-locked" : ""}${n.done ? " is-done" : ""}`}>
             <summary className="nrow-head">
               <span className="nrow-ico"><Icon size={15} /></span>
-              <span className="nrow-title">{n.title}</span>
+              <span className="nrow-main">
+                <span className="nrow-title">{cleanTitle(n.title)}</span>
+                <span className={`nrow-meta${n.locked ? " is-lock" : ""}`}>
+                  {n.locked ? (<><Lock size={10} /> {n.reason}</>) : isSection ? `${n.children.length} عناصر` : metaText(n, dur)}
+                </span>
+              </span>
               <span className="nrow-side">
                 {n.done ? <Check size={13} className="nrow-done" /> : null}
-                {n.locked ? (
-                  <span className="nrow-reason"><Lock size={11} /> {n.reason}</span>
-                ) : isSection ? (
-                  <ChevronDown size={14} className="nrow-chev" />
-                ) : (
-                  <Link href={hrefFor(n)} className="nrow-act" onClick={(e) => e.stopPropagation()}>
-                    <Play size={11} /> {nodeAction(n.type)}
-                  </Link>
-                )}
+                {isSection ? <ChevronDown size={14} className="nrow-chev" />
+                  : n.locked ? null : (
+                    <Link href={hrefFor(n)} className="nrow-act" onClick={(e) => e.stopPropagation()}>
+                      <Play size={10} /> {nodeAction(n.type)}
+                    </Link>
+                  )}
               </span>
             </summary>
             <div className="nrow-body">

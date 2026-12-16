@@ -1572,3 +1572,21 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .nrow-reason { max-width: 34vw; }
   .nrow-head { padding: 11px 12px; }
 }
+
+/* v32 — صفوف المحاضرة: عنوان وميتا على اليمين، إجراء خفيف على الشمال، والشريط السفلي معتم */
+.nrow-head { flex-wrap: nowrap !important; align-items: center; gap: 10px; padding: 11px 13px; }
+.nrow-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nrow-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  white-space: normal; font-size: 13.8px; font-weight: 600; line-height: 1.4; color: #2F2A24; }
+.nrow-meta { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: #8A8175;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nrow-meta.is-lock { color: #A9683F; }
+.nrow-side { flex: 0 0 auto !important; width: auto !important; padding-inline-start: 0 !important;
+  display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.nrow-act { background: none !important; padding: 0 !important; border: 0; font-size: 12.5px; font-weight: 600;
+  color: #6B3FE0; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.nrow-act:hover { background: none !important; color: #4E22B8; text-decoration: underline; }
+.nrow-ico { width: 26px; height: 26px; border-radius: 9px; }
+.nrow.is-locked { background: #FCFAF6; }
+@media (max-width: 430px) { .nrow-head { padding: 10px 11px; } .nrow-title { font-size: 13.2px; } }
+.bottom-nav { background: #fff !important; box-shadow: 0 -6px 18px rgba(47,42,36,.07); }

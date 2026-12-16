@@ -25,10 +25,23 @@ export function typeOfContent(itemType: string, assessmentKind?: string | null):
   return "other";
 }
 
+/** شيل ترقيم العناوين اللي اتولد مع الترحيل (١. / 2- / 3) ) — العنوان يفضل زي ما المدرس كتبه */
+export function cleanTitle(t: string) {
+  const out = String(t || "").replace(/^\s*[\u0660-\u0669\u06F0-\u06F9\d]{1,3}\s*[\.\-–—)٫:]\s*/, "").trim();
+  return out || String(t || "").trim();
+}
+
 /** ترحيل مرة واحدة: الأقسام والبنود الموجودة بتتحول لعقد، ولو موجودة بالفعل مش بنكررها */
 export function backfillNodes(lectureId: string) {
   const existing = get<any>(`SELECT COUNT(*) c FROM lecture_nodes WHERE lecture_id = ?`, lectureId);
-  if (Number(existing?.c ?? 0) > 0) return;
+  if (Number(existing?.c ?? 0) > 0) {
+    // تنظيف ترقيم العناوين القديم مرة واحدة
+    for (const r of all<any>(`SELECT id, title FROM lecture_nodes WHERE lecture_id = ?`, lectureId)) {
+      const clean = cleanTitle(r.title);
+      if (clean !== r.title) run(`UPDATE lecture_nodes SET title = ? WHERE id = ?`, clean, r.id);
+    }
+    return;
+  }
   const now = nowIso();
   const sections = all<any>(
     `SELECT * FROM lecture_sections WHERE lecture_id = ? ORDER BY position, id`, lectureId);
@@ -103,7 +116,7 @@ export function lectureTree(lectureId: string, studentId: string | null): LNode[
       const item = r.content_item_id ? get<any>(`SELECT duration_sec FROM content_items WHERE id = ?`, r.content_item_id) : null;
       const node: LNode = {
         id: r.id, lecture_id: r.lecture_id, parent_id: r.parent_id ?? null, position: Number(r.position),
-        title: r.title, type: r.type, content_item_id: r.content_item_id ?? null,
+        title: cleanTitle(r.title), type: r.type, content_item_id: r.content_item_id ?? null,
         assessment_id: r.assessment_id ?? null, children, done, locked, reason,
         meta: {
           duration_sec: item?.duration_sec ?? null,
