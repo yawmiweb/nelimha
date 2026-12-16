@@ -156,14 +156,19 @@ export default async function SignupRolePage({ params, searchParams }: { params:
             </div>
             <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
               <span className="label">{kashida("التخصصات")}</span>
-              <div className="check-grid">
-                {specialties.map((sp) => (
-                  <label key={sp.id} className="check-row">
-                    <input type="checkbox" name="specialties" value={sp.id} />
-                    <span>{kashida(sp.name_ar)}</span>
-                  </label>
-                ))}
-              </div>
+              {[...new Set(specialties.map((sp) => sp.group_ar))].map((group) => (
+                <div key={group} className="check-group">
+                  <div className="check-group-title">{kashida(group)}</div>
+                  <div className="check-grid">
+                    {specialties.filter((sp) => sp.group_ar === group).map((sp) => (
+                      <label key={sp.id} className="check-row">
+                        <input type="checkbox" name="specialties" value={sp.id} />
+                        <span>{kashida(sp.name_ar)}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              ))}
               <span className="field-hint">{kashida("اختار تخصص واحد أو أكتر.")}</span>
             </fieldset>
             <label className="field">

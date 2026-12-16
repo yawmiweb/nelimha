@@ -138,6 +138,7 @@ export async function signupAction(formData: FormData) {
         id("ah"), rid, userId, "submit", "طلب انضمام مدرس", nowIso());
     }
     if (role === "freelancer") {
+      const rid = id("vrq");
       const picked = formData.getAll("specialties").map(String);
       if (picked.length === 0) throw new Error("اختار تخصص واحد على الأقل.");
       run(`INSERT INTO freelancer_profiles (user_id, country, specialties_json, years_experience, bio, portfolio_url, status, submitted_at)

@@ -5,7 +5,7 @@ import { all, get, id, nowIso, run } from "./db";
 export const SESSION_COOKIE = process.env.SESSION_COOKIE ?? "nelimha_session";
 const SESSION_DAYS = 30;
 
-export type Role = "student" | "parent" | "teacher" | "teacher_team" | "academy" | "admin" | "support"; // academy: دور متوقف، باقي في النوع للرجوع له
+export type Role = "student" | "parent" | "teacher" | "teacher_team" | "academy" | "freelancer" | "admin" | "support"; // academy: دور متوقف، باقي في النوع للرجوع له
 
 export interface SessionUser {
   id: string;

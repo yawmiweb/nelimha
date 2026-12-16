@@ -506,13 +506,26 @@ CREATE INDEX IF NOT EXISTS idx_nodes_lecture ON lecture_nodes(lecture_id, parent
 CREATE TABLE IF NOT EXISTS freelancer_specialties (
   id TEXT PRIMARY KEY,
   name_ar TEXT NOT NULL,
+  group_ar TEXT NOT NULL DEFAULT '',
   sort INTEGER NOT NULL DEFAULT 0
 );
-INSERT OR IGNORE INTO freelancer_specialties (id, name_ar, sort) VALUES ('fs_graphic', 'مصمم جرافيك', 1);
-INSERT OR IGNORE INTO freelancer_specialties (id, name_ar, sort) VALUES ('fs_video', 'مصمم فيديو', 2);
-INSERT OR IGNORE INTO freelancer_specialties (id, name_ar, sort) VALUES ('fs_shipping', 'شركة شحن', 3);
-INSERT OR IGNORE INTO freelancer_specialties (id, name_ar, sort) VALUES ('fs_print', 'مطبعة', 4);
-INSERT OR IGNORE INTO freelancer_specialties (id, name_ar, sort) VALUES ('fs_assistant', 'مساعد مدرس', 5);
+INSERT OR IGNORE INTO freelancer_specialties (id, name_ar, group_ar, sort) VALUES
+  ('fs_books', 'مصمم ملازم وكتب دراسية', 'تصميم وطباعة', 1),
+  ('fs_graphic', 'مصمم جرافيك تعليمي (أغلفة وكروت وفريمات)', 'تصميم وطباعة', 2),
+  ('fs_infographic', 'مصمم إنفوجرافيك ورسومات للدروس', 'تصميم وطباعة', 3),
+  ('fs_print', 'مطبعة ملازم وامتحانات', 'تصميم وطباعة', 4),
+  ('fs_shipping', 'شحن وتوصيل كتب وملازم', 'تصميم وطباعة', 5),
+  ('fs_video', 'مونتاج فيديوهات تعليمية', 'فيديو وصوت', 6),
+  ('fs_motion', 'موشن جرافيك تعليمي', 'فيديو وصوت', 7),
+  ('fs_voice', 'تعليق صوتي لدروس', 'فيديو وصوت', 8),
+  ('fs_slides', 'عروض تقديمية للحصص', 'فيديو وصوت', 9),
+  ('fs_assistant', 'مساعد مدرس', 'مساندة تعليمية', 10),
+  ('fs_proof', 'تدقيق لغوي للملازم والامتحانات', 'مساندة تعليمية', 11),
+  ('fs_translate', 'ترجمة محتوى تعليمي', 'مساندة تعليمية', 12),
+  ('fs_marking', 'تصحيح امتحانات وأوراق', 'مساندة تعليمية', 13),
+  ('fs_marketing', 'ماركتينج وتسويق تعليمي', 'تسويق وتقنية', 14),
+  ('fs_exams', 'بناء اختبارات إلكترونية', 'تسويق وتقنية', 15);
+UPDATE freelancer_specialties SET name_ar = 'ماركتينج وتسويق تعليمي', group_ar = 'تسويق وتقنية', sort = 14 WHERE id = 'fs_marketing';
 
 CREATE TABLE IF NOT EXISTS freelancer_profiles (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
