@@ -38,7 +38,7 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
             </div>
           </div>
         </div>
-        <main className="container" style={{ paddingBlock: 24, display: "grid", gap: 20, gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))" }}>
+        <main className="container" style={{ paddingBlock: 24, display: "grid", gap: 20, gridTemplateColumns: "repeat(auto-fit,minmax(min(300px,100%),1fr))" }}>
           <div className="stack gap-16">
             <section className="card card-pad">
               <h3>عن المدرس</h3>

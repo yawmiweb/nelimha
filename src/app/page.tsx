@@ -14,7 +14,7 @@ export default async function Home() {
       <TestModeBanner />
       <PublicHeader />
       <section className="hero">
-        <div className="container" style={{ display: "grid", gap: 28, gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", alignItems: "center" }}>
+        <div className="container" style={{ display: "grid", gap: 28, gridTemplateColumns: "repeat(auto-fit,minmax(min(300px,100%),1fr))", alignItems: "center" }}>
           <div>
             <span className="pill"><CheckCircle2 size={14} color="#8859FF" /> للثانوية العامة والأزهر والبكالوريا</span>
             <h1 style={{ marginTop: 14 }}>كل اللي يخص مذاكرتك في مكان واحد</h1>

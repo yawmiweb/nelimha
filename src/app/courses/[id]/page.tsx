@@ -53,7 +53,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
           </div>
         </div>
 
-        <div className="container" style={{ display: "grid", gap: 20, gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", paddingBlock: 24 }}>
+        <div className="container" style={{ display: "grid", gap: 20, gridTemplateColumns: "repeat(auto-fit,minmax(min(300px,100%),1fr))", paddingBlock: 24 }}>
           <div className="stack gap-16">
             <section className="card">
               <div className="card-head"><h3>محتوى الكورس</h3><span className="small muted">{lectures.length} محاضرة</span></div>
