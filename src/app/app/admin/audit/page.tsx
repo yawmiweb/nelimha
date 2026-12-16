@@ -4,9 +4,10 @@ import { all } from "@/lib/db";
 import { fmtDateTime } from "@/lib/format";
 
 export default async function AuditPage() {
-  await requireRoles(["admin", "support"], "/app/admin/audit");
+  const staff = await requireRoles(["admin", "support"], "/app/admin/audit");
   const rows = all<any>(
-    `SELECT a.*, u.full_name FROM audit_logs a LEFT JOIN users u ON u.id = a.actor_user_id ORDER BY a.created_at DESC LIMIT 200`
+    `SELECT a.*, u.full_name FROM audit_logs a LEFT JOIN users u ON u.id = a.actor_user_id
+     ${staff.is_demo ? "WHERE u.is_demo = 1" : ""} ORDER BY a.created_at DESC LIMIT 200`
   );
   return (
     <div className="page">

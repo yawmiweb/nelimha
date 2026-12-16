@@ -11,13 +11,18 @@ const ROLE_AR: Record<string, string> = { student: "طالب", parent: "ولي �
 
 export default async function AdminUsers({ searchParams }: { searchParams: Promise<{ saved?: string; q?: string }> }) {
   const sp = await searchParams;
-  await requireRoles(["admin"], "/app/admin/users");
+  const admin = await requireRoles(["admin"], "/app/admin/users");
   const q = sp.q?.trim();
+  // جلسة تجريبية: حسابات العرض بس — مفيش أي متقدم حقيقي في القايمة.
+  const where: string[] = [];
+  const params: any[] = [];
+  if (admin.is_demo) where.push("u.is_demo = 1");
+  if (q) { where.push("(u.full_name LIKE ? OR u.phone LIKE ?)"); params.push(`%${q}%`, `%${q}%`); }
   const users = all<any>(
     `SELECT u.*, GROUP_CONCAT(r.role) AS roles FROM users u LEFT JOIN user_roles r ON r.user_id = u.id
-     ${q ? "WHERE u.full_name LIKE ? OR u.phone LIKE ?" : ""}
+     ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
      GROUP BY u.id ORDER BY u.created_at DESC LIMIT 100`,
-    ...(q ? [`%${q}%`, `%${q}%`] : [])
+    ...params
   );
   return (
     <div className="page">
