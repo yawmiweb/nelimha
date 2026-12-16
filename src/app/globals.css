@@ -1530,3 +1530,9 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .nrow-side { flex: 1 1 100%; justify-content: flex-start; padding-inline-start: 35px; }
   .nrow-reason { max-width: none; white-space: normal; overflow: visible; text-overflow: clip; }
 }
+
+/* الشريط السفلي: التسمية ما تلمسش الأيقونة وما تطلعش بره */
+.bottom-nav a { min-width: 0; gap: 3px; }
+.bottom-nav a > span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .62rem; line-height: 1.2; }
+.bottom-nav a svg { flex: 0 0 auto; }
+@media (max-width: 400px) { .bottom-nav a > span { font-size: .58rem; } .bottom-nav a { padding: 3px 0; } }
