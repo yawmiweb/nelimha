@@ -132,8 +132,7 @@ export function AppFrame({
           ) : null}
         </header>
 
-        {banner ? <div className="app-banner">{banner}</div> : null}
-        <main className="page-wrap"><div key={pathname} className="page-shell">{children}</div></main>
+        <main className="page-wrap">{banner}<div key={pathname} className="page-shell">{children}</div></main>
       </div>
 
       <nav className="bottom-nav" aria-label="تنقل سريع">

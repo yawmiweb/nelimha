@@ -1060,8 +1060,8 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .vplayer-big { z-index: 2; }
 
 /* v12 — الإعلانات: بانر مصمّم + شاشة النشر */
-.ann-stack { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px 0; }
-.ann { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; border: 0; cursor: pointer; border-radius: 16px; padding: 13px 14px; overflow: hidden; isolation: isolate; box-shadow: 0 12px 26px rgba(38, 16, 90, .12); }
+.ann-stack { display: flex; flex-direction: column; gap: 8px; padding: 0 0 12px; }
+.ann { position: relative; display: flex; align-self: flex-start; width: 100%; min-height: 64px; max-height: 110px; align-items: center; gap: 12px; width: 100%; text-align: start; border: 0; cursor: pointer; border-radius: 16px; padding: 13px 14px; overflow: hidden; isolation: isolate; box-shadow: 0 12px 26px rgba(38, 16, 90, .12); }
 .ann-glow { position: absolute; inset-block-start: -50%; inset-inline-start: -10%; width: 70%; height: 200%; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.35), transparent 65%); z-index: -1; }
 .ann-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ann-title { font-size: .92rem; font-weight: 800; }
@@ -1081,7 +1081,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .ann-group { display: flex; flex-direction: column; gap: 6px; }
 .ann-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .ann-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface-2); font-size: .78rem; font-weight: 700; cursor: pointer; }
-.ann-chip input { accent-color: var(--primary); margin: 0; }
+.ann-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .ann-chip:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-600); }
 .ann-swatch { width: 16px; height: 16px; border-radius: 6px; display: inline-block; }
 .ann-n { max-width: 180px; }
