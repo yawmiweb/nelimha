@@ -1468,3 +1468,8 @@ html, body { max-width: 100%; overflow-x: hidden; }
 }
 .rpt-h2, .rpt-cover h1, .rpt-cover-sub { text-align: start; }
 .rpt-h2 { justify-self: stretch; width: 100%; }
+/* شارة العدد تفضل جوه الصف مهما كان طول الاسم */
+.rail-item { position: relative; overflow: hidden; }
+.rail-item .count { position: static; margin-inline-start: auto; }
+.empty-icon { display: grid; place-items: center; color: #8A8175; }
+.empty-icon svg { width: 20px; height: 20px; }
