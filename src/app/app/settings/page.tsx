@@ -61,7 +61,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <div className="row between small"><span className="muted">الاسم</span><span className="strong">{account.full_name}</span></div>
         <div className="row between small"><span className="muted">الهاتف</span><span className="mono">{account.phone}</span></div>
         <div className="row between small"><span className="muted">تاريخ الانضمام</span><span className="mono small">{String(account.created_at).slice(0, 10)}</span></div>
-        <p className="xs muted">تغيير رقم الهاتف يحتاج تحققًا — افتح تذكرة دعم.</p>
+        <p className="xs muted">تغيير رقم الهاتف بيتم عن طريق الدعم — افتح تذكرة.</p>
       </section>
 
       <section className="card card-pad">
