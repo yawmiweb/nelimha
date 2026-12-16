@@ -97,12 +97,25 @@ function localDb(): any {
 /* ===== المخطط ===== */
 function applySchema() {
   const sql = fs.readFileSync(path.join(process.cwd(), "src", "lib", "schema.sql"), "utf8");
+  // ملاحظة: التعليقات اللي في أول كل جملة كانت بتخلي الجملة كلها تتشال،
+  // فجداول كتير ما كانتش بتتعمل على قاعدة موجودة. بنشيل التعليقات بس.
   const statements = sql
     .split(/;\s*\n/)
-    .map((s) => s.trim())
-    .filter((s) => s && !s.startsWith("--"));
-  for (let i = 0; i < statements.length; i += 25) {
-    pipeline(statements.slice(i, i + 25).map((s) => ({ sql: s, params: [] })));
+    .map((chunk) =>
+      chunk
+        .split("\n")
+        .filter((line) => !line.trim().startsWith("--"))
+        .join("\n")
+        .trim())
+    .filter(Boolean);
+  try {
+    for (let i = 0; i < statements.length; i += 25) {
+      pipeline(statements.slice(i, i + 25).map((s) => ({ sql: s, params: [] })));
+    }
+  } catch {
+    for (const s of statements) {
+      try { pipeline([{ sql: s, params: [] }]); } catch {}
+    }
   }
 }
 
