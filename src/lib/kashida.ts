@@ -75,3 +75,22 @@ export function justify(text: string): string {
     })
     .join(" ");
 }
+
+/**
+ * عنوان كارت: الكلمات من ٤ حروف وطالع بتاخد مدّة، والقصير بيسب فضل للمدّة
+ * اللي جنبه فالسطر مايبقاش مزحوم. لو مفيش ولا كلمة طويلة، بنطوّل أطول واحدة.
+ */
+export function kashidaTitle(text: string): string {
+  const tokens = text.split(" ");
+  let stretched = 0;
+  const out = tokens.map((token) => {
+    if (!token) return token;
+    const { head, core, tail } = splitWord(token);
+    if (Array.from(core).length < 4) return token;
+    const next = kashidaWord(core);
+    if (next !== core) stretched += 1;
+    return head + next + tail;
+  });
+  if (stretched > 0) return out.join(" ");
+  return kashida(text);
+}

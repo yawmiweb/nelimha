@@ -4,7 +4,7 @@ import { PublicFooter, PublicHeader } from "@/components/PublicChrome";
 import { TestModeBanner } from "@/components/TestModeBanner";
 import { CourseCard } from "@/components/CourseCard";
 import { publishedCourses } from "@/lib/catalog";
-import { kashida, justify } from "@/lib/kashida";
+import { kashida, kashidaTitle, justify } from "@/lib/kashida";
 
 export default async function Home() {
   const courses = publishedCourses().slice(0, 3);
@@ -66,30 +66,30 @@ export default async function Home() {
             <div className="benefits">
               <article className="benefit">
                 <div className="feature-icon" data-slot="landing.student-icon"><BookOpen size={19} /></div>
-                <h4>{kashida("كورساتك ومحاضراتك في مكان واحد")}</h4>
+                <h4>{kashidaTitle("كورساتك ومحاضراتك في مكان واحد")}</h4>
                 <p className="small muted">{justify("افتح كورساتك، شوف المحاضرات والملازم، وسلّم الواجب من نفس المكان.")}</p>
                 <Link href="/courses" className="benefit-link">{kashida("اتفرج على الكورسات")} <ArrowLeft size={14} /></Link>
               </article>
               <article className="benefit">
                 <div className="feature-icon"><ClipboardList size={19} /></div>
-                <h4>{kashida("واجباتك وامتحاناتك بالترتيب")}</h4>
+                <h4>{kashidaTitle("واجباتك وامتحاناتك بالترتيب")}</h4>
                 <p className="small muted">{justify("كل واجب وامتحان بيفتح في وقته، وتعرف اللي مطلوب منك النهارده.")}</p>
               </article>
               <article className="benefit">
                 <div className="feature-icon"><LineChart size={19} /></div>
-                <h4>{kashida("تعرف غلطك فين بعد كل امتحان")}</h4>
+                <h4>{kashidaTitle("تعرف غلطك فين بعد كل امتحان")}</h4>
                 <p className="small muted">{justify("نتايجك والأسئلة اللي غلطت فيها بتظهرلك، فتراجع اللي محتاج مراجعة.")}</p>
               </article>
               <article className="benefit">
                 <div className="feature-icon"><LifeBuoy size={19} /></div>
-                <h4>{kashida("الشرح والملازم في متناولك")}</h4>
+                <h4>{kashidaTitle("الشرح والملازم في متناولك")}</h4>
                 <p className="small muted">{justify("مركز المساعدة فيه الشرح خطوة بخطوة، وملفات تفتحها وقت ما تحتاج.")}</p>
                 <Link href="/help" className="benefit-link">{kashida("افتح مركز المساعدة")} <ArrowLeft size={14} /></Link>
               </article>
               <article className="benefit is-soon">
                 <span className="benefit-tag">{kashida("قريبًا")}</span>
                 <div className="feature-icon"><Ticket size={19} /></div>
-                <h4>{kashida("كتب المدرس وأدواتك توصل للبيت")}</h4>
+                <h4>{kashidaTitle("كتب المدرس وأدواتك توصل للبيت")}</h4>
                 <p className="small muted">{justify("كتب ومذكرات المدرس، وأكواد الكتب، والأدوات المدرسية — توصلك لحد باب البيت.")}</p>
               </article>
             </div>
@@ -101,18 +101,18 @@ export default async function Home() {
             <div className="benefits">
               <article className="benefit">
                 <div className="feature-icon" data-slot="landing.teacher-icon"><Layers size={19} /></div>
-                <h4>{kashida("محتواك وطلابك تحت إيدك")}</h4>
+                <h4>{kashidaTitle("محتواك وطلابك تحت إيدك")}</h4>
                 <p className="small muted">{justify("رتّب كورساتك بالطريقة اللي تفهمها، واعرف مين اشترك فيها.")}</p>
               </article>
               <article className="benefit">
                 <div className="feature-icon"><Users size={19} /></div>
-                <h4>{kashida("صفحتك توصل للطلاب")}</h4>
+                <h4>{kashidaTitle("صفحتك توصل للطلاب")}</h4>
                 <p className="small muted">{justify("صفحة المدرس بتعرض كورساتك وتفاصيلك، والطالب بيوصلك منها.")}</p>
                 <Link href="/teachers" className="benefit-link">{kashida("شوف صفحات المدرسين")} <ArrowLeft size={14} /></Link>
               </article>
               <article className="benefit">
                 <div className="feature-icon"><UserPlus size={19} /></div>
-                <h4>{kashida("ابدأ تنشر كورساتك")}</h4>
+                <h4>{kashidaTitle("ابدأ تنشر كورساتك")}</h4>
                 <p className="small muted">{justify("سجّل كمدرس، وجهّز كورسك الأول، وخلي الطلاب يوصلوك.")}</p>
                 <Link href="/signup/teacher" className="benefit-link">{kashida("سجل كمدرس")} <ArrowLeft size={14} /></Link>
               </article>
@@ -125,17 +125,17 @@ export default async function Home() {
             <div className="benefits">
               <article className="benefit">
                 <div className="feature-icon"><House size={19} /></div>
-                <h4>{kashida("ابنك على مسمع منك")}</h4>
+                <h4>{kashidaTitle("ابنك على مسمع منك")}</h4>
                 <p className="small muted">{justify("تابع الابن المرتبط بحسابك وشوف نتايجه من مساحة ولي الأمر.")}</p>
               </article>
               <article className="benefit">
                 <div className="feature-icon"><ShieldCheck size={19} /></div>
-                <h4>{kashida("خصوصية البيت محفوظة")}</h4>
+                <h4>{kashidaTitle("خصوصية البيت محفوظة")}</h4>
                 <p className="small muted">{justify("بتشوف نتايج أبنائك المرتبطين بحسابك بس، ومحدش بيشوف غير اللي ليه حق.")}</p>
               </article>
               <article className="benefit">
                 <div className="feature-icon"><LifeBuoy size={19} /></div>
-                <h4>{kashida("لو احتجت مساعدة")}</h4>
+                <h4>{kashidaTitle("لو احتجت مساعدة")}</h4>
                 <p className="small muted">{justify("مركز المساعدة بيشرح الحساب والمتابعة خطوة بخطوة، من غير ما تسأل حد.")}</p>
                 <Link href="/help" className="benefit-link">{kashida("افتح مركز المساعدة")} <ArrowLeft size={14} /></Link>
               </article>
