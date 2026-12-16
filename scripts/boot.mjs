@@ -5,6 +5,7 @@ import path from "node:path";
 import os from "node:os";
 import { execSync } from "node:child_process";
 import Database from "libsql";
+import { restoreFromRemote } from "./restore.mjs";
 
 const syncUrl = process.env.TURSO_DATABASE_URL;
 const authToken = process.env.TURSO_AUTH_TOKEN;
@@ -30,6 +31,14 @@ function hasUsers(conn) {
   } catch {
     return false;
   }
+}
+
+// أول حاجه: نجيب البيانات من السحابة، لأن القاعدة المحلية بتتبني من جديد مع كل نشر.
+try {
+  const restored = await restoreFromRemote(dbPath);
+  if (!restored.skipped) console.log("[boot] restored from turso:", JSON.stringify(restored));
+} catch (err) {
+  console.error("[boot] restore failed:", String(err?.message ?? err));
 }
 
 const forceSeed = process.env.FORCE_SEED === "1";
