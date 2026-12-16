@@ -299,13 +299,13 @@ export async function signupAction(formData: FormData) {
       run(`INSERT INTO approval_history (id, request_id, actor_id, action, note, created_at) VALUES (?,?,?,?,?,?)`,
         id("ah"), rid, userId, "submit", "طلب انضمام أكاديمية", nowIso());
     }
-    notify(userId, "welcome", "أهلًا بك في نِلِمّها", "أكمل تأكيد رقم هاتفك لتفعيل حسابك.", "/verify");
+    notify(userId, "welcome", "أهلًا بك في نِلِمّها", "طلبك وصل، وتقدر تتابع حالته من حسابك.", "/app");
     audit(userId, "auth.signup", "user", userId, { role });
   });
 
-  requestOtp(phone);
   await createSession(userId);
-  redirect(`/verify?phone=${encodeURIComponent(phone)}&next=${encodeURIComponent(`/app/${role === "teacher" ? "teacher" : role === "academy" ? "academy" : role === "freelancer" ? "freelancer" : role}`)}&new=1`);
+  // تأكيد وسيلة الاتصال مش مفعّل: الحساب بيمشي لحالته العادية (المراجعة أو مساحته).
+  redirect("/app");
 }
 
 const DEMO_USERS: Record<string, string> = {
