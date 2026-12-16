@@ -1466,3 +1466,4 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .rpt-pill { font-size: 11px; padding: 3px 7px; }
   .rpt-cover h1 { font-size: 20px; }
 }
+.rpt-h2, .rpt-cover h1, .rpt-cover-sub { text-align: start; }
