@@ -1283,3 +1283,16 @@ html, body { max-width: 100%; overflow-x: hidden; }
 @media (max-width: 700px) {
   .appbar-inner { grid-template-columns: minmax(0, 1fr) auto auto; }
 }
+
+/* v22 — مقاسات الشريط لكل مقاس شاشة، بمسافة دنيا مش بتتقلص */
+.appbar-inner {
+  --ab-icon: 18px; --ab-btn: 40px; --ab-gap: 12px; --ab-h: 64px;
+  gap: var(--ab-gap);
+}
+.appbar-inner > .appbar-zone { gap: var(--ab-gap); }
+@media (max-width: 1023px) { .appbar-inner { --ab-icon: 17px; --ab-btn: 36px; --ab-gap: 10px; --ab-h: 60px; } }
+@media (max-width: 767px)  { .appbar-inner { --ab-icon: 16px; --ab-btn: 34px; --ab-gap: 9px;  --ab-h: 56px; } }
+@media (max-width: 560px)  { .appbar-inner { --ab-icon: 15px; --ab-btn: 30px; --ab-gap: 8px;  --ab-h: 52px; } }
+@media (max-width: 400px)  { .appbar-inner { --ab-icon: 15px; --ab-btn: 29px; --ab-gap: 8px;  --ab-h: 50px; } }
+.appbar-inner { column-gap: max(8px, var(--ab-gap)); }
+.appbar-zone { column-gap: max(8px, var(--ab-gap)); }
