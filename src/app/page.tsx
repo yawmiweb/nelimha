@@ -32,7 +32,7 @@ export default async function Home() {
             </p>
           </div>
 
-          <div className="hero-art" aria-hidden>
+          <div className="hero-art" aria-hidden data-slot="landing.hero-visual">
             <div className="mock-head">
               <span className="mock-title">المحاضرة الأولى</span>
               <span className="mock-meta">٣ عناصر</span>
@@ -69,7 +69,7 @@ export default async function Home() {
           </div>
           <div className="grid-3">
             <div className="feature">
-              <div className="feature-icon"><Layers size={19} /></div>
+              <div className="feature-icon" data-slot="landing.student-icon"><Layers size={19} /></div>
               <h3>شجرة محاضرات مش قايمة</h3>
               <p className="small muted">كل محاضرة مقسّمة لأقسام جواها أقسام، بعمق زي ما المدرس يحب — مش قايمة مسطّحة تتوه فيها.</p>
             </div>
@@ -98,7 +98,7 @@ export default async function Home() {
           </div>
           <div className="grid-3">
             <div className="feature">
-              <div className="feature-icon"><Layers size={19} /></div>
+              <div className="feature-icon" data-slot="landing.teacher-icon"><Layers size={19} /></div>
               <h3>ابني محتواك زي ما تحب</h3>
               <p className="small muted">سمّي الأقسام بأسماءك، رتّبها، وحدّد إيه اللي يفتح بعد إيه — من غير ما تحتاج حد.</p>
             </div>
