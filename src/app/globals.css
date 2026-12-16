@@ -1524,3 +1524,9 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .nrow-title { white-space: normal; overflow-wrap: anywhere; }
   .nrow-reason { max-width: 38vw; }
 }
+@media (max-width: 520px) {
+  .nrow-head { flex-wrap: wrap; row-gap: 3px; }
+  .nrow-title { flex: 1 1 auto; overflow-wrap: normal; }
+  .nrow-side { flex: 1 1 100%; justify-content: flex-start; padding-inline-start: 35px; }
+  .nrow-reason { max-width: none; white-space: normal; overflow: visible; text-overflow: clip; }
+}
