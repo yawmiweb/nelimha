@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { signupAction } from "../../actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Alert } from "@/components/ui";
-import { branches, grades, subjects, systems } from "@/lib/catalog";
+import { branches, grades, systems } from "@/lib/catalog";
 
 const TITLES: Record<string, string> = {
   student: "حساب طالب", parent: "حساب ولي أمر", teacher: "حساب مدرس", academy: "حساب أكاديمية",
@@ -16,7 +16,6 @@ export default async function SignupRolePage({ params, searchParams }: { params:
   const sys = systems();
   const grd = grades();
   const brn = branches();
-  const subs = subjects();
 
   return (
     <div className="card card-pad" style={{ width: "100%", maxWidth: 720, padding: 26 }}>
@@ -79,17 +78,6 @@ export default async function SignupRolePage({ params, searchParams }: { params:
                 <input className="input mono" name="guardian_phone" placeholder="01xxxxxxxxx" inputMode="tel" />
               </label>
             </div>
-            <fieldset className="field">
-              <span className="label">المواد</span>
-              <div className="row wrap gap-12" style={{ background: "var(--surface-2)", border: "1px solid var(--line)", borderRadius: 14, padding: 12 }}>
-                {subs.map((s) => (
-                  <label key={s.id} className="row gap-6 small" style={{ minWidth: 150 }}>
-                    <input className="checkbox" type="checkbox" name="subjects" value={s.id} />
-                    <span>{s.name_ar} <span className="xs muted">({s.system_name})</span></span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
           </>
         )}
 

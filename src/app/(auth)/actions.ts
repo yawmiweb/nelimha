@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { createSession, destroySession, requestOtp, verifyOtp, verifyPassword, hashPassword, OTP_SANDBOX } from "@/lib/auth";
-import { get, id, nowIso, run, tx } from "@/lib/db";
+import { all, get, id, nowIso, run, tx } from "@/lib/db";
 import { audit, notify } from "@/lib/system";
 
 const err = (msg: string, path: string) => `${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(msg)}`;
@@ -100,7 +100,14 @@ export async function signupAction(formData: FormData) {
            VALUES (?,?,?,?,?,?,?,?)`,
         userId, input.systemId || null, year?.id ?? null, input.gradeId || null, input.branchId || null,
         input.guardianPhone || null, "pending", nowIso());
-      for (const s of input.subjects ?? []) run(`INSERT OR IGNORE INTO student_subjects (student_user_id, subject_id) VALUES (?,?)`, userId, s);
+      // المواد بتتحدد من الصف والمسار، مش باختيار الطالب
+      let picked: string[] = input.subjects ?? [];
+      if (!picked.length) {
+        const grade = input.gradeId ? get<any>(`SELECT system_id FROM grade_levels WHERE id = ?`, input.gradeId) : null;
+        const sysId = grade?.system_id ?? input.systemId ?? null;
+        if (sysId) picked = all<any>(`SELECT id FROM subjects WHERE system_id = ? ORDER BY sort`, sysId).map((r: any) => r.id);
+      }
+      for (const s of picked) run(`INSERT OR IGNORE INTO student_subjects (student_user_id, subject_id) VALUES (?,?)`, userId, s);
       const rid = id("vrq");
       run(`INSERT INTO verification_requests (id, user_id, kind, payload_json, status, created_at) VALUES (?,?,?,?,?,?)`,
         rid, userId, "student", JSON.stringify({ grade: input.gradeId, branch: input.branchId }), "pending", nowIso());
