@@ -1113,3 +1113,14 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .nb.nb-cream { background: linear-gradient(135deg, #fff8ee, #f9e3d5); color: #4a2b6b; border: 1px solid #f0d9c6; }
 .nb.nb-night { background: linear-gradient(135deg, #1b1430, #33235c); color: #f4eeff; }
 .nb.nb-peach { background: linear-gradient(135deg, #f9e3d5, #ffd3c2); color: #6b3a2b; }
+
+/* v14 — البانر لازم يفضل في مساره الطبيعي جوه الصفحة */
+.ann-stack > .nb,
+.ann-stack .nb {
+  position: static !important;
+  display: flex !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  inset: auto !important;
+}
