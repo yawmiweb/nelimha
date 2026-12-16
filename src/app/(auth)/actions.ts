@@ -5,6 +5,7 @@ import { all, get, id, nowIso, run, tx } from "@/lib/db";
 import { readIdDocument, saveIdDocument } from "@/lib/media";
 import { emailError, fieldError, nameError, normalizePhone, passwordError, phoneError, requiredError } from "@/lib/validate";
 import { DEMO_ACCOUNTS_ENABLED } from "@/lib/flags";
+import { createResetRequest } from "@/lib/password-reset";
 import { reviewState } from "@/lib/review";
 import { audit, notify } from "@/lib/system";
 
@@ -68,6 +69,36 @@ export async function loginAction(formData: FormData) {
   if (state.status === "rejected") redirect("/review/rejected");
   if (state.status === "pending" || state.status === "needs_info") redirect("/review/pending");
   redirect(next || "/app");
+}
+
+/* استعادة كلمة المرور: حد محاولات زي الدخول، ورد واحد في كل الحالات. */
+const FORGOT_WINDOW_MS = 15 * 60 * 1000;
+const FORGOT_MAX = 5;
+const forgotFails = new Map<string, { count: number; first: number }>();
+function forgotBlocked(key: string) {
+  const row = forgotFails.get(key);
+  if (!row) return false;
+  if (Date.now() - row.first > FORGOT_WINDOW_MS) { forgotFails.delete(key); return false; }
+  return row.count >= FORGOT_MAX;
+}
+function noteForgot(key: string) {
+  const row = forgotFails.get(key);
+  if (!row || Date.now() - row.first > FORGOT_WINDOW_MS) forgotFails.set(key, { count: 1, first: Date.now() });
+  else row.count += 1;
+}
+
+export async function forgotPasswordAction(formData: FormData) {
+  const raw = String(formData.get("identifier") ?? "").trim();
+  const normalized = raw.includes("@") ? raw : normalizePhone(raw);
+  const idError = fieldError("identifier", raw);
+  if (idError) redirect(errsUrl("/forgot-password", { identifier: idError }));
+  if (forgotBlocked(normalized)) {
+    redirect(errsUrl("/forgot-password", { identifier: "طلبات كتير على نفس البيانات. جرّب تاني بعد ربع ساعة." }));
+  }
+  noteForgot(normalized);
+  // نفس النتيجة سواء الحساب موجود أو لأ: الصفحة بتقول إن الطلب اتسجل، مش إن الحساب موجود.
+  createResetRequest(raw, normalized);
+  redirect("/forgot-password?sent=1");
 }
 
 export async function logoutAction() {

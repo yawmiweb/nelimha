@@ -41,6 +41,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <span className="field-hint">{kashida("تقدر تدخل ببريدك الإلكتروني بدل رقم الموبايل.")}</span>
           </label>
           <PasswordField />
+          <p className="small" style={{ marginTop: -6 }}>
+            <Link href="/forgot-password">{kashida("نسيت كلمة المرور؟")}</Link>
+          </p>
           <SubmitButton className="btn btn-primary btn-lg btn-block" pendingText="بيدخل…">{kashida("تسجيل الدخول")}</SubmitButton>
         </form>
         <p className="small muted" style={{ marginTop: 14 }}>

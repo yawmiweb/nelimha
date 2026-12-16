@@ -109,6 +109,19 @@ CREATE TABLE IF NOT EXISTS verification_requests (
   decided_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_vreq_status ON verification_requests(status, created_at);
+CREATE TABLE IF NOT EXISTS password_reset_requests (
+  id TEXT PRIMARY KEY,
+  user_id TEXT REFERENCES users(id) ON DELETE CASCADE,
+  identifier TEXT NOT NULL,                  -- اللي المستخدم كتبه، للتوثيق
+  channel TEXT NOT NULL DEFAULT 'support',   -- support | email
+  status TEXT NOT NULL DEFAULT 'open',       -- open | handled | canceled
+  handled_by TEXT REFERENCES users(id),
+  handled_at TEXT,
+  note TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_pwr_status ON password_reset_requests(status, created_at);
+
 CREATE TABLE IF NOT EXISTS approval_history (
   id TEXT PRIMARY KEY, request_id TEXT NOT NULL REFERENCES verification_requests(id) ON DELETE CASCADE,
   actor_id TEXT REFERENCES users(id), action TEXT NOT NULL, note TEXT, created_at TEXT NOT NULL

@@ -131,6 +131,7 @@ function ensureColumns() {
   try { pipeline([{ sql: "ALTER TABLE lecture_nodes ADD COLUMN unlocks_next INTEGER NOT NULL DEFAULT 1", params: [] }]); } catch {}
   try { pipeline([{ sql: "ALTER TABLE lectures ADD COLUMN open_all INTEGER NOT NULL DEFAULT 0", params: [] }]); } catch {}
   try { pipeline([{ sql: "ALTER TABLE verification_requests ADD COLUMN document_asset_id TEXT", params: [] }]); } catch {}
+  try { pipeline([{ sql: "CREATE TABLE IF NOT EXISTS password_reset_requests (id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id) ON DELETE CASCADE, identifier TEXT NOT NULL, channel TEXT NOT NULL DEFAULT 'support', status TEXT NOT NULL DEFAULT 'open', handled_by TEXT REFERENCES users(id), handled_at TEXT, note TEXT, created_at TEXT NOT NULL)", params: [] }]); } catch {}
   try { pipeline([{ sql: "CREATE TABLE IF NOT EXISTS media_blobs (asset_id TEXT PRIMARY KEY, data BLOB NOT NULL)", params: [] }]); } catch {}
 }
 

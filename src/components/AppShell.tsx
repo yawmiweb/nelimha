@@ -97,6 +97,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { href: "/app/admin/stats", label: "الإحصائيات", icon: "stats" },
         { href: "/app/admin/queue", label: "قائمة الانتظار", icon: "queue", count: queue },
         { href: "/app/admin/users", label: "المستخدمون", icon: "users" },
+        { href: "/app/admin/password-resets", label: "استعادة كلمة المرور", icon: "key" },
         { href: "/app/admin/catalog", label: "الكتالوج التعليمي", icon: "catalog" },
         { href: "/app/admin/courses", label: "الكورسات", icon: "courses" },
         { href: "/app/admin/tickets", label: "الدعم المركزي", icon: "tickets", count: tickets },
