@@ -135,10 +135,6 @@ export function AppFrame({
         <main className="page-wrap"><div key={pathname} className="page-shell">{children}</div></main>
       </div>
 
-      <Link href="/app/support" className="support-bubble" aria-label="تواصل مع الدعم">
-        <LifeBuoy size={18} /> تواصل مع الدعم
-      </Link>
-
       <nav className="bottom-nav" aria-label="تنقل سريع">
         {bottom.map((it) => {
           const Icon = ICONS[it.icon] ?? LayoutDashboard;
