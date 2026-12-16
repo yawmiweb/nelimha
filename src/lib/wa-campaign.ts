@@ -241,6 +241,53 @@ export function reportData(studentId: string, courseId: string, periodDays: numb
       grade: h.score !== null && h.score !== undefined ? `${Math.round(h.score)} من ${Math.round(h.max_score)}` : null,
     }));
 
+  // كل محاضرة بقى مجموعة، وجوّاها بنودها بالترتيب: شرح، حل التطبيق، واجب، حل الواجب، امتحان، حل الامتحان
+  const groups = lectureRows.map((l) => {
+    const items = all<any>(
+      `SELECT ci.id, ci.title, ci.type, ls.title AS section
+         FROM content_items ci JOIN lecture_sections ls ON ls.id = ci.section_id
+        WHERE ls.lecture_id = ? AND ci.is_visible = 1
+        ORDER BY ls.position, ci.position`, l.id);
+    const done = new Set(all<any>(
+      `SELECT ci.id FROM content_completions cc JOIN content_items ci ON ci.id = cc.content_item_id
+         JOIN lecture_sections ls ON ls.id = ci.section_id
+        WHERE ls.lecture_id = ? AND cc.user_id = ?`, l.id, studentId).map((r) => r.id));
+    const vids = items.filter((i) => String(i.type).startsWith("video"));
+    const hw = all<any>(
+      `SELECT a.id, a.title,
+              (SELECT at.score FROM assessment_attempts at WHERE at.assessment_id = a.id AND at.student_user_id = ? AND at.status = 'graded' ORDER BY at.graded_at DESC LIMIT 1) AS score,
+              (SELECT at.max_score FROM assessment_attempts at WHERE at.assessment_id = a.id AND at.student_user_id = ? AND at.status = 'graded' ORDER BY at.graded_at DESC LIMIT 1) AS max_score,
+              (SELECT COUNT(*) FROM assessment_attempts at WHERE at.assessment_id = a.id AND at.student_user_id = ?) AS tries
+         FROM assessments a WHERE a.lecture_id = ? AND a.kind = 'homework' AND a.status != 'archived'`, studentId, studentId, studentId, l.id);
+    const ex = all<any>(
+      `SELECT a.id, a.title,
+              (SELECT at.score FROM assessment_attempts at WHERE at.assessment_id = a.id AND at.student_user_id = ? AND at.status = 'graded' ORDER BY at.graded_at DESC LIMIT 1) AS score,
+              (SELECT at.max_score FROM assessment_attempts at WHERE at.assessment_id = a.id AND at.student_user_id = ? AND at.status = 'graded' ORDER BY at.graded_at DESC LIMIT 1) AS max_score,
+              (SELECT COUNT(*) FROM assessment_attempts at WHERE at.assessment_id = a.id AND at.student_user_id = ?) AS tries
+         FROM assessments a WHERE a.lecture_id = ? AND a.kind = 'exam' AND a.status != 'archived'`, studentId, studentId, studentId, l.id);
+    const isSol = (t: string) => /حل/.test(t);
+    const expl = vids.find((v) => !isSol(v.title)) ?? null;
+    const solHw = vids.find((v) => isSol(v.title) && /واجب/.test(v.title)) ?? null;
+    const solEx = vids.find((v) => isSol(v.title) && /امتحان/.test(v.title)) ?? null;
+    const solApp = vids.find((v) => isSol(v.title) && !/واجب|امتحان/.test(v.title)) ?? null;
+    const grade = (r: any) => (r.score !== null && r.score !== undefined ? `${Math.round(r.score)} / ${Math.round(r.max_score)}` : null);
+    const vid = (label: string, v: any) => v ? {
+      key: "v:" + v.id, label, sub: v.title, kind: "video",
+      value: done.has(v.id) ? "اتفرج عليه" : "ما اتفرجش", ok: done.has(v.id),
+    } : null;
+    const list = [
+      vid("شرح المحاضرة", expl),
+      vid("حل التطبيق", solApp),
+      ...hw.map((h) => ({ key: "h:" + h.id, label: "واجب المحاضرة", sub: h.title, kind: "homework",
+        value: Number(h.tries) > 0 ? (grade(h) ?? "اتسلّم") : "مش مسلَّم", ok: Number(h.tries) > 0 })),
+      vid("حل الواجب", solHw),
+      ...ex.map((e) => ({ key: "e:" + e.id, label: "امتحان المحاضرة", sub: e.title, kind: "exam",
+        value: Number(e.tries) > 0 ? (grade(e) ?? "اتعمل") : "ما دخلهوش", ok: Number(e.tries) > 0 })),
+      vid("حل الامتحان", solEx),
+    ].filter(Boolean);
+    return { id: l.id, title: l.title, date: l.date, watched: l.watched, items: list };
+  }).filter((g) => g.items.length > 0);
+
   const guardian = get<any>(
     `SELECT u.full_name, u.phone FROM parent_student_links pl JOIN users u ON u.id = pl.parent_user_id
       WHERE pl.student_user_id = ? AND pl.status = 'active' LIMIT 1`, studentId);
@@ -257,7 +304,7 @@ export function reportData(studentId: string, courseId: string, periodDays: numb
     student, course, guardian: guardian ?? null,
     period: periodDays ? `آخر ${periodDays} يوم` : "من بداية الكورس",
     lectures: lectureRows, exams: examRows, homework: homeworkRows,
-    watched, total: lectureRows.length, behind, notPassed, missingHw, avg,
+    watched, total: lectureRows.length, behind, notPassed, missingHw, avg, groups,
     behindFrom: prog.behind_from, lastExam: prog.last_exam, note,
   };
 }

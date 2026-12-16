@@ -1433,3 +1433,36 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .rpt-cell .k { display: inline; font-size: 11.5px; color: #6B6257; flex: 0 0 auto; }
   .rpt-cell .v { text-align: left; }
 }
+
+/* v28 — التقرير بمجموعات لكل محاضرة */
+.rpt-cover { display: grid; gap: 10px; }
+.rpt-cover-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.rpt-period { font-size: 11.5px; color: #6B6257; background: #F4EEFF; border: 1px solid #E2D6FF; border-radius: 999px; padding: 3px 10px; }
+.rpt-cover h1 { font-size: 24px; margin: 6px 0 0; line-height: 1.3; }
+.rpt-cover-sub { margin: 0; font-size: 13px; color: #6B6257; }
+.rpt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.rpt-chip { font-size: 12.5px; background: #FCFAF6; border: 1px solid #F0E9DE; border-radius: 999px; padding: 6px 12px; color: #4A4237; }
+.rpt-chip b { color: #5B32C4; font-size: 14px; }
+.rpt-groups { display: grid; gap: 12px; }
+.rpt-group { border: 1px solid #EFE7DB; border-radius: 14px; overflow: hidden; break-inside: avoid; page-break-inside: avoid; }
+.rpt-gh { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #F7F4EE; }
+.rpt-gn { width: 22px; height: 22px; border-radius: 8px; background: #8859FF; color: #fff; font-size: 12px; display: grid; place-items: center; flex: 0 0 auto; }
+.rpt-gt { font-size: 13.5px; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.rpt-gd { margin-right: auto; font-size: 11.5px; color: #6B6257; white-space: nowrap; }
+.rpt-items { list-style: none; margin: 0; padding: 4px 8px 8px; display: grid; gap: 2px; }
+.rpt-items li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 7px 6px; border-bottom: 1px dashed #F2EBE0; }
+.rpt-items li:last-child { border-bottom: 0; }
+.rpt-dot { width: 8px; height: 8px; border-radius: 50%; background: #C9BFAF; }
+.rpt-items li.ok .rpt-dot { background: #1F8A4C; }
+.rpt-items li.miss .rpt-dot { background: #E1B4A8; }
+.rpt-il { display: grid; min-width: 0; }
+.rpt-il b { font-size: 13px; font-weight: 600; }
+.rpt-is { font-size: 11.5px; color: #8A8175; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rpt-pill { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; background: #F4F1EA; color: #6B6257; white-space: nowrap; }
+.rpt-items li.ok .rpt-pill { background: #E8F6EC; color: #1F6B3D; }
+.rpt-items li.miss .rpt-pill { background: #FDEBE6; color: #9B3A2A; }
+.rpt-empty { font-size: 13px; color: #6B6257; }
+@media (max-width: 400px) {
+  .rpt-pill { font-size: 11px; padding: 3px 7px; }
+  .rpt-cover h1 { font-size: 20px; }
+}
