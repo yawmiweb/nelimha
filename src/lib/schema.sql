@@ -494,3 +494,11 @@ CREATE TABLE IF NOT EXISTS sales (
   commission_status TEXT NOT NULL DEFAULT 'accrued',
   created_at TEXT NOT NULL, UNIQUE(order_id)
 );
+CREATE TABLE IF NOT EXISTS lecture_nodes (
+  id TEXT PRIMARY KEY, lecture_id TEXT NOT NULL, parent_id TEXT,
+  position INTEGER NOT NULL DEFAULT 0, title TEXT NOT NULL,
+  type TEXT NOT NULL DEFAULT 'section',
+  content_item_id TEXT, assessment_id TEXT, is_visible INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_nodes_lecture ON lecture_nodes(lecture_id, parent_id, position);

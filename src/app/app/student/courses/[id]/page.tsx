@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Check, ChevronDown, Lock, PlayCircle, FileText, ClipboardList, PenLine, Image as ImageIcon, Link2, Clock } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { NodeRows } from "@/components/NodeRows";
+import { lectureTree } from "@/lib/nodes";
 import { PageHead, Progress, StatusBadge, pl } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { createTicketAction } from "@/app/app/student/actions";
@@ -10,37 +12,13 @@ import { buildAccessContext, courseTree, evaluateRule, getRule } from "@/lib/con
 import { courseProgress } from "@/lib/student";
 import { all, get } from "@/lib/db";
 
-const GROUP_LABELS: Record<string, string> = {
+const _UNUSED_GROUP_LABELS: Record<string, string> = {
   explain: "الشرح",
   practice: "التطبيق التفاعلي",
   submit: "تسليم الواجب",
   exam: "الامتحان",
 };
 const GROUP_ORDER = ["explain", "practice", "submit", "exam"];
-
-function itemIcon(type: string, group: string) {
-  if (type === "assessment") return group === "exam" ? PenLine : ClipboardList;
-  if (type === "pdf" || type === "analysis_file") return FileText;
-  if (type === "image") return ImageIcon;
-  if (type === "link") return Link2;
-  return PlayCircle;
-}
-
-function itemKindLabel(type: string, group: string) {
-  if (type === "assessment") return group === "exam" ? "امتحان" : "واجب";
-  if (type === "pdf" || type === "analysis_file") return "ملف PDF";
-  if (type === "image") return "صورة";
-  if (type === "link") return "رابط";
-  return "فيديو";
-}
-
-function actionLabel(type: string, group: string) {
-  if (type === "assessment") return group === "exam" ? "ابدأ الامتحان" : "تسليم الواجب";
-  if (type === "pdf" || type === "analysis_file") return "فتح الملف";
-  if (type === "image") return "عرض";
-  if (type === "link") return "فتح";
-  return "مشاهدة";
-}
 
 export default async function CoursePlayer({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -133,51 +111,7 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
                       <ChevronDown size={16} className="lec-acc-chev" />
                     </summary>
                     <div className="lec-acc-body">
-                      {GROUP_ORDER.map((key) => {
-                        const items = grouped[key];
-                        if (!items.length) return null;
-                        return (
-                          <div key={key} className="grp">
-                            <div className="grp-head">
-                              <span className="grp-title">{GROUP_LABELS[key]}</span>
-                              <span className="grp-count">{items.length}</span>
-                            </div>
-                            <div className="grp-items">
-                              {items.map((it: any) => {
-                                const rule = getRule(it.unlock_rule_id ?? it.section.unlock_rule_id);
-                                const res = evaluateRule(rule, ctx, it.unlock_rule_id ? "item" : "section", it.unlock_rule_id ? it.id : it.section.id);
-                                const done = ctx.completions.has(it.id);
-                                const href = it.type === "assessment" ? `/app/student/assessments/${it.assessment_id}` : `/app/student/items/${it.id}`;
-                                const Icon = itemIcon(it.type, key);
-                                const dur = it.duration_sec ? `${Math.round(Number(it.duration_sec) / 60)} د` : null;
-                                return (
-                                  <details key={it.id} className={`itm ${done ? "is-done" : ""} ${res.locked ? "is-locked" : ""}`}>
-                                    <summary className="itm-head">
-                                      <span className="itm-ico"><Icon size={16} /></span>
-                                      <span className="itm-main">
-                                        <span className="itm-title">{it.title}</span>
-                                        <span className="itm-sub">
-                                          {itemKindLabel(it.type, key)}
-                                          {dur ? <><Clock size={11} /> {dur}</> : null}
-                                        </span>
-                                      </span>
-                                      {done ? <span className="itm-state ok"><Check size={13} /> تم</span> : null}
-                                      {res.locked ? <Lock size={14} className="itm-lockico" /> : <ChevronDown size={15} className="itm-chev" />}
-                                    </summary>
-                                    <div className="itm-body">
-                                      {res.locked ? (
-                                        <p className="itm-lock"><Lock size={13} /> {res.reasons[0] ?? "البند ده مقفول لحد ما تخلّص اللي قبله."}</p>
-                                      ) : (
-                                        <Link href={href} className="btn btn-primary btn-sm">{actionLabel(it.type, key)}</Link>
-                                      )}
-                                    </div>
-                                  </details>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        );
-                      })}
+                      <NodeRows nodes={lectureTree(l.id, user.id)} />
                     </div>
                   </details>
                 );

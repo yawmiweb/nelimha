@@ -1,0 +1,63 @@
+import Link from "next/link";
+import { ChevronDown, Lock, Check, PlayCircle, FileText, ClipboardList, PenLine, Image as ImageIcon, Link2, Folder } from "lucide-react";
+import { nodeAction, type LNode } from "@/lib/nodes";
+
+const ICONS: Record<string, any> = {
+  section: Folder, video: PlayCircle, pdf: FileText, homework: ClipboardList,
+  exam: PenLine, image: ImageIcon, link: Link2, other: FileText,
+};
+
+function hrefFor(n: LNode) {
+  if (n.type === "homework" || n.type === "exam") return `/app/student/assessments/${n.assessment_id}`;
+  return `/app/student/items/${n.content_item_id}`;
+}
+
+function fmtMin(sec?: number | null) {
+  if (!sec) return null;
+  const m = Math.round(Number(sec) / 60);
+  return m > 0 ? `${m} د` : `${sec} ث`;
+}
+
+export function NodeRows({ nodes, depth = 0 }: { nodes: LNode[]; depth?: number }) {
+  return (
+    <div className={`nrows${depth > 0 ? " nrows-sub" : ""}`}>
+      {nodes.map((n) => {
+        const Icon = ICONS[n.type] ?? FileText;
+        const isSection = n.type === "section";
+        const dur = fmtMin(n.meta?.duration_sec);
+        return (
+          <details key={n.id} className={`nrow${n.locked ? " is-locked" : ""}${n.done ? " is-done" : ""}`}>
+            <summary className="nrow-head">
+              <span className="nrow-ico"><Icon size={15} /></span>
+              <span className="nrow-title">{n.title}</span>
+              <span className="nrow-side">
+                {n.done ? <Check size={13} className="nrow-done" /> : null}
+                {n.locked
+                  ? <span className="nrow-reason"><Lock size={11} /> {n.reason}</span>
+                  : <span className="nrow-act">{isSection ? "فتح" : nodeAction(n.type)}</span>}
+                <ChevronDown size={14} className="nrow-chev" />
+              </span>
+            </summary>
+            <div className="nrow-body">
+              {isSection ? (
+                n.children.length ? <NodeRows nodes={n.children} depth={depth + 1} />
+                  : <p className="nrow-empty">القسم ده لسه فاضي.</p>
+              ) : n.locked ? (
+                <p className="nrow-lockednote"><Lock size={12} /> {n.reason}</p>
+              ) : (
+                <div className="nrow-content">
+                  <p className="nrow-desc">
+                    {n.type === "video" ? "فيديو" : n.type === "pdf" ? "ملف PDF" : n.type === "exam" ? "امتحان" : n.type === "homework" ? "واجب" : "محتوى"}
+                    {dur ? <span> · {dur}</span> : null}
+                    {n.type === "video" ? <span> · {n.meta?.views ?? 0} مشاهدة</span> : null}
+                  </p>
+                  <Link href={hrefFor(n)} className="nrow-open">{nodeAction(n.type)}</Link>
+                </div>
+              )}
+            </div>
+          </details>
+        );
+      })}
+    </div>
+  );
+}
