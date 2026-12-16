@@ -1803,3 +1803,15 @@ body { font-weight: 400; }
 .hero.is-quiet { padding-bottom: clamp(14px, 1.8vw, 20px); }
 .hero.is-quiet + .section { padding-top: clamp(24px, 2.6vw, 32px); }
 .section { padding: clamp(26px, 3.2vw, 38px) 0; }
+
+/* v52: phone navigation. The three nav links were hidden under 720px with no
+   alternative; the menu button opens a real panel tied to the same routes. */
+.phone-menu { display: none; position: relative; }
+@media (max-width: 720px) { .phone-menu { display: block; } }
+.phone-menu-btn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line-2); background: #fff; color: var(--ink); display: inline-grid; place-items: center; cursor: pointer; }
+.phone-menu-btn[aria-expanded="true"] { background: var(--primary-soft); color: var(--primary-600); border-color: var(--primary-soft); }
+.phone-menu-panel { position: absolute; inset-inline-start: 0; top: calc(100% + 8px); z-index: 60; min-width: 210px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-lg); padding: 6px; display: grid; gap: 2px; }
+.phone-menu-link { padding: 12px 14px; border-radius: 10px; font-weight: 600; font-size: .95rem; }
+.phone-menu-link:hover { background: var(--bg-2); }
+.phone-menu-link:focus-visible { background: var(--primary-soft); }
+a:focus-visible, button:focus-visible { outline: 2px solid #8859FF; outline-offset: 2px; }
