@@ -14,10 +14,14 @@ const day = 864e5;
 const at = (offsetDays = 0, hours = 0) => new Date(Date.now() + offsetDays * day + hours * 3600e3).toISOString();
 
 /* ---------- المخطط ---------- */
-// البذور بتشتغل على ملف محلي فاضي وقت بناء الصورة، فبنعمل المخطط الأول.
-const schemaSql = fs.readFileSync(path.join(process.cwd(), "src", "lib", "schema.sql"), "utf8");
-for (const stmt of schemaSql.split(/;\s*\n/).map((x) => x.trim()).filter((x) => x && !x.startsWith("--"))) {
-  try { run(stmt); } catch { /* الجدول موجود */ }
+// البذور بتشتغل على ملف محلي فاضي وقت بناء الصورة، فبنعمل المخطط كامل مرة واحدة.
+{
+  const Database = require("libsql");
+  const dbPath = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "nelimha.db");
+  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+  const conn = new Database(dbPath);
+  conn.exec(fs.readFileSync(path.join(process.cwd(), "src", "lib", "schema.sql"), "utf8"));
+  conn.close();
 }
 
 /* ---------- تفريغ قاعدة البيانات ---------- */
