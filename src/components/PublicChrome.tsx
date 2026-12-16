@@ -2,6 +2,7 @@ import Link from "next/link";
 import { kashida } from "@/lib/kashida";
 import { getSessionUser } from "@/lib/auth";
 import { PhoneMenu } from "@/components/PhoneMenu";
+import { HeaderDate } from "@/components/HeaderDate";
 
 export async function PublicHeader() {
   const user = await getSessionUser();
@@ -19,6 +20,7 @@ export async function PublicHeader() {
           <Link href="/help" className="navlink">{kashida("المساعدة")}</Link>
         </nav>
         <div className="row gap-8" style={{ marginInlineStart: "auto" }}>
+          <HeaderDate />
           {user ? (
             <Link href="/app" className="btn btn-primary btn-sm"><span className="hide-mobile">{kashida("الدخول إلى")} </span>{kashida("حسابي")}</Link>
           ) : (

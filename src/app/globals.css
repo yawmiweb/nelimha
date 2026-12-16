@@ -1852,3 +1852,23 @@ a:focus-visible, button:focus-visible { outline: 2px solid #8859FF; outline-offs
 /* v56: باند الإدارة بقى سطر رفيع — كان عنوان لوحده وسطر واحد، فكان بيبان كفراغ. */
 .section.is-strip { padding-top: 18px; padding-bottom: 18px; }
 .section.is-strip .plain-list li { background: transparent; border: 0; padding: 0; }
+
+/* v57: شريط الديسكتوب على نفس عمود 1180 بالظبط، والتاريخ في الشريط على الديسكتوب بس. */
+@media (min-width: 900px) {
+  .public-header .public-nav { padding-inline: 0; }
+  .public-header .public-nav > a.brand-lg { margin-inline-start: 0; }
+}
+.nav-date { display: none; }
+@media (min-width: 900px) {
+  .nav-date { display: inline-block; font-size: .8rem; font-weight: 500; color: var(--muted); white-space: nowrap; margin-inline-end: 6px; }
+}
+/* سطر الغلاف تحت العنوان: في النص بالظبط، وعرض معقول. */
+.hero-grid.is-solo .hero-lead { margin-inline: auto; max-width: 52ch; text-wrap: balance; }
+@media (max-width: 640px) { .hero-grid.is-solo .hero-lead { margin-inline: 0; max-width: none; } }
+
+/* v58: حقل كلمة المرور بزر إظهار/إخفاء. */
+.pw-wrap { position: relative; display: block; }
+.pw-input { width: 100%; padding-inline-end: 42px; }
+.pw-toggle { position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; background: transparent; color: var(--muted); border-radius: 8px; cursor: pointer; }
+.pw-toggle:hover { color: var(--primary-600); background: var(--primary-soft); }
+.pw-toggle:focus-visible { outline: 2px solid #8859FF; outline-offset: 2px; }

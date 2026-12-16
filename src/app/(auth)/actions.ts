@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { createSession, destroySession, requestOtp, verifyOtp, verifyPassword, hashPassword, OTP_SANDBOX } from "@/lib/auth";
 import { all, get, id, nowIso, run, tx } from "@/lib/db";
+import { reviewState } from "@/lib/review";
 import { audit, notify } from "@/lib/system";
 
 const err = (msg: string, path: string) => `${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(msg)}`;
@@ -18,6 +19,11 @@ export async function loginAction(formData: FormData) {
   if (row.status !== "active") redirect(err("هذا الحساب موقوف. تواصل مع الدعم.", "/login"));
   await createSession(row.id);
   audit(row.id, "auth.login", "user", row.id, {});
+  // فرع ما بعد الدخول: الحساب اللي لسه في المراجعة أو اترفض بيروح لشاشة حالته،
+  // مش للداشبورد. الحساب المعتمد بيمشي لوجهته زي الأول.
+  const state = reviewState(row.id);
+  if (state.status === "rejected") redirect("/review/rejected");
+  if (state.status === "pending" || state.status === "needs_info") redirect("/review/pending");
   redirect(next || "/app");
 }
 
