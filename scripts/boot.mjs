@@ -47,8 +47,8 @@ if (!remote) {
   if (users > 0) {
     console.log(`[boot] turso ready with ${users} users`);
   } else {
-    console.log("[boot] turso is empty — seeding once");
-    execSync("npx --yes tsx scripts/seed.ts", { stdio: "inherit", env: process.env });
+    console.log("[boot] turso is empty — pushing the seeded image database once");
+    execSync("node scripts/push-seed.mjs", { stdio: "inherit", env: process.env });
     const after = await countUsers().catch(() => 0);
     if (!after) {
       console.error("[boot] seed finished but turso still has no users");
