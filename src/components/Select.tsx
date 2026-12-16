@@ -21,6 +21,7 @@ type Props = {
  */
 export function Select({ name, options, defaultValue = "", placeholder = "اختار", id, disabled, onChange }: Props) {
   const [open, setOpen] = useState(false);
+  const [up, setUp] = useState(false);
   const [value, setValue] = useState(defaultValue);
   const [active, setActive] = useState(() => Math.max(0, options.findIndex((o) => o.value === defaultValue)));
   const [typed, setTyped] = useState("");
@@ -45,6 +46,18 @@ export function Select({ name, options, defaultValue = "", placeholder = "اخت
     el?.scrollIntoView({ block: "nearest" });
   }, [open, active]);
 
+  const openPanel = () => {
+    const el = btnRef.current;
+    if (el) {
+      el.scrollIntoView({ block: "nearest" });
+      const r = el.getBoundingClientRect();
+      const panelH = window.innerWidth <= 640 ? 240 : 280;
+      const below = window.innerHeight - r.bottom;
+      setUp(below < panelH + 16 && r.top > below);
+    }
+    setOpen(true);
+  };
+
   const commit = (idx: number) => {
     const opt = options[idx];
     if (!opt) return;
@@ -67,7 +80,7 @@ export function Select({ name, options, defaultValue = "", placeholder = "اخت
     if (!open) {
       if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) {
         e.preventDefault();
-        setOpen(true);
+        openPanel();
       }
       return;
     }
@@ -101,14 +114,14 @@ export function Select({ name, options, defaultValue = "", placeholder = "اخت
         aria-haspopup="listbox"
         aria-controls={`${name}-listbox`}
         disabled={disabled}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => (open ? setOpen(false) : openPanel())}
         onKeyDown={onKeyDown}
       >
         <span className="sel-value">{selected ? selected.label : placeholder}</span>
         <ChevronDown size={16} className="sel-chevron" aria-hidden />
       </button>
       {open ? (
-        <ul className="sel-panel" id={`${name}-listbox`} role="listbox" ref={listRef} tabIndex={-1} aria-label={placeholder}>
+        <ul className={`sel-panel${up ? " is-up" : ""}`} id={`${name}-listbox`} role="listbox" ref={listRef} tabIndex={-1} aria-label={placeholder}>
           {options.map((o, idx) => {
             const head = o.group && o.group !== lastGroup ? o.group : null;
             lastGroup = o.group;

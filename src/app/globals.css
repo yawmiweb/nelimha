@@ -1903,6 +1903,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #8859FF; outline-offs
 .sel-chevron { flex: 0 0 auto; color: var(--muted); }
 .sel-btn.is-open .sel-chevron { transform: rotate(180deg); }
 .sel-panel { position: absolute; z-index: 70; inset-inline: 0; top: calc(100% + 6px); max-height: 280px; overflow-y: auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-lg); padding: 6px; margin: 0; list-style: none; }
+.sel-panel.is-up { top: auto; bottom: calc(100% + 6px); }
 .sel-group { font-size: .72rem; font-weight: 700; color: var(--muted); padding: 8px 10px 4px; }
 .sel-option { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 10px; font-size: .9rem; cursor: pointer; }
 .sel-option.is-active { background: var(--bg-2); }
