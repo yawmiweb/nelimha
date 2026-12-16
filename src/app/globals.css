@@ -1613,11 +1613,12 @@ html, body { max-width: 100%; overflow-x: hidden; }
 }
 
 /* v34 — اكتشف: بحث + صف فلاتر واحد، والكورسات تبدأ من الشاشة الأولى */
-.d-filters { margin-top: 12px; padding-bottom: 4px; gap: 7px; align-items: center;
+.d-filterbar { display: flex; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; margin-top: 12px; padding-bottom: 4px; gap: 7px; align-items: center; scrollbar-width: none;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 18px), transparent 100%);
           mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 18px), transparent 100%); }
 .d-chip-sep { flex: 0 0 auto; width: 1px; height: 18px; background: #E6DED1; margin: 0 3px; }
-.d-filters .chip { flex: 0 0 auto; }
+.d-filterbar .chip { flex: 0 0 auto; }
+.d-filterbar::-webkit-scrollbar { height: 0; }
 @media (max-width: 520px) {
   .d-head-row h1 { font-size: 1.3rem; }
   .d-sub { font-size: 12.5px; }

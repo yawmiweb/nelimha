@@ -41,7 +41,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
           <input className="d-search-input" name="q" defaultValue={sp.q ?? ""} placeholder="ابحث عن كورس أو مدرس..." aria-label="بحث" />
         </form>
 
-        <div className="d-chips d-chips-scroll d-filters">
+        <div className="d-chips d-chips-scroll d-filterbar">
           <Link className={`chip ${!sp.system ? "chip-on" : ""}`} href={href({ system: undefined, grade: undefined, subject: undefined })}>كل الأنظمة</Link>
           {systemList.map((s: any) => (
             <Link key={s.id} className={`chip ${sp.system === s.id ? "chip-on" : ""}`} href={href({ system: s.id, grade: undefined, subject: undefined })}>{s.name_ar}</Link>
