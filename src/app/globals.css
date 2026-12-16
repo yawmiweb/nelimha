@@ -1296,3 +1296,13 @@ html, body { max-width: 100%; overflow-x: hidden; }
 @media (max-width: 400px)  { .appbar-inner { --ab-icon: 15px; --ab-btn: 29px; --ab-gap: 8px;  --ab-h: 50px; } }
 .appbar-inner { column-gap: max(8px, var(--ab-gap)); }
 .appbar-zone { column-gap: max(8px, var(--ab-gap)); }
+
+/* v23 — الأعمدة الجانبية بتاخد حجم محتواها كحد أدنى، فمجموعة الحساب ما تتزنقش
+   وتعدّي على البحث في المقاسات المتوسطة */
+.appbar-inner {
+  grid-template-columns: minmax(min-content, 1fr) minmax(0, 560px) minmax(min-content, 1fr);
+  justify-content: space-between;
+}
+@media (max-width: 900px) {
+  .appbar-inner { grid-template-columns: minmax(0, 1fr) auto auto; }
+}
