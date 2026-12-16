@@ -83,6 +83,8 @@ export function lectureTree(lectureId: string, studentId: string | null): LNode[
     all<any>(`SELECT content_item_id, COUNT(DISTINCT user_id) v FROM content_completions GROUP BY content_item_id`)
       .forEach((r) => views.set(r.content_item_id, Number(r.v)));
   }
+  const lecture = get<any>(`SELECT open_all FROM lectures WHERE id = ?`, lectureId);
+  const openAll = Number(lecture?.open_all ?? 0) === 1;
   const build = (parentId: string | null): LNode[] => {
     const kids = rows.filter((r) => (r.parent_id ?? null) === parentId);
     let prevIncomplete: any = null;
@@ -92,7 +94,7 @@ export function lectureTree(lectureId: string, studentId: string | null): LNode[
         ? children.length > 0 && children.every((c) => c.done)
         : r.content_item_id ? doneItems.has(r.content_item_id)
         : r.assessment_id ? doneAssess.has(r.assessment_id) : false;
-      const locked = !!prevIncomplete;
+      const locked = !openAll && !!prevIncomplete;
       const reason = locked
         ? prevIncomplete.type === "homework" ? `سلّم «${prevIncomplete.title}» الأول عشان يفتح`
           : prevIncomplete.type === "exam" ? `خلّص «${prevIncomplete.title}» الأول عشان يفتح`
@@ -108,7 +110,7 @@ export function lectureTree(lectureId: string, studentId: string | null): LNode[
           views: r.content_item_id ? views.get(r.content_item_id) ?? 0 : 0,
         },
       };
-      if (!done) prevIncomplete = node;
+      if (!done && Number(r.unlocks_next ?? 1) === 1) prevIncomplete = node;
       return node;
     });
   };

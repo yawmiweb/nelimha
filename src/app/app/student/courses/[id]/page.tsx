@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { NodeRows } from "@/components/NodeRows";
+import { LectureDesc } from "@/components/LectureDesc";
 import { lectureTree } from "@/lib/nodes";
 import { PageHead, Progress, StatusBadge, pl } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -102,12 +103,10 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
                 return (
                   <details key={l.id} className="lec-acc">
                     <summary className="lec-acc-head">
-                      <span className="lec-acc-num">{ui + 1}.{li + 1}</span>
                       <span className="lec-acc-text">
                         <span className="lec-acc-title">{l.title}</span>
-                        {l.summary ? <span className="lec-acc-hint">{l.summary}</span> : null}
+                        {l.summary ? <LectureDesc text={l.summary} /> : null}
                       </span>
-                      <span className="lec-acc-count">{pl(itemCount, "عنصر واحد", "عنصران", "عناصر")}</span>
                       <ChevronDown size={16} className="lec-acc-chev" />
                     </summary>
                     <div className="lec-acc-body">
