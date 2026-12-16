@@ -172,6 +172,7 @@ function ensureDemoIsolation() {
       },
       { sql: `INSERT OR REPLACE INTO media_blobs (asset_id, data) VALUES ('ast_demo_sample', ?)`, params: [pdf] },
       // دور الأكاديمية اتشال من المنصة: بنشيل حسابها التجريبي وكل صفوفه.
+      { sql: "UPDATE courses SET academy_user_id = NULL WHERE academy_user_id = 'usr_academy'", params: [] },
       { sql: "DELETE FROM user_roles WHERE user_id = 'usr_academy'", params: [] },
       { sql: "DELETE FROM academy_members WHERE academy_user_id = 'usr_academy' OR user_id = 'usr_academy'", params: [] },
       { sql: "DELETE FROM academy_branches WHERE academy_user_id = 'usr_academy'", params: [] },
