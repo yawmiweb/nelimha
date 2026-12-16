@@ -1697,3 +1697,14 @@ main > *, .page > *, .page-shell > *, .page-wrap > *, .container > *, .card > *,
   border-radius: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 1.7; color: #4A4237; }
 .plain-list li svg { color: #8859FF; flex: 0 0 auto; margin-top: 3px; }
 .plain-list li b { color: #2F2A24; }
+
+/* v39 — الغلاف على الكمبيوتر: عمودين أقرب لبعض، وفراغ رأسي أقل */
+@media (min-width: 900px) {
+  .hero-grid { grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: 40px; align-items: center; }
+  .hero-art { justify-self: start; max-width: 470px; }
+  .hero { padding: 34px 0 30px; }
+  .hero-copy h1 { max-width: 24ch; }
+}
+@media (max-width: 899px) {
+  .hero-art { justify-self: center; }
+}
