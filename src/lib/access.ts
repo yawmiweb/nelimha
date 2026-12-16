@@ -45,7 +45,7 @@ export function coursePermissions(user: SessionUser | null, course: CourseRow | 
   if (!user || !course) return none;
   const admin = hasRole(user, "admin");
   const owner = course.teacher_user_id === user.id;
-  const academy = !!course.academy_user_id && course.academy_user_id === user.id;
+  const academy = false; // دور الأكاديمية اتشال — العمود باقي في البيانات للرجوع له لاحقًا
   let teamPerms: string[] = [];
   if (!owner && !academy && !admin) {
     const member = get<any>(`SELECT permissions_json, status FROM teacher_team_members WHERE teacher_user_id = ? AND user_id = ?`, course.teacher_user_id, user.id);

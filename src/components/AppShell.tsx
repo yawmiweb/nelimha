@@ -4,7 +4,7 @@ import { AppFrame, NavGroup } from "./AppFrame";
 
 const ROLE_LABELS: Record<string, string> = {
   student: "طالب", parent: "ولي أمر", teacher: "مدرس", teacher_team: "فريق مدرس",
-  academy: "أكاديمية", admin: "إدارة نِلِمّها", support: "دعم نِلِمّها",
+  admin: "إدارة نِلِمّها", support: "دعم نِلِمّها",
 };
 
 export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string } {
@@ -83,25 +83,6 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
           { href: "/app/teacher/profile", label: "صفحتي العامة", icon: "user" },
           { href: "/app/teacher/preview/profile", label: "معاينة صفحتي", icon: "eye" },
           { href: "/app/settings", label: "الإعدادات", icon: "settings" },
-        ]},
-      ],
-    };
-  }
-  if (role === "academy") {
-    return {
-      home: "/app/academy",
-      groups: [
-        { label: "الأكاديمية", items: [
-          { href: "/app/academy", label: "لوحة التحكم", icon: "dashboard" },
-          { href: "/app/academy/branches", label: "الفروع", icon: "branches" },
-          { href: "/app/academy/courses", label: "الكورسات", icon: "courses" },
-          { href: "/app/academy/orders", label: "الاشتراكات", icon: "receipts" },
-          { href: "/app/academy/stats", label: "الإحصائيات", icon: "stats" },
-          { href: "/app/academy/announcements", label: "الإعلانات", icon: "notifications" },
-          { href: "/app/academy/whatsapp", label: "واتساب", icon: "tickets" },
-          { href: "/app/academy/whatsapp/send", label: "حملة إرسال", icon: "tickets" },
-          { href: "/app/settings", label: "الإعدادات", icon: "settings" },
-          { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
         ]},
       ],
     };

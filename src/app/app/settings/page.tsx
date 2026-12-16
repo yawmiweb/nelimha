@@ -22,9 +22,6 @@ const ROLE_SHORTCUTS: Record<string, { href: string; label: string; hint: string
     { href: "/app/teacher/preview/profile", label: "معاينة صفحتي", hint: "شوف صفحتك زي ما الطالب بيشوفها" },
   ],
   academy: [
-    { href: "/app/academy/branches", label: "الفروع", hint: "إدارة فروع الأكاديمية" },
-    { href: "/app/academy/courses", label: "كورسات الأكاديمية", hint: "كل الكورسات والفروع" },
-    { href: "/app/academy/orders", label: "الاشتراكات", hint: "طلبات الاشتراك والمدفوعات" },
   ],
   admin: [
     { href: "/app/admin/catalog", label: "الكتالوج التعليمي", hint: "الأنظمة والصفوف والمواد" },

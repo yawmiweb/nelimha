@@ -18,7 +18,6 @@ const HOME: Record<string, string> = {
   parent: "/app/parent",
   teacher: "/app/teacher",
   teacher_team: "/app/teacher",
-  academy: "/app/academy",
   admin: "/app/admin",
   support: "/app/admin/tickets",
 };

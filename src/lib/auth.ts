@@ -5,7 +5,7 @@ import { all, get, id, nowIso, run } from "./db";
 export const SESSION_COOKIE = process.env.SESSION_COOKIE ?? "nelimha_session";
 const SESSION_DAYS = 30;
 
-export type Role = "student" | "parent" | "teacher" | "teacher_team" | "academy" | "admin" | "support";
+export type Role = "student" | "parent" | "teacher" | "teacher_team" | "academy" | "admin" | "support"; // academy: دور متوقف، باقي في النوع للرجوع له
 
 export interface SessionUser {
   id: string;
@@ -64,7 +64,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const roles = all<{ role: Role; scope_type: string; scope_id: string | null }>(
     `SELECT role, scope_type, scope_id FROM user_roles WHERE user_id = ?`, row.id
   );
-  const priority: Role[] = ["admin", "support", "teacher", "academy", "teacher_team", "parent", "student"];
+  const priority: Role[] = ["admin", "support", "teacher", "teacher_team", "parent", "student"];
   const preferred = jar.get("nelimha_active_role")?.value as Role | undefined;
   const primary =
     (preferred && roles.some((x) => x.role === preferred) ? preferred : undefined) ??
