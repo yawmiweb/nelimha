@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Check, ChevronDown, Lock } from "lucide-react";
+import { Check, ChevronDown, Lock, PlayCircle, FileText, ClipboardList, PenLine, Image as ImageIcon, Link2, Clock } from "lucide-react";
 import { PageHead, Progress, StatusBadge, pl } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { createTicketAction } from "@/app/app/student/actions";
@@ -17,6 +17,22 @@ const GROUP_LABELS: Record<string, string> = {
   exam: "الامتحان",
 };
 const GROUP_ORDER = ["explain", "practice", "submit", "exam"];
+
+function itemIcon(type: string, group: string) {
+  if (type === "assessment") return group === "exam" ? PenLine : ClipboardList;
+  if (type === "pdf" || type === "analysis_file") return FileText;
+  if (type === "image") return ImageIcon;
+  if (type === "link") return Link2;
+  return PlayCircle;
+}
+
+function itemKindLabel(type: string, group: string) {
+  if (type === "assessment") return group === "exam" ? "امتحان" : "واجب";
+  if (type === "pdf" || type === "analysis_file") return "ملف PDF";
+  if (type === "image") return "صورة";
+  if (type === "link") return "رابط";
+  return "فيديو";
+}
 
 function actionLabel(type: string, group: string) {
   if (type === "assessment") return group === "exam" ? "ابدأ الامتحان" : "تسليم الواجب";
@@ -106,7 +122,7 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
                 });
                 const itemCount = Object.values(grouped).reduce((n, arr) => n + arr.length, 0);
                 return (
-                  <details key={l.id} open={ui === 0 && li === 0} className="lec-acc">
+                  <details key={l.id} className="lec-acc">
                     <summary className="lec-acc-head">
                       <span className="lec-acc-num">{ui + 1}.{li + 1}</span>
                       <span className="lec-acc-text">
@@ -132,18 +148,30 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
                                 const res = evaluateRule(rule, ctx, it.unlock_rule_id ? "item" : "section", it.unlock_rule_id ? it.id : it.section.id);
                                 const done = ctx.completions.has(it.id);
                                 const href = it.type === "assessment" ? `/app/student/assessments/${it.assessment_id}` : `/app/student/items/${it.id}`;
+                                const Icon = itemIcon(it.type, key);
+                                const dur = it.duration_sec ? `${Math.round(Number(it.duration_sec) / 60)} د` : null;
                                 return (
-                                  <div key={it.id} className={`item-row ${done ? "is-done" : ""} ${res.locked ? "is-locked" : ""}`}>
-                                    <span className="item-name">
-                                      {done ? <Check size={14} className="item-check" /> : null}
-                                      {it.title}
-                                    </span>
-                                    {res.locked ? (
-                                      <span className="item-lock"><Lock size={12} /> {res.reasons[0] ?? "هذا المحتوى معلق حتى النجاح في الاختبار السابق"}</span>
-                                    ) : (
-                                      <Link href={href} className="item-act">{actionLabel(it.type, key)}</Link>
-                                    )}
-                                  </div>
+                                  <details key={it.id} className={`itm ${done ? "is-done" : ""} ${res.locked ? "is-locked" : ""}`}>
+                                    <summary className="itm-head">
+                                      <span className="itm-ico"><Icon size={16} /></span>
+                                      <span className="itm-main">
+                                        <span className="itm-title">{it.title}</span>
+                                        <span className="itm-sub">
+                                          {itemKindLabel(it.type, key)}
+                                          {dur ? <><Clock size={11} /> {dur}</> : null}
+                                        </span>
+                                      </span>
+                                      {done ? <span className="itm-state ok"><Check size={13} /> تم</span> : null}
+                                      {res.locked ? <Lock size={14} className="itm-lockico" /> : <ChevronDown size={15} className="itm-chev" />}
+                                    </summary>
+                                    <div className="itm-body">
+                                      {res.locked ? (
+                                        <p className="itm-lock"><Lock size={13} /> {res.reasons[0] ?? "البند ده مقفول لحد ما تخلّص اللي قبله."}</p>
+                                      ) : (
+                                        <Link href={href} className="btn btn-primary btn-sm">{actionLabel(it.type, key)}</Link>
+                                      )}
+                                    </div>
+                                  </details>
                                 );
                               })}
                             </div>
