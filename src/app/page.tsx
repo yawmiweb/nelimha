@@ -15,7 +15,7 @@ export default async function Home() {
 
       {/* الغلاف: كلام هادي بس، ومكان محجوز للرسمة */}
       <section className="hero">
-        <div className="container hero-grid">
+        <div className="container hero-grid is-solo">
           <div className="hero-copy">
             <span className="pill"><GraduationCap size={14} color="#8859FF" /> للثانوية العامة والأزهر والبكالوريا</span>
             <h1>مذاكرة الثانوية، مرتّبة في مكان واحد</h1>
