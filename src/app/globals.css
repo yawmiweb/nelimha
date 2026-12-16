@@ -1174,3 +1174,11 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .table.is-cards td:first-child { font-weight: 800; font-size: .95rem; padding-top: 12px; }
   .table.is-cards td:first-child::before { display: none; }
 }
+
+/* v19 — في وضع الكروت، عناصر التحكم جوه الخلية بتاخد مساحتها بدل ما تتضغط */
+@media (max-width: 700px) {
+  .table.is-cards td { flex-wrap: wrap; }
+  .table.is-cards td form { flex: 1 1 auto; min-width: 0; justify-content: flex-end; }
+  .table.is-cards td select { min-width: 116px; flex: 1 1 auto; }
+  .table.is-cards td .btn { flex: 0 0 auto; }
+}
