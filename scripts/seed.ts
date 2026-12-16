@@ -43,7 +43,6 @@ const ROLES: [string, string, string][] = [
   ["parent", "ولي أمر", "متابعة الأبناء والنتائج"],
   ["teacher", "مدرس", "إنشاء الكورسات والتقييمات"],
   ["teacher_team", "فريق المدرس", "صلاحيات محددة يمنحها المدرس"],
-  ["academy", "أكاديمية", "إدارة فروع ومدرسين وكورسات"],
   ["admin", "إدارة نِلِمّها", "مراجعة واعتماد وإدارة المنصة"],
   ["support", "دعم نِلِمّها", "تذاكر الدعم المركزي"],
 ];
@@ -140,7 +139,6 @@ const uSupport = user({ id: "usr_support", name: "فريق دعم نِلِمّه
 const uTeacher = user({ id: "usr_teacher", name: "أ. محمود الشريف", phone: "01000000010", email: "teacher@demo.nelimha.app", roles: [["teacher"]] });
 const uTeacher2 = user({ id: "usr_teacher2", name: "أ. هدى منصور", phone: "01000000011", email: "teacher2@demo.nelimha.app", roles: [["teacher"]] });
 const uTeam = user({ id: "usr_team", name: "أ. أحمد فؤاد", phone: "01000000012", email: "team@demo.nelimha.app", roles: [["teacher_team", "teacher", "usr_teacher"]] });
-const uAcademy = user({ id: "usr_academy", name: "أكاديمية النخبة", phone: "01000000020", email: "academy@demo.nelimha.app", roles: [["academy"]] });
 const uStudent = user({ id: "usr_student", name: "يوسف حمدي", phone: "01000000001", email: "student@demo.nelimha.app", roles: [["student"]] });
 const uStudent2 = user({ id: "usr_student2", name: "مريم سامي", phone: "01000000002", email: "student2@demo.nelimha.app", roles: [["student"]] });
 const uStudent3 = user({ id: "usr_student3", name: "كريم فتحي", phone: "01000000003", email: "student3@demo.nelimha.app", roles: [["student"]] });
@@ -157,13 +155,6 @@ run(`INSERT INTO teacher_profiles (user_id, display_name, headline, bio, governo
      VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
   uTeacher2, "أ. هدى منصور", "مدرسة الفيزياء — الثانوية العامة", "خبرة ٧ سنوات في تدريس الفيزياء، أسلوب مبني على التجربة والفهم قبل الحفظ.",
   "الجيزة", "الفيزياء", 7, "pending", "fresh", "#8859FF", at(-2));
-run(`INSERT INTO academy_profiles (user_id, name, about, governorate, status, theme_key, accent_color, submitted_at, reviewed_at, reviewed_by)
-     VALUES (?,?,?,?,?,?,?,?,?,?)`,
-  uAcademy, "أكاديمية النخبة", "أكاديمية تعليمية للمرحلة الثانوية، فرعان في القاهرة، ومدرسون متخصصون لكل مادة.", "القاهرة", "approved", "fresh", "#8859FF", at(-30), at(-28), uAdmin);
-run(`INSERT INTO academy_branches (id, academy_user_id, name, address, phone, created_at) VALUES (?,?,?,?,?,?)`,
-  id("br"), uAcademy, "فرع مدينة نصر", "شارع عباس العقاد، مدينة نصر", "0223456789", at(-28));
-run(`INSERT INTO academy_branches (id, academy_user_id, name, address, phone, created_at) VALUES (?,?,?,?,?,?)`,
-  id("br"), uAcademy, "فرع المهندسين", "شارع جامعة الدول العربية، المهندسين", "0223456790", at(-28));
 run(`INSERT INTO teacher_team_members (id, teacher_user_id, user_id, role_title, permissions_json, status, created_at) VALUES (?,?,?,?,?,?,?)`,
   id("tm"), uTeacher, uTeam, "مسؤول التصحيح والامتحانات", JSON.stringify(["grading", "exams", "content"]), "active", at(-25));
 const supportChannels: [string, string, string][] = [
@@ -212,7 +203,6 @@ vreq(uStudent2, "student", "approved", { grade: "الثالث الثانوي", b
 vreq(uStudent3, "student", "pending", { grade: "الثالث الثانوي", branch: "علمي رياضة" });
 vreq(uTeacher, "teacher", "approved", { specialty: "الرياضيات", years: 12 }, true, "تم التحقق من الهوية والمستندات.");
 vreq(uTeacher2, "teacher", "pending", { specialty: "الفيزياء", years: 7 });
-vreq(uAcademy, "academy", "approved", { branches: 2 }, true, "السجل التجاري سليم.");
 
 /* ---------- أصول وملفات ---------- */
 const examPdf = fs.readFileSync(path.join(process.cwd(), "data/fixtures/واجب-المحاضرة-الأولى-10-صفحات.pdf"));
@@ -332,12 +322,12 @@ const lec3 = lecture(unit2, "المحاضرة الثالثة: القيم الع�
 const l3s1 = section(lec3, "١. الشرح", 1);
 item(l3s1, "announcement", "قريبًا", 1, { payload: { body: "المحاضرة قيد التسجيل." } });
 
-/* كورس الأكاديمية (مجاني) */
+/* كورس مجاني للمدرس (كان باسم الأكاديمية قبل إلغائها) */
 const course2 = "crs_physics_free";
 run(`INSERT INTO courses (id, teacher_user_id, academy_user_id, title, slug, description, education_system_id, academic_year_id, grade_level_id, branch_id, subject_id, pricing_type, price_cents, status, theme_key, created_at, published_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-  course2, uTeacher, uAcademy, "الفيزياء — مراجعة ليلة الامتحان", "physics-revision",
-  "مراجعة سريعة لأهم قوانين الفيزياء للثالث الثانوي، مجانية بالكامل من أكاديمية النخبة.",
+  course2, uTeacher, null, "الفيزياء — مراجعة ليلة الامتحان", "physics-revision",
+  "مراجعة سريعة لأهم قوانين الفيزياء للثالث الثانوي، مجانية بالكامل.",
   sec.sid, sec.yid, g3, brSci, subPhysics, "free", 0, "published", "fresh", at(-20), at(-18));
 const u2 = id("unt");
 run(`INSERT INTO course_units (id, course_id, title, position) VALUES (?,?,?,1)`, u2, course2, "المراجعة النهائية");
@@ -438,7 +428,6 @@ const HELP: [string, string, string, string, string][] = [
   ["teacher-assessment", "رفع واجب PDF وضبط مفتاح الإجابة", "teacher", "التقييمات", "ارفع ملف PDF: كل صفحة تصبح سؤالًا تلقائيًا. رتّب أو ادمج أو احذف، ثم حدد الحرف الصحيح لكل سؤال. لا يمكن النشر قبل اكتمال المفتاح."],
   ["teacher-unlock", "شروط فتح المحتوى", "teacher", "الفتح", "اضبط شرط الفتح على القسم أو العنصر: بعد التسليم، أو بدرجة معينة، أو بتاريخ، أو فتح يدوي لطالب."],
   ["team-guide", "دليل فريق المدرس", "teacher_team", "الفريق", "صلاحياتك يحددها المدرس: محتوى، امتحانات، تصحيح، طلاب، اشتراكات. لا ترى إلا الكورسات الممنوحة لك."],
-  ["academy-guide", "إدارة الأكاديمية", "academy", "الأكاديمية", "أضف الفروع والمدرسين، وتابع الاشتراكات والكورسات. كل كورس يظهر باسم المدرس المسؤول عنه."],
   ["admin-review", "مراجعة الطلبات والاعتماد", "admin", "الإدارة", "كل طلب جديد يظهر في «قائمة الانتظار». راجع البيانات والمستندات ثم اقبل أو ارفض بسبب واضح. لا يُقبل أي طلب تلقائيًا."],
 ];
 for (const [slug, title, audience, category, body] of HELP) {

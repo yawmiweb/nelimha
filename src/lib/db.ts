@@ -171,6 +171,16 @@ function ensureDemoIsolation() {
         params: [pdf.length, now],
       },
       { sql: `INSERT OR REPLACE INTO media_blobs (asset_id, data) VALUES ('ast_demo_sample', ?)`, params: [pdf] },
+      // دور الأكاديمية اتشال من المنصة: بنشيل حسابها التجريبي وكل صفوفه.
+      { sql: "DELETE FROM user_roles WHERE user_id = 'usr_academy'", params: [] },
+      { sql: "DELETE FROM academy_members WHERE academy_user_id = 'usr_academy' OR user_id = 'usr_academy'", params: [] },
+      { sql: "DELETE FROM academy_branches WHERE academy_user_id = 'usr_academy'", params: [] },
+      { sql: "DELETE FROM academy_profiles WHERE user_id = 'usr_academy'", params: [] },
+      { sql: "DELETE FROM verification_requests WHERE user_id = 'usr_academy'", params: [] },
+      { sql: "DELETE FROM user_roles WHERE user_id IN (SELECT id FROM users WHERE id = 'usr_academy')", params: [] },
+      { sql: "DELETE FROM sessions WHERE user_id = 'usr_academy'", params: [] },
+      { sql: "DELETE FROM users WHERE id = 'usr_academy'", params: [] },
+      { sql: "DELETE FROM roles WHERE key = 'academy'", params: [] },
       {
         sql: `UPDATE verification_requests SET document_asset_id = 'ast_demo_sample'
               WHERE status = 'pending' AND (document_asset_id IS NULL OR document_asset_id = '')
