@@ -1054,3 +1054,7 @@ input.input[dir="ltr"] { text-align: left; }
 html, body { max-width: 100%; overflow-x: hidden; }
 .container { max-width: 100%; }
 .d-chips-scroll { max-width: 100%; }
+
+/* v11 — غطاء فوق الفيديو يخفي زر التشغيل بتاع يوتيوب */
+.vplayer-veil { position: absolute; inset: 0; background: rgba(10, 6, 24, .28); z-index: 1; }
+.vplayer-big { z-index: 2; }

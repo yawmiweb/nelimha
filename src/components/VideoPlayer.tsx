@@ -184,6 +184,7 @@ export function VideoPlayer({ kind, videoId, src, chapters, itemId, initialPosit
             onEnded={(e) => { setPlaying(false); save(e.currentTarget.duration, true); }}
           />
         )}
+        {!playing ? <span className="vplayer-veil" aria-hidden /> : null}
         {!playing ? (
           <button type="button" className="vplayer-big" onClick={(e) => { e.stopPropagation(); toggle(); }} aria-label="تشغيل">
             <Play size={24} fill="currentColor" />

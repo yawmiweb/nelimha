@@ -101,12 +101,12 @@ export function LectureView(props: LectureViewProps) {
       ) : (
         <>
           {item.type === "video_youtube" ? (
-            <Protected watermark={watermark} label="الفيديو محمي">
+            <Protected watermark={watermark} label="الفيديو محمي" note={false}>
               <VideoPlayer kind="youtube" videoId={payload.video_id} chapters={chapters} itemId={item.id} initialPosition={completion?.position_sec ?? 0} />
             </Protected>
           ) : null}
           {item.type === "video_file" ? (
-            <Protected watermark={watermark} label="الفيديو محمي">
+            <Protected watermark={watermark} label="الفيديو محمي" note={false}>
               <VideoPlayer kind="file" src={`/api/files/${item.media_asset_id}`} chapters={chapters} itemId={item.id} initialPosition={completion?.position_sec ?? 0} />
             </Protected>
           ) : null}
