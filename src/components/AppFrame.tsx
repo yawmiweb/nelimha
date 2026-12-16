@@ -96,12 +96,22 @@ export function AppFrame({
       <div className="app-body">
         <header className="appbar">
           <div className="appbar-inner">
+            <div className="appbar-zone appbar-start">
             <button className="appbar-btn mobile-nav" onClick={() => setOpen(true)} aria-label="فتح القائمة"><Menu size={20} /></button>
             <Link href={homeHref} className="appbar-crumb">
               <span className="crumb-root">نِلِمّها</span>
               <span className="crumb-sep">/</span>
               <span className="crumb-here">{here}</span>
             </Link>
+            </div>
+            <div className="appbar-zone appbar-mid">
+            <form className="appbar-search" onSubmit={submitSearch} role="search">
+              <button type="submit" className="search-submit" aria-label="بحث"><Search size={17} className="search-ico" /></button>
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن كورس أو مدرس…" aria-label="بحث" />
+              <span className="kbd-hint hide-mobile">Ctrl K</span>
+            </form>
+            </div>
+            <div className="appbar-zone appbar-end">
             <Link href={user.notificationsHref} className="appbar-alert" aria-label="الإشعارات">
               <span className="alert-ico">
                 <Bell size={16} />
@@ -111,11 +121,6 @@ export function AppFrame({
                 التنبيه <span className="alert-date">{new Date().toLocaleDateString("ar-EG", { day: "numeric", month: "long" })}</span>
               </span>
             </Link>
-            <form className="appbar-search" onSubmit={submitSearch} role="search">
-              <button type="submit" className="search-submit" aria-label="بحث"><Search size={17} className="search-ico" /></button>
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن كورس أو مدرس…" aria-label="بحث" />
-              <span className="kbd-hint hide-mobile">Ctrl K</span>
-            </form>
             {user.walletHref ? (
               <Link href={user.walletHref} className="appbar-chip hide-mobile" title={user.walletLabel ?? "المحفظة"}>
                 <Wallet size={15} /> {user.points ?? 0}
@@ -124,6 +129,7 @@ export function AppFrame({
             <Link href={homeHref} className="avatar-ring" aria-label={user.name} title={user.name}>
               {user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : (initials || "ن")}
             </Link>
+            </div>
           </div>
           {ticker ? (
             <div className="appbar-ticker">

@@ -1260,3 +1260,26 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .appbar-search input { display: none; }
 }
 @media (max-width: 400px) { .appbar-inner { --ab-h: 52px; } }
+
+/* v21 — الشريط العلوي تلات مناطق بتملا العرض: العنوان في الأول، البحث في النص،
+   الإشعارات والحساب في الآخر. مفيش فراغ ميت على الشاشات العريضة. */
+.appbar-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 560px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(8px, 1.6vw, 20px);
+  max-width: none;
+  width: 100%;
+}
+.appbar-zone { display: flex; align-items: center; gap: var(--ab-gap); min-width: 0; }
+.appbar-start { justify-content: flex-start; }
+.appbar-mid { justify-content: center; }
+.appbar-end { justify-content: flex-end; }
+.appbar-mid .appbar-search { width: 100%; max-width: 560px; }
+@media (max-width: 900px) {
+  .appbar-inner { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .appbar-mid .appbar-search { width: auto; }
+}
+@media (max-width: 700px) {
+  .appbar-inner { grid-template-columns: minmax(0, 1fr) auto auto; }
+}
