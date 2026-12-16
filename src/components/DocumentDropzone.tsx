@@ -26,19 +26,33 @@ export function DocumentDropzone({
   const inputRef = useRef<HTMLInputElement>(null);
   const camRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
+  const lastOk = useRef<File | null>(null);
   const [preview, setPreview] = useState("");
   const [err, setErr] = useState("");
   const [drag, setDrag] = useState(false);
+
+  // الملف المرفوض مش بياخد مكان اللي قبله: بنرجّع الملف الصالح الأخير للحقل.
+  function restore() {
+    try {
+      const dt = new DataTransfer();
+      if (lastOk.current) dt.items.add(lastOk.current);
+      if (inputRef.current) inputRef.current.files = dt.files;
+    } catch {
+      /* متصفح قديم */
+    }
+  }
 
   function accept(f: File | null) {
     setErr("");
     if (!f) return;
     if (!OK_TYPES.includes(f.type)) {
       setErr("الملف لازم يكون صورة (JPG أو PNG أو WebP) أو PDF.");
+      restore();
       return;
     }
     if (f.size > MAX_BYTES) {
       setErr("حجم المستند أكبر من ٥ ميجابايت. صوّره بجودة أقل أو اضغطه PDF أصغر.");
+      restore();
       return;
     }
     // الملف لازم يكون جوه الحقل المسمّى، سواء جه من المعرض أو من الكاميرا.
@@ -49,12 +63,14 @@ export function DocumentDropzone({
     } catch {
       /* متصفح قديم — الحقل هيفضل زي ما هو */
     }
+    lastOk.current = f;
     setFile(f);
     setPreview(f.type.startsWith("image/") ? URL.createObjectURL(f) : "");
   }
 
   function clear() {
     setFile(null);
+    lastOk.current = null;
     setPreview("");
     setErr("");
     if (inputRef.current) inputRef.current.value = "";
