@@ -1783,3 +1783,6 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 .hero-grid.is-solo .hero-copy { max-width: 720px; margin-inline: auto; text-align: center; }
 .hero-grid.is-solo .hero-copy .row { justify-content: center; }
 @media (max-width: 640px) { .hero-grid.is-solo .hero-copy { text-align: start; } .hero-grid.is-solo .hero-copy .row { justify-content: flex-start; } }
+/* v49: balanced title lines. The kashida stretch widens a word, so titles can
+   drop a single word onto the last line; balance keeps the lines even. */
+h1, h2 { text-wrap: balance; }
