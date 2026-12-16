@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { kashida } from "@/lib/kashida";
 import { getSessionUser } from "@/lib/auth";
 import { PhoneMenu } from "@/components/PhoneMenu";
 
@@ -13,17 +14,17 @@ export async function PublicHeader() {
           <span>نلمهــا</span>
         </Link>
         <nav className="row gap-16 hide-mobile" style={{ marginInlineStart: 18 }}>
-          <Link href="/courses" className="navlink">الكورسات</Link>
-          <Link href="/teachers" className="navlink">المدرسون</Link>
-          <Link href="/help" className="navlink">المساعدة</Link>
+          <Link href="/courses" className="navlink">{kashida("الكورسات")}</Link>
+          <Link href="/teachers" className="navlink">{kashida("المدرسون")}</Link>
+          <Link href="/help" className="navlink">{kashida("المساعدة")}</Link>
         </nav>
         <div className="row gap-8" style={{ marginInlineStart: "auto" }}>
           {user ? (
-            <Link href="/app" className="btn btn-primary btn-sm"><span className="hide-mobile">الدخول إلى </span>حسابـي</Link>
+            <Link href="/app" className="btn btn-primary btn-sm"><span className="hide-mobile">{kashida("الدخول إلى")} </span>{kashida("حسابي")}</Link>
           ) : (
             <>
-              <Link href="/login" className="btn btn-ghost btn-sm">دخول</Link>
-              <Link href="/signup" className="btn btn-primary btn-sm">إنشاء حساب</Link>
+              <Link href="/login" className="btn btn-ghost btn-sm">{kashida("دخول")}</Link>
+              <Link href="/signup" className="btn btn-primary btn-sm">{kashida("إنشاء حساب")}</Link>
             </>
           )}
         </div>
@@ -41,10 +42,10 @@ export function PublicFooter() {
           <p className="small" style={{ marginTop: 6 }}>كل اللي يخص مذاكرتك في مكان واحد.</p>
         </div>
         <div className="row gap-16 wrap small">
-          <Link href="/courses">الكورسات</Link>
-          <Link href="/teachers">المدرسون</Link>
-          <Link href="/help">مركز المساعدة</Link>
-          <Link href="/login">تسجيل الدخول</Link>
+          <Link href="/courses">{kashida("الكورسات")}</Link>
+          <Link href="/teachers">{kashida("المدرسون")}</Link>
+          <Link href="/help">{kashida("مركز المساعدة")}</Link>
+          <Link href="/login">{kashida("تسجيل الدخول")}</Link>
         </div>
         <p className="xs" style={{ maxWidth: 420 }}>نسخة تجريبية (MVP) — البيانات تعليمية تجريبية وليست بيانات أشخاص حقيقيين. الدفع يدوي عبر طرق الدفع التي يحددها المدرس.</p>
       </div>

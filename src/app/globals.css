@@ -1840,3 +1840,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid #8859FF; outline-offs
 .benefit.is-soon { background: var(--bg-2); }
 .benefit-tag { position: absolute; inset-inline-start: 14px; top: 14px; font-size: .66rem; font-weight: 500; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
 @media (max-width: 400px) { .benefit-tag { position: static; align-self: flex-start; margin-bottom: 2px; } }
+
+/* v55: المميزات مقسومة على الشخص — تلات مجموعات، عنوان هادي لكل واحدة. */
+.feature-group { margin-top: 26px; }
+.feature-group + .feature-group { margin-top: 30px; }
+.feature-group-title { display: flex; align-items: center; gap: 12px; font-size: .95rem; font-weight: 700; color: var(--ink); margin: 0 0 12px; }
+.feature-group-title::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--line); }
+.benefit h4 { font-size: 1rem; line-height: 1.5; margin: 0; font-weight: 600; }
+@media (max-width: 640px) { .feature-group-title { font-size: .9rem; } .feature-group { margin-top: 22px; } }

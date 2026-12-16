@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { ArrowLeft, GraduationCap, ShieldCheck, Ticket, Layers, Search, BookOpen, LineChart, Users } from "lucide-react";
+import { ArrowLeft, GraduationCap, ShieldCheck, Ticket, Layers, Search, BookOpen, LineChart, Users, ClipboardList, LifeBuoy, UserPlus, House } from "lucide-react";
 import { PublicFooter, PublicHeader } from "@/components/PublicChrome";
 import { TestModeBanner } from "@/components/TestModeBanner";
 import { CourseCard } from "@/components/CourseCard";
 import { publishedCourses } from "@/lib/catalog";
+import { kashida, justify } from "@/lib/kashida";
 
 export default async function Home() {
   const courses = publishedCourses().slice(0, 3);
@@ -17,10 +18,9 @@ export default async function Home() {
       <section className="hero is-quiet">
         <div className="container hero-grid is-solo">
           <div className="hero-copy">
-            <span className="pill"><GraduationCap size={14} color="#8859FF" /> للثانوية العامة والأزهر والبكالوريا</span>
-            <h1>مذاكرة الثانوية، مرتّبة في مكان واحد</h1>
+            <h1>{kashida("مذاكرة الثانوية، مرتّبة في مكان واحد")}</h1>
             <p className="hero-lead">
-              محاضرات وملازم وواجبات وامتحانات في شجرة واحدة، بتفتح بالترتيب.
+              {justify("محاضرات وملازم وواجبات وامتحانات في شجرة واحدة، بتفتح بالترتيب — للثانوية العامة والأزهر والبكالوريا.")}
             </p>
             <form className="hero-search" action="/courses" role="search">
               <Search size={17} className="hero-search-icon" aria-hidden />
@@ -28,17 +28,18 @@ export default async function Home() {
                 className="hero-search-input"
                 type="search"
                 name="q"
-                placeholder="ابحث عن كورس أو مدرس"
+                placeholder={kashida("ابحث عن كورس أو مدرس")}
                 aria-label="ابحث عن كورس أو مدرس"
               />
-              <button type="submit" className="btn btn-primary btn-sm">بحث</button>
+              <button type="submit" className="btn btn-primary btn-sm">{kashida("بحث")}</button>
             </form>
             <div className="row gap-8 wrap" style={{ marginTop: 22 }}>
-              <Link href="/signup/student" className="btn btn-primary btn-lg">أبدـأ كطالب</Link>
-              <Link href="/signup/teacher" className="btn btn-outline btn-lg">انضم كمـدرس</Link>
+              <Link href="/signup/student" className="btn btn-primary btn-lg">{kashida("أبدأ كطالب")}</Link>
+              <Link href="/signup/teacher" className="btn btn-outline btn-lg">{kashida("انضم كمدرس")}</Link>
             </div>
             <p className="small muted" style={{ marginTop: 14 }}>
-              عندك حساب؟ <Link href="/login" style={{ color: "var(--primary)", fontWeight: 700 }}>دخول</Link>
+              {justify("عندك حساب؟")}{" "}
+              <Link href="/login" style={{ color: "var(--primary)", fontWeight: 700 }}>{kashida("دخول")}</Link>
             </p>
           </div>
 
@@ -46,68 +47,114 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* المميزات: اللي الطالب والمدرس وولي الأمر بيكسبوه فعلًا */}
+      {/* المميزات: تلات مجموعات، كل واحدة لشخص، وكل كارت مكتوب بالمكسب */}
       <section className="section" id="features">
         <div className="container">
           <div className="section-title">
             <div>
-              <span className="section-eyebrow">المميزات</span>
-              <h2>كل أدوات رحلتك التعليمية في مكان واحد</h2>
+              <span className="section-eyebrow">{kashida("المميزات")}</span>
+              <h2>{kashida("كل أدوات رحلتك التعليمية في مكان واحد")}</h2>
               <p className="small muted" style={{ marginTop: 6, maxWidth: "62ch" }}>
-                اللي بتاخده فعلًا من نِلِّمها، للطالب والمدرس وولي الأمر.
+                {justify("اللي بتاخده فعلًا من نلمها، لكل واحد في البيت: الطالب، والمدرس، وولي الأمر.")}
               </p>
             </div>
           </div>
-          <div className="benefits">
-            <article className="benefit">
-              <span className="benefit-badge">طالب</span>
-              <div className="feature-icon" data-slot="landing.student-icon"><BookOpen size={19} /></div>
-              <h3>كورساتك ومحاضراتك في مكان واحد</h3>
-              <p className="small muted">افتح كورساتك، شوف المحاضرات والملازم، وسلّم الواجب من نفس المكان.</p>
-              <Link href="/courses" className="benefit-link">اتفرج على الكورسات <ArrowLeft size={14} /></Link>
-            </article>
-            <article className="benefit">
-              <span className="benefit-badge">طالب</span>
-              <div className="feature-icon"><LineChart size={19} /></div>
-              <h3>تعرف غلطك فين بعد كل امتحان</h3>
-              <p className="small muted">نتايجك والأسئلة اللي غلطت فيها بتظهرلك، فتراجع اللي محتاج مراجعة.</p>
-            </article>
-            <article className="benefit">
-              <span className="benefit-badge">مدرس</span>
-              <div className="feature-icon" data-slot="landing.teacher-icon"><Layers size={19} /></div>
-              <h3>محتواك وطلابك تحت إيدك</h3>
-              <p className="small muted">رتّب كورساتك بالطريقة اللي تفهمها، واعرف مين اشترك فيها.</p>
-              <Link href="/teachers" className="benefit-link">شوف صفحات المدرسين <ArrowLeft size={14} /></Link>
-            </article>
-            <article className="benefit is-soon">
-              <span className="benefit-badge">طالب</span>
-              <span className="benefit-tag">قريبًا</span>
-              <div className="feature-icon"><Ticket size={19} /></div>
-              <h3>كتب المدرس وأدواتك توصل للبيت</h3>
-              <p className="small muted">كتب ومذكرات المدرس، وأكواد الكتب، والأدوات المدرسية — توصلك لحد باب البيت.</p>
-            </article>
-            <article className="benefit">
-              <span className="benefit-badge">ولي أمر</span>
-              <div className="feature-icon"><Users size={19} /></div>
-              <h3>ابنك على مسمع منك</h3>
-              <p className="small muted">تابع الابن المرتبط بحسابك وشوف نتايجه من مساحة ولي الأمر.</p>
-            </article>
+
+          {/* للطالب */}
+          <div className="feature-group">
+            <h3 className="feature-group-title">{kashida("للطالب")}</h3>
+            <div className="benefits">
+              <article className="benefit">
+                <div className="feature-icon" data-slot="landing.student-icon"><BookOpen size={19} /></div>
+                <h4>{kashida("كورساتك ومحاضراتك في مكان واحد")}</h4>
+                <p className="small muted">{justify("افتح كورساتك، شوف المحاضرات والملازم، وسلّم الواجب من نفس المكان.")}</p>
+                <Link href="/courses" className="benefit-link">{kashida("اتفرج على الكورسات")} <ArrowLeft size={14} /></Link>
+              </article>
+              <article className="benefit">
+                <div className="feature-icon"><ClipboardList size={19} /></div>
+                <h4>{kashida("واجباتك وامتحاناتك بالترتيب")}</h4>
+                <p className="small muted">{justify("كل واجب وامتحان بيفتح في وقته، وتعرف اللي مطلوب منك النهارده.")}</p>
+              </article>
+              <article className="benefit">
+                <div className="feature-icon"><LineChart size={19} /></div>
+                <h4>{kashida("تعرف غلطك فين بعد كل امتحان")}</h4>
+                <p className="small muted">{justify("نتايجك والأسئلة اللي غلطت فيها بتظهرلك، فتراجع اللي محتاج مراجعة.")}</p>
+              </article>
+              <article className="benefit">
+                <div className="feature-icon"><LifeBuoy size={19} /></div>
+                <h4>{kashida("الشرح والملازم في متناولك")}</h4>
+                <p className="small muted">{justify("مركز المساعدة فيه الشرح خطوة بخطوة، وملفات تفتحها وقت ما تحتاج.")}</p>
+                <Link href="/help" className="benefit-link">{kashida("افتح مركز المساعدة")} <ArrowLeft size={14} /></Link>
+              </article>
+              <article className="benefit is-soon">
+                <span className="benefit-tag">{kashida("قريبًا")}</span>
+                <div className="feature-icon"><Ticket size={19} /></div>
+                <h4>{kashida("كتب المدرس وأدواتك توصل للبيت")}</h4>
+                <p className="small muted">{justify("كتب ومذكرات المدرس، وأكواد الكتب، والأدوات المدرسية — توصلك لحد باب البيت.")}</p>
+              </article>
+            </div>
+          </div>
+
+          {/* للمدرس */}
+          <div className="feature-group">
+            <h3 className="feature-group-title">{kashida("للمدرس")}</h3>
+            <div className="benefits">
+              <article className="benefit">
+                <div className="feature-icon" data-slot="landing.teacher-icon"><Layers size={19} /></div>
+                <h4>{kashida("محتواك وطلابك تحت إيدك")}</h4>
+                <p className="small muted">{justify("رتّب كورساتك بالطريقة اللي تفهمها، واعرف مين اشترك فيها.")}</p>
+              </article>
+              <article className="benefit">
+                <div className="feature-icon"><Users size={19} /></div>
+                <h4>{kashida("صفحتك توصل للطلاب")}</h4>
+                <p className="small muted">{justify("صفحة المدرس بتعرض كورساتك وتفاصيلك، والطالب بيوصلك منها.")}</p>
+                <Link href="/teachers" className="benefit-link">{kashida("شوف صفحات المدرسين")} <ArrowLeft size={14} /></Link>
+              </article>
+              <article className="benefit">
+                <div className="feature-icon"><UserPlus size={19} /></div>
+                <h4>{kashida("ابدأ تنشر كورساتك")}</h4>
+                <p className="small muted">{justify("سجّل كمدرس، وجهّز كورسك الأول، وخلي الطلاب يوصلوك.")}</p>
+                <Link href="/signup/teacher" className="benefit-link">{kashida("سجل كمدرس")} <ArrowLeft size={14} /></Link>
+              </article>
+            </div>
+          </div>
+
+          {/* ولي الأمر */}
+          <div className="feature-group">
+            <h3 className="feature-group-title">{kashida("ولي الأمر")}</h3>
+            <div className="benefits">
+              <article className="benefit">
+                <div className="feature-icon"><House size={19} /></div>
+                <h4>{kashida("ابنك على مسمع منك")}</h4>
+                <p className="small muted">{justify("تابع الابن المرتبط بحسابك وشوف نتايجه من مساحة ولي الأمر.")}</p>
+              </article>
+              <article className="benefit">
+                <div className="feature-icon"><ShieldCheck size={19} /></div>
+                <h4>{kashida("خصوصية البيت محفوظة")}</h4>
+                <p className="small muted">{justify("بتشوف نتايج أبنائك المرتبطين بحسابك بس، ومحدش بيشوف غير اللي ليه حق.")}</p>
+              </article>
+              <article className="benefit">
+                <div className="feature-icon"><LifeBuoy size={19} /></div>
+                <h4>{kashida("لو احتجت مساعدة")}</h4>
+                <p className="small muted">{justify("مركز المساعدة بيشرح الحساب والمتابعة خطوة بخطوة، من غير ما تسأل حد.")}</p>
+                <Link href="/help" className="benefit-link">{kashida("افتح مركز المساعدة")} <ArrowLeft size={14} /></Link>
+              </article>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* الباقي: ولي الأمر والسنتر والإدارة — في سطر واحد لكل واحد */}
+      {/* الباقي: الإدارة — في سطر واحد */}
       <section className="section">
         <div className="container">
           <div className="section-title">
             <div>
-              <span className="section-eyebrow">وللباقي</span>
-              <h2>ولي الأمر والإدارة</h2>
+              <span className="section-eyebrow">{kashida("وللباقي")}</span>
+              <h2>{kashida("الإدارة")}</h2>
             </div>
           </div>
           <ul className="plain-list">
-            <li><ShieldCheck size={17} /><span><b>ولي أمر مطمّن</b> — يشوف نتائج أبنائه المرتبطين بحسابه بس.</span></li>
-            <li><GraduationCap size={17} /><span><b>إدارة بتراجع وبتقرر</b> — كل طلب بيتفتح بملفه كامل قبل القرار، والقرار متسجّل بمين وامتى.</span></li>
+            <li><GraduationCap size={17} /><span><b>{kashida("إدارة بتراجع وبتقرر")}</b> — {justify("كل طلب بيتفتح بملفه كامل قبل القرار، والقرار متسجّل بمين وامتى.")}</span></li>
           </ul>
         </div>
       </section>
@@ -117,10 +164,10 @@ export default async function Home() {
           <div className="container">
             <div className="section-title">
               <div>
-                <span className="section-eyebrow">من المنصة</span>
-                <h2>كورسات مفتوحة الآن</h2>
+                <span className="section-eyebrow">{kashida("من المنصة")}</span>
+                <h2>{kashida("كورسات مفتوحة الآن")}</h2>
               </div>
-              <Link href="/courses" className="btn btn-outline btn-sm">كل الكورسات <ArrowLeft size={15} /></Link>
+              <Link href="/courses" className="btn btn-outline btn-sm">{kashida("كل الكورسات")} <ArrowLeft size={15} /></Link>
             </div>
             <div className="grid-cards">{courses.map((c) => <CourseCard key={c.id} course={c} />)}</div>
           </div>
@@ -131,12 +178,12 @@ export default async function Home() {
         <div className="container">
           <div className="cta-band">
             <div>
-              <h2>جرّبها بحساب تجريبي</h2>
-              <p className="small">حسابات جاهزة لكل دور — تشوف المنصة من جوه في دقيقة.</p>
+              <h2>{kashida("جرّبها بحساب تجريبي")}</h2>
+              <p className="small">{justify("حسابات جاهزة لكل دور — تشوف المنصة من جوه في دقيقة.")}</p>
             </div>
             <div className="row gap-8 wrap">
-              <Link href="/login" className="btn btn-primary btn-lg">ادخل بحساب تجريبي</Link>
-              <Link href="/signup" className="btn btn-outline btn-lg">أنشئ حسابك</Link>
+              <Link href="/login" className="btn btn-primary btn-lg">{kashida("ادخل بحساب تجريبي")}</Link>
+              <Link href="/signup" className="btn btn-outline btn-lg">{kashida("أنشئ حسابك")}</Link>
             </div>
           </div>
         </div>
