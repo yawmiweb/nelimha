@@ -27,7 +27,10 @@ export function publishedCourses(filters: { system?: string; grade?: string; sub
   if (filters.subject) { where.push(`c.subject_id = ?`); params.push(filters.subject); }
   if (filters.price === "free") where.push(`c.price_cents = 0`);
   if (filters.price === "paid") where.push(`c.price_cents > 0`);
-  if (filters.q) { where.push(`(c.title LIKE ? OR c.description LIKE ?)`); params.push(`%${filters.q}%`, `%${filters.q}%`); }
+  if (filters.q) {
+    where.push(`(c.title LIKE ? OR c.description LIKE ? OR u.full_name LIKE ? OR tp.display_name LIKE ?)`);
+    params.push(`%${filters.q}%`, `%${filters.q}%`, `%${filters.q}%`, `%${filters.q}%`);
+  }
   return all<any>(
     `SELECT c.*, u.full_name AS teacher_name, tp.display_name AS teacher_display, tp.theme_key AS teacher_theme,
             sub.name_ar AS subject_name, g.name_ar AS grade_name, s.name_ar AS system_name,

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ClipboardCheck, GraduationCap, ShieldCheck, Ticket, Wallet, MessageCircle, Layers } from "lucide-react";
+import { ArrowLeft, GraduationCap, ShieldCheck, Ticket, Layers, Search, BookOpen, LineChart, Users } from "lucide-react";
 import { PublicFooter, PublicHeader } from "@/components/PublicChrome";
 import { TestModeBanner } from "@/components/TestModeBanner";
 import { CourseCard } from "@/components/CourseCard";
@@ -22,6 +22,17 @@ export default async function Home() {
             <p className="hero-lead">
               محاضرات وملازم وواجبات وامتحانات في شجرة واحدة، بتفتح بالترتيب.
             </p>
+            <form className="hero-search" action="/courses" role="search">
+              <Search size={17} className="hero-search-icon" aria-hidden />
+              <input
+                className="hero-search-input"
+                type="search"
+                name="q"
+                placeholder="ابحث عن كورس أو مدرس"
+                aria-label="ابحث عن كورس أو مدرس"
+              />
+              <button type="submit" className="btn btn-primary btn-sm">بحث</button>
+            </form>
             <div className="row gap-8 wrap" style={{ marginTop: 22 }}>
               <Link href="/signup/student" className="btn btn-primary btn-lg">أبدـأ كطالب</Link>
               <Link href="/signup/teacher" className="btn btn-outline btn-lg">انضم كمـدرس</Link>
@@ -35,60 +46,45 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* الطالب */}
-      <section className="section">
+      {/* المميزات: اللي الطالب والمدرس وولي الأمر بيكسبوه فعلًا */}
+      <section className="section" id="features">
         <div className="container">
           <div className="section-title">
             <div>
-              <span className="section-eyebrow">للطالب</span>
-              <h2>تعرف إنت فين، وتشوف اللي بعده</h2>
+              <span className="section-eyebrow">المميزات</span>
+              <h2>كل أدوات رحلتك التعليمية في مكان واحد</h2>
+              <p className="small muted" style={{ marginTop: 6, maxWidth: "62ch" }}>
+                اللي بتاخده فعلًا من نِلِّمها، للطالب والمدرس وولي الأمر.
+              </p>
             </div>
           </div>
-          <div className="grid-3">
-            <div className="feature">
-              <div className="feature-icon" data-slot="landing.student-icon"><Layers size={19} /></div>
-              <h3>شجرة محاضرات مش قايمة</h3>
-              <p className="small muted">كل محاضرة أقسام جواها أقسام، بعمق زي ما المدرس يحب.</p>
-            </div>
-            <div className="feature">
-              <div className="feature-icon"><ShieldCheck size={19} /></div>
-              <h3>قفل بيحمي ترتيبك</h3>
-              <p className="small muted">العنصر بيفتح لما اللي قبله يخلص، وسبب القفل مكتوب على طول.</p>
-            </div>
-            <div className="feature">
-              <div className="feature-icon"><ClipboardCheck size={19} /></div>
-              <h3>تقرير محاضرة بمحاضرة</h3>
-              <p className="small muted">كل فيديو وواجب وامتحان في تقرير واحد تقدر تطبعه.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* المدرس */}
-      <section className="section is-plain">
-        <div className="container">
-          <div className="section-title">
-            <div>
-              <span className="section-eyebrow">للمدرس</span>
-              <h2>محتواك تحت إيدك، وحسابك واضح</h2>
-            </div>
-          </div>
-          <div className="grid-3">
-            <div className="feature">
+          <div className="benefits">
+            <article className="benefit">
+              <span className="benefit-badge">طالب</span>
+              <div className="feature-icon" data-slot="landing.student-icon"><BookOpen size={19} /></div>
+              <h3>كورساتك ومحاضراتك في مكان واحد</h3>
+              <p className="small muted">افتح كورساتك، شوف المحاضرات والملازم، وسلّم الواجب من نفس المكان.</p>
+              <Link href="/courses" className="benefit-link">اتفرج على الكورسات <ArrowLeft size={14} /></Link>
+            </article>
+            <article className="benefit">
+              <span className="benefit-badge">طالب</span>
+              <div className="feature-icon"><LineChart size={19} /></div>
+              <h3>تعرف غلطك فين بعد كل امتحان</h3>
+              <p className="small muted">نتايجك والأسئلة اللي غلطت فيها بتظهرلك، فتراجع اللي محتاج مراجعة.</p>
+            </article>
+            <article className="benefit">
+              <span className="benefit-badge">مدرس</span>
               <div className="feature-icon" data-slot="landing.teacher-icon"><Layers size={19} /></div>
-              <h3>ابني محتواك زي ما تحب</h3>
-              <p className="small muted">سمّي الأقسام بأسماءك وحدّد إيه اللي يفتح بعد إيه.</p>
-            </div>
-            <div className="feature">
-              <div className="feature-icon"><Wallet size={19} /></div>
-              <h3>كل جنيه متسجّل</h3>
-              <p className="small muted">مبيعاتك وعمولة المنصة وصافي اللي هيوصلك في كشف واحد.</p>
-            </div>
-            <div className="feature">
-              <div className="feature-icon"><MessageCircle size={19} /></div>
-              <h3>طمّن ولي الأمر</h3>
-              <p className="small muted">رسالة لولي أمر كل طالب باللي حصل في المحاضرة، من غير ما تكتبها.</p>
-            </div>
+              <h3>محتواك وطلابك تحت إيدك</h3>
+              <p className="small muted">رتّب كورساتك بالطريقة اللي تفهمها، واعرف مين اشترك فيها.</p>
+              <Link href="/teachers" className="benefit-link">شوف صفحات المدرسين <ArrowLeft size={14} /></Link>
+            </article>
+            <article className="benefit">
+              <span className="benefit-badge">ولي أمر</span>
+              <div className="feature-icon"><Users size={19} /></div>
+              <h3>ابنك على مسمع منك</h3>
+              <p className="small muted">تابع الابن المرتبط بحسابك وشوف نتايجه من مساحة ولي الأمر.</p>
+            </article>
           </div>
         </div>
       </section>
