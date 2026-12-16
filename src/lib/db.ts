@@ -173,7 +173,8 @@ function ensureDemoIsolation() {
       { sql: `INSERT OR REPLACE INTO media_blobs (asset_id, data) VALUES ('ast_demo_sample', ?)`, params: [pdf] },
       {
         sql: `UPDATE verification_requests SET document_asset_id = 'ast_demo_sample'
-              WHERE user_id = 'usr_student3' AND status = 'pending' AND (document_asset_id IS NULL OR document_asset_id = '')`,
+              WHERE status = 'pending' AND (document_asset_id IS NULL OR document_asset_id = '')
+              AND user_id IN (SELECT id FROM users WHERE is_demo = 1)`,
         params: [],
       },
     ]);
