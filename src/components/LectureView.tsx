@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CheckCircle2, FileText, Lock, PlayCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, FileText, Lock, PlayCircle } from "lucide-react";
 import { Alert } from "@/components/ui";
 import { VideoPlayer } from "@/components/VideoPlayer";
 import { PdfViewer } from "@/components/PdfViewer";
@@ -32,95 +32,97 @@ export function LectureView(props: LectureViewProps) {
   const idx = siblings.findIndex((s) => s.id === item.id);
   const prev = idx > 0 ? siblings[idx - 1] : null;
   const next = idx >= 0 && idx < siblings.length - 1 ? siblings[idx + 1] : null;
+  const doneCount = siblings.filter((s) => s.done).length;
+  const href = (id: string) => (preview ? `/app/teacher/preview/lecture/${id}` : `/app/student/items/${id}`);
 
   return (
-    <div className="stack gap-16">
-      <div className="lecture-hero">
-        <div className="row gap-8 wrap" style={{ opacity: .92 }}>
-          <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>{TYPE_LABEL[item.type] ?? "محتوى"}</span>
-          <span className="small">{course.title}</span>
-          <span className="xs" style={{ opacity: .75 }}>· {lecture.title} · {section.title}</span>
-        </div>
-        <h1 style={{ marginTop: 10 }}>{item.title}</h1>
-        <div className="row gap-8 wrap" style={{ marginTop: 14 }}>
-          <Link href={courseHref} className="btn btn-sm" style={{ background: "#fff", color: "var(--role, var(--primary))" }}>
-            <ArrowRight size={15} /> رجوع للكورس
-          </Link>
-          {completion ? <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}><CheckCircle2 size={13} /> تم تسجيل تقدمك</span> : null}
-          {item.duration_sec ? <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>{Math.round(item.duration_sec / 60)} دقيقة</span> : null}
+    <div className="lec">
+      <div className="lec-top">
+        <nav className="crumbs" aria-label="مسار المحاضرة">
+          <Link href={courseHref}>{course.title}</Link>
+          <ChevronLeft size={13} />
+          <span>{lecture.title}</span>
+          <ChevronLeft size={13} />
+          <span className="muted">{section.title}</span>
+        </nav>
+        <div className="lec-titlebar">
+          <h1 className="lec-title">{item.title}</h1>
+          <div className="lec-meta">
+            <span className="pill-soft">{TYPE_LABEL[item.type] ?? "محتوى"}</span>
+            {item.duration_sec ? <span className="pill-soft" dir="ltr">{Math.round(item.duration_sec / 60)} د</span> : null}
+            {chapters.length ? <span className="pill-soft">{chapters.length} فصول</span> : null}
+            {completion ? <span className="pill-ok"><Check size={12} /> تم تسجيل تقدمك</span> : null}
+          </div>
         </div>
       </div>
 
-      <div className="grid-lecture">
-        <div className="stack gap-12">
-          {locked ? (
-            <div className="card card-pad">
-              <div className="row gap-8"><Lock size={18} color="var(--accent)" /><h3>المحتوى ده مقفول</h3></div>
-              <ul className="stack gap-6" style={{ marginTop: 10, paddingInlineStart: 18 }}>
-                {reasons.map((r, i) => <li key={i} className="small muted">{r}</li>)}
-              </ul>
-              <Link href={courseHref} className="btn btn-primary btn-sm" style={{ marginTop: 12 }}>شوف شروط الفتح في الكورس</Link>
+      {locked ? (
+        <div className="lec-lock">
+          <div className="row gap-8"><Lock size={17} color="var(--accent-ink, #6a3fd6)" /><span className="strong">المحتوى ده مقفول</span></div>
+          <ul className="lec-lock-list">
+            {reasons.map((r, i) => <li key={i} className="small muted">{r}</li>)}
+          </ul>
+          <Link href={courseHref} className="btn btn-primary btn-sm">شوف شروط الفتح في الكورس</Link>
+        </div>
+      ) : (
+        <>
+          {item.type === "video_youtube" ? (
+            <Protected watermark={watermark} label="الفيديو محمي">
+              <VideoPlayer kind="youtube" videoId={payload.video_id} chapters={chapters} itemId={item.id} initialPosition={completion?.position_sec ?? 0} />
+            </Protected>
+          ) : null}
+          {item.type === "video_file" ? (
+            <Protected watermark={watermark} label="الفيديو محمي">
+              <VideoPlayer kind="file" src={`/api/files/${item.media_asset_id}`} chapters={chapters} itemId={item.id} initialPosition={completion?.position_sec ?? 0} />
+            </Protected>
+          ) : null}
+          {item.type === "pdf" || item.type === "analysis_file" ? (() => {
+            const assetId = item.media_asset_id;
+            return assetId ? (
+              <Protected watermark={watermark} label="الملف محمي">
+                <PdfViewer assetId={assetId} title={item.title} pages={pages ?? item.page_count ?? 0} />
+              </Protected>
+            ) : <Alert tone="warn">لم يتم رفع الملف بعد.</Alert>;
+          })() : null}
+          {item.type === "image" && item.media_asset_id ? (
+            <Protected watermark={watermark} label="الصورة محمية">
+              <div className="lec-plain"><img src={`/api/files/${item.media_asset_id}`} alt={item.title} /></div>
+            </Protected>
+          ) : null}
+          {item.type === "announcement" ? (
+            <div className="lec-note"><p>{payload.body ?? "لا يوجد نص."}</p></div>
+          ) : null}
+          {item.type === "link" ? (
+            <div className="lec-note">
+              <p className="small muted">رابط خارجي يفتح في تبويب جديد.</p>
+              <a className="btn btn-primary btn-sm" href={payload.url} target="_blank" rel="noreferrer" style={{ marginTop: 8 }}><FileText size={15} /> فتح الرابط</a>
             </div>
-          ) : (
-            <>
-              {item.type === "video_youtube" ? (
-                <Protected watermark={watermark} label="الفيديو محمي">
-                  <VideoPlayer kind="youtube" videoId={payload.video_id} chapters={chapters} itemId={item.id} initialPosition={completion?.position_sec ?? 0} />
-                </Protected>
-              ) : null}
-              {item.type === "video_file" ? (
-                <Protected watermark={watermark} label="الفيديو محمي">
-                  <VideoPlayer kind="file" src={`/api/files/${item.media_asset_id}`} chapters={chapters} itemId={item.id} initialPosition={completion?.position_sec ?? 0} />
-                </Protected>
-              ) : null}
-              {item.type === "pdf" || item.type === "analysis_file" ? (() => {
-                const assetId = item.media_asset_id;
-                return assetId ? (
-                  <Protected watermark={watermark} label="الملف محمي">
-                    <PdfViewer assetId={assetId} title={item.title} pages={pages ?? item.page_count ?? 0} />
-                  </Protected>
-                ) : <Alert tone="warn">لم يتم رفع الملف بعد.</Alert>;
-              })() : null}
-              {item.type === "image" && item.media_asset_id ? (
-                <Protected watermark={watermark} label="الصورة محمية">
-                  <div className="card"><img src={`/api/files/${item.media_asset_id}`} alt={item.title} style={{ width: "100%", display: "block", borderRadius: 18 }} /></div>
-                </Protected>
-              ) : null}
-              {item.type === "announcement" ? (
-                <div className="card card-pad"><p style={{ lineHeight: 2 }}>{payload.body ?? "لا يوجد نص."}</p></div>
-              ) : null}
-              {item.type === "link" ? (
-                <div className="card card-pad">
-                  <p className="small muted">رابط خارجي يفتح في تبويب جديد.</p>
-                  <a className="btn btn-primary" href={payload.url} target="_blank" rel="noreferrer" style={{ marginTop: 10 }}><FileText size={16} /> فتح الرابط</a>
-                </div>
-              ) : null}
-            </>
-          )}
+          ) : null}
+        </>
+      )}
 
-          <div className="row between wrap gap-8">
-            {prev ? <Link href={preview ? `/app/teacher/preview/lecture/${prev.id}` : `/app/student/items/${prev.id}`} className="btn btn-outline"><ArrowRight size={15} /> {prev.title}</Link> : <span />}
-            {next ? <Link href={preview ? `/app/teacher/preview/lecture/${next.id}` : `/app/student/items/${next.id}`} className="btn btn-primary">{next.title} <ArrowLeft size={15} /></Link> : null}
-          </div>
+      <section className="lec-steps-wrap">
+        <div className="lec-steps-head">
+          <span className="small strong">محتوى المحاضرة</span>
+          <span className="xs muted" dir="ltr">{doneCount}/{siblings.length}</span>
         </div>
+        <div className="lec-steps">
+          {siblings.map((s, i) => (
+            <Link key={s.id} href={href(s.id)} className={`step ${s.id === item.id ? "step-now" : ""} ${s.done ? "step-done" : ""}`}>
+              <span className="step-num">{s.done ? <Check size={12} /> : i + 1}</span>
+              <span className="step-title">{s.title}</span>
+              <span className="step-type">{s.type.startsWith("video") ? <PlayCircle size={13} /> : <FileText size={13} />}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
-        <aside className="card" style={{ alignSelf: "start" }}>
-          <div className="card-head"><h3 style={{ fontSize: "1rem" }}>محتوى المحاضرة</h3></div>
-          <div className="card-body stack gap-4">
-            {siblings.map((s, i) => (
-              <Link
-                key={s.id}
-                href={preview ? `/app/teacher/preview/lecture/${s.id}` : `/app/student/items/${s.id}`}
-                className={`lesson-row ${s.id === item.id ? "current" : ""} ${s.done ? "done" : ""}`}
-              >
-                <span className="lesson-num">{s.done ? <CheckCircle2 size={14} /> : i + 1}</span>
-                <span className="small strong grow" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.title}</span>
-                {s.type.startsWith("video") ? <PlayCircle size={15} className="muted" /> : <FileText size={15} className="muted" />}
-              </Link>
-            ))}
-          </div>
-        </aside>
+      <div className="lec-nav">
+        {prev ? <Link href={href(prev.id)} className="btn btn-outline btn-sm"><ArrowRight size={14} /> السابق</Link> : <span />}
+        {next ? <Link href={href(next.id)} className="btn btn-primary btn-sm">التالي <ArrowLeft size={14} /></Link> : null}
       </div>
+
+      <p className="xs muted lec-foot">يُسجَّل موضع المشاهدة تلقائيًا. فتح الفيديو لا يعني إكماله.</p>
     </div>
   );
 }

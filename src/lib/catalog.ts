@@ -30,7 +30,10 @@ export function publishedCourses(filters: { system?: string; grade?: string; sub
   if (filters.q) { where.push(`(c.title LIKE ? OR c.description LIKE ?)`); params.push(`%${filters.q}%`, `%${filters.q}%`); }
   return all<any>(
     `SELECT c.*, u.full_name AS teacher_name, tp.display_name AS teacher_display, tp.theme_key AS teacher_theme,
-            sub.name_ar AS subject_name, g.name_ar AS grade_name, s.name_ar AS system_name
+            sub.name_ar AS subject_name, g.name_ar AS grade_name, s.name_ar AS system_name,
+            (SELECT COUNT(*) FROM lectures l JOIN course_units cu ON cu.id = l.unit_id
+               WHERE cu.course_id = c.id AND l.is_published = 1) AS lectures_count,
+            (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id AND e.status = 'active') AS students_count
      FROM courses c
      JOIN users u ON u.id = c.teacher_user_id
      LEFT JOIN teacher_profiles tp ON tp.user_id = c.teacher_user_id
