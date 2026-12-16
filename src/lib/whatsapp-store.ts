@@ -138,12 +138,12 @@ export function setOptin(phone: string, on: boolean, userId?: string) {
   const now = nowIso();
   const row = optinFor(clean);
   if (!row) {
+    // opted_in_at NOT NULL في الجدول، فبنسجّل وقت أول موافقة دايما
     run(`INSERT INTO wa_optins (phone, user_id, source, opted_in_at, opted_out_at) VALUES (?,?,?,?,?)`,
-      clean, userId || null, "platform", on ? now : null, on ? null : now);
+      clean, userId || null, "platform", now, on ? null : now);
     return;
   }
-  run(`UPDATE wa_optins SET opted_in_at = ?, opted_out_at = ? WHERE phone = ?`,
-    on ? now : null, on ? null : now, clean);
+  run(`UPDATE wa_optins SET opted_out_at = ? WHERE phone = ?`, on ? null : now, clean);
 }
 
 export function statsForOwner(ownerId: string) {

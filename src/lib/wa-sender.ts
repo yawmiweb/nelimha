@@ -55,6 +55,7 @@ export function buildQueue(ownerId: string, kind: string): QueueItem[] {
      WHERE a.owner_user_id = ? AND a.is_on = 1 AND m.is_on = 1`, ownerId);
   if (!automations.length) return [];
   const students = ownerStudents(ownerId, kind);
+  const ownerName = get<any>(`SELECT full_name FROM users WHERE id = ?`, ownerId)?.full_name ?? null;
   const out: QueueItem[] = [];
   for (const a of automations) {
     if (passcodeRisk(a.template_body)) continue;
@@ -72,6 +73,8 @@ export function buildQueue(ownerId: string, kind: string): QueueItem[] {
       const body = renderMessage(a.template_body, {
         student_name: String(s.full_name ?? "").split(" ")[0],
         course_name: course?.title ?? null,
+        teacher_name: ownerName,
+        platform_name: "نِلِمّها",
       });
       const opt = s.phone ? optinFor(s.phone) : null;
       const optedOut = !!opt?.opted_out_at;
