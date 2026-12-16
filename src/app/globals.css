@@ -1797,3 +1797,9 @@ body { font-weight: 400; }
 .btn, .tab, .badge, .pill, .section-eyebrow { font-weight: 600; }
 .strong, b, strong { font-weight: 700; }
 .feature h3, .card h3, .cta-band h3 { font-weight: 600; }
+
+/* v51: no dead band under a quiet hero, and a tighter section rhythm.
+   The hero keeps its own bottom space small; the first section follows it. */
+.hero.is-quiet { padding-bottom: clamp(14px, 1.8vw, 20px); }
+.hero.is-quiet + .section { padding-top: clamp(24px, 2.6vw, 32px); }
+.section { padding: clamp(26px, 3.2vw, 38px) 0; }

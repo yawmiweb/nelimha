@@ -14,7 +14,7 @@ export default async function Home() {
       <PublicHeader />
 
       {/* الغلاف: كلام هادي بس، ومكان محجوز للرسمة */}
-      <section className="hero">
+      <section className="hero is-quiet">
         <div className="container hero-grid is-solo">
           <div className="hero-copy">
             <span className="pill"><GraduationCap size={14} color="#8859FF" /> للثانوية العامة والأزهر والبكالوريا</span>
