@@ -1124,3 +1124,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
   max-height: none !important;
   inset: auto !important;
 }
+
+/* v15 — البانر فوق محتوى الصفحة */
+.ann-stack { position: relative; z-index: 6; }
+.page-wrap { position: relative; }
