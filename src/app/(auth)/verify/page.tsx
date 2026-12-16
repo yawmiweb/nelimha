@@ -20,7 +20,25 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
       {OTP_SANDBOX ? (
         <div style={{ marginBottom: 14 }}>
           <Alert tone="warn">
-            وضع تجريبي: مفيش مزود رسائل متصل. استخدم الرمز <span className="mono strong" dir="ltr">{SANDBOX_OTP_CODE}</span>، ولما يتوصل مزود رسائل حقيقي الوضع ده يتلغي.
+            <span style={{ display: "block" }}>وضع تجريبي: مفيش مزود رسائل متصل، فالرمز مش بيتبعت على الموبايل.</span>
+            <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 8 }}>
+              <span>رمز الدخول للتجربة:</span>
+              <span
+                className="mono strong"
+                dir="ltr"
+                style={{
+                  background: "#fff",
+                  border: "1px solid rgba(124,45,18,.25)",
+                  borderRadius: 8,
+                  padding: "2px 10px",
+                  letterSpacing: 3,
+                  fontSize: "1.05rem",
+                }}
+              >
+                {SANDBOX_OTP_CODE}
+              </span>
+            </span>
+            <span style={{ display: "block", marginTop: 8 }}>ولما يتوصل مزود رسائل حقيقي، الوضع ده يتلغي لوحده.</span>
           </Alert>
         </div>
       ) : null}
