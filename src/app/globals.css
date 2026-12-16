@@ -1154,3 +1154,8 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
 /* v16 — عناصر الشبكة بتقدر تصغر جوه عمودها، مفيش عنصر بيكسر عرض الشاشة */
 .grid-2 > *, .grid-3 > *, .grid-cards > *, .outline-items > *, .stack { min-width: 0; }
+
+/* v17 — الجداول على الموبايل بتسحب أفقي بدل ما تتكسر في عمود ضيق */
+@media (max-width: 700px) {
+  .table { min-width: 620px; }
+}
