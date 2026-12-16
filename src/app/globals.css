@@ -982,3 +982,17 @@ input.input[dir="ltr"] { text-align: left; }
 .ccard-price { font-size: .8rem; font-weight: 800; color: var(--ink); }
 .ccard-cta { font-size: .68rem; font-weight: 800; color: #fff; background: var(--primary); padding: 5px 9px; border-radius: 9px; white-space: nowrap; }
 @media (max-width: 400px) { .ccard-desc { display: none; } }
+
+/* v7 — أجزاء المحاضرة: شرح / حل / امتحان */
+.lec-parts { display: inline-flex; align-self: flex-start; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-sm); max-width: 100%; }
+.lec-part { display: inline-flex; align-items: center; gap: 7px; padding: 7px 16px; border-radius: 11px; font-size: .84rem; font-weight: 800; color: var(--muted); white-space: nowrap; }
+.lec-part:hover { color: var(--primary-600); }
+.lec-part.on { background: var(--primary); color: #fff; box-shadow: 0 8px 18px rgba(136, 89, 255, .26); }
+.lec-part-count { font-size: .68rem; font-weight: 800; padding: 0 6px; border-radius: 999px; background: var(--bg-2); color: var(--muted); }
+.lec-part.on .lec-part-count { background: rgba(255, 255, 255, .24); color: #fff; }
+.lec-empty { display: flex; flex-direction: column; gap: 4px; }
+.lec-exam { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 2px; }
+@media (max-width: 560px) {
+  .lec-part { padding: 7px 13px; font-size: .8rem; }
+  .lec-title { font-size: 1.08rem; }
+}
