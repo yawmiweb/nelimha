@@ -363,3 +363,10 @@ CREATE TABLE IF NOT EXISTS course_support_settings (
   whatsapp TEXT NOT NULL DEFAULT '',
   updated_at TEXT NOT NULL
 );
+
+-- ===== بايتات الملفات الصغيرة جوه قاعدة البيانات =====
+-- الصور وصوت التصحيح بتتخزن هنا كمان، فبتفضل موجودة بعد أي إعادة نشر.
+CREATE TABLE IF NOT EXISTS media_blobs (
+  asset_id TEXT PRIMARY KEY REFERENCES media_assets(id) ON DELETE CASCADE,
+  data BLOB NOT NULL
+);
