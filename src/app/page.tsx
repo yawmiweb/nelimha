@@ -10,7 +10,7 @@ export default async function Home() {
 
   return (
     <>
-      <TestModeBanner />
+      <TestModeBanner slim />
       <PublicHeader />
 
       {/* الغلاف: جملة واحدة، وزرّين، ومعاها شكل المحاضرة نفسه */}
@@ -116,7 +116,7 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* الباقي: ولي الأمر والسنتر */}
+      {/* الباقي: ولي الأمر والسنتر والإدارة — في سطر واحد لكل واحد */}
       <section className="section">
         <div className="container">
           <div className="section-title">
@@ -125,23 +125,11 @@ export default async function Home() {
               <h2>ولي الأمر والسنتر والإدارة</h2>
             </div>
           </div>
-          <div className="grid-3">
-            <div className="feature">
-              <div className="feature-icon"><ShieldCheck size={19} /></div>
-              <h3>ولي أمر مطمّن</h3>
-              <p className="small muted">يشوف نتائج أبنائه المرتبطين بحسابه بس، وإشعار بالنتيجة والتأخير.</p>
-            </div>
-            <div className="feature">
-              <div className="feature-icon"><Ticket size={19} /></div>
-              <h3>أكواد السنتر</h3>
-              <p className="small muted">السنتر يطبع أكواد بقيمة، والطالب يفكّها فيحصل على الكورس في لحظتها.</p>
-            </div>
-            <div className="feature">
-              <div className="feature-icon"><GraduationCap size={19} /></div>
-              <h3>إدارة بتراجع وبتقرر</h3>
-              <p className="small muted">كل طلب بيتفتح بملفه كامل قبل القرار، والقرار متسجّل بمين وامتى.</p>
-            </div>
-          </div>
+          <ul className="plain-list">
+            <li><ShieldCheck size={17} /><span><b>ولي أمر مطمّن</b> — يشوف نتائج أبنائه المرتبطين بحسابه بس.</span></li>
+            <li><Ticket size={17} /><span><b>أكواد السنتر</b> — السنتر يطبع أكواد بقيمة، والطالب يفكّها فيحصل على الكورس في لحظتها.</span></li>
+            <li><GraduationCap size={17} /><span><b>إدارة بتراجع وبتقرر</b> — كل طلب بيتفتح بملفه كامل قبل القرار، والقرار متسجّل بمين وامتى.</span></li>
+          </ul>
         </div>
       </section>
 

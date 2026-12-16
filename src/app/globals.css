@@ -1682,3 +1682,18 @@ main > *, .page > *, .page-shell > *, .page-wrap > *, .container > *, .card > *,
   .cta-band { padding: 20px; }
   .cta-band .btn { flex: 1 1 auto; }
 }
+
+/* v38 — الهيدر العام على الموبايل، وشريط التجربة الرفيع، وقائمة مختصرة */
+.public-nav { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.public-nav > a.brand-lg { flex: 0 0 auto; }
+.public-nav > .row:last-child { flex: 0 0 auto; margin-inline-start: auto; }
+@media (max-width: 900px) {
+  .public-nav .hide-mobile { display: none !important; }
+  .public-nav .navlink { display: none; }
+  .public-nav > a.brand-lg span:not(.brand-mark-lg) { font-size: .95rem; }
+}
+.plain-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.plain-list li { display: flex; align-items: flex-start; gap: 9px; background: #fff; border: 1px solid var(--line);
+  border-radius: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 1.7; color: #4A4237; }
+.plain-list li svg { color: #8859FF; flex: 0 0 auto; margin-top: 3px; }
+.plain-list li b { color: #2F2A24; }
