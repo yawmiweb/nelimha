@@ -1159,3 +1159,18 @@ html, body { max-width: 100%; overflow-x: hidden; }
 @media (max-width: 700px) {
   .table { min-width: 620px; }
 }
+
+/* v18 — على الموبايل الجداول بتتحول لكروت مقروءة بدل أربع أعمدة مضغوطة */
+@media (max-width: 700px) {
+  .table-wrap:has(.table.is-cards) { border: 0; background: transparent; overflow: visible; border-radius: 0; }
+  .table.is-cards { min-width: 0; display: block; }
+  .table.is-cards thead { display: none; }
+  .table.is-cards tbody, .table.is-cards tr, .table.is-cards td { display: block; width: auto; }
+  .table.is-cards tr { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px 14px 8px; margin-bottom: 10px; }
+  .table.is-cards tbody tr:hover { background: var(--surface); }
+  .table.is-cards td { border: 0; padding: 8px 0; display: flex; gap: 12px; align-items: center; justify-content: space-between; text-align: start; }
+  .table.is-cards td + td { border-top: 1px dashed var(--line); }
+  .table.is-cards td::before { content: attr(data-label); color: var(--muted); font-size: .76rem; font-weight: 700; flex: 0 0 auto; }
+  .table.is-cards td:first-child { font-weight: 800; font-size: .95rem; padding-top: 12px; }
+  .table.is-cards td:first-child::before { display: none; }
+}
