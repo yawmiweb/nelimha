@@ -996,3 +996,50 @@ input.input[dir="ltr"] { text-align: left; }
   .lec-part { padding: 7px 13px; font-size: .8rem; }
   .lec-title { font-size: 1.08rem; }
 }
+
+/* v8 — صفحة الكورس: صفوف محاضرات قابلة للفتح ومجموعات مسمّاة */
+.crs { display: flex; flex-direction: column; gap: 16px; }
+.crs-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 2px; }
+.crs-eyebrow { font-size: .72rem; font-weight: 800; color: var(--primary-600); }
+.crs-title { font-size: 1.3rem; margin-top: 2px; }
+.crs-meta { display: flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--muted); margin-top: 4px; }
+.crs-dot { opacity: .5; }
+.crs-progress { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 118px; }
+.crs-progress-num { font-size: 1.05rem; font-weight: 800; color: var(--primary-600); }
+.crs-back { font-size: .75rem; font-weight: 700; color: var(--muted); }
+.crs-units { display: flex; flex-direction: column; gap: 14px; }
+.crs-unit { display: flex; flex-direction: column; gap: 8px; }
+.crs-unit-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-inline: 2px; }
+.crs-unit-head h2 { font-size: .95rem; color: var(--ink-2); }
+.crs-lectures { display: flex; flex-direction: column; gap: 8px; }
+.lec-acc { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.lec-acc-head { display: flex; align-items: center; gap: 10px; padding: 12px 13px; cursor: pointer; list-style: none; }
+.lec-acc-head::-webkit-details-marker { display: none; }
+.lec-acc-num { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary-600); font-size: .7rem; font-weight: 800; flex: 0 0 auto; }
+.lec-acc-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.lec-acc-title { font-size: .86rem; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lec-acc-hint { font-size: .72rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lec-acc-count { font-size: .68rem; color: var(--muted); white-space: nowrap; }
+.lec-acc-chev { color: var(--muted); transition: transform .2s ease; flex: 0 0 auto; }
+.lec-acc[open] .lec-acc-chev { transform: rotate(180deg); }
+.lec-acc-body { padding: 2px 10px 10px; display: flex; flex-direction: column; gap: 10px; }
+.grp { display: flex; flex-direction: column; gap: 4px; }
+.grp-head { display: flex; align-items: center; gap: 7px; padding: 2px 3px; }
+.grp-title { font-size: .76rem; font-weight: 800; color: var(--primary-600); }
+.grp-count { font-size: .66rem; font-weight: 800; color: var(--muted); background: var(--bg-2); padding: 0 6px; border-radius: 999px; }
+.grp-items { display: flex; flex-direction: column; gap: 2px; }
+.item-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 10px; border-radius: 10px; background: var(--surface-2); }
+.item-name { display: flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-check { color: var(--success); flex: 0 0 auto; }
+.item-act { font-size: .72rem; font-weight: 800; color: var(--primary-600); background: #fff; border: 1px solid var(--line-2); padding: 4px 11px; border-radius: 999px; white-space: nowrap; }
+.item-act:hover { border-color: var(--primary); color: var(--primary); }
+.item-row.is-done .item-name { color: var(--muted); }
+.item-row.is-locked { background: #faf7f2; }
+.item-row.is-locked .item-name { color: #b3a89c; }
+.item-lock { display: inline-flex; align-items: center; gap: 5px; font-size: .68rem; font-weight: 700; color: #a8814b; text-align: end; max-width: 58%; }
+.crs-support { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 560px) {
+  .crs-title { font-size: 1.12rem; }
+  .crs-progress { min-width: 0; align-items: flex-start; }
+  .item-lock { max-width: 52%; font-size: .64rem; }
+}

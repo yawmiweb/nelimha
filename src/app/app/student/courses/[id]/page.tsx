@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { CheckCircle2, FileText, HelpCircle, Image as ImageIcon, Link2, Lock, Megaphone, PlayCircle, Unlock } from "lucide-react";
+import { Check, ChevronDown, Lock } from "lucide-react";
 import { PageHead, Progress, StatusBadge, pl } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { createTicketAction } from "@/app/app/student/actions";
@@ -10,14 +10,21 @@ import { buildAccessContext, courseTree, evaluateRule, getRule } from "@/lib/con
 import { courseProgress } from "@/lib/student";
 import { all, get } from "@/lib/db";
 
-const ICONS: Record<string, any> = {
-  video_youtube: PlayCircle, video_file: PlayCircle, pdf: FileText, image: ImageIcon,
-  link: Link2, assessment: HelpCircle, analysis_file: FileText, announcement: Megaphone,
+const GROUP_LABELS: Record<string, string> = {
+  explain: "الشرح",
+  practice: "التطبيق التفاعلي",
+  submit: "تسليم الواجب",
+  exam: "الامتحان",
 };
-const TYPE_LABELS: Record<string, string> = {
-  video_youtube: "فيديو", video_file: "فيديو", pdf: "ملف PDF", image: "صورة",
-  link: "رابط", assessment: "تقييم", analysis_file: "ملف تحليل", announcement: "تعليمات",
-};
+const GROUP_ORDER = ["explain", "practice", "submit", "exam"];
+
+function actionLabel(type: string, group: string) {
+  if (type === "assessment") return group === "exam" ? "ابدأ الامتحان" : "تسليم الواجب";
+  if (type === "pdf" || type === "analysis_file") return "فتح الملف";
+  if (type === "image") return "عرض";
+  if (type === "link") return "فتح";
+  return "مشاهدة";
+}
 
 export default async function CoursePlayer({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -37,74 +44,112 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
     `SELECT * FROM support_tickets WHERE scope = 'course' AND scope_id = ? AND requester_user_id = ? ORDER BY updated_at DESC`,
     course.id, user.id
   );
+  const teacher = get<any>(
+    `SELECT u.full_name, tp.display_name FROM users u LEFT JOIN teacher_profiles tp ON tp.user_id = u.id WHERE u.id = ?`,
+    course.teacher_user_id
+  );
+  const meta = get<any>(
+    `SELECT g.name_ar AS grade_name, s.name_ar AS subject_name
+     FROM courses c LEFT JOIN grade_levels g ON g.id = c.grade_level_id LEFT JOIN subjects s ON s.id = c.subject_id
+     WHERE c.id = ?`, course.id
+  );
+
+  const allItems = tree.flatMap((u: any) => u.lectures).flatMap((l: any) => l.sections).flatMap((s: any) => s.items);
+  const assessmentIds = allItems.filter((i: any) => i.type === "assessment" && i.assessment_id).map((i: any) => i.assessment_id);
+  const kinds: Record<string, string> = {};
+  if (assessmentIds.length) {
+    all<any>(`SELECT id, kind FROM assessments WHERE id IN (${assessmentIds.map(() => "?").join(",")})`, ...assessmentIds)
+      .forEach((a: any) => { kinds[a.id] = a.kind; });
+  }
+  const groupOf = (sectionTitle: string, it: any) => {
+    if (it.type === "assessment") return kinds[it.assessment_id] === "exam" ? "exam" : "submit";
+    if (/امتحان|اختبار/.test(sectionTitle)) return "exam";
+    if (/تطبيق|تمارين|واجب|حل/.test(sectionTitle)) return "practice";
+    return "explain";
+  };
+
+  const lectureCount = tree.reduce((n: number, u: any) => n + u.lectures.length, 0);
 
   return (
-    <div className="page">
-      <PageHead
-        title={course.title}
-        sub={`${pl(tree.length, "وحدة واحدة", "وحدتان", "وحدات")} · ${pl(tree.reduce((n: number, u: any) => n + u.lectures.length, 0), "محاضرة واحدة", "محاضرتان", "محاضرات")}`}
-        actions={<><a href="#support" className="btn btn-ghost btn-sm">الدعم</a><Link href="/app/student/courses" className="btn btn-outline btn-sm">كورساتي</Link></>}
-      />
-      <div className="card card-pad" style={{ marginBottom: 16 }}>
-        <div className="row between small" style={{ marginBottom: 6 }}>
-          <span className="muted">تقدمك في الكورس</span>
-          <span className="strong">{progress.percent}%</span>
+    <div className="page crs">
+      <header className="crs-head">
+        <div className="crs-head-main">
+          <span className="crs-eyebrow">
+            {[meta?.subject_name, meta?.grade_name].filter(Boolean).join(" · ")}
+          </span>
+          <h1 className="crs-title">{course.title}</h1>
+          <div className="crs-meta">
+            <span>{teacher?.display_name ?? teacher?.full_name}</span>
+            <span className="crs-dot">•</span>
+            <span>{pl(lectureCount, "محاضرة واحدة", "محاضرتان", "محاضرات")}</span>
+          </div>
         </div>
-        <Progress value={progress.percent} />
-      </div>
+        <div className="crs-progress">
+          <span className="crs-progress-num">{progress.percent}%</span>
+          <Progress value={progress.percent} />
+          <Link href="/app/student/courses" className="crs-back">كورساتي</Link>
+        </div>
+      </header>
 
-      <div className="stack gap-16">
+      <div className="crs-units">
         {tree.map((unit: any, ui: number) => (
-          <section key={unit.id} className="card">
-            <div className="card-head">
-              <h3>{unit.title}</h3>
+          <section key={unit.id} className="crs-unit">
+            <div className="crs-unit-head">
+              <h2>{unit.title}</h2>
               <span className="xs muted">{pl(unit.lectures.length, "محاضرة واحدة", "محاضرتان", "محاضرات")}</span>
             </div>
-            <div className="card-body stack gap-12">
+            <div className="crs-lectures">
               {unit.lectures.map((l: any, li: number) => {
-                const sectionRule = l.sections[0]?.unlock_rule_id ? getRule(l.sections[0].unlock_rule_id) : null;
-                const lectureLocked = sectionRule ? evaluateRule(sectionRule, ctx, "section", l.sections[0].id).locked : false;
+                const grouped: Record<string, any[]> = { explain: [], practice: [], submit: [], exam: [] };
+                l.sections.forEach((s: any) => {
+                  s.items.forEach((it: any) => { grouped[groupOf(String(s.title ?? ""), it)].push({ ...it, section: s }); });
+                });
+                const itemCount = Object.values(grouped).reduce((n, arr) => n + arr.length, 0);
                 return (
-                  <details key={l.id} open={ui === 0 && li === 0} className="soft-panel">
-                    <summary className="row between gap-8" style={{ cursor: "pointer", listStyle: "none" }}>
-                      <span className="row gap-8">
-                        <span className="badge">{ui + 1}.{li + 1}</span>
-                        <span className="strong small">{l.title}</span>
-                        {!l.is_published ? <StatusBadge value="draft" text="قيد الإعداد" /> : null}
-                        {lectureLocked ? <Lock size={14} color="var(--accent)" /> : <Unlock size={14} color="var(--muted)" />}
+                  <details key={l.id} open={ui === 0 && li === 0} className="lec-acc">
+                    <summary className="lec-acc-head">
+                      <span className="lec-acc-num">{ui + 1}.{li + 1}</span>
+                      <span className="lec-acc-text">
+                        <span className="lec-acc-title">{l.title}</span>
+                        {l.summary ? <span className="lec-acc-hint">{l.summary}</span> : null}
                       </span>
-                      <span className="xs muted">{pl(l.sections.reduce((n: number, s: any) => n + s.items.length, 0), "عنصر واحد", "عنصران", "عناصر")}</span>
+                      <span className="lec-acc-count">{pl(itemCount, "عنصر واحد", "عنصران", "عناصر")}</span>
+                      <ChevronDown size={16} className="lec-acc-chev" />
                     </summary>
-                    <div className="stack gap-6" style={{ marginTop: 10 }}>
-                      {l.sections.map((s: any) => (
-                        <div key={s.id} className="stack gap-6">
-                          <div className="xs muted" style={{ marginBottom: 4 }}>{s.title}</div>
-                          <div className="outline-items">
-                          {s.items.map((it: any) => {
-                            const rule = getRule(it.unlock_rule_id ?? s.unlock_rule_id);
-                            const res = evaluateRule(rule, ctx, it.unlock_rule_id ? "item" : "section", it.unlock_rule_id ? it.id : s.id);
-                            const Icon = ICONS[it.type] ?? FileText;
-                            const href = it.type === "assessment" ? `/app/student/assessments/${it.assessment_id}` : `/app/student/items/${it.id}`;
-                            const done = ctx.completions.has(it.id);
-                            return (
-                              <div key={it.id} className="row between gap-8" style={{ padding: "6px 0" }}>
-                                <span className="row gap-8">
-                                  {done ? <CheckCircle2 size={15} color="var(--primary)" /> : <Icon size={15} color="var(--muted)" />}
-                                  <span className="small">{it.title}</span>
-                                  <span className="xs muted">{TYPE_LABELS[it.type] ?? it.type}</span>
-                                </span>
-                                {res.locked ? (
-                                  <span className="badge badge-warn" title={res.reasons.join(" · ")}><Lock size={11} /> مقفول</span>
-                                ) : (
-                                  <Link href={href} className="btn btn-ghost btn-sm">افتح</Link>
-                                )}
-                              </div>
-                            );
-                          })}
+                    <div className="lec-acc-body">
+                      {GROUP_ORDER.map((key) => {
+                        const items = grouped[key];
+                        if (!items.length) return null;
+                        return (
+                          <div key={key} className="grp">
+                            <div className="grp-head">
+                              <span className="grp-title">{GROUP_LABELS[key]}</span>
+                              <span className="grp-count">{items.length}</span>
+                            </div>
+                            <div className="grp-items">
+                              {items.map((it: any) => {
+                                const rule = getRule(it.unlock_rule_id ?? it.section.unlock_rule_id);
+                                const res = evaluateRule(rule, ctx, it.unlock_rule_id ? "item" : "section", it.unlock_rule_id ? it.id : it.section.id);
+                                const done = ctx.completions.has(it.id);
+                                const href = it.type === "assessment" ? `/app/student/assessments/${it.assessment_id}` : `/app/student/items/${it.id}`;
+                                return (
+                                  <div key={it.id} className={`item-row ${done ? "is-done" : ""} ${res.locked ? "is-locked" : ""}`}>
+                                    <span className="item-name">
+                                      {done ? <Check size={14} className="item-check" /> : null}
+                                      {it.title}
+                                    </span>
+                                    {res.locked ? (
+                                      <span className="item-lock"><Lock size={12} /> {res.reasons[0] ?? "هذا المحتوى معلق حتى النجاح في الاختبار السابق"}</span>
+                                    ) : (
+                                      <Link href={href} className="item-act">{actionLabel(it.type, key)}</Link>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
                           </div>
-                          {s.items.length === 0 ? <p className="xs muted">لا يوجد محتوى في هذا القسم.</p> : null}
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </details>
                 );
@@ -114,9 +159,9 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
         ))}
       </div>
 
-      <section className="card card-pad" id="support" style={{ marginTop: 16 }}>
+      <section className="crs-support" id="support">
         <div className="row between gap-8">
-          <h3 style={{ fontSize: "1rem" }}>الدعم</h3>
+          <h3>الدعم</h3>
           <span className="pill">دعم الكورس</span>
         </div>
         {supportOpen ? (
@@ -126,11 +171,11 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
               {support?.reply_note ? support.reply_note : "ابعت سؤالك والمدرس هيرد عليك هنا."}
             </p>
             {support?.whatsapp ? (
-              <a className="btn btn-outline btn-sm" href={`https://wa.me/20${String(support.whatsapp).replace(/^0+/, "")}`} target="_blank" rel="noreferrer" style={{ marginBottom: 10 }}>
+              <a className="btn btn-outline btn-sm" href={`https://wa.me/20${String(support.whatsapp).replace(/^0+/, "")}`} target="_blank" rel="noreferrer">
                 واتساب المدرس
               </a>
             ) : null}
-            <form action={createTicketAction} className="form-grid-1">
+            <form action={createTicketAction} className="form-grid-1" style={{ marginTop: 10 }}>
               <input type="hidden" name="scope" value="course" />
               <input type="hidden" name="scopeId" value={course.id} />
               <input type="hidden" name="category" value="سؤال في الكورس" />
@@ -149,7 +194,7 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
           </p>
         )}
         <div className="stack gap-6" style={{ marginTop: 12 }}>
-          {myTickets.length === 0 ? null : myTickets.map((t) => (
+          {myTickets.map((t) => (
             <Link key={t.id} href={`/app/support/${t.id}`} className="soft-panel row between gap-8 hoverable">
               <span>
                 <div className="small strong">{t.subject}</div>
