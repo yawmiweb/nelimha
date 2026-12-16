@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { ChevronDown, Lock, Check, Play, FileText, ClipboardCheck, PenLine, Image as ImageIcon, Link2, Folder, BookOpen } from "lucide-react";
-import { cleanTitle, type LNode } from "@/lib/nodes";
+import type { LNode } from "@/lib/nodes";
+import { cleanTitle } from "@/lib/nodeTitle";
 
 function nodeAction(type: string): string {
   if (type === "homework") return "تسليم الواجب";

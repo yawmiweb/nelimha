@@ -3,6 +3,9 @@
  * القفل بالترتيب بين الأشقاء: العقدة تفتح لما اللي قبلها في نفس الأب يخلص.
  */
 import { all, get, id, nowIso, run } from "@/lib/db";
+import { cleanTitle } from "@/lib/nodeTitle";
+
+export { cleanTitle };
 
 export type NodeType = "section" | "video" | "pdf" | "homework" | "exam" | "image" | "link" | "other";
 
@@ -23,12 +26,6 @@ export function typeOfContent(itemType: string, assessmentKind?: string | null):
   if (itemType === "image") return "image";
   if (itemType === "link") return "link";
   return "other";
-}
-
-/** شيل ترقيم العناوين اللي اتولد مع الترحيل (١. / 2- / 3) ) — العنوان يفضل زي ما المدرس كتبه */
-export function cleanTitle(t: string) {
-  const out = String(t || "").replace(/^\s*[\u0660-\u0669\u06F0-\u06F9\d]{1,3}\s*[\.\-–—)٫:]\s*/, "").trim();
-  return out || String(t || "").trim();
 }
 
 /** ترحيل مرة واحدة: الأقسام والبنود الموجودة بتتحول لعقد، ولو موجودة بالفعل مش بنكررها */
