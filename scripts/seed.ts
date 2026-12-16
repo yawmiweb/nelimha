@@ -25,18 +25,15 @@ const at = (offsetDays = 0, hours = 0) => new Date(Date.now() + offsetDays * day
 }
 
 /* ---------- تفريغ قاعدة البيانات ---------- */
-// على قاعدة فاضية (زي الاستيراد الأول على السحابة) مفيش حاجه نمسحها،
-// والمسح هو اللي كان بيخبط في قيود المفاتيح على Turso.
-// على قاعدة فاضية مفيش حاجه نمسحها، والمسح على Turso بيخبط في قيود المفاتيح.
-const hasUsers = Number(get<any>(`SELECT COUNT(*) AS c FROM users`)?.c ?? 0) > 0;
-if (process.env.SEED_FRESH !== "1" && hasUsers) {
-  db.pragma("foreign_keys = OFF");
-  run("PRAGMA foreign_keys = OFF");
-  for (const t of all<any>(`SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'`)) {
-    run(`DELETE FROM "${t.name}"`);
+// بنمسح كل الجداول قبل البذر. المسح بيتكرر أكتر من مرة لأن قيود المفاتيح
+// بتمنع ترتيب مسح واحد ينجح على قاعدة فيها بيانات جزئية (زي Turso).
+if (process.env.SEED_FRESH !== "1") {
+  const tables = all<any>(`SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'`);
+  for (let pass = 0; pass < 3; pass++) {
+    for (const t of tables) {
+      try { run(`DELETE FROM "${t.name}"`); } catch { /* قيد مفاتيح — هنعيد في اللفة اللي بعدها */ }
+    }
   }
-  db.pragma("foreign_keys = ON");
-  run("PRAGMA foreign_keys = ON");
 }
 
 /* ---------- أدوار ---------- */
