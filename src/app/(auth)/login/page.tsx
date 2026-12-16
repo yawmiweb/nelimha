@@ -31,12 +31,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <input
               className="input"
               name="identifier"
-              placeholder="01xxxxxxxxx أو name@example.com"
+              placeholder="01xxxxxxxxx"
               defaultValue={sp.id ?? ""}
               required
               autoComplete="username"
               dir="ltr"
             />
+            <span className="field-hint">{kashida("تقدر تدخل ببريدك الإلكتروني بدل رقم الموبايل.")}</span>
           </label>
           <PasswordField />
           <SubmitButton className="btn btn-primary btn-lg btn-block" pendingText="بيدخل…">{kashida("تسجيل الدخول")}</SubmitButton>
