@@ -99,7 +99,7 @@ export async function signupAction(formData: FormData) {
   tx(() => {
     run(`INSERT INTO users (id, phone, email, password_hash, full_name, status, created_at) VALUES (?,?,?,?,?,?,?)`,
       userId, phone, email || null, hashPassword(password), fullName, "active", nowIso());
-    const map: Record<string, string> = { student: "student", parent: "parent", teacher: "teacher", academy: "academy" };
+    const map: Record<string, string> = { student: "student", parent: "parent", teacher: "teacher", academy: "academy", freelancer: "freelancer" };
     run(`INSERT INTO user_roles (user_id, role, scope_type, scope_id, granted_at) VALUES (?,?,?,?,?)`,
       userId, map[role] ?? "student", "global", null, nowIso());
 
@@ -137,6 +137,17 @@ export async function signupAction(formData: FormData) {
       run(`INSERT INTO approval_history (id, request_id, actor_id, action, note, created_at) VALUES (?,?,?,?,?,?)`,
         id("ah"), rid, userId, "submit", "طلب انضمام مدرس", nowIso());
     }
+    if (role === "freelancer") {
+      const picked = formData.getAll("specialties").map(String);
+      if (picked.length === 0) throw new Error("اختار تخصص واحد على الأقل.");
+      run(`INSERT INTO freelancer_profiles (user_id, country, specialties_json, years_experience, bio, portfolio_url, status, submitted_at)
+           VALUES (?,?,?,?,?,?,?,?)`,
+        userId, String(formData.get("country") ?? "").trim(), JSON.stringify(picked),
+        Number(formData.get("years") ?? 0), String(formData.get("bio") ?? "").trim(),
+        String(formData.get("portfolio_url") ?? "").trim(), "pending", nowIso());
+      run(`INSERT INTO verification_requests (id, user_id, kind, payload_json, status, created_at) VALUES (?,?,?,?,?,?)`,
+        rid, userId, "freelancer", JSON.stringify({ specialties: picked, years: Number(formData.get("years") ?? 0), country: String(formData.get("country") ?? "") }), "pending", nowIso());
+    }
     if (role === "academy") {
       run(`INSERT INTO academy_profiles (user_id, name, about, governorate, status, submitted_at) VALUES (?,?,?,?,?,?)`,
         userId, input.academyName || fullName, input.about || "", input.governorate || null, "pending", nowIso());
@@ -152,7 +163,7 @@ export async function signupAction(formData: FormData) {
 
   requestOtp(phone);
   await createSession(userId);
-  redirect(`/verify?phone=${encodeURIComponent(phone)}&next=${encodeURIComponent(`/app/${role === "teacher" ? "teacher" : role === "academy" ? "academy" : role}`)}&new=1`);
+  redirect(`/verify?phone=${encodeURIComponent(phone)}&next=${encodeURIComponent(`/app/${role === "teacher" ? "teacher" : role === "academy" ? "academy" : role === "freelancer" ? "freelancer" : role}`)}&new=1`);
 }
 
 const DEMO_USERS: Record<string, string> = {

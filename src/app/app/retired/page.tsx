@@ -10,7 +10,7 @@ export default async function RetiredRole() {
       <div className="card card-pad stack gap-12">
         <h1 style={{ margin: 0, fontSize: 20 }}>الدور ده متوقف مؤقتًا</h1>
         <p className="small muted" style={{ margin: 0 }}>
-          حساب الأكاديمية مش شغال دلوقتي. لو انت مدرس أو طالب سجّل دخول بحسابك التاني، أو كلّم الدعم.
+          مساحة الدور ده لسه مش جاهزة. لو انت طالب أو مدرس سجّل دخول بحسابك التاني، أو كلّم الدعم.
         </p>
         <div className="row gap-8">
           <Link href="/app/support" className="btn btn-primary">كلّم الدعم</Link>

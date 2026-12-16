@@ -49,3 +49,9 @@ export function publishedCourses(filters: { system?: string; grade?: string; sub
      ORDER BY c.published_at DESC`, ...params
   );
 }
+
+
+/** تخصصات الفريلانسر — من الجدول، فالزيادة بتبقى صف واحد مش كود. */
+export function freelancerSpecialties(): { id: string; name_ar: string }[] {
+  return all<{ id: string; name_ar: string }>(`SELECT id, name_ar FROM freelancer_specialties ORDER BY sort, name_ar`);
+}

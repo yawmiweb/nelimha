@@ -502,3 +502,29 @@ CREATE TABLE IF NOT EXISTS lecture_nodes (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_nodes_lecture ON lecture_nodes(lecture_id, parent_id, position);
+
+CREATE TABLE IF NOT EXISTS freelancer_specialties (
+  id TEXT PRIMARY KEY,
+  name_ar TEXT NOT NULL,
+  sort INTEGER NOT NULL DEFAULT 0
+);
+INSERT OR IGNORE INTO freelancer_specialties (id, name_ar, sort) VALUES ('fs_graphic', 'مصمم جرافيك', 1);
+INSERT OR IGNORE INTO freelancer_specialties (id, name_ar, sort) VALUES ('fs_video', 'مصمم فيديو', 2);
+INSERT OR IGNORE INTO freelancer_specialties (id, name_ar, sort) VALUES ('fs_shipping', 'شركة شحن', 3);
+INSERT OR IGNORE INTO freelancer_specialties (id, name_ar, sort) VALUES ('fs_print', 'مطبعة', 4);
+INSERT OR IGNORE INTO freelancer_specialties (id, name_ar, sort) VALUES ('fs_assistant', 'مساعد مدرس', 5);
+
+CREATE TABLE IF NOT EXISTS freelancer_profiles (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  country TEXT,
+  specialties_json TEXT NOT NULL DEFAULT '[]',
+  years_experience INTEGER NOT NULL DEFAULT 0,
+  bio TEXT,
+  portfolio_url TEXT,
+  status TEXT NOT NULL DEFAULT 'pending',
+  submitted_at TEXT,
+  reviewed_at TEXT,
+  reviewed_by TEXT REFERENCES users(id),
+  decision_note TEXT,
+  is_verified INTEGER NOT NULL DEFAULT 0
+);

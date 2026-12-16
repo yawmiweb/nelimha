@@ -8,5 +8,6 @@ export default async function AppIndex() {
     teacher_team: "/app/teacher", parent: "/app/parent", student: "/app/student",
   };
   if (user.primary_role === "academy") redirect("/app/retired");
+  if (user.primary_role === "freelancer") redirect("/app/retired");
   redirect(map[user.primary_role] ?? "/app/student");
 }

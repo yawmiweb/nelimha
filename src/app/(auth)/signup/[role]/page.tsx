@@ -4,11 +4,12 @@ import { signupAction } from "../../actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { PasswordField } from "@/components/PasswordField";
 import { Alert } from "@/components/ui";
-import { branches, grades, systems } from "@/lib/catalog";
+import { branches, freelancerSpecialties, grades, systems } from "@/lib/catalog";
 import { kashida } from "@/lib/kashida";
 
 const TITLES: Record<string, string> = {
   student: "حساب طالب", parent: "حساب ولي أمر", teacher: "حساب مدرس", academy: "حساب أكاديمية",
+  freelancer: "حساب فريلانسر",
 };
 
 const SUBS: Record<string, string> = {
@@ -16,6 +17,7 @@ const SUBS: Record<string, string> = {
   parent: "بعد التسجيل تربط حساب ابنك من صفحة حسابك.",
   teacher: "الحساب بيتفتح فورًا، ونشر الكورسات بيبدأ بعد اعتماد الإدارة.",
   academy: "الحساب بيتفتح فورًا، ونشر الكورسات بيبدأ بعد اعتماد الإدارة.",
+  freelancer: "بعد التسجيل بيتراجع حسابك خلال 48 ساعة، ومش بتظهر في السوق قبل الاعتماد.",
 };
 
 export default async function SignupRolePage({ params, searchParams }: { params: Promise<{ role: string }>; searchParams: Promise<{ error?: string }> }) {
@@ -25,6 +27,7 @@ export default async function SignupRolePage({ params, searchParams }: { params:
   const sys = systems();
   const grd = grades();
   const brn = branches();
+  const specialties = freelancerSpecialties();
   const isStudent = role === "student";
 
   return (
@@ -135,6 +138,45 @@ export default async function SignupRolePage({ params, searchParams }: { params:
               <textarea className="textarea" name="bio" placeholder="اشرح أسلوبك وطريقة المتابعة." />
             </label>
             <Alert tone="info">{kashida("رفع مستندات الهوية متاح من صفحة حسابك بعد إنشاء الحساب، ومفيش كورس بيتنشر قبل الاعتماد.")}</Alert>
+          </section>
+        )}
+
+        {role === "freelancer" && (
+          <section className="form-section">
+            <h2 className="form-section-title">{kashida("شغلك")}</h2>
+            <div className="form-grid">
+              <label className="field">
+                <span className="label">{kashida("البلد")}</span>
+                <input className="input" name="country" required placeholder="مصر" />
+              </label>
+              <label className="field">
+                <span className="label">{kashida("سنوات الخبرة")}</span>
+                <input className="input" name="years" type="number" min={0} max={60} defaultValue={0} required />
+              </label>
+            </div>
+            <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
+              <span className="label">{kashida("التخصصات")}</span>
+              <div className="check-grid">
+                {specialties.map((sp) => (
+                  <label key={sp.id} className="check-row">
+                    <input type="checkbox" name="specialties" value={sp.id} />
+                    <span>{kashida(sp.name_ar)}</span>
+                  </label>
+                ))}
+              </div>
+              <span className="field-hint">{kashida("اختار تخصص واحد أو أكتر.")}</span>
+            </fieldset>
+            <label className="field">
+              <span className="label">{kashida("نبذة قصيرة")}</span>
+              <textarea className="textarea" name="bio" required placeholder="اكتب عن خبرتك والخدمات اللي بتقدمها." />
+            </label>
+            <label className="field">
+              <span className="label">
+                {kashida("روابط أعمالك")} <span className="label-tag">{kashida("اختياري")}</span>
+              </span>
+              <input className="input" name="portfolio_url" placeholder="https://..." dir="ltr" />
+              <span className="field-hint">{kashida("معرض أعمالك بيساعد الإدارة على فهم جودة الشغل.")}</span>
+            </label>
           </section>
         )}
 
