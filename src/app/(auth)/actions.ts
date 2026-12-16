@@ -189,6 +189,9 @@ export async function signupAction(formData: FormData) {
   if (role === "freelancer") {
     add("country", requiredError(country, "البلد"));
     add("bio", requiredError(bio, "نبذة قصيرة"));
+    add("specialty", requiredError(specialty, "التخصص"));
+    const other = String(formData.get("specialty_other") ?? "").trim();
+    if (specialty === "fs_free" && !other) add("specialty_other", "اكتب تخصصك لما تختار فريلانسر حر.");
   }
   if (role === "academy") add("academy_name", requiredError(academyName, "اسم الأكاديمية"));
   if (Object.keys(errors).length) redirect(errsUrl(back, errors));
@@ -220,7 +223,7 @@ export async function signupAction(formData: FormData) {
     subjects: formData.getAll("subjects").map(String),
     guardianPhone,
     displayName,
-    specialty,
+    specialty: role === "freelancer" ? specialty : specialty,
     governorate,
     years: Number(formData.get("years") ?? 0),
     youtube: String(formData.get("youtube") ?? ""),
@@ -277,10 +280,8 @@ export async function signupAction(formData: FormData) {
     }
     if (role === "freelancer") {
       const rid = id("vrq");
-      const picked = formData.getAll("specialties").map(String);
+      const picked = [String(formData.get("specialty") ?? "")].filter(Boolean);
       const other = String(formData.get("specialty_other") ?? "").replace(/\s+/g, " ").trim();
-      if (picked.length === 0) throw new Error("اختار تخصص واحد على الأقل.");
-      if (picked.includes("fs_free") && !other) throw new Error("اكتب تخصصك لما تختار فريلانسر حر.");
       run(`INSERT INTO freelancer_profiles (user_id, country, specialties_json, years_experience, bio, portfolio_url, status, submitted_at)
            VALUES (?,?,?,?,?,?,?,?)`,
         userId, String(formData.get("country") ?? "").trim(), JSON.stringify(other ? [...picked, other] : picked),

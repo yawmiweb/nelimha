@@ -6,6 +6,14 @@ import { kashida } from "@/lib/kashida";
 const MAX_BYTES = 5 * 1024 * 1024;
 const OK_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 
+/** أسماء الملفات المولّدة (أرقام طويلة بدون مسافات) مش بتتعرض زي ما هي. */
+function friendlyName(file: File) {
+  const raw = file.name ?? "";
+  const looksGenerated = /^[\w-]{18,}$/.test(raw) || /\d{10,}/.test(raw) || raw.length > 40;
+  if (file.type === "application/pdf") return looksGenerated ? "ملف PDF" : raw;
+  return looksGenerated ? "صورة البطاقة" : raw;
+}
+
 function prettySize(bytes: number) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} كيلوبايت`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} ميجابايت`;
@@ -139,7 +147,7 @@ export function DocumentDropzone({
             <span className="dz-thumb dz-thumb-pdf" aria-hidden><FileText size={20} /></span>
           )}
           <span className="dz-meta">
-            <span className="dz-name">{file.name}</span>
+            <span className="dz-name">{friendlyName(file)}</span>
             <span className="dz-size">{prettySize(file.size)}</span>
           </span>
           <button type="button" className="dz-remove" onClick={clear} aria-label={kashida("إزالة المستند")}>

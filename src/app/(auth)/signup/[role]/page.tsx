@@ -10,7 +10,7 @@ import { AcademicFields } from "@/components/AcademicFields";
 import { DocumentDropzone } from "@/components/DocumentDropzone";
 import { FieldValidation } from "@/components/FieldValidation";
 import { kashida } from "@/lib/kashida";
-import { FreelancerSpecialties } from "@/components/FreelancerSpecialties";
+import { SpecialtySelect } from "@/components/SpecialtySelect";
 
 const TITLES: Record<string, string> = {
   student: "حساب طالب", parent: "حساب ولي أمر", teacher: "حساب مدرس", academy: "حساب أكاديمية",
@@ -154,11 +154,7 @@ export default async function SignupRolePage({ params, searchParams }: { params:
                 <input className="input" name="years" type="number" min={0} max={60} defaultValue={0} required />
               </label>
             </div>
-            <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
-              <span className="label">{kashida("التخصصات")}</span>
-              <FreelancerSpecialties items={specialties} />
-              <span className="field-hint">{kashida("اختار تخصص واحد أو أكتر.")}</span>
-            </fieldset>
+            <SpecialtySelect options={specialties.map((sp) => ({ value: sp.id, label: sp.name_ar, group: sp.group_ar }))} />
             <label className="field">
               <span className="label">{kashida("نبذة قصيرة")}</span>
               <textarea className="textarea" name="bio" required placeholder="اكتب عن خبرتك والخدمات اللي بتقدمها." />

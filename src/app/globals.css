@@ -1919,11 +1919,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid #8859FF; outline-offs
 .dz-title { font-size: .88rem; font-weight: 600; color: var(--ink); }
 .dz-sub { font-size: .76rem; color: var(--muted); }
 .dz-cam { margin-top: 8px; }
-.dz-file { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.dz-file { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; min-width: 0; max-width: 100%; overflow: hidden; }
+.field > .dz, .field > .dz-file { min-width: 0; max-width: 100%; }
 .dz-thumb { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); flex: 0 0 auto; background: var(--bg-2); }
 .dz-thumb-pdf { display: inline-flex; align-items: center; justify-content: center; color: var(--primary-600); }
-.dz-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; text-align: start; }
-.dz-name { font-size: .84rem; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dz-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 0; text-align: start; overflow: hidden; }
+.dz-name { display: block; max-width: 100%; font-size: .84rem; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dz-size { font-size: .74rem; color: var(--muted); }
 .dz-remove { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; }
 .dz-remove:hover { color: #C0392B; border-color: #F0C9C3; background: #FDF2F0; }
@@ -1951,3 +1952,35 @@ input[type="password"], input[type="tel"], input[type="email"], input[type="numb
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
+
+/* ===== v66: صف الملف مايوسّعش الصفحة ===== */
+.dz-thumb, .dz-remove { flex: 0 0 auto; }
+.dz-size { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ===== v67: أدوات الاختيار المشتركة (Checkbox / Radio / كروت الاختيار) ===== */
+.chk, .rad { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: .88rem; color: var(--ink); padding: 4px 2px; }
+.chk-input, .rad-input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.chk-box { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: 0 0 auto; border-radius: 7px; border: 1.5px solid var(--line-2); background: #fff; color: transparent; transition: .15s; }
+.chk-input:checked + .chk-box { background: var(--primary); border-color: var(--primary); color: #fff; }
+.chk-input:focus-visible + .chk-box, .rad-input:focus-visible + .rad-dot { outline: 2px solid #8859FF; outline-offset: 2px; }
+.rad-dot { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: 0 0 auto; border-radius: 50%; border: 1.5px solid var(--line-2); background: #fff; transition: .15s; }
+.rad-input:checked + .rad-dot { border-color: var(--primary); border-width: 6px; }
+.choice-set { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.choice-count { font-size: .78rem; color: var(--muted); }
+.choice-group { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.choice-group-title { font-size: .76rem; font-weight: 700; color: var(--muted); }
+.choice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px,100%), 1fr)); gap: 8px; }
+.choice-card { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 10px 12px; background: #fff; border: 1.5px solid var(--line-2); border-radius: 12px; cursor: pointer; transition: .15s; font-size: .84rem; }
+.choice-card:hover { border-color: #D9CDF2; }
+.choice-card.is-on { border-color: var(--primary); background: #F6F1FF; color: var(--primary-600); font-weight: 600; }
+.choice-card:has(.chk-input:focus-visible) { outline: 2px solid #8859FF; outline-offset: 2px; }
+.choice-tick { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; flex: 0 0 auto; border-radius: 6px; border: 1.5px solid var(--line-2); color: #fff; }
+.choice-card.is-on .choice-tick { background: var(--primary); border-color: var(--primary); }
+.choice-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ===== v68: لوحة الاختيار المتعدد ===== */
+.sel-panel-multi { max-height: 300px; }
+.sel-btn.is-invalid { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(196,87,81,.14); }
+.sel-option .choice-tick { width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid var(--line-2); display: inline-flex; align-items: center; justify-content: center; color: #fff; flex: 0 0 auto; }
+.sel-option .choice-tick.is-on { background: var(--primary); border-color: var(--primary); }
+@media (max-width: 640px) { .sel-panel-multi { max-height: 260px; } }
