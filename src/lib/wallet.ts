@@ -181,9 +181,9 @@ export function teacherMoney(ownerId: string, kind: "teacher" | "academy") {
 export const MONEY_DEFAULTS = {
   commission_default: 5,        // ٪ افتراضي على مبيعات المحفظة
   plan_free_courses: 1,
-  plan_free_students: 30,
-  plan_paid_price_cents: 29900,
-  plan_academy_price_cents: 79900,
+  plan_free_students: 50,
+  plan_paid_price_cents: 19900,   // Pro
+  plan_academy_price_cents: 49900, // Premium (الحقل قديم الاسم، بيستخدم لبريميوم)
   direct_monthly_cents: 19900,  // اشتراك شهري لو المدرس بيستلم على حسابه
 };
 
