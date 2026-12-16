@@ -807,3 +807,18 @@ input.input[dir="ltr"] { text-align: left; }
 /* عناصر أسفل الشريط كانت شايلة لون الثيم الغامق القديم فبقت باهتة على الأبيض */
 .rail > div:last-child .rail-item { color: var(--ink-2); }
 .rail > div:last-child .rail-item:hover { background: var(--primary-soft); color: var(--primary); }
+
+/* ===== موبايل: الشريط يختفي تمامًا لحد ما يتفتح، ومحتوى الصفحة ياخد العرض كله ===== */
+@media (max-width: 980px) {
+  .rail { display: none; }
+  .rail.open { display: flex; position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 70; transform: none; width: min(86vw, 300px); flex: 0 0 auto; }
+  .app-frame { display: block; }
+  .app-body { width: 100%; }
+  .page-wrap { padding: 14px 12px 22px; }
+  .appbar-inner { gap: 8px; }
+  .appbar-search { min-width: 0; }
+  .grid-kpi > * { flex: 1 1 46%; min-width: 0; }
+  .stat-tile .st-val { font-size: 1.35rem; }
+  .page-title { font-size: 1.25rem; }
+  .table-wrap { overflow-x: auto; }
+}

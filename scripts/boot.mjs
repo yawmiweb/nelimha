@@ -32,8 +32,9 @@ function hasUsers(conn) {
   }
 }
 
+const forceSeed = process.env.FORCE_SEED === "1";
 let conn = open();
-const ready = hasUsers(conn);
+const ready = !forceSeed && hasUsers(conn);
 conn.close();
 
 if (ready) {
