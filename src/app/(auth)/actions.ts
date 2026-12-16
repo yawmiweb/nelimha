@@ -8,7 +8,26 @@ import { reviewState } from "@/lib/review";
 import { audit, notify } from "@/lib/system";
 
 const err = (msg: string, path: string) => `${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(msg)}`;
-const errsUrl = (path: string, errors: Record<string, string>) => `${path}?errs=${encodeURIComponent(JSON.stringify(errors))}`;
+const errsUrl = (path: string, errors: Record<string, string>) =>
+  `${path}${path.includes("?") ? "&" : "?"}errs=${encodeURIComponent(JSON.stringify(errors))}`;
+
+/* حد بسيط لمحاولات الدخول: ٨ محاولات فاشلة لكل معرّف كل ربع ساعة.
+   العدّاد في الذاكرة (كل حاوية ليها عدّادها) — كافي لإبطاء التخمين،
+   ومش بيكشف حاجة عن الحساب لأن الرسالة واحدة. */
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_FAILS = 8;
+const loginFails = new Map<string, { count: number; first: number }>();
+function loginBlocked(key: string) {
+  const row = loginFails.get(key);
+  if (!row) return false;
+  if (Date.now() - row.first > LOGIN_WINDOW_MS) { loginFails.delete(key); return false; }
+  return row.count >= LOGIN_MAX_FAILS;
+}
+function noteLoginFail(key: string) {
+  const row = loginFails.get(key);
+  if (!row || Date.now() - row.first > LOGIN_WINDOW_MS) loginFails.set(key, { count: 1, first: Date.now() });
+  else row.count += 1;
+}
 
 export async function loginAction(formData: FormData) {
   const rawIdentifier = String(formData.get("identifier") ?? "").trim();
@@ -20,11 +39,25 @@ export async function loginAction(formData: FormData) {
   if (idErr) loginErrors.identifier = idErr;
   if (!password) loginErrors.password = "اكتب كلمة المرور.";
   if (Object.keys(loginErrors).length) redirect(errsUrl("/login", loginErrors));
-  const row = get<any>(`SELECT * FROM users WHERE phone = ? OR email = ?`, identifier, identifier);
-  if (!row || !verifyPassword(password, row.password_hash)) {
-    redirect(errsUrl("/login" + (next ? `?next=${encodeURIComponent(next)}` : ""), { identifier: "بيانات الدخول غير صحيحة. جرّب مرة أخرى." }));
+  const backTo = (extra: Record<string, string>) =>
+    errsUrl("/login" + (next ? `?next=${encodeURIComponent(next)}` : ""), extra);
+  if (loginBlocked(identifier)) {
+    redirect(backTo({ identifier: "محاولات دخول كتير على الحساب ده. جرّب تاني بعد ربع ساعة." }));
   }
-  if (row.status !== "active") redirect(err("هذا الحساب موقوف. تواصل مع الدعم.", "/login"));
+  const row = get<any>(`SELECT * FROM users WHERE phone = ? OR email = ?`, identifier, identifier);
+  // رسالة واحدة للرقم الغلط ولكلمة المرور الغلط: مفيش أي إشارة إذا كان الحساب موجود.
+  if (!row || !verifyPassword(password, row.password_hash)) {
+    noteLoginFail(identifier);
+    redirect(errsUrl("/login" + (next ? `?next=${encodeURIComponent(next)}` : "") + "&id=" + encodeURIComponent(rawIdentifier), {
+      identifier: "بيانات الدخول غير صحيحة. راجع البيانات وحاول مرة أخرى.",
+    }));
+  }
+  if (row.status !== "active") {
+    redirect(errsUrl("/login" + (next ? `?next=${encodeURIComponent(next)}` : "") + "&id=" + encodeURIComponent(rawIdentifier), {
+      identifier: "الحساب ده موقوف. تواصل مع الدعم لو محتاج مساعدة.",
+    }));
+  }
+  loginFails.delete(identifier);
   await createSession(row.id);
   audit(row.id, "auth.login", "user", row.id, {});
   // فرع ما بعد الدخول: الحساب اللي لسه في المراجعة أو اترفض بيروح لشاشة حالته،

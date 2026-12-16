@@ -30,7 +30,7 @@ export default async function ReviewRejectedPage() {
       <div className="soft-panel" style={{ marginTop: 14 }}>
         <div className="xs muted">{kashida("سبب الرفض")}</div>
         <p className="small" style={{ marginTop: 4 }}>
-          {state.note ? state.note : kashida("من غير سبب مكتوب")}
+          {state.note ? state.note : kashida("مفيش سبب مسجل. تواصل مع الدعم لو محتاج تعرف التفاصيل.")}
         </p>
       </div>
       {state.decidedAt ? (

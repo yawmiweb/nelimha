@@ -1,5 +1,7 @@
 export const dynamic = "force-dynamic";
 import { requireUser } from "@/lib/access";
+import { reviewState } from "@/lib/review";
+import { redirect } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { AnnouncementBanner } from "@/components/AnnouncementBanner";
 import { dueAnnouncements } from "@/lib/announcements";
@@ -8,6 +10,13 @@ import { all } from "@/lib/db";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser("/app");
   const roles = user.roles.map((r) => r.role as string);
+  // حالة الطلب بتتفرض في كل طلب محمي، مش عند الدخول بس:
+  // الحساب اللي لسه في المراجعة أو اترفض مش بيدخل أي لوحة.
+  if (!roles.includes("admin") && !roles.includes("support")) {
+    const state = reviewState(user.id);
+    if (state.status === "rejected") redirect("/review/rejected");
+    if (state.status === "pending" || state.status === "needs_info") redirect("/review/pending");
+  }
   const enrolled = all<any>(
     `SELECT course_id FROM enrollments WHERE student_user_id = ? AND status = 'active'`, user.id
   ).map((r) => r.course_id as string);
