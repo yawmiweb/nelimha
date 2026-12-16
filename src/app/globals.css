@@ -1182,3 +1182,34 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .table.is-cards td select { min-width: 116px; flex: 1 1 auto; }
   .table.is-cards td .btn { flex: 0 0 auto; }
 }
+
+/* ===== واتساب: شاشة واحدة لكل دور ===== */
+.wa-studio { display: flex; flex-direction: column; gap: 16px; }
+.wa-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); align-items: start; }
+.wa-kill-note { background: #fff4e5; border: 1px solid #f0d9b5; color: #7a4a12; border-radius: 14px; padding: 12px 14px; font-size: .84rem; font-weight: 700; }
+.wa-pill { font-size: .72rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--bg-2); color: var(--muted); }
+.wa-pill.is-on { background: #e7f6ee; color: #177a4d; }
+.wa-inline { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-top: 12px; }
+.wa-form { display: flex; flex-direction: column; gap: 12px; }
+.wa-form-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); margin-bottom: 14px; }
+.wa-vars { display: flex; flex-wrap: wrap; gap: 6px; }
+.wa-var { border: 1px solid var(--line-2); background: var(--surface-2); border-radius: 999px; padding: 5px 11px; font-size: .74rem; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+.wa-var:hover { border-color: var(--primary); color: var(--primary-600); }
+.wa-phone { background: #0b141a; border-radius: 22px; padding: 10px 8px 14px; max-width: 300px; margin-inline: auto; box-shadow: 0 16px 34px rgba(30,18,60,.18); }
+.wa-phone-top { display: flex; align-items: center; gap: 8px; padding: 4px 6px 10px; color: #e9edef; font-size: .8rem; font-weight: 700; }
+.wa-avatar { width: 26px; height: 26px; border-radius: 50%; background: #25d366; color: #05311d; display: grid; place-items: center; font-weight: 900; }
+.wa-phone-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wa-phone-body { background: #ece5dd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='6' cy='6' r='1' fill='%23d9cfc3'/%3E%3C/svg%3E"); border-radius: 12px; padding: 10px; min-height: 190px; }
+.wa-bubble { background: #dcf8c6; border-radius: 10px 10px 4px 10px; padding: 8px 10px 6px; color: #1a1a1a; font-size: .84rem; line-height: 1.55; position: relative; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
+.wa-bubble p { margin: 0; }
+.wa-time { display: block; text-align: end; font-size: .64rem; color: #6b7b6a; margin-top: 4px; }
+.wa-send { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.wa-list { display: flex; flex-direction: column; gap: 8px; }
+.wa-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.wa-row.is-off { opacity: .55; }
+.wa-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.wa-row-text .xs { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 560px) {
+  .wa-row { flex-wrap: wrap; }
+  .wa-row-text { flex: 1 1 100%; }
+}
