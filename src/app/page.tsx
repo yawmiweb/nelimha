@@ -79,6 +79,13 @@ export default async function Home() {
               <p className="small muted">رتّب كورساتك بالطريقة اللي تفهمها، واعرف مين اشترك فيها.</p>
               <Link href="/teachers" className="benefit-link">شوف صفحات المدرسين <ArrowLeft size={14} /></Link>
             </article>
+            <article className="benefit is-soon">
+              <span className="benefit-badge">طالب</span>
+              <span className="benefit-tag">قريبًا</span>
+              <div className="feature-icon"><Ticket size={19} /></div>
+              <h3>كتب المدرس وأدواتك توصل للبيت</h3>
+              <p className="small muted">كتب ومذكرات المدرس، وأكواد الكتب، والأدوات المدرسية — توصلك لحد باب البيت.</p>
+            </article>
             <article className="benefit">
               <span className="benefit-badge">ولي أمر</span>
               <div className="feature-icon"><Users size={19} /></div>
@@ -95,12 +102,11 @@ export default async function Home() {
           <div className="section-title">
             <div>
               <span className="section-eyebrow">وللباقي</span>
-              <h2>ولي الأمر والسنتر والإدارة</h2>
+              <h2>ولي الأمر والإدارة</h2>
             </div>
           </div>
           <ul className="plain-list">
             <li><ShieldCheck size={17} /><span><b>ولي أمر مطمّن</b> — يشوف نتائج أبنائه المرتبطين بحسابه بس.</span></li>
-            <li><Ticket size={17} /><span><b>أكواد السنتر</b> — السنتر يطبع أكواد بقيمة، والطالب يفكّها فيحصل على الكورس في لحظتها.</span></li>
             <li><GraduationCap size={17} /><span><b>إدارة بتراجع وبتقرر</b> — كل طلب بيتفتح بملفه كامل قبل القرار، والقرار متسجّل بمين وامتى.</span></li>
           </ul>
         </div>

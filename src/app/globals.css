@@ -1835,3 +1835,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid #8859FF; outline-offs
 .benefit-link { display: inline-flex; align-items: center; gap: 4px; font-size: .8rem; font-weight: 600; color: var(--primary-600); margin-top: auto; padding-top: 4px; }
 .benefit-link:hover { text-decoration: underline; }
 @media (max-width: 400px) { .benefits { grid-template-columns: minmax(0, 1fr); } }
+
+/* v54: the one card for something that does not exist yet. Quiet, informational. */
+.benefit.is-soon { background: var(--bg-2); }
+.benefit-tag { position: absolute; inset-inline-start: 14px; top: 14px; font-size: .66rem; font-weight: 500; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+@media (max-width: 400px) { .benefit-tag { position: static; align-self: flex-start; margin-bottom: 2px; } }
