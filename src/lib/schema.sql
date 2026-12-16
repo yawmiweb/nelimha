@@ -70,6 +70,7 @@ CREATE INDEX IF NOT EXISTS idx_assets_owner ON media_assets(owner_user_id);
 
 -- ===== الطلاب وأولياء الأمور =====
 CREATE TABLE IF NOT EXISTS student_profiles (
+  governorate TEXT,
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   education_system_id TEXT REFERENCES education_systems(id),
   academic_year_id TEXT REFERENCES academic_years(id),
@@ -550,3 +551,37 @@ CREATE TABLE IF NOT EXISTS freelancer_profiles (
   decision_note TEXT,
   is_verified INTEGER NOT NULL DEFAULT 0
 );
+
+CREATE TABLE IF NOT EXISTS governorates (
+  id TEXT PRIMARY KEY,
+  name_ar TEXT NOT NULL,
+  sort INTEGER NOT NULL DEFAULT 0
+);
+INSERT OR IGNORE INTO governorates (id, name_ar, sort) VALUES
+  ('gov_01', 'القاهرة', 1),
+  ('gov_02', 'الجيزة', 2),
+  ('gov_03', 'الإسكندرية', 3),
+  ('gov_04', 'القليوبية', 4),
+  ('gov_05', 'الشرقية', 5),
+  ('gov_06', 'الدقهلية', 6),
+  ('gov_07', 'البحيرة', 7),
+  ('gov_08', 'المنوفية', 8),
+  ('gov_09', 'الغربية', 9),
+  ('gov_10', 'كفر الشيخ', 10),
+  ('gov_11', 'دمياط', 11),
+  ('gov_12', 'بورسعيد', 12),
+  ('gov_13', 'الإسماعيلية', 13),
+  ('gov_14', 'السويس', 14),
+  ('gov_15', 'شمال سيناء', 15),
+  ('gov_16', 'جنوب سيناء', 16),
+  ('gov_17', 'بني سويف', 17),
+  ('gov_18', 'الفيوم', 18),
+  ('gov_19', 'المنيا', 19),
+  ('gov_20', 'أسيوط', 20),
+  ('gov_21', 'سوهاج', 21),
+  ('gov_22', 'قنا', 22),
+  ('gov_23', 'الأقصر', 23),
+  ('gov_24', 'أسوان', 24),
+  ('gov_25', 'البحر الأحمر', 25),
+  ('gov_26', 'الوادي الجديد', 26),
+  ('gov_27', 'مطروح', 27);

@@ -6,8 +6,8 @@ export const metadata = { title: "إنشاء حساب | نِلِمّها" };
 
 const ROLES = [
   { key: "student", title: "طالب", desc: "ثانوي عام أو أزهر أو بكالوريا. اشترك، ذاكر، حل الواجبات وشوف نتيجتك.", icon: GraduationCap },
-  { key: "parent", title: "ولي أمر", desc: "تابع نتائج أبنائك، الواجبات المتأخرة والتقارير، بدون رؤية بيانات أي طالب آخر.", icon: Users },
   { key: "teacher", title: "مدرس", desc: "أنشئ كورسات، ارفع واجبات PDF، صحح، وتابع طلابك. الحساب يحتاج اعتماد.", icon: Presentation },
+  { key: "parent", title: "ولي أمر", desc: "تابع نتائج أبنائك، الواجبات المتأخرة والتقارير، بدون رؤية بيانات أي طالب آخر.", icon: Users },
   { key: "freelancer", title: "فريلانسر", desc: "مصمم جرافيك أو فيديو، شركة شحن، مطبعة، أو مساعد مدرس. الحساب يحتاج اعتماد.", icon: Briefcase },
 ];
 

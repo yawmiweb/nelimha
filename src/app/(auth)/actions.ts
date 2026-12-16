@@ -72,6 +72,12 @@ export async function signupAction(formData: FormData) {
   if (!fullName || !phone || !password) redirect(err("الاسم ورقم الهاتف وكلمة المرور مطلوبة.", back));
   if (fullName.split(" ").length < 2) redirect(err("اكتب الاسم الأول واسم العائلة على الأقل.", back));
   if (passwordConfirm && passwordConfirm !== password) redirect(err("كلمة المرور وتأكيدها مش متطابقين.", back));
+  const governorate = String(formData.get("governorate") ?? "").trim();
+  if (role === "student") {
+    if (!String(formData.get("system_id") ?? "")) redirect(err("اختار النظام التعليمي.", back));
+    if (!String(formData.get("grade_id") ?? "")) redirect(err("اختار الصف.", back));
+    if (!governorate) redirect(err("اختار المحافظة.", back));
+  }
   if (password.length < 8) redirect(err("كلمة المرور لازم تكون ٨ أحرف على الأقل.", back));
   if (!/^01[0-9]{9}$/.test(phone)) redirect(err("رقم الهاتف لازم يكون رقم مصري صحيح (١١ رقمًا يبدأ بـ 01).", back));
   if (get<any>(`SELECT id FROM users WHERE phone = ? OR (email <> '' AND email = ?)`, phone, email)) {
@@ -105,10 +111,10 @@ export async function signupAction(formData: FormData) {
 
     if (role === "student") {
       const year = input.systemId ? get<any>(`SELECT id FROM academic_years WHERE system_id = ? AND is_current = 1`, input.systemId) : null;
-      run(`INSERT INTO student_profiles (user_id, education_system_id, academic_year_id, grade_level_id, branch_id, guardian_phone, status, submitted_at)
-           VALUES (?,?,?,?,?,?,?,?)`,
+      run(`INSERT INTO student_profiles (user_id, education_system_id, academic_year_id, grade_level_id, branch_id, governorate, guardian_phone, status, submitted_at)
+           VALUES (?,?,?,?,?,?,?,?,?)`,
         userId, input.systemId || null, year?.id ?? null, input.gradeId || null, input.branchId || null,
-        input.guardianPhone || null, "pending", nowIso());
+        governorate || null, input.guardianPhone || null, "pending", nowIso());
       // المواد بتتحدد من الصف والمسار، مش باختيار الطالب
       let picked: string[] = input.subjects ?? [];
       if (!picked.length) {
@@ -119,7 +125,7 @@ export async function signupAction(formData: FormData) {
       for (const s of picked) run(`INSERT OR IGNORE INTO student_subjects (student_user_id, subject_id) VALUES (?,?)`, userId, s);
       const rid = id("vrq");
       run(`INSERT INTO verification_requests (id, user_id, kind, payload_json, status, created_at) VALUES (?,?,?,?,?,?)`,
-        rid, userId, "student", JSON.stringify({ grade: input.gradeId, branch: input.branchId }), "pending", nowIso());
+        rid, userId, "student", JSON.stringify({ grade: input.gradeId, branch: input.branchId, governorate }), "pending", nowIso());
       run(`INSERT INTO approval_history (id, request_id, actor_id, action, note, created_at) VALUES (?,?,?,?,?,?)`,
         id("ah"), rid, userId, "submit", "طلب تسجيل جديد", nowIso());
     }

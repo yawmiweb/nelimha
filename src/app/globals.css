@@ -1891,3 +1891,21 @@ a:focus-visible, button:focus-visible { outline: 2px solid #8859FF; outline-offs
 /* v61: التخصصات مقسومة مجموعات — عنوان صغير لكل مجموعة. */
 .check-group { display: grid; gap: 6px; margin-top: 8px; }
 .check-group-title { font-size: .8rem; font-weight: 700; color: var(--muted); }
+
+/* v62: قائمة اختيار بهوية المنصة بدل عنصر المتصفح. */
+.sel { position: relative; }
+.sel-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; font-family: inherit; font-size: .92rem; color: var(--ink); text-align: start; cursor: pointer; }
+.sel-btn:hover { border-color: #D8CFF0; }
+.sel-btn.is-empty .sel-value { color: var(--muted); }
+.sel-btn.is-open { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(136,89,255,.16); }
+.sel-btn:focus-visible { outline: 2px solid #8859FF; outline-offset: 2px; }
+.sel-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sel-chevron { flex: 0 0 auto; color: var(--muted); }
+.sel-btn.is-open .sel-chevron { transform: rotate(180deg); }
+.sel-panel { position: absolute; z-index: 70; inset-inline: 0; top: calc(100% + 6px); max-height: 280px; overflow-y: auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-lg); padding: 6px; margin: 0; list-style: none; }
+.sel-group { font-size: .72rem; font-weight: 700; color: var(--muted); padding: 8px 10px 4px; }
+.sel-option { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 10px; font-size: .9rem; cursor: pointer; }
+.sel-option.is-active { background: var(--bg-2); }
+.sel-option.is-selected { color: var(--primary-600); font-weight: 600; }
+.sel-option.is-selected svg { color: var(--primary); }
+@media (max-width: 640px) { .sel-panel { max-height: 240px; } .sel-btn { min-height: 46px; } }

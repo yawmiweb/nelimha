@@ -4,7 +4,8 @@ import { signupAction } from "../../actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { PasswordField } from "@/components/PasswordField";
 import { Alert } from "@/components/ui";
-import { branches, freelancerSpecialties, grades, systems } from "@/lib/catalog";
+import { branches, freelancerSpecialties, governorates, grades, systems } from "@/lib/catalog";
+import { Select } from "@/components/Select";
 import { kashida } from "@/lib/kashida";
 import { FreelancerSpecialties } from "@/components/FreelancerSpecialties";
 
@@ -29,6 +30,11 @@ export default async function SignupRolePage({ params, searchParams }: { params:
   const grd = grades();
   const brn = branches();
   const specialties = freelancerSpecialties();
+  const govs = governorates();
+  const govOptions = [{ value: "", label: "اختار المحافظة" }, ...govs.map((g) => ({ value: g.id, label: g.name_ar }))];
+  const systemOptions = [{ value: "", label: "اختار النظام" }, ...sys.map((x) => ({ value: x.id, label: x.name_ar }))];
+  const gradeOptions = [{ value: "", label: "اختار الصف" }, ...grd.map((g) => ({ value: g.id, label: `${g.system_name} — ${g.name_ar}`, group: g.system_name }))];
+  const branchOptions = [{ value: "", label: "بدون تحديد" }, ...brn.map((b) => ({ value: b.id, label: b.name_ar, group: `${b.system_name} — ${b.grade_name}` }))];
   const isStudent = role === "student";
 
   return (
@@ -76,29 +82,24 @@ export default async function SignupRolePage({ params, searchParams }: { params:
           <section className="form-section">
             <h2 className="form-section-title">{kashida("الدراسة")}</h2>
             <div className="form-grid">
-              <label className="field">
+              <div className="field">
                 <span className="label">{kashida("النظام التعليمي")}</span>
-                <select className="select" name="system_id" required defaultValue="">
-                  <option value="" disabled>{kashida("اختار النظام")}</option>
-                  {sys.map((s) => <option key={s.id} value={s.id}>{s.name_ar}</option>)}
-                </select>
-              </label>
-              <label className="field">
+                <Select name="system_id" options={systemOptions} placeholder="اختار النظام" />
+              </div>
+              <div className="field">
                 <span className="label">{kashida("الصف")}</span>
-                <select className="select" name="grade_id" required defaultValue="">
-                  <option value="" disabled>{kashida("اختار الصف")}</option>
-                  {grd.map((g) => <option key={g.id} value={g.id}>{g.system_name} — {g.name_ar}</option>)}
-                </select>
-              </label>
-              <label className="field">
+                <Select name="grade_id" options={gradeOptions} placeholder="اختار الصف" />
+              </div>
+              <div className="field">
                 <span className="label">
                   {kashida("الشعبة / المسار")} <span className="label-tag">{kashida("اختياري")}</span>
                 </span>
-                <select className="select" name="branch_id" defaultValue="">
-                  <option value="">{kashida("بدون تحديد")}</option>
-                  {brn.map((b) => <option key={b.id} value={b.id}>{b.system_name} — {b.grade_name} — {b.name_ar}</option>)}
-                </select>
-              </label>
+                <Select name="branch_id" options={branchOptions} placeholder="بدون تحديد" />
+              </div>
+              <div className="field">
+                <span className="label">{kashida("المحافظة")}</span>
+                <Select name="governorate" options={govOptions} placeholder="اختار المحافظة" />
+              </div>
             </div>
           </section>
         )}
@@ -119,7 +120,7 @@ export default async function SignupRolePage({ params, searchParams }: { params:
                 <span className="label">
                   {kashida("المحافظة")} <span className="label-tag">{kashida("اختياري")}</span>
                 </span>
-                <input className="input" name="governorate" placeholder="القاهرة" />
+                <Select name="governorate" options={govOptions} placeholder="اختار المحافظة" />
               </label>
               <label className="field">
                 <span className="label">{kashida("سنوات الخبرة")}</span>
