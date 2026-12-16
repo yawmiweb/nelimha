@@ -20,13 +20,13 @@ export function AnnouncementBanner({ items }: { items: BannerItem[] }) {
   return (
     <div className="ann-stack">
       {live.map((a) => (
-        <button key={a.id} type="button" className={`ann ann-${a.style_key}`} onClick={() => dismiss(a.id)}>
-          <span className="ann-glow" aria-hidden />
-          <span className="ann-text">
-            <span className="ann-title">{a.title}</span>
-            <span className="ann-body">{a.body}</span>
+        <button key={a.id} type="button" className={`nb nb-${a.style_key}`} onClick={() => dismiss(a.id)}>
+          <span className="nb-glow" aria-hidden />
+          <span className="nb-text">
+            <span className="nb-title">{a.title}</span>
+            <span className="nb-body">{a.body}</span>
           </span>
-          <span className="ann-x" aria-hidden><X size={14} /></span>
+          <span className="nb-x" aria-hidden><X size={14} /></span>
         </button>
       ))}
     </div>

@@ -1101,3 +1101,15 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .ann-compose { padding: 13px; }
 }
 .app-banner { padding: 0; }
+
+/* v13 — بانر الإعلان: أسماء مستقلة عشان مفيش تعارض مع أي كلاس تاني */
+.nb { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; border: 0; cursor: pointer; border-radius: 16px; padding: 13px 14px; overflow: hidden; isolation: isolate; box-shadow: 0 12px 26px rgba(38, 16, 90, .12); }
+.nb-glow { position: absolute; top: -50%; inset-inline-start: -10%; width: 70%; height: 200%; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.35), transparent 65%); z-index: -1; }
+.nb-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.nb-title { font-size: .92rem; font-weight: 800; }
+.nb-body { font-size: .78rem; opacity: .92; }
+.nb-x { margin-inline-start: auto; opacity: .7; display: grid; place-items: center; }
+.nb.nb-glow { background: linear-gradient(135deg, #5b2ee0, #8859ff 70%, #a98bff); color: #fff; }
+.nb.nb-cream { background: linear-gradient(135deg, #fff8ee, #f9e3d5); color: #4a2b6b; border: 1px solid #f0d9c6; }
+.nb.nb-night { background: linear-gradient(135deg, #1b1430, #33235c); color: #f4eeff; }
+.nb.nb-peach { background: linear-gradient(135deg, #f9e3d5, #ffd3c2); color: #6b3a2b; }
