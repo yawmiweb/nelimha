@@ -166,7 +166,7 @@ export function VideoPlayer({ kind, videoId, src, chapters, itemId, initialPosit
     <div className="vplayer" ref={shellRef}>
       <div className="vplayer-stage" onClick={toggle} role="presentation">
         {kind === "youtube" ? (
-          <div className="vplayer-mount"><div ref={mountRef} /></div>
+          <div className="vplayer-mount" style={{ opacity: playing ? 1 : 0, transition: "opacity .2s ease" }}><div ref={mountRef} /></div>
         ) : (
           <video
             ref={videoRef}
