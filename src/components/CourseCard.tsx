@@ -1,43 +1,87 @@
 import Link from "next/link";
-import { BookOpen, Users } from "lucide-react";
 import { Money } from "./ui";
 
-const THEMES: Record<string, string> = { clean: "cc-clean", fresh: "cc-fresh", dark: "cc-dark" };
+const PALETTES = [
+  { c1: "#5b2ee0", c2: "#9b7bff" },
+  { c1: "#2f6bd8", c2: "#7aa8ff" },
+  { c1: "#1c6b50", c2: "#5fc39a" },
+  { c1: "#b8488a", c2: "#f08cbb" },
+  { c1: "#8a5a06", c2: "#f0b93c" },
+  { c1: "#3a2a63", c2: "#7a5bd6" },
+];
+
+function hash(str: string) {
+  let h = 0;
+  for (let i = 0; i < str.length; i += 1) h = (h * 31 + str.charCodeAt(i)) % 100000;
+  return h;
+}
+
+function CourseArt({ seed, glyph, index }: { seed: number; glyph: string; index: number }) {
+  const p = PALETTES[index % PALETTES.length];
+  const g = `g${seed}`, r = `r${seed}`;
+  return (
+    <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden className="ccard-art-svg">
+      <defs>
+        <linearGradient id={g} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={p.c1} />
+          <stop offset="1" stopColor={p.c2} />
+        </linearGradient>
+        <radialGradient id={r} cx="82%" cy="2%" r="85%">
+          <stop offset="0" stopColor="#ffffff" stopOpacity=".38" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="320" height="150" fill={`url(#${g})`} />
+      <rect width="320" height="150" fill={`url(#${r})`} />
+      <circle cx="42" cy="126" r="58" fill="#ffffff" opacity=".08" />
+      <circle cx="278" cy="24" r="42" fill="#ffffff" opacity=".1" />
+      <path d="M0 132 Q 82 96 158 124 T 320 116 V150 H0 Z" fill="#ffffff" opacity=".1" />
+      <path d="M18 44 q 28 -32 56 0 t 56 0 t 56 0" stroke="#ffffff" strokeOpacity=".26" strokeWidth="2" fill="none" />
+      <circle cx="238" cy="46" r="4" fill="#ffffff" opacity=".5" />
+      <circle cx="256" cy="62" r="2.5" fill="#ffffff" opacity=".38" />
+      <text x="298" y="140" textAnchor="end" fontSize="102" fontWeight="900" fill="#ffffff" opacity=".16" fontFamily="Alexandria, Cairo, sans-serif">{glyph}</text>
+    </svg>
+  );
+}
 
 export function CourseCard({ course }: { course: any }) {
-  const initial = String(course.subject_name ?? course.title ?? "ن").trim().charAt(0);
+  const glyph = String(course.subject_name ?? course.title ?? "ن").trim().charAt(0);
   const teacher = course.teacher_display ?? course.teacher_name ?? "";
   const initials = String(teacher).split(" ").filter(Boolean).slice(0, 2).map((w: string) => w.charAt(0)).join("");
-  const lectures = Number(course.lectures_count ?? 0);
-  const students = Number(course.students_count ?? 0);
   const free = course.pricing_type === "free" || Number(course.price_cents ?? 0) === 0;
+  const seed = hash(String(course.id));
+  const index = hash(String(course.subject_id ?? course.title ?? "x")) % PALETTES.length;
+  const cohort = course.year_label ?? "";
 
   return (
     <Link href={`/courses/${course.id}`} className="ccard">
-      <div className={`ccard-cover ${THEMES[course.theme_key] ?? "cc-clean"}`}>
-        <span className="ccard-glyph" aria-hidden>{initial}</span>
-        <div className="ccard-cover-top">
-          {course.subject_name ? <span className="ccard-chip">{course.subject_name}</span> : null}
-          <span className="ccard-price">{free ? "مجاني" : <Money cents={course.price_cents} free={false} />}</span>
-        </div>
-        <div className="ccard-cover-bottom">
-          {course.grade_name ? <span>{course.grade_name}</span> : null}
-          {course.grade_name && course.system_name ? <span className="ccard-dot">•</span> : null}
-          {course.system_name ? <span>{course.system_name}</span> : null}
-        </div>
+      <div className="ccard-art">
+        {course.cover_svg ? (
+          <div className="ccard-art-svg" dangerouslySetInnerHTML={{ __html: course.cover_svg }} />
+        ) : (
+          <CourseArt seed={seed} glyph={glyph} index={index} />
+        )}
+        {free ? <span className="ccard-badge">مجاني</span> : null}
       </div>
       <div className="ccard-body">
-        <h3 className="ccard-title">{course.title}</h3>
+        <div className="ccard-top">
+          {course.subject_name ? <span className="ccard-subject">{course.subject_name}</span> : null}
+          {course.grade_name ? <span className="ccard-grade">{course.grade_name}</span> : null}
+        </div>
+        <h3 className="ccard-title">
+          {course.title}
+          {cohort ? <span className="ccard-cohort"> — {cohort}</span> : null}
+        </h3>
         {course.description ? <p className="ccard-desc">{course.description}</p> : null}
-        <div className="ccard-facts">
-          <span><BookOpen size={13} /> {lectures} محاضرة</span>
-          <span><Users size={13} /> {students} طالب</span>
+        <div className="ccard-teacher">
+          <span className="ccard-avatar">{initials || "ن"}</span>
+          <span className="ccard-teacher-name">{teacher}</span>
         </div>
         <div className="ccard-foot">
-          <span className="ccard-teacher">
-            <span className="ccard-avatar">{initials || "ن"}</span>
-            <span className="ccard-teacher-name">{teacher}</span>
+          <span className="ccard-price">
+            {free ? "مجاني" : <Money cents={course.price_cents} free={false} />}
           </span>
+          <span className="ccard-cta">تفاصيل الكورس</span>
         </div>
       </div>
     </Link>

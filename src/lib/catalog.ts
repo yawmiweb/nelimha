@@ -31,6 +31,7 @@ export function publishedCourses(filters: { system?: string; grade?: string; sub
   return all<any>(
     `SELECT c.*, u.full_name AS teacher_name, tp.display_name AS teacher_display, tp.theme_key AS teacher_theme,
             sub.name_ar AS subject_name, g.name_ar AS grade_name, s.name_ar AS system_name,
+            ay.label AS year_label,
             (SELECT COUNT(*) FROM lectures l JOIN course_units cu ON cu.id = l.unit_id
                WHERE cu.course_id = c.id AND l.is_published = 1) AS lectures_count,
             (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id AND e.status = 'active') AS students_count
@@ -40,6 +41,7 @@ export function publishedCourses(filters: { system?: string; grade?: string; sub
      LEFT JOIN subjects sub ON sub.id = c.subject_id
      LEFT JOIN grade_levels g ON g.id = c.grade_level_id
      LEFT JOIN education_systems s ON s.id = c.education_system_id
+     LEFT JOIN academic_years ay ON ay.id = c.academic_year_id
      WHERE ${where.join(" AND ")}
      ORDER BY c.published_at DESC`, ...params
   );
