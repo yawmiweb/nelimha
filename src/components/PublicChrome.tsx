@@ -17,7 +17,7 @@ export async function PublicHeader() {
         </nav>
         <div className="row gap-8" style={{ marginInlineStart: "auto" }}>
           {user ? (
-            <Link href="/app" className="btn btn-primary btn-sm"><span className="hide-mobile">الدخول إلى </span>حسابي</Link>
+            <Link href="/app" className="btn btn-primary btn-sm"><span className="hide-mobile">الدخول إلى </span>حسابـي</Link>
           ) : (
             <>
               <Link href="/login" className="btn btn-ghost btn-sm">دخول</Link>

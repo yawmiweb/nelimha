@@ -2,9 +2,9 @@ import { demoLoginAction } from "@/app/(auth)/actions";
 import { SubmitButton } from "./SubmitButton";
 
 const ACCOUNTS: [string, string, string][] = [
-  ["student", "طالب", "يوسف حمدي"],
-  ["teacher", "مدرس", "أ. محمود الشريف"],
-  ["parent", "ولي أمر", "سامي حمدي"],
+  ["student", "طالــب", "يوسف حمدي"],
+  ["teacher", "مـدرس", "أ. محمود الشريف"],
+  ["parent", "ولي أمـر", "سامي حمدي"],
   ["admin", "إدارة", "مراجعة واعتماد"],
   ["team", "فريق مدرس", "أ. أحمد فؤاد"],
 ];

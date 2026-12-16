@@ -23,8 +23,8 @@ export default async function Home() {
               محاضرات وملازم وواجبات وامتحانات في شجرة واحدة، بتفتح بالترتيب.
             </p>
             <div className="row gap-8 wrap" style={{ marginTop: 22 }}>
-              <Link href="/signup/student" className="btn btn-primary btn-lg">ابدأ كطالب</Link>
-              <Link href="/signup/teacher" className="btn btn-outline btn-lg">انضم كمدرس</Link>
+              <Link href="/signup/student" className="btn btn-primary btn-lg">أبـدأ كطالب</Link>
+              <Link href="/signup/teacher" className="btn btn-outline btn-lg">انضم كمـدرس</Link>
             </div>
             <p className="small muted" style={{ marginTop: 14 }}>
               عندك حساب؟ <Link href="/login" style={{ color: "var(--primary)", fontWeight: 700 }}>دخول</Link>

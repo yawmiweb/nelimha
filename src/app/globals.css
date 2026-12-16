@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Alexandria", "Cairo", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-sans: "Nelimha Display", "Alexandria", "Noto Sans Arabic", system-ui, sans-serif;
 }
 
 :root {
@@ -1768,3 +1768,8 @@ main > *, .page > *, .page-shell > *, .page-wrap > *, .container > *, .card > *,
    typography alone; when the artwork lands, drop it in and give the grid its
    two columns back. */
 .hero-art.is-slot { display: none; }
+
+/* v46: house type. The display family carries the UI; Arabic joins never get
+   negative tracking, and short labels get the kashida stretch by hand. */
+h1, h2, h3, h4 { letter-spacing: 0; }
+.btn, .pill, .badge { letter-spacing: 0; }
