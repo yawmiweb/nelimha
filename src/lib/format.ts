@@ -1,7 +1,7 @@
-const dateFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
+const dateFmt = new Intl.DateTimeFormat("ar-EG", {
   day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Cairo",
 });
-const dateTimeFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
+const dateTimeFmt = new Intl.DateTimeFormat("ar-EG", {
   day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Cairo",
 });
 
@@ -22,16 +22,16 @@ export function fmtRelative(iso?: string | null) {
   const diff = Date.now() - new Date(iso).getTime();
   const m = Math.round(diff / 60000);
   if (m < 1) return "الآن";
-  if (m < 60) return `قبل ${m} دقيقة`;
+  if (m < 60) return `قبل ${ar(m)} دقيقة`;
   const h = Math.round(m / 60);
-  if (h < 24) return `قبل ${h} ساعة`;
+  if (h < 24) return `قبل ${ar(h)} ساعة`;
   const d = Math.round(h / 24);
-  if (d < 30) return `قبل ${d} يوم`;
+  if (d < 30) return `قبل ${ar(d)} يوم`;
   return fmtDate(iso);
 }
 export function money(cents: number) {
   const egp = cents / 100;
-  return `${egp.toLocaleString("ar-EG-u-nu-latn", { maximumFractionDigits: 0 })} ج.م`;
+  return `${egp.toLocaleString("ar-EG", { maximumFractionDigits: 0 })} ج.م`;
 }
 /** أرقام عربية-هندية، عشان الأرقام تبان زي باقي النصوص */
 export function ar(n: number | string) {

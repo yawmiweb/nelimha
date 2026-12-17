@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { BookOpen } from "lucide-react";
-import { PageHead, Progress, Empty, StatusBadge } from "@/components/ui";
+import { PageHead, Progress, Empty } from "@/components/ui";
 import { requireUser } from "@/lib/access";
 import { courseProgress, enrolledCourses } from "@/lib/student";
-import { fmtDate } from "@/lib/format";
+import { ar, fmtDate } from "@/lib/format";
 
 export default async function MyCourses() {
   const user = await requireUser("/app/student/courses");
@@ -21,15 +21,18 @@ export default async function MyCourses() {
               <Link key={c.id} href={`/app/student/courses/${c.id}`} className="card card-pad hoverable stack gap-8">
                 <div className="row between">
                   <span className="badge badge-brand">{c.subject_name}</span>
-                  <StatusBadge value="active" text="مشترك" />
+                  {p.total > 0 ? <span className="crs-pct">{ar(p.percent)}٪</span> : null}
                 </div>
                 <h3 style={{ fontSize: "1rem" }}>{c.title}</h3>
                 <p className="xs muted">{c.teacher_display} · {c.grade_name}</p>
                 <div className="stack gap-4" style={{ marginTop: 6 }}>
-                  <div className="row between xs muted"><span>التقدم</span><span>{p.completed} / {p.total} عنصر</span></div>
-                  <Progress value={p.percent} />
+                  <div className="row between xs muted">
+                    <span>التقدم</span>
+                    <span>{p.total > 0 ? `${ar(p.completed)} من ${ar(p.total)} عنصر` : "المحتوى بينزل قريب"}</span>
+                  </div>
+                  {p.total > 0 ? <Progress value={p.percent} /> : null}
                 </div>
-                <p className="xs muted">ينتهي في {fmtDate(c.expires_at)}</p>
+                {c.expires_at ? <p className="xs muted">ينتهي في {fmtDate(c.expires_at)}</p> : <p className="xs muted">مفتوح من غير تاريخ انتهاء</p>}
               </Link>
             );
           })}
