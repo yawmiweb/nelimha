@@ -569,9 +569,10 @@ export async function saveAnswerKeyAction(formData: FormData) {
   const key = String(formData.get("key") ?? "");
   const points = Number(formData.get("points") ?? 1);
   const explanation = String(formData.get("explanation") ?? "");
+  const stem = String(formData.get("stem") ?? "").trim();
   if (key) setCorrectKey(questionId, key, user.id, "تعديل مفتاح الإجابة");
-  run(`UPDATE assessment_questions SET points = ?, explanation = ?, requires_manual = ? WHERE id = ?`,
-    points, explanation || null, key === "manual" ? 1 : 0, questionId);
+  run(`UPDATE assessment_questions SET points = ?, explanation = ?, requires_manual = ?, stem_text = ? WHERE id = ?`,
+    points, explanation || null, key === "manual" ? 1 : 0, stem || null, questionId);
   revalidatePath(`/app/teacher/assessments/${assessmentId}`);
   redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
 }

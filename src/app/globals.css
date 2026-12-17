@@ -3109,3 +3109,8 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .sec-folder-ic { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary-600); flex: 0 0 auto; }
 .sec-folder .card-body { padding-inline-start: 18px; }
 .sec-folder .el-row { border-inline-start: 2px solid var(--line); border-radius: 10px; }
+/* v37 — بنّاء الأسئلة: الاختيارات الثابتة شكلها واضح، والنص مبيتقطعش */
+.opt-chip { display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--line-2, #ded4c6); background: var(--card); font-weight: 800; font-size: .9rem; color: var(--ink-2); }
+.opt-chip.on { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-600); }
+.card-body p.small, .card-body .small { overflow-wrap: anywhere; }
+.assessment-q-text { white-space: pre-wrap; overflow-wrap: anywhere; }
