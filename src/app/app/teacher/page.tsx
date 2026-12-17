@@ -149,7 +149,7 @@ export default async function TeacherHome() {
                 <span className="sub-title">{a.title}</span>
               </span>
               <span className="sub-side">
-                <span className="badge badge-success" dir="ltr">{ar(Math.round(a.score ?? 0))} / {ar(Math.round(a.max_score ?? 0))}</span>
+                <span className="badge badge-success">{ar(Math.round(a.score ?? 0))} من {ar(Math.round(a.max_score ?? 0))}</span>
                 <span className="sub-date">{fmtDateTime(a.submitted_at)}</span>
               </span>
             </div>
