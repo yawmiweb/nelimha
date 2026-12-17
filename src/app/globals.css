@@ -3154,3 +3154,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .crs-teacher-ava { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: .7rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--primary), var(--accent-ink)); flex: 0 0 auto; }
 .crs-teacher-name { font-weight: 800; font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .crs-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+/* v45 — غلاف الكورس بارتفاع محدود عشان مياكلش الشاشة */
+.crs-cover { max-height: 240px; overflow: hidden; }
+.crs-cover svg { height: 240px; }
+@media (max-width: 640px) { .crs-cover { max-height: 180px; } .crs-cover svg { height: 180px; } }
