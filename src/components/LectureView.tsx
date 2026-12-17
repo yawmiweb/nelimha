@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, FileText, Lock
 import { Alert } from "@/components/ui";
 import { WatchPlayer } from "@/components/WatchPlayer";
 import { PlatformPlayer } from "@/components/PlatformPlayer";
-import { detectSource } from "@/components/playerAdapters";
+import { detectSource } from "@/lib/playerSource";
 import { PdfViewer } from "@/components/PdfViewer";
 import { NodeRows } from "@/components/NodeRows";
 import { Protected } from "@/components/Protect";
