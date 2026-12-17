@@ -599,3 +599,22 @@ INSERT OR IGNORE INTO governorates (id, name_ar, sort) VALUES
   ('gov_25', 'البحر الأحمر', 25),
   ('gov_26', 'الوادي الجديد', 26),
   ('gov_27', 'مطروح', 27);
+
+CREATE TABLE IF NOT EXISTS content_nodes (
+  id TEXT PRIMARY KEY,
+  course_id TEXT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  parent_id TEXT REFERENCES content_nodes(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,                        -- folder | video | file | assignment | exam | text
+  title TEXT NOT NULL,
+  position INTEGER NOT NULL DEFAULT 0,
+  payload_json TEXT NOT NULL DEFAULT '{}',
+  media_asset_id TEXT REFERENCES media_assets(id),
+  assessment_id TEXT,
+  unlock_rule_id TEXT REFERENCES content_unlock_rules(id),
+  is_published INTEGER NOT NULL DEFAULT 1,
+  legacy_type TEXT,                          -- unit | lecture | section | content_items.type
+  legacy_id TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_nodes_course ON content_nodes(course_id, parent_id, position);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_nodes_legacy ON content_nodes(legacy_id) WHERE legacy_id IS NOT NULL;

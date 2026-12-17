@@ -133,6 +133,11 @@ function ensureColumns() {
   try { pipeline([{ sql: "ALTER TABLE verification_requests ADD COLUMN document_asset_id TEXT", params: [] }]); } catch {}
   try { pipeline([{ sql: "CREATE TABLE IF NOT EXISTS password_reset_requests (id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id) ON DELETE CASCADE, identifier TEXT NOT NULL, channel TEXT NOT NULL DEFAULT 'support', status TEXT NOT NULL DEFAULT 'open', handled_by TEXT REFERENCES users(id), handled_at TEXT, note TEXT, created_at TEXT NOT NULL)", params: [] }]); } catch {}
   try { pipeline([{ sql: "CREATE TABLE IF NOT EXISTS media_blobs (asset_id TEXT PRIMARY KEY, data BLOB NOT NULL)", params: [] }]); } catch {}
+  try { pipeline([{ sql: `CREATE TABLE IF NOT EXISTS content_nodes (
+      id TEXT PRIMARY KEY, course_id TEXT NOT NULL, parent_id TEXT, kind TEXT NOT NULL, title TEXT NOT NULL,
+      position INTEGER NOT NULL DEFAULT 0, payload_json TEXT NOT NULL DEFAULT '{}', media_asset_id TEXT,
+      assessment_id TEXT, unlock_rule_id TEXT, is_published INTEGER NOT NULL DEFAULT 1,
+      legacy_type TEXT, legacy_id TEXT, created_at TEXT NOT NULL)`, params: [] }]); } catch {}
 }
 
 /* ===== عزل النسخة التجريبية ===== */
@@ -208,11 +213,50 @@ function ensureDemoIsolation() {
   try { pipeline([{ sql: "DELETE FROM roles WHERE key = 'academy'", params: [] }]); } catch {}
 }
 
+/* ===== ترحيل المحتوى القديم لشجرة ===== */
+// الوحدات والمحاضرات والأقسام بقت مجلدات، والعناصر بقت أوراق. مرة واحدة لكل معرّف قديم.
+function ensureContentTree() {
+  try {
+    const legacy = pipeline([{ sql: "SELECT id FROM content_nodes WHERE legacy_id IS NOT NULL LIMIT 1", params: [] }])[0]?.rows ?? [];
+    if (legacy.length) return;
+    const units = pipeline([{ sql: "SELECT * FROM course_units ORDER BY course_id, position", params: [] }])[0]?.rows ?? [];
+    const lectures = pipeline([{ sql: "SELECT l.*, u.course_id, u.id AS unit_id FROM lectures l JOIN course_units u ON u.id = l.unit_id ORDER BY l.position", params: [] }])[0]?.rows ?? [];
+    const sections = pipeline([{ sql: "SELECT s.*, l.id AS lecture_id, l.unit_id, u.course_id FROM lecture_sections s JOIN lectures l ON l.id = s.lecture_id JOIN course_units u ON u.id = l.unit_id ORDER BY s.position", params: [] }])[0]?.rows ?? [];
+    const items = pipeline([{ sql: `SELECT ci.*, ls.id AS section_id, ls.lecture_id, l.unit_id, u.course_id FROM content_items ci
+        JOIN lecture_sections ls ON ls.id = ci.section_id JOIN lectures l ON l.id = ls.lecture_id
+        JOIN course_units u ON u.id = l.unit_id ORDER BY ci.position`, params: [] }])[0]?.rows ?? [];
+    const now = new Date().toISOString();
+    const stmts: { sql: string; params: any[] }[] = [];
+    const nodeId = (legacyId: string) => `nod_${String(legacyId).replace(/[^a-zA-Z0-9]/g, "").slice(0, 24)}`;
+    for (const u of units as any[]) {
+      stmts.push({ sql: `INSERT OR IGNORE INTO content_nodes (id, course_id, parent_id, kind, title, position, payload_json, is_published, legacy_type, legacy_id, created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?)`, params: [nodeId(u.id), u.course_id, null, "folder", u.title, u.position ?? 0, "{}", 1, "unit", u.id, now] });
+    }
+    for (const l of lectures as any[]) {
+      stmts.push({ sql: `INSERT OR IGNORE INTO content_nodes (id, course_id, parent_id, kind, title, position, payload_json, is_published, legacy_type, legacy_id, created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?)`, params: [nodeId(l.id), l.course_id, nodeId(l.unit_id), "folder", l.title, l.position ?? 0, "{}", l.is_published ?? 1, "lecture", l.id, now] });
+    }
+    for (const s of sections as any[]) {
+      stmts.push({ sql: `INSERT OR IGNORE INTO content_nodes (id, course_id, parent_id, kind, title, position, payload_json, is_published, legacy_type, legacy_id, created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?)`, params: [nodeId(s.id), s.course_id, nodeId(s.lecture_id), "folder", s.title, s.position ?? 0, "{}", 1, "section", s.id, now] });
+    }
+    for (const it of items as any[]) {
+      const kind = it.type === "video_youtube" || it.type === "video_file" ? "video"
+        : it.type === "pdf" || it.type === "image" || it.type === "link" ? "file"
+        : it.type === "assessment" ? "assignment" : "text";
+      stmts.push({ sql: `INSERT OR IGNORE INTO content_nodes (id, course_id, parent_id, kind, title, position, payload_json, media_asset_id, assessment_id, unlock_rule_id, is_published, legacy_type, legacy_id, created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, params: [nodeId(it.id), it.course_id, nodeId(it.section_id), kind, it.title, it.position ?? 0, it.payload_json ?? "{}", it.media_asset_id ?? null, it.assessment_id ?? null, it.unlock_rule_id ?? null, it.is_visible ?? 1, it.type, it.id, now] });
+    }
+    if (stmts.length) pipeline(stmts);
+  } catch {}
+}
+
 function ready() {
   if (global.__nelimha_ready) return;
   if (REMOTE) {
     applySchema();
     ensureColumns();
+    ensureContentTree();
     ensureDemoIsolation();
   }
   global.__nelimha_ready = true;

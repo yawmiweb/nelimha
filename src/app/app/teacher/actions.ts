@@ -7,6 +7,7 @@ import { all, get, id, nowIso, run, tx } from "@/lib/db";
 import { audit, notify } from "@/lib/system";
 import { checkCourse, firstError } from "@/lib/validate";
 import { saveUpload, saveBuffer } from "@/lib/media";
+import { createNode, deleteNode, moveNode } from "@/lib/contentTree";
 import {
   createAssessment, ingestPdfAsQuestions, addBlankQuestion, deleteQuestion, mergeQuestions,
   splitQuestion, moveQuestion, setCorrectKey, updateSettings, publishAssessment, startNewVersion,
@@ -552,4 +553,67 @@ export async function saveCourseSupportAction(formData: FormData) {
   revalidatePath(`/app/teacher/courses/${courseId}`);
   revalidatePath(`/app/student/courses/${courseId}`);
   redirect(`/app/teacher/courses/${courseId}?saved=1`);
+}
+
+/* ===== شجرة محتوى الكورس ===== */
+export async function addNodeAction(formData: FormData) {
+  const user = await teacherUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "content");
+  const parentId = String(formData.get("parentId") ?? "") || null;
+  const kind = String(formData.get("kind") ?? "folder") as any;
+  const title = String(formData.get("title") ?? "").trim() || "بدون عنوان";
+  const folderQs = parentId ? `&folder=${parentId}` : "";
+  let payload: any = {};
+  let assetId: string | null = null;
+  let assessmentId: string | null = null;
+
+  if (kind === "video" || kind === "file") {
+    const url = String(formData.get("url") ?? "").trim();
+    if (url) payload = { url };
+    const asset = await saveUpload(formData.get("file") as File | null, { ownerId: user.id, policy: "course", courseId: course.id });
+    if (asset) { assetId = asset.id; payload = { ...payload, pages: asset.page_count, size: asset.byte_size }; }
+    if (!url && !asset) redirect(`/app/teacher/courses/${courseId}/content?error=${encodeURIComponent("ارفع ملف أو حط رابط")}${folderQs}`);
+  } else if (kind === "text") {
+    payload = { body: String(formData.get("body") ?? "") };
+  } else if (kind === "assignment" || kind === "exam") {
+    const created = createAssessment({
+      courseId: course.id, teacherId: course.teacher_user_id, lectureId: null,
+      title, kind: kind === "exam" ? "exam" : "homework", templateKey: "classic",
+    });
+    assessmentId = created.assessmentId;
+  }
+
+  const nodeId = createNode({ courseId, parentId, kind, title, payload, mediaAssetId: assetId, assessmentId });
+  audit(user.id, "content.node.add", "course", courseId, { kind, title });
+  revalidatePath(`/app/teacher/courses/${courseId}/content`);
+  if (assessmentId) redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
+  redirect(`/app/teacher/courses/${courseId}/content?saved=1${folderQs}`);
+}
+
+export async function deleteNodeAction(formData: FormData) {
+  const user = await teacherUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "content");
+  const nodeId = String(formData.get("nodeId") ?? "");
+  deleteNode(nodeId);
+  audit(user.id, "content.node.delete", "course", courseId, { nodeId });
+  revalidatePath(`/app/teacher/courses/${courseId}/content`);
+  const folderId = String(formData.get("folderId") ?? "") || null;
+  redirect(`/app/teacher/courses/${courseId}/content${folderId ? `?folder=${folderId}` : ""}`);
+}
+
+export async function moveNodeAction(formData: FormData) {
+  const user = await teacherUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "content");
+  const nodeId = String(formData.get("nodeId") ?? "");
+  const dir = Number(formData.get("dir") ?? 1) > 0 ? 1 : -1;
+  moveNode(courseId, nodeId, dir as -1 | 1);
+  revalidatePath(`/app/teacher/courses/${courseId}/content`);
+  const folderId = String(formData.get("folderId") ?? "") || null;
+  redirect(`/app/teacher/courses/${courseId}/content${folderId ? `?folder=${folderId}` : ""}`);
 }
