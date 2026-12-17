@@ -1,9 +1,15 @@
 import Link from "next/link";
-import { NotebookPen } from "lucide-react";
+import { NotebookPen, RotateCcw } from "lucide-react";
 import { Empty, PageHead } from "@/components/ui";
+import { SafeImage } from "@/components/SafeImage";
 import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
 import { parseSettings } from "@/lib/assessment";
+import { ar } from "@/lib/format";
+
+/** حروف الاختيار من متعدد في الواجهة عربية، والمفتاح في قاعدة البيانات لاتيني */
+const LETTER: Record<string, string> = { A: "أ", B: "ب", C: "ج", D: "د", E: "هـ" };
+const letters = (keys: string[]) => keys.map((k) => LETTER[k] ?? k).join("، ");
 
 export default async function MistakesPage() {
   const user = await requireUser("/app/student/mistakes");
@@ -16,35 +22,61 @@ export default async function MistakesPage() {
      JOIN assessment_versions v ON v.id = q.version_id
      JOIN assessments a ON a.id = at.assessment_id
      WHERE sa.is_correct = 0
-     ORDER BY at.submitted_at DESC LIMIT 60`, user.id
+     ORDER BY at.submitted_at DESC, q.position LIMIT 60`, user.id
   );
+
+  const groups = new Map<string, { id: string; title: string; items: any[] }>();
+  const empty: any[] = [];
+  for (const r of rows) {
+    const g = groups.get(r.assessment_id) ?? { id: r.assessment_id, title: r.title, items: empty };
+    g.items.push(r);
+    groups.set(r.assessment_id, g);
+  }
+
   return (
     <div className="page" style={{ maxWidth: 900 }}>
-      <PageHead title="دفتر الأخطاء" sub="كل سؤال أخطأت فيه، عشان تراجعه قبل الامتحان" />
+      <PageHead
+        title="دفتر الأخطاء"
+        sub={rows.length
+          ? `${ar(rows.length)} سؤال محتاج مراجعة في ${ar(groups.size)} ${groups.size === 1 ? "تقييم" : "تقييمات"}`
+          : "كل سؤال أخطأت فيه، عشان تراجعه قبل الامتحان"}
+      />
       {rows.length === 0 ? (
         <div className="card"><Empty title="لا أخطاء مسجلة" hint="أي سؤال تخطئ فيه هيظهر هنا تلقائيًا." icon={<NotebookPen size={20} />} action={<Link href="/app/student/courses" className="btn btn-primary btn-sm">كورساتي</Link>} /></div>
       ) : (
-        <div className="stack gap-12">
-          {rows.map((r) => {
-            const settings = parseSettings(r.settings_json);
-            let selected: string[] = [];
-            try { selected = JSON.parse(r.selected_json || "[]"); } catch { selected = []; }
-            return (
-              <div key={r.id} className="card card-pad stack gap-8">
-                <div className="row between wrap gap-8">
-                  <span className="small strong">{r.title} · سؤال {r.position}</span>
-                  <span className="badge badge-danger">إجابتك: {selected.join(", ").toUpperCase() || "بدون إجابة"}</span>
+        <div className="stack gap-16">
+          {[...groups.values()].map((g) => (
+            <section key={g.id} className="card">
+              <div className="card-head">
+                <div className="stack gap-2">
+                  <h3>{g.title}</h3>
+                  <span className="xs muted">{ar(g.items.length)} سؤال محتاج مراجعة</span>
                 </div>
-                {r.page_asset ? (
-                  <div style={{ maxWidth: 420, border: "1px solid var(--line)", borderRadius: 12, overflow: "hidden" }}>
-                    <img src={`/api/files/${r.page_asset}`} alt={`سؤال ${r.position}`} style={{ width: "100%", display: "block" }} />
-                  </div>
-                ) : <p className="small">{r.stem_text}</p>}
-                {settings.show_answers ? <p className="small muted">الإجابة الصحيحة: <span className="badge badge-success">{(r.correct_key ?? "").toUpperCase()}</span></p> : null}
-                <Link href={`/app/student/assessments/${r.assessment_id}`} className="btn btn-outline btn-sm" style={{ alignSelf: "start" }}>أعد التدريب</Link>
+                <Link href={`/app/student/assessments/${g.id}`} className="btn btn-outline btn-sm"><RotateCcw size={14} /> أعد التدريب</Link>
               </div>
-            );
-          })}
+              <div className="card-body stack gap-10">
+                {g.items.map((r) => {
+                  const settings = parseSettings(r.settings_json);
+                  let selected: string[] = [];
+                  try { selected = JSON.parse(r.selected_json || "[]"); } catch { selected = []; }
+                  return (
+                    <div key={r.id} className="mistake-row">
+                      <div className="mistake-side">
+                        <span className="mistake-num">سؤال {ar(r.position)}</span>
+                        <span className="badge badge-danger">إجابتك: {selected.length ? letters(selected) : "بدون إجابة"}</span>
+                        {settings.show_answers ? <span className="badge badge-success">الصح: {letters([String(r.correct_key ?? "")])}</span> : null}
+                      </div>
+                      <div className="mistake-body">
+                        {r.page_asset
+                          ? <SafeImage src={`/api/files/${r.page_asset}`} alt={`سؤال ${ar(r.position)}`} note="صورة السؤال مش متاحة دلوقتي — افتح التقييم من «أعد التدريب»." style={{ width: "100%", display: "block", borderRadius: 12 }} />
+                          : <p className="small" style={{ margin: 0 }}>{r.stem_text}</p>}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
         </div>
       )}
     </div>

@@ -2115,3 +2115,13 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 
 /* قايمة المهام: عرض أقصى عشان الصف ميبقاش فاضي في النص على الشاشات الكبيرة */
 .tasks-list { max-width: 920px; }
+
+/* صورة مش موجودة: بديل هادي بدل أيقونة الصورة المكسورة */
+.safe-img-missing { display: grid; place-items: center; min-height: 96px; padding: 14px; border: 1px dashed var(--line); border-radius: 12px; background: var(--bg-2); color: var(--muted); font-size: .78rem; }
+
+/* صف الخطأ: معلوماتك على اليمين وصورة السؤال على الشمال، وبيترص تحت بعضه على الموبايل */
+.mistake-row { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); }
+.mistake-side { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.mistake-num { font-size: .8rem; font-weight: 800; color: var(--ink, #2B2320); }
+.mistake-body { min-width: 0; }
+@media (max-width: 640px) { .mistake-row { grid-template-columns: minmax(0, 1fr); } .mistake-side { flex-direction: row; flex-wrap: wrap; align-items: center; } }
