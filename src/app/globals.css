@@ -2112,3 +2112,6 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 
 /* بطاقة الكورس في «كورساتي»: النسبة على الشمال بدل شارة «مشترك» المتكررة */
 .crs-pct { font-size: .78rem; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
+
+/* قايمة المهام: عرض أقصى عشان الصف ميبقاش فاضي في النص على الشاشات الكبيرة */
+.tasks-list { max-width: 920px; }

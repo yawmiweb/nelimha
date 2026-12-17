@@ -78,7 +78,7 @@ export default async function StudentTasks({ searchParams }: { searchParams: Pro
           />
         </div>
       ) : (
-        <div className="stack gap-10">
+        <div className="stack gap-10 tasks-list">
           {shown.map((t) => (
             <section key={t.id} className="card card-pad">
               <div className="row between gap-10 wrap">
