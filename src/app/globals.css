@@ -2465,7 +2465,9 @@ button.tree-link:hover { background: #fff; }
 .tree-root.is-teacher .tree-item.is-locked > .tree-row .tree-ico { opacity: 1; }
 .tree-cond.is-inherited { color: var(--muted); background: var(--surface-2); }
 @media (max-width: 640px) {
-  .tree-row { flex-wrap: nowrap; gap: 6px; }
+  .tree-row { flex-wrap: wrap; gap: 6px; }
+  .tree-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .tree-cond.is-inherited { order: 6; flex-basis: 100%; }
   .tree-ico { width: 28px; height: 28px; border-radius: 9px; }
   .tree-main { gap: 1px; }
   .tree-title { font-size: .88rem; }
