@@ -1,4 +1,5 @@
 import { FilePick } from "@/components/FilePick";
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Alert, PageHead, StatusBadge } from "@/components/ui";
@@ -41,12 +42,21 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         {order.account_value ? <div className="row between small"><span className="muted">بيانات التحويل</span><Copyable value={order.account_value} /></div> : null}
         <p className="xs muted">{order.instructions}</p>
         <div className="divider" />
+        {/* المسار: اللي عدّ يبان متخطّي (مش أخضر)، والخطوة الحالية هي الوحيدة المعلّمة.
+            قبل كده كانت كل الخطوات خضراء، فكانت الصفحة تقول «مؤكد» و«في انتظار الدفع» مع بعض. */}
         <div className="row gap-6 wrap small">
-          {STEPS.map((s, i) => (
-            <span key={s} className={`badge ${i <= stepIndex ? "badge-success" : ""}`}>{label(s)}</span>
-          ))}
+          {STEPS.map((s, i) => {
+            const passed = stepIndex > i;
+            const current = stepIndex === i;
+            return (
+              <span key={s} className={`badge ${current ? "badge-info" : ""} ${passed ? "step-passed" : ""}`}>
+                {passed ? <Check size={12} aria-hidden /> : null} {label(s)}
+              </span>
+            );
+          })}
           {order.status === "rejected" ? <span className="badge badge-danger">مرفوض: {order.reject_reason}</span> : null}
         </div>
+        <p className="xs muted">الخطوة الحالية: <strong>{label(order.status)}</strong></p>
         <p className="xs muted">آخر تحديث: {fmtDateTime(order.updated_at)}</p>
       </div>
 

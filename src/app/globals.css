@@ -2786,3 +2786,5 @@ html[data-theme="dark"] .alert-success { background: var(--success-soft); border
 html[data-theme="dark"] .alert-warn { background: #3a2f18; border-color: #5c4a22; color: #f0c14b; }
 html[data-theme="dark"] .alert-danger { background: var(--danger-soft); border-color: #5c3033; color: #ff9b95; }
 /* التوست على غامق: كان أخضر غامق على خلفية غامقة */
+
+.step-passed { opacity: .5; text-decoration: line-through; }

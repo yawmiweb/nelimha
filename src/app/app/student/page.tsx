@@ -55,7 +55,7 @@ export default async function StudentHome() {
       <div className="grid-kpi">
         <StatTile href="/app/student/courses" label="كورساتي" value={ar(stats.courses)} icon={<BookOpen size={17} />} hint="كل الكورسات المشترك فيها" />
         <StatTile href="/app/student/results" label="متوسط الدرجات" value={`${ar(Math.round(stats.avg))}٪`} icon={<Award size={17} />} hint="متوسط كل التقييمات المسلّمة" />
-        <StatTile href="/app/student/results" label="تقييمات مسلّمة" value={ar(stats.done)} icon={<ClipboardList size={17} />} hint="اضغط تشوف كل محاولاتك" trend={{ dir: done7 > donePrev ? "up" : done7 === donePrev ? "flat" : "down", text: `${ar(done7)} في آخر ٧ أيام` }} />
+        <StatTile href="/app/student/results" label="تقييمات مسلّمة" value={ar(stats.done)} icon={<ClipboardList size={17} />} hint="اضغط تشوف كل محاولاتك" />
         <StatTile href="/app/student/points" label="نقاطي" value={ar(stats.points)} icon={<Flame size={17} />} hint="نقاط تحفيزية لا تغيّر درجاتك" />
       </div>
 
