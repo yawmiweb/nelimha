@@ -670,9 +670,9 @@ input.input[dir="ltr"] { text-align: left; }
 /* الشيب تحت الرقم في كل المربعات، مش جنبه — عشان الرقم ياخد مساحته وما يتزنقش */
 .st-trend-row { margin-top: 6px; display: flex; align-items: center; }
 .st-trend { display: inline-flex; align-items: center; gap: 4px; font-size: .68rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; line-height: 1.45; }
-.st-trend.up { background: var(--primary-soft); color: var(--accent-ink); }
-.st-trend.down { background: var(--accent-soft); color: #9a4b12; }
-.st-trend.flat { background: var(--line); color: var(--muted); }
+.st-trend.up { background: var(--surface-2); color: var(--muted); }
+.st-trend.down { background: var(--surface-2); color: var(--danger-ink); }
+.st-trend.flat { background: var(--surface-2); color: var(--muted); }
 
 /* المربع الإحصائي الثابت (بدون رابط) — نفس شكل المربعات القابلة للضغط */
 .stat-tile.static { cursor: default; }
@@ -2711,7 +2711,6 @@ html[data-theme="dark"] .bottom-nav a.active { color: var(--primary); }
 html[data-theme="dark"] .appbar-ticker { background: var(--primary-soft); color: #c3aaff; }
 /* حبر بنفسجي غامق على أسطح غامقة: بيبقى بنفسجي الخطة الفاتح */
 html[data-theme="dark"] .role-card-ico,
-html[data-theme="dark"] .st-trend.up,
 html[data-theme="dark"] .itm-ico,
 html[data-theme="dark"] .nrow-ico,
 html[data-theme="dark"] .nrow-act,
@@ -2725,7 +2724,6 @@ html[data-theme="dark"] .lec-map-count,
 html[data-theme="dark"] .ccard-price,
 html[data-theme="dark"] .ccard-price .money,
 html[data-theme="dark"] .ccard-price span { color: var(--primary); }
-html[data-theme="dark"] .st-trend.down { color: #ff9b95; }
 /* أخضر/أحمر الحالات على أسطح غامقة */
 html[data-theme="dark"] { --pos: #5fd39b; --neg: #ff9b95; }
 html[data-theme="dark"] .rpt-list li.ok svg,

@@ -112,7 +112,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
       <div className="card">
         <div className="card-head"><h3>الوضع</h3><Palette size={16} color="var(--accent)" /></div>
         <div className="card-body stack gap-8">
-          <p className="small muted">الوضع بيفضل زي ما تختاره على كل أجهزتك، والافتراضي فاتح.</p>
+          <p className="small muted">الوضع بيفضل زي ما تختاره على كل أجهزتك، والافتراضي يتبع النظام.</p>
           <form action={setThemeAction} className="stack gap-8">
             <label className="pref-row"><span className="small">فاتح</span><input type="radio" name="theme" value="light" defaultChecked={theme !== "dark" && theme !== "system"} /></label>
             <label className="pref-row"><span className="small">غامق</span><input type="radio" name="theme" value="dark" defaultChecked={theme === "dark"} /></label>

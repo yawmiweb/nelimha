@@ -27,8 +27,8 @@ export async function saveMyPrefsAction(formData: FormData) {
 
 /** اختيار الوضع (فاتح / غامق / يتبع النظام) — بيتحفظ في كوكي وبيتقرا قبل أول رسم. */
 export async function setThemeAction(formData: FormData) {
-  const theme = String(formData.get("theme") ?? "light");
-  const value = ["light", "dark", "system"].includes(theme) ? theme : "light";
+  const theme = String(formData.get("theme") ?? "system");
+  const value = ["light", "dark", "system"].includes(theme) ? theme : "system";
   const jar = await cookies();
   jar.set("nelimha_theme", value, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   revalidatePath("/app/settings");
