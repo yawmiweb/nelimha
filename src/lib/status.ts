@@ -7,7 +7,7 @@ export type StatusKey = "done" | "doing" | "todo" | "cancelled";
 export type StatusItem = { n: number; title: string; state: StatusKey; note?: string };
 export type StatusGroup = { title: string; items: StatusItem[] };
 
-export const STATUS_UPDATED_AT = "2026-12-17T16:48:00+02:00";
+export const STATUS_UPDATED_AT = "2026-12-17T16:52:00+02:00";
 
 export const STATUS_GROUPS: StatusGroup[] = [
   {
@@ -19,8 +19,8 @@ export const STATUS_GROUPS: StatusGroup[] = [
       { n: 4, title: "الشريط العلوي: الأيقونات متباعدة ومتوزعة على المساحة، والتاريخ يظهر على الكمبيوتر", state: "done", note: "الشريط العلوي متظبط على الكمبيوتر والموبايل." },
       { n: 5, title: "شيل جملة «للثانوية العامة والأزهر والبكالوريا» أو اكتبها بشكل أحسن في مكان مناسب", state: "todo", note: "جملة الصفحة الأولى لسه محتاجة تعديل." },
       { n: 6, title: "أغلفة ثابتة لكل قسم في المنصة زي اللي بعتهم", state: "todo", note: "أغلفة الأقسام لسه متعملتش." },
-      { n: 7, title: "الوضع الفاتح يكون هو الافتراضي مش يتبع النظام", state: "done", note: "المنصة بتفتح فاتحة افتراضيًا، والتبديل في إيدك." },
-      { n: 8, title: "زر تسجيل خروج ظاهر على شاشة الموبايل 390", state: "doing", note: "زر الخروج على الموبايل تحت التأكيد." },
+      { n: 7, title: "الوضع الفاتح يكون هو الافتراضي مش يتبع النظام", state: "done", note: "المنصة بتفتح فاتحة افتراضيًا، وفيه زر فاتح/غامق ظاهر في الشريط العلوي بيقلب الوضع فورًا ويفضل محفوظ." },
+      { n: 8, title: "زر تسجيل خروج ظاهر على شاشة الموبايل 390", state: "done", note: "زر الخروج ظاهر في الشريط العلوي على الموبايل، بنفس شكل باقي أيقونات الشريط." },
     ],
   },
   {

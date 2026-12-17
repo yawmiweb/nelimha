@@ -2805,6 +2805,10 @@ html[data-theme="dark"] .alert-danger { background: var(--danger-soft); border-c
 @media (max-width: 520px) { .wp-bar { padding: 0 8px 6px; } .wp-time { font-size: .68rem; } .wp-caption { font-size: .68rem; bottom: 6px; } }
 
 .appbar-logout { display: none; }
-.appbar-icon-btn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); display: grid; place-items: center; cursor: pointer; }
-.appbar-icon-btn:hover { color: var(--danger-ink); border-color: var(--danger); }
+/* أزرار الهيدر الأيقونية بنفس شكل الجرس والبحث: دايرة، نفس المقاس، نفس الحد، نفس التباعد */
+.appbar-icon-btn { width: var(--ab-btn); height: var(--ab-btn); padding: 0; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); display: grid; place-items: center; cursor: pointer; box-shadow: none; transition: color var(--dur-1) linear, border-color var(--dur-1) linear; }
+.appbar-icon-btn svg { width: var(--ab-icon); height: var(--ab-icon); }
+.appbar-icon-btn:hover { color: var(--ink); border-color: var(--role, var(--primary)); }
+.appbar-logout .appbar-icon-btn:hover { color: var(--danger-ink); border-color: var(--danger); }
+.appbar-theme { flex: 0 0 auto; }
 @media (max-width: 860px) { .appbar-logout { display: inline-flex; } }

@@ -547,6 +547,19 @@ export function get<T = any>(sql: string, ...params: any[]): T | undefined {
   return row;
 }
 
+/**
+ * دفعة قراءة: كل الاستعلامات بتروح لـTurso في طلب واحد بدل رحلة لكل واحد.
+ * بترجع مصفوفة نتائج بنفس ترتيب الاستعلامات، وكل نتيجة بنفس شكل all().
+ * للقراءة بس — أي كتابة تفضل من run() عشان تصفير الكاش.
+ */
+export function batch<T = any>(queries: { sql: string; params?: any[] }[]): T[][] {
+  if (!queries.length) return [];
+  if (!REMOTE) return queries.map((q) => localDb().prepare(q.sql).all(...(q.params ?? [])) as T[]);
+  ready();
+  const res = pipeline(queries.map((q) => ({ sql: q.sql, params: q.params ?? [] })));
+  return queries.map((_, i) => toObjects(res[i]) as T[]);
+}
+
 export function run(sql: string, ...params: any[]) {
   if (!REMOTE) return localDb().prepare(sql).run(...params);
   ready();

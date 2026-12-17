@@ -4,6 +4,7 @@ import { ar } from "@/lib/format";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { TableCards } from "./TableCards";
+import { ThemeToggle } from "./ThemeToggle";
 import { KashidaText } from "./KashidaText";
 import { Menu, X, LogOut, Bell, LifeBuoy, Search, Sparkles, Wallet, ChevronDown, UserRound, Eye } from "lucide-react";
 import {
@@ -114,6 +115,8 @@ export function AppFrame({
             </form>
             </div>
             <div className="appbar-zone appbar-end">
+            {/* تبديل فاتح/غامق مباشر في الهيدر — طلب المالك، ويحفظ الاختيار */}
+            <ThemeToggle />
             {/* على الموبايل الشريط الجانبي مدفون في القائمة، فزرار الخروج لازم يبقى ظاهر في الهيدر */}
             <form action="/api/auth/logout" method="post" className="appbar-logout">
               <button type="submit" className="appbar-icon-btn" aria-label="تسجيل الخروج" title="تسجيل الخروج">

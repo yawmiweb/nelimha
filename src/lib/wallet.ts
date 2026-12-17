@@ -2,7 +2,7 @@
  * محفظة الطالب: رصيد بالجنيه، شحن بطرق متظبطة بس، وشراء الكورس بيخصم ويسجّل فورًا.
  * كل حركة بتتسجل بطريقتها ومرجعها، وأرصدة المدرسين بتتحسب من نفس الحركات.
  */
-import { all, get, run, id, nowIso } from "@/lib/db";
+import { all, batch, get, run, id, nowIso } from "@/lib/db";
 
 export type WalletMethodKind = "fawry" | "instapay" | "vodafone_cash" | "etisalat_cash" | "paypal" | "bank" | "other";
 
@@ -340,6 +340,40 @@ export function setPayoutDay(day: number) {
 
 /** كل المدرسين بكشف واحد للصرف */
 export function settlementList() {
+  // كل الأرقام في أربع استعلامات متجمّعة بدل استعلامين لكل مدرس (كان N+1).
   const teachers = all<any>(`SELECT u.id, u.full_name FROM users u JOIN user_roles r ON r.user_id = u.id AND r.role = 'teacher' ORDER BY u.full_name LIMIT 100`);
-  return teachers.map((t) => ({ ...t, ...ownerStatement(t.id) }));
+  if (!teachers.length) return [];
+  const ids = teachers.map((t) => t.id);
+  const ph = ids.map(() => "?").join(",");
+  const [sales, payouts, settings] = batch<any>([
+    { sql: `SELECT * FROM sales WHERE owner_user_id IN (${ph}) ORDER BY created_at DESC`, params: ids },
+    { sql: `SELECT * FROM payouts WHERE owner_user_id IN (${ph}) ORDER BY created_at DESC`, params: ids },
+    { sql: `SELECT * FROM money_settings WHERE user_id IN (${ph})`, params: ids },
+  ]);
+  const byOwner = <T extends { owner_user_id: string }>(rows: T[], id: string) => rows.filter((r) => r.owner_user_id === id);
+  const settingsById = new Map(settings.map((r: any) => [r.user_id, r]));
+  return teachers.map((t) => {
+    const s = byOwner(sales, t.id);
+    const p = byOwner(payouts, t.id);
+    const walletGross = s.filter((r) => r.source === "wallet").reduce((n, r) => n + Number(r.amount_cents), 0);
+    const walletCommission = s.filter((r) => r.source === "wallet").reduce((n, r) => n + Number(r.commission_cents), 0);
+    const directGross = s.filter((r) => r.source === "direct").reduce((n, r) => n + Number(r.amount_cents), 0);
+    const directDebt = s.filter((r) => r.source === "direct" && r.commission_status === "accrued").reduce((n, r) => n + Number(r.commission_cents), 0);
+    const paidNet = p.reduce((n, x) => n + Number(x.net_cents || x.amount_cents), 0);
+    const deducted = p.reduce((n, x) => n + Number(x.deduction_cents || 0), 0);
+    const credit = walletGross - walletCommission;
+    const owedToTeacher = credit - paidNet;
+    const owedToPlatform = Math.max(0, directDebt - deducted);
+    const ms: any = settingsById.get(t.id);
+    return {
+      ...t, rows: s, payouts: p, walletGross, walletCommission, directGross, directDebt,
+      credit, paidNet, deducted, owedToTeacher, owedToPlatform, net: owedToTeacher - owedToPlatform,
+      money: {
+        commission_rate: ms?.commission_rate ?? moneySetting("commission_default"),
+        plan: ms?.plan ?? "free",
+        monthly_fee_cents: ms?.monthly_fee_cents ?? moneySetting("direct_monthly_cents"),
+        direct_payments: ms?.direct_payments ?? 0,
+      },
+    };
+  });
 }
