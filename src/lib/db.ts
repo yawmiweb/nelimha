@@ -217,14 +217,14 @@ function ensureDemoIsolation() {
 // الوحدات والمحاضرات والأقسام بقت مجلدات، والعناصر بقت أوراق. مرة واحدة لكل معرّف قديم.
 function ensureContentTree() {
   try {
-    const legacy = pipeline([{ sql: "SELECT id FROM content_nodes WHERE legacy_id IS NOT NULL LIMIT 1", params: [] }])[0]?.rows ?? [];
+    const legacy = toObjects(pipeline([{ sql: "SELECT id FROM content_nodes WHERE legacy_id IS NOT NULL LIMIT 1", params: [] }])[0]);
     if (legacy.length) return;
-    const units = pipeline([{ sql: "SELECT * FROM course_units ORDER BY course_id, position", params: [] }])[0]?.rows ?? [];
-    const lectures = pipeline([{ sql: "SELECT l.*, u.course_id, u.id AS unit_id FROM lectures l JOIN course_units u ON u.id = l.unit_id ORDER BY l.position", params: [] }])[0]?.rows ?? [];
-    const sections = pipeline([{ sql: "SELECT s.*, l.id AS lecture_id, l.unit_id, u.course_id FROM lecture_sections s JOIN lectures l ON l.id = s.lecture_id JOIN course_units u ON u.id = l.unit_id ORDER BY s.position", params: [] }])[0]?.rows ?? [];
-    const items = pipeline([{ sql: `SELECT ci.*, ls.id AS section_id, ls.lecture_id, l.unit_id, u.course_id FROM content_items ci
+    const units = toObjects(pipeline([{ sql: "SELECT * FROM course_units ORDER BY course_id, position", params: [] }])[0]);
+    const lectures = toObjects(pipeline([{ sql: "SELECT l.*, u.course_id, u.id AS unit_id FROM lectures l JOIN course_units u ON u.id = l.unit_id ORDER BY l.position", params: [] }])[0]);
+    const sections = toObjects(pipeline([{ sql: "SELECT s.*, l.id AS lecture_id, l.unit_id, u.course_id FROM lecture_sections s JOIN lectures l ON l.id = s.lecture_id JOIN course_units u ON u.id = l.unit_id ORDER BY s.position", params: [] }])[0]);
+    const items = toObjects(pipeline([{ sql: `SELECT ci.*, ls.id AS section_id, ls.lecture_id, l.unit_id, u.course_id FROM content_items ci
         JOIN lecture_sections ls ON ls.id = ci.section_id JOIN lectures l ON l.id = ls.lecture_id
-        JOIN course_units u ON u.id = l.unit_id ORDER BY ci.position`, params: [] }])[0]?.rows ?? [];
+        JOIN course_units u ON u.id = l.unit_id ORDER BY ci.position`, params: [] }])[0]);
     const now = new Date().toISOString();
     const stmts: { sql: string; params: any[] }[] = [];
     const nodeId = (legacyId: string) => `nod_${String(legacyId).replace(/[^a-zA-Z0-9]/g, "").slice(0, 24)}`;
