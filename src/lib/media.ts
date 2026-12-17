@@ -6,7 +6,11 @@ import type { AssetRow } from "./access";
 
 export const UPLOAD_DIR = process.env.UPLOAD_DIR ?? path.join(process.cwd(), "data", "uploads");
 const MAX_BYTES = 40 * 1024 * 1024;
-const BLOB_MAX_BYTES = 6 * 1024 * 1024;
+// المستندات والصور (إثبات تحويل، مستند هوية، صورة بروفايل) بتتخزن في قاعدة البيانات
+// بالحجم الكامل، عشان تعيش بعد أي إعادة نشر. الفيديو والصوت لسه على القرص بس
+// لحد ما نقرر نشيلهم قاعدة البيانات كمان (حجمهم كبير وبياكل من حدود الخطة).
+const BLOB_MAX_BYTES = MAX_BYTES;
+const BLOB_KINDS = ["pdf", "png", "jpg", "webp"];
 
 const KIND_BY_EXT: Record<string, { mime: string; kind: string }> = {
   pdf: { mime: "application/pdf", kind: "pdf" },
@@ -56,7 +60,7 @@ export function saveBuffer(buf: Buffer, opts: SaveOptions): AssetRow {
   // لازم بعد صف media_assets: media_blobs عنده مفتاح خارجي عليه، والكتابة قبله
   // كانت بتفشل بـ FOREIGN KEY constraint failed — وده كان بيضيّع كل ملف مرفوع
   // مع أول إعادة نشر.
-  if (buf.length <= BLOB_MAX_BYTES) {
+  if (buf.length <= BLOB_MAX_BYTES && BLOB_KINDS.includes(sniffed)) {
     try { run(`INSERT OR REPLACE INTO media_blobs (asset_id, data) VALUES (?, ?)`, assetId, buf); }
     catch (e: any) { console.error("blob-save-failed", assetId, buf.length, e?.message ?? e); }
   }

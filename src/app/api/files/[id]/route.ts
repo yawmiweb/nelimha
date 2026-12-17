@@ -12,7 +12,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
   if (!canAccessAsset(user, asset)) return new NextResponse("غير مصرح بالوصول لهذا الملف", { status: 403 });
   // لو الملف مش على القرص (إعادة نشر على استضافة بلا قرص ثابت) بنقراه من قاعدة البيانات.
   const blob = fs.existsSync(asset.storage_path) ? null : get<{ data: Buffer }>(`SELECT data FROM media_blobs WHERE asset_id = ?`, id)?.data ?? null;
-  if (!fs.existsSync(asset.storage_path) && !blob) return new NextResponse("الملف غير متاح على الخادم", { status: 410 });
+  if (!fs.existsSync(asset.storage_path) && !blob) return new NextResponse("الملف غير موجود", { status: 404 });
 
   const size = blob ? blob.length : fs.statSync(asset.storage_path).size;
   const range = req.headers.get("range");

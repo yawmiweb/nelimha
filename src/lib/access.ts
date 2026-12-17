@@ -128,12 +128,6 @@ export function getAsset(assetId: string): AssetRow | undefined {
 export function canAccessAsset(user: SessionUser | null, asset: AssetRow | undefined): boolean {
   if (!asset) return false;
   if (!user) return asset.access_policy === "public";
-  // جلسة تجريبية: ممنوع تشوف أي مستند حقيقي. مسموح لها بمستندات حسابات demo بس.
-  if (user.is_demo) {
-    if (!asset.owner_user_id) return false;
-    const owner = get<any>(`SELECT is_demo FROM users WHERE id = ?`, asset.owner_user_id);
-    return Number(owner?.is_demo ?? 0) === 1;
-  }
   if (asset.access_policy === "public") return true;
   if (hasRole(user, "admin")) return true;
   if (asset.owner_user_id === user.id) return true;
