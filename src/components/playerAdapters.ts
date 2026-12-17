@@ -57,7 +57,8 @@ function youtubeAdapter(host: HTMLElement, videoId: string, opts: { start: numbe
           // وكده قائمة يوتيوب اليمنى (نسخ لينك الفيديو / كود التضمين) مش بتوصل للطالب.
           try {
             // الإطار بياخد مقاسه الافتراضي 640×360؛ بنخليه يملأ المشغّل بتاعنا بالظبط.
-            const f = host.querySelector("iframe");
+            // YT.Player بيستبدل العنصر اللي بنمرّره بالإطار، فمش بنلاقيه جوه host.
+            const f = (e.target.getIframe?.() as HTMLIFrameElement | undefined) ?? host.querySelector("iframe");
             if (f) {
               f.style.pointerEvents = "none";
               f.style.position = "absolute";
