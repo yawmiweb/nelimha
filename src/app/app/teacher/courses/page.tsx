@@ -39,9 +39,7 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
               <span className="course-main">
                 <span className="course-title">{c.title}</span>
                 <span className="course-meta">
-                  {c.subject_name ?? "بدون مادة"}
-                  {c.grade_name ? ` · ${c.grade_name}` : ""}
-                  {" · "}{money(c.price_cents)}{" · "}{ar(c.students)} طالب
+                  {[c.grade_name ?? c.subject_name, money(c.price_cents), `${ar(c.students)} طالب`].filter(Boolean).join(" · ")}
                 </span>
               </span>
               <span className="course-side">
