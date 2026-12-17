@@ -183,3 +183,22 @@ export function lockedIds(nodes: TreeNode[], ctx: LockCtx): Set<string> {
   }
   return locked;
 }
+
+/** الأوراق بالترتيب جوه مجلد (وبنزول في المجلدات اللي جواه). */
+export function leavesUnder(nodes: TreeNode[], folderId: string | null): TreeNode[] {
+  const out: TreeNode[] = [];
+  const walk = (pid: string | null) => {
+    for (const n of childrenOf(nodes, pid)) {
+      if (n.kind === "folder") walk(n.id);
+      else out.push(n);
+    }
+  };
+  walk(folderId);
+  return out;
+}
+
+/** مكان التوقف اللي الطالب سابه في عنصر. */
+export function nodePosition(userId: string, nodeId: string): number {
+  const row = get<any>(`SELECT seconds FROM content_node_positions WHERE user_id = ? AND node_id = ?`, userId, nodeId);
+  return Number(row?.seconds ?? 0);
+}

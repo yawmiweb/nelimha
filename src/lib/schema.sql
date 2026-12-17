@@ -225,6 +225,12 @@ CREATE TABLE IF NOT EXISTS content_node_completions (
   completed_at TEXT NOT NULL,
   UNIQUE (user_id, node_id)
 );
+CREATE TABLE IF NOT EXISTS content_node_positions (
+  id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  node_id TEXT NOT NULL REFERENCES content_nodes(id) ON DELETE CASCADE,
+  seconds INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL,
+  UNIQUE (user_id, node_id)
+);
 CREATE TABLE IF NOT EXISTS enrollments (
   id TEXT PRIMARY KEY, course_id TEXT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
   student_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

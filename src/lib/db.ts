@@ -141,6 +141,9 @@ function ensureColumns() {
   try { pipeline([{ sql: `CREATE TABLE IF NOT EXISTS content_node_completions (
       id TEXT PRIMARY KEY, user_id TEXT NOT NULL, node_id TEXT NOT NULL, completed_at TEXT NOT NULL,
       UNIQUE (user_id, node_id))`, params: [] }]); } catch {}
+  try { pipeline([{ sql: `CREATE TABLE IF NOT EXISTS content_node_positions (
+      id TEXT PRIMARY KEY, user_id TEXT NOT NULL, node_id TEXT NOT NULL, seconds INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL, UNIQUE (user_id, node_id))`, params: [] }]); } catch {}
   for (const sql of [
     `ALTER TABLE content_nodes ADD COLUMN lock_on TEXT`,
     `ALTER TABLE content_nodes ADD COLUMN lock_ref TEXT`,

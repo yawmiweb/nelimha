@@ -2393,3 +2393,40 @@ button.tree-link:hover { background: #fff; }
   .tree-kids { margin-inline-start: 8px; padding-inline-start: 8px; }
   .tree-verb { padding: 4px 10px; }
 }
+
+/* v44 — صفحة مشاهدة العنصر: عمود واحد هادي */
+.watch-head { display: flex; flex-direction: column; gap: 6px; padding: 6px 2px 18px; }
+.watch-brand { font-size: .74rem; font-weight: 700; color: var(--accent); }
+.watch-title { margin: 0; font-size: clamp(1.4rem, 2.4vw, 1.9rem); font-weight: 900; line-height: 1.25; }
+.watch-sub { margin: 0; font-size: .84rem; color: var(--muted); }
+.watch-back-row { margin-top: 10px; }
+.watch-back { gap: 6px; }
+.watch-stage { display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; }
+.watch-frame { position: relative; background: #17121f; border-radius: 20px; padding: 14px; box-shadow: var(--shadow-sm); }
+.watch-frame-chip {
+  position: absolute; top: 24px; inset-inline-start: 26px; z-index: 2;
+  background: rgba(23,18,31,.72); color: #fff; font-size: .74rem; font-weight: 600;
+  padding: 5px 12px; border-radius: 999px; backdrop-filter: blur(6px);
+}
+.watch-iframe, .watch-video { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; display: block; background: #000; }
+.watch-card { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+.watch-card-head { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.watch-card-title { margin: 0; font-size: 1.08rem; font-weight: 700; }
+.watch-card-sub { margin: 0; font-size: .82rem; color: var(--muted); }
+.watch-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .watch-frame { padding: 8px; border-radius: 16px; }
+  .watch-frame-chip { top: 16px; inset-inline-start: 16px; font-size: .68rem; }
+  .watch-card { padding: 16px; }
+}
+
+/* v45 — شريط تقدم العناصر + زر العنصر اللي بعده */
+.watch-progress { display: flex; flex-direction: column; gap: 8px; padding: 0 2px 14px; }
+.watch-progress-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .8rem; }
+.watch-progress-label { color: var(--muted); font-weight: 600; }
+.watch-progress-count { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.watch-progress-bar { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.watch-progress-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.watch-next { align-self: flex-start; }
+.watch-embed { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
+.watch-embed-inner, .watch-embed iframe { width: 100%; height: 100%; border: 0; display: block; }

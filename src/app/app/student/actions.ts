@@ -158,3 +158,13 @@ export async function markNodeCompleteAction(formData: FormData) {
   revalidatePath(`/app/student/courses/${courseId}/content`);
   redirect(`/app/student/courses/${courseId}/node/${nodeId}`);
 }
+
+/** حفظ مكان التوقف في الفيديو لكل طالب. */
+export async function saveNodePositionAction(courseId: string, nodeId: string, seconds: number) {
+  const user = await requireUser();
+  const node = get<any>(`SELECT id FROM content_nodes WHERE id = ? AND course_id = ?`, nodeId, courseId);
+  if (!node) return;
+  run(`INSERT INTO content_node_positions (id, user_id, node_id, seconds, updated_at) VALUES (?,?,?,?,?)
+       ON CONFLICT (user_id, node_id) DO UPDATE SET seconds = excluded.seconds, updated_at = excluded.updated_at`,
+    id("cnp"), user.id, nodeId, Math.max(0, Math.floor(seconds || 0)), nowIso());
+}
