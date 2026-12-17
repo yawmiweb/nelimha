@@ -13,7 +13,7 @@ import {
   publishAssessmentAction, saveAnswerKeyAction, saveAssessmentSettingsAction, splitQuestionAction, uploadAssessmentPdfAction,
   uploadAssessmentImagesAction,
 } from "../../actions";
-import { countN, fmtDateTime } from "@/lib/format";
+import { ar, countN, fmtDateTime } from "@/lib/format";
 import { StyledSelect } from "@/components/StyledSelect";
 
 const KEYS = [["a", "أ"], ["b", "ب"], ["c", "ج"], ["d", "د"]];
@@ -59,7 +59,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
 
       <div className="grid-kpi" style={{ marginBottom: 14 }}>
         <div className="kpi"><span className="kpi-label">الحالة</span><span className="kpi-value" style={{ fontSize: "1.1rem" }}><StatusBadge value={assessment.status} /></span></div>
-        <div className="kpi"><span className="kpi-label">مفتاح الإجابة</span><span className="kpi-value" style={{ fontSize: "1.4rem" }}>{keyed} / {questions.length}</span></div>
+        <div className="kpi"><span className="kpi-label">مفتاح الإجابة</span><span className="kpi-value" style={{ fontSize: "1.4rem" }}>{ar(keyed)} من {ar(questions.length)}</span></div>
         <div className="kpi"><span className="kpi-label">المحاولات المسلّمة</span><span className="kpi-value" style={{ fontSize: "1.4rem" }}>{attemptsCount}</span></div>
         <div className="kpi"><span className="kpi-label">نُشر في</span><span className="kpi-value" style={{ fontSize: ".9rem" }}>{assessment.published_at ? fmtDateTime(assessment.published_at) : "لم يُنشر"}</span></div>
       </div>
@@ -87,7 +87,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
             </form>
             <form action={uploadAssessmentImagesAction} className="stack gap-8" style={{ marginTop: 12 }}>
               <input type="hidden" name="assessmentId" value={id} />
-              <input className="input" type="file" name="files" multiple accept="image/*,application/pdf" required />
+              <FilePick name="files" multiple accept="image/*,application/pdf" label="اختار الصور أو ملف PDF" hint="مفيش ملف مختار" required />
               <div className="row gap-8 wrap">
                 <SubmitButton className="btn btn-primary btn-sm" pendingText="جارٍ تحويل الصور…">رفع الصور وتحويلها أسئلة</SubmitButton>
                 <span className="xs muted">تقدر تختار عشرين صورة مرة واحدة.</span>
