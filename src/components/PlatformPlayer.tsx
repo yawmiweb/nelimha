@@ -69,7 +69,8 @@ export function PlatformPlayer({
   const toggle = useCallback(() => {
     const v = videoRef.current;
     if (!v) return;
-    if (v.paused) v.play().catch(() => setFailed(true));
+    // رفض المتصفح للتشغيل التلقائي مش خطأ في الفيديو — بنسيب الحالة زي ما هي.
+    if (v.paused) void v.play().catch(() => {});
     else v.pause();
     wake();
   }, [wake]);
