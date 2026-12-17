@@ -3084,3 +3084,19 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .pct-chips { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .pct-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; font-size: .72rem; color: var(--muted); white-space: nowrap; }
 .pct-chip b, .pct-chip span { color: var(--ink-2); font-weight: 700; }
+/* v35 — زرار + لإضافة عناصر المحاضرة: فولدر/فيديو/واجب/امتحان/ملف */
+.add-node { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.add-node-btn { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 7px 14px; border-radius: 999px; border: 1.5px dashed var(--line-2, #ded4c6); background: var(--card); color: var(--ink-2); font-size: .8rem; font-weight: 800; }
+.add-node-btn:hover, .add-node-btn.open { border-style: solid; border-color: var(--primary); color: var(--primary-600); }
+.add-node-menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+.add-node-opt { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 11px; background: var(--card); border: 1px solid var(--line); color: var(--ink); }
+.add-node-opt:hover, .add-node-opt.active { border-color: var(--primary); }
+.add-node-ic { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary-600); flex: 0 0 auto; }
+.add-node-txt { display: flex; flex-direction: column; min-width: 0; }
+.add-node-txt b { font-size: .82rem; }
+.add-node-txt small { font-size: .68rem; color: var(--muted); }
+.add-node-cancel { grid-column: 1 / -1; justify-self: start; font-size: .75rem; color: var(--muted); padding: 2px 4px; }
+.add-node-form { display: grid; gap: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+.add-node-form .field { gap: 4px; }
+.add-node-form .btn { justify-self: start; }
+@media (min-width: 720px) { .add-node-form { grid-template-columns: 1fr 1fr; align-items: end; } .add-node-form .btn { grid-column: 1 / -1; } }

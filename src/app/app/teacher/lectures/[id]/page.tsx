@@ -16,7 +16,7 @@ import { ar, countN, fmtDate, fmtDateTime, fmtRelative, pct } from "@/lib/format
 import { StyledSelect } from "@/components/StyledSelect";
 import { SettingsSheet } from "@/components/SettingsSheet";
 import {
-  Play, FileText, Image as ImageIcon, Link2, ClipboardCheck, Megaphone,
+  Play, FileText, Image as ImageIcon, Link2, ClipboardCheck, Megaphone, Plus, FolderPlus,
 } from "lucide-react";
 
 const TYPES: [string, string][] = [
@@ -79,7 +79,7 @@ function ruleSentence(rule: ReturnType<typeof getRule>) {
   return parts.join(rule.mode === "any" ? " أو " : " و ");
 }
 
-export default async function LectureEditor({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
+export default async function LectureEditor({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string; add?: string; sec?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
   const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], `/app/teacher/lectures/${id}`);
@@ -321,28 +321,97 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                   );
                 })}
 
-                <details className="el-add">
-                  <summary className="btn btn-outline btn-sm el-add-btn">إضافة عنصر للقسم</summary>
-                  <form action={addItemAction} className="form-grid cols-2" style={{ background: "var(--surface-2)", padding: 12, borderRadius: 12, marginTop: 8 }}>
-                    <input type="hidden" name="sectionId" value={s.id} />
-                    <label className="field"><span className="label">نوع العنصر</span>
-                      <StyledSelect className="select" name="type" defaultValue="video_youtube">
-                        {TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                      </StyledSelect>
-                    </label>
-                    <label className="field"><span className="label">العنوان</span><input className="input" name="title" required placeholder="عنوان العنصر" /></label>
-                    <label className="field"><span className="label">رابط (يوتيوب/خارجي)</span><input className="input" name="url" placeholder="https://youtube.com/watch?v=..." /></label>
-                    <label className="field"><span className="label">ملف (PDF/صورة/فيديو)</span><FilePick name="file" accept=".pdf,image/*,video/mp4,video/webm" label="اختار ملف" /></label>
-                    <label className="field"><span className="label">نص التعليمات (للإعلان)</span><input className="input" name="body" /></label>
-                    <label className="field"><span className="label">نوع التقييم (لو اخترت واجب/امتحان)</span>
-                      <StyledSelect className="select" name="kind" defaultValue="homework"><option value="homework">واجب</option><option value="exam">امتحان</option><option value="practice">تدريب</option></StyledSelect>
-                    </label>
-                    <label className="field"><span className="label">قالب الحل</span>
-                      <StyledSelect className="select" name="template" defaultValue="classic"><option value="classic">كلاسيكي</option><option value="compact">مختصر</option><option value="focus">تركيز</option></StyledSelect>
-                    </label>
-                    <div className="field" style={{ justifyContent: "end" }}><SubmitButton className="btn btn-primary btn-sm">إضافة العنصر</SubmitButton></div>
-                  </form>
-                </details>
+                <div className="add-node" id={`add-${s.id}`}>
+                  <Link
+                    href={`/app/teacher/lectures/${lecture.id}?add=menu&sec=${s.id}#add-${s.id}`}
+                    scroll={false}
+                    className={`add-node-btn${sp.add && sp.sec === s.id ? " open" : ""}`}
+                  >
+                    <Plus size={15} /> إضافة
+                  </Link>
+
+                  {sp.add && sp.sec === s.id ? (
+                    <div className="add-node-menu">
+                      {([
+                        ["folder", "فولدر", "قسم جديد جوه المحاضرة", <FolderPlus key="f" size={16} />],
+                        ["video", "فيديو", "رابط أو ملف فيديو", <Play key="v" size={16} />],
+                        ["homework", "واجب", "تقييم بيتحل في ميعاده", <ClipboardCheck key="h" size={16} />],
+                        ["exam", "امتحان", "تقييم بدرجة ونجاح", <FileText key="e" size={16} />],
+                        ["file", "ملف", "PDF أو رابط خارجي", <Link2 key="l" size={16} />],
+                      ] as [string, string, string, any][]).map(([key, label, hint, icon]) => (
+                        <Link
+                          key={key}
+                          href={`/app/teacher/lectures/${lecture.id}?add=${key}&sec=${s.id}#add-${s.id}`}
+                          scroll={false}
+                          className={`add-node-opt${sp.add === key ? " active" : ""}`}
+                        >
+                          <span className="add-node-ic">{icon}</span>
+                          <span className="add-node-txt"><b>{label}</b><small>{hint}</small></span>
+                        </Link>
+                      ))}
+                      <Link href={`/app/teacher/lectures/${lecture.id}#add-${s.id}`} scroll={false} className="add-node-cancel">إلغاء</Link>
+                    </div>
+                  ) : null}
+
+                  {sp.add === "folder" && sp.sec === s.id ? (
+                    <form action={addSectionAction} className="add-node-form">
+                      <input type="hidden" name="lectureId" value={lecture.id} />
+                      <label className="field"><span className="label">اسم الفولدر</span>
+                        <input className="input" name="title" placeholder="مثال: الشرح" autoFocus />
+                      </label>
+                      <SubmitButton className="btn btn-primary btn-sm">اعمل الفولدر</SubmitButton>
+                    </form>
+                  ) : null}
+
+                  {sp.add === "video" && sp.sec === s.id ? (
+                    <form action={addItemAction} className="add-node-form">
+                      <input type="hidden" name="sectionId" value={s.id} />
+                      <label className="field"><span className="label">الفيديو منين؟</span>
+                        <StyledSelect className="select" name="type" defaultValue="video_youtube">
+                          <option value="video_youtube">رابط يوتيوب</option>
+                          <option value="video_file">ملف فيديو مرفوع</option>
+                        </StyledSelect>
+                      </label>
+                      <label className="field"><span className="label">العنوان</span><input className="input" name="title" placeholder="اسم الفيديو" /></label>
+                      <label className="field"><span className="label">الرابط</span><input className="input" name="url" placeholder="https://youtube.com/watch?v=..." /></label>
+                      <label className="field"><span className="label">أو ارفع ملف</span><FilePick name="file" accept="video/mp4,video/webm" label="اختار فيديو" /></label>
+                      <SubmitButton className="btn btn-primary btn-sm">ضيف الفيديو</SubmitButton>
+                    </form>
+                  ) : null}
+
+                  {(sp.add === "homework" || sp.add === "exam") && sp.sec === s.id ? (
+                    <form action={addItemAction} className="add-node-form">
+                      <input type="hidden" name="sectionId" value={s.id} />
+                      <input type="hidden" name="type" value="assessment" />
+                      <input type="hidden" name="kind" value={sp.add} />
+                      <label className="field"><span className="label">اسم {sp.add === "exam" ? "الامتحان" : "الواجب"}</span>
+                        <input className="input" name="title" placeholder={sp.add === "exam" ? "مثال: امتحان المحاضرة الأولى" : "مثال: واجب المحاضرة الأولى"} />
+                      </label>
+                      <label className="field"><span className="label">قالب الحل</span>
+                        <StyledSelect className="select" name="template" defaultValue="classic">
+                          <option value="classic">كلاسيكي</option><option value="compact">مختصر</option><option value="focus">تركيز</option>
+                        </StyledSelect>
+                      </label>
+                      <SubmitButton className="btn btn-primary btn-sm">{sp.add === "exam" ? "اعمل الامتحان" : "اعمل الواجب"}</SubmitButton>
+                    </form>
+                  ) : null}
+
+                  {sp.add === "file" && sp.sec === s.id ? (
+                    <form action={addItemAction} className="add-node-form">
+                      <input type="hidden" name="sectionId" value={s.id} />
+                      <label className="field"><span className="label">نوع الملف</span>
+                        <StyledSelect className="select" name="type" defaultValue="pdf">
+                          <option value="pdf">ملف PDF مرفوع</option>
+                          <option value="link">رابط خارجي</option>
+                        </StyledSelect>
+                      </label>
+                      <label className="field"><span className="label">العنوان</span><input className="input" name="title" placeholder="اسم الملف" /></label>
+                      <label className="field"><span className="label">الرابط (لو اخترت رابط خارجي)</span><input className="input" name="url" placeholder="https://..." /></label>
+                      <label className="field"><span className="label">أو ارفع ملف</span><FilePick name="file" accept=".pdf,image/*" label="اختار ملف" /></label>
+                      <SubmitButton className="btn btn-primary btn-sm">ضيف الملف</SubmitButton>
+                    </form>
+                  ) : null}
+                </div>
               </div>
             </section>
           );
