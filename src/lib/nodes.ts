@@ -280,20 +280,11 @@ export function lectureLockReason(lectureId: string, studentId?: string | null):
   ).map((r) => r.id as string);
   const myIdx = order.indexOf(lectureId);
   if (myIdx <= 0) return null;
-  const prevLectureId = order[myIdx - 1];
-  const prevNodes = all<any>(
-    `SELECT n.* FROM lecture_nodes n WHERE n.is_visible = 1 AND n.lecture_id = ? ORDER BY n.position, n.created_at`,
-    prevLectureId
-  );
-  const lastPrev = prevNodes.length ? prevNodes[prevNodes.length - 1] : null;
-  if (!lastPrev) return null;
-  const done = lastPrev.content_item_id
-    ? !!get<any>(`SELECT 1 AS x FROM content_completions WHERE user_id = ? AND content_item_id = ?`, studentId, lastPrev.content_item_id)
-    : lastPrev.assessment_id
-      ? !!get<any>(`SELECT 1 AS x FROM assessment_attempts WHERE student_user_id = ? AND assessment_id = ? AND status <> 'in_progress'`, studentId, lastPrev.assessment_id)
-      : true;
-  if (done) return null;
-  const title = cleanTitle(lastPrev.title);
+  // آخر عقدة في المحاضرة اللي قبلها — بنفس منطق شجرة المحاضرة (بما فيها الأقسام)
+  const prevTree = lectureTree(order[myIdx - 1], studentId);
+  const lastPrev = prevTree.length ? prevTree[prevTree.length - 1] : null;
+  if (!lastPrev || lastPrev.done) return null;
+  const title = lastPrev.title;
   return lastPrev.type === "exam" ? `حل امتحان «${title}» الأول عشان تفتح`
     : lastPrev.type === "homework" ? `سلّم «${title}» الأول عشان تفتح`
     : `خلّص «${title}» الأول عشان تفتح`;
