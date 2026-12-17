@@ -1,5 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+
+// أرقام عربية-هندية زي باقي المنصة، والعلامة نفسها صغيرة وشفافة
+const arDigits = (v: string) => String(v).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 import { EyeOff, ShieldAlert } from "lucide-react";
 
 /**
@@ -19,7 +22,7 @@ export function Protected({
   const [blackout, setBlackout] = useState(false);
   const [devOpen, setDevOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [mark, setMark] = useState({ top: "6%", left: "62%", visible: true });
+  const [mark, setMark] = useState<{ top?: string; bottom?: string; left?: string; right?: string; visible: boolean }>({ bottom: "16%", left: "6%", visible: true });
 
   const pauseAll = useCallback(() => {
     document.querySelectorAll<HTMLMediaElement>("video,audio").forEach((m) => { try { m.pause(); } catch {} });
@@ -27,22 +30,27 @@ export function Protected({
     try { window.dispatchEvent(new Event("nelimha:pauseall")); } catch {}
   }, []);
 
-  // العلامة المائية المتحركة
+  // العلامة المائية المتحركة: ٥ ثواني ظاهرة بتتنقل بين مكانين (~٢ ثانية كل واحد)،
+  // ٣ ثواني مخفية، وبعدين ترجع في مكان تالت — وهكذا طول ما المحتوى شغال.
+  // الأماكن كلها في الهوامش والثلث السفلي، بعيدة عن النص والترجمة ونص الشاشة.
   useEffect(() => {
     const spots = [
-      { top: "4%", left: "64%" }, { top: "38%", left: "6%" }, { top: "62%", left: "70%" },
-      { top: "12%", left: "8%" }, { top: "72%", left: "18%" }, { top: "46%", left: "74%" },
+      { bottom: "16%", left: "6%" }, { bottom: "27%", right: "7%" }, { bottom: "11%", left: "34%" },
+      { bottom: "21%", right: "22%" }, { bottom: "13%", right: "6%" }, { bottom: "30%", left: "8%" },
     ];
     let i = 0;
-    let hideTimer: number | undefined;
-    const cycle = () => {
-      setMark({ ...spots[i % spots.length], visible: true });
-      i += 1;
-      hideTimer = window.setTimeout(() => setMark((m) => ({ ...m, visible: false })), 3000);
+    let t1: number | undefined, t2: number | undefined, t3: number | undefined;
+    const step = () => {
+      const first = spots[i % spots.length];
+      const second = spots[(i + 1) % spots.length];
+      i += 2;
+      setMark({ ...first, visible: true });
+      t1 = window.setTimeout(() => setMark({ ...second, visible: true }), 2000);
+      t2 = window.setTimeout(() => setMark((m) => ({ ...m, visible: false })), 5000);
+      t3 = window.setTimeout(step, 8000);
     };
-    cycle();
-    const id = window.setInterval(cycle, 6500);
-    return () => { window.clearInterval(id); if (hideTimer) window.clearTimeout(hideTimer); };
+    step();
+    return () => { [t1, t2, t3].forEach((t) => { if (t) window.clearTimeout(t); }); };
   }, []);
 
   // التعطيل + التعتيم
@@ -113,12 +121,12 @@ export function Protected({
           <span
             className="wm-item"
             style={{
-              top: mark.top, left: mark.left,
-              opacity: mark.visible ? 0.7 : 0,
+              top: mark.top, bottom: mark.bottom, left: mark.left, right: mark.right,
+              opacity: mark.visible ? 0.55 : 0,
               transition: "opacity .9s ease",
             }}
           >
-            {watermark}
+            {arDigits(watermark)}
           </span>
         </div>
         {blackout ? (

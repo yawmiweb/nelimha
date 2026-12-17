@@ -41,7 +41,7 @@ export default async function StudentNodePage({ params, searchParams }: {
   let payload: any = {};
   try { payload = JSON.parse(node.payload_json ?? "{}"); } catch { payload = {}; }
   const autoplay = sp.play === "1";
-  const watermark = `${(user as any).full_name ?? ""} · ${(user as any).phone ?? ""}`;
+  const watermark = `${String((user as any).full_name ?? "").split(" ")[0]} · ${(user as any).phone ?? ""}`;
   const startAt = nodePosition(user.id, node.id);
   const siblings = leavesUnder(nodes, node.parent_id);
   const pos = siblings.findIndex((x) => x.id === node.id);
