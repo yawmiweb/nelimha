@@ -2726,3 +2726,9 @@ html[data-theme="dark"] .pill.warn { background: var(--danger-soft); color: #ffb
 /* زر الغلاف على البانر البنفسجي: أبيض بحبر بنفسجي غامق زي الفاتح */
 html[data-theme="dark"] .pcover-cta { background: #fff; color: #4a2bb0; }
 html[data-theme="dark"] .pcover-cta:hover { background: #f3ecff; color: #3d1f96; }
+/* عناصر القائمة الجانبية: الرمادي الغامق مش مقروء على خلفية غامقة */
+html[data-theme="dark"] .rail-item { color: var(--ink-2); }
+html[data-theme="dark"] .rail-item:hover { background: var(--surface-2); color: var(--primary); }
+html[data-theme="dark"] .rail-item.active { background: linear-gradient(160deg, #a98bff, #8859ff); color: #fff; }
+html[data-theme="dark"] .rail > div:last-child .rail-item { color: var(--ink-2); }
+html[data-theme="dark"] .rail-group { color: var(--muted); }
