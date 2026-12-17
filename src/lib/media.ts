@@ -48,7 +48,8 @@ export function saveBuffer(buf: Buffer, opts: SaveOptions): AssetRow {
   // الملفات الصغيرة بتتخزن جوه قاعدة البيانات كمان، فبتفضل بعد إعادة النشر
   // (القرص على الاستضافة المجانية مؤقت). الملفات الكبيرة بتفضل على القرص بس.
   if (buf.length <= BLOB_MAX_BYTES) {
-    try { run(`INSERT OR REPLACE INTO media_blobs (asset_id, data) VALUES (?, ?)`, assetId, buf); } catch {}
+    try { run(`INSERT OR REPLACE INTO media_blobs (asset_id, data) VALUES (?, ?)`, assetId, buf); }
+    catch (e: any) { console.error("blob-save-failed", assetId, buf.length, e?.message ?? e); }
   }
   run(
     `INSERT INTO media_assets (id, owner_user_id, kind, access_policy, course_id, storage_path, mime, byte_size, original_name, page_count, created_at)
