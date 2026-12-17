@@ -3,11 +3,14 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { StyledSelect } from "@/components/StyledSelect";
 import { FilePick } from "@/components/FilePick";
 import { countN } from "@/lib/format";
-import { KIND_LABEL, NODE_KINDS, childrenOf, pathTo, type TreeNode } from "@/lib/contentTree";
-import { addNodeAction, deleteNodeAction, moveNodeAction } from "@/app/app/teacher/actions";
+import {
+  KIND_LABEL, LEAF_ACTION, NODE_KINDS, childrenOf, pathTo, lockReason, leafHref,
+  type TreeNode, type LockCtx,
+} from "@/lib/contentTree";
+import { addNodeAction, deleteNodeAction, moveNodeAction, setNodeLockAction } from "@/app/app/teacher/actions";
 import {
   Folder, FolderOpen, Play, FileText, ClipboardCheck, PenLine, AlignRight,
-  ChevronLeft, ChevronUp, ChevronDown, Trash2, Plus,
+  ChevronLeft, ChevronUp, ChevronDown, Trash2, Plus, Lock, CheckCircle2,
 } from "lucide-react";
 
 function KindIcon({ kind, big }: { kind: string; big?: boolean }) {
@@ -49,12 +52,17 @@ function nodeLine(n: TreeNode) {
 }
 
 export function CourseTree({
-  courseId, nodes, folderId, basePath, canManage,
-}: { courseId: string; nodes: TreeNode[]; folderId: string | null; basePath: string; canManage: boolean }) {
+  courseId, nodes, folderId, basePath, canManage, locks,
+}: {
+  courseId: string; nodes: TreeNode[]; folderId: string | null; basePath: string;
+  canManage: boolean; locks?: LockCtx;
+}) {
   const trail = pathTo(nodes, folderId);
   const current = folderId ? trail[trail.length - 1] ?? null : null;
   const rows = childrenOf(nodes, folderId);
   const folderQs = folderId ?? "";
+  const ctx = locks ?? { submitted: new Set<string>(), completed: new Set<string>() };
+  const conditions = nodes.filter((n) => n.kind === "assignment" || n.kind === "exam");
 
   return (
     <div className="stack gap-12">
@@ -92,6 +100,8 @@ export function CourseTree({
             const isFolder = n.kind === "folder";
             const kids = isFolder ? childrenOf(nodes, n.id) : [];
             const line = isFolder ? (kids.length === 0 ? "فاضي" : countN(kids.length, "element")) : nodeLine(n);
+            const lock = lockReason(nodes, n, ctx);
+            const done = !isFolder && ctx.completed.has(n.id);
             const body = (
               <>
                 <span className={`tree-ico${isFolder ? " is-folder" : ""}`}><KindIcon kind={n.kind} big={isFolder} /></span>
@@ -101,19 +111,49 @@ export function CourseTree({
                     <span className="tree-type">{KIND_LABEL[n.kind] ?? "عنصر"}</span>
                     {line ? <span className="tree-dot" aria-hidden>·</span> : null}
                     {line ? <span className="tree-line">{line}</span> : null}
+                    {done ? <span className="tree-done"><CheckCircle2 size={12} aria-hidden /> خلصته</span> : null}
                   </span>
+                  {lock ? (
+                    <span className="tree-lock-note"><Lock size={12} aria-hidden /> {lock}</span>
+                  ) : null}
                 </span>
               </>
             );
+            const verb = LEAF_ACTION[n.kind];
             return (
-              <div key={n.id} className={`tree-row${isFolder ? " is-folder" : ""}`}>
+              <div key={n.id} className={`tree-row${isFolder ? " is-folder" : ""}${lock ? " is-locked" : ""}`}>
                 {isFolder ? (
                   <Link href={`${basePath}?folder=${n.id}`} className="tree-link">{body}<ChevronLeft size={16} className="tree-go" aria-hidden /></Link>
-                ) : (
+                ) : lock ? (
                   <span className="tree-link">{body}</span>
+                ) : (
+                  <Link href={leafHref(n, courseId)} className="tree-link">{body}</Link>
                 )}
+
                 {canManage ? (
                   <span className="tree-actions">
+                    {!isFolder || true ? (
+                      <details className="tree-lock">
+                        <summary className="lock-chip" title="شرط الفتح">
+                          <Lock size={12} aria-hidden /> شرط الفتح
+                        </summary>
+                        <form action={setNodeLockAction} className="tree-lock-form">
+                          <input type="hidden" name="courseId" value={courseId} />
+                          <input type="hidden" name="nodeId" value={n.id} />
+                          <input type="hidden" name="folderId" value={folderQs} />
+                          <StyledSelect className="select select-sm" name="lockOn" defaultValue={n.lock_on ?? ""}>
+                            <option value="">مفتوح</option>
+                            <option value="submitted">بعد التسليم</option>
+                            <option value="completed">بعد الإخلاص</option>
+                          </StyledSelect>
+                          <StyledSelect className="select select-sm" name="lockRef" defaultValue={n.lock_ref ?? ""}>
+                            <option value="">اختار الواجب/الامتحان</option>
+                            {conditions.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+                          </StyledSelect>
+                          <SubmitButton className="btn btn-outline btn-sm">حفظ</SubmitButton>
+                        </form>
+                      </details>
+                    ) : null}
                     <form action={moveNodeAction}>
                       <input type="hidden" name="courseId" value={courseId} />
                       <input type="hidden" name="nodeId" value={n.id} />
@@ -135,7 +175,11 @@ export function CourseTree({
                       <SubmitButton className="icon-btn danger" confirm={isFolder ? "حذف المجلد وكل اللي جواه؟" : "حذف العنصر؟"} aria-label="حذف"><Trash2 size={14} aria-hidden /></SubmitButton>
                     </form>
                   </span>
-                ) : null}
+                ) : (
+                  <span className="tree-verb-wrap">
+                    {isFolder || lock ? null : <Link href={leafHref(n, courseId)} className="tree-verb">{verb ?? "افتح"}</Link>}
+                  </span>
+                )}
               </div>
             );
           })}

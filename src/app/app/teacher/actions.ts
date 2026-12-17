@@ -617,3 +617,20 @@ export async function moveNodeAction(formData: FormData) {
   const folderId = String(formData.get("folderId") ?? "") || null;
   redirect(`/app/teacher/courses/${courseId}/content${folderId ? `?folder=${folderId}` : ""}`);
 }
+
+export async function setNodeLockAction(formData: FormData) {
+  const user = await teacherUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "content");
+  const nodeId = String(formData.get("nodeId") ?? "");
+  const folderId = String(formData.get("folderId") ?? "");
+  const lockOn = String(formData.get("lockOn") ?? "");
+  const lockRef = String(formData.get("lockRef") ?? "");
+  const on = lockOn === "submitted" || lockOn === "completed" ? lockOn : null;
+  run(`UPDATE content_nodes SET lock_on = ?, lock_ref = ? WHERE id = ? AND course_id = ?`,
+    on, on && lockRef ? lockRef : null, nodeId, courseId);
+  audit(user.id, "content.node.lock", "course", courseId, { nodeId, lockOn: on, lockRef });
+  revalidatePath(`/app/teacher/courses/${courseId}/content`);
+  redirect(`/app/teacher/courses/${courseId}/content?saved=1${folderId ? `&folder=${folderId}` : ""}`);
+}

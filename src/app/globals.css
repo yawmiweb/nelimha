@@ -2346,3 +2346,23 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
   .tree-actions { width: 100%; justify-content: flex-end; }
   .tree-meta { gap: 4px; }
 }
+
+/* ===== الشجرة: فعل الطالب، القفل، شرط الفتح للمدرس ===== */
+.tree-row.is-locked { background: #f7f5f1; }
+.tree-row.is-locked .tree-title { color: var(--muted); }
+.tree-row.is-locked .tree-ico { opacity: .55; }
+.tree-lock-note { display: inline-flex; align-items: center; gap: 5px; font-size: .76rem; color: #9a6b1f; margin-top: 2px; }
+.tree-done { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: #1a7f5a; }
+.tree-verb-wrap { flex: 0 0 auto; display: flex; align-items: center; }
+.tree-verb { font-size: .8rem; font-weight: 600; color: var(--accent); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; background: #fff; white-space: nowrap; }
+.tree-verb:hover { background: var(--accent); color: #fff; border-color: transparent; }
+.lock-chip { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-size: .72rem; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 9px; background: #fff; white-space: nowrap; }
+.lock-chip::-webkit-details-marker { display: none; }
+.tree-lock[open] .lock-chip { color: var(--accent); border-color: var(--accent); }
+.tree-lock-form { position: absolute; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px; box-shadow: var(--shadow, 0 10px 30px rgba(0,0,0,.12)); margin-top: 6px; max-width: 92vw; }
+.tree-lock { position: relative; }
+.select-sm { font-size: .78rem; padding: 5px 8px; }
+@media (max-width: 640px) {
+  .tree-verb { padding: 4px 10px; }
+  .tree-lock-form { position: static; box-shadow: none; margin-top: 8px; width: 100%; }
+}

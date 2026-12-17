@@ -17,6 +17,8 @@ export interface TreeNode {
   media_asset_id: string | null;
   assessment_id: string | null;
   unlock_rule_id: string | null;
+  lock_on: string | null;
+  lock_ref: string | null;
   is_published: number;
   legacy_type: string | null;
   original_name?: string | null;
@@ -114,4 +116,83 @@ export function moveNode(courseId: string, nodeId: string, dir: -1 | 1) {
 /** حذف عقدة وكل اللي جواها. */
 export function deleteNode(nodeId: string) {
   run(`DELETE FROM content_nodes WHERE id = ?`, nodeId);
+}
+
+/* ===== القفل: شرط واحد على العقدة أو على مجلد بيقفل كل اللي جواه ===== */
+export type LockOn = "submitted" | "completed";
+
+export const LOCK_LABEL: Record<LockOn, string> = {
+  submitted: "بعد التسليم",
+  completed: "بعد الإخلاص",
+};
+
+export interface LockCtx { submitted: Set<string>; completed: Set<string> }
+
+/** محاولات الطالب اللي اتسلّمت أو اتقيّمت. */
+export function submittedAssessments(userId: string): Set<string> {
+  const rows = all<any>(
+    `SELECT DISTINCT assessment_id FROM assessment_attempts
+     WHERE student_user_id = ? AND status IN ('submitted','graded')`,
+    userId
+  );
+  return new Set(rows.map((r) => String(r.assessment_id)));
+}
+
+export function completedNodes(userId: string): Set<string> {
+  const rows = all<any>(`SELECT node_id FROM content_node_completions WHERE user_id = ?`, userId);
+  return new Set(rows.map((r) => String(r.node_id)));
+}
+
+export function lockCtxFor(userId: string): LockCtx {
+  return { submitted: submittedAssessments(userId), completed: completedNodes(userId) };
+}
+
+function refSatisfied(nodes: TreeNode[], refId: string, ctx: LockCtx) {
+  const ref = nodeById(nodes, refId);
+  if (!ref) return true;
+  if (ref.kind === "assignment" || ref.kind === "exam") return !!(ref.assessment_id && ctx.submitted.has(ref.assessment_id));
+  return ctx.completed.has(ref.id);
+}
+
+/** سبب القفل كجملة عربي واضحة، أو null لو مفتوح. بيورّث من أقرب مجلد مقفول. */
+export function lockReason(nodes: TreeNode[], node: TreeNode, ctx: LockCtx): string | null {
+  let cur: TreeNode | null = node;
+  let guard = 0;
+  while (cur && guard++ < 60) {
+    if (cur.lock_on && cur.lock_ref && !refSatisfied(nodes, cur.lock_ref, ctx)) {
+      const ref = nodeById(nodes, cur.lock_ref);
+      const title = ref?.title ?? "المحتوى اللي قبله";
+      if (cur.lock_on === "submitted") {
+        if (ref?.kind === "exam") return `مغلق علشان لسه ما امتحنتش «${title}»`;
+        if (ref?.kind === "assignment") return `مغلق علشان لسه ما سلمتش «${title}»`;
+        return `مغلق علشان «${title}» لسه ما اتسلّمش`;
+      }
+      return `مغلق علشان لسه ما خلصتش «${title}»`;
+    }
+    cur = cur.parent_id ? nodeById(nodes, cur.parent_id) : null;
+  }
+  return null;
+}
+
+/** الفعل اللي على الطالب في آخر السطر، حسب نوع العنصر. */
+export const LEAF_ACTION: Record<string, string> = {
+  video: "مشاهدة",
+  file: "فتح الملف",
+  assignment: "تسليم",
+  exam: "امتحن",
+  text: "قراءة",
+};
+
+/** رابط فتح العنصر للطالب. */
+export function leafHref(node: TreeNode, courseId: string) {
+  if ((node.kind === "assignment" || node.kind === "exam") && node.assessment_id) {
+    return `/app/student/assessments/${node.assessment_id}`;
+  }
+  return `/app/student/courses/${courseId}/node/${node.id}`;
+}
+
+/** وصف قصير للعقدة (اسم الملف وحجمه) للاستخدام في صفحة العرض. */
+export function nodeLineOf(n: TreeNode) {
+  if (n.original_name) return n.original_name;
+  return "";
 }

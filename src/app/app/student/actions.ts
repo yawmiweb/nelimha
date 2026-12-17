@@ -144,3 +144,17 @@ export async function saveNotificationPrefsAction(formData: FormData) {
   revalidatePath("/app/student/settings");
   redirect("/app/student/settings?saved=1");
 }
+
+export async function markNodeCompleteAction(formData: FormData) {
+  const user = await requireUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  const nodeId = String(formData.get("nodeId") ?? "");
+  const folderId = String(formData.get("folderId") ?? "");
+  const node = get<any>(`SELECT id FROM content_nodes WHERE id = ? AND course_id = ?`, nodeId, courseId);
+  if (node) {
+    run(`INSERT OR IGNORE INTO content_node_completions (id, user_id, node_id, completed_at) VALUES (?,?,?,?)`,
+      id("cnc"), user.id, nodeId, nowIso());
+  }
+  revalidatePath(`/app/student/courses/${courseId}/content`);
+  redirect(`/app/student/courses/${courseId}/node/${nodeId}`);
+}

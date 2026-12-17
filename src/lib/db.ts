@@ -136,8 +136,15 @@ function ensureColumns() {
   try { pipeline([{ sql: `CREATE TABLE IF NOT EXISTS content_nodes (
       id TEXT PRIMARY KEY, course_id TEXT NOT NULL, parent_id TEXT, kind TEXT NOT NULL, title TEXT NOT NULL,
       position INTEGER NOT NULL DEFAULT 0, payload_json TEXT NOT NULL DEFAULT '{}', media_asset_id TEXT,
-      assessment_id TEXT, unlock_rule_id TEXT, is_published INTEGER NOT NULL DEFAULT 1,
+      assessment_id TEXT, unlock_rule_id TEXT, lock_on TEXT, lock_ref TEXT, is_published INTEGER NOT NULL DEFAULT 1,
       legacy_type TEXT, legacy_id TEXT, created_at TEXT NOT NULL)`, params: [] }]); } catch {}
+  try { pipeline([{ sql: `CREATE TABLE IF NOT EXISTS content_node_completions (
+      id TEXT PRIMARY KEY, user_id TEXT NOT NULL, node_id TEXT NOT NULL, completed_at TEXT NOT NULL,
+      UNIQUE (user_id, node_id))`, params: [] }]); } catch {}
+  for (const sql of [
+    `ALTER TABLE content_nodes ADD COLUMN lock_on TEXT`,
+    `ALTER TABLE content_nodes ADD COLUMN lock_ref TEXT`,
+  ]) { try { pipeline([{ sql, params: [] }]); } catch {} }
 }
 
 /* ===== عزل النسخة التجريبية ===== */
@@ -251,12 +258,87 @@ function ensureContentTree() {
   } catch {}
 }
 
+/** شجرة الدرس التجريبية بالشكل اللي صاحبه طلبه: مجلدات جوه مجلدات، وقفل على حل الواجب والامتحان. */
+function ensureDemoTree() {
+  try {
+    const COURSE = "crs_ae6898d60c1e46a98f5465";
+    const course = toObjects(pipeline([{ sql: "SELECT * FROM courses WHERE id = ?", params: [COURSE] }])[0])[0] as any;
+    if (!course) return;
+    const already = toObjects(pipeline([{ sql: "SELECT id FROM content_nodes WHERE course_id = ? AND title = ? LIMIT 1", params: [COURSE, "الوحدة الأولى"] }])[0]);
+    if (already.length) return;
+    const vid = toObjects(pipeline([{ sql: "SELECT payload_json FROM content_nodes WHERE course_id = ? AND kind = 'video' ORDER BY created_at LIMIT 1", params: [COURSE] }])[0])[0] as any;
+    const pdf = toObjects(pipeline([{ sql: "SELECT * FROM media_assets WHERE course_id = ? AND original_name = 'demo-lecture.pdf' LIMIT 1", params: [COURSE] }])[0])[0] as any;
+    let videoPayload = "{}";
+    try { const u = JSON.parse(vid?.payload_json ?? "{}"); if (u?.url) videoPayload = JSON.stringify({ url: u.url }); } catch {}
+    const now = new Date().toISOString();
+    const teacherId = course.teacher_user_id;
+    const stmts: { sql: string; params: any[] }[] = [];
+
+    const solPdfId = "med_demohlsol";
+    if (pdf) {
+      stmts.push({ sql: `INSERT OR IGNORE INTO media_assets (id, owner_user_id, kind, access_policy, course_id, storage_path, mime, byte_size, original_name, page_count, parent_asset_id, created_at)
+        SELECT ?, owner_user_id, kind, access_policy, course_id, storage_path, mime, byte_size, ?, page_count, id, ? FROM media_assets WHERE id = ?`,
+        params: [solPdfId, "حل التمارين.pdf", now, pdf.id] });
+    }
+
+    const mkAssessment = (asmId: string, verId: string, title: string, kind: string, stems: string[]) => {
+      stmts.push({ sql: `INSERT OR IGNORE INTO assessments (id, course_id, teacher_user_id, lecture_id, title, description, kind, template_key, status, created_at, published_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?)`, params: [asmId, COURSE, teacherId, null, title, "", kind, "classic", "published", now, now] });
+      stmts.push({ sql: `INSERT OR IGNORE INTO assessment_versions (id, assessment_id, version_no, settings_json, note, created_by, created_at)
+        VALUES (?,?,?,?,?,?,?)`, params: [verId, asmId, 1, JSON.stringify({ attempts_allowed: 2, pass_percent: 60 }), "النسخة الأولى", teacherId, now] });
+      stmts.push({ sql: `UPDATE assessments SET current_version_id = ? WHERE id = ?`, params: [verId, asmId] });
+      stems.forEach((stem, i) => {
+        stmts.push({ sql: `INSERT OR IGNORE INTO assessment_questions (id, version_id, position, type, source_kind, options_json, points, stem_text, correct_key)
+          VALUES (?,?,?,?,?,?,?,?,?)`, params: [`qst_${asmId.slice(4)}_${i + 1}`, verId, i + 1, "single", "text", JSON.stringify(["أ", "ب", "ج", "د"]), 1, stem, "a"] });
+      });
+    };
+    mkAssessment("asm_demowajib", "asv_demowajib", "واجب المحاضرة الأولى", "homework", [
+      "القانون التاني لنيوتن بيربط القوة بالتسارع إزاي؟",
+      "لو الكتلة اتضاعفت والقوة ثابتة، التسارع بيحصل له إيه؟",
+    ]);
+    mkAssessment("asm_demoexam", "asv_demoexam", "امتحان الشهر", "exam", [
+      "وحدة قياس القوة في النظام الدولي هي؟",
+      "الجسم الساكن يفضل ساكن لحد ما تأثر عليه قوة محصلة، ده قانون؟",
+    ]);
+
+    const node = (nid: string, parent: string | null, kind: string, title: string, pos: number,
+      extra: { payload?: string; asset?: string | null; asm?: string | null; lockOn?: string | null; lockRef?: string | null } = {}) => {
+      stmts.push({ sql: `INSERT OR IGNORE INTO content_nodes (id, course_id, parent_id, kind, title, position, payload_json, media_asset_id, assessment_id, lock_on, lock_ref, is_published, created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        params: [nid, COURSE, parent, kind, title, pos, extra.payload ?? "{}", extra.asset ?? null, extra.asm ?? null, extra.lockOn ?? null, extra.lockRef ?? null, 1, now] });
+    };
+
+    node("nod_demo_u1", null, "folder", "الوحدة الأولى", 1);
+    node("nod_demo_l1", "nod_demo_u1", "folder", "المحاضرة الأولى", 1);
+    node("nod_demo_sharh", "nod_demo_l1", "folder", "الشرح", 1);
+    node("nod_demo_sharh_v1", "nod_demo_sharh", "video", "فيديو الشرح", 1, { payload: videoPayload });
+    node("nod_demo_sharh_f1", "nod_demo_sharh", "file", "ملخص المحاضرة", 2, { asset: pdf?.id ?? null });
+    node("nod_demo_sharh_v2", "nod_demo_sharh", "video", "فيديو مثال محلول", 3, { payload: videoPayload });
+    node("nod_demo_tatbiq", "nod_demo_l1", "folder", "التطبيق التفاعلي", 2);
+    node("nod_demo_tatbiq_v1", "nod_demo_tatbiq", "video", "فيديو التطبيق", 1, { payload: videoPayload });
+    node("nod_demo_tatbiq_f1", "nod_demo_tatbiq", "file", "ورقة التطبيق", 2, { asset: pdf?.id ?? null });
+    node("nod_demo_wagib", "nod_demo_l1", "folder", "الواجب", 3);
+    node("nod_demo_hw", "nod_demo_wagib", "assignment", "واجب المحاضرة الأولى", 1, { asm: "asm_demowajib" });
+    node("nod_demo_hw_v", "nod_demo_wagib", "video", "فيديو حل الواجب", 2, { payload: videoPayload, lockOn: "submitted", lockRef: "nod_demo_hw" });
+    node("nod_demo_hw_f", "nod_demo_wagib", "file", "ملف حل الواجب", 3, { asset: pdf ? solPdfId : null, lockOn: "submitted", lockRef: "nod_demo_hw" });
+    node("nod_demo_emtehan", "nod_demo_l1", "folder", "الامتحان", 4);
+    node("nod_demo_exam", "nod_demo_emtehan", "exam", "امتحان الشهر", 1, { asm: "asm_demoexam" });
+    node("nod_demo_exam_v", "nod_demo_emtehan", "video", "فيديو حل الامتحان", 2, { payload: videoPayload, lockOn: "submitted", lockRef: "nod_demo_exam" });
+    node("nod_demo_exam_f", "nod_demo_emtehan", "file", "ملف حل الامتحان", 3, { asset: pdf ? solPdfId : null, lockOn: "submitted", lockRef: "nod_demo_exam" });
+    node("nod_demo_l2", "nod_demo_u1", "folder", "المحاضرة التانية", 2);
+    node("nod_demo_u2", null, "folder", "الوحدة التانية", 2);
+
+    pipeline(stmts);
+  } catch {}
+}
+
 function ready() {
   if (global.__nelimha_ready) return;
   if (REMOTE) {
     applySchema();
     ensureColumns();
     ensureContentTree();
+    ensureDemoTree();
     ensureDemoIsolation();
   }
   global.__nelimha_ready = true;

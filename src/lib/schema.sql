@@ -219,6 +219,12 @@ CREATE TABLE IF NOT EXISTS content_completions (
   kind TEXT NOT NULL DEFAULT 'view', position_sec INTEGER NOT NULL DEFAULT 0, completed_at TEXT NOT NULL,
   UNIQUE (user_id, content_item_id)
 );
+CREATE TABLE IF NOT EXISTS content_node_completions (
+  id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  node_id TEXT NOT NULL REFERENCES content_nodes(id) ON DELETE CASCADE,
+  completed_at TEXT NOT NULL,
+  UNIQUE (user_id, node_id)
+);
 CREATE TABLE IF NOT EXISTS enrollments (
   id TEXT PRIMARY KEY, course_id TEXT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
   student_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -611,6 +617,8 @@ CREATE TABLE IF NOT EXISTS content_nodes (
   media_asset_id TEXT REFERENCES media_assets(id),
   assessment_id TEXT,
   unlock_rule_id TEXT REFERENCES content_unlock_rules(id),
+  lock_on TEXT,                              -- submitted | completed
+  lock_ref TEXT,                             -- العقدة اللي الشرط متعلق بيها
   is_published INTEGER NOT NULL DEFAULT 1,
   legacy_type TEXT,                          -- unit | lecture | section | content_items.type
   legacy_id TEXT,
