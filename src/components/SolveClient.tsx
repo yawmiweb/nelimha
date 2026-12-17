@@ -87,12 +87,21 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
     setSubmitting(true);
     setError("");
     try {
-      const res = await fetch(`/api/attempts/${attemptId}/submit`, { method: "POST" });
+      // لو السيرفر اتأخر في الرد، مش بنسيب الطالب على «جارٍ التسليم…» للأبد:
+      // بنسأل تاني بعد شوية، وبعد كده بنوديه صفحة نتائجه — التسليم بيكون وصل أو لأ، والصفحة تقول.
+      const ctl = new AbortController();
+      const guard = window.setTimeout(() => ctl.abort(), 20000);
+      const res = await fetch(`/api/attempts/${attemptId}/submit`, { method: "POST", signal: ctl.signal }).finally(() => window.clearTimeout(guard));
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error ?? "تعذر التسليم");
       router.push(`/app/student/results/${attemptId}`);
     } catch (e: any) {
       submittedRef.current = false;
+      if (e?.name === "AbortError") {
+        setError("التسليم اتأخر في الرد. بنفتح نتائجك للتأكد.");
+        router.push("/app/student/results");
+        return;
+      }
       setSubmitting(false);
       setError(e.message ?? "تعذر التسليم. جرّب مرة أخرى.");
     }
