@@ -48,15 +48,20 @@ export function DateField({
   // اللوحة بتتزق جوه الشاشة لو خرجت من أي جنب (على الموبايل بتحصل كتير)
   useEffect(() => {
     if (!open) return;
-    const el = panel.current;
-    if (!el) return;
-    el.style.transform = "";
-    const r = el.getBoundingClientRect();
-    const gutter = 8;
-    let dx = 0;
-    if (r.left < gutter) dx = gutter - r.left;
-    else if (r.right > window.innerWidth - gutter) dx = window.innerWidth - gutter - r.right;
-    if (dx) el.style.transform = `translateX(${dx}px)`;
+    const place = () => {
+      const el = panel.current;
+      if (!el) return;
+      el.style.transform = "";
+      const r = el.getBoundingClientRect();
+      const gutter = 8;
+      let dx = 0;
+      if (r.left < gutter) dx = gutter - r.left;
+      else if (r.right > window.innerWidth - gutter) dx = window.innerWidth - gutter - r.right;
+      if (dx) el.style.transform = `translateX(${dx}px)`;
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
   }, [open, view]);
 
   const grid = useMemo(() => {
