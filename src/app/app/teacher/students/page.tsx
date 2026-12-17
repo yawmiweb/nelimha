@@ -6,7 +6,7 @@ import { courseProgress } from "@/lib/student";
 import { fmtDate, pct, ar } from "@/lib/format";
 import { Users } from "lucide-react";
 import { AccountId } from "@/components/AccountId";
-import { publicId } from "@/lib/account-id";
+import { idOf } from "@/lib/account-id";
 
 const SEGS: { key: string; label: string; hint: string }[] = [
   { key: "all", label: "كل الطلاب", hint: "كل المشتركين في كورساتك" },
@@ -27,9 +27,13 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
             (SELECT COALESCE(AVG(at.score * 100.0 / NULLIF(at.max_score,0)),0) FROM assessment_attempts at JOIN assessments a ON a.id = at.assessment_id
               WHERE a.course_id = c.id AND at.student_user_id = u.id AND at.status <> 'in_progress') AS avg_score,
             (SELECT COUNT(*) FROM content_completions cc WHERE cc.user_id = u.id) AS completions,
-            (SELECT COUNT(*) FROM subscription_orders o WHERE o.course_id = c.id AND o.student_user_id = u.id AND o.status = 'confirmed') AS paid
+            (SELECT COUNT(*) FROM subscription_orders o WHERE o.course_id = c.id AND o.student_user_id = u.id AND o.status = 'confirmed') AS paid,
+            (SELECT GROUP_CONCAT(r.role) FROM user_roles r WHERE r.user_id = u.id) AS roles
      FROM enrollments e JOIN users u ON u.id = e.student_user_id JOIN courses c ON c.id = e.course_id
-     WHERE c.teacher_user_id = ? ORDER BY e.created_at DESC`, user.id
+     WHERE c.teacher_user_id = ?
+       -- حسابات الإدارة والدعم والمدرسين مش طلاب، فمش بتظهر في قايمة طلاب المدرس
+       AND NOT EXISTS (SELECT 1 FROM user_roles r2 WHERE r2.user_id = u.id AND r2.role IN ('admin','support','teacher','teacher_team'))
+     ORDER BY e.created_at DESC`, user.id
   );
 
   const myCourses = all<any>(`SELECT id, title FROM courses WHERE teacher_user_id = ? ORDER BY created_at DESC`, user.id);
@@ -96,7 +100,7 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
                 return (
                   <tr key={`${r.id}-${r.course_id}`}>
                     <td className="strong">{r.full_name}</td>
-                    <td><AccountId id={publicId(r.id, ["student"])} /></td>
+                    <td><AccountId id={idOf(r)} /></td>
                     <td className="mono small">{r.phone}</td>
                     <td className="small muted">{r.course_title}</td>
                     <td><StatusBadge value={r.status} /><div className="xs muted">{fmtDate(r.expires_at)}</div></td>
