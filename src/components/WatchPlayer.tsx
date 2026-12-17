@@ -8,10 +8,14 @@ import { createAdapter, sourceKey, type AdapterCaps, type PlayerAdapter, type Pl
 function arDigits(s: string) {
   return s.replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 }
-function clock(sec: number) {
+function clock(sec: number, withHours = false) {
   const s = Math.max(0, Math.floor(sec || 0));
-  const m = Math.floor(s / 60);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
   const r = s % 60;
+  if (withHours || h > 0) {
+    return arDigits(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`);
+  }
   return arDigits(`${m}:${String(r).padStart(2, "0")}`);
 }
 
@@ -23,8 +27,8 @@ const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
  * العنوان — شغالة فوق المحوّل من غير ما تعرف الفيديو مستضاف فين.
  */
 export function WatchPlayer({
-  source, title = "", start, courseId, nodeId, autoplay = false, mark = "",
-}: { source: PlayerSource | null; title?: string; start: number; courseId: string; nodeId: string; autoplay?: boolean; mark?: string }) {
+  source, title = "", start, courseId, nodeId, autoplay = false, mark = "", markers = [],
+}: { source: PlayerSource | null; title?: string; start: number; courseId: string; nodeId: string; autoplay?: boolean; mark?: string; markers?: number[] }) {
   const host = useRef<HTMLDivElement | null>(null);
   const frame = useRef<HTMLDivElement | null>(null);
   const adapter = useRef<PlayerAdapter | null>(null);
@@ -110,38 +114,52 @@ export function WatchPlayer({
 
   const progress = dur ? Math.min(100, (time / dur) * 100) : 0;
 
+  const longForm = dur >= 3600;
+  // الشريط زي المرجع: شريط كامل بعرض الفيديو في أخره، خط التقدم فوق والكنترولات
+  // صف واحد هادي تحته. الترتيب معكوس للعربي: التشغيل أول حاجة على اليمين،
+  // وخط التقدم بيتحرك من اليمين للشمال.
   const chrome = (
     <div className="wp-bar">
-      <div className="wp-group">
-        {caps.seek ? <button type="button" className="wp-btn" onClick={() => seekBy(-10)} aria-label="رجوع ١٠ ثواني"><RotateCcw size={16} aria-hidden /><span className="wp-skip-n" aria-hidden>١٠</span></button> : null}
-        <button type="button" className="wp-btn wp-play" onClick={toggle} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"}>
-          {playing ? <Pause size={20} aria-hidden /> : <Play size={20} aria-hidden />}
-        </button>
-        {caps.seek ? <button type="button" className="wp-btn" onClick={() => seekBy(10)} aria-label="تقديم ١٠ ثواني"><RotateCw size={16} aria-hidden /><span className="wp-skip-n" aria-hidden>١٠</span></button> : null}
+      <div className="wp-line">
+        {caps.time ? (
+          <>
+            <input
+              className="wp-range" type="range" min={0} max={Math.max(1, Math.floor(dur))} value={Math.floor(time)}
+              onChange={(e) => seekTo(Number(e.target.value))} aria-label="شريط التقدم"
+              style={{ background: `linear-gradient(to left, var(--accent) ${progress}%, rgba(255,255,255,.22) ${progress}%)` }}
+            />
+            {markers.length ? (
+              <span className="wp-segs" aria-hidden>
+                {markers.map((m, i) => <i key={i} style={{ insetInlineStart: `${m}%` }} />)}
+              </span>
+            ) : null}
+          </>
+        ) : null}
       </div>
-      {caps.time ? (
-        <>
-          <input
-            className="wp-range" type="range" min={0} max={Math.max(1, Math.floor(dur))} value={Math.floor(time)}
-            onChange={(e) => seekTo(Number(e.target.value))} aria-label="شريط التقدم"
-            style={{ background: `linear-gradient(to left, var(--accent) ${progress}%, rgba(255,255,255,.28) ${progress}%)` }}
-          />
-          <span className="wp-time" dir="ltr"><span className="wp-now">{clock(time)}</span><span aria-hidden>/</span><span>{clock(dur)}</span></span>
-        </>
-      ) : (
-        <span className="wp-time wp-time-note">الفيديو ده بيتشغّل من عند المستضيف</span>
-      )}
-      {caps.mute ? (
-        <button type="button" className="wp-btn" onClick={toggleMute} aria-label={muted ? "إلغاء الكتم" : "كتم"}>
-          {muted ? <VolumeX size={16} aria-hidden /> : <Volume2 size={16} aria-hidden />}
+      <div className="wp-row">
+        <button type="button" className="wp-btn wp-play" onClick={toggle} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"}>
+          {playing ? <Pause size={16} aria-hidden /> : <Play size={16} aria-hidden />}
         </button>
-      ) : null}
-      {caps.rate ? (
-        <select className="wp-speed" value={speed} onChange={(e) => changeSpeed(Number(e.target.value))} aria-label="سرعة التشغيل">
-          {SPEEDS.map((s) => <option key={s} value={s}>{arDigits(String(s))}×</option>)}
-        </select>
-      ) : null}
-      <button type="button" className="wp-btn" onClick={full} aria-label="ملء الشاشة"><Maximize2 size={16} aria-hidden /></button>
+        {caps.time ? (
+          <span className="wp-time" dir="ltr"><span className="wp-now">{clock(time, longForm)}</span><span aria-hidden>/</span><span>{clock(dur, longForm)}</span></span>
+        ) : (
+          <span className="wp-time wp-time-note">الفيديو ده بيتشغّل من عند المستضيف</span>
+        )}
+        {caps.seek ? <button type="button" className="wp-btn" onClick={() => seekBy(-10)} aria-label="رجوع ١٠ ثواني"><RotateCcw size={15} aria-hidden /><span className="wp-skip-n" aria-hidden>١٠</span></button> : null}
+        {caps.seek ? <button type="button" className="wp-btn" onClick={() => seekBy(10)} aria-label="تقديم ١٠ ثواني"><RotateCw size={15} aria-hidden /><span className="wp-skip-n" aria-hidden>١٠</span></button> : null}
+        <span className="wp-grow" />
+        {caps.mute ? (
+          <button type="button" className="wp-btn" onClick={toggleMute} aria-label={muted ? "إلغاء الكتم" : "كتم"}>
+            {muted ? <VolumeX size={15} aria-hidden /> : <Volume2 size={15} aria-hidden />}
+          </button>
+        ) : null}
+        {caps.rate ? (
+          <select className="wp-speed" value={speed} onChange={(e) => changeSpeed(Number(e.target.value))} aria-label="سرعة التشغيل">
+            {SPEEDS.map((v) => <option key={v} value={v}>{arDigits(String(v))}×</option>)}
+          </select>
+        ) : null}
+        <button type="button" className="wp-btn" onClick={full} aria-label="ملء الشاشة"><Maximize2 size={15} aria-hidden /></button>
+      </div>
     </div>
   );
 
@@ -162,6 +180,7 @@ export function WatchPlayer({
               {arDigits(String(mark).replace(/\u0640/g, ""))}
             </span>
           ) : null}
+          {title ? <span className="wp-caption" aria-hidden>{title}</span> : null}
           {!started && !failed ? (
             <div className="wp-cover">
               <span className="wp-cover-art" aria-hidden="true" />
