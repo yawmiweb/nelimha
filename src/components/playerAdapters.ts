@@ -76,6 +76,8 @@ function loadYT(): Promise<any> {
 function youtubeAdapter(host: HTMLElement, videoId: string, opts: { start: number; autoplay: boolean }, hooks: Hooks): PlayerAdapter {
   let player: any = null;
   let destroyed = false;
+  // لو الطالب داس تشغيل قبل ما المشغل يجهز، بننفّذ الطلب أول ما يجهز
+  let wantPlay = false;
   void loadYT().then((YT) => {
     if (destroyed || !YT?.Player) return;
     player = new YT.Player(host, {
@@ -89,6 +91,7 @@ function youtubeAdapter(host: HTMLElement, videoId: string, opts: { start: numbe
         onReady: (e: any) => {
           hooks.onReady(e.target.getDuration?.() ?? 0);
           if (opts.start > 2) e.target.seekTo(opts.start, true);
+          if (wantPlay) { wantPlay = false; e.target.playVideo?.(); }
         },
         onStateChange: (e: any) => hooks.onState(e.target.getPlayerState?.() === 1),
       },
@@ -96,7 +99,7 @@ function youtubeAdapter(host: HTMLElement, videoId: string, opts: { start: numbe
   });
   return {
     caps: { time: true, rate: true, seek: true, mute: true },
-    play: () => player?.playVideo?.(),
+    play: () => { if (player?.playVideo) player.playVideo(); else wantPlay = true; },
     pause: () => player?.pauseVideo?.(),
     seek: (sec) => player?.seekTo?.(sec, true),
     time: () => player?.getCurrentTime?.() ?? 0,
