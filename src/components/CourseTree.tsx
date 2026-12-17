@@ -33,7 +33,10 @@ function nodeLine(n: TreeNode) {
   if (n.kind === "file" || n.kind === "video") {
     if (n.original_name) return [n.original_name, fileSize(n.byte_size), n.page_count ? countN(n.page_count, "page") : ""].filter(Boolean).join(" · ");
     if (payload.url) {
-      try { return new URL(payload.url).host.replace(/^www\./, ""); } catch { return "رابط خارجي"; }
+      try {
+        const host = new URL(payload.url).host.replace(/^www\./, "");
+        return /youtu/.test(host) ? "فيديو على يوتيوب" : host;
+      } catch { return "رابط خارجي"; }
     }
     return "";
   }

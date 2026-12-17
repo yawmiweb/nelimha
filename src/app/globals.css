@@ -2342,6 +2342,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 .tree-add-form { background: var(--surface-2); padding: 12px; border-radius: 12px; margin-top: 8px; }
 @media (max-width: 640px) {
   .tree-row { flex-wrap: wrap; }
+  .tree-dot { display: none; }
   .tree-actions { width: 100%; justify-content: flex-end; }
   .tree-meta { gap: 4px; }
 }
