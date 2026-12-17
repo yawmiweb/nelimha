@@ -197,15 +197,29 @@ export function lectureTree(lectureId: string, studentId: string | null): LNode[
       courseId
     ).map((r) => r.id as string);
     const myIdx = order.indexOf(lectureId);
-    const before = myIdx > 0 ? order.slice(0, myIdx) : [];
-    if (before.length) {
-      const rowsBefore = all<any>(
-        `SELECT n.* FROM lecture_nodes n WHERE n.is_visible = 1 AND n.lecture_id IN (${before.map(() => "?").join(",")})
-         ORDER BY n.position, n.created_at`, ...before);
-      for (const r of rowsBefore) {
-        if (!isGateRow(r)) continue;
-        const done = r.assessment_id ? doneAssess.has(r.assessment_id) : false;
-        if (!done) beforeBlocker = r;
+    // المحاضرة نفسها مقفولة لحد ما امتحان المحاضرة اللي قبلها يتحل.
+    if (myIdx > 0) {
+      const prevLectureId = order[myIdx - 1];
+      const prevExams = all<any>(
+        `SELECT n.* FROM lecture_nodes n
+          WHERE n.is_visible = 1 AND n.lecture_id = ? AND n.type = 'exam'
+          ORDER BY n.position, n.created_at`, prevLectureId);
+      const unsolved = prevExams.find((r) => r.assessment_id && !doneAssess.has(r.assessment_id));
+      if (unsolved) {
+        beforeBlocker = unsolved;
+      } else {
+        // لو مفيش امتحان في المحاضرة اللي قبلها، نرجع لبوابات الواجب/الامتحان القديمة.
+        const before = order.slice(0, myIdx);
+        if (before.length) {
+          const rowsBefore = all<any>(
+            `SELECT n.* FROM lecture_nodes n WHERE n.is_visible = 1 AND n.lecture_id IN (${before.map(() => "?").join(",")})
+             ORDER BY n.position, n.created_at`, ...before);
+          for (const r of rowsBefore) {
+            if (!isGateRow(r)) continue;
+            const done = r.assessment_id ? doneAssess.has(r.assessment_id) : false;
+            if (!done) beforeBlocker = r;
+          }
+        }
       }
     }
   }
@@ -221,7 +235,8 @@ export function lectureTree(lectureId: string, studentId: string | null): LNode[
       const blocker = prevIncomplete ?? beforeBlocker;
       const locked = !openAll && !!blocker;
       const reason = locked && blocker
-        ? (blocker.type === "homework" ? `خلّص «${cleanTitle(blocker.title)}» الأول عشان يفتح`
+        ? (blocker.type === "exam" ? `حل امتحان «${cleanTitle(blocker.title)}» الأول عشان يفتح`
+          : blocker.type === "homework" ? `سلّم «${cleanTitle(blocker.title)}» الأول عشان يفتح`
           : `خلّص «${cleanTitle(blocker.title)}» الأول عشان يفتح`)
         : null;
       const item = r.content_item_id ? { duration_sec: durations.get(r.content_item_id) ?? null } : null;
@@ -234,7 +249,8 @@ export function lectureTree(lectureId: string, studentId: string | null): LNode[
           views: r.content_item_id ? views.get(r.content_item_id) ?? 0 : 0,
         },
       };
-      if (!done && isGateRow(r)) prevIncomplete = node;
+      // القاعدة: كل عنصر مقفول لحد ما اللي قبله يخلص — مش البوابات بس.
+      if (!done) prevIncomplete = node;
       return node;
     });
   };

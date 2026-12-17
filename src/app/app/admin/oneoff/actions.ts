@@ -131,7 +131,7 @@ export async function deleteDemoConversationsAction() {
   const user = await requireRoles(["admin"], P);
   const rows = all<any>(
     `SELECT t.*, u.is_demo AS requester_is_demo FROM support_tickets t JOIN users u ON u.id = t.requester_user_id
-      WHERE t.id = 'tkt_b96c6771d1d94ba3aeeddc' OR t.subject LIKE 'محادثة تجريبية%'`
+      WHERE t.id IN ('tkt_b96c6771d1d94ba3aeeddc', 'tkt_804102008f1f46e08ec412') OR t.subject LIKE 'محادثة تجريبية%'`
   );
   if (rows.length === 0) redirect(`${P}?demo_del=none`);
   const real = rows.filter((r) => Number(r.requester_is_demo ?? 0) !== 1);
