@@ -9,7 +9,7 @@ import { ar } from "@/lib/format";
 
 /** حروف الاختيار من متعدد في الواجهة عربية، والمفتاح في قاعدة البيانات لاتيني */
 const LETTER: Record<string, string> = { A: "أ", B: "ب", C: "ج", D: "د", E: "هـ" };
-const letters = (keys: string[]) => keys.map((k) => LETTER[k] ?? k).join("، ");
+const letters = (keys: string[]) => keys.map((k) => LETTER[String(k).trim().toUpperCase()] ?? k).join("، ");
 
 export default async function MistakesPage() {
   const user = await requireUser("/app/student/mistakes");

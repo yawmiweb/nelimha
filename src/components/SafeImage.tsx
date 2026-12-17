@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * صورة بتحترم غياب الملف: لو الصورة مش موجودة على السيرفر بنعرض سطر بديل
@@ -9,6 +9,12 @@ export function SafeImage({ src, alt, note = "الصورة مش متاحة دل�
   src: string; alt: string; note?: string; className?: string; style?: React.CSSProperties;
 }) {
   const [failed, setFailed] = useState(false);
+  const ref = useRef<HTMLImageElement | null>(null);
+  // الصورة ممكن تكون فشلت قبل ما الجافاسكريبت يشتغل، فبنفحص حالتها بعد التحميل كمان
+  useEffect(() => {
+    const el = ref.current;
+    if (el && el.complete && el.naturalWidth === 0) setFailed(true);
+  }, [src]);
   if (failed) {
     return (
       <div className="safe-img-missing" style={style}>
@@ -16,5 +22,5 @@ export function SafeImage({ src, alt, note = "الصورة مش متاحة دل�
       </div>
     );
   }
-  return <img src={src} alt={alt} className={className} style={style} onError={() => setFailed(true)} />;
+  return <img ref={ref} src={src} alt={alt} className={className} style={style} onError={() => setFailed(true)} />;
 }
