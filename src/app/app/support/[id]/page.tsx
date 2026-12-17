@@ -74,14 +74,20 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
       {closed ? (
         <div className="card card-pad chat-closed">
           <div>
-            <p className="small strong">المحادثة مقفولة</p>
-            <p className="xs muted">لو لسه محتاج حاجة، افتحها تاني وهنرد عليك.</p>
+            <p className="small strong">المحادثة اتقفلت</p>
+            <p className="xs muted">
+              {responder ? "المشكلة اتحلت والمحادثة اتقفلت. مش بتظهر للطالب في قايمته." : "المشكلة اتحلت. لو محتاج حاجة تانية، ابدأ محادثة جديدة وهنرد عليك."}
+            </p>
           </div>
-          <form action={setTicketStatusAction}>
-            <input type="hidden" name="ticketId" value={ticket.id} />
-            <input type="hidden" name="status" value="in_review" />
-            <SubmitButton className="btn btn-outline btn-sm">افتح المحادثة</SubmitButton>
-          </form>
+          {staff ? (
+            <form action={setTicketStatusAction}>
+              <input type="hidden" name="ticketId" value={ticket.id} />
+              <input type="hidden" name="status" value="in_review" />
+              <SubmitButton className="btn btn-outline btn-sm">أرجعها مفتوحة</SubmitButton>
+            </form>
+          ) : responder ? null : (
+            <Link href="/app/support" className="btn btn-primary btn-sm">ابدأ محادثة جديدة</Link>
+          )}
         </div>
       ) : (
         <>

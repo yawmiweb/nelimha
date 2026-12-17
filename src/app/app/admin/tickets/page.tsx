@@ -43,14 +43,14 @@ export default async function AdminTickets({ searchParams }: { searchParams: Pro
         active={f}
         items={[
           { href: "/app/admin/tickets", label: `مفتوحة (${ar(openCount)})` },
-          { href: "/app/admin/tickets?f=closed", label: `مقفولة (${ar(closedCount)})` },
-          { href: "/app/admin/tickets?f=all", label: "الكل" },
+          { href: "/app/admin/tickets?f=closed", label: `الأرشيف (${ar(closedCount)})` },
         ]}
       />
+      {f === "closed" ? <p className="xs muted" style={{ marginTop: 10 }}>أرشيف الإدارة — المحادثات دي مش ظاهرة للمدرس ولا للطالب.</p> : null}
       <div style={{ marginTop: 14 }}>
         <SupportInbox
           rows={rows.map((r) => ({ ...r, unread: unread[r.id] ?? 0 }))}
-          emptyTitle={f === "closed" ? "مفيش محادثات مقفولة" : "مفيش محادثات مفتوحة"}
+          emptyTitle={f === "closed" ? "الأرشيف فاضي" : "مفيش محادثات مفتوحة"}
           emptyHint="لما مستخدم يفتح محادثة مع فريق نِلِمّها، هتظهر هنا."
         />
       </div>

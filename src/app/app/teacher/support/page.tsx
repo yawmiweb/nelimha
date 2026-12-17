@@ -10,10 +10,11 @@ export const dynamic = "force-dynamic";
 
 export default async function TeacherSupport({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   const sp = await searchParams;
-  const f = ["open", "closed", "all"].includes(String(sp.f)) ? String(sp.f) : "open";
+  // المحادثات المقفولة مش بتظهر للمدرس — بتروح لأرشيف الإدارة بس.
+  const f = "open";
   const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/support");
   const scopeWhere = `((t.scope = 'teacher' AND t.scope_id = ?) OR (t.scope = 'course' AND t.scope_id IN (SELECT id FROM courses WHERE teacher_user_id = ?)))`;
-  const filterWhere = f === "open" ? "AND t.status NOT IN ('closed','resolved')" : f === "closed" ? "AND t.status IN ('closed','resolved')" : "";
+  const filterWhere = "AND t.status NOT IN ('closed','resolved')";
 
   const rows = all<any>(
     `SELECT t.*, u.full_name AS requester_name,
@@ -40,18 +41,11 @@ export default async function TeacherSupport({ searchParams }: { searchParams: P
         sub={totalUnread > 0 ? `${ar(totalUnread)} رسالة جديدة من طلابك` : "أسئلة طلابك في كورساتك — منفصلة عن دعم نِلِمّها"}
         actions={<Link href="/app/support" className="btn btn-outline btn-sm">دعم نِلِمّها</Link>}
       />
-      <Tabs
-        active={f}
-        items={[
-          { href: "/app/teacher/support", label: `مفتوحة (${ar(openCount)})` },
-          { href: "/app/teacher/support?f=closed", label: `مقفولة (${ar(closedCount)})` },
-          { href: "/app/teacher/support?f=all", label: "الكل" },
-        ]}
-      />
+      <p className="xs muted">المحادثات المقفولة بتتشال من هنا، وبتحفظها الإدارة في أرشيفها.</p>
       <div style={{ marginTop: 14 }}>
         <SupportInbox
           rows={rows.map((r) => ({ ...r, unread: unread[r.id] ?? 0 }))}
-          emptyTitle={f === "closed" ? "مفيش محادثات مقفولة" : "مفيش أسئلة لسه"}
+          emptyTitle="مفيش أسئلة لسه"
           emptyHint="لما طالب يفتح محادثة معاك أو يسأل في كورس، هتلاقيها هنا."
         />
       </div>

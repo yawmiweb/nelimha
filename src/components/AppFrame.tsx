@@ -122,7 +122,7 @@ export function AppFrame({
                 {user.unread > 0 ? <span className="alert-dot" /> : null}
               </span>
               <span className="alert-text hide-mobile" suppressHydrationWarning>
-                التنبيه <span className="alert-date">{new Date().toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" })}</span>
+                التنبيه <span className="alert-date">{ar(new Date().toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" }))}</span>
               </span>
             </Link>
             {user.walletHref ? (

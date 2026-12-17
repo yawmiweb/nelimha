@@ -24,6 +24,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
               ORDER BY a.created_at DESC LIMIT 1) AS last_kind
        FROM support_tickets t
       WHERE t.requester_user_id = ? AND t.subject NOT LIKE 'RETENTION-CHECK%'
+        AND t.status NOT IN ('closed','resolved')
       ORDER BY COALESCE(last_at, t.updated_at) DESC`, user.id
   );
   const unread = unreadMap(user.id);

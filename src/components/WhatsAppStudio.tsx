@@ -1,4 +1,5 @@
 "use client";
+import { ar } from "@/lib/format";
 import { StyledSelect } from "@/components/StyledSelect";
 import { useMemo, useState } from "react";
 import { WA_VARIABLES, WA_TRIGGERS, WA_RECIPIENTS, renderMessage, passcodeRisk } from "@/lib/whatsapp";
@@ -26,7 +27,7 @@ const RECIPIENT_LABEL: Record<string, string> = Object.fromEntries(WA_RECIPIENTS
 
 function arabicTime(iso: string) {
   try {
-    return new Date(iso).toLocaleString("ar-EG-u-nu-latn", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    return ar(new Date(iso).toLocaleString("ar-EG-u-nu-latn", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }));
   } catch { return iso; }
 }
 
