@@ -7,7 +7,7 @@ import { lectureTree } from "@/lib/nodes";
 import { PageHead, Progress, StatusBadge, pl } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { createTicketAction } from "@/app/app/student/actions";
-import { fmtRelative } from "@/lib/format";
+import { fmtRelative, pct } from "@/lib/format";
 import { canAccessCourseContent, coursePermissions, getCourseRow, requireUser } from "@/lib/access";
 import { buildAccessContext, courseTree, evaluateRule, getRule } from "@/lib/content";
 import { courseProgress } from "@/lib/student";
@@ -80,7 +80,7 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
           </div>
         </div>
         <div className="crs-progress">
-          <span className="crs-progress-num">{progress.percent}%</span>
+          <span className="crs-progress-num">{pct(progress.percent)}</span>
           <Progress value={progress.percent} />
           <Link href="/app/student/courses" className="crs-back">كورساتي</Link>
         </div>

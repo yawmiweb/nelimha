@@ -4,7 +4,7 @@ import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { courseProgress, enrolledCourses, studentStats } from "@/lib/student";
-import { count, fmtDateTime } from "@/lib/format";
+import { count, fmtDateTime, pct } from "@/lib/format";
 import { BookOpen, ClipboardList, Flame, Percent, Users } from "lucide-react";
 
 export default async function ParentHome() {
@@ -71,7 +71,7 @@ export default async function ParentHome() {
                         const p = courseProgress(l.student_user_id, c.id);
                         return (
                           <div key={c.id} className="stack gap-4">
-                            <div className="row between small"><span>{c.title}</span><span className="xs muted">{p.percent}%</span></div>
+                            <div className="row between small"><span>{c.title}</span><span className="xs muted">{pct(p.percent)}</span></div>
                             <Progress value={p.percent} />
                           </div>
                         );

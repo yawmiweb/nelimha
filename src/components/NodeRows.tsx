@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronDown, Lock, Check, Play, FileText, ClipboardCheck, PenLine, Image as ImageIcon, Link2, Folder, BookOpen } from "lucide-react";
 import type { LNode } from "@/lib/nodes";
 import { cleanTitle } from "@/lib/nodeTitle";
+import { countN } from "@/lib/format";
 
 function nodeAction(type: string): string {
   if (type === "homework") return "تسليم الواجب";
@@ -59,7 +60,7 @@ export function NodeRows({ nodes, depth = 0, currentId }: { nodes: LNode[]; dept
               <span className="nrow-main">
                 <span className="nrow-title">{cleanTitle(n.title)}</span>
                 <span className={`nrow-meta${n.locked ? " is-lock" : ""}`}>
-                  {n.locked ? (<><Lock size={10} /> {n.reason}</>) : isSection ? (n.children.length === 1 ? "عنصر واحد" : `${n.children.length} عناصر`) : metaText(n, dur)}
+                  {n.locked ? (<><Lock size={10} /> {n.reason}</>) : isSection ? (n.children.length === 1 ? "عنصر واحد" : countN(n.children.length, "element")) : metaText(n, dur)}
                 </span>
               </span>
               <span className="nrow-side">

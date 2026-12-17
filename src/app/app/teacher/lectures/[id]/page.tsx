@@ -9,7 +9,7 @@ import { getRule } from "@/lib/content";
 import {
   addItemAction, addSectionAction, deleteItemAction, setUnlockRuleAction, toggleLecturePublishAction,
 } from "../../actions";
-import { fmtDate } from "@/lib/format";
+import { countN, fmtDate } from "@/lib/format";
 import { StyledSelect } from "@/components/StyledSelect";
 
 const TYPES: [string, string][] = [
@@ -40,7 +40,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
     <div className="page">
       <PageHead
         title={lecture.title}
-        sub={`${course.title} · ${sections.length} أقسام`}
+        sub={`${course.title} · ${countN(sections.length, "section")}`}
         actions={
           <>
             <Link href={`/app/teacher/courses/${course.id}`} className="btn btn-outline btn-sm">الكورس</Link>

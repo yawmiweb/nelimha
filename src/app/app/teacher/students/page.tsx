@@ -3,7 +3,7 @@ import { Empty, PageHead, Progress, StatusBadge } from "@/components/ui";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { courseProgress } from "@/lib/student";
-import { fmtDate } from "@/lib/format";
+import { fmtDate, pct } from "@/lib/format";
 import { Users } from "lucide-react";
 
 const SEGS: { key: string; label: string; hint: string }[] = [
@@ -98,8 +98,8 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
                     <td className="small muted">{r.course_title}</td>
                     <td><StatusBadge value={r.status} /><div className="xs muted">{fmtDate(r.expires_at)}</div></td>
                     <td>{r.attempts}</td>
-                    <td className="strong">{Math.round(r.avg_score)}%</td>
-                    <td style={{ minWidth: 120 }}><Progress value={p.percent} /><span className="xs muted">{p.percent}%</span></td>
+                    <td className="strong">{pct(r.avg_score)}</td>
+                    <td style={{ minWidth: 120 }}><Progress value={p.percent} /><span className="xs muted">{pct(p.percent)}</span></td>
                   </tr>
                 );
               })}

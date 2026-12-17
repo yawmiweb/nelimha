@@ -6,7 +6,7 @@ import { coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { getAssessment, questionsOf } from "@/lib/assessment";
 import { manualGradeAction } from "../../../actions";
-import { fmtDateTime } from "@/lib/format";
+import { countN, fmtDateTime } from "@/lib/format";
 import { ClipboardList } from "lucide-react";
 
 export default async function AttemptsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
@@ -31,7 +31,7 @@ export default async function AttemptsPage({ params, searchParams }: { params: P
 
   return (
     <div className="page">
-      <PageHead title={`محاولات: ${assessment.title}`} sub={`${attempts.length} محاولة`} actions={<Link href={`/app/teacher/assessments/${id}`} className="btn btn-outline btn-sm">محرر التقييم</Link>} />
+      <PageHead title={`محاولات: ${assessment.title}`} sub={countN(attempts.length, "attempt")} actions={<Link href={`/app/teacher/assessments/${id}`} className="btn btn-outline btn-sm">محرر التقييم</Link>} />
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم حفظ التصحيح.</Alert></div> : null}
       {attempts.length === 0 ? <div className="card"><Empty title="لا محاولات بعد" icon={<ClipboardList size={20} />} /></div> : (
         <div className="table-wrap">

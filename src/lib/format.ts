@@ -39,7 +39,7 @@ export function ar(n: number | string) {
 }
 
 export function pct(n: number) {
-  return `${Math.round(n)}%`;
+  return `${ar(Math.round(n))}%`;
 }
 export const STATUS_LABELS: Record<string, string> = {
   draft: "مسودة", pending: "قيد المراجعة", needs_info: "يحتاج استكمال", approved: "مقبول",
@@ -94,6 +94,9 @@ export const COUNTED = {
   day: { one: "يوم", two: "يومان", few: "أيام", many: "يومًا" },
   minute: { one: "دقيقة", two: "دقيقتان", few: "دقائق", many: "دقيقة" },
   hour: { one: "ساعة", two: "ساعتان", few: "ساعات", many: "ساعة" },
+  attempt: { one: "محاولة", two: "محاولتان", few: "محاولات", many: "محاولة" },
+  section: { one: "قسم", two: "قسمان", few: "أقسام", many: "قسمًا" },
+  element: { one: "عنصر", two: "عنصران", few: "عناصر", many: "عنصرًا" },
 } as const satisfies Record<string, CountForms>;
 
 /** «٣ كورسات» — الرقم وصيغته الصح في نص واحد. */

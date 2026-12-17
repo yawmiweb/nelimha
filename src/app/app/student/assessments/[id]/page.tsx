@@ -7,7 +7,7 @@ import { canAccessCourseContent, getCourseRow, requireUser } from "@/lib/access"
 import { getAssessment, getVersion, parseSettings, questionsOf } from "@/lib/assessment";
 import { all } from "@/lib/db";
 import { startAttemptAction } from "../../actions";
-import { fmtDateTime, label } from "@/lib/format";
+import { fmtDateTime, label, pct } from "@/lib/format";
 
 export default async function AssessmentIntro({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
   const { id } = await params;
@@ -38,7 +38,7 @@ export default async function AssessmentIntro({ params, searchParams }: { params
             <div className="soft-panel"><div className="xs muted">عدد الأسئلة</div><div className="strong">{questions.length}</div></div>
             <div className="soft-panel"><div className="xs muted">الدرجة</div><div className="strong">{questions.reduce((n, q) => n + q.points, 0)}</div></div>
             <div className="soft-panel"><div className="xs muted">المحاولات</div><div className="strong">{attempts.length} من {settings.attempts_allowed}</div></div>
-            <div className="soft-panel"><div className="xs muted">النجاح</div><div className="strong">{settings.pass_percent}%</div></div>
+            <div className="soft-panel"><div className="xs muted">النجاح</div><div className="strong">{pct(settings.pass_percent)}</div></div>
           </div>
           <div className="stack gap-6 small muted">
             <span className="row gap-6"><Clock size={14} /> {settings.time_limit_min ? `${settings.time_limit_min} دقيقة` : "بدون حد زمني"}</span>
