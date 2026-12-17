@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { getSessionUser, hasRole, Role, SessionUser } from "./auth";
+import { cookies } from "next/headers";
+import { SESSION_COOKIE, getSessionUser, hasRole, Role, SessionUser } from "./auth";
 import { get } from "./db";
 
 export class AppError extends Error {
@@ -12,7 +13,15 @@ export class AppError extends Error {
 
 export async function requireUser(next = "/app"): Promise<SessionUser> {
   const u = await getSessionUser();
-  if (!u) redirect(`/login?next=${encodeURIComponent(next)}`);
+  if (!u) {
+    // فيه كوكي جلسة بس مش معروف: يا إما انتهت، يا إما الحساب اتفتح في مكان تاني.
+    const jar = await cookies();
+    const hadCookie = Boolean(jar.get(SESSION_COOKIE)?.value);
+    const msg = hadCookie
+      ? "الحساب اتفتح على جهاز تاني، فالجلسة دي اتقفلت. سجّل الدخول تاني."
+      : undefined;
+    redirect(`/login?next=${encodeURIComponent(next)}${msg ? `&error=${encodeURIComponent(msg)}` : ""}`);
+  }
   return u;
 }
 

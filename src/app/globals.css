@@ -388,6 +388,10 @@ fieldset { border: 0; margin: 0; padding: 0; }
 
 /* ---- content protection ---- */
 .protected { position: relative; }
+/* قفل النسخ على الموقع كله: النص العادي مش بيتحدد، والحقول والمراجع بتتحدد عادي */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable="true"], [contenteditable=""], [data-copyable],
+input *, textarea *, [data-copyable] * { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 .protected, .protected * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .protected img, .protected canvas, .protected video { -webkit-user-drag: none; pointer-events: auto; }
 .wm-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 20; }

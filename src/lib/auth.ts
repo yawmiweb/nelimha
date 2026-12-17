@@ -27,7 +27,20 @@ function sha256(v: string) {
   return crypto.createHash("sha256").update(v).digest("hex");
 }
 
+/**
+ * جلسة واحدة لكل حساب: أول ما حد بيسجّل دخول، جلسات الحساب القديمة بتتقفل
+ * من السيرفر، فالجهاز التاني بيخرج في أول طلب جاي. الاستثناء الوحيد للأدمن،
+ * وبيفتح بمتغير SESSION_SINGLE_EXEMPT_ADMIN=1 لو وقف في طريق التجربة.
+ */
+function invalidateOtherSessions(userId: string) {
+  const exemptAdmin = process.env.SESSION_SINGLE_EXEMPT_ADMIN === "1";
+  const isAdmin = Boolean(get(`SELECT 1 AS x FROM user_roles WHERE user_id = ? AND role = 'admin'`, userId));
+  if (exemptAdmin && isAdmin) return;
+  run(`DELETE FROM sessions WHERE user_id = ?`, userId);
+}
+
 export async function createSession(userId: string, userAgent?: string | null) {
+  invalidateOtherSessions(userId);
   const token = crypto.randomBytes(32).toString("hex");
   const expires = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString();
   run(

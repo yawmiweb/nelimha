@@ -2,6 +2,7 @@ import { BRAND } from "@/brand/config";
 import type { Metadata, Viewport } from "next";
 import "./fonts.css";
 import "./globals.css";
+import { CopyLock } from "@/components/CopyLock";
 
 export const metadata: Metadata = {
   title: `${BRAND.nameAr} | ${BRAND.tagline}`,
@@ -23,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head>
-      <body>{children}</body>
+      <body><CopyLock />{children}</body>
     </html>
   );
 }
