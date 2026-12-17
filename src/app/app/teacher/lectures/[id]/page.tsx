@@ -84,7 +84,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                         <span className="xs muted mono" style={{ display: "block" }}>{it.id}</span>
                       </span>
                       <span className="row gap-6 wrap item-controls">
-                        <form action={setUnlockRuleAction} className="row gap-4">
+                        <form action={setUnlockRuleAction} className="row gap-4 rule-form">
                           <input type="hidden" name="scopeType" value="item" />
                           <input type="hidden" name="scopeId" value={it.id} />
                           <input type="hidden" name="courseId" value={course.id} />
