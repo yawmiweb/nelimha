@@ -79,7 +79,7 @@ export function DateField({
             <button type="button" className="datefield-nav" aria-label="الشهر السابق" onClick={() => setView((v) => (v.m === 0 ? { y: v.y - 1, m: 11 } : { y: v.y, m: v.m - 1 }))}>
               <ChevronRight size={16} aria-hidden />
             </button>
-            <span className="datefield-month">{`${MONTHS[view.m]} ${ar(view.y)}`}</span>
+            <span className="datefield-month">{MONTHS[view.m]}<span className="datefield-year">{ar(view.y)}</span></span>
             <button type="button" className="datefield-nav" aria-label="الشهر التالي" onClick={() => setView((v) => (v.m === 11 ? { y: v.y + 1, m: 0 } : { y: v.y, m: v.m + 1 }))}>
               <ChevronLeft size={16} aria-hidden />
             </button>
