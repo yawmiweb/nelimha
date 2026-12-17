@@ -32,7 +32,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
             <h1>الكورسات</h1>
             <span className="d-count">{countN(courses.length, "course")}</span>
           </div>
-          <p className="d-sub">اختار نظامك وصفك، والكورسات بتتفلتر على طول.</p>
+          <p className="d-sub">اختار نظامك وصفّك، والكورسات بتظهر على طول.</p>
         </header>
 
         <form className="d-search" action="/courses">

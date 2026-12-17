@@ -3130,3 +3130,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 @media (max-width: 640px) { .chips { padding-inline: 4px 18px; } .chips .chip { font-size: .78rem; padding: 7px 12px; } }
 /* v40 — سنة الكورس سطر مستقل تحت العنوان */
 .ccard-year { display: block; font-size: .72rem; color: var(--muted); margin-top: 2px; }
+/* v41 — شريط فلاتر الكتالوج بيسحب أفقي والشارة الأخيرة بتظهر كاملة */
+.d-chips-scroll { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-inline-end: 18px; }
+.d-chips-scroll::-webkit-scrollbar { display: none; }
+.d-chips-scroll > * { flex: 0 0 auto; }
