@@ -71,7 +71,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
                     <span className="xs muted">{pl(unit.lectures.length, "محاضرة واحدة", "محاضرتان", "محاضرات")}</span>
                   </div>
                   {unit.lectures.map((l: any) => (
-                    <div key={l.id} className="row between gap-8" style={{ background: "#fff", borderRadius: 10, padding: "6px 10px", border: "1px solid var(--line)" }}>
+                    <div key={l.id} className="row between gap-8" style={{ background: "var(--card)", borderRadius: 10, padding: "6px 10px", border: "1px solid var(--line)" }}>
                       <Link href={`/app/teacher/lectures/${l.id}`} className="small strong">{l.title}</Link>
                       <span className="row gap-6">
                         <StatusBadge value={l.is_published ? "published" : "draft"} text={l.is_published ? "منشورة" : "مسودة"} /> {readOnlyNote ? null : (

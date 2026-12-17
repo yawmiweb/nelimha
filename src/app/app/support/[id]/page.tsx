@@ -27,7 +27,7 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
           const mine = m.author_user_id === user.id;
           const staff = m.is_staff === 1;
           return (
-            <div key={m.id} className="card card-pad" style={{ background: staff ? "var(--primary-soft)" : mine ? "var(--surface-2)" : "#fff", borderColor: staff ? "#bfe0d5" : "var(--line)" }}>
+            <div key={m.id} className="card card-pad" style={{ background: staff ? "var(--primary-soft)" : mine ? "var(--surface-2)" : "var(--card)", borderColor: staff ? "var(--line)" : "var(--line)" }}>
               <div className="row between gap-8 xs muted">
                 <span className="strong">{staff ? "فريق الدعم" : mine ? "أنت" : "المستخدم"}</span>
                 <span>{fmtDateTime(m.created_at)}</span>

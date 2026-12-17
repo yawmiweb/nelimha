@@ -18,7 +18,7 @@ export default async function NotificationsPage() {
       {rows.length === 0 ? <div className="card"><Empty title="لا إشعارات" icon={<Bell size={20} />} /></div> : (
         <div className="stack gap-8">
           {rows.map((n) => (
-            <div key={n.id} className="card card-pad" style={{ borderColor: n.read_at ? "var(--line)" : "var(--primary)", background: n.read_at ? "#fff" : "var(--primary-soft)" }}>
+            <div key={n.id} className="card card-pad" style={{ borderColor: n.read_at ? "var(--line)" : "var(--primary)", background: n.read_at ? "var(--card)" : "var(--primary-soft)" }}>
               <div className="row between gap-8">
                 <span className="strong small">{n.title}</span>
                 <span className="xs muted">{fmtRelative(n.created_at)}</span>

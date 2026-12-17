@@ -9,9 +9,9 @@ export function TestModeBanner({ compact = false, slim = false }: { compact?: bo
     <div
       role="alert"
       style={{
-        background: "#FEF3C7",
-        borderBottom: "2px solid #F59E0B",
-        color: "#7C2D12",
+        background: "var(--warn-soft)",
+        borderBottom: "2px solid var(--warn-line)",
+        color: "var(--warn-ink)",
       }}
     >
       <div

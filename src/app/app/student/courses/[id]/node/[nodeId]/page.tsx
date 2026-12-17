@@ -124,7 +124,7 @@ export default async function StudentNodePage({ params, searchParams }: {
             ) : null}
             <div className="watch-card-foot">
               {done ? (
-                <span className="row gap-6 small" style={{ color: "#1a7f5a" }}><CheckCircle2 size={15} aria-hidden /> خلصت العنصر ده</span>
+                <span className="row gap-6 small" style={{ color: "var(--pos)" }}><CheckCircle2 size={15} aria-hidden /> خلصت العنصر ده</span>
               ) : (
                 <form action={markNodeCompleteAction}>
                   <input type="hidden" name="courseId" value={course.id} />

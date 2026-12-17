@@ -9,7 +9,7 @@ export function PdfViewer({ assetId, title, pages }: { assetId: string; title: s
           <ExternalLink size={14} /> فتح في تبويب
         </a>
       </div>
-      <div style={{ background: "#eef1f0" }}>
+      <div style={{ background: "var(--surface-2)" }}>
         <iframe src={`/api/files/${assetId}#view=FitH`} title={title} style={{ width: "100%", height: "70vh", border: 0 }} />
       </div>
       <div className="card-body row between">
