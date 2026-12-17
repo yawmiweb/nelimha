@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2, Lock, Play } from "lucide-react";
 import { PdfViewer } from "@/components/PdfViewer";
 import { Protected } from "@/components/Protect";
 import { WatchPlayer } from "@/components/WatchPlayer";
+import { PlatformPlayer } from "@/components/PlatformPlayer";
 import { detectSource } from "@/lib/playerSource";
 import { SubmitButton } from "@/components/SubmitButton";
 import { getCourseRow, requireUser } from "@/lib/access";
@@ -90,6 +91,20 @@ export default async function StudentNodePage({ params, searchParams }: {
                   url: payload.url ? String(payload.url) : null,
                   fileSrc: node.media_asset_id ? `/api/files/${node.media_asset_id}` : null,
                 });
+                // ملف عندنا: مشغّل المنصة بتاعنا (عنصر video أصلي، صفر أثر ليوتيوب).
+                if (node.media_asset_id) {
+                  return (
+                    <Protected watermark="" label="الفيديو محمي" note={false}>
+                      <PlatformPlayer
+                        src={`/api/files/${node.media_asset_id}`}
+                        title={node.title}
+                        startAt={startAt}
+                        courseId={course.id}
+                        nodeId={node.id}
+                      />
+                    </Protected>
+                  );
+                }
                 return (
                   <Protected watermark="" label="الفيديو محمي" note={false}>
                     <WatchPlayer source={src} title={node.title} start={startAt} courseId={course.id} nodeId={node.id} autoplay={autoplay} mark={watermark} />

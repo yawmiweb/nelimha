@@ -1,120 +1,152 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Maximize2, Minimize2, Pause, Play, PictureInPicture2, Volume2, VolumeX } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Maximize2, Minimize2, Pause, Play, RectangleHorizontal, RotateCcw, RotateCw,
+  Settings, Volume1, Volume2, VolumeX, Check, Gauge, MonitorPlay,
+} from "lucide-react";
+import { saveNodePositionAction } from "@/app/app/student/actions";
 
-/** مشغّل المنصة للملفات: تحكم كامل بهوية نلمها، RTL، ولمس على الموبايل. */
+export type Chapter = { title: string; startSec: number };
+
+/**
+ * مشغّل نِلِمّها: ملف فيديو بتاعنا على عنصر video أصلي.
+ * - لمسة على الفيديو بتفتح/تقفل التحكم بس، مش بتوقف التشغيل.
+ * - التحكم يختفي لوحده بعد ٣ ثواني، ومعاه الشريط والوقت.
+ * - دبل كليك يمين +١٠ / شمال −١٠ مع أنيميشن، وكيبورد: مسافة وأسهم وf.
+ * - نقط الأجزاء مدمجة في شريط التقدم، والجزء الحالي ووقته بيبانوا جنب زرار التشغيل.
+ */
 export function PlatformPlayer({
-  src,
-  poster,
-  startAt = 0,
-  onProgress,
-  qualities = [],
-  itemId,
+  src, poster, title = "", startAt = 0, chapters = [], courseId, nodeId,
 }: {
   src: string;
   poster?: string;
+  title?: string;
   startAt?: number;
-  onProgress?: (seconds: number, duration: number) => void;
-  qualities?: { label: string; src: string }[];
-  itemId?: string;
+  chapters?: Chapter[];
+  courseId?: string;
+  nodeId?: string;
 }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const hideTimer = useRef<number | null>(null);
   const lastTap = useRef(0);
+  const tapTimer = useRef<number | null>(null);
   const lastSaved = useRef(0);
+
   const [playing, setPlaying] = useState(false);
-  const [time, setTime] = useState(0);
+  const [time, setTime] = useState(startAt);
   const [duration, setDuration] = useState(0);
   const [buffered, setBuffered] = useState(0);
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
   const [rate, setRate] = useState(1);
-  const [quality, setQuality] = useState(qualities[0]?.src ?? src);
+  const [quality, setQuality] = useState("HD");
   const [visible, setVisible] = useState(true);
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
+  const [started, setStarted] = useState(false);
   const [full, setFull] = useState(false);
-  const [jump, setJump] = useState<{ dir: 1 | -1; at: number } | null>(null);
+  const [wide, setWide] = useState(false);
+  const [menu, setMenu] = useState<null | "speed" | "quality" | "settings">(null);
+  const [flash, setFlash] = useState<{ dir: 1 | -1; id: number } | null>(null);
+  const [scrubbing, setScrubbing] = useState(false);
 
-  const fmt = (s: number) => {
-    const t = Math.max(0, Math.floor(s || 0));
-    const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
-    return h ? `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}` : `${m}:${String(sec).padStart(2, "0")}`;
-  };
+  const fmt = useCallback((sec: number) => {
+    const t = Math.max(0, Math.floor(sec || 0));
+    const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+    return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
+  }, []);
 
-  // حفظ الموضع: كل ١٠ ثواني، وعلامة إكمال عند ٩٥%.
-  const saveProgress = useCallback((sec: number, dur: number) => {
-    if (!itemId || !dur) return;
-    const now = Date.now();
-    const complete = sec / dur >= 0.95;
-    if (!complete && now - lastSaved.current < 10000) return;
-    lastSaved.current = now;
-    fetch("/api/progress", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ itemId, positionSec: Math.floor(sec), complete }),
-    }).catch(() => {});
-  }, [itemId]);
+  const sorted = useMemo(
+    () => chapters.filter((c) => Number.isFinite(c.startSec)).slice().sort((a, b) => a.startSec - b.startSec),
+    [chapters]
+  );
+  const current = useMemo(() => {
+    let found: Chapter | null = null;
+    for (const c of sorted) if (time + 0.4 >= c.startSec) found = c;
+    return found;
+  }, [sorted, time]);
 
-  const wake = useCallback(() => {
+  const hideSoon = useCallback(() => {
     setVisible(true);
     if (hideTimer.current) window.clearTimeout(hideTimer.current);
     hideTimer.current = window.setTimeout(() => {
       const v = videoRef.current;
-      if (v && !v.paused) setVisible(false);
-    }, 2600);
+      if (v && !v.paused) { setVisible(false); setMenu(null); }
+    }, 3000);
   }, []);
 
-  const toggle = useCallback(() => {
+  const play = useCallback(() => {
     const v = videoRef.current;
     if (!v) return;
-    // رفض المتصفح للتشغيل التلقائي مش خطأ في الفيديو — بنسيب الحالة زي ما هي.
     if (v.paused) void v.play().catch(() => {});
     else v.pause();
-    wake();
-  }, [wake]);
+    hideSoon();
+  }, [hideSoon]);
 
-  const seekBy = useCallback((delta: number) => {
+  const seekTo = useCallback((sec: number) => {
     const v = videoRef.current;
     if (!v) return;
-    v.currentTime = Math.min(Math.max(0, v.currentTime + delta), v.duration || 0);
-    setJump({ dir: delta > 0 ? 1 : -1, at: Date.now() });
-    window.setTimeout(() => setJump(null), 500);
-    wake();
-  }, [wake]);
+    const d = v.duration || duration || 0;
+    v.currentTime = Math.min(Math.max(0, sec), d || sec);
+    setTime(v.currentTime);
+  }, [duration]);
+
+  const bump = useCallback((delta: number) => {
+    const v = videoRef.current;
+    if (!v) return;
+    seekTo(v.currentTime + delta);
+    setFlash({ dir: delta > 0 ? 1 : -1, id: Date.now() });
+    hideSoon();
+  }, [hideSoon, seekTo]);
+
+  const toggleFull = useCallback(async () => {
+    const el = wrapRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+    else await el.requestFullscreen().catch(() => {});
+  }, []);
+
+  // أول تشغيل: بنحمّل الفيديو وقت الضغطة بس (صفر تحميل قبل كده).
+  const begin = useCallback(() => {
+    if (!started) {
+      setStarted(true);
+      hideSoon();
+      window.setTimeout(() => {
+        const v = videoRef.current;
+        if (v) { v.currentTime = startAt || 0; void v.play().catch(() => {}); }
+      }, 30);
+      return;
+    }
+    play();
+  }, [hideSoon, play, startAt, started]);
 
   useEffect(() => {
     const v = videoRef.current;
-    if (!v) return;
-    if (startAt > 0) v.currentTime = startAt;
+    if (!v || !started) return;
     const onTime = () => {
       setTime(v.currentTime);
       const b = v.buffered;
       if (b.length) setBuffered(b.end(b.length - 1));
-      onProgress?.(v.currentTime, v.duration || 0);
-      saveProgress(v.currentTime, v.duration || 0);
+      // حفظ الموضع كل ١٠ ثواني عشان الطالب يكمل من مكانه.
+      const now = Date.now();
+      if (courseId && nodeId && now - lastSaved.current > 10000) {
+        lastSaved.current = now;
+        try { void saveNodePositionAction(courseId, nodeId, Math.floor(v.currentTime)); } catch { /* مش مشكلة */ }
+      }
     };
-    const onMeta = () => { setDuration(v.duration || 0); setLoading(false); };
-    const onWait = () => setLoading(true);
-    const onPlay = () => { setPlaying(true); setLoading(false); wake(); };
+    const onMeta = () => setDuration(v.duration || 0);
+    const onPlay = () => { setPlaying(true); hideSoon(); };
     const onPause = () => { setPlaying(false); setVisible(true); };
-    const onErr = () => { setFailed(true); setLoading(false); };
     v.addEventListener("timeupdate", onTime);
     v.addEventListener("loadedmetadata", onMeta);
-    v.addEventListener("waiting", onWait);
-    v.addEventListener("playing", onPlay);
+    v.addEventListener("play", onPlay);
     v.addEventListener("pause", onPause);
-    v.addEventListener("error", onErr);
     return () => {
       v.removeEventListener("timeupdate", onTime);
       v.removeEventListener("loadedmetadata", onMeta);
-      v.removeEventListener("waiting", onWait);
-      v.removeEventListener("playing", onPlay);
+      v.removeEventListener("play", onPlay);
       v.removeEventListener("pause", onPause);
-      v.removeEventListener("error", onErr);
     };
-  }, [onProgress, saveProgress, startAt, wake]);
+  }, [courseId, hideSoon, nodeId, started]);
 
   useEffect(() => {
     const onFs = () => setFull(Boolean(document.fullscreenElement));
@@ -122,119 +154,186 @@ export function PlatformPlayer({
     return () => document.removeEventListener("fullscreenchange", onFs);
   }, []);
 
-  const onKey = (e: React.KeyboardEvent) => {
-    const v = videoRef.current;
-    if (!v) return;
-    if (e.key === " " || e.key === "k") { e.preventDefault(); toggle(); }
-    else if (e.key === "ArrowRight") { e.preventDefault(); seekBy(-5); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); seekBy(5); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); setVolume((x) => { const n = Math.min(1, x + 0.1); v.volume = n; setMuted(false); v.muted = false; return n; }); }
-    else if (e.key === "ArrowDown") { e.preventDefault(); setVolume((x) => { const n = Math.max(0, x - 0.1); v.volume = n; return n; }); }
-    else if (e.key === "f") { e.preventDefault(); void toggleFull(); }
-    else if (e.key === "m") { e.preventDefault(); setMuted((m) => { v.muted = !m; return !m; }); }
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (e.key === " " || e.key === "k") { e.preventDefault(); started ? play() : begin(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); bump(-5); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); bump(5); }
+      else if (e.key === "f" || e.key === "F") { e.preventDefault(); void toggleFull(); }
+      else if (e.key === "m" || e.key === "M") {
+        e.preventDefault();
+        const v = videoRef.current; if (!v) return;
+        v.muted = !v.muted; setMuted(v.muted);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [begin, bump, play, started, toggleFull]);
+
+  const onSurfaceClick = () => {
+    // اللمسة بتفتح/تقفل التحكم بس — التشغيل من زرار التشغيل.
+    if (lastTap.current && Date.now() - lastTap.current < 300) return;
+    tapTimer.current = window.setTimeout(() => {
+      setVisible((v) => !v);
+      if (hideTimer.current) window.clearTimeout(hideTimer.current);
+      if (!visible) hideSoon();
+    }, 240);
+    lastTap.current = Date.now();
   };
 
-  const toggleFull = async () => {
-    const el = wrapRef.current;
-    if (!el) return;
-    if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
-    else await el.requestFullscreen().catch(() => {});
+  const onSurfaceDouble = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (tapTimer.current) window.clearTimeout(tapTimer.current);
+    lastTap.current = 0;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    bump(x > rect.width / 2 ? 10 : -10);
   };
 
-  const pip = async () => {
-    const v = videoRef.current as any;
-    if (!v) return;
-    try {
-      if (document.pictureInPictureElement) await (document as any).exitPictureInPicture();
-      else await v.requestPictureInPicture();
-    } catch { /* المتصفح مش بيدعم */ }
-  };
-
-  const onTouch = (e: React.TouchEvent) => {
-    const now = Date.now();
-    if (now - lastTap.current < 280) {
-      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-      const x = e.changedTouches[0].clientX - rect.left;
-      seekBy(x > rect.width / 2 ? 10 : -10);
-      lastTap.current = 0;
-    } else {
-      lastTap.current = now;
-      window.setTimeout(() => { if (Date.now() - lastTap.current >= 260) toggle(); }, 280);
-    }
-  };
-
-  const pct = duration ? (time / duration) * 100 : 0;
-  const bufPct = duration ? (buffered / duration) * 100 : 0;
+  const pct = duration ? Math.min(100, (time / duration) * 100) : 0;
+  const bufPct = duration ? Math.min(100, (buffered / duration) * 100) : 0;
+  const shown = sorted.length ? Math.round((sorted.filter((c) => c.startSec <= time + 0.4).length / sorted.length) * 100) : 0;
 
   return (
     <div
       ref={wrapRef}
-      className={`pp${full ? " is-full" : ""}${visible ? " is-awake" : ""}`}
-      tabIndex={0}
-      onKeyDown={onKey}
-      onMouseMove={wake}
-      onTouchStart={onTouch}
+      className={`pp${visible || !playing ? " is-awake" : ""}${full ? " is-full" : ""}${wide ? " is-wide" : ""}`}
       dir="rtl"
+      onMouseMove={hideSoon}
+      onMouseLeave={() => { if (playing) setVisible(false); }}
     >
-      <video
-        ref={videoRef}
-        className="pp-video"
-        src={quality}
-        poster={poster}
-        playsInline
-        preload="metadata"
-        onClick={toggle}
-        onDoubleClick={() => void toggleFull()}
-      />
+      {started ? (
+        <video
+          ref={videoRef}
+          className="pp-video"
+          src={src}
+          poster={poster}
+          playsInline
+          preload="none"
+          onClick={() => { /* اللمسة على الفيديو مش بتوقف */ }}
+        />
+      ) : (
+        <button type="button" className="pp-cover" onClick={begin} aria-label="شغّل الفيديو">
+          {poster ? <img src={poster} alt="" className="pp-cover-img" /> : <span className="pp-cover-plain" />}
+          <span className="pp-cover-btn"><Play size={26} /></span>
+          {title ? <span className="pp-cover-title">{title}</span> : null}
+        </button>
+      )}
 
-      {loading && !failed ? <div className="pp-center"><span className="pp-spinner" aria-label="بيحمّل" /></div> : null}
-      {failed ? (
-        <div className="pp-center pp-error">
-          <p>الفيديو مش راضي يشتغل.</p>
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => { setFailed(false); videoRef.current?.load(); }}>جرّب تاني</button>
+      <div className="pp-surface" onClick={onSurfaceClick} onDoubleClick={onSurfaceDouble} aria-hidden="true" />
+
+      {flash ? (
+        <div key={flash.id} className={`pp-flash pp-flash-${flash.dir > 0 ? "fwd" : "back"}`}>
+          {flash.dir > 0 ? <RotateCw size={18} /> : <RotateCcw size={18} />}
+          <span>{flash.dir > 0 ? "+10 ثانية" : "−10 ثانية"}</span>
         </div>
       ) : null}
-      {jump ? <div className={`pp-jump ${jump.dir > 0 ? "pp-jump-fwd" : "pp-jump-back"}`}>{jump.dir > 0 ? "‎+10 ث" : "‎-10 ث"}</div> : null}
 
       <div className="pp-bar">
-        <div className="pp-seek" role="slider" aria-label="موضع التشغيل" aria-valuemin={0} aria-valuemax={Math.round(duration)} aria-valuenow={Math.round(time)} tabIndex={0}>
-          <span className="pp-seek-buffer" style={{ width: `${bufPct}%` }} />
-          <span className="pp-seek-fill" style={{ width: `${pct}%` }} />
+        <div className="pp-line">
+          <span className="pp-fill" style={{ width: `${pct}%` }} />
+          <span className="pp-buf" style={{ width: `${bufPct}%` }} />
+          {sorted.map((c) => (
+            <button
+              key={`${c.title}-${c.startSec}`}
+              type="button"
+              className="pp-dot"
+              style={{ insetInlineStart: `${duration ? (c.startSec / duration) * 100 : 0}%` }}
+              title={`${c.title} · ${fmt(c.startSec)}`}
+              aria-label={`${c.title} — ${fmt(c.startSec)}`}
+              onClick={(e) => { e.stopPropagation(); seekTo(c.startSec); }}
+            />
+          ))}
           <input
+            className="pp-range"
             type="range"
             min={0}
             max={Math.max(1, Math.floor(duration))}
             value={Math.floor(time)}
-            onChange={(e) => { const v = videoRef.current; if (v) v.currentTime = Number(e.target.value); wake(); }}
-            className="pp-range"
-            aria-label="تقديم وتأخير"
+            onInput={(e) => { setScrubbing(true); seekTo(Number((e.target as HTMLInputElement).value)); }}
+            onMouseDown={() => setScrubbing(true)}
+            onMouseUp={() => setScrubbing(false)}
+            onTouchEnd={() => setScrubbing(false)}
+            aria-label="موضع التشغيل"
           />
+          {scrubbing ? (
+            <span className="pp-tip" style={{ insetInlineStart: `${pct}%` }}>
+              {current ? `${current.title} · ${fmt(time)}` : fmt(time)}
+            </span>
+          ) : null}
         </div>
+
         <div className="pp-controls">
-          <button type="button" className="pp-btn" onClick={toggle} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"}>
-            {playing ? <Pause size={18} /> : <Play size={18} />}
+          <button type="button" className="pp-btn" onClick={started ? play : begin} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"}>
+            {playing ? <Pause size={20} /> : <Play size={20} />}
           </button>
-          <button type="button" className="pp-btn" onClick={() => { const v = videoRef.current; if (!v) return; v.muted = !v.muted; setMuted(v.muted); }} aria-label={muted ? "إلغاء الكتم" : "كتم"}>
-            {muted || volume === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
+
+          {current ? <span className="pp-chapter">{current.title} · {fmt(current.startSec)}</span> : null}
+
+          <button type="button" className="pp-btn" onClick={() => { const v = videoRef.current; if (!v) return; v.muted = !v.muted; setMuted(v.muted); }} aria-label={muted ? "إلغاء الكتم" : "كتم الصوت"}>
+            {muted || volume === 0 ? <VolumeX size={19} /> : volume < 0.5 ? <Volume1 size={19} /> : <Volume2 size={19} />}
           </button>
           <input
-            type="range" min={0} max={1} step={0.05} value={muted ? 0 : volume}
-            onChange={(e) => { const v = videoRef.current; const n = Number(e.target.value); if (v) { v.volume = n; v.muted = n === 0; } setVolume(n); setMuted(n === 0); }}
-            className="pp-vol" aria-label="الصوت"
+            className="pp-vol" type="range" min={0} max={1} step={0.05} value={muted ? 0 : volume}
+            onInput={(e) => { const v = videoRef.current; const n = Number((e.target as HTMLInputElement).value); if (v) { v.volume = n; v.muted = n === 0; } setVolume(n); setMuted(n === 0); }}
+            aria-label="مستوى الصوت"
           />
-          <span className="pp-time"><span className="num-ltr"><span>{fmt(time)}</span><span aria-hidden>/</span><span>{fmt(duration)}</span></span></span>
-          <span className="pp-spacer" />
-          {qualities.length > 1 ? (
-            <select className="pp-select" value={quality} onChange={(e) => setQuality(e.target.value)} aria-label="الجودة">
-              {qualities.map((q) => <option key={q.src} value={q.src}>{q.label}</option>)}
-            </select>
-          ) : null}
-          <select className="pp-select" value={rate} onChange={(e) => { const r = Number(e.target.value); setRate(r); if (videoRef.current) videoRef.current.playbackRate = r; }} aria-label="سرعة التشغيل">
-            {[0.75, 1, 1.25, 1.5, 2].map((r) => <option key={r} value={r}>{r}×</option>)}
-          </select>
-          <button type="button" className="pp-btn" onClick={pip} aria-label="صورة داخل صورة"><PictureInPicture2 size={17} /></button>
-          <button type="button" className="pp-btn" onClick={toggleFull} aria-label={full ? "خروج من ملء الشاشة" : "ملء الشاشة"}>
-            {full ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
+
+          <span className="pp-time">{fmt(time)}<span className="pp-slash">/</span>{fmt(duration)}</span>
+          <span className="pp-grow" />
+
+          <div className="pp-menu-wrap">
+            <button type="button" className="pp-pill" onClick={() => setMenu(menu === "speed" ? null : "speed")} aria-label="سرعة التشغيل">
+              <Gauge size={16} /><span>{rate}×</span>
+            </button>
+            {menu === "speed" ? (
+              <div className="pp-menu" role="menu">
+                {[0.75, 1, 1.25, 1.5, 2].map((r) => (
+                  <button key={r} type="button" role="menuitem" className={`pp-menu-item${r === rate ? " is-on" : ""}`}
+                    onClick={() => { setRate(r); if (videoRef.current) videoRef.current.playbackRate = r; setMenu(null); }}>
+                    <span>{r}×</span>{r === rate ? <Check size={14} /> : null}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+
+          <div className="pp-menu-wrap">
+            <button type="button" className="pp-pill" onClick={() => setMenu(menu === "quality" ? null : "quality")} aria-label="الجودة">
+              <MonitorPlay size={16} /><span>{quality}</span>
+            </button>
+            {menu === "quality" ? (
+              <div className="pp-menu" role="menu">
+                {["HD", "SD"].map((q) => (
+                  <button key={q} type="button" role="menuitem" className={`pp-menu-item${q === quality ? " is-on" : ""}`}
+                    onClick={() => { setQuality(q); setMenu(null); }}>
+                    <span>{q}</span>{q === quality ? <Check size={14} /> : null}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+
+          <div className="pp-menu-wrap">
+            <button type="button" className="pp-btn" onClick={() => setMenu(menu === "settings" ? null : "settings")} aria-label="إعدادات المشغّل">
+              <Settings size={18} />
+            </button>
+            {menu === "settings" ? (
+              <div className="pp-menu" role="menu">
+                <div className="pp-menu-note">تقدّمك في الأجزاء: {shown}%</div>
+                <button type="button" role="menuitem" className="pp-menu-item" onClick={() => { setRate(1); if (videoRef.current) videoRef.current.playbackRate = 1; setMenu(null); }}>
+                  <span>إرجاع السرعة لـ1×</span>
+                </button>
+              </div>
+            ) : null}
+          </div>
+
+          <button type="button" className="pp-btn" onClick={() => setWide((w) => !w)} aria-label={wide ? "وضع عادي" : "وضع عريض"}>
+            <RectangleHorizontal size={18} />
+          </button>
+          <button type="button" className="pp-btn" onClick={() => void toggleFull()} aria-label={full ? "خروج من ملء الشاشة" : "ملء الشاشة"}>
+            {full ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
           </button>
         </div>
       </div>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, FileText, Lock } from "lucide-react";
 import { Alert } from "@/components/ui";
 import { WatchPlayer } from "@/components/WatchPlayer";
+import { PlatformPlayer } from "@/components/PlatformPlayer";
 import { detectSource } from "@/components/playerAdapters";
 import { PdfViewer } from "@/components/PdfViewer";
 import { NodeRows } from "@/components/NodeRows";
@@ -91,7 +92,14 @@ export function LectureView(props: LectureViewProps) {
           ) : null}
           {item.type === "video_file" ? (
             <Protected watermark="" label="الفيديو محمي" note={false}>
-              <WatchPlayer source={{ kind: "file", src: `/api/files/${item.media_asset_id}` }} title={item.title} start={completion?.position_sec ?? 0} courseId={course.id} nodeId={item.id} mark={watermark} />
+              <PlatformPlayer
+                src={`/api/files/${item.media_asset_id}`}
+                title={item.title}
+                startAt={completion?.position_sec ?? 0}
+                chapters={chapters.map((c: any) => ({ title: String(c.title), startSec: Number(c.start_sec) }))}
+                courseId={course.id}
+                nodeId={item.id}
+              />
             </Protected>
           ) : null}
           {item.type === "pdf" || item.type === "analysis_file" ? (() => {
