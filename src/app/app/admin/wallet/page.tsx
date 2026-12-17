@@ -1,6 +1,6 @@
 import { Alert, Empty, Money, PageHead, SectionCard } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { requireUser } from "@/lib/access";
+import { requireRoles } from "@/lib/access";
 import { METHOD_KINDS, adminWalletData } from "@/lib/wallet";
 import {
   approveTopupAction, rejectTopupAction, saveMethodAction, deleteMethodAction,
@@ -13,7 +13,7 @@ import { Copyable } from "@/components/Copyable";
 export const metadata = { title: "الفلوس | نِلِمّها" };
 
 export default async function AdminWallet() {
-  await requireUser("/app/admin/wallet");
+  await requireRoles(["admin"], "/app/admin/wallet");
   // كل أرقام الصفحة في رحلتين لقاعدة البيانات بدل رحلة لكل استعلام
   const { topups, methods, subs, settlement, money, payoutDay: payDay } = adminWalletData();
 

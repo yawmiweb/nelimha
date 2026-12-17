@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/access";
+import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { getConnection, listTemplates, listAutomations, listLog, killSwitchOn } from "@/lib/whatsapp-store";
 import { WhatsAppStudio } from "@/components/WhatsAppStudio";
@@ -9,7 +9,7 @@ export const metadata = { title: "واتساب | نِلِمّها" };
 
 export default async function TeacherWhatsApp({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const sp = await searchParams;
-  const user = await requireUser("/app/teacher/whatsapp");
+  const user = await requireRoles(["teacher", "teacher_team", "admin"], "/app/teacher/whatsapp");
   const courses = all<any>(`SELECT id, title FROM courses WHERE teacher_user_id = ? ORDER BY created_at DESC`, user.id);
   const students = all<any>(
     `SELECT DISTINCT u.id, u.full_name, u.phone FROM enrollments e

@@ -1,13 +1,13 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/access";
+import { requireRoles } from "@/lib/access";
 import { upsertMethod, deleteMethod, approveTopup, rejectTopup, confirmPayout } from "@/lib/wallet";
 
 const P = "/app/teacher/wallet";
 
 export async function saveTeacherMethodAction(formData: FormData) {
-  const user = await requireUser(P);
+  const user = await requireRoles(["teacher", "teacher_team", "admin"], P);
   const label = String(formData.get("label") ?? "").trim();
   if (!label) redirect(P);
   upsertMethod({
@@ -19,25 +19,25 @@ export async function saveTeacherMethodAction(formData: FormData) {
 }
 
 export async function deleteTeacherMethodAction(formData: FormData) {
-  const user = await requireUser(P);
+  const user = await requireRoles(["teacher", "teacher_team", "admin"], P);
   deleteMethod(String(formData.get("methodId") ?? ""), user.id);
   revalidatePath(P); redirect(P);
 }
 
 export async function teacherApproveTopupAction(formData: FormData) {
-  const user = await requireUser(P);
+  const user = await requireRoles(["teacher", "teacher_team", "admin"], P);
   approveTopup(String(formData.get("topupId") ?? ""), user.id);
   revalidatePath(P); redirect(P);
 }
 
 export async function teacherRejectTopupAction(formData: FormData) {
-  const user = await requireUser(P);
+  const user = await requireRoles(["teacher", "teacher_team", "admin"], P);
   rejectTopup(String(formData.get("topupId") ?? ""), user.id, String(formData.get("reason") ?? ""));
   revalidatePath(P); redirect(P);
 }
 
 export async function confirmPayoutAction(formData: FormData) {
-  const user = await requireUser(P);
+  const user = await requireRoles(["teacher", "teacher_team", "admin"], P);
   confirmPayout(String(formData.get("payoutId") ?? ""), user.id);
   revalidatePath(P); redirect(P);
 }

@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/access";
+import { requireRoles } from "@/lib/access";
 import { listAnnouncements } from "@/lib/announcements";
 import { all } from "@/lib/db";
 import { AnnouncementComposer } from "@/components/AnnouncementComposer";
@@ -6,7 +6,7 @@ import { AnnouncementComposer } from "@/components/AnnouncementComposer";
 export const metadata = { title: "إعلاناتي | نِلِمّها" };
 
 export default async function TeacherAnnouncements() {
-  const user = await requireUser("/app/teacher/announcements");
+  const user = await requireRoles(["teacher", "teacher_team", "admin"], "/app/teacher/announcements");
   const courses = all<any>(`SELECT id, title FROM courses WHERE teacher_user_id = ? ORDER BY created_at DESC`, user.id);
   return (
     <div className="page">

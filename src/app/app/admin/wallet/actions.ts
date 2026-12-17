@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/access";
+import { requireRoles } from "@/lib/access";
 import {
   approveTopup, rejectTopup, upsertMethod, deleteMethod, setMoneySetting,
   setTeacherMoney, settlePayout, setPayoutDay, MONEY_DEFAULTS,
@@ -15,7 +15,7 @@ function backTo(formData: FormData) {
 }
 
 export async function approveTopupAction(formData: FormData) {
-  const user = await requireUser(P);
+  const user = await requireRoles(["admin"], P);
   approveTopup(String(formData.get("topupId") ?? ""), user.id);
   const to = backTo(formData);
   revalidatePath(P);
@@ -24,7 +24,7 @@ export async function approveTopupAction(formData: FormData) {
 }
 
 export async function rejectTopupAction(formData: FormData) {
-  const user = await requireUser(P);
+  const user = await requireRoles(["admin"], P);
   rejectTopup(String(formData.get("topupId") ?? ""), user.id, String(formData.get("reason") ?? ""));
   const to = backTo(formData);
   revalidatePath(P);
@@ -33,7 +33,7 @@ export async function rejectTopupAction(formData: FormData) {
 }
 
 export async function saveMethodAction(formData: FormData) {
-  await requireUser(P);
+  await requireRoles(["admin"], P);
   const label = String(formData.get("label") ?? "").trim();
   const kind = String(formData.get("kind") ?? "other");
   if (!label) redirect(P);
@@ -48,14 +48,14 @@ export async function saveMethodAction(formData: FormData) {
 }
 
 export async function deleteMethodAction(formData: FormData) {
-  await requireUser(P);
+  await requireRoles(["admin"], P);
   deleteMethod(String(formData.get("methodId") ?? ""), null);
   revalidatePath(P);
   redirect(P);
 }
 
 export async function saveMoneySettingsAction(formData: FormData) {
-  await requireUser(P);
+  await requireRoles(["admin"], P);
   for (const key of Object.keys(MONEY_DEFAULTS) as (keyof typeof MONEY_DEFAULTS)[]) {
     const raw = formData.get(key);
     if (raw !== null && String(raw).trim() !== "") setMoneySetting(key, Number(raw));
@@ -65,7 +65,7 @@ export async function saveMoneySettingsAction(formData: FormData) {
 }
 
 export async function saveTeacherMoneyAction(formData: FormData) {
-  await requireUser(P);
+  await requireRoles(["admin"], P);
   const userId = String(formData.get("userId") ?? "");
   const rate = formData.get("commission_rate");
   const plan = String(formData.get("plan") ?? "");
@@ -80,7 +80,7 @@ export async function saveTeacherMoneyAction(formData: FormData) {
 }
 
 export async function payoutAction(formData: FormData) {
-  const user = await requireUser(P);
+  const user = await requireRoles(["admin"], P);
   const ownerId = String(formData.get("ownerId") ?? "");
   const deduction = Math.round(Number(String(formData.get("deduction") ?? "0")) * 100);
   if (ownerId) {
@@ -95,7 +95,7 @@ export async function payoutAction(formData: FormData) {
 }
 
 export async function savePayoutDayAction(formData: FormData) {
-  await requireUser(P);
+  await requireRoles(["admin"], P);
   const day = Number(String(formData.get("payout_day") ?? "1"));
   if (Number.isFinite(day)) setPayoutDay(day);
   revalidatePath(P);

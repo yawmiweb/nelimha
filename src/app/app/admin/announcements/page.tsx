@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/access";
+import { requireRoles } from "@/lib/access";
 import { listAnnouncements } from "@/lib/announcements";
 import { systems, grades } from "@/lib/catalog";
 import { AnnouncementComposer } from "@/components/AnnouncementComposer";
@@ -6,7 +6,7 @@ import { AnnouncementComposer } from "@/components/AnnouncementComposer";
 export const metadata = { title: "الإعلانات | نِلِمّها" };
 
 export default async function AdminAnnouncements() {
-  const user = await requireUser("/app/admin/announcements");
+  const user = await requireRoles(["admin", "support"], "/app/admin/announcements");
   const list = listAnnouncements(user.id);
   return (
     <div className="page">
