@@ -2138,3 +2138,14 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 /* عمق هادي في الغلاف بدل أي علامة كبيرة */
 .crs-cover::before { content: ""; position: absolute; width: 220px; height: 220px; border-radius: 50%; inset-inline-end: -70px; top: -90px; background: rgba(255,255,255,.14); }
 .crs-cover-subject, .crs-cover-grade { position: relative; z-index: 1; }
+
+/* اختيار طريقة الشحن: بطاقة قابلة للنقر بدل الراديو الافتراضي */
+.pay-opt { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; background: var(--surface-2); border: 1.5px solid var(--line); border-radius: var(--r); cursor: pointer; transition: border-color var(--dur-1) linear, background var(--dur-1) linear; }
+.pay-opt:hover { border-color: #D9CDF2; }
+.pay-opt input { appearance: none; -webkit-appearance: none; margin: 2px 0 0; width: 18px; height: 18px; flex: 0 0 18px; border-radius: 50%; border: 1.5px solid #CFC4E6; background: #fff; display: grid; place-content: center; }
+.pay-opt input::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--primary); transform: scale(0); transition: transform var(--dur-1) var(--ease-out); }
+.pay-opt input:checked { border-color: var(--primary); }
+.pay-opt input:checked::after { transform: scale(1); }
+.pay-opt:has(input:checked) { border-color: var(--primary); background: #F7F2FF; }
+.pay-opt:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.pay-opt-body { min-width: 0; display: block; }

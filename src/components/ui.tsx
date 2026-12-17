@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { badgeClass, label } from "@/lib/format";
+import { ar, badgeClass, label } from "@/lib/format";
 import { Inbox } from "lucide-react";
 
 export function StatusBadge({ value, text }: { value?: string | null; text?: string }) {
@@ -83,7 +83,9 @@ export function Tabs({ items, active }: { items: { href: string; label: string }
 
 export function Money({ cents, free }: { cents: number; free?: boolean }) {
   if (free || cents === 0) return <span className="badge badge-success">مجاني</span>;
-  return <span className="strong">{(cents / 100).toLocaleString("ar-EG-u-nu-latn")} ج.م</span>;
+  const pounds = cents / 100;
+  const shown = Number.isInteger(pounds) ? String(pounds) : pounds.toFixed(2);
+  return <span className="strong">{ar(shown)} ج.م</span>;
 }
 
 export function SectionCard({ title, action, children, pad }: { title?: string; action?: ReactNode; children: ReactNode; pad?: boolean }) {
