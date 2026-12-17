@@ -43,8 +43,9 @@ export function fmtRelative(iso?: string | null) {
 }
 export function money(cents: number) {
   const egp = Math.round(cents / 100);
-  // الرقم الأول ثم العملة، والرقم معزول LTR عشان مايتقلبش في نص عربي
-  return `\u2066${egp.toLocaleString("en-US")} ج.م\u2069`;
+  // الرقم الأول ثم العملة. مفيش عزل: في سياق RTL الرقم بيقع على اليمين
+  // والعملة على شماله، فالقراءة تبقى «200 ج.م».
+  return `${egp.toLocaleString("en-US")} ج.م`;
 }
 
 /** «2026 / 2027» — ترتيب واحد للسنة الدراسية في كل مكان. */
