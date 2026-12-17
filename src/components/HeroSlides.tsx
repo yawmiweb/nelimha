@@ -22,7 +22,7 @@ export type HeroSlide = {
 export const HERO_SLIDES: HeroSlide[] = [
   {
     id: "one-place",
-    title: "كل اللي بتدور عليها، لمّها لمّها ليك في منصة واحدة.",
+    title: "كل اللي بتدور عليه، لمّه لمّه ليك في منصة واحدة.",
     line: "كورسات، محاضرات، واجبات، وامتحانات، ومتابعة لشغلك.",
     cta: "افتح كورساتي",
     href: "/app/student/courses",
