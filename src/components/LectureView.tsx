@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, FileText, Lock } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, FileText, Lock } from "lucide-react";
 import { Alert } from "@/components/ui";
 import { WatchPlayer } from "@/components/WatchPlayer";
 import { detectSource } from "@/components/playerAdapters";
@@ -48,6 +48,13 @@ export function LectureView(props: LectureViewProps) {
 
   return (
     <div className="lec">
+      {/* رجوع واضح للكورس باسمه: على الموبايل مفيش شريط جانبي، فالطالب جوّه المحاضرة
+          لازم يلاقي باب خروج ظاهر بدل ما يدوّر. بيرجع لصفحة الكورس مش لقايمة الكورسات. */}
+      <div className="lec-back-row">
+        <Link href={courseHref} className="btn btn-outline btn-sm lec-back">
+          <ChevronRight size={15} aria-hidden /> رجوع لكورس {course.title}
+        </Link>
+      </div>
       <nav className="crumbs" aria-label="مسار المحاضرة">
         <Link href={courseHref}>{course.title}</Link>
         <ChevronLeft size={13} />
