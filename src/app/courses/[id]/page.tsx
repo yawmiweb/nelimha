@@ -39,9 +39,9 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
         <div className={`theme-${course.theme_key} theme-head`}>
           <div className="container">
             <div className="row gap-8 wrap" style={{ marginBottom: 10 }}>
-              <span className="badge" style={{ background: "rgba(255,255,255,.18)", color: "#fff" }}>{system?.name_ar}</span>
-              <span className="badge" style={{ background: "rgba(255,255,255,.18)", color: "#fff" }}>{grade?.name_ar}</span>
-              <span className="badge" style={{ background: "rgba(255,255,255,.18)", color: "#fff" }}>{subject?.name_ar}</span>
+              <span className="badge" style={{ background: "rgba(15,11,24,.62)", color: "#fff" }}>{system?.name_ar}</span>
+              <span className="badge" style={{ background: "rgba(15,11,24,.62)", color: "#fff" }}>{grade?.name_ar}</span>
+              <span className="badge" style={{ background: "rgba(15,11,24,.62)", color: "#fff" }}>{subject?.name_ar}</span>
             </div>
             <h1 style={{ color: "inherit" }}>{course.title}</h1>
             <p style={{ opacity: .85, marginTop: 8, maxWidth: "65ch" }}>{course.description}</p>
