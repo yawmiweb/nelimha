@@ -19,6 +19,12 @@ const ICONS: Record<string, any> = {
   exam: PenLine, image: ImageIcon, link: Link2, other: FileText,
 };
 
+/** القسم اللي جوّه العنصر الحالي بيتفتح لوحده، عشان اللي بيتفرّج عليه يبان */
+function holdsCurrent(n: LNode, id: string): boolean {
+  if (n.content_item_id === id) return true;
+  return (n.children ?? []).some((c) => holdsCurrent(c, id));
+}
+
 function hrefFor(n: LNode) {
   if (n.type === "homework" || n.type === "exam") return `/app/student/assessments/${n.assessment_id}`;
   return `/app/student/items/${n.content_item_id}`;
@@ -47,7 +53,7 @@ export function NodeRows({ nodes, depth = 0, currentId }: { nodes: LNode[]; dept
         const isSection = n.type === "section";
         const dur = fmtMin(n.meta?.duration_sec);
         return (
-          <details key={n.id} className={`nrow t-${n.type}${n.locked ? " is-locked" : ""}${n.done ? " is-done" : ""}${currentId && n.content_item_id === currentId ? " is-current" : ""}`}>
+          <details key={n.id} open={currentId && holdsCurrent(n, currentId) ? true : undefined} className={`nrow t-${n.type}${n.locked ? " is-locked" : ""}${n.done ? " is-done" : ""}${currentId && n.content_item_id === currentId ? " is-current" : ""}`}>
             <summary className="nrow-head">
               <span className="nrow-ico"><Icon size={15} /></span>
               <span className="nrow-main">
