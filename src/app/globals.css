@@ -2923,27 +2923,12 @@ html[data-theme="dark"] .public-header .brand-mark-lg { box-shadow: 0 8px 18px r
 .appbar-wallet { flex: 0 0 auto; color: var(--ink-2); }
 .appbar-wallet:hover { color: var(--role, var(--primary)); border-color: var(--role, var(--primary)); }
 
-/* v42 — حالة الحفظ + «إعدادات إضافية» للعنصر والقسم في محرر المحاضرة */
+/* v42 — حالة الحفظ في محرر المحاضرة + حقول الأرقام بشكل باقي الحقول */
 .save-strip {
   display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
   font-size: .84rem; color: var(--ink); font-weight: 600;
 }
 .save-strip .xs { font-weight: 400; }
-.el-more { position: relative; }
-.el-more > summary {
-  list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
-  padding: 6px 10px; border-radius: 10px; font-size: .78rem; font-weight: 600; color: var(--muted);
-}
-.el-more > summary::-webkit-details-marker { display: none; }
-.el-more > summary:hover { background: var(--surface-2); color: var(--ink); }
-.el-more[open] > summary { background: var(--surface-2); color: var(--ink); }
-.el-more-panel {
-  position: absolute; z-index: 30; inset-inline-end: 0; top: calc(100% + 6px);
-  width: 380px; max-width: 90vw; background: var(--card); border: 1px solid var(--line);
-  border-radius: 14px; padding: 12px; display: grid; gap: 10px;
-  box-shadow: 0 18px 40px rgba(43, 35, 32, .14);
-}
-.el-more-panel .sec-title { font-size: .8rem; font-weight: 700; color: var(--ink); }
-@media (max-width: 640px) {
-  .el-more-panel { position: static; width: 100%; max-width: none; box-shadow: none; }
-}
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }

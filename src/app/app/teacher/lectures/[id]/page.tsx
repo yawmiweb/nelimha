@@ -14,8 +14,9 @@ import {
 } from "../../actions";
 import { ar, countN, fmtDate, fmtDateTime, fmtRelative } from "@/lib/format";
 import { StyledSelect } from "@/components/StyledSelect";
+import { SettingsSheet } from "@/components/SettingsSheet";
 import {
-  Play, FileText, Image as ImageIcon, Link2, ClipboardCheck, Megaphone, ChevronLeft,
+  Play, FileText, Image as ImageIcon, Link2, ClipboardCheck, Megaphone,
 } from "lucide-react";
 
 const TYPES: [string, string][] = [
@@ -163,9 +164,11 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                       <input type="hidden" name="dir" value="down" />
                       <SubmitButton className="btn btn-ghost btn-sm" pendingText="…">▼</SubmitButton>
                     </form>
-                    <details className="el-more">
-                      <summary>إعدادات القسم<ChevronLeft size={14} aria-hidden /></summary>
-                      <div className="el-more-panel">
+                    <SettingsSheet
+                      label="إعدادات القسم"
+                      title={`إعدادات القسم: ${s.title}`}
+                      sub="التسمية، شرط الفتح، والحذف"
+                    >
                         <form action={renameSectionAction} className="stack gap-6">
                           <input type="hidden" name="sectionId" value={s.id} />
                           <label className="field"><span className="label">اسم القسم</span>
@@ -211,8 +214,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                             confirm={sectionItems.length === 0 ? "حذف القسم؟" : `القسم فيه ${sectionItems.length} عنصر — هيتحذفوا مع القسم. متأكد؟`}
                           >حذف القسم</SubmitButton>
                         </form>
-                      </div>
-                    </details>
+                    </SettingsSheet>
                   </div>
                 </div>
               </div>
@@ -233,9 +235,11 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                         </span>
                       </div>
                       <div className="el-actions">
-                        <details className="el-more">
-                          <summary>إعدادات إضافية<ChevronLeft size={14} aria-hidden /></summary>
-                          <div className="el-more-panel">
+                        <SettingsSheet
+                          label="إعدادات إضافية"
+                          title={`إعدادات: ${it.title}`}
+                          sub="شرط الفتح، الأجزاء، القفل، والحذف"
+                        >
                             <span className="sec-title">شرط فتح العنصر</span>
                             <form action={setUnlockRuleAction} className="stack gap-6">
                               <input type="hidden" name="scopeType" value="item" />
@@ -310,8 +314,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                               <span className="xs muted">بيتحذف من المحاضرة نهائي.</span>
                               <SubmitButton className="btn btn-outline btn-sm" confirm="حذف العنصر؟ مش هيرجع.">حذف العنصر</SubmitButton>
                             </form>
-                          </div>
-                        </details>
+                        </SettingsSheet>
                       </div>
                     </div>
                   );
