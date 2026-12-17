@@ -5,20 +5,24 @@ import {
   Settings, Volume1, Volume2, VolumeX, Check, Gauge, MonitorPlay,
 } from "lucide-react";
 import { saveNodePositionAction } from "@/app/app/student/actions";
+import { createAdapter, type PlayerAdapter, type PlayerSource } from "@/components/playerAdapters";
 
 export type Chapter = { title: string; startSec: number };
 
+const QUALITY_LABEL: Record<string, string> = {
+  highres: "4K", hd2160: "4K", hd1440: "2K", hd1080: "1080p", hd720: "HD",
+  large: "480p", medium: "360p", small: "240p", tiny: "144p", auto: "تلقائي", default: "تلقائي",
+};
+
 /**
- * مشغّل نِلِمّها: ملف فيديو بتاعنا على عنصر video أصلي.
- * - لمسة على الفيديو بتفتح/تقفل التحكم بس، مش بتوقف التشغيل.
- * - التحكم يختفي لوحده بعد ٣ ثواني، ومعاه الشريط والوقت.
- * - دبل كليك يمين +١٠ / شمال −١٠ مع أنيميشن، وكيبورد: مسافة وأسهم وf.
- * - نقط الأجزاء مدمجة في شريط التقدم، والجزء الحالي ووقته بيبانوا جنب زرار التشغيل.
+ * مشغّل نِلِمّها: واجهة واحدة فوق أي مصدر (يوتيوب رسمي بـIFrame API / ملف عندنا).
+ * كل التحكم بتاعنا — الشريط والنقط، الأزرار، الاختفاء، الدبل كليك، الكيبورد —
+ * والمصدر بيتغيّر من المحوّل من غير ما الواجهة تعرف.
  */
 export function PlatformPlayer({
-  src, poster, title = "", startAt = 0, chapters = [], courseId, nodeId,
+  source, poster, title = "", startAt = 0, chapters = [], courseId, nodeId,
 }: {
-  src: string;
+  source: PlayerSource | null;
   poster?: string;
   title?: string;
   startAt?: number;
@@ -27,27 +31,29 @@ export function PlatformPlayer({
   nodeId?: string;
 }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const adapterRef = useRef<PlayerAdapter | null>(null);
   const hideTimer = useRef<number | null>(null);
   const lastTap = useRef(0);
   const tapTimer = useRef<number | null>(null);
   const lastSaved = useRef(0);
 
+  const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(startAt);
   const [duration, setDuration] = useState(0);
-  const [buffered, setBuffered] = useState(0);
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
   const [rate, setRate] = useState(1);
-  const [quality, setQuality] = useState("HD");
+  const [quality, setQuality] = useState("");
+  const [qualityList, setQualityList] = useState<string[]>([]);
   const [visible, setVisible] = useState(true);
-  const [started, setStarted] = useState(false);
   const [full, setFull] = useState(false);
   const [wide, setWide] = useState(false);
   const [menu, setMenu] = useState<null | "speed" | "quality" | "settings">(null);
   const [flash, setFlash] = useState<{ dir: 1 | -1; id: number } | null>(null);
   const [scrubbing, setScrubbing] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
 
   const fmt = useCallback((sec: number) => {
     const t = Math.max(0, Math.floor(sec || 0));
@@ -69,31 +75,31 @@ export function PlatformPlayer({
     setVisible(true);
     if (hideTimer.current) window.clearTimeout(hideTimer.current);
     hideTimer.current = window.setTimeout(() => {
-      const v = videoRef.current;
-      if (v && !v.paused) { setVisible(false); setMenu(null); }
+      if (adapterRef.current && adapterRef.current.isPlaying()) { setVisible(false); setMenu(null); }
     }, 3000);
   }, []);
 
   const play = useCallback(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    if (v.paused) void v.play().catch(() => {});
-    else v.pause();
+    const a = adapterRef.current;
+    if (!a) return;
+    if (a.isPlaying()) a.pause();
+    else a.play();
     hideSoon();
   }, [hideSoon]);
 
   const seekTo = useCallback((sec: number) => {
-    const v = videoRef.current;
-    if (!v) return;
-    const d = v.duration || duration || 0;
-    v.currentTime = Math.min(Math.max(0, sec), d || sec);
-    setTime(v.currentTime);
+    const a = adapterRef.current;
+    if (!a) return;
+    const d = a.duration() || duration || 0;
+    const target = Math.min(Math.max(0, sec), d || sec);
+    a.seek(target);
+    setTime(target);
   }, [duration]);
 
   const bump = useCallback((delta: number) => {
-    const v = videoRef.current;
-    if (!v) return;
-    seekTo(v.currentTime + delta);
+    const a = adapterRef.current;
+    if (!a) return;
+    seekTo(a.time() + delta);
     setFlash({ dir: delta > 0 ? 1 : -1, id: Date.now() });
     hideSoon();
   }, [hideSoon, seekTo]);
@@ -105,48 +111,47 @@ export function PlatformPlayer({
     else await el.requestFullscreen().catch(() => {});
   }, []);
 
-  // أول تشغيل: بنحمّل الفيديو وقت الضغطة بس (صفر تحميل قبل كده).
+  // أول ضغطة تشغيل بس هي اللي بتعمل المشغّل (صفر iframe أو تحميل قبل كده).
   const begin = useCallback(() => {
-    if (!started) {
-      setStarted(true);
-      hideSoon();
-      window.setTimeout(() => {
-        const v = videoRef.current;
-        if (v) { v.currentTime = startAt || 0; void v.play().catch(() => {}); }
-      }, 30);
-      return;
-    }
-    play();
-  }, [hideSoon, play, startAt, started]);
+    if (!source) return;
+    if (started) { play(); return; }
+    setStarted(true);
+    hideSoon();
+  }, [hideSoon, play, source, started]);
 
   useEffect(() => {
-    const v = videoRef.current;
-    if (!v || !started) return;
-    const onTime = () => {
-      setTime(v.currentTime);
-      const b = v.buffered;
-      if (b.length) setBuffered(b.end(b.length - 1));
-      // حفظ الموضع كل ١٠ ثواني عشان الطالب يكمل من مكانه.
+    if (!started || !source || !hostRef.current) return;
+    const a = createAdapter(source, hostRef.current, { start: startAt, autoplay: true }, {
+      onReady: (d) => {
+        setDuration(d || 0);
+        setFailed(null);
+        try { setQualityList((a.qualities?.() ?? []).filter((q) => q !== "auto" && q !== "default")); } catch {}
+        try { setQuality(a.quality?.() ?? ""); } catch {}
+      },
+      onState: (p) => setPlaying(p),
+      onError: (reason) => setFailed(reason),
+    });
+    adapterRef.current = a;
+    return () => { adapterRef.current = null; a.destroy(); };
+  }, [source, startAt, started]);
+
+  // المحوّل مالوش حدث «الوقت اتغيّر» (يوتيوب)، فبنقرا الوقت بنفسنا.
+  useEffect(() => {
+    if (!started) return;
+    const tick = window.setInterval(() => {
+      const a = adapterRef.current;
+      if (!a) return;
+      setTime(a.time());
+      const d = a.duration();
+      if (d && Math.abs(d - duration) > 0.5) setDuration(d);
       const now = Date.now();
       if (courseId && nodeId && now - lastSaved.current > 10000) {
         lastSaved.current = now;
-        try { void saveNodePositionAction(courseId, nodeId, Math.floor(v.currentTime)); } catch { /* مش مشكلة */ }
+        try { void saveNodePositionAction(courseId, nodeId, Math.floor(a.time())); } catch { /* مش مشكلة */ }
       }
-    };
-    const onMeta = () => setDuration(v.duration || 0);
-    const onPlay = () => { setPlaying(true); hideSoon(); };
-    const onPause = () => { setPlaying(false); setVisible(true); };
-    v.addEventListener("timeupdate", onTime);
-    v.addEventListener("loadedmetadata", onMeta);
-    v.addEventListener("play", onPlay);
-    v.addEventListener("pause", onPause);
-    return () => {
-      v.removeEventListener("timeupdate", onTime);
-      v.removeEventListener("loadedmetadata", onMeta);
-      v.removeEventListener("play", onPlay);
-      v.removeEventListener("pause", onPause);
-    };
-  }, [courseId, hideSoon, nodeId, started]);
+    }, 250);
+    return () => window.clearInterval(tick);
+  }, [courseId, duration, nodeId, started]);
 
   useEffect(() => {
     const onFs = () => setFull(Boolean(document.fullscreenElement));
@@ -164,16 +169,15 @@ export function PlatformPlayer({
       else if (e.key === "f" || e.key === "F") { e.preventDefault(); void toggleFull(); }
       else if (e.key === "m" || e.key === "M") {
         e.preventDefault();
-        const v = videoRef.current; if (!v) return;
-        v.muted = !v.muted; setMuted(v.muted);
+        const a = adapterRef.current; if (!a) return;
+        const next = !muted; a.setMuted(next); setMuted(next);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [begin, bump, play, started, toggleFull]);
+  }, [begin, bump, muted, play, started, toggleFull]);
 
   const onSurfaceClick = () => {
-    // اللمسة بتفتح/تقفل التحكم بس — التشغيل من زرار التشغيل.
     if (lastTap.current && Date.now() - lastTap.current < 300) return;
     tapTimer.current = window.setTimeout(() => {
       setVisible((v) => !v);
@@ -191,8 +195,8 @@ export function PlatformPlayer({
     bump(x > rect.width / 2 ? 10 : -10);
   };
 
+  const caps = adapterRef.current?.caps;
   const pct = duration ? Math.min(100, (time / duration) * 100) : 0;
-  const bufPct = duration ? Math.min(100, (buffered / duration) * 100) : 0;
   const shown = sorted.length ? Math.round((sorted.filter((c) => c.startSec <= time + 0.4).length / sorted.length) * 100) : 0;
 
   return (
@@ -203,17 +207,7 @@ export function PlatformPlayer({
       onMouseMove={hideSoon}
       onMouseLeave={() => { if (playing) setVisible(false); }}
     >
-      {started ? (
-        <video
-          ref={videoRef}
-          className="pp-video"
-          src={src}
-          poster={poster}
-          playsInline
-          preload="none"
-          onClick={() => { /* اللمسة على الفيديو مش بتوقف */ }}
-        />
-      ) : (
+      {started ? <div ref={hostRef} className="pp-host" /> : (
         <button type="button" className="pp-cover" onClick={begin} aria-label="شغّل الفيديو">
           {poster ? <img src={poster} alt="" className="pp-cover-img" /> : <span className="pp-cover-plain" />}
           <span className="pp-cover-btn"><Play size={26} /></span>
@@ -222,6 +216,8 @@ export function PlatformPlayer({
       )}
 
       <div className="pp-surface" onClick={onSurfaceClick} onDoubleClick={onSurfaceDouble} aria-hidden="true" />
+
+      {failed ? <div className="pp-error"><p>{failed}</p></div> : null}
 
       {flash ? (
         <div key={flash.id} className={`pp-flash pp-flash-${flash.dir > 0 ? "fwd" : "back"}`}>
@@ -232,8 +228,8 @@ export function PlatformPlayer({
 
       <div className="pp-bar">
         <div className="pp-line">
+          <span className="pp-buf" style={{ width: `${pct}%` }} />
           <span className="pp-fill" style={{ width: `${pct}%` }} />
-          <span className="pp-buf" style={{ width: `${bufPct}%` }} />
           {sorted.map((c) => (
             <button
               key={`${c.title}-${c.startSec}`}
@@ -271,12 +267,23 @@ export function PlatformPlayer({
 
           {current ? <span className="pp-chapter">{current.title} · {fmt(current.startSec)}</span> : null}
 
-          <button type="button" className="pp-btn" onClick={() => { const v = videoRef.current; if (!v) return; v.muted = !v.muted; setMuted(v.muted); }} aria-label={muted ? "إلغاء الكتم" : "كتم الصوت"}>
+          <button
+            type="button" className="pp-btn" aria-label={muted ? "إلغاء الكتم" : "كتم الصوت"}
+            onClick={() => {
+              const a = adapterRef.current; if (!a) return;
+              const next = !muted; a.setMuted(next); setMuted(next);
+            }}
+          >
             {muted || volume === 0 ? <VolumeX size={19} /> : volume < 0.5 ? <Volume1 size={19} /> : <Volume2 size={19} />}
           </button>
           <input
             className="pp-vol" type="range" min={0} max={1} step={0.05} value={muted ? 0 : volume}
-            onInput={(e) => { const v = videoRef.current; const n = Number((e.target as HTMLInputElement).value); if (v) { v.volume = n; v.muted = n === 0; } setVolume(n); setMuted(n === 0); }}
+            onInput={(e) => {
+              const a = adapterRef.current; if (!a) return;
+              const n = Number((e.target as HTMLInputElement).value);
+              a.setVolume?.(n); a.setMuted(n === 0);
+              setVolume(n); setMuted(n === 0);
+            }}
             aria-label="مستوى الصوت"
           />
 
@@ -291,7 +298,7 @@ export function PlatformPlayer({
               <div className="pp-menu" role="menu">
                 {[0.75, 1, 1.25, 1.5, 2].map((r) => (
                   <button key={r} type="button" role="menuitem" className={`pp-menu-item${r === rate ? " is-on" : ""}`}
-                    onClick={() => { setRate(r); if (videoRef.current) videoRef.current.playbackRate = r; setMenu(null); }}>
+                    onClick={() => { adapterRef.current?.setRate(r); setRate(r); setMenu(null); }}>
                     <span>{r}×</span>{r === rate ? <Check size={14} /> : null}
                   </button>
                 ))}
@@ -301,14 +308,15 @@ export function PlatformPlayer({
 
           <div className="pp-menu-wrap">
             <button type="button" className="pp-pill" onClick={() => setMenu(menu === "quality" ? null : "quality")} aria-label="الجودة">
-              <MonitorPlay size={16} /><span>{quality}</span>
+              <MonitorPlay size={16} /><span>{QUALITY_LABEL[quality] ?? (quality || "HD")}</span>
             </button>
             {menu === "quality" ? (
               <div className="pp-menu" role="menu">
-                {["HD", "SD"].map((q) => (
+                {qualityList.length === 0 ? <div className="pp-menu-note">المصدر ده مش بيدعم تغيير الجودة من هنا.</div> : null}
+                {qualityList.map((q) => (
                   <button key={q} type="button" role="menuitem" className={`pp-menu-item${q === quality ? " is-on" : ""}`}
-                    onClick={() => { setQuality(q); setMenu(null); }}>
-                    <span>{q}</span>{q === quality ? <Check size={14} /> : null}
+                    onClick={() => { adapterRef.current?.setQuality?.(q); setQuality(q); setMenu(null); }}>
+                    <span>{QUALITY_LABEL[q] ?? q}</span>{q === quality ? <Check size={14} /> : null}
                   </button>
                 ))}
               </div>
@@ -322,7 +330,8 @@ export function PlatformPlayer({
             {menu === "settings" ? (
               <div className="pp-menu" role="menu">
                 <div className="pp-menu-note">تقدّمك في الأجزاء: {shown}%</div>
-                <button type="button" role="menuitem" className="pp-menu-item" onClick={() => { setRate(1); if (videoRef.current) videoRef.current.playbackRate = 1; setMenu(null); }}>
+                <button type="button" role="menuitem" className="pp-menu-item"
+                  onClick={() => { adapterRef.current?.setRate(1); setRate(1); setMenu(null); }}>
                   <span>إرجاع السرعة لـ1×</span>
                 </button>
               </div>

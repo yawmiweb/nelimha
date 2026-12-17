@@ -91,23 +91,16 @@ export default async function StudentNodePage({ params, searchParams }: {
                   url: payload.url ? String(payload.url) : null,
                   fileSrc: node.media_asset_id ? `/api/files/${node.media_asset_id}` : null,
                 });
-                // ملف عندنا: مشغّل المنصة بتاعنا (عنصر video أصلي، صفر أثر ليوتيوب).
-                if (node.media_asset_id) {
-                  return (
-                    <Protected watermark="" label="الفيديو محمي" note={false}>
-                      <PlatformPlayer
-                        src={`/api/files/${node.media_asset_id}`}
-                        title={node.title}
-                        startAt={startAt}
-                        courseId={course.id}
-                        nodeId={node.id}
-                      />
-                    </Protected>
-                  );
-                }
+                // مشغّل المنصة: نفس الواجهة فوق أي مصدر (يوتيوب رسمي أو ملف عندنا).
                 return (
                   <Protected watermark="" label="الفيديو محمي" note={false}>
-                    <WatchPlayer source={src} title={node.title} start={startAt} courseId={course.id} nodeId={node.id} autoplay={autoplay} mark={watermark} />
+                    <PlatformPlayer
+                      source={src}
+                      title={node.title}
+                      startAt={startAt}
+                      courseId={course.id}
+                      nodeId={node.id}
+                    />
                   </Protected>
                 );
               })()

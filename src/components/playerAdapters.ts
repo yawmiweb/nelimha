@@ -74,7 +74,7 @@ function youtubeAdapter(host: HTMLElement, videoId: string, opts: { start: numbe
     });
   });
   return {
-    caps: { time: true, rate: true, seek: true, mute: true },
+    caps: { time: true, rate: true, seek: true, mute: true, quality: true },
     play: () => { if (player?.playVideo) player.playVideo(); else wantPlay = true; },
     pause: () => player?.pauseVideo?.(),
     seek: (sec) => player?.seekTo?.(sec, true),
@@ -83,6 +83,10 @@ function youtubeAdapter(host: HTMLElement, videoId: string, opts: { start: numbe
     isPlaying: () => player?.getPlayerState?.() === 1,
     setRate: (r) => player?.setPlaybackRate?.(r),
     setMuted: (m) => (m ? player?.mute?.() : player?.unMute?.()),
+    setVolume: (v) => { try { player?.setVolume?.(Math.round(Math.max(0, Math.min(1, v)) * 100)); } catch {} },
+    quality: () => { try { return String(player?.getPlaybackQuality?.() ?? ""); } catch { return ""; } },
+    qualities: () => { try { return (player?.getAvailableQualityLevels?.() ?? []).map(String); } catch { return []; } },
+    setQuality: (q) => { try { player?.setPlaybackQuality?.(q); } catch {} },
     destroy: () => { destroyed = true; try { player?.destroy?.(); } catch {} player = null; },
   };
 }

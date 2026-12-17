@@ -87,13 +87,20 @@ export function LectureView(props: LectureViewProps) {
         <div className="lec-stage">
           {item.type === "video_youtube" ? (
             <Protected watermark="" label="الفيديو محمي" note={false}>
-              <WatchPlayer source={payload.video_id ? { kind: "youtube", videoId: String(payload.video_id) } : detectSource({ url: payload.url })} title={item.title} start={completion?.position_sec ?? 0} courseId={course.id} nodeId={item.id} mark={watermark} />
+              <PlatformPlayer
+                source={payload.video_id ? { kind: "youtube", videoId: String(payload.video_id) } : detectSource({ url: payload.url })}
+                title={item.title}
+                startAt={completion?.position_sec ?? 0}
+                chapters={chapters.map((c: any) => ({ title: String(c.title), startSec: Number(c.start_sec) }))}
+                courseId={course.id}
+                nodeId={item.id}
+              />
             </Protected>
           ) : null}
           {item.type === "video_file" ? (
             <Protected watermark="" label="الفيديو محمي" note={false}>
               <PlatformPlayer
-                src={`/api/files/${item.media_asset_id}`}
+                source={detectSource({ url: payload.url ? String(payload.url) : null, fileSrc: item.media_asset_id ? `/api/files/${item.media_asset_id}` : null })}
                 title={item.title}
                 startAt={completion?.position_sec ?? 0}
                 chapters={chapters.map((c: any) => ({ title: String(c.title), startSec: Number(c.start_sec) }))}

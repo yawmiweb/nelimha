@@ -8,7 +8,7 @@ export type PlayerSource =
   | { kind: "drive"; fileId: string }
   | { kind: "file"; src: string };
 
-export interface AdapterCaps { time: boolean; rate: boolean; seek: boolean; mute: boolean }
+export interface AdapterCaps { time: boolean; rate: boolean; seek: boolean; mute: boolean; quality?: boolean }
 
 export interface PlayerAdapter {
   caps: AdapterCaps;
@@ -20,6 +20,10 @@ export interface PlayerAdapter {
   isPlaying(): boolean;
   setRate(rate: number): void;
   setMuted(muted: boolean): void;
+  setVolume?(v: number): void;
+  quality?(): string;
+  qualities?(): string[];
+  setQuality?(q: string): void;
   destroy(): void;
 }
 
