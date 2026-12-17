@@ -91,8 +91,8 @@ export default async function StudentNodePage({ params, searchParams }: {
                   fileSrc: node.media_asset_id ? `/api/files/${node.media_asset_id}` : null,
                 });
                 return (
-                  <Protected watermark={watermark} label="الفيديو محمي" note={false}>
-                    <WatchPlayer source={src} title={node.title} start={startAt} courseId={course.id} nodeId={node.id} autoplay={autoplay} />
+                  <Protected watermark="" label="الفيديو محمي" note={false}>
+                    <WatchPlayer source={src} title={node.title} start={startAt} courseId={course.id} nodeId={node.id} autoplay={autoplay} mark={watermark} />
                   </Protected>
                 );
               })()

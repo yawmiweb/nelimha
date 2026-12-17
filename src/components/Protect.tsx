@@ -121,7 +121,7 @@ export function Protected({
         </div>
       ) : null}
       <div className="protected" ref={box} style={{ position: "relative" }}>
-        {mounted
+        {mounted && watermark
           ? createPortal(
               <div className="wm-layer" aria-hidden="true">
                 <span
@@ -132,7 +132,7 @@ export function Protected({
                     transition: "opacity .9s ease",
                   }}
                 >
-                  {arDigits(watermark)}
+                  {arDigits(String(watermark).replace(/\u0640/g, ""))}
                 </span>
               </div>,
               document.body,

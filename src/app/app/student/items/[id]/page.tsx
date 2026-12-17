@@ -45,7 +45,7 @@ export default async function StudentItemPage({ params }: { params: Promise<{ id
   const lectureNumber = Math.max(1, ordered.findIndex((r) => r.id === lecture.id) + 1);
   const doneCount = leaves.filter((n) => n.done).length;
 
-  const watermark = `${user.full_name} · ${user.phone ?? ""}`;
+  const watermark = `${String(user.full_name ?? "").split(" ")[0]} · ${user.phone ?? ""}`;
   const asset = item.media_asset_id ? getAsset(item.media_asset_id) : null;
 
   return (

@@ -23,8 +23,8 @@ const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
  * العنوان — شغالة فوق المحوّل من غير ما تعرف الفيديو مستضاف فين.
  */
 export function WatchPlayer({
-  source, title = "", start, courseId, nodeId, autoplay = false,
-}: { source: PlayerSource | null; title?: string; start: number; courseId: string; nodeId: string; autoplay?: boolean }) {
+  source, title = "", start, courseId, nodeId, autoplay = false, mark = "",
+}: { source: PlayerSource | null; title?: string; start: number; courseId: string; nodeId: string; autoplay?: boolean; mark?: string }) {
   const host = useRef<HTMLDivElement | null>(null);
   const frame = useRef<HTMLDivElement | null>(null);
   const adapter = useRef<PlayerAdapter | null>(null);
@@ -37,6 +37,12 @@ export function WatchPlayer({
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
   const [caps, setCaps] = useState<AdapterCaps>({ time: true, rate: true, seek: true, mute: true });
+  // غلاف بتاعنا فوق الفيديو لحد أول تشغيل: بيغطي شريط عنوان يوتيوب اللي بيظهر قبل التشغيل،
+  // وبيخلّي المشغّل يبان مشغّلنا من أول لحظة.
+  const [started, setStarted] = useState(autoplay);
+  // العلامة المائية جوّه مستطيل المشغّل بالظبط: أفقية، في الهوامش والأركان،
+  // عمرها ما تعدّي على زرار التشغيل ولا على نص القايمة تحت.
+  const [markSpot, setMarkSpot] = useState<{ top?: string; bottom?: string; left?: string; right?: string; on: boolean }>({ top: "12%", left: "4%", on: true });
 
   const save = useCallback((seconds: number) => {
     const s = Math.max(0, Math.floor(seconds));
@@ -78,6 +84,7 @@ export function WatchPlayer({
 
   const toggle = () => {
     const a = adapter.current;
+    setStarted(true);
     if (!a) return;
     a.isPlaying() ? a.pause() : a.play();
   };
@@ -97,11 +104,11 @@ export function WatchPlayer({
   const chrome = (
     <div className="wp-bar">
       <div className="wp-group">
-        {caps.seek ? <button type="button" className="wp-btn" onClick={() => seekBy(-10)} aria-label="رجوع ١٠ ثواني"><RotateCcw size={16} aria-hidden /></button> : null}
+        {caps.seek ? <button type="button" className="wp-btn" onClick={() => seekBy(-10)} aria-label="رجوع ١٠ ثواني"><RotateCcw size={16} aria-hidden /><span className="wp-skip-n" aria-hidden>١٠</span></button> : null}
         <button type="button" className="wp-btn wp-play" onClick={toggle} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"}>
           {playing ? <Pause size={20} aria-hidden /> : <Play size={20} aria-hidden />}
         </button>
-        {caps.seek ? <button type="button" className="wp-btn" onClick={() => seekBy(10)} aria-label="تقديم ١٠ ثواني"><RotateCw size={16} aria-hidden /></button> : null}
+        {caps.seek ? <button type="button" className="wp-btn" onClick={() => seekBy(10)} aria-label="تقديم ١٠ ثواني"><RotateCw size={16} aria-hidden /><span className="wp-skip-n" aria-hidden>١٠</span></button> : null}
       </div>
       {caps.time ? (
         <>
@@ -137,6 +144,25 @@ export function WatchPlayer({
       <div className="watch-frame" ref={frame}>
         <div className="wp-stage" onClick={toggle} role="presentation">
           <div ref={host} className="wp-yt" />
+          {mark ? (
+            <span
+              className="wp-mark"
+              aria-hidden
+              style={{ top: markSpot.top, bottom: markSpot.bottom, left: markSpot.left, right: markSpot.right, opacity: markSpot.on ? 0.6 : 0 }}
+            >
+              {mark}
+            </span>
+          ) : null}
+          {!started && !failed ? (
+            <div className="wp-cover">
+              <span className="wp-cover-art" aria-hidden="true" />
+              <span className="wp-cover-mark" aria-hidden="true">نلمها</span>
+              <button type="button" className="wp-cover-play" onClick={(e) => { e.stopPropagation(); toggle(); }} aria-label="تشغيل الفيديو">
+                <Play size={26} aria-hidden />
+              </button>
+              <span className="wp-cover-note">محاضرة مسجّلة — اضغط تشغيل</span>
+            </div>
+          ) : null}
           {failed ? (
             <div className="wp-failed" role="alert">
               <span>{failed}</span>

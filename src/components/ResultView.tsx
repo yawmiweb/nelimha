@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CheckCircle2, XCircle, MinusCircle } from "lucide-react";
-import { fmtDateTime } from "@/lib/format";
+import { fmtDateTime, ar } from "@/lib/format";
 import { StatusBadge } from "./ui";
 
 const AR_LETTER: Record<string, string> = { a: "أ", b: "ب", c: "ج", d: "د", e: "هـ" };
@@ -19,19 +19,19 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
           <div>
             <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>{assessment.kind === "exam" ? "امتحان" : assessment.kind === "homework" ? "واجب" : "تدريب"}</span>
             <h2 style={{ color: "#fff", marginTop: 8 }}>{assessment.title}</h2>
-            <p className="small" style={{ opacity: .9, marginTop: 4 }}>{fmtDateTime(attempt.submitted_at ?? attempt.started_at)} · محاولة {attempt.attempt_no}</p>
+            <p className="small" style={{ opacity: .9, marginTop: 4 }}>{fmtDateTime(attempt.submitted_at ?? attempt.started_at)} · محاولة {ar(attempt.attempt_no)}</p>
           </div>
           <div style={{ textAlign: "center" }}>
             <div style={{ fontSize: "2.4rem", fontWeight: 900, lineHeight: 1 }}>
-              {showScore ? <span dir="ltr">{`${Math.round(attempt.score)} / ${Math.round(attempt.max_score)}`}</span> : "—"}
+              {showScore ? <span dir="ltr">{`${ar(Math.round(attempt.score))} / ${ar(Math.round(attempt.max_score))}`}</span> : "—"}
             </div>
-            <div className="small" style={{ opacity: .9 }}>{showScore ? `${percent}% · ${passed ? "ناجح" : "يحتاج مراجعة"}` : "الدرجة تظهر بعد التصحيح"}</div>
+            <div className="small" style={{ opacity: .9 }}>{showScore ? `${ar(percent)}٪ · ${passed ? "ناجح" : "يحتاج مراجعة"}` : "الدرجة تظهر بعد التصحيح"}</div>
           </div>
         </div>
         <div className="row gap-12 wrap small" style={{ marginTop: 14, opacity: .95 }}>
-          <span className="row gap-6"><CheckCircle2 size={15} /> {attempt.correct_count} صحيحة</span>
-          <span className="row gap-6"><XCircle size={15} /> {attempt.wrong_count} خطأ</span>
-          <span className="row gap-6"><MinusCircle size={15} /> {attempt.unanswered_count} بدون إجابة</span>
+          <span className="row gap-6"><CheckCircle2 size={15} /> {ar(attempt.correct_count)} صحيحة</span>
+          <span className="row gap-6"><XCircle size={15} /> {ar(attempt.wrong_count)} خطأ</span>
+          <span className="row gap-6"><MinusCircle size={15} /> {ar(attempt.unanswered_count)} بدون إجابة</span>
           {attempt.is_late ? <span className="badge badge-warn">تسليم متأخر</span> : null}
         </div>
       </div>
@@ -51,12 +51,12 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
                 <span className="badge">سؤال {q.position}</span>
                 {unanswered ? <span className="badge badge-warn">بدون إجابة</span> : correct ? <span className="badge badge-success">صحيحة</span> : <span className="badge badge-danger">خطأ</span>}
               </span>
-              <span className="xs muted">{q.awarded_points ?? 0} / {q.points} درجة</span>
+              <span className="xs muted">{ar(q.awarded_points ?? 0)} / {ar(q.points)} درجة</span>
             </div>
             <div className="card-body stack gap-12">
               {q.pages?.length ? (
                 <div style={{ maxWidth: 520, border: "1px solid var(--line)", borderRadius: 12, overflow: "hidden" }}>
-                  <img src={`/api/files/${q.pages[0].asset_id}`} alt={`سؤال ${q.position}`} style={{ width: "100%", display: "block" }} />
+                  <img src={`/api/files/${q.pages[0].asset_id}`} alt={`سؤال ${ar(q.position)}`} style={{ width: "100%", display: "block" }} />
                 </div>
               ) : <p className="strong">{q.stem_text}</p>}
               <div className="row gap-8 wrap">

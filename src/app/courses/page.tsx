@@ -5,6 +5,7 @@ import { publishedCourses, systems, grades, subjects } from "@/lib/catalog";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { PlatformCover } from "@/components/PlatformCover";
+import { countN } from "@/lib/format";
 
 export const metadata = { title: "الكورسات | نِلِمّها" };
 
@@ -29,7 +30,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
         <header className="d-head">
           <div className="d-head-row">
             <h1>الكورسات</h1>
-            <span className="d-count">{courses.length} كورس</span>
+            <span className="d-count">{countN(courses.length, "course")}</span>
           </div>
           <p className="d-sub">اختار نظامك وصفك، والكورسات بتتفلتر على طول.</p>
         </header>

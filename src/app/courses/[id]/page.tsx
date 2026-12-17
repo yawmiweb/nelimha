@@ -8,7 +8,7 @@ import { getSessionUser } from "@/lib/auth";
 import { get, all } from "@/lib/db";
 import { isEnrolled } from "@/lib/access";
 import { courseTree } from "@/lib/content";
-import { money, discountedPrice, ar } from "@/lib/format";
+import { money, discountedPrice, ar, countN } from "@/lib/format";
 
 export default async function CoursePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -46,9 +46,9 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
             <h1 style={{ color: "inherit" }}>{course.title}</h1>
             <p style={{ opacity: .85, marginTop: 8, maxWidth: "65ch" }}>{course.description}</p>
             <div className="row gap-16 wrap small" style={{ marginTop: 14, opacity: .9 }}>
-              <span className="row gap-6"><Users size={15} /> {studentsCount} طالب مشترك</span>
+              <span className="row gap-6"><Users size={15} /> {countN(studentsCount, "student")} مشترك</span>
               <span className="row gap-6"><PlayCircle size={15} /> {lectures.length} محاضرة</span>
-              <span className="row gap-6"><FileText size={15} /> {chapters} عنصر محتوى</span>
+              <span className="row gap-6"><FileText size={15} /> {countN(chapters, "element")} محتوى</span>
             </div>
           </div>
         </div>

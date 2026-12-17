@@ -78,13 +78,13 @@ export function LectureView(props: LectureViewProps) {
       ) : (
         <div className="lec-stage">
           {item.type === "video_youtube" ? (
-            <Protected watermark={watermark} label="الفيديو محمي" note={false}>
-              <WatchPlayer source={payload.video_id ? { kind: "youtube", videoId: String(payload.video_id) } : detectSource({ url: payload.url })} title="" start={completion?.position_sec ?? 0} courseId={course.id} nodeId={item.id} />
+            <Protected watermark="" label="الفيديو محمي" note={false}>
+              <WatchPlayer source={payload.video_id ? { kind: "youtube", videoId: String(payload.video_id) } : detectSource({ url: payload.url })} title="" start={completion?.position_sec ?? 0} courseId={course.id} nodeId={item.id} mark={watermark} />
             </Protected>
           ) : null}
           {item.type === "video_file" ? (
-            <Protected watermark={watermark} label="الفيديو محمي" note={false}>
-              <WatchPlayer source={{ kind: "file", src: `/api/files/${item.media_asset_id}` }} title="" start={completion?.position_sec ?? 0} courseId={course.id} nodeId={item.id} />
+            <Protected watermark="" label="الفيديو محمي" note={false}>
+              <WatchPlayer source={{ kind: "file", src: `/api/files/${item.media_asset_id}` }} title="" start={completion?.position_sec ?? 0} courseId={course.id} nodeId={item.id} mark={watermark} />
             </Protected>
           ) : null}
           {item.type === "pdf" || item.type === "analysis_file" ? (() => {
