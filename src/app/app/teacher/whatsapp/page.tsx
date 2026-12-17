@@ -3,10 +3,12 @@ import { all } from "@/lib/db";
 import { getConnection, listTemplates, listAutomations, listLog, killSwitchOn } from "@/lib/whatsapp-store";
 import { WhatsAppStudio } from "@/components/WhatsAppStudio";
 import { buildQueue, queueCounts } from "@/lib/wa-sender";
+import { Alert } from "@/components/ui";
 
 export const metadata = { title: "واتساب | نِلِمّها" };
 
-export default async function TeacherWhatsApp() {
+export default async function TeacherWhatsApp({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const sp = await searchParams;
   const user = await requireUser("/app/teacher/whatsapp");
   const courses = all<any>(`SELECT id, title FROM courses WHERE teacher_user_id = ? ORDER BY created_at DESC`, user.id);
   const students = all<any>(
@@ -15,6 +17,7 @@ export default async function TeacherWhatsApp() {
      WHERE c.teacher_user_id = ? ORDER BY u.full_name LIMIT 200`, user.id);
   return (
     <div className="page">
+      {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="warn">{sp.error}</Alert></div> : null}
       <header className="page-head">
         <h1>واتساب</h1>
         <p className="small muted">رسايل المتابعة لطلابك: تكتبها مرة، وتربطها بميعاد، وتخرج من واتسابك بضغطة.</p>
