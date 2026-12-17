@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
 import { balanceOf, visibleMethods, walletHistory, myTopups } from "@/lib/wallet";
-import { ar, fmtDate } from "@/lib/format";
+import { ar, fmtDate, money } from "@/lib/format";
 import { History, Receipt, Wallet } from "lucide-react";
 import { topupRequestAction } from "./actions";
 import { Copyable } from "@/components/Copyable";
@@ -19,6 +19,12 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
   const balance = balanceOf(user.id);
   const methods = visibleMethods(null);
   const txns = walletHistory(user.id);
+  // طلبات الاشتراك ظاهرة هنا كمان: دي الصفحة اللي الطالب بيروح لها للفلوس،
+  // وصفحة الطلب فيها رقم الطلب وبيانات التحويل اللي محتاجها.
+  const orders = all<any>(
+    `SELECT o.id, o.reference, o.status, o.amount_cents, o.created_at, c.title AS course_title
+     FROM subscription_orders o LEFT JOIN courses c ON c.id = o.course_id
+     WHERE o.student_user_id = ? ORDER BY o.created_at DESC LIMIT 20`, user.id);
   const topups = myTopups(user.id);
   const pending = topups.filter((t) => t.status === "pending");
 
@@ -86,6 +92,23 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
           </form>
         )}
       </div>
+
+      {orders.length ? (
+        <div className="card card-pad">
+          <div className="card-head"><h3>طلبات الاشتراك</h3><Receipt size={16} color="var(--accent)" /></div>
+          <div className="stack gap-8">
+            {orders.map((o) => (
+              <div key={o.id} className="row between gap-8" style={{ padding: "8px 2px", borderBottom: "1px solid var(--line)" }}>
+                <span className="small">
+                  {o.course_title ?? "كورس"}
+                  <span className="xs muted" style={{ display: "block" }}>{fmtDate(String(o.created_at))} · {money(o.amount_cents)}</span>
+                </span>
+                <Link href={`/app/student/orders/${o.id}`} className="btn btn-outline btn-sm">تفاصيل الطلب</Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <div className="card card-pad">
         <div className="card-head"><h3>الحركات</h3><Receipt size={16} color="var(--accent)" /></div>

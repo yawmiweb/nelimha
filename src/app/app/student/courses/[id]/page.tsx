@@ -28,6 +28,12 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
   if (!course) notFound();
   const perms = coursePermissions(user, course);
   if (perms.canManage) redirect(`/app/teacher/courses/${id}`);
+  // آخر طلب اشتراك للطالب في الكورس ده: صفحة الطلب فيها رقم الطلب وبيانات التحويل،
+  // فلازم يبقى ليها طريق من هنا مش بالكتابة في شريط العنوان.
+  const lastOrder = get<{ id: string }>(
+    `SELECT id FROM subscription_orders WHERE student_user_id = ? AND course_id = ? ORDER BY created_at DESC LIMIT 1`,
+    user.id, id
+  );
   if (!canAccessCourseContent(user, course)) redirect(`/app/student/subscribe/${id}`);
 
   const tree = courseTree(course.id);
@@ -83,6 +89,7 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
           <span className="crs-progress-num">{pct(progress.percent)}</span>
           <Progress value={progress.percent} />
           <Link href="/app/student/courses" className="crs-back">كورساتي</Link>
+          {lastOrder ? <Link href={`/app/student/orders/${lastOrder.id}`} className="crs-back">تفاصيل الطلب</Link> : null}
         </div>
       </header>
 
