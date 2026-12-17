@@ -32,21 +32,27 @@ function sha256(v: string) {
  * من السيرفر، فالجهاز التاني بيخرج في أول طلب جاي. الاستثناء الوحيد للأدمن،
  * وبيفتح بمتغير SESSION_SINGLE_EXEMPT_ADMIN=1 لو وقف في طريق التجربة.
  */
-function invalidateOtherSessions(userId: string) {
+function invalidateOtherSessions(userId: string, keepId: string) {
   const exemptAdmin = process.env.SESSION_SINGLE_EXEMPT_ADMIN === "1";
   const isAdmin = Boolean(get(`SELECT 1 AS x FROM user_roles WHERE user_id = ? AND role = 'admin'`, userId));
   if (exemptAdmin && isAdmin) return;
-  run(`DELETE FROM sessions WHERE user_id = ?`, userId);
+  // مهلة قصيرة قبل ما نقفل الجلسات القديمة: تسجيل دخول مكرر أو طلب متوازي
+  // ميقفلش الجلسة اللي المتصفح لسه مستلمها. الجهاز التاني بيتقفل في أول طلب
+  // بعد المهلة، يعني السلوك العملي زي الأول من غير قتل الجلسة الجديدة.
+  const cutoff = new Date(Date.now() - 20_000).toISOString();
+  run(`DELETE FROM sessions WHERE user_id = ? AND id <> ? AND created_at < ?`, userId, keepId, cutoff);
 }
 
 export async function createSession(userId: string, userAgent?: string | null) {
-  invalidateOtherSessions(userId);
   const token = crypto.randomBytes(32).toString("hex");
+  const sessionId = id("ses");
   const expires = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString();
+  // الإدخال الأول وبعده الحذف: مفيش لحظة الجلسة فيها صفر صفوف.
   run(
     `INSERT INTO sessions (id, user_id, token_hash, user_agent, created_at, expires_at, last_seen_at) VALUES (?,?,?,?,?,?,?)`,
-    id("ses"), userId, sha256(token), userAgent ?? null, nowIso(), expires, nowIso()
+    sessionId, userId, sha256(token), userAgent ?? null, nowIso(), expires, nowIso()
   );
+  invalidateOtherSessions(userId, sessionId);
   const jar = await cookies();
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true, sameSite: "lax", path: "/", expires: new Date(expires),
