@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Empty, Money, PageHead, SectionCard } from "@/components/ui";
+import { Empty, Money, PageHead, SectionCard, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
@@ -19,6 +19,16 @@ type OrderRow = {
   proof_asset: string | null; tx_ref: string | null;
 };
 
+const ORDER_STATUS: Record<string, string> = {
+  awaiting_payment: "مستني إثبات",
+  proof_uploaded: "إثبات مرفوع",
+  under_review: "قيد المراجعة",
+  confirmed: "متأكد — الكورس اتفتح",
+  rejected: "مرفوض",
+  cancelled: "ملغي",
+  expired: "منتهي",
+};
+
 const STATUS_LABEL: Record<string, string> = {
   awaiting_payment: "مستني إثبات من الطالب",
   proof_uploaded: "إثبات مرفوع — مستني تأكيد",
@@ -28,7 +38,7 @@ const STATUS_LABEL: Record<string, string> = {
 export default async function PendingMoney({ searchParams }: { searchParams: Promise<{ tab?: string; saved?: string }> }) {
   await requireRoles(["admin"], P);
   const sp = await searchParams;
-  const tab = sp.tab === "orders" ? "orders" : "topups";
+  const tab = ["orders", "ledger"].includes(String(sp.tab)) ? String(sp.tab) : "topups";
 
   const topups = pendingTopups({ kind: "admin" });
   const orders = all<OrderRow>(
@@ -43,6 +53,28 @@ export default async function PendingMoney({ searchParams }: { searchParams: Pro
       ORDER BY o.created_at DESC LIMIT 100`);
   const actionable = orders.filter((o) => o.status !== "awaiting_payment");
   const awaitingProof = orders.filter((o) => o.status === "awaiting_payment");
+  // سجل المدفوعات: كل عملية، بحالتها، بكود معاملتها، وبمين أكدها وامتى.
+  // مصمم يقبل لاحقًا حالة تحقق تلقائي من بوابة من غير ما يتغير شكله.
+  const ledger = all<any>(
+    `SELECT o.id, o.reference, o.status, o.amount_cents, o.created_at, o.reviewed_at, o.reject_reason,
+            c.title AS course_title, u.full_name AS student_name, u.phone AS student_phone,
+            m.label AS method_label, m.account_value, rv.full_name AS reviewer_name,
+            (SELECT asset_id FROM payment_proofs p WHERE p.order_id = o.id ORDER BY p.created_at DESC LIMIT 1) AS proof_asset,
+            (SELECT transaction_ref FROM payment_proofs p WHERE p.order_id = o.id ORDER BY p.created_at DESC LIMIT 1) AS tx_ref
+       FROM subscription_orders o
+       JOIN courses c ON c.id = o.course_id
+       JOIN users u ON u.id = o.student_user_id
+       LEFT JOIN teacher_payment_methods m ON m.id = o.payment_method_id
+       LEFT JOIN users rv ON rv.id = o.reviewed_by
+      ORDER BY o.created_at DESC LIMIT 100`
+  );
+  const topupLedger = all<any>(
+    `SELECT t.id, t.amount_cents, t.method_label, t.reference, t.status, t.created_at, t.reviewed_at, t.reject_reason,
+            t.proof_asset_id, u.full_name AS student_name, u.phone AS student_phone, rv.full_name AS reviewer_name
+       FROM wallet_topups t LEFT JOIN users u ON u.id = t.user_id LEFT JOIN users rv ON rv.id = t.reviewed_by
+      ORDER BY t.created_at DESC LIMIT 100`
+  );
+
   const total = topups.length + actionable.length;
 
   return (
@@ -58,6 +90,9 @@ export default async function PendingMoney({ searchParams }: { searchParams: Pro
         </Link>
         <Link href={`${P}?tab=orders`} className={`btn btn-sm ${tab === "orders" ? "btn-primary" : "btn-outline"}`}>
           طلبات الاشتراك ({ar(actionable.length)})
+        </Link>
+        <Link href={`${P}?tab=ledger`} className={`btn btn-sm ${tab === "ledger" ? "btn-primary" : "btn-outline"}`}>
+          سجل المدفوعات ({ar(ledger.length + topupLedger.length)})
         </Link>
       </div>
 
@@ -95,6 +130,54 @@ export default async function PendingMoney({ searchParams }: { searchParams: Pro
             </div>
           )}
         </SectionCard>
+      ) : tab === "ledger" ? (
+        <>
+          <SectionCard title="سجل اشتراكات الكورسات">
+            {ledger.length === 0 ? <Empty title="مفيش عمليات لسه" hint="أول ما طالب يعمل طلب اشتراك هيظهر هنا." /> : (
+              <div className="table-wrap">
+                <table className="table">
+                  <thead><tr><th>الطالب</th><th>الكورس</th><th>المبلغ</th><th>الحساب المستلم</th><th>كود المعاملة</th><th>الإثبات</th><th>الحالة</th><th>مين أكد</th></tr></thead>
+                  <tbody>
+                    {ledger.map((o) => (
+                      <tr key={o.id}>
+                        <td><div className="small strong">{o.student_name}</div><div className="xs muted">{o.student_phone ?? "—"}</div></td>
+                        <td className="small">{o.course_title}<div className="xs muted">{o.reference}</div></td>
+                        <td><Money cents={Number(o.amount_cents)} /></td>
+                        <td className="xs">{o.method_label ?? "—"}{o.account_value ? <div className="muted">{o.account_value}</div> : null}</td>
+                        <td className="xs">{o.tx_ref || "—"}</td>
+                        <td>{o.proof_asset ? <a href={`/api/files/${o.proof_asset}`} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">الصورة</a> : <span className="xs muted">—</span>}</td>
+                        <td><StatusBadge value={o.status} text={ORDER_STATUS[o.status] ?? o.status} />{o.reject_reason ? <div className="xs muted">{o.reject_reason}</div> : null}</td>
+                        <td className="xs">{o.reviewer_name ? `${o.reviewer_name}` : "—"}<div className="muted">{o.reviewed_at ? fmtDate(String(o.reviewed_at)) : ""}</div></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </SectionCard>
+          <SectionCard title="سجل شحن المحفظة">
+            {topupLedger.length === 0 ? <Empty title="مفيش عمليات شحن" /> : (
+              <div className="table-wrap">
+                <table className="table">
+                  <thead><tr><th>الطالب</th><th>المبلغ</th><th>الطريقة</th><th>المرجع</th><th>الإثبات</th><th>الحالة</th><th>مين راجع</th></tr></thead>
+                  <tbody>
+                    {topupLedger.map((t) => (
+                      <tr key={t.id}>
+                        <td><div className="small strong">{t.student_name ?? "—"}</div><div className="xs muted">{t.student_phone ?? "—"}</div></td>
+                        <td><Money cents={Number(t.amount_cents)} /></td>
+                        <td className="xs">{t.method_label ?? "—"}</td>
+                        <td className="xs">{t.reference || "—"}</td>
+                        <td>{t.proof_asset_id ? <a href={`/api/files/${t.proof_asset_id}`} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">الصورة</a> : <span className="xs muted">—</span>}</td>
+                        <td><StatusBadge value={t.status} />{t.reject_reason ? <div className="xs muted">{t.reject_reason}</div> : null}</td>
+                        <td className="xs">{t.reviewer_name ?? "—"}<div className="muted">{t.reviewed_at ? fmtDate(String(t.reviewed_at)) : ""}</div></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </SectionCard>
+        </>
       ) : (
         <SectionCard title="طلبات الاشتراك المعلّقة">
           {actionable.length === 0 ? (

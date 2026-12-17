@@ -73,11 +73,22 @@ export async function uploadProofAction(formData: FormData) {
   const order = get<any>(`SELECT * FROM subscription_orders WHERE id = ? AND student_user_id = ?`, orderId, user.id);
   if (!order) throw new AppError("الطلب غير موجود", 404);
   if (["confirmed", "cancelled"].includes(order.status)) redirect(`/app/student/orders/${orderId}`);
+  const txRefRaw = String(formData.get("transactionRef") ?? "").trim();
+  if (!txRefRaw) redirect(`/app/student/orders/${orderId}?error=${encodeURIComponent("اكتب رقم أو كود المعاملة اللي في رسالة التحويل")}`);
+  // كود المعاملة ما يتكررش على أكتر من اشتراك — بنقارن من غير مسافات وحروف كبيرة.
+  const norm = txRefRaw.replace(/\s+/g, "").toUpperCase();
+  const clash = get<any>(
+    `SELECT p.id, o.reference FROM payment_proofs p JOIN subscription_orders o ON o.id = p.order_id
+      WHERE REPLACE(UPPER(COALESCE(p.transaction_ref,'')), ' ', '') = ? AND p.order_id <> ? LIMIT 1`, norm, orderId
+  ) ?? get<any>(
+    `SELECT id, reference FROM wallet_topups WHERE REPLACE(UPPER(COALESCE(reference,'')), ' ', '') = ? LIMIT 1`, norm
+  );
+  if (clash) redirect(`/app/student/orders/${orderId}?error=${encodeURIComponent("كود المعاملة ده مستخدم قبل كده في طلب تاني. راجع رسالة التحويل.")}`);
   const { saveUpload } = await import("@/lib/media");
   const asset = await saveUpload(formData.get("proof") as File | null, { ownerId: user.id, policy: "private", courseId: order.course_id });
   if (!asset) redirect(`/app/student/orders/${orderId}?error=${encodeURIComponent("ارفع صورة إثبات التحويل")}`);
   run(`INSERT INTO payment_proofs (id, order_id, asset_id, transaction_ref, note, uploaded_by, created_at) VALUES (?,?,?,?,?,?,?)`,
-    id("prf"), orderId, asset!.id, String(formData.get("transactionRef") ?? ""), String(formData.get("note") ?? ""), user.id, nowIso());
+    id("prf"), orderId, asset!.id, txRefRaw, String(formData.get("note") ?? ""), user.id, nowIso());
   run(`UPDATE subscription_orders SET status = 'proof_uploaded', updated_at = ? WHERE id = ?`, nowIso(), orderId);
   const course = getCourseRow(order.course_id);
   notify(course!.teacher_user_id, "order", "إثبات تحويل جديد", `${user.full_name} رفع إثبات لطلب ${order.reference}`, "/app/teacher/orders");

@@ -48,8 +48,8 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
             <label className="field"><span className="label">النوع</span>
               <StyledSelect className="select" name="kind" defaultValue="instapay">{KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</StyledSelect>
             </label>
-            <label className="field"><span className="label">الاسم الظاهر</span><input className="input" name="label" required placeholder="مثال: إنستاباي" /></label>
-            <label className="field"><span className="label">بيانات الاستقبال</span><input className="input" name="account" placeholder="رقم المحفظة أو الحساب أو الرابط" /></label>
+            <label className="field"><span className="label">اسم صاحب الحساب</span><input className="input" name="label" required placeholder="مثال: أ. محمود الشريف — فودافون كاش" /></label>
+            <label className="field"><span className="label">رقم الاستقبال</span><input className="input" name="account" placeholder="رقم المحفظة أو حساب إنستاباي أو رقم الحساب البنكي" /></label>
             <label className="field"><span className="label">تعليمات للطالب</span><textarea className="textarea" name="instructions" placeholder="كيف يحوّل وماذا يرفع" /></label>
             <SubmitButton className="btn btn-primary">إضافة</SubmitButton>
           </form>
