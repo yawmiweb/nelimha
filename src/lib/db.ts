@@ -483,6 +483,22 @@ function ensureDemoLimitStudent() {
   } catch {}
 }
 
+function ensureNoAcademyHelp() {
+  // الأكاديمية اتشالت بقرار المالك، فمقال المساعدة بتاعها بيتشال كمان.
+  // الصف بيتحدد بالـslug، ولو أكتر من صف واحد بنفس الـslug مفيش أي حذف،
+  // ومحتوى الصف بيتحفظ نسخة في app_settings قبل الحذف.
+  try {
+    const rows = all<any>(`SELECT * FROM help_articles WHERE slug = 'academy-guide'`);
+    if (rows.length !== 1) return;
+    const row = rows[0];
+    try {
+      run(`INSERT INTO app_settings (key, value) VALUES ('deleted.help_academy_guide', ?)
+           ON CONFLICT(key) DO UPDATE SET value = excluded.value`, JSON.stringify(row));
+    } catch {}
+    run(`DELETE FROM help_articles WHERE id = ?`, row.id);
+  } catch {}
+}
+
 function ready() {
   if (global.__nelimha_ready) return;
   if (REMOTE) {
@@ -493,6 +509,7 @@ function ready() {
     ensureDemoIsolation();
     ensureDemoLimitStudent();
     ensureNoAcademyRefs();
+    ensureNoAcademyHelp();
   }
   global.__nelimha_ready = true;
 }

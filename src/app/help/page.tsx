@@ -23,7 +23,7 @@ export default async function HelpPage() {
       <main className="container" style={{ paddingBlock: 26 }}>
         <h1 style={{ fontSize: "1.6rem" }}>مركز المساعدة</h1>
         <p className="muted small" style={{ marginTop: 4, marginBottom: 20 }}>
-          أدلة مختصرة لكل فئة. مشاكل الحساب والتطبيق والخصوصية تذهب إلى دعم نِلِمّها، والأسئلة العلمية إلى دعم المدرس.
+          أدلة مختصرة لكل فئة. مشاكل الحساب والتطبيق والخصوصية بتتوجّه لدعم نِلِمّها، والأسئلة العلمية لدعم المدرس.
         </p>
         <div className="grid-2">
           <section className="card">

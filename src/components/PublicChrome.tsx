@@ -49,7 +49,7 @@ export function PublicFooter() {
           <Link href="/help">{kashida("مركز المساعدة")}</Link>
           <Link href="/login">{kashida("تسجيل الدخول")}</Link>
         </div>
-        <p className="xs" style={{ maxWidth: 420 }}>نسخة تجريبية (MVP) — البيانات تعليمية تجريبية وليست بيانات أشخاص حقيقيين. الدفع يدوي عبر طرق الدفع التي يحددها المدرس.</p>
+        <p className="xs" style={{ maxWidth: 420 }}>نسخة تجريبية للعرض — البيانات تعليمية تجريبية وليست بيانات أشخاص حقيقيين. الدفع يدوي عبر طرق الدفع التي يحددها المدرس.</p>
       </div>
     </footer>
   );
