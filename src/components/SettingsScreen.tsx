@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, IdCard, Image as ImageIcon, MessageCircle, Compass, Palette } from "lucide-react";
+import { Bell, IdCard, Image as ImageIcon, MessageCircle, Compass, Palette, ShieldCheck, MonitorSmartphone, LogOut } from "lucide-react";
 import { AvatarForm } from "@/components/AvatarForm";
 import { Alert, PageHead } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -7,7 +7,8 @@ import { requireUser } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { optinFor } from "@/lib/whatsapp-store";
 import { fmtDate } from "@/lib/format";
-import { saveMyPrefsAction, setThemeAction } from "@/app/app/settings/actions";
+import { saveMyPrefsAction, setThemeAction, saveProfileAction, savePrivacyAction, endSessionAction } from "@/app/app/settings/actions";
+import { currentSessionInfo, deviceLabel } from "@/lib/session-info";
 import { setOptinAction } from "@/app/app/whatsapp/actions";
 
 const TYPES: [string, string][] = [
@@ -52,6 +53,15 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
   const profile = get<any>(`SELECT sp.*, g.name_ar AS grade_name, s.name_ar AS system_name FROM student_profiles sp
     LEFT JOIN grade_levels g ON g.id = sp.grade_level_id LEFT JOIN education_systems s ON s.id = sp.education_system_id
     WHERE sp.user_id = ?`, user.id);
+  const isStudent = Boolean(get(`SELECT 1 AS x FROM user_roles WHERE user_id = ? AND role = 'student'`, user.id));
+  const systems = isStudent ? all<any>(`SELECT id, name_ar FROM education_systems ORDER BY sort, name_ar`) : [];
+  const grades = isStudent ? all<any>(`SELECT id, name_ar, system_id FROM grade_levels ORDER BY sort, name_ar`) : [];
+  const privacyRows = all<any>(`SELECT key, value FROM user_privacy WHERE user_id = ?`, user.id);
+  const pv = (k: string, dflt = true) => {
+    const row = privacyRows.find((r) => r.key === k);
+    return row ? row.value === "1" : dflt;
+  };
+  const sessions = currentSessionInfo(user.id);
   const waOpt = me?.phone ? optinFor(me.phone) : null;
   const waOn = !!waOpt && !waOpt.opted_out_at;
   const showWhatsApp = user.primary_role === "student" || user.primary_role === "parent";
@@ -73,16 +83,67 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
       <div className="card">
         <div className="card-head"><h3>بياناتي</h3><IdCard size={16} color="var(--accent)" /></div>
         <div className="card-body">
-          <div className="stack">
-            <div className="kv-row"><span className="small muted">الاسم</span><span className="small strong">{me?.full_name ?? user.full_name}</span></div>
-            <div className="kv-row"><span className="small muted">الهاتف</span><span className="small mono">{me?.phone ?? "—"}</span></div>
-            <div className="kv-row"><span className="small muted">البريد</span><span className="small mono">{me?.email ?? "—"}</span></div>
-            {profile?.grade_name ? (
-              <div className="kv-row"><span className="small muted">النظام والصف</span><span className="small">{profile.system_name} · {profile.grade_name}</span></div>
+          <form action={saveProfileAction} className="stack gap-10">
+            <label className="field">
+              <span className="label">الاسم بالكامل</span>
+              <input className="input" name="full_name" defaultValue={me?.full_name ?? user.full_name} required minLength={3} maxLength={60} />
+            </label>
+            {isStudent ? (
+              <>
+                <label className="field">
+                  <span className="label">النظام الدراسي</span>
+                  <select className="input" name="education_system_id" defaultValue={profile?.education_system_id ?? ""}>
+                    <option value="">اختار النظام</option>
+                    {systems.map((sy) => <option key={sy.id} value={sy.id}>{sy.name_ar}</option>)}
+                  </select>
+                </label>
+                <label className="field">
+                  <span className="label">الصف</span>
+                  <select className="input" name="grade_level_id" defaultValue={profile?.grade_level_id ?? ""}>
+                    <option value="">اختار الصف</option>
+                    {grades.map((g) => <option key={g.id} value={g.id}>{g.name_ar}</option>)}
+                  </select>
+                  <span className="hint">لازم الصف يكون تابع للنظام المختار، والنظام مش بيتغيّر من غير تحقق.</span>
+                </label>
+              </>
             ) : null}
+            <div className="kv-row"><span className="small muted">الهاتف</span><span className="small mono">{me?.phone ?? "—"}</span></div>
             <div className="kv-row"><span className="small muted">تاريخ الانضمام</span><span className="small">{fmtDate(me?.created_at)}</span></div>
-          </div>
-          <p className="xs muted" style={{ marginTop: 12 }}>لتغيير رقم الهاتف أو البيانات الدراسية افتح تذكرة دعم — التعديل يحتاج تحققًا.</p>
+            <div><SubmitButton className="btn btn-primary btn-sm">حفظ البيانات</SubmitButton></div>
+          </form>
+          <p className="xs muted" style={{ marginTop: 10 }}>رقم الهاتف بيتغيّر من تذكرة دعم لأنه محتاج تحقق.</p>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-head"><h3>الخصوصية</h3><ShieldCheck size={16} color="var(--accent)" /></div>
+        <div className="card-body">
+          <form action={savePrivacyAction} className="stack gap-8">
+            <label className="pref-row"><span className="small">اسمي يظهر في لوحة الشرف</span><input className="switch" type="checkbox" name="pv_show_name" defaultChecked={pv("show_name")} /></label>
+            <label className="pref-row"><span className="small">نقاطي تظهر للزمايل</span><input className="switch" type="checkbox" name="pv_show_points" defaultChecked={pv("show_points")} /></label>
+            <label className="pref-row"><span className="small">تقدّمي يتشارك مع ولي أمري</span><input className="switch" type="checkbox" name="pv_show_progress" defaultChecked={pv("show_progress")} /></label>
+            <label className="pref-row"><span className="small">المدرس يقدر يتواصل معايا</span><input className="switch" type="checkbox" name="pv_teacher_contact" defaultChecked={pv("teacher_contact")} /></label>
+            <div style={{ marginTop: 6 }}><SubmitButton className="btn btn-primary btn-sm">حفظ الخصوصية</SubmitButton></div>
+          </form>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-head"><h3>الأجهزة والجلسات</h3><MonitorSmartphone size={16} color="var(--accent)" /></div>
+        <div className="card-body stack gap-10">
+          {sessions.map((s2) => (
+            <div key={s2.id} className="soft-panel row between gap-12" style={{ alignItems: "center", padding: "10px 12px" }}>
+              <span className="stack gap-2">
+                <span className="small strong">{deviceLabel(s2.user_agent)}</span>
+                <span className="xs muted">بدأت {fmtDate(s2.created_at)} · آخر نشاط {fmtDate(s2.last_seen_at ?? s2.created_at)}</span>
+              </span>
+              <span className="badge badge-success">الجلسة الحالية</span>
+            </div>
+          ))}
+          <p className="xs muted" style={{ margin: 0 }}>المنصة بتسمح بجهاز واحد في نفس الوقت — الدخول من جهاز تاني بيقفل الجلسة دي.</p>
+          <form action={endSessionAction}>
+            <SubmitButton className="btn btn-outline btn-sm"><LogOut size={14} /> إنهاء الجلسة</SubmitButton>
+          </form>
         </div>
       </div>
 

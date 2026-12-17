@@ -23,7 +23,7 @@ export interface SessionUser {
 export { hashPassword, verifyPassword } from "./password";
 
 /* ---------- sessions ---------- */
-function sha256(v: string) {
+export function sha256(v: string) {
   return crypto.createHash("sha256").update(v).digest("hex");
 }
 

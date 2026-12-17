@@ -367,6 +367,8 @@ CREATE TABLE IF NOT EXISTS notification_preferences (user_id TEXT NOT NULL REFER
 CREATE TABLE IF NOT EXISTS audit_logs (id TEXT PRIMARY KEY, actor_user_id TEXT REFERENCES users(id), action TEXT NOT NULL, entity_type TEXT, entity_id TEXT, meta_json TEXT NOT NULL DEFAULT '{}', ip TEXT, created_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs(created_at);
 CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+-- تفضيلات خصوصية المستخدم (مين يشوف إيه) — مفتاح/قيمة عشان نضيف من غير ترحيل
+CREATE TABLE IF NOT EXISTS user_privacy (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, key TEXT NOT NULL, value TEXT NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY (user_id, key));
 
 -- ===== صفحات السؤال (لدمج/تقسيم صفحات PDF) =====
 CREATE TABLE IF NOT EXISTS assessment_question_pages (

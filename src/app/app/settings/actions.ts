@@ -2,9 +2,10 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/access";
-import { run } from "@/lib/db";
+import { all, get, nowIso, run } from "@/lib/db";
 import { audit } from "@/lib/system";
 import { cookies } from "next/headers";
+import { SESSION_COOKIE, sha256 } from "@/lib/auth";
 
 const TYPES = ["result", "order", "ticket", "appeal", "reminder"];
 
@@ -33,4 +34,66 @@ export async function setThemeAction(formData: FormData) {
   jar.set("nelimha_theme", value, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   revalidatePath("/app/settings");
   redirect("/app/settings?saved=1");
+}
+
+/** بيانات الحساب: الاسم + الصف والنظام (لو الطالب) — بتحقق من الكتالوج المعتمد */
+export async function saveProfileAction(formData: FormData) {
+  const user = await requireUser("/app/settings");
+  const name = String(formData.get("full_name") ?? "").trim();
+  if (name.length < 3) redirect("/app/settings?error=" + encodeURIComponent("الاسم لازم 3 حروف على الأقل"));
+  if (name.length > 60) redirect("/app/settings?error=" + encodeURIComponent("الاسم طويل جدًا"));
+  run(`UPDATE users SET full_name = ? WHERE id = ?`, name, user.id);
+
+  const isStudent = Boolean(get(`SELECT 1 AS x FROM user_roles WHERE user_id = ? AND role = 'student'`, user.id));
+  if (isStudent) {
+    const systemId = String(formData.get("education_system_id") ?? "").trim();
+    const gradeId = String(formData.get("grade_level_id") ?? "").trim();
+    if (systemId && gradeId) {
+      const grade = get<any>(`SELECT id, system_id FROM grade_levels WHERE id = ?`, gradeId);
+      if (!grade || grade.system_id !== systemId) {
+        redirect("/app/settings?error=" + encodeURIComponent("الصف مش تابع للنظام الدراسي المختار"));
+      }
+      const year = get<any>(`SELECT id FROM academic_years WHERE system_id = ? AND is_current = 1 LIMIT 1`, systemId);
+      run(
+        `INSERT INTO student_profiles (user_id, education_system_id, grade_level_id, academic_year_id)
+         VALUES (?,?,?,?)
+         ON CONFLICT(user_id) DO UPDATE SET education_system_id = excluded.education_system_id,
+           grade_level_id = excluded.grade_level_id,
+           academic_year_id = COALESCE(excluded.academic_year_id, student_profiles.academic_year_id)`,
+        user.id, systemId, gradeId, year?.id ?? null
+      );
+    } else if (systemId && !gradeId) {
+      redirect("/app/settings?error=" + encodeURIComponent("اختار الصف كمان"));
+    }
+  }
+  audit(user.id, "settings.profile", "user", user.id, { name });
+  revalidatePath("/app/settings");
+  redirect("/app/settings?saved=1");
+}
+
+const PRIVACY_KEYS = ["show_name", "show_points", "show_progress", "teacher_contact"];
+
+/** الخصوصية: مين يشوف إيه */
+export async function savePrivacyAction(formData: FormData) {
+  const user = await requireUser("/app/settings");
+  for (const k of PRIVACY_KEYS) {
+    const v = formData.get(`pv_${k}`) ? "1" : "0";
+    run(
+      `INSERT INTO user_privacy (user_id, key, value, updated_at) VALUES (?,?,?,?)
+       ON CONFLICT(user_id, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+      user.id, k, v, nowIso()
+    );
+  }
+  audit(user.id, "settings.privacy", "user", user.id, {});
+  revalidatePath("/app/settings");
+  redirect("/app/settings?saved=1");
+}
+
+/** إنهاء الجلسة الحالية من الشاشة دي (بيمسح صف الجلسة والكوكي) */
+export async function endSessionAction() {
+  const jar = await cookies();
+  const token = jar.get(SESSION_COOKIE)?.value;
+  if (token) run(`DELETE FROM sessions WHERE token_hash = ?`, sha256(token));
+  jar.delete(SESSION_COOKIE);
+  redirect("/login");
 }
