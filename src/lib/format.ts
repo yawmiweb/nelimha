@@ -46,8 +46,10 @@ export function money(cents: number) {
   return `${egp.toLocaleString("en-US", { maximumFractionDigits: 0 })} ج.م`;
 }
 /** أرقام لاتينية (0123456789) — اسم الدالة قديم، وبترجّع الرقم زي ما هو. */
+const AR_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+/** أرقام عربية-هندية في كل الواجهة العربية — من مصدر واحد. */
 export function ar(n: number | string) {
-  return String(n);
+  return String(n).replace(/[0-9]/g, (d) => AR_DIGITS[Number(d)]);
 }
 
 export function pct(n: number) {

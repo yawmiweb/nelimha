@@ -109,8 +109,8 @@ export default async function AssessmentEditor({ params, searchParams }: { param
                 <div key={q.id} className="card">
                   <div className="card-head">
                     <span className="row gap-8">
-                      <span className="badge">س{q.position}</span>
-                      <span className="xs muted">{pages.length} صفحة · {q.points} درجة</span>
+                      <span className="badge">س{ar(i + 1)}</span>
+                      <span className="xs muted">{pages.length > 0 ? `${ar(pages.length)} صفحة · ` : ""}{ar(q.points)} درجة</span>
                       {!q.correct_key && !q.requires_manual ? <span className="badge badge-danger">مفتاح ناقص</span> : null}
                     </span>
                     <span className="row gap-4">
@@ -165,7 +165,8 @@ export default async function AssessmentEditor({ params, searchParams }: { param
             <div className="row between wrap gap-8">
               <h3 style={{ fontSize: "1rem" }}>إعدادات التقييم</h3>
               <span className="save-strip">
-                <span>{`آخر حفظ: ${version?.settings_saved_at ? fmtRelative(version.settings_saved_at) : "لسه محصلش"}`}</span>
+                <span className="save-label">آخر حفظ</span>
+                <span className="save-value">{version?.settings_saved_at ? fmtRelative(version.settings_saved_at) : "لسه محصلش"}</span>
               </span>
             </div>
             <p className="xs muted" style={{ marginTop: 4 }}>كل إعداد هنا بيغيّر اللي الطالب يشوفه في المحاولة الجاية على طول.</p>

@@ -2962,3 +2962,14 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 /* v45 — مودال التأكيد بتاعنا بدل نافذة المتصفح */
 .confirm-sheet { max-width: 440px; }
 @media (min-width: 720px) { .confirm-sheet { border-radius: 18px; } }
+
+/* v46 — شريط التقدم والنسبة في سطر واحد مرتب */
+.prog-inline { display: inline-flex; align-items: center; gap: 8px; min-width: 130px; }
+.prog-inline > *:first-child { flex: 1 1 auto; }
+.prog-inline .xs { flex: 0 0 auto; min-width: 38px; text-align: end; }
+
+/* v47 — سطر «آخر حفظ»: اللابل والقيمة منفصلين بمسافة واضحة */
+.save-strip { gap: 6px; }
+.save-label { white-space: nowrap; }
+.save-value { white-space: nowrap; color: var(--ink); font-weight: 700; }
+.save-value::before { content: ":"; margin-inline-end: 4px; color: var(--muted); font-weight: 400; }

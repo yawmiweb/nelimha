@@ -136,7 +136,8 @@ export default async function LectureEditor({ params, searchParams }: { params: 
         حالة المحاضرة: <StatusBadge value={lecture.is_published ? "published" : "draft"} /> — {lecture.is_published ? "المحاضرة ظاهرة للطلاب المشتركين." : "المحاضرة مسودة، لا تظهر للطلاب."}
       </div>
       <div className="save-strip" style={{ marginBottom: 14 }}>
-        <span>{`آخر حفظ: ${lecture.updated_at ? fmtRelative(lecture.updated_at) : "لسه محصلش"}`}</span>
+        <span className="save-label">آخر حفظ</span>
+        <span className="save-value">{lecture.updated_at ? fmtRelative(lecture.updated_at) : "لسه محصلش"}</span>
         <span className="xs muted">كل تعديل بيتحفظ لوحده — مفيش زرار حفظ.</span>
       </div>
 

@@ -27,7 +27,7 @@ export default async function PreviewProfile() {
           <div className="card-body grid-3">
             {courses.map((c) => (
               <div key={c.id} className="cover-card">
-                <div className="cover cover-fallback">{c.subject_name ?? "كورس"}</div>
+                <div className="cover cover-fallback"><span className="cover-mark">كورس</span></div>
                 <div className="cover-body"><h3 style={{ fontSize: ".95rem" }}>{c.title}</h3></div>
               </div>
             ))}

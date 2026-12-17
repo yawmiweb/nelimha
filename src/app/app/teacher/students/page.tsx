@@ -46,6 +46,28 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
     if (seg === "unpaid") return r.paid === 0;
     return true;
   });
+  // صف واحد لكل طالب في «كل الكورسات» — عشان نفس الطالب ما يتكررش لكل كورس.
+  const grouped = (() => {
+    const byStudent = new Map<string, any>();
+    for (const r of filtered) {
+      const prog = courseProgress(r.id, r.course_id);
+      const cur = byStudent.get(r.id) ?? {
+        id: r.id, full_name: r.full_name, phone: r.phone, roles: r.roles,
+        courses: 0, attempts: 0, avg_sum: 0, avg_n: 0, percent_sum: 0,
+      };
+      cur.courses += 1;
+      cur.attempts += Number(r.attempts ?? 0);
+      if (Number(r.attempts ?? 0) > 0) { cur.avg_sum += Number(r.avg_score ?? 0); cur.avg_n += 1; }
+      cur.percent_sum += Number(prog.percent ?? 0);
+      byStudent.set(r.id, cur);
+    }
+    return [...byStudent.values()].map((g) => ({
+      ...g,
+      avg_score: g.avg_n ? g.avg_sum / g.avg_n : 0,
+      percent: g.courses ? g.percent_sum / g.courses : 0,
+    }));
+  })();
+
   const counts: Record<string, number> = {
     all: inCourse.length,
     top: inCourse.filter((r) => r.avg_score >= 65).length,
@@ -93,24 +115,55 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
       ) : (
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>الطالب</th><th>الـID</th><th>الهاتف</th><th>الكورس</th><th>الاشتراك</th><th>التقييمات</th><th>المتوسط</th><th>التقدم</th></tr></thead>
-            <tbody>
-              {filtered.map((r) => {
-                const p = courseProgress(r.id, r.course_id);
-                return (
-                  <tr key={`${r.id}-${r.course_id}`}>
-                    <td className="strong">{r.full_name}</td>
-                    <td><AccountId id={idOf(r)} /></td>
-                    <td className="mono small">{r.phone}</td>
-                    <td className="small muted">{r.course_title}</td>
-                    <td><StatusBadge value={r.status} /><div className="xs muted">{fmtDate(r.expires_at)}</div></td>
-                    <td>{r.attempts}</td>
-                    <td className="strong">{pct(r.avg_score)}</td>
-                    <td style={{ minWidth: 120 }}><Progress value={p.percent} /><span className="xs muted">{pct(p.percent)}</span></td>
-                  </tr>
-                );
-              })}
-            </tbody>
+            {courseFilter === "all" ? (
+              <>
+                <thead><tr><th>الطالب</th><th>الـID</th><th>الهاتف</th><th>الكورسات</th><th>التقييمات</th><th>المتوسط</th><th>التقدم</th></tr></thead>
+                <tbody>
+                  {grouped.map((g) => (
+                    <tr key={g.id}>
+                      <td className="strong">{g.full_name}</td>
+                      <td><AccountId id={idOf(g)} /></td>
+                      <td className="mono small">{g.phone}</td>
+                      <td>{ar(g.courses)}</td>
+                      <td>{ar(g.attempts)}</td>
+                      <td className="strong">{pct(g.avg_score)}</td>
+                      <td>
+                        <span className="prog-inline">
+                          <Progress value={g.percent} />
+                          <span className="xs muted">{pct(g.percent)}</span>
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </>
+            ) : (
+              <>
+                <thead><tr><th>الطالب</th><th>الـID</th><th>الهاتف</th><th>الاشتراك في</th><th>الاشتراك</th><th>التقييمات</th><th>المتوسط</th><th>التقدم</th></tr></thead>
+                <tbody>
+                  {filtered.map((r) => {
+                    const p = courseProgress(r.id, r.course_id);
+                    return (
+                      <tr key={`${r.id}-${r.course_id}`}>
+                        <td className="strong">{r.full_name}</td>
+                        <td><AccountId id={idOf(r)} /></td>
+                        <td className="mono small">{r.phone}</td>
+                        <td className="small muted">{r.course_title}</td>
+                        <td><StatusBadge value={r.status} /><div className="xs muted">{fmtDate(r.expires_at)}</div></td>
+                        <td>{ar(r.attempts)}</td>
+                        <td className="strong">{pct(r.avg_score)}</td>
+                        <td>
+                          <span className="prog-inline">
+                            <Progress value={p.percent} />
+                            <span className="xs muted">{pct(p.percent)}</span>
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </>
+            )}
           </table>
         </div>
       )}

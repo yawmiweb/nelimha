@@ -20,7 +20,19 @@ const HAS_AR_DIGIT = /[\u0660-\u0669]/;
 // اسم المنصة بالتشكيل في اللابلز الصغيرة بيتقري غلط، فبيتكتب من غير تشكيل.
 // العناوين الكبيرة (h1/h2...) بتسيب تشكيلها زي ما هو.
 const BRAND_MARKED = /ن[\u064B-\u0652\u0670\u0640]*ل[\u064B-\u0652\u0670\u0640]*م[\u064B-\u0652\u0670\u0640]*ه[\u064B-\u0652\u0670\u0640]*ا/g;
-const SKIP = "script,style,code,pre,textarea,input,select,option,[contenteditable=true],[data-no-kashida]";
+const SKIP = "script,style,code,pre,textarea,input,select,option,[contenteditable=true],[data-no-kashida],[data-latin-digits],.mono,.acct-id,.acct-id-text";
+// أرقام لاتينية في نص عربي بتتحول عربي-هندي، ما عدا: أرقام الهواتف، وأي نص فيه حروف لاتينية
+// (أكواد ومعرّفات وروابط)، وأي عنصر متعليم إنه يفضل لاتيني.
+const LATIN_DIGIT = /[0-9]/;
+const HAS_LATIN_LETTER = /[A-Za-z]/;
+const PHONE_LIKE = /^[\s+()\-\d]{8,}$/;
+const TO_AR = "٠١٢٣٤٥٦٧٨٩";
+function toArabicDigits(v: string): string {
+  if (!LATIN_DIGIT.test(v)) return v;
+  if (HAS_LATIN_LETTER.test(v)) return v;
+  if (PHONE_LIKE.test(v.trim())) return v;
+  return v.replace(/[0-9]/g, (d) => TO_AR[Number(d)]);
+}
 const HEADING = "h1,h2,h3,h4,h5,h6,button,a.btn,.btn,.badge,.label,.pill-soft,.pill-ok,.pill-warn,.page-title,.card-head h3,summary,.tab,.nav-item,.rail-item,.crumb";
 
 export function KashidaText() {
@@ -52,7 +64,8 @@ export function KashidaText() {
             const raw = (node.nodeValue || "").replace(TATWEEL, "");
             const isHeading = !!node.parentElement?.closest(HEADING);
             const base = isHeading ? kashida(raw) : justify(raw).replace(BRAND_MARKED, "نلمها");
-            const next = base.replace(AR_DIGITS, (d) => String(d.charCodeAt(0) - 0x0660));
+            // الأرقام بتتساب زي ما الكود كتبها — التحويل ليه مصدر واحد (ar في format).
+            const next = toArabicDigits(base);
             if (next !== node.nodeValue) node.nodeValue = next;
           } catch {}
         }
