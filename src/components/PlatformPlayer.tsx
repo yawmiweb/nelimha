@@ -232,6 +232,13 @@ export function PlatformPlayer({
           {scrubbing ? <span className="pp-tip">{current ? `${current.title} · ${fmt(time)}` : fmt(time)}</span> : null}
         </div>
 
+        <div className="pp-controls">
+          <button type="button" className="pp-btn" onClick={started ? play : begin} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"}>
+            {playing ? <Pause size={19} /> : <Play size={19} />}
+          </button>
+
+          <span className="pp-time">{fmt(time)}<span className="pp-slash">/</span>{fmt(totalDur)}</span>
+
         <div className="pp-track-row">
           <div className="pp-line">
             <span className="pp-buf" style={{ width: `${pct}%` }} />
@@ -261,13 +268,6 @@ export function PlatformPlayer({
             />
           </div>
         </div>
-
-        <div className="pp-controls">
-          <button type="button" className="pp-btn" onClick={started ? play : begin} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"}>
-            {playing ? <Pause size={19} /> : <Play size={19} />}
-          </button>
-
-          <span className="pp-time">{fmt(time)}<span className="pp-slash">/</span>{fmt(totalDur)}</span>
 
           <span className="pp-grow" />
 

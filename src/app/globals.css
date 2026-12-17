@@ -2065,7 +2065,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 .pp-chapter { font-size: .74rem; color: rgba(255,255,255,.62); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pp-tip { font-size: .74rem; color: #cbb6ff; font-weight: 700; white-space: nowrap; }
 
-.pp-track-row { padding: 2px 0 6px; }
+.pp-track-row { flex: 1 1 auto; min-width: 100px; padding: 0 4px; }
 .pp-line { position: relative; height: 20px; display: flex; align-items: center; }
 .pp-line::before { content: ""; position: absolute; inset-inline: 0; height: 5px; border-radius: 999px; background: rgba(255,255,255,.16); }
 .pp-buf, .pp-fill { position: absolute; inset-inline-start: 0; height: 5px; border-radius: 999px; pointer-events: none; }
@@ -2104,6 +2104,8 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 
 @media (max-width: 640px) {
   .pp { border-radius: var(--r); }
+  .pp-controls { flex-wrap: wrap; row-gap: 4px; }
+  .pp-track-row { order: -1; flex-basis: 100%; padding: 4px 0 2px; }
   .pp.is-wide { width: 100%; margin-inline: 0; }
   .pp-bar { padding: 6px 10px 8px; }
   .pp-controls { gap: 2px; min-height: 44px; }
