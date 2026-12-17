@@ -28,7 +28,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     "Accept-Ranges": "bytes",
   };
 
-  // ١) الملف على القرص المحلي
+  // 1) الملف على القرص المحلي
   if (fs.existsSync(asset.storage_path)) {
     const size = fs.statSync(asset.storage_path).size;
     if (range) {
@@ -48,7 +48,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     });
   }
 
-  // ٢) نسخة قاعدة البيانات (صور وملفات صغيرة عشان تعيش بعد إعادة النشر)
+  // 2) نسخة قاعدة البيانات (صور وملفات صغيرة عشان تعيش بعد إعادة النشر)
   const blob = get<{ data: Buffer }>(`SELECT data FROM media_blobs WHERE asset_id = ?`, id)?.data ?? null;
   if (blob) {
     const size = blob.length;
@@ -67,7 +67,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     return new NextResponse(new Uint8Array(blob), { status: 200, headers: { ...headers, "Content-Length": String(size) } });
   }
 
-  // ٣) التخزين الدائم (B2)
+  // 3) التخزين الدائم (B2)
   const key = asset.storage_key ?? null;
   if (key && s3Enabled) {
     const signed = getSignedUrl(key, 300);

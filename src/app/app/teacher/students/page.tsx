@@ -10,8 +10,8 @@ import { idOf } from "@/lib/account-id";
 
 const SEGS: { key: string; label: string; hint: string }[] = [
   { key: "all", label: "كل الطلاب", hint: "كل المشتركين في كورساتك" },
-  { key: "top", label: "الأوائل", hint: "متوسط عالي — من ٦٥ وفوق" },
-  { key: "behind", label: "متأخرون", hint: "سلّموا ومتوسطهم أقل من ٦٠" },
+  { key: "top", label: "الأوائل", hint: "متوسط عالي — من 65 وفوق" },
+  { key: "behind", label: "متأخرون", hint: "سلّموا ومتوسطهم أقل من 60" },
   { key: "never", label: "لم يدخلوا", hint: "مشترك ولم يفتح أي محتوى" },
   { key: "unpaid", label: "غير مدفوعين", hint: "لا يوجد اشتراك مؤكد" },
 ];

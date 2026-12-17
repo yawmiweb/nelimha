@@ -46,6 +46,17 @@ for (const file of walk(ROOT)) {
   });
 }
 
+// حارس تاني: ممنوع أرقام هندية ٠١٢٣٤٥٦٧٨٩ في أي نص — الأرقام لاتينية في المنصة كلها.
+const AR_DIGIT = /[\u0660-\u0669]/;
+const AR_ALLOW = new Set(["lib/format.ts"]);
+for (const file of walk(ROOT)) {
+  const rel = file.slice(ROOT.length + 1);
+  if (AR_ALLOW.has(rel)) continue;
+  readFileSync(file, "utf8").split("\n").forEach((line, i) => {
+    if (AR_DIGIT.test(line)) problems.push(`${rel}:${i + 1}  رقم هندي: ${line.trim().slice(0, 110)}`);
+  });
+}
+
 if (problems.length) {
   console.error("علامة نسبة مكتوبة برة مكوّن Pct:\n" + problems.join("\n"));
   process.exit(1);

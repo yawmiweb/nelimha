@@ -97,13 +97,13 @@ export async function seedDemoConversationAction() {
 }
 
 /**
- * حذف المادة التجريبية «اختبار البقاء ١٠» — بأمر المالك.
+ * حذف المادة التجريبية «اختبار البقاء 10» — بأمر المالك.
  * الحماية: نسخة احتياطية كاملة في إعدادات التطبيق، تحويل اختيارات الطلاب،
  * والحذف بالمُعرّف بالظبط. لو لقى أكتر من صف بنفس الاسم بيقف ويسيب القرار للمالك.
  */
 export async function removeTestSubjectAction() {
   const user = await requireRoles(["admin"], P);
-  const names = ["اختبار البقاء ١٠", "اختبار البقاء 10"];
+  const names = ["اختبار البقاء 10", "اختبار البقاء 10"];
   const rows = all<any>(`SELECT * FROM subjects WHERE name_ar IN (?,?)`, ...names);
   if (rows.length === 0) redirect(`${P}?test=gone`);
   if (rows.length > 1) redirect(`${P}?test=multi&n=${rows.length}`);
@@ -187,14 +187,14 @@ export async function fixStagesAction() {
   const { systems, grades, profiles } = await stageFixPreview();
   const changes: any[] = [];
 
-  // ١) اسم النظام = المرحلة، مش الصف
+  // 1) اسم النظام = المرحلة، مش الصف
   const secondary = systems.find((s) => String(s.name_ar).includes("الثانوية العامة"));
   if (secondary) {
     run(`UPDATE education_systems SET name_ar = ? WHERE id = ?`, "الثانوي العام", secondary.id);
     changes.push({ kind: "system_rename", id: secondary.id, from: secondary.name_ar, to: "الثانوي العام" });
   }
 
-  // ٢) تسمية صف تالتة: (الثانوية العامة)
+  // 2) تسمية صف تالتة: (الثانوية العامة)
   for (const g of grades) {
     const name = String(g.name_ar);
     if (name.includes("الثالث الثانوي") && !name.includes("الثانوية العامة")) {
@@ -203,7 +203,7 @@ export async function fixStagesAction() {
     }
   }
 
-  // ٣) ترتيب الصفوف: أول ← تاني ← تالت ← رابعة، جوه كل نظام
+  // 3) ترتيب الصفوف: أول ← تاني ← تالت ← رابعة، جوه كل نظام
   for (const sys of systems) {
     const mine = all<any>(`SELECT id, name_ar FROM grade_levels WHERE system_id = ?`, sys.id);
     const rank = (n: string) =>
@@ -232,7 +232,7 @@ export async function fixGradeMapAction() {
 
   const changes: any[] = [];
 
-  // ١) اسم الصف الثالث في كل نظام زي ما هو في البذرة — «الثانوية العامة» على العام بس
+  // 1) اسم الصف الثالث في كل نظام زي ما هو في البذرة — «الثانوية العامة» على العام بس
   const nameBySystemId: Record<string, string> = {
     sys_general_secondary: "الصف الثالث الثانوي (الثانوية العامة)",
     sys_egyptian_baccalaureate: "الصف الثالث الثانوي (البكالوريا)",
@@ -249,7 +249,7 @@ export async function fixGradeMapAction() {
 
   const g3 = grades.find((g) => String(g.system_id) === "sys_general_secondary" && Number(g.sort) === 3) ?? null;
 
-  // ٢) الطالب التجريبي: لو فيه أكتر من حساب باسم يوسف، مفيش تغيير
+  // 2) الطالب التجريبي: لو فيه أكتر من حساب باسم يوسف، مفيش تغيير
   const youssef = all<any>(
     `SELECT u.id, u.full_name, p.grade_level_id, p.branch_id
        FROM users u JOIN student_profiles p ON p.user_id = u.id
@@ -268,7 +268,7 @@ export async function fixGradeMapAction() {
     redirect(`${P}?grade_multi=${youssef.length}`);
   }
 
-  // ٣) الكورس التجريبي يتحرك على نفس الصف، والشعبة تتشال عشان متفضلش معلّقة على صف تاني
+  // 3) الكورس التجريبي يتحرك على نفس الصف، والشعبة تتشال عشان متفضلش معلّقة على صف تاني
   const testCourse = courses.find((c) => c.id === "crs_ae6898d60c1e46a98f5465");
   if (g3 && testCourse && String(testCourse.grade_level_id) !== g3.id) {
     run(`UPDATE courses SET grade_level_id = ?, branch_id = NULL WHERE id = ?`, g3.id, testCourse.id);

@@ -1,6 +1,6 @@
 import { all, batch, get } from "./db";
 import { fmtDate, money } from "./format";
-import { ar } from "./format";
+import { ar, num as numFmt } from "./format";
 
 /**
  * إحصائيات حقيقية محسوبة من جداول المنصة نفسها.
@@ -98,7 +98,7 @@ export type StatsPayload = {
 
 // أرقام عربية-هندية زي باقي المنصة (كانت مفروضة لاتينية بالـ-u-nu-latn)
 const num = (n: number) => ar(n);
-const score = (avg: number | null | undefined) => (avg == null ? "—" : `\u2066${ar(Math.round(Number(avg)))}٪\u2069`);
+const score = (avg: number | null | undefined) => (avg == null ? "—" : `\u2066${numFmt(Math.round(Number(avg)))}%\u2069`);
 
 /* ===== جوهر الحساب لأي نطاق ===== */
 
@@ -296,7 +296,7 @@ export function teacherStats(userId: string, key: PeriodKey): StatsPayload {
       { label: "طلبات مستنية", value: num(agg.pendingOrders), hint: "إثبات دفع محتاج مراجعة", href: "/app/teacher/orders", icon: "clock" },
       { label: "كورسات منشورة", value: `${num(published)} / ${num(courses.length)}`, hint: "منشور من الإجمالي", href: "/app/teacher/courses", icon: "course" },
       { label: "دروس اتشاهدت", value: num(agg.views), hint: `${p.label}`, icon: "play" },
-      { label: "طلاب محتاجين متابعة", value: num(atRisk), hint: "متوسطهم أقل من ٦٠", href: "/app/teacher/students?seg=behind", icon: "alert" },
+      { label: "طلاب محتاجين متابعة", value: num(atRisk), hint: "متوسطهم أقل من 60", href: "/app/teacher/students?seg=behind", icon: "alert" },
     ],
     series: [
       { title: "واجبات مستلمة", unit: "تسليم", bars: toSeries(agg.attemptDays, key), total: agg.attempts },
@@ -374,7 +374,7 @@ export function platformStats(key: PeriodKey): StatsPayload {
   const p = periodOf(key);
   const hasFrom = !!p.from;
   const f = p.from ?? "";
-  // كل أرقام الصفحة في خمس استعلامات بدل ~٢٣. Turso بينفّذ الاستعلامات ورا بعض،
+  // كل أرقام الصفحة في خمس استعلامات بدل ~23. Turso بينفّذ الاستعلامات ورا بعض،
   // فالفايدة الحقيقية في تقليل عددها نفسه مش في لمّها في رحلة واحدة.
   const andFrom = (col: string) => (hasFrom ? `AND ${col} >= ?` : "");
   const fp = hasFrom ? [f] : [];

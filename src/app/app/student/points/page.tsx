@@ -61,7 +61,7 @@ export default async function PointsPage() {
       <div className="row between" style={{ marginBottom: 12, alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
         <h2 style={{ fontSize: "1.05rem" }}>الأوائل في كورساتك</h2>
         <span className="xs muted">{ps.enabled
-          ? `ترتيب النقاط ${ps.period === "week" ? "من بداية الأسبوع" : ps.period === "month" ? "من بداية الشهر" : "في آخر ١٨٠ يوم"}`
+          ? `ترتيب النقاط ${ps.period === "week" ? "من بداية الأسبوع" : ps.period === "month" ? "من بداية الشهر" : "في آخر 180 يوم"}`
           : "لوحة الأوائل مقفولة من إعدادات المنصة"}</span>
       </div>
 

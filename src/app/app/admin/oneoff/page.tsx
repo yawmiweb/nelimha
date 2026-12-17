@@ -157,8 +157,8 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
             </SubmitButton>
           </form>
           <form action={removeTestSubjectAction}>
-            <SubmitButton className="btn btn-outline btn-sm" confirm="هيتم حذف مادة «اختبار البقاء ١٠» مع نسخة احتياطية، وتحويل أي طالب مختارها.">
-              امسح مادة «اختبار البقاء ١٠»
+            <SubmitButton className="btn btn-outline btn-sm" confirm="هيتم حذف مادة «اختبار البقاء 10» مع نسخة احتياطية، وتحويل أي طالب مختارها.">
+              امسح مادة «اختبار البقاء 10»
             </SubmitButton>
           </form>
           <form action={fixCatalogAction}>
@@ -198,9 +198,9 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
 
       <SectionCard title="أعمدة ملف الطالب (النوع / الديانة / اللغة التانية)">
         <div className="stack gap-10">
-          <p className="small muted">بتضيف ٣ أعمدة نصية لـstudent_profiles لو مش موجودة. إضافة بس — مفيش تعديل ولا حذف لأي بيانات. التسجيل بيكتب فيهم بعد كده، ولو الأعمدة لسه مش موجودة التسجيل مش بيتأثر.</p>
+          <p className="small muted">بتضيف 3 أعمدة نصية لـstudent_profiles لو مش موجودة. إضافة بس — مفيش تعديل ولا حذف لأي بيانات. التسجيل بيكتب فيهم بعد كده، ولو الأعمدة لسه مش موجودة التسجيل مش بيتأثر.</p>
           <form action={addStudentProfileColumnsAction}>
-            <SubmitButton className="btn btn-outline btn-sm" confirm="هيتضافوا ٣ أعمدة لملف الطالب. متأكد؟">ضيف أعمدة ملف الطالب</SubmitButton>
+            <SubmitButton className="btn btn-outline btn-sm" confirm="هيتضافوا 3 أعمدة لملف الطالب. متأكد؟">ضيف أعمدة ملف الطالب</SubmitButton>
           </form>
         </div>
       </SectionCard>

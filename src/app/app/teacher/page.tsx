@@ -46,7 +46,7 @@ export default async function TeacherHome() {
     if (now === prev) return { dir: "flat" as const, text: "ثابت آخر 7 أيام" };
     if (now === 0) return { dir: "flat" as const, text: "مفيش حركة آخر 7 أيام" };
     const diff = prev ? Math.round(((now - prev) / prev) * 100) : 100;
-    return { dir: now > prev ? ("up" as const) : ("down" as const), text: `${diff > 0 ? "+" : ""}${pct(diff)} آخر ٧ أيام${unit}` };
+    return { dir: now > prev ? ("up" as const) : ("down" as const), text: `${diff > 0 ? "+" : ""}${pct(diff)} آخر 7 أيام${unit}` };
   };
 
   const allStudents = courseIds.length
@@ -68,8 +68,8 @@ export default async function TeacherHome() {
 
   const published = courses.filter((c) => c.status === "published").length;
   const segs = [
-    { href: "/app/teacher/students?seg=top", label: "الأوائل", hint: "متوسط عالي — من ٦٥ وفوق", count: segCounts.top, icon: <TrendingUp size={16} /> },
-    { href: "/app/teacher/students?seg=behind", label: "متأخرون", hint: "متوسط أقل من ٦٠", count: segCounts.behind, icon: <Clock size={16} /> },
+    { href: "/app/teacher/students?seg=top", label: "الأوائل", hint: "متوسط عالي — من 65 وفوق", count: segCounts.top, icon: <TrendingUp size={16} /> },
+    { href: "/app/teacher/students?seg=behind", label: "متأخرون", hint: "متوسط أقل من 60", count: segCounts.behind, icon: <Clock size={16} /> },
     { href: "/app/teacher/students?seg=never", label: "لم يدخلوا", hint: "مشترك ولم يفتح أي محتوى", count: segCounts.never, icon: <UserX size={16} /> },
     { href: "/app/teacher/students?seg=unpaid", label: "غير مدفوعين", hint: "اشتراك غير مؤكد", count: segCounts.unpaid, icon: <BadgeDollarSign size={16} /> },
   ];

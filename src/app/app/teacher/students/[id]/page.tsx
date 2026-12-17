@@ -82,7 +82,6 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
     { label: "المحافظة", value: student.governorate ?? "—" },
     { label: "موبايل ولي الأمر", value: student.guardian_phone ?? "—" },
     { label: "النوع", value: pick(student.gender, { male: "ذكر", female: "أنثى" }) },
-    { label: "الديانة", value: pick(student.religion, { muslim: "مسلم", christian: "مسيحي", other: "أخرى" }) },
     { label: "اللغة التانية", value: pick(student.second_language, { french: "فرنساوي", german: "ألماني", italian: "إيطالي", spanish: "إسباني", none: "مفيش" }) },
     { label: "السنة الدراسية", value: student.year_label ? `\u2066${ar(student.year_label)}\u2069` : "—" },
     { label: "ملف الطالب", value: student.file_status ? labelOfFile(String(student.file_status)) : "—" },

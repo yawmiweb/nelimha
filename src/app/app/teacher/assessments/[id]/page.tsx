@@ -83,7 +83,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
             <p className="xs muted" style={{ marginTop: 4 }}>ارفع الصفحات صور أو PDF: كل صورة أو صفحة تتحول لسؤال مستقل بالترتيب، وبعدها تظبط الاختيارات والإجابة الصح.</p>
             <form action={uploadAssessmentPdfAction} className="row gap-8 wrap" style={{ marginTop: 10 }}>
               <input type="hidden" name="assessmentId" value={id} />
-              <FilePick name="file" accept="application/pdf" label="اختار ملف PDF" hint="PDF لحد ٦ ميجابايت" maxMb={6} />
+              <FilePick name="file" accept="application/pdf" label="اختار ملف PDF" hint="PDF لحد 6 ميجابايت" maxMb={6} />
               <SubmitButton className="btn btn-primary btn-sm" pendingText="جارٍ التحويل…">رفع PDF وتحويل الصفحات</SubmitButton>
             </form>
             <form action={uploadAssessmentImagesAction} className="stack gap-8" style={{ marginTop: 12 }}>
@@ -142,7 +142,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
                       {KEYS.map(([v, l]) => (
                         <span key={v} className={`opt-chip${q.correct_key === v ? " on" : ""}`}>{l}</span>
                       ))}
-                      <span className="xs muted">٤ اختيارات ثابتة — بتتظهر للطالب بالشكل ده.</span>
+                      <span className="xs muted">4 اختيارات ثابتة — بتتظهر للطالب بالشكل ده.</span>
                     </div>
                     <form action={saveAnswerKeyAction} className="row gap-6 wrap" style={{ alignItems: "end" }}>
                       <input type="hidden" name="assessmentId" value={id} />

@@ -107,7 +107,7 @@ export function fixCatalog(): CatalogFixReport {
       const existing = all<any>(`SELECT * FROM subjects WHERE system_id = ?`, sys.id);
       const byName = new Map(existing.map((s) => [String(s.name_ar).trim(), s]));
 
-      // ١) الناقص: بيتضاف مرة واحدة بس.
+      // 1) الناقص: بيتضاف مرة واحدة بس.
       for (const name of REQUIRED_SUBJECTS) {
         if (byName.has(name)) continue;
         const code = CODE_BY_NAME[name] ?? "subject";
@@ -116,7 +116,7 @@ export function fixCatalog(): CatalogFixReport {
         report.subjectsAdded += 1;
       }
 
-      // ٢) دمج الرياضيات: الكورسات بتتحول للمادة الأم، وبعدها الصفوف المكررة بتتشال.
+      // 2) دمج الرياضيات: الكورسات بتتحول للمادة الأم، وبعدها الصفوف المكررة بتتشال.
       const mathMain = get<any>(`SELECT * FROM subjects WHERE system_id = ? AND name_ar = 'الرياضيات'`, sys.id);
       for (const dupName of MATH_DUPLICATES) {
         const dup = get<any>(`SELECT * FROM subjects WHERE system_id = ? AND name_ar = ?`, sys.id, dupName);
@@ -132,7 +132,7 @@ export function fixCatalog(): CatalogFixReport {
         report.subjectsMerged += 1;
       }
 
-      // ٣) المواد التجريبية: بتتشال بس لو مش مربوطة بكورس.
+      // 3) المواد التجريبية: بتتشال بس لو مش مربوطة بكورس.
       for (const testName of TEST_SUBJECTS) {
         const row = get<any>(`SELECT * FROM subjects WHERE system_id = ? AND name_ar = ?`, sys.id, testName);
         if (!row) continue;
@@ -147,13 +147,13 @@ export function fixCatalog(): CatalogFixReport {
         report.subjectsRemoved += 1;
       }
 
-      // ٤) الترتيب أبجديًا داخل كل نظام.
+      // 4) الترتيب أبجديًا داخل كل نظام.
       const rows = all<any>(`SELECT id, name_ar FROM subjects WHERE system_id = ?`, sys.id)
         .sort((a, b) => String(a.name_ar).localeCompare(String(b.name_ar), "ar"));
       rows.forEach((r, i) => run(`UPDATE subjects SET sort = ? WHERE id = ?`, i + 1, r.id));
     }
 
-    // ٥) تخصص المدرس: مادة واحدة لكل تخصص، والبحتة/التطبيقية بتصير «الرياضيات».
+    // 5) تخصص المدرس: مادة واحدة لكل تخصص، والبحتة/التطبيقية بتصير «الرياضيات».
     //     التخصص متخزن نص في teacher_profiles.specialty، مش في جدول الفريلانسر
     //     (الجدول ده لخدمات الفريلانسر زي المونتاج والتصميم، ومش مكان مواد الدراسة).
     for (const name of MATH_DUPLICATES) {

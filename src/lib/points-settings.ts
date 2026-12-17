@@ -65,7 +65,7 @@ export function periodStart(period: PointsPeriod, now = new Date()): string {
   if (period === "month") {
     return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)).toISOString();
   }
-  // الترم: آخر ١٨٠ يوم
+  // الترم: آخر 180 يوم
   const t = new Date(d.getTime() - 180 * 864e5);
   t.setUTCHours(0, 0, 0, 0);
   return t.toISOString();

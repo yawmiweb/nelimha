@@ -30,7 +30,7 @@ export function openResetRequests() {
   return [];
 }
 
-/** كلمة مرور قوية قابلة للنقل: ١٤ حرف مختلط، من غير حروف متشابهة. */
+/** كلمة مرور قوية قابلة للنقل: 14 حرف مختلط، من غير حروف متشابهة. */
 export function generatePassword(): string {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
   const bytes = crypto.randomBytes(16);

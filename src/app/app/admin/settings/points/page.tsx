@@ -46,7 +46,7 @@ export default async function PointsSettingsPage({ searchParams }: { searchParam
             <select className="input" name="period" defaultValue={s.period}>
               <option value="week">أسبوعي (من السبت)</option>
               <option value="month">شهري (من أول الشهر)</option>
-              <option value="term">الترم (آخر ١٨٠ يوم)</option>
+              <option value="term">الترم (آخر 180 يوم)</option>
             </select>
             <span className="hint">الترتيب بيتحسب على نقاط الدورة الحالية بس. بداية الدورة الحالية: {fmtDate(periodStart(s.period))}</span>
           </label>
@@ -54,7 +54,7 @@ export default async function PointsSettingsPage({ searchParams }: { searchParam
           <label className="field">
             <span className="label">معامل النقاط</span>
             <input className="input" type="number" name="rate" step="0.1" min="0.1" max="10" defaultValue={s.rate} />
-            <span className="hint">بيتطبّق على كل نقطة بتتمنح بعد الحفظ (١ = زي ما هي، ١.٥ = مرة ونص، ٠.٥ = نص). الحركات القديمة مش بتتغيّر.</span>
+            <span className="hint">بيتطبّق على كل نقطة بتتمنح بعد الحفظ (1 = زي ما هي، 1.5 = مرة ونص، 0.5 = نص). الحركات القديمة مش بتتغيّر.</span>
           </label>
 
           <div><SubmitButton className="btn btn-primary">حفظ إعدادات النقاط</SubmitButton></div>

@@ -118,16 +118,16 @@ export function CourseTree({
             </label>
             <label className="field">
               <span className="label">أو ارفع ملف فيديو من عندك</span>
-              <FilePick name="file" accept="video/mp4,video/webm" label="اختار فيديو" hint="MP4 أو WebM، لحد ٦ ميجابايت" maxMb={6} />
-              <span className="xs muted">الحد ٦ ميجابايت للملف المرفوع (دقيقة تقريبًا). المحاضرة الأطول ارفعها على استضافة ملفات وحط رابطها فوق.</span>
+              <FilePick name="file" accept="video/mp4,video/webm" label="اختار فيديو" hint="MP4 أو WebM، لحد 6 ميجابايت" maxMb={6} />
+              <span className="xs muted">الحد 6 ميجابايت للملف المرفوع (دقيقة تقريبًا). المحاضرة الأطول ارفعها على استضافة ملفات وحط رابطها فوق.</span>
             </label>
           </>
         ) : null}
         {kind === "file" ? (
           <label className="field">
             <span className="label">الملف (PDF أو صورة)</span>
-            <FilePick name="file" accept=".pdf,image/*" label="اختار ملف" hint="PDF أو صورة، لحد ٦ ميجابايت" maxMb={6} />
-            <span className="xs muted">لو الملف أكبر من ٦ ميجابايت، اضغطه أو قسّمه على أكتر من ملف.</span>
+            <FilePick name="file" accept=".pdf,image/*" label="اختار ملف" hint="PDF أو صورة، لحد 6 ميجابايت" maxMb={6} />
+            <span className="xs muted">لو الملف أكبر من 6 ميجابايت، اضغطه أو قسّمه على أكتر من ملف.</span>
           </label>
         ) : null}
         {kind === "text" ? (

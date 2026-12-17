@@ -59,7 +59,7 @@ export function WatchPlayer({
 
   const key = sourceKey(source);
 
-  // لو المصدر ما جهزش في ١٥ ثانية، بنقول للطالب إن فيه مشكلة بدل تحميل أبدي.
+  // لو المصدر ما جهزش في 15 ثانية، بنقول للطالب إن فيه مشكلة بدل تحميل أبدي.
   useEffect(() => {
     if (!started || ready || failed) return;
     const t = window.setTimeout(() => {

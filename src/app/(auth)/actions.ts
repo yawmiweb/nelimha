@@ -13,7 +13,7 @@ const err = (msg: string, path: string) => `${path}${path.includes("?") ? "&" : 
 const errsUrl = (path: string, errors: Record<string, string>) =>
   `${path}${path.includes("?") ? "&" : "?"}errs=${encodeURIComponent(JSON.stringify(errors))}`;
 
-/* حد بسيط لمحاولات الدخول: ٨ محاولات فاشلة لكل معرّف كل ربع ساعة.
+/* حد بسيط لمحاولات الدخول: 8 محاولات فاشلة لكل معرّف كل ربع ساعة.
    العدّاد في الذاكرة (كل حاوية ليها عدّادها) — كافي لإبطاء التخمين،
    ومش بيكشف حاجة عن الحساب لأن الرسالة واحدة. */
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;

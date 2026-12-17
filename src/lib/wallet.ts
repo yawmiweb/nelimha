@@ -359,7 +359,7 @@ const SUBS_SQL = `SELECT o.id, o.amount_cents, o.status, o.reference, o.created_
 
 /** حساب مستحقات المدرسين من صفوف مقروءة جاهزة — نفس أرقام ownerStatement بالحرف. */
 function settleTeachers(teachers: any[], sales: any[], payouts: any[], moneyRows: any[], defaults: Record<string, number>) {
-  // نفس حدود ownerStatement: آخر ٣٠٠ عملية بيع وآخر ٥٠ صرف لكل مدرس
+  // نفس حدود ownerStatement: آخر 300 عملية بيع وآخر 50 صرف لكل مدرس
   const byOwner = (rows: any[], id: string, cap: number) => rows.filter((r) => r.owner_user_id === id).slice(0, cap);
   const moneyById = new Map<string, any>(moneyRows.map((r) => [r.user_id, r]));
   return teachers.map((t) => {

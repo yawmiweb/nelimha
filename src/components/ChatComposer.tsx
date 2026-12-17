@@ -36,7 +36,7 @@ export function ChatComposer({
     for (const f of Array.from(list)) {
       if (next.length >= 3) break;
       if (f.size === 0) continue;
-      if (f.size > 25 * 1024 * 1024) { setError("الملف أكبر من ٢٥ ميجابايت."); continue; }
+      if (f.size > 25 * 1024 * 1024) { setError("الملف أكبر من 25 ميجابايت."); continue; }
       next.push(f);
     }
     setFiles(next);

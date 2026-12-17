@@ -7,7 +7,7 @@ import { saveUpload } from "@/lib/media";
 
 const MAX_AVATAR = 4 * 1024 * 1024;
 
-/** صورة البروفايل: مربّعة تقريبًا، حد ٤ ميجا، والملف نفسه هو اللي بيتحقق منه. */
+/** صورة البروفايل: مربّعة تقريبًا، حد 4 ميجا، والملف نفسه هو اللي بيتحقق منه. */
 export async function uploadAvatarAction(formData: FormData) {
   const user = await requireUser("/app");
   const back = String(formData.get("back") ?? "/app");

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ar, badgeClass, label } from "@/lib/format";
+import { ar, num, badgeClass, label } from "@/lib/format";
 import { Inbox } from "lucide-react";
 
 export function StatusBadge({ value, text }: { value?: string | null; text?: string }) {
@@ -44,7 +44,7 @@ export function Avatar({ name, size }: { name: string; size?: "lg" }) {
   return <span className={`avatar ${size === "lg" ? "avatar-lg" : ""}`}>{initials}</span>;
 }
 
-/** عدّاد عربي موحّد: pl(3, "محاضرة واحدة", "محاضرتان", "محاضرات") -> «٣ محاضرات»، والصفر -> «مفيش محاضرات». */
+/** عدّاد عربي موحّد: pl(3, "محاضرة واحدة", "محاضرتان", "محاضرات") -> «3 محاضرات»، والصفر -> «مفيش محاضرات». */
 export function pl(n: number, one: string, two?: string, few?: string): string {
   if (n === 0) return `مفيش ${few ?? one}`;
   if (n === 1) return one;
@@ -57,7 +57,7 @@ export function pl(n: number, one: string, two?: string, few?: string): string {
  * الاتجاه مقفول LTR ومعزول، فالشكل ما بيتقلبش حسب سياق النص العربي.
  */
 export function Pct({ value, className }: { value: number; className?: string }) {
-  return <span dir="ltr" className={className} style={{ unicodeBidi: "isolate" }}>{ar(Math.round(value))}٪</span>;
+  return <span dir="ltr" className={className} style={{ unicodeBidi: "isolate" }}>{num(Math.round(value))}%</span>;
 }
 
 export function Progress({ value, accent }: { value: number; accent?: boolean }) {

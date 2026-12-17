@@ -36,7 +36,7 @@ function TypeIcon({ type }: { type: string }) {
   return <Megaphone size={size} aria-hidden />;
 }
 
-/** حجم الملف بالعربي: ١٫٢ ميجا، ٣٤٠ كيلو */
+/** حجم الملف بالعربي: 1٫2 ميجا، 340 كيلو */
 function fileSize(bytes?: number | null) {
   if (!bytes) return "";
   if (bytes >= 1024 * 1024) return `${ar((bytes / (1024 * 1024)).toFixed(1)).replace(".", ".")} ميجا`;

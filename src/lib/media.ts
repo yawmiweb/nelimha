@@ -44,7 +44,7 @@ export interface SaveOptions {
 }
 
 export function saveBuffer(buf: Buffer, opts: SaveOptions): AssetRow {
-  if (buf.length > MAX_BYTES) throw new Error("حجم الملف أكبر من الحد المسموح (٤٠ ميجابايت).");
+  if (buf.length > MAX_BYTES) throw new Error("حجم الملف أكبر من الحد المسموح (40 ميجابايت).");
   const sniffed = sniff(buf);
   if (!sniffed) throw new Error("نوع الملف غير مدعوم. المسموح: PDF، صور، فيديو MP4/WebM، صوت.");
   let meta = KIND_BY_EXT[sniffed] ?? { mime: "application/octet-stream", kind: "other" };
@@ -95,14 +95,14 @@ export async function saveUpload(file: File | null, opts: SaveOptions): Promise<
 }
 
 /* ---------- مستند الهوية في التسجيل ---------- */
-// ٥ ميجابايت: صورة موبايل عادية ١–٣ ميجا، وسكان PDF أقل من ٢ ميجا.
-// والحد ده أقل من حد التخزين في قاعدة البيانات (٦ ميجا)، فالملف بيفضل موجود بعد أي إعادة نشر.
+// 5 ميجابايت: صورة موبايل عادية 1–3 ميجا، وسكان PDF أقل من 2 ميجا.
+// والحد ده أقل من حد التخزين في قاعدة البيانات (6 ميجا)، فالملف بيفضل موجود بعد أي إعادة نشر.
 export const ID_DOC_MAX_BYTES = 5 * 1024 * 1024;
 const ID_DOC_KINDS = ["pdf", "png", "jpg", "webp"];
 
 export function checkIdDocument(buf: Buffer) {
   if (buf.length === 0) throw new Error("الملف فاضي. اختار صورة المستند تاني.");
-  if (buf.length > ID_DOC_MAX_BYTES) throw new Error("حجم المستند أكبر من ٥ ميجابايت. صوّره بجودة أقل أو اضغطه PDF أصغر.");
+  if (buf.length > ID_DOC_MAX_BYTES) throw new Error("حجم المستند أكبر من 5 ميجابايت. صوّره بجودة أقل أو اضغطه PDF أصغر.");
   const kind = sniff(buf);
   if (!kind || !ID_DOC_KINDS.includes(kind)) {
     throw new Error("نوع المستند غير مدعوم. المسموح: صورة JPG أو PNG أو WebP، أو ملف PDF.");
@@ -112,7 +112,7 @@ export function checkIdDocument(buf: Buffer) {
 
 export async function readIdDocument(file: FormDataEntryValue | null): Promise<{ buf: Buffer; name: string } | null> {
   if (!file || typeof file === "string" || file.size === 0) return null;
-  if (file.size > ID_DOC_MAX_BYTES) throw new Error("حجم المستند أكبر من ٥ ميجابايت. صوّره بجودة أقل أو اضغطه PDF أصغر.");
+  if (file.size > ID_DOC_MAX_BYTES) throw new Error("حجم المستند أكبر من 5 ميجابايت. صوّره بجودة أقل أو اضغطه PDF أصغر.");
   const buf = Buffer.from(await file.arrayBuffer());
   checkIdDocument(buf);
   return { buf, name: file.name };

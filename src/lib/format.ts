@@ -12,8 +12,6 @@ const dateTimeFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
 export function tidyDate(v: string) {
   return v
     .replace(/[\u200e\u200f\u202a-\u202e]/g, "")
-    // أرقام عربية-هندية لكل تاريخ في المنصة، من نفس المصدر — بدل ما كل صفحة تنسى.
-    .replace(/[0-9]/g, (d) => AR_DIGITS[Number(d)])
     .replace(/\s+/g, " ")
     .replace(/([\u0621-\u064A])([\u0660-\u0669\u06F0-\u06F9\d])/g, "$1 $2")
     .replace(/([\u0660-\u0669\u06F0-\u06F9\d])([\u0621-\u064A])/g, "$1 $2")
@@ -47,18 +45,21 @@ export function money(cents: number) {
   const egp = cents / 100;
   return `${egp.toLocaleString("en-US", { maximumFractionDigits: 0 })} ج.م`;
 }
-/** أرقام لاتينية (0123456789) — اسم الدالة قديم، وبترجّع الرقم زي ما هو. */
-const AR_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
-/** أرقام عربية-هندية في كل الواجهة العربية — من مصدر واحد. */
+/**
+ * الأرقام في المنصة كلها لاتينية 0123456789 — قرار يوسف (17 ديسمبر 2026).
+ * num() هي المصدر الوحيد لأي رقم بيتعرض، والخط بيستخدم أرقام بعرض ثابت.
+ */
+export function num(n: number | string) {
+  return String(n);
+}
+/** اسم قديم لـ num — نفس المخرج اللاتيني. */
 export function ar(n: number | string) {
-  return String(n).replace(/[0-9]/g, (d) => AR_DIGITS[Number(d)]);
+  return num(n);
 }
 
 export function pct(n: number) {
-  // الرقم ثم علامة النسبة بعده بصريًا. علامة LRM بعدها بتمنع RTL من قلب الترتيب
-  // (كانت بتظهر «٪٠» بدل «٠٪»).
-  // عزل LTR حوالين الرقم والعلامة عشان تترسم «٠٪» (رقم ثم علامة) جوه نص عربي.
-  return `\u2066${ar(Math.round(n))}٪\u2069`;
+  // «15%» — رقم لاتيني ثم علامة النسبة، معزولين LTR عشان مايتقلبوش في نص عربي.
+  return `\u2066${num(Math.round(n))}%\u2069`;
 }
 export const STATUS_LABELS: Record<string, string> = {
   draft: "مسودة", pending: "قيد المراجعة", needs_info: "يحتاج استكمال", approved: "مقبول",
@@ -91,7 +92,7 @@ export function badgeClass(key?: string | null) {
 }
 
 /**
- * صيغ العدّ العربي: ١ كورس، ٢ كورسان، ٣–١٠ كورسات، ١١+ كورسًا.
+ * صيغ العدّ العربي: 1 كورس، 2 كورسان، 3–10 كورسات، 11+ كورسًا.
  * أي صفحة بتعدّ حاجة تستخدم countN، مفيش أرقام ملزوقة في النص.
  */
 export type CountForms = { one: string; two: string; few: string; many: string };
@@ -119,7 +120,7 @@ export const COUNTED = {
   page: { one: "صفحة", two: "صفحتان", few: "صفحات", many: "صفحة" },
 } as const satisfies Record<string, CountForms>;
 
-/** «٣ كورسات» — الرقم وصيغته الصح في نص واحد. */
+/** «3 كورسات» — الرقم وصيغته الصح في نص واحد. */
 export function count(n: number, forms: CountForms) {
   const r = Math.abs(n) % 100;
   const form = r === 1 || r === 0 ? forms.one
@@ -135,7 +136,7 @@ export function countN(n: number, noun: keyof typeof COUNTED) {
 /**
  * خصم بنسبة مئوية بس، والسعر بيتحسب. التقريب لتحت لعدد صحيح من الجنيهات
  * عشان الطالب ما يدفعش أكتر من النسبة، والمعروض هو اللي بيتحاسب عليه.
- * ٠% = مفيش خصم. النسبة محصورة لحد ٩٩ (١٠٠% = مجاني وله مساره).
+ * 0% = مفيش خصم. النسبة محصورة لحد 99 (100% = مجاني وله مساره).
  */
 export function discountedPrice(cents: number, pct?: number | null) {
   const base = Math.max(0, Math.round(Number(cents ?? 0) / 100));

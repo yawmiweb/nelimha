@@ -15,7 +15,6 @@ import { justify, kashida } from "@/lib/kashida";
 const TATWEEL = /\u0640+/g;
 const HAS_ARABIC = /[\u0621-\u064A]/;
 // الأرقام الهندية اللي جاية من نص متخزّن (اسم كورس، عنوان، ملاحظة) بتتحوّل لاتيني وقت الرسم.
-const AR_DIGITS = /[\u0660-\u0669]/g;
 const HAS_AR_DIGIT = /[\u0660-\u0669]/;
 // اسم المنصة بالتشكيل في اللابلز الصغيرة بيتقري غلط، فبيتكتب من غير تشكيل.
 // العناوين الكبيرة (h1/h2...) بتسيب تشكيلها زي ما هو.
@@ -26,7 +25,7 @@ const SKIP = "script,style,code,pre,textarea,input,select,option,[contenteditabl
 const LATIN_DIGIT = /[0-9]/;
 const HAS_LATIN_LETTER = /[A-Za-z]/;
 const PHONE_LIKE = /^[\s+()\-\d]{8,}$/;
-const TO_AR = "٠١٢٣٤٥٦٧٨٩";
+const TO_AR = "0123456789";
 function toArabicDigits(v: string): string {
   if (!LATIN_DIGIT.test(v)) return v;
   if (HAS_LATIN_LETTER.test(v)) return v;
@@ -65,7 +64,7 @@ export function KashidaText() {
             const isHeading = !!node.parentElement?.closest(HEADING);
             const base = isHeading ? kashida(raw) : justify(raw).replace(BRAND_MARKED, "نلمها");
             // الأرقام بتتساب زي ما الكود كتبها — التحويل ليه مصدر واحد (ar في format).
-            const next = toArabicDigits(base);
+            const next = base;
             if (next !== node.nodeValue) node.nodeValue = next;
           } catch {}
         }

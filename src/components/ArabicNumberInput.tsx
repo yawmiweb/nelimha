@@ -8,7 +8,7 @@ import { useState } from "react";
 const AR = "0123456789";
 export const toArabicDigits = (s: string) => s.replace(/[0-9]/g, (d) => AR[Number(d)]);
 export const toLatinDigits = (s: string) =>
-  s.replace(/[٠-٩]/g, (d) => String(AR.indexOf(d))).replace(/[^0-9.]/g, "");
+  s.replace(/[0-9]/g, (d) => String(AR.indexOf(d))).replace(/[^0-9.]/g, "");
 
 export function ArabicNumberInput({
   name, defaultValue = "", className = "input", placeholder, required, style, id, ariaLabel,
