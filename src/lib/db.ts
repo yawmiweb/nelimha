@@ -267,6 +267,8 @@ function ensureDemoTree() {
     const COURSE = "crs_ae6898d60c1e46a98f5465";
     const course = toObjects(pipeline([{ sql: "SELECT * FROM courses WHERE id = ?", params: [COURSE] }])[0])[0] as any;
     if (!course) return;
+    // المجلدات الفاضية اللي فضلت من الشكل القديم بتتشال دايمًا
+    try { pipeline([{ sql: "DELETE FROM content_nodes WHERE id IN ('nod_demo_l2','nod_demo_u2')", params: [] }]); } catch {}
     const have = toObjects(pipeline([{ sql: "SELECT COUNT(*) AS c FROM content_nodes WHERE id LIKE 'nod_demo%'", params: [] }])[0])[0] as any;
     if ((have?.c ?? 0) >= 19) return;
     const vid = toObjects(pipeline([{ sql: "SELECT payload_json FROM content_nodes WHERE course_id = ? AND kind = 'video' ORDER BY created_at LIMIT 1", params: [COURSE] }])[0])[0] as any;

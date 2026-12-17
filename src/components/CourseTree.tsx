@@ -146,7 +146,7 @@ export function CourseTree({
             <span className="tree-cond">{n.lock_on === "completed" ? "بعد الإخلاص" : "بعد التسليم"}</span>
           ) : null}
           {canManage && isLocked && !n.lock_on ? (
-            <span className="tree-cond is-inherited">مقفول بالشرط اللي قبله</span>
+            <span className="tree-cond is-inherited">مقفول بالشرط</span>
           ) : null}
           {canManage ? (
             <details className="tree-menu">
