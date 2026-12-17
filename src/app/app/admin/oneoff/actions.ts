@@ -219,3 +219,69 @@ export async function fixStagesAction() {
   revalidatePath("/app/admin/catalog");
   redirect(`${P}?stages=${changes.length}&backup=${encodeURIComponent(backupKey)}`);
 }
+
+/** تصحيح خريطة الصفوف: أسماء الصفوف الثالثة ترجع لأصلها، والطالب التجريبي والكورس التجريبي على الصف الثالث. */
+export async function fixGradeMapAction() {
+  const user = await requireRoles(["admin"], P);
+
+  const systems = all<any>(`SELECT id, key, name_ar FROM education_systems`);
+  const grades = all<any>(`SELECT id, system_id, name_ar, sort FROM grade_levels`);
+  const branches = all<any>(`SELECT id, grade_level_id, name_ar FROM branches`);
+  const courses = all<any>(`SELECT id, title, grade_level_id, branch_id FROM courses`);
+  const profiles = all<any>(`SELECT user_id, grade_level_id, branch_id FROM student_profiles`);
+
+  const changes: any[] = [];
+
+  // ١) اسم الصف الثالث في كل نظام زي ما هو في البذرة — «الثانوية العامة» على العام بس
+  const nameByKey: Record<string, string> = {
+    general_secondary: "الصف الثالث الثانوي (الثانوية العامة)",
+    egyptian_baccalaureate: "الصف الثالث الثانوي (البكالوريا)",
+    azhar_secondary: "الصف الثالث الثانوي الأزهري",
+    azhar_baccalaureate: "الصف الثالث الثانوي (البكالوريا الأزهرية)",
+  };
+  for (const g of grades) {
+    const sys = systems.find((x) => x.id === g.system_id);
+    const target = sys ? nameByKey[String(sys.key)] : null;
+    if (!target || Number(g.sort) !== 3) continue;
+    if (String(g.name_ar) === target) continue;
+    run(`UPDATE grade_levels SET name_ar = ? WHERE id = ?`, target, g.id);
+    changes.push({ kind: "grade_rename", id: g.id, from: g.name_ar, to: target });
+  }
+
+  const general = systems.find((x) => String(x.key) === "general_secondary");
+  const g3 = general ? all<any>(`SELECT id, name_ar FROM grade_levels WHERE system_id = ? AND sort = 3`, general.id)[0] : null;
+
+  // ٢) الطالب التجريبي: لو فيه أكتر من حساب باسم يوسف، مفيش تغيير
+  const youssef = all<any>(
+    `SELECT u.id, u.full_name, p.grade_level_id, p.branch_id
+       FROM users u JOIN student_profiles p ON p.user_id = u.id
+      WHERE u.full_name LIKE ?`, "%يوسف%"
+  );
+  if (g3 && youssef.length === 1) {
+    const stu = youssef[0];
+    const br = branches.find((b) => b.grade_level_id === g3.id && String(b.name_ar).includes("رياضة"));
+    if (String(stu.grade_level_id) !== g3.id || String(stu.branch_id ?? "") !== String(br?.id ?? "")) {
+      run(`UPDATE student_profiles SET grade_level_id = ?, branch_id = ? WHERE user_id = ?`, g3.id, br?.id ?? null, stu.id);
+      changes.push({ kind: "student_grade", id: stu.id, from: { grade: stu.grade_level_id, branch: stu.branch_id }, to: { grade: g3.id, branch: br?.id ?? null } });
+    }
+  } else if (youssef.length > 1) {
+    const backupKey = `backup_grade_map_${nowIso()}`;
+    run(`INSERT INTO app_settings (key, value) VALUES (?,?)`, backupKey, JSON.stringify({ at: nowIso(), systems, grades, branches, courses, profiles, changes }));
+    redirect(`${P}?grade_multi=${youssef.length}`);
+  }
+
+  // ٣) الكورس التجريبي يتحرك على نفس الصف، والشعبة تتشال عشان متفضلش معلّقة على صف تاني
+  const testCourse = courses.find((c) => c.id === "crs_ae6898d60c1e46a98f5465");
+  if (g3 && testCourse && String(testCourse.grade_level_id) !== g3.id) {
+    run(`UPDATE courses SET grade_level_id = ?, branch_id = NULL WHERE id = ?`, g3.id, testCourse.id);
+    changes.push({ kind: "course_grade", id: testCourse.id, from: { grade: testCourse.grade_level_id, branch: testCourse.branch_id }, to: { grade: g3.id, branch: null } });
+  }
+
+  const backupKey = `backup_grade_map_${nowIso()}`;
+  run(`INSERT INTO app_settings (key, value) VALUES (?,?)`, backupKey,
+    JSON.stringify({ at: nowIso(), systems, grades, branches, courses, profiles, changes }));
+  audit(user.id, "oneoff.fix_grade_map", "grade_levels", g3?.id ?? "all", { changes: changes.length, backupKey });
+  revalidatePath("/app/admin/oneoff");
+  revalidatePath("/app/admin/catalog");
+  redirect(`${P}?grades=${changes.length}&backup=${encodeURIComponent(backupKey)}`);
+}

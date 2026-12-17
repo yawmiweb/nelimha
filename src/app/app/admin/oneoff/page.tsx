@@ -3,7 +3,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { ar } from "@/lib/format";
-import { resetUnlockGatesAction, fixCatalogAction, seedDemoConversationAction, removeTestSubjectAction, deleteDemoConversationsAction, fixStagesAction } from "./actions";
+import { resetUnlockGatesAction, fixCatalogAction, seedDemoConversationAction, removeTestSubjectAction, deleteDemoConversationsAction, fixStagesAction, fixGradeMapAction } from "./actions";
 import { catalogFixPreview, REQUIRED_SUBJECTS } from "@/lib/catalog-fix";
 
 export const metadata = { title: "تعديل بيانات لمرة واحدة | نِلِمّها" };
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 const P = "/app/admin/oneoff";
 
-export default async function OneOff({ searchParams }: { searchParams: Promise<{ done?: string; changed?: string; total?: string; gates?: string; assess?: string; media?: string; catalog?: string; added?: string; merged?: string; removed?: string; specs?: string; demo?: string; catalogErr?: string; test?: string; n?: string; backup?: string; demo_del?: string; msgs?: string; stages?: string }> }) {
+export default async function OneOff({ searchParams }: { searchParams: Promise<{ done?: string; changed?: string; total?: string; gates?: string; assess?: string; media?: string; catalog?: string; added?: string; merged?: string; removed?: string; specs?: string; demo?: string; catalogErr?: string; test?: string; n?: string; backup?: string; demo_del?: string; msgs?: string; stages?: string; grades?: string; grade_multi?: string }> }) {
   await requireRoles(["admin"], P);
   const sp = await searchParams;
 
@@ -67,6 +67,18 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
           <Alert tone="success">
             اتغيّر {ar(Number(sp.changed ?? 0))} صف. قبل التعديل: {ar(Number(sp.gates ?? 0))} مفعّل ({ar(Number(sp.assess ?? 0))} واجب/امتحان، {ar(Number(sp.media ?? 0))} فيديو/ملف) من إجمالي {ar(Number(sp.total ?? 0))} عقدة. والنسخة الاحتياطية اتحفظت في إعدادات التطبيق.
           </Alert>
+        </div>
+      ) : null}
+
+      {sp.grades ? (
+        <div style={{ marginBottom: 14 }}>
+          <Alert tone="success">اتغيّر {ar(Number(sp.grades))} صف في خريطة الصفوف، والنسخة الاحتياطية محفوظة في إعدادات التطبيق.</Alert>
+        </div>
+      ) : null}
+
+      {sp.grade_multi ? (
+        <div style={{ marginBottom: 14 }}>
+          <Alert tone="warn">فيه {ar(Number(sp.grade_multi))} حساب باسم يوسف. مفيش تغيير على أي حساب — حدّد أنهي واحد.</Alert>
         </div>
       ) : null}
 
@@ -177,6 +189,15 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
           </Alert>
         </div>
       ) : null}
+
+      <SectionCard title="خريطة الصفوف (الأسماء + الطالب التجريبي + الكورس التجريبي)">
+        <div className="stack gap-10">
+          <p className="small muted">بترجّع اسم الصف الثالث في كل نظام زي أصله (و«الثانوية العامة» على العام بس)، وبتحرّك حساب الطالب التجريبي يوسف على الثالث الثانوي بشعبة علمي رياضة، وبتنقل الكورس التجريبي على نفس الصف. مع نسخة احتياطية كاملة، ومفيش حذف.</p>
+          <form action={fixGradeMapAction}>
+            <SubmitButton className="btn btn-outline btn-sm" confirm="هيتم تصحيح خريطة الصفوف مع نسخة احتياطية. متأكد؟">صلّح خريطة الصفوف</SubmitButton>
+          </form>
+        </div>
+      </SectionCard>
 
       <SectionCard title="مراحل وصفوف الدراسة">
         <div className="stack gap-10">
