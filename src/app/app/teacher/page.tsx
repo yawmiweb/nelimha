@@ -44,8 +44,8 @@ export default async function TeacherHome() {
   const trendOf = (now: number, prev: number, unit = "") => {
     if (now === prev) return { dir: "flat" as const, text: "ثابت آخر ٧ أيام" };
     if (now === 0) return { dir: "flat" as const, text: "مفيش حركة آخر ٧ أيام" };
-    const pct = prev ? Math.round(((now - prev) / prev) * 100) : 100;
-    return { dir: now > prev ? ("up" as const) : ("down" as const), text: `${pct > 0 ? "+" : ""}${pct}% آخر ٧ أيام${unit}` };
+    const diff = prev ? Math.round(((now - prev) / prev) * 100) : 100;
+    return { dir: now > prev ? ("up" as const) : ("down" as const), text: `${diff > 0 ? "+" : ""}${ar(diff)}% آخر ٧ أيام${unit}` };
   };
 
   const allStudents = courseIds.length
