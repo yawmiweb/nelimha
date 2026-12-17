@@ -2217,5 +2217,9 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 .item-controls .styled-select, .item-controls .sel { min-width: 104px; }
 .item-controls .input[name="minPercent"] { width: 64px; flex: 0 0 64px; }
 @media (max-width: 640px) {
-  .item-controls { gap: 6px; }
+  .item-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  .item-controls > * { width: 100%; min-width: 0; max-width: none; }
+  .item-controls .input[type="datetime-local"] { min-width: 0; }
+  .item-controls .styled-select, .item-controls .sel { min-width: 0; }
+  .item-controls .input[name="minPercent"] { width: 100%; flex: none; }
 }
