@@ -88,12 +88,13 @@ export default async function PointsPage() {
         <section className="card">
           <div className="card-head"><h3>كورسات لسه مفيش فيها نقاط</h3><Trophy size={16} color="var(--accent)" /></div>
           <div className="card-body stack gap-8">
-            {quiet.map((b) => (
-              <div key={b.course.id} className="row between gap-8" style={{ padding: "4px 0" }}>
+            {quiet.map((b, i) => (
+              <div key={b.course.id} className="row between gap-8" style={{ padding: "6px 0", borderBottom: i < quiet.length - 1 ? "1px solid var(--line)" : "none" }}>
                 <span className="small strong">{b.course.title}</span>
-                <span className="xs muted">أول تسليم أو اجتياز هيظهر هنا</span>
+                <span className="badge">{ar(0)} نقطة</span>
               </div>
             ))}
+            <div className="xs muted" style={{ paddingTop: 4 }}>أول تسليم أو اجتياز في أي كورس منهم هيظهر هنا.</div>
           </div>
         </section>
       ) : null}
