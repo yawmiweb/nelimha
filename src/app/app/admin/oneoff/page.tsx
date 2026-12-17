@@ -3,7 +3,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { ar } from "@/lib/format";
-import { resetUnlockGatesAction, fixCatalogAction, seedDemoConversationAction, removeTestSubjectAction, deleteDemoConversationsAction, fixStagesAction, fixGradeMapAction } from "./actions";
+import { resetUnlockGatesAction, fixCatalogAction, seedDemoConversationAction, removeTestSubjectAction, deleteDemoConversationsAction, fixStagesAction, fixGradeMapAction, addStudentProfileColumnsAction } from "./actions";
 import { catalogFixPreview, REQUIRED_SUBJECTS } from "@/lib/catalog-fix";
 
 export const metadata = { title: "تعديل بيانات لمرة واحدة | نِلِمّها" };
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 const P = "/app/admin/oneoff";
 
-export default async function OneOff({ searchParams }: { searchParams: Promise<{ done?: string; changed?: string; total?: string; gates?: string; assess?: string; media?: string; catalog?: string; added?: string; merged?: string; removed?: string; specs?: string; demo?: string; catalogErr?: string; test?: string; n?: string; backup?: string; demo_del?: string; msgs?: string; stages?: string; grades?: string; grade_multi?: string; ng?: string; ns?: string; g3?: string; ys?: string }> }) {
+export default async function OneOff({ searchParams }: { searchParams: Promise<{ done?: string; changed?: string; total?: string; gates?: string; assess?: string; media?: string; catalog?: string; added?: string; merged?: string; removed?: string; specs?: string; demo?: string; catalogErr?: string; test?: string; n?: string; backup?: string; demo_del?: string; msgs?: string; stages?: string; grades?: string; grade_multi?: string; cols_added?: string; cols_skipped?: string; cols?: string; ng?: string; ns?: string; g3?: string; ys?: string }> }) {
   await requireRoles(["admin"], P);
   const sp = await searchParams;
 
@@ -67,6 +67,12 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
           <Alert tone="success">
             اتغيّر {ar(Number(sp.changed ?? 0))} صف. قبل التعديل: {ar(Number(sp.gates ?? 0))} مفعّل ({ar(Number(sp.assess ?? 0))} واجب/امتحان، {ar(Number(sp.media ?? 0))} فيديو/ملف) من إجمالي {ar(Number(sp.total ?? 0))} عقدة. والنسخة الاحتياطية اتحفظت في إعدادات التطبيق.
           </Alert>
+        </div>
+      ) : null}
+
+      {sp.cols_added ? (
+        <div style={{ marginBottom: 14 }}>
+          <Alert tone="success">اتضاف {ar(Number(sp.cols_added))} عمود ({(sp.cols ?? "").split(",").filter(Boolean).join("، ")})، و{ar(Number(sp.cols_skipped ?? 0))} كان موجود أصلًا.</Alert>
         </div>
       ) : null}
 
@@ -189,6 +195,15 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
           </Alert>
         </div>
       ) : null}
+
+      <SectionCard title="أعمدة ملف الطالب (النوع / الديانة / اللغة التانية)">
+        <div className="stack gap-10">
+          <p className="small muted">بتضيف ٣ أعمدة نصية لـstudent_profiles لو مش موجودة. إضافة بس — مفيش تعديل ولا حذف لأي بيانات. التسجيل بيكتب فيهم بعد كده، ولو الأعمدة لسه مش موجودة التسجيل مش بيتأثر.</p>
+          <form action={addStudentProfileColumnsAction}>
+            <SubmitButton className="btn btn-outline btn-sm" confirm="هيتضافوا ٣ أعمدة لملف الطالب. متأكد؟">ضيف أعمدة ملف الطالب</SubmitButton>
+          </form>
+        </div>
+      </SectionCard>
 
       <SectionCard title="خريطة الصفوف (الأسماء + الطالب التجريبي + الكورس التجريبي)">
         <div className="stack gap-10">

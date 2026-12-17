@@ -98,6 +98,18 @@ export default async function SignupRolePage({ params, searchParams }: { params:
                 <span className="label">{kashida("المحافظة")}</span>
                 <Select name="governorate" options={govOptions} placeholder="اختار المحافظة" />
               </div>
+              <div className="field">
+                <span className="label">{kashida("النوع")}</span>
+                <Select name="gender" options={[{ value: "male", label: "ذكر" }, { value: "female", label: "أنثى" }]} placeholder="اختار النوع" />
+              </div>
+              <div className="field">
+                <span className="label">{kashida("الديانة")}</span>
+                <Select name="religion" options={[{ value: "muslim", label: "مسلم" }, { value: "christian", label: "مسيحي" }, { value: "other", label: "أخرى" }]} placeholder="اختار الديانة" />
+              </div>
+              <div className="field">
+                <span className="label">{kashida("اللغة التانية")}</span>
+                <Select name="second_language" options={[{ value: "french", label: "فرنساوي" }, { value: "german", label: "ألماني" }, { value: "italian", label: "إيطالي" }, { value: "spanish", label: "إسباني" }, { value: "none", label: "مفيش" }]} placeholder="اختار اللغة" />
+              </div>
             </div>
           </section>
         )}

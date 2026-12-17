@@ -131,6 +131,7 @@ export async function verifyOtpAction(formData: FormData) {
 interface SignupInput {
   role: string; fullName: string; phone: string; email: string; password: string;
   systemId?: string; gradeId?: string; branchId?: string; subjects?: string[]; guardianPhone?: string;
+  gender?: string; religion?: string; secondLanguage?: string;
   displayName?: string; specialty?: string; governorate?: string; years?: number; youtube?: string; bio?: string;
   academyName?: string; about?: string;
 }
@@ -226,6 +227,9 @@ export async function signupAction(formData: FormData) {
     systemId, gradeId, branchId,
     subjects: formData.getAll("subjects").map(String),
     guardianPhone,
+    gender: String(formData.get("gender") ?? "").trim(),
+    religion: String(formData.get("religion") ?? "").trim(),
+    secondLanguage: String(formData.get("second_language") ?? "").trim(),
     displayName,
     specialty: role === "freelancer" ? specialty : specialty,
     governorate,
@@ -254,6 +258,11 @@ export async function signupAction(formData: FormData) {
            VALUES (?,?,?,?,?,?,?,?,?)`,
         userId, input.systemId || null, year?.id ?? null, input.gradeId || null, input.branchId || null,
         governorate || null, input.guardianPhone || null, "pending", nowIso());
+      // الأعمدة دي بتتضاف بإجراء oneoff محمي؛ لو لسه مش موجودة التسجيل مايقفش
+      try {
+        run(`UPDATE student_profiles SET gender = ?, religion = ?, second_language = ? WHERE user_id = ?`,
+          input.gender || null, input.religion || null, input.secondLanguage || null, userId);
+      } catch {}
       // المواد بتتحدد من الصف والمسار، مش باختيار الطالب
       let picked: string[] = input.subjects ?? [];
       if (!picked.length) {

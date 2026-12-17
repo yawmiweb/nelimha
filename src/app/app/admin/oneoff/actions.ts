@@ -283,3 +283,24 @@ export async function fixGradeMapAction() {
   revalidatePath("/app/admin/catalog");
   redirect(`${P}?grades=${changes.length}&backup=${encodeURIComponent(backupKey)}&ng=${grades.length}&ns=${systems.length}&g3=${g3 ? "1" : "0"}&ys=${youssef.length}`);
 }
+
+/** إضافة أعمدة ملف الطالب: النوع، الديانة، اللغة التانية. إضافة بس — مفيش تعديل بيانات. */
+export async function addStudentProfileColumnsAction() {
+  const user = await requireRoles(["admin"], P);
+  const cols: [string, string][] = [
+    ["gender", "TEXT"],
+    ["religion", "TEXT"],
+    ["second_language", "TEXT"],
+  ];
+  const existing = all<any>(`PRAGMA table_info(student_profiles)`).map((r) => String(r.name));
+  const added: string[] = [];
+  const skipped: string[] = [];
+  for (const [name, type] of cols) {
+    if (existing.includes(name)) { skipped.push(name); continue; }
+    run(`ALTER TABLE student_profiles ADD COLUMN ${name} ${type}`);
+    added.push(name);
+  }
+  audit(user.id, "oneoff.add_student_profile_columns", "student_profiles", "columns", { added, skipped });
+  revalidatePath("/app/admin/oneoff");
+  redirect(`${P}?cols_added=${added.length}&cols_skipped=${skipped.length}&cols=${encodeURIComponent(added.join(","))}`);
+}
