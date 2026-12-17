@@ -793,9 +793,6 @@ input.input[dir="ltr"] { text-align: left; }
 .filepick-name { font-size: .78rem; color: var(--muted); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .filepick-name.has-file { color: var(--role, var(--primary)); font-weight: 700; }
 .filepick-error { flex-basis: 100%; font-size: .78rem; color: var(--danger, #b42318); font-weight: 600; line-height: 1.7; }
-.directup { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.directup-bar { flex-basis: 100%; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--role, var(--primary)) 15%, transparent); overflow: hidden; }
-.directup-bar > span { display: block; height: 100%; background: var(--role, var(--primary)); transition: width .2s; }
 .ccard-verified { font-size: .68rem; font-weight: 700; color: var(--role, var(--primary)); background: color-mix(in srgb, var(--role, var(--primary)) 12%, transparent); border-radius: 999px; padding: 2px 8px; }
 
 /* صف صورة البروفايل: الصورة والاختيار والحفظ في سطر واحد متلاصق */
