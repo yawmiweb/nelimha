@@ -50,7 +50,7 @@ export default async function ParentHome() {
                 </div>
                 <div className="card-body">
                   <div className="grid-kpi" style={{ marginBottom: 12 }}>
-                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label="متوسط الدرجات" value={`${Math.round(stats.avg)}%`} icon={<Percent size={17} />} hint="متوسط كل التقييمات" go="التفاصيل" />
+                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label="متوسط الدرجات" value={pct(stats.avg)} icon={<Percent size={17} />} hint="متوسط كل التقييمات" go="التفاصيل" />
                     <StatTile href={`/app/parent/children/${l.student_user_id}`} label="تقييمات مسلّمة" value={stats.done} icon={<ClipboardList size={17} />} hint="اضغط تشوف المحاولات" go="اعرض" />
                     <StatTile href={`/app/parent/children/${l.student_user_id}`} label="كورسات" value={stats.courses} icon={<BookOpen size={17} />} hint="الكورسات المشترك فيها" go="اعرض" />
                     <StatTile label="نقاط" value={stats.points} icon={<Flame size={17} />} hint="نقاط تحفيزية" />

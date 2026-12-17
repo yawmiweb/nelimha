@@ -12,6 +12,8 @@ const dateTimeFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
 export function tidyDate(v: string) {
   return v
     .replace(/[\u200e\u200f\u202a-\u202e]/g, "")
+    // أرقام عربية-هندية لكل تاريخ في المنصة، من نفس المصدر — بدل ما كل صفحة تنسى.
+    .replace(/[0-9]/g, (d) => AR_DIGITS[Number(d)])
     .replace(/\s+/g, " ")
     .replace(/([\u0621-\u064A])([\u0660-\u0669\u06F0-\u06F9\d])/g, "$1 $2")
     .replace(/([\u0660-\u0669\u06F0-\u06F9\d])([\u0621-\u064A])/g, "$1 $2")
@@ -53,8 +55,9 @@ export function ar(n: number | string) {
 }
 
 export function pct(n: number) {
-  // علامة النسبة العربية بعد الرقم — الشكل المألوف في الواجهة العربية.
-  return `${ar(Math.round(n))}٪`;
+  // الرقم ثم علامة النسبة بعده بصريًا. علامة LRM بعدها بتمنع RTL من قلب الترتيب
+  // (كانت بتظهر «٪٠» بدل «٠٪»).
+  return `${ar(Math.round(n))}٪\u200E`;
 }
 export const STATUS_LABELS: Record<string, string> = {
   draft: "مسودة", pending: "قيد المراجعة", needs_info: "يحتاج استكمال", approved: "مقبول",

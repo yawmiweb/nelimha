@@ -120,3 +120,43 @@ export async function removeTestSubjectAction() {
   revalidatePath("/app/admin/catalog");
   redirect(`${P}?test=removed&backup=${encodeURIComponent(backupKey)}`);
 }
+
+/**
+ * مسح بيانات العرض اللي اتعملت في الاختبار: محادثات الدعم التجريبية ومرفقاتها.
+ * الحماية: بيشتغل على محادثات حسابات demo بس، بيحفظ نسخة كاملة في إعدادات
+ * التطبيق قبل الحذف، وبيمسح بالمُعرّف بالظبط (رسايل ← مرفقات ← تذكرة).
+ * لو لقى محادثة لصاحبها حساب حقيقي بيقف وما بيمسحش حاجة.
+ */
+export async function deleteDemoConversationsAction() {
+  const user = await requireRoles(["admin"], P);
+  const rows = all<any>(
+    `SELECT t.*, u.is_demo AS requester_is_demo FROM support_tickets t JOIN users u ON u.id = t.requester_user_id
+      WHERE t.id = 'tkt_b96c6771d1d94ba3aeeddc' OR t.subject LIKE 'محادثة تجريبية%'`
+  );
+  if (rows.length === 0) redirect(`${P}?demo_del=none`);
+  const real = rows.filter((r) => Number(r.requester_is_demo ?? 0) !== 1);
+  if (real.length > 0) redirect(`${P}?demo_del=blocked&n=${real.length}`);
+
+  const backup = rows.map((t) => ({
+    ticket: t,
+    messages: all<any>(`SELECT * FROM ticket_messages WHERE ticket_id = ?`, t.id),
+    attachments: all<any>(
+      `SELECT ta.* FROM ticket_attachments ta JOIN ticket_messages m ON m.id = ta.message_id WHERE m.ticket_id = ?`, t.id),
+  }));
+  const backupKey = `backup_demo_tickets_${nowIso()}`;
+  run(`INSERT INTO app_settings (key, value) VALUES (?,?)`, backupKey, JSON.stringify(backup));
+
+  let messages = 0;
+  for (const t of rows) {
+    const msgs = all<any>(`SELECT id FROM ticket_messages WHERE ticket_id = ?`, t.id);
+    for (const m of msgs) {
+      run(`DELETE FROM ticket_attachments WHERE message_id = ?`, m.id);
+      run(`DELETE FROM ticket_messages WHERE id = ?`, m.id);
+      messages += 1;
+    }
+    run(`DELETE FROM support_tickets WHERE id = ?`, t.id);
+  }
+  audit(user.id, "oneoff.delete_demo_tickets", "support_tickets", rows.map((r) => r.id).join(","), { tickets: rows.length, messages, backupKey });
+  revalidatePath("/app/admin/tickets");
+  redirect(`${P}?demo_del=${rows.length}&msgs=${messages}`);
+}

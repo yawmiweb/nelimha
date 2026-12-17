@@ -3,7 +3,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { ar } from "@/lib/format";
-import { resetUnlockGatesAction, fixCatalogAction, seedDemoConversationAction, removeTestSubjectAction } from "./actions";
+import { resetUnlockGatesAction, fixCatalogAction, seedDemoConversationAction, removeTestSubjectAction, deleteDemoConversationsAction } from "./actions";
 import { catalogFixPreview, REQUIRED_SUBJECTS } from "@/lib/catalog-fix";
 
 export const metadata = { title: "تعديل بيانات لمرة واحدة | نِلِمّها" };
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 const P = "/app/admin/oneoff";
 
-export default async function OneOff({ searchParams }: { searchParams: Promise<{ done?: string; changed?: string; total?: string; gates?: string; assess?: string; media?: string; catalog?: string; added?: string; merged?: string; removed?: string; specs?: string; demo?: string; catalogErr?: string; test?: string; n?: string; backup?: string }> }) {
+export default async function OneOff({ searchParams }: { searchParams: Promise<{ done?: string; changed?: string; total?: string; gates?: string; assess?: string; media?: string; catalog?: string; added?: string; merged?: string; removed?: string; specs?: string; demo?: string; catalogErr?: string; test?: string; n?: string; backup?: string; demo_del?: string; msgs?: string }> }) {
   await requireRoles(["admin"], P);
   const sp = await searchParams;
 
@@ -40,6 +40,16 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
         <div style={{ marginBottom: 14 }}>
           <Alert tone="success">
             اتغيّر {ar(Number(sp.changed ?? 0))} صف. قبل التعديل: {ar(Number(sp.gates ?? 0))} مفعّل ({ar(Number(sp.assess ?? 0))} واجب/امتحان، {ar(Number(sp.media ?? 0))} فيديو/ملف) من إجمالي {ar(Number(sp.total ?? 0))} عقدة. والنسخة الاحتياطية اتحفظت في إعدادات التطبيق.
+          </Alert>
+        </div>
+      ) : null}
+
+      {sp.demo_del ? (
+        <div style={{ marginBottom: 14 }}>
+          <Alert tone={sp.demo_del === "blocked" ? "warn" : "success"}>
+            {sp.demo_del === "none" ? "مفيش محادثات تجريبية." :
+             sp.demo_del === "blocked" ? `فيه ${ar(Number(sp.n ?? 0))} محادثة لصاحبها حساب حقيقي — مفيش حذف.` :
+             `اتمسحت ${ar(Number(sp.demo_del))} محادثة و${ar(Number(sp.msgs ?? 0))} رسالة، والنسخة الاحتياطية في إعدادات التطبيق.`}
           </Alert>
         </div>
       ) : null}
@@ -91,6 +101,11 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
             وبتشيل المادة التجريبية لو مش مربوطة بكورس، وبتوحّد تخصص المدرس لمادة واحدة وترتبه أبجديًا. مفيش كتابة وانت بتفتح الصفحة،
             والنسخة الاحتياطية بتتحفظ قبل أي حذف. الإجراء آمن لو اتكرر.
           </p>
+          <form action={deleteDemoConversationsAction}>
+            <SubmitButton className="btn btn-outline btn-sm" confirm="هيتم حذف محادثات الدعم التجريبية ورسايلها، مع نسخة احتياطية كاملة.">
+              امسح محادثات الدعم التجريبية
+            </SubmitButton>
+          </form>
           <form action={removeTestSubjectAction}>
             <SubmitButton className="btn btn-outline btn-sm" confirm="هيتم حذف مادة «اختبار البقاء ١٠» مع نسخة احتياطية، وتحويل أي طالب مختارها.">
               امسح مادة «اختبار البقاء ١٠»
