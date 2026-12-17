@@ -6,11 +6,11 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { StyledSelect } from "@/components/StyledSelect";
 import { FilePick } from "@/components/FilePick";
 import { countN } from "@/lib/format";
-import { KIND_LABEL, LEAF_ACTION, NODE_KINDS, leafHref, type TreeNode } from "@/lib/contentTreeShared";
-import { addNodeAction, deleteNodeAction, moveNodeToAction, setNodeLockAction, togglePublishAction } from "@/app/app/teacher/actions";
+import { KIND_HINT, KIND_LABEL, LEAF_ACTION, NODE_KINDS, leafHref, type TreeNode } from "@/lib/contentTreeShared";
+import { addNodeAction, deleteNodeAction, moveNodeToAction, setNodeLockAction, toggleGateAction, togglePublishAction } from "@/app/app/teacher/actions";
 import {
   Folder, FolderOpen, Play, FileText, ClipboardCheck, PenLine, AlignRight,
-  ChevronDown, Plus, Lock, CheckCircle2, X, MoreHorizontal, Eye, EyeOff, Trash2,
+  ChevronDown, Plus, Lock, CheckCircle2, X, MoreHorizontal, Eye, EyeOff, Trash2, ArrowRight,
 } from "lucide-react";
 
 function KindIcon({ kind, big }: { kind: string; big?: boolean }) {
@@ -63,6 +63,7 @@ export function CourseTree({
 }) {
   const [open, setOpen] = useState<string[]>(initialOpen);
   const [dragId, setDragId] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<{ parentId: string | null; label: string; kind: string | null } | null>(null);
   const lockedSet = new Set(locked);
   const doneSet = new Set(done);
   const isOpen = (id: string) => open.includes(id);
@@ -71,30 +72,68 @@ export function CourseTree({
   const conditions = nodes.filter((n) => n.kind === "assignment" || n.kind === "exam");
 
   const addPanel = (parentId: string | null, label: string) => (
-    <details className="tree-add" key={`add-${parentId ?? "root"}`}>
-      <summary className="btn btn-outline btn-sm"><Plus size={14} aria-hidden /> إضافة داخل {label}</summary>
-      <form action={addNodeAction} className="form-grid cols-2 tree-add-form">
-        <input type="hidden" name="courseId" value={courseId} />
-        <input type="hidden" name="parentId" value={parentId ?? ""} />
-        <label className="field">
-          <span className="label">النوع</span>
-          <StyledSelect className="select" name="kind" defaultValue="folder">
-            {NODE_KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-          </StyledSelect>
-        </label>
-        <label className="field"><span className="label">العنوان</span><input className="input" name="title" required placeholder="اسم المجلد أو العنصر" /></label>
-        <label className="field"><span className="label">ملف (للفيديو أو الملف)</span><FilePick name="file" accept=".pdf,image/*,video/mp4,video/webm" label="اختار ملف" /></label>
-        <label className="field"><span className="label">أو رابط (يوتيوب/خارجي)</span><input className="input" name="url" placeholder="https://youtube.com/watch?v=..." /></label>
-        <label className="field"><span className="label">نص (لو النوع نص)</span><input className="input" name="body" placeholder="النص اللي الطالب يشوفه" /></label>
-        <div className="field" style={{ justifyContent: "end" }}><SubmitButton className="btn btn-primary btn-sm">إضافة</SubmitButton></div>
-      </form>
-    </details>
+    <div className="tree-add" key={`add-${parentId ?? "root"}`}>
+      <button type="button" className="btn btn-outline btn-sm" onClick={() => setSheet({ parentId, label, kind: null })}>
+        <Plus size={14} aria-hidden /> إضافة عنصر
+      </button>
+    </div>
   );
+
+  const sheetBody = () => {
+    if (!sheet) return null;
+    const parentLabel = sheet.label;
+    if (!sheet.kind) {
+      return (
+        <div className="kind-grid">
+          {NODE_KINDS.map(([v, l]) => (
+            <button key={v} type="button" className="kind-card" onClick={() => setSheet({ ...sheet, kind: v })}>
+              <span className="kind-ico"><KindIcon kind={v} /></span>
+              <span className="kind-main">
+                <span className="kind-name">{l}</span>
+                <span className="kind-hint">{KIND_HINT[v]}</span>
+              </span>
+              <ChevronDown size={15} className="kind-go" aria-hidden />
+            </button>
+          ))}
+        </div>
+      );
+    }
+    const kind = sheet.kind;
+    return (
+      <form action={addNodeAction} className="stack gap-12">
+        <input type="hidden" name="courseId" value={courseId} />
+        <input type="hidden" name="parentId" value={sheet.parentId ?? ""} />
+        <input type="hidden" name="kind" value={kind} />
+        <button type="button" className="sheet-back" onClick={() => setSheet({ ...sheet, kind: null })}>
+          <ArrowRight size={14} aria-hidden /> {KIND_LABEL[kind]}
+        </button>
+        <label className="field"><span className="label">الاسم</span><input className="input" name="title" required placeholder={kind === "folder" ? "اسم المجلد" : "اسم العنصر"} /></label>
+        <label className="field"><span className="label">الوصف (اختياري)</span><input className="input" name="description" placeholder="سطر بيظهر تحت الاسم" /></label>
+        {kind === "video" || kind === "file" ? (
+          <>
+            <label className="field"><span className="label">ملف</span><FilePick name="file" accept=".pdf,image/*,video/mp4,video/webm" label="اختار ملف" /></label>
+            <label className="field"><span className="label">أو رابط (يوتيوب / جوجل درايف)</span><input className="input" name="url" placeholder="https://..." /></label>
+          </>
+        ) : null}
+        {kind === "text" ? (
+          <label className="field"><span className="label">النص</span><textarea className="input" name="body" rows={4} placeholder="النص اللي الطالب يشوفه" /></label>
+        ) : null}
+        {kind === "assignment" || kind === "exam" ? (
+          <p className="xs muted">بعد الإضافة هنفتح صفحة الأسئلة عشان ترفع الملف وتظبط الإجابات.</p>
+        ) : null}
+        <div className="row gap-8" style={{ justifyContent: "flex-end" }}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSheet(null)}>إلغاء</button>
+          <SubmitButton className="btn btn-primary">إضافة</SubmitButton>
+        </div>
+      </form>
+    );
+  };
 
   const row = (n: TreeNode, siblings: TreeNode[], index: number) => {
     const isFolder = n.kind === "folder";
     const kids = isFolder ? kidsOf(n.id) : [];
-    const line = isFolder ? (kids.length === 0 ? "فاضي" : countN(kids.length, "element")) : nodeLine(n);
+    const own = (n.description ?? "").trim();
+    const line = own || (isFolder ? (kids.length === 0 ? "فاضي" : countN(kids.length, "element")) : nodeLine(n));
     const isLocked = lockedSet.has(n.id);
     const isDone = !isFolder && doneSet.has(n.id);
     const verb = LEAF_ACTION[n.kind];
@@ -168,6 +207,16 @@ export function CourseTree({
                   <input type="hidden" name="folderId" value="" />
                   <SubmitButton className="btn btn-outline btn-sm">حفظ الشرط</SubmitButton>
                 </form>
+                {(n.kind === "assignment" || n.kind === "exam") ? (
+                  <form action={toggleGateAction} className="tree-menu-gate">
+                    <input type="hidden" name="courseId" value={courseId} />
+                    <input type="hidden" name="nodeId" value={n.id} />
+                    <input type="hidden" name="next" value={n.gate_after === 0 ? "1" : "0"} />
+                    <SubmitButton className="tree-menu-item">
+                      <Lock size={14} aria-hidden /> {n.gate_after === 0 ? "اقفل اللي بعده لحد التسليم" : "مش بيقفل اللي بعده"}
+                    </SubmitButton>
+                  </form>
+                ) : null}
                 <form action={togglePublishAction}>
                   <input type="hidden" name="courseId" value={courseId} />
                   <input type="hidden" name="nodeId" value={n.id} />
@@ -229,6 +278,21 @@ export function CourseTree({
       )}
 
       {canManage ? addPanel(null, "الكورس") : null}
+
+      {canManage && sheet ? (
+        <div className="sheet-scrim" role="presentation" onClick={() => setSheet(null)}>
+          <div className="sheet" role="dialog" aria-label={`إضافة داخل ${sheet.label}`} onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-head">
+              <div>
+                <div className="sheet-title">إضافة داخل {sheet.label}</div>
+                <div className="sheet-sub">{sheet.kind ? KIND_HINT[sheet.kind] : "اختار النوع الأول"}</div>
+              </div>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSheet(null)} aria-label="إغلاق"><X size={16} aria-hidden /></button>
+            </div>
+            {sheetBody()}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

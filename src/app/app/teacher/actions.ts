@@ -565,6 +565,7 @@ export async function addNodeAction(formData: FormData) {
   const parentId = String(formData.get("parentId") ?? "") || null;
   const kind = String(formData.get("kind") ?? "folder") as any;
   const title = String(formData.get("title") ?? "").trim() || "بدون عنوان";
+  const description = String(formData.get("description") ?? "").trim();
   const folderQs = parentId ? `&folder=${parentId}` : "";
   let payload: any = {};
   let assetId: string | null = null;
@@ -586,7 +587,7 @@ export async function addNodeAction(formData: FormData) {
     assessmentId = created.assessmentId;
   }
 
-  const nodeId = createNode({ courseId, parentId, kind, title, payload, mediaAssetId: assetId, assessmentId });
+  const nodeId = createNode({ courseId, parentId, kind, title, description, payload, mediaAssetId: assetId, assessmentId });
   audit(user.id, "content.node.add", "course", courseId, { kind, title });
   revalidatePath(`/app/teacher/courses/${courseId}/content`);
   if (assessmentId) redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
@@ -667,4 +668,18 @@ export async function moveNodeToAction(courseId: string, nodeId: string, beforeN
   rest.forEach((s, i) => run(`UPDATE content_nodes SET position = ? WHERE id = ?`, i + 1, s.id));
   audit(user.id, "content.node.reorder", "course", courseId, { nodeId, beforeNodeId });
   revalidatePath(`/app/teacher/courses/${courseId}/content`);
+}
+
+/** مفتاح «الواجب يقفل اللي بعده» على العقدة نفسها. */
+export async function toggleGateAction(formData: FormData) {
+  const user = await teacherUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "content");
+  const nodeId = String(formData.get("nodeId") ?? "");
+  const next = String(formData.get("next") ?? "0") === "1" ? 1 : 0;
+  run(`UPDATE content_nodes SET gate_after = ? WHERE id = ? AND course_id = ?`, next, nodeId, courseId);
+  audit(user.id, "content.node.gate", "course", courseId, { nodeId, gate: next });
+  revalidatePath(`/app/teacher/courses/${courseId}/content`);
+  revalidatePath(`/app/student/courses/${courseId}/content`);
 }
