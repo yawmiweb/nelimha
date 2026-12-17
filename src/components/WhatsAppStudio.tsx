@@ -80,7 +80,7 @@ export function WhatsAppStudio({
           <form action={saveConnectionAction} className="wa-inline">
             <label className="field">
               <span className="label">رقم الواتساب</span>
-              <input className="input" name="phone" defaultValue={connection?.phone ?? ""} placeholder="01xxxxxxxxx" inputMode="tel" />
+              <input className="input" name="phone" defaultValue={connection?.phone ?? ""} placeholder="رقم الواتساب بتاعك" inputMode="tel" />
             </label>
             <SubmitButton className="btn btn-primary btn-sm">حفظ الرقم</SubmitButton>
           </form>
@@ -100,7 +100,7 @@ export function WhatsAppStudio({
         <div className="card-head">
           <h2>قائمة الإرسال</h2>
           <span className="xs muted">
-            {queueInfo.total} رسالة جاهزة · واتساب {queueInfo.whatsapp} · إشعار جوه التطبيق {queueInfo.inapp}
+            {queueInfo.total === 1 ? "رسالة جاهزة" : queueInfo.total === 2 ? "رسالتان جاهزتان" : `${queueInfo.total} رسائل جاهزة`} · واتساب {queueInfo.whatsapp} · إشعار جوه التطبيق {queueInfo.inapp}
           </span>
         </div>
         <div className="card-body">

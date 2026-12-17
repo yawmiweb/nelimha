@@ -46,7 +46,14 @@ const FALLBACKS: Record<string, string> = {
 };
 
 export function renderMessage(body: string, values: Record<string, string | null | undefined>): string {
-  return String(body ?? "").replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_m, key: string) => {
+  let text = String(body ?? "");
+  // «فاضل لك مفيش تأخير في الكورس» جملة مكسورة: لما مفيش تأخير الجملة كلها بتتبدّل
+  // بجملة واحدة مفهومة بدل ما المتغير يتحط جوه «فاضل لك».
+  const behind = values.behind_lectures;
+  if (behind === null || behind === undefined || String(behind).trim() === "") {
+    text = text.replace(/فاضل لك\s*\{\{\s*behind_lectures\s*\}\}[^\n.]*\./g, "مفيش تأخير في الكورس 🎉.");
+  }
+  return text.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_m, key: string) => {
     const v = values[key];
     if (v !== null && v !== undefined && String(v).trim() !== "") return String(v);
     return FALLBACKS[key] ?? "";

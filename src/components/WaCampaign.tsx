@@ -214,7 +214,7 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
             </StyledSelect>
           </label>
           <label className="field">
-            <span>آخر امتحان من %</span>
+            <span>آخر امتحان أقل من %</span>
             <input type="number" min={0} max={100} value={minGrade} onChange={(e) => setMinGrade(e.target.value)} placeholder="0" />
           </label>
           <label className="field">

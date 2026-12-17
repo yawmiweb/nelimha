@@ -111,7 +111,6 @@ export function AppFrame({
             <form className="appbar-search" onSubmit={submitSearch} role="search">
               <button type="submit" className="search-submit" aria-label="بحث"><Search size={17} className="search-ico" /></button>
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن كورس أو مدرس…" aria-label="بحث" />
-              <span className="kbd-hint hide-mobile">Ctrl K</span>
             </form>
             </div>
             <div className="appbar-zone appbar-end">
