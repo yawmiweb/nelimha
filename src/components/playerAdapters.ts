@@ -55,7 +55,17 @@ function youtubeAdapter(host: HTMLElement, videoId: string, opts: { start: numbe
         onReady: (e: any) => {
           // الإطار بتاع يوتيوب مبياخدش أي ماوس: كل التحكم من شريطنا،
           // وكده قائمة يوتيوب اليمنى (نسخ لينك الفيديو / كود التضمين) مش بتوصل للطالب.
-          try { const f = host.querySelector("iframe"); if (f) f.style.pointerEvents = "none"; } catch {}
+          try {
+            // الإطار بياخد مقاسه الافتراضي 640×360؛ بنخليه يملأ المشغّل بتاعنا بالظبط.
+            const f = host.querySelector("iframe");
+            if (f) {
+              f.style.pointerEvents = "none";
+              f.style.position = "absolute";
+              f.style.inset = "0";
+              f.style.width = "100%";
+              f.style.height = "100%";
+            }
+          } catch {}
           hooks.onReady(e.target.getDuration?.() ?? 0);
           if (opts.start > 2) e.target.seekTo(opts.start, true);
           if (wantPlay) { wantPlay = false; e.target.playVideo?.(); }

@@ -126,7 +126,7 @@ export function PlatformPlayer({
         setDuration(d || 0);
         setFailed(null);
         try { setQualityList((a.qualities?.() ?? []).filter((q) => q !== "auto" && q !== "default")); } catch {}
-        try { setQuality(a.quality?.() ?? ""); } catch {}
+        try { const q = a.quality?.() ?? ""; setQuality(q === "unknown" ? "" : q); } catch {}
       },
       onState: (p) => setPlaying(p),
       onError: (reason) => setFailed(reason),
@@ -308,7 +308,7 @@ export function PlatformPlayer({
 
           <div className="pp-menu-wrap">
             <button type="button" className="pp-pill" onClick={() => setMenu(menu === "quality" ? null : "quality")} aria-label="الجودة">
-              <MonitorPlay size={16} /><span>{QUALITY_LABEL[quality] ?? (quality || "HD")}</span>
+              <MonitorPlay size={16} /><span>{quality ? (QUALITY_LABEL[quality] ?? quality) : "HD"}</span>
             </button>
             {menu === "quality" ? (
               <div className="pp-menu" role="menu">
