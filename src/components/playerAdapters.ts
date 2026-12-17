@@ -47,7 +47,7 @@ export function detectSource(input: { url?: string | null; fileSrc?: string | nu
   return null;
 }
 
-type Hooks = { onReady: (duration: number) => void; onState: (playing: boolean) => void };
+type Hooks = { onReady: (duration: number) => void; onState: (playing: boolean) => void; onError?: (reason: string) => void };
 
 /* ---------- يوتيوب ---------- */
 
@@ -144,6 +144,10 @@ function fileAdapter(host: HTMLElement, src: string, opts: { start: number; auto
   });
   video.addEventListener("play", () => hooks.onState(true));
   video.addEventListener("pause", () => hooks.onState(false));
+  // لو الملف نفسه مش موجود أو المتصفح رفض يشغّله، بنقولها بالعربي بدل ما نفضل على "جارٍ التحميل".
+  video.addEventListener("error", () => hooks.onError?.(
+    video.error?.code === 4 ? "مش قادر أشغّل الملف ده على المتصفح. جرّب تحدّث الصفحة." : "الملف مش متاح دلوقتي. جرّب تحدّث الصفحة."
+  ));
   host.appendChild(video);
   if (opts.autoplay) void video.play().catch(() => {});
   return {

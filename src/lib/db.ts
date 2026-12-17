@@ -343,6 +343,39 @@ function ensureDemoTree() {
   } catch {}
 }
 
+/**
+ * عنصر تجريبي بمصدر "ملف عندنا" — بيتزرع مرة واحدة عشان اختبار المصدر من غير رفع يدوي.
+ * الملف نفسه في public/demo/test-clip.mp4، وبيتخزن في media_blobs كمان زي أي رفع صغير،
+ * فبيفضل شغال بعد أي إعادة نشر. بيتشال مع باقي بيانات الديمو قبل الإطلاق.
+ */
+function ensureDemoFileSource() {
+  try {
+    const COURSE = "crs_ae6898d60c1e46a98f5465";
+    const ASSET = "ast_demofile";
+    const course = toObjects(pipeline([{ sql: "SELECT teacher_user_id FROM courses WHERE id = ?", params: [COURSE] }])[0])[0] as any;
+    if (!course) return;
+    const have = toObjects(pipeline([{ sql: "SELECT 1 AS ok FROM media_assets WHERE id = ?", params: [ASSET] }])[0])[0] as any;
+    if (have?.ok) return;
+    const file = path.join(process.cwd(), "public", "demo", "test-clip.mp4");
+    if (!fs.existsSync(file)) return;
+    const buf = fs.readFileSync(file);
+    const now = new Date().toISOString();
+    pipeline([
+      {
+        sql: `INSERT OR IGNORE INTO media_assets (id, owner_user_id, kind, access_policy, course_id, storage_path, mime, byte_size, original_name, created_at)
+              VALUES (?,?,?,?,?,?,?,?,?,?)`,
+        params: [ASSET, course.teacher_user_id, "video", "course", COURSE, "/demo/test-clip.mp4", "video/mp4", buf.length, "فيديو تجريبي.mp4", now],
+      },
+      { sql: `INSERT OR REPLACE INTO media_blobs (asset_id, data) VALUES (?, ?)`, params: [ASSET, buf] },
+      {
+        sql: `INSERT OR IGNORE INTO content_nodes (id, course_id, parent_id, kind, title, position, payload_json, media_asset_id, is_published, created_at)
+              VALUES (?,?,?,?,?,?,?,?,?,?)`,
+        params: ["nod_demo_file_v1", COURSE, "nod_demo_sharh", "video", "فيديو من ملف مرفوع", 4, "{}", ASSET, 1, now],
+      },
+    ]);
+  } catch {}
+}
+
 function ready() {
   if (global.__nelimha_ready) return;
   if (REMOTE) {
@@ -351,6 +384,7 @@ function ready() {
     ensureContentTree();
     ensureDemoTree();
     ensureDemoIsolation();
+    ensureDemoFileSource();
   }
   global.__nelimha_ready = true;
 }

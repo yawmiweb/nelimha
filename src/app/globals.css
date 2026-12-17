@@ -792,6 +792,7 @@ input.input[dir="ltr"] { text-align: left; }
 .filepick-input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .filepick-name { font-size: .78rem; color: var(--muted); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .filepick-name.has-file { color: var(--role, var(--primary)); font-weight: 700; }
+.filepick-error { flex-basis: 100%; font-size: .78rem; color: var(--danger, #b42318); font-weight: 600; line-height: 1.7; }
 
 /* صف صورة البروفايل: الصورة والاختيار والحفظ في سطر واحد متلاصق */
 .avatar-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-start; }
@@ -2489,6 +2490,8 @@ button.tree-link:hover { background: #fff; }
 .wp-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
 .wp-yt, .wp-yt iframe, .wp-video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
 .wp-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: .85rem; }
+.wp-failed { position: absolute; inset: 0; display: grid; place-items: center; gap: 10px; padding: 16px; text-align: center; color: #fff; font-size: .85rem; background: #17121f; }
+.wp-failed .btn { border-color: rgba(255,255,255,.35); color: #fff; }
 .wp-bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #17121f; color: #fff; }
 .wp-btn { width: 32px; height: 32px; border-radius: 9px; border: 0; background: rgba(255,255,255,.08); color: #fff; display: grid; place-items: center; cursor: pointer; flex: 0 0 auto; }
 .wp-btn:hover { background: rgba(255,255,255,.18); }

@@ -6,7 +6,7 @@ import { AppError, assertCourseManager, getCourseRow, requireRoles } from "@/lib
 import { all, get, id, nowIso, run, tx } from "@/lib/db";
 import { audit, notify } from "@/lib/system";
 import { checkCourse, firstError } from "@/lib/validate";
-import { saveUpload, saveBuffer } from "@/lib/media";
+import { saveUpload, saveBuffer, trySaveUpload } from "@/lib/media";
 import { courseNodes } from "@/lib/contentTree";
 import { createNode, deleteNode, moveNode } from "@/lib/contentTree";
 import {
@@ -171,7 +171,9 @@ export async function addItemAction(formData: FormData) {
       payload = { video_id: m![1], url };
     } else payload = { url };
   } else if (["pdf", "image", "video_file"].includes(type)) {
-    const asset = await saveUpload(formData.get("file") as File | null, { ownerId: user.id, policy: "course", courseId: course.id });
+    const uploaded = await trySaveUpload(formData.get("file") as File | null, { ownerId: user.id, policy: "course", courseId: course.id });
+    if (uploaded.error) redirect(`/app/teacher/lectures/${section.lecture_id}?error=${encodeURIComponent(uploaded.error)}`);
+    const asset = uploaded.asset;
     if (!asset) redirect(`/app/teacher/lectures/${section.lecture_id}?error=${encodeURIComponent("ارفع الملف المطلوب")}`);
     assetId = asset!.id;
     payload = { pages: asset!.page_count, size: asset!.byte_size };

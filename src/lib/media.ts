@@ -59,6 +59,15 @@ export function saveBuffer(buf: Buffer, opts: SaveOptions): AssetRow {
   return get<AssetRow>(`SELECT * FROM media_assets WHERE id = ?`, assetId)!;
 }
 
+/** نفس الرفع، بس بيرجّع رسالة عربية بدل ما يرمي خطأ يظهر للمستخدم كصفحة خطأ إنجليزي. */
+export async function trySaveUpload(file: File | null, opts: SaveOptions): Promise<{ asset: AssetRow | null; error: string | null }> {
+  try {
+    return { asset: await saveUpload(file, opts), error: null };
+  } catch (e: any) {
+    return { asset: null, error: String(e?.message ?? "مش قادر أرفع الملف ده.") };
+  }
+}
+
 export async function saveUpload(file: File | null, opts: SaveOptions): Promise<AssetRow | null> {
   if (!file || typeof file === "string" || file.size === 0) return null;
   const buf = Buffer.from(await file.arrayBuffer());

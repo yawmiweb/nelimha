@@ -35,6 +35,7 @@ export function WatchPlayer({
   const [muted, setMuted] = useState(autoplay);
   const [speed, setSpeed] = useState(1);
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const [caps, setCaps] = useState<AdapterCaps>({ time: true, rate: true, seek: true, mute: true });
 
   const save = useCallback((seconds: number) => {
@@ -49,12 +50,14 @@ export function WatchPlayer({
   useEffect(() => {
     if (!source || !host.current) return;
     const a = createAdapter(source, host.current, { start, autoplay }, {
-      onReady: (d) => { setDur(d); setReady(true); },
+      onReady: (d) => { setDur(d); setReady(true); setFailed(null); },
       onState: (p) => setPlaying(p),
+      onError: (reason) => { setFailed(reason); setReady(false); },
     });
     adapter.current = a;
     setCaps(a.caps);
     setReady(false);
+    setFailed(null);
     const timer = window.setInterval(() => {
       const p = adapter.current;
       if (!p?.caps.time) return;
@@ -134,9 +137,16 @@ export function WatchPlayer({
       <div className="watch-frame" ref={frame}>
         <div className="wp-stage" onClick={toggle} role="presentation">
           <div ref={host} className="wp-yt" />
-          {!ready ? <div className="wp-loading">جارٍ التحميل…</div> : null}
+          {failed ? (
+            <div className="wp-failed" role="alert">
+              <span>{failed}</span>
+              <button type="button" className="btn btn-outline btn-sm" onClick={(e) => { e.stopPropagation(); window.location.reload(); }}>
+                تحديث الصفحة
+              </button>
+            </div>
+          ) : !ready ? <div className="wp-loading">جارٍ التحميل…</div> : null}
         </div>
-        {chrome}
+        {failed ? null : chrome}
       </div>
     </div>
   );
