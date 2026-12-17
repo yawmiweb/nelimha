@@ -17,7 +17,7 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
        (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id AND e.status='active') AS students
      FROM courses c
      LEFT JOIN subjects s ON s.id = c.subject_id
-     LEFT JOIN grade_levels g ON g.id = c.grade_id
+     LEFT JOIN grade_levels g ON g.id = c.grade_level_id
      WHERE c.teacher_user_id = ? ORDER BY c.created_at DESC`, user.id
   );
   return (
