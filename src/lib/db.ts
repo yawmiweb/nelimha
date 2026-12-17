@@ -483,6 +483,42 @@ function ensureDemoLimitStudent() {
   } catch {}
 }
 
+function ensureLatinDigits() {
+  // أرقام هندية متخزّنة في نصوص المستخدمين (اسم كورس، عنوان، ملاحظة) بتتحوّل
+  // مرة واحدة في الداتابيز نفسها. بيان UPDATE واحد لكل عمود (REPLACE متداخل)،
+  // مش استعلام لكل صف — الطريقة التانية كانت بتوقّف أول طلب.
+  try {
+    if (get<any>(`SELECT value FROM app_settings WHERE key = 'digits.latin_v2'`)) return;
+  } catch { return; }
+  const pairs: [string, string][] = [
+    ["٠", "0"], ["١", "1"], ["٢", "2"], ["٣", "3"], ["٤", "4"],
+    ["٥", "5"], ["٦", "6"], ["٧", "7"], ["٨", "8"], ["٩", "9"],
+    ["٪", "%"], ["٫", "."], ["٬", ","],
+  ];
+  const expr = (col: string) => pairs.reduce((acc, [a, b]) => `REPLACE(${acc}, '${a}', '${b}')`, col);
+  const targets: [string, string][] = [
+    ["users", "full_name"],
+    ["teacher_profiles", "display_name"], ["teacher_profiles", "headline"], ["teacher_profiles", "bio"],
+    ["courses", "title"], ["courses", "description"],
+    ["content_items", "title"], ["content_nodes", "title"], ["content_nodes", "description"],
+    ["lecture_sections", "title"], ["assessments", "title"],
+    ["wallet_methods", "label"], ["wallet_methods", "account_value"], ["wallet_methods", "instructions"],
+    ["teacher_payment_methods", "account_value"], ["teacher_payment_methods", "instructions"],
+    ["plans", "name_ar"], ["plans", "note"],
+    ["governorates", "name_ar"],
+    ["freelancer_specialties", "name_ar"], ["freelancer_specialties", "group_ar"],
+    ["wa_presets", "name"], ["wa_campaigns", "title"], ["wa_campaigns", "message_body"],
+  ];
+  for (const [table, col] of targets) {
+    try {
+      run(`UPDATE ${table} SET ${col} = ${expr(col)} WHERE ${col} GLOB '*[٠-٩٪]*'`);
+    } catch {}
+  }
+  try {
+    run(`INSERT INTO app_settings (key, value) VALUES ('digits.latin_v2', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, nowIso());
+  } catch {}
+}
+
 function ready() {
   if (global.__nelimha_ready) return;
   if (REMOTE) {
@@ -493,6 +529,7 @@ function ready() {
     ensureDemoIsolation();
     ensureDemoLimitStudent();
     ensureNoAcademyRefs();
+    ensureLatinDigits();
   }
   global.__nelimha_ready = true;
 }
