@@ -586,6 +586,7 @@ export async function saveAssessmentSettingsAction(formData: FormData) {
     time_limit_min: formData.get("timeLimit") ? Number(formData.get("timeLimit")) : null,
     pass_percent: Number(formData.get("passPercent") ?? 60),
     show_score: String(formData.get("showScore") ?? "immediate") as any,
+    result_at: formData.get("resultDate") ? new Date(String(formData.get("resultDate"))).toISOString() : null,
     show_answers: !!formData.get("showAnswers"),
     allow_late: !!formData.get("allowLate"),
     notify_parent: !!formData.get("notifyParent"),

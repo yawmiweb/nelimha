@@ -15,6 +15,7 @@ import {
 } from "../../actions";
 import { ar, countN, fmtDateTime, fmtRelative } from "@/lib/format";
 import { StyledSelect } from "@/components/StyledSelect";
+import { DateField } from "@/components/DateField";
 
 const KEYS = [["a", "أ"], ["b", "ب"], ["c", "ج"], ["d", "د"]];
 
@@ -191,8 +192,12 @@ export default async function AssessmentEditor({ params, searchParams }: { param
                   <StyledSelect className="select" name="showScore" defaultValue={settings.show_score}>
                     <option value="immediate">فور التسليم</option>
                     <option value="after_grading">بعد تصحيح المدرس</option>
-                    <option value="hidden">مخفية عن الطالب</option>
+                    <option value="scheduled">في يوم محدد</option>
+                    <option value="hidden">بعد ما المدرس يعلنها</option>
                   </StyledSelect>
+                </label>
+                <label className="field"><span className="label">يوم ظهور النتيجة (لو اخترت «في يوم محدد»)</span>
+                  <DateField name="resultDate" placeholder="اختار يوم" defaultValue={settings.result_at ?? undefined} />
                 </label>
               </div>
               <label className="row gap-8 soft-panel"><input className="checkbox" type="checkbox" name="showAnswers" defaultChecked={settings.show_answers} /><span className="small">إظهار التحليل للطالب (الإجابات الصحيحة والأخطاء بعد التسليم)</span></label>

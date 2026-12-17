@@ -16,7 +16,8 @@ export interface AssessmentSettings {
   opens_at: string | null;
   closes_at: string | null;
   pass_percent: number;
-  show_score: "immediate" | "after_grading" | "hidden";
+  show_score: "immediate" | "after_grading" | "scheduled" | "hidden";
+  result_at: string | null;
   show_answers: boolean;
   show_analysis_file: boolean;
   allow_late: boolean;
@@ -26,7 +27,7 @@ export interface AssessmentSettings {
 }
 export const DEFAULT_SETTINGS: AssessmentSettings = {
   attempts_allowed: 1, time_limit_min: null, opens_at: null, closes_at: null, pass_percent: 60,
-  show_score: "immediate", show_answers: true, show_analysis_file: true, allow_late: true,
+  show_score: "immediate", result_at: null, show_answers: true, show_analysis_file: true, allow_late: true,
   late_penalty_percent: 0, order_mode: "original", notify_parent: true,
 };
 export function parseSettings(json?: string | null): AssessmentSettings {

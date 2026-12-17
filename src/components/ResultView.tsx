@@ -10,11 +10,17 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
   const percent = attempt.max_score ? Math.round((attempt.score / attempt.max_score) * 100) : 0;
   const passed = percent >= settings.pass_percent;
   const scoreMode = settings.show_score ?? "immediate";
-  const showScore = scoreMode === "immediate" || (scoreMode === "after_grading" && attempt.status === "graded");
-  const showAnalysis = settings.show_answers !== false;
-  const scoreHint = scoreMode === "hidden"
-    ? "الدرجة مخفية حسب إعداد المدرس"
-    : showScore ? `${ar(percent)}% · ${passed ? "ناجح" : "يحتاج مراجعة"}` : "الدرجة تظهر بعد التصحيح";
+  const resultAt = settings.result_at ? new Date(settings.result_at) : null;
+  const scheduledReady = scoreMode === "scheduled" && !!resultAt && Date.now() >= resultAt.getTime();
+  const showScore = scoreMode === "immediate"
+    || (scoreMode === "after_grading" && attempt.status === "graded")
+    || scheduledReady;
+  const showAnalysis = settings.show_answers !== false && showScore;
+  const scoreHint = showScore
+    ? `${ar(percent)}% · ${passed ? "ناجح" : "يحتاج مراجعة"}`
+    : scoreMode === "scheduled" && resultAt
+      ? `النتيجة هتظهر ${fmtDateTime(resultAt.toISOString())}`
+      : "النتيجة قيد التصحيح";
 
   return (
     <div className="stack gap-16">
@@ -51,7 +57,11 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
 
       {!showAnalysis ? (
         <div className="card card-pad">
-          <p className="small muted">تحليل الأسئلة مش ظاهر للطالب حسب إعداد المدرس. لو محتاج تراجعه، كلّم المدرس.</p>
+          <p className="small muted">
+            {scoreMode === "scheduled" && resultAt
+              ? "تحليل الأسئلة هيتاح مع ظهور النتيجة."
+              : "تحليل الأسئلة هيتاح بعد ما التصحيح يخلص."}
+          </p>
         </div>
       ) : null}
 

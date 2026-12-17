@@ -43,8 +43,12 @@ export default async function AssessmentIntro({ params, searchParams }: { params
           </div>
           <div className="stack gap-6 small muted">
             <span className="row gap-6"><Clock size={14} /> {settings.time_limit_min ? `${settings.time_limit_min} دقيقة` : "بدون حد زمني"}</span>
-            <span className="row gap-6"><ClipboardList size={14} /> {settings.show_score === "immediate" ? "الدرجة تظهر فور التسليم" : "الدرجة تظهر بعد التصحيح"}</span>
-            <span className="row gap-6"><Trophy size={14} /> {settings.show_answers ? "الإجابات الصحيحة تظهر في التحليل" : "الإجابات الصحيحة مخفية"}</span>
+            <span className="row gap-6"><ClipboardList size={14} /> {settings.show_score === "immediate"
+              ? "الدرجة تظهر فور التسليم"
+              : settings.show_score === "scheduled" && settings.result_at
+                ? `النتيجة هتظهر ${fmtDateTime(settings.result_at)}`
+                : "الدرجة تظهر بعد التصحيح"}</span>
+            <span className="row gap-6"><Trophy size={14} /> {settings.show_answers ? "الإجابات الصحيحة تظهر في التحليل" : "التحليل هيتاح بعد التصحيح"}</span>
             {settings.opens_at ? <span>يفتح: {fmtDateTime(settings.opens_at)}</span> : null}
             {settings.closes_at ? <span>يغلق: {fmtDateTime(settings.closes_at)}</span> : null}
           </div>
