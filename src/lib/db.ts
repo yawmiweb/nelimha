@@ -483,6 +483,46 @@ function ensureDemoLimitStudent() {
   } catch {}
 }
 
+function ensureLatinDigits() {
+  // أرقام هندية جاية من نصوص متخزّنة (اسم كورس، عنوان، ملاحظة) بتتحوّل مرة واحدة
+  // في الداتابيز نفسها، عشان تتصلح في كل صفحة مش في الرسم بس. متكرّرة الأمان.
+  try {
+    if (get<any>(`SELECT value FROM app_settings WHERE key = 'digits.latin_v1'`)) return;
+  } catch { return; }
+  const conv = (s: string) =>
+    s.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/\u066A\s*([0-9]+)/g, "$1%")
+      .replace(/([0-9]+)\s*\u066A/g, "$1%")
+      .replace(/\u066B/g, ".")
+      .replace(/\u066C/g, ",");
+  let tables: any[] = [];
+  try {
+    tables = all<any>(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`);
+  } catch { return; }
+  for (const t of tables) {
+    const name = String(t?.name ?? "");
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) continue;
+    let cols: any[] = [];
+    try { cols = all<any>(`PRAGMA table_info("${name}")`); } catch { continue; }
+    for (const c of cols) {
+      const col = String(c?.name ?? "");
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(col)) continue;
+      let rows: any[] = [];
+      try {
+        rows = all<any>(`SELECT rowid AS __rid, "${col}" AS __v FROM "${name}" WHERE typeof("${col}") = 'text' AND "${col}" GLOB '*[٠-٩٪]*' LIMIT 500`);
+      } catch { continue; }
+      for (const r of rows) {
+        const nv = conv(String(r.__v ?? ""));
+        if (nv === r.__v) continue;
+        try { run(`UPDATE "${name}" SET "${col}" = ? WHERE rowid = ?`, nv, r.__rid); } catch {}
+      }
+    }
+  }
+  try {
+    run(`INSERT INTO app_settings (key, value) VALUES ('digits.latin_v1', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, nowIso());
+  } catch {}
+}
+
 function ready() {
   if (global.__nelimha_ready) return;
   if (REMOTE) {
@@ -493,6 +533,7 @@ function ready() {
     ensureDemoIsolation();
     ensureDemoLimitStudent();
     ensureNoAcademyRefs();
+    ensureLatinDigits();
   }
   global.__nelimha_ready = true;
 }

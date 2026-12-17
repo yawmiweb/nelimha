@@ -17,6 +17,9 @@ const HAS_ARABIC = /[\u0621-\u064A]/;
 // الأرقام الهندية اللي جاية من نص متخزّن (اسم كورس، عنوان، ملاحظة) بتتحوّل لاتيني وقت الرسم.
 const AR_DIGITS = /[\u0660-\u0669]/g;
 const HAS_AR_DIGIT = /[\u0660-\u0669]/;
+// اسم المنصة بالتشكيل في اللابلز الصغيرة بيتقري غلط، فبيتكتب من غير تشكيل.
+// العناوين الكبيرة (h1/h2...) بتسيب تشكيلها زي ما هو.
+const BRAND_MARKED = /ن[\u064B-\u0652\u0670\u0640]*ل[\u064B-\u0652\u0670\u0640]*م[\u064B-\u0652\u0670\u0640]*ه[\u064B-\u0652\u0670\u0640]*ا/g;
 const SKIP = "script,style,code,pre,textarea,input,select,option,[contenteditable=true],[data-no-kashida]";
 const HEADING = "h1,h2,h3,h4,h5,h6,button,a.btn,.btn,.badge,.label,.pill-soft,.pill-ok,.pill-warn,.page-title,.card-head h3,summary,.tab,.nav-item,.rail-item,.crumb";
 
@@ -46,8 +49,8 @@ export function KashidaText() {
         for (const node of nodes) {
           const raw = (node.nodeValue || "").replace(TATWEEL, "");
           const isHeading = !!node.parentElement?.closest(HEADING);
-          const next = (isHeading ? kashida(raw) : justify(raw))
-            .replace(AR_DIGITS, (d) => String(d.charCodeAt(0) - 0x0660));
+          const base = isHeading ? kashida(raw) : justify(raw).replace(BRAND_MARKED, "نلمها");
+          const next = base.replace(AR_DIGITS, (d) => String(d.charCodeAt(0) - 0x0660));
           if (next !== node.nodeValue) node.nodeValue = next;
         }
       } finally {
