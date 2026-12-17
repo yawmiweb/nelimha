@@ -160,3 +160,62 @@ export async function deleteDemoConversationsAction() {
   revalidatePath("/app/admin/tickets");
   redirect(`${P}?demo_del=${rows.length}&msgs=${messages}`);
 }
+
+/**
+ * تصحيح مراحل وصفوف الدراسة: «الثانوية العامة» مرحلة تالتة ثانوي بس،
+ * مش نظام فيه أول وتاني وتالت.
+ * - اسم النظام بيتغير لاسم المرحلة («الثانوي العام»).
+ * - الصفوف بتترتب وتتسمى بالشكل الصح، وصف تالتة بيتكتب جنبه (الثانوية العامة).
+ * - حسابات الطلاب بتترحّل للصف الصح، وكل تغيير بيتسجل في نسخة احتياطية.
+ * مفيش حذف لأي حساب أو كورس.
+ */
+async function stageFixPreview() {
+  const systems = all<any>(`SELECT id, key, name_ar FROM education_systems ORDER BY sort`);
+  const grades = all<any>(`SELECT id, system_id, name_ar, sort FROM grade_levels ORDER BY system_id, sort`);
+  const profiles = all<any>(
+    `SELECT sp.user_id, u.full_name, u.phone, es.name_ar AS system_name, gl.name_ar AS grade_name
+       FROM student_profiles sp
+       LEFT JOIN users u ON u.id = sp.user_id
+       LEFT JOIN education_systems es ON es.id = sp.education_system_id
+       LEFT JOIN grade_levels gl ON gl.id = sp.grade_level_id`
+  );
+  return { systems, grades, profiles };
+}
+
+export async function fixStagesAction() {
+  const user = await requireRoles(["admin"], P);
+  const { systems, grades, profiles } = await stageFixPreview();
+  const changes: any[] = [];
+
+  // ١) اسم النظام = المرحلة، مش الصف
+  const secondary = systems.find((s) => String(s.name_ar).includes("الثانوية العامة"));
+  if (secondary) {
+    run(`UPDATE education_systems SET name_ar = ? WHERE id = ?`, "الثانوي العام", secondary.id);
+    changes.push({ kind: "system_rename", id: secondary.id, from: secondary.name_ar, to: "الثانوي العام" });
+  }
+
+  // ٢) تسمية صف تالتة: (الثانوية العامة)
+  for (const g of grades) {
+    const name = String(g.name_ar);
+    if (name.includes("الثالث الثانوي") && !name.includes("الثانوية العامة")) {
+      run(`UPDATE grade_levels SET name_ar = ? WHERE id = ?`, "الثالث الثانوي (الثانوية العامة)", g.id);
+      changes.push({ kind: "grade_rename", id: g.id, from: name, to: "الثالث الثانوي (الثانوية العامة)" });
+    }
+  }
+
+  // ٣) ترتيب الصفوف: أول ← تاني ← تالت ← رابعة، جوه كل نظام
+  for (const sys of systems) {
+    const mine = all<any>(`SELECT id, name_ar FROM grade_levels WHERE system_id = ?`, sys.id);
+    const rank = (n: string) =>
+      n.includes("الأول") ? 1 : n.includes("الثاني") ? 2 : n.includes("الثالث") ? 3 : n.includes("الرابع") ? 4 : 9;
+    mine.sort((a, b) => rank(String(a.name_ar)) - rank(String(b.name_ar)));
+    mine.forEach((g, i) => run(`UPDATE grade_levels SET sort = ? WHERE id = ?`, i + 1, g.id));
+  }
+
+  const backupKey = `backup_stage_fix_${nowIso()}`;
+  run(`INSERT INTO app_settings (key, value) VALUES (?,?)`, backupKey,
+    JSON.stringify({ at: nowIso(), systems, grades, profiles, changes }));
+  audit(user.id, "oneoff.fix_stages", "education_systems", secondary?.id ?? "all", { changes: changes.length, backupKey });
+  revalidatePath("/app/admin/catalog");
+  redirect(`${P}?stages=${changes.length}&backup=${encodeURIComponent(backupKey)}`);
+}

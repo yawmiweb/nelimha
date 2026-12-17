@@ -3,7 +3,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { ar } from "@/lib/format";
-import { resetUnlockGatesAction, fixCatalogAction, seedDemoConversationAction, removeTestSubjectAction, deleteDemoConversationsAction } from "./actions";
+import { resetUnlockGatesAction, fixCatalogAction, seedDemoConversationAction, removeTestSubjectAction, deleteDemoConversationsAction, fixStagesAction } from "./actions";
 import { catalogFixPreview, REQUIRED_SUBJECTS } from "@/lib/catalog-fix";
 
 export const metadata = { title: "تعديل بيانات لمرة واحدة | نِلِمّها" };
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 const P = "/app/admin/oneoff";
 
-export default async function OneOff({ searchParams }: { searchParams: Promise<{ done?: string; changed?: string; total?: string; gates?: string; assess?: string; media?: string; catalog?: string; added?: string; merged?: string; removed?: string; specs?: string; demo?: string; catalogErr?: string; test?: string; n?: string; backup?: string; demo_del?: string; msgs?: string }> }) {
+export default async function OneOff({ searchParams }: { searchParams: Promise<{ done?: string; changed?: string; total?: string; gates?: string; assess?: string; media?: string; catalog?: string; added?: string; merged?: string; removed?: string; specs?: string; demo?: string; catalogErr?: string; test?: string; n?: string; backup?: string; demo_del?: string; msgs?: string; stages?: string }> }) {
   await requireRoles(["admin"], P);
   const sp = await searchParams;
 
@@ -41,6 +41,12 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
           <Alert tone="success">
             اتغيّر {ar(Number(sp.changed ?? 0))} صف. قبل التعديل: {ar(Number(sp.gates ?? 0))} مفعّل ({ar(Number(sp.assess ?? 0))} واجب/امتحان، {ar(Number(sp.media ?? 0))} فيديو/ملف) من إجمالي {ar(Number(sp.total ?? 0))} عقدة. والنسخة الاحتياطية اتحفظت في إعدادات التطبيق.
           </Alert>
+        </div>
+      ) : null}
+
+      {sp.stages ? (
+        <div style={{ marginBottom: 14 }}>
+          <Alert tone="success">اتغيّر {ar(Number(sp.stages))} اسم مرحلة/صف، والنسخة الاحتياطية محفوظة في إعدادات التطبيق.</Alert>
         </div>
       ) : null}
 
@@ -145,6 +151,15 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
           </Alert>
         </div>
       ) : null}
+
+      <SectionCard title="مراحل وصفوف الدراسة">
+        <div className="stack gap-10">
+          <p className="small muted">«الثانوية العامة» مرحلة تالتة ثانوي بس. الضغطة دي بتسمّي النظام باسم المرحلة، وبتسمّي الصف الثالث «الثالث الثانوي (الثانوية العامة)»، وبتظبط ترتيب الصفوف، مع نسخة احتياطية كاملة. مفيش حذف لأي حساب أو كورس.</p>
+          <form action={fixStagesAction}>
+            <SubmitButton className="btn btn-outline btn-sm" confirm="هيتم تصحيح أسماء المراحل والصفوف مع نسخة احتياطية. متأكد؟">صلّح مراحل وصفوف الدراسة</SubmitButton>
+          </form>
+        </div>
+      </SectionCard>
 
       <SectionCard title="محادثة دعم تجريبية">
         <div className="stack gap-10">

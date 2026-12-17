@@ -197,29 +197,20 @@ export function lectureTree(lectureId: string, studentId: string | null): LNode[
       courseId
     ).map((r) => r.id as string);
     const myIdx = order.indexOf(lectureId);
-    // المحاضرة نفسها مقفولة لحد ما امتحان المحاضرة اللي قبلها يتحل.
+    // المحاضرة مقفولة لحد ما آخر عنصر في المحاضرة اللي قبلها يخلص.
+    // قاعدة واحدة: مفيش استثناء لبوايات الواجب/الامتحان القديمة.
     if (myIdx > 0) {
       const prevLectureId = order[myIdx - 1];
-      const prevExams = all<any>(
+      const prevNodes = all<any>(
         `SELECT n.* FROM lecture_nodes n
-          WHERE n.is_visible = 1 AND n.lecture_id = ? AND n.type = 'exam'
+          WHERE n.is_visible = 1 AND n.lecture_id = ?
           ORDER BY n.position, n.created_at`, prevLectureId);
-      const unsolved = prevExams.find((r) => r.assessment_id && !doneAssess.has(r.assessment_id));
-      if (unsolved) {
-        beforeBlocker = unsolved;
-      } else {
-        // لو مفيش امتحان في المحاضرة اللي قبلها، نرجع لبوابات الواجب/الامتحان القديمة.
-        const before = order.slice(0, myIdx);
-        if (before.length) {
-          const rowsBefore = all<any>(
-            `SELECT n.* FROM lecture_nodes n WHERE n.is_visible = 1 AND n.lecture_id IN (${before.map(() => "?").join(",")})
-             ORDER BY n.position, n.created_at`, ...before);
-          for (const r of rowsBefore) {
-            if (!isGateRow(r)) continue;
-            const done = r.assessment_id ? doneAssess.has(r.assessment_id) : false;
-            if (!done) beforeBlocker = r;
-          }
-        }
+      const lastPrev = prevNodes.length ? prevNodes[prevNodes.length - 1] : null;
+      if (lastPrev) {
+        const prevDone = lastPrev.content_item_id
+          ? doneItems.has(lastPrev.content_item_id)
+          : lastPrev.assessment_id ? doneAssess.has(lastPrev.assessment_id) : true;
+        if (!prevDone) beforeBlocker = lastPrev;
       }
     }
   }
