@@ -5,6 +5,8 @@ import { all } from "@/lib/db";
 import { courseProgress } from "@/lib/student";
 import { fmtDate, pct, ar } from "@/lib/format";
 import { Users } from "lucide-react";
+import { AccountId } from "@/components/AccountId";
+import { publicId } from "@/lib/account-id";
 
 const SEGS: { key: string; label: string; hint: string }[] = [
   { key: "all", label: "كل الطلاب", hint: "كل المشتركين في كورساتك" },
@@ -87,13 +89,14 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
       ) : (
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>الطالب</th><th>الهاتف</th><th>الكورس</th><th>الاشتراك</th><th>التقييمات</th><th>المتوسط</th><th>التقدم</th></tr></thead>
+            <thead><tr><th>الطالب</th><th>الـID</th><th>الهاتف</th><th>الكورس</th><th>الاشتراك</th><th>التقييمات</th><th>المتوسط</th><th>التقدم</th></tr></thead>
             <tbody>
               {filtered.map((r) => {
                 const p = courseProgress(r.id, r.course_id);
                 return (
                   <tr key={`${r.id}-${r.course_id}`}>
                     <td className="strong">{r.full_name}</td>
+                    <td><AccountId id={publicId(r.id, ["student"])} /></td>
                     <td className="mono small">{r.phone}</td>
                     <td className="small muted">{r.course_title}</td>
                     <td><StatusBadge value={r.status} /><div className="xs muted">{fmtDate(r.expires_at)}</div></td>

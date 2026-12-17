@@ -4,6 +4,8 @@ import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { addRoleAction } from "../actions";
 import { StyledSelect } from "@/components/StyledSelect";
+import { AccountId } from "@/components/AccountId";
+import { idOf, looksLikeId, usersMatchingId } from "@/lib/account-id";
 
 const ROLES = [["student", "طالب"], ["parent", "ولي أمر"], ["teacher", "مدرس"], ["teacher_team", "فريق مدرس"], ["freelancer", "فريلانسر"], ["support", "دعم"], ["admin", "إدارة"]];
 
@@ -17,28 +19,35 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
   const where: string[] = [];
   const params: any[] = [];
   if (admin.is_demo) where.push("u.is_demo = 1");
-  if (q) { where.push("(u.full_name LIKE ? OR u.phone LIKE ?)"); params.push(`%${q}%`, `%${q}%`); }
-  const users = all<any>(
+  const idQuery = q && looksLikeId(q);
+  if (q && !idQuery) { where.push("(u.full_name LIKE ? OR u.phone LIKE ?)"); params.push(`%${q}%`, `%${q}%`); }
+  let users = all<any>(
     `SELECT u.*, GROUP_CONCAT(r.role) AS roles FROM users u LEFT JOIN user_roles r ON r.user_id = u.id
      ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
      GROUP BY u.id ORDER BY u.created_at DESC LIMIT 100`,
     ...params
   );
+  // بحث بالـID: بيتحسب من معرّف المستخدم، فبنطابق على القايمة المحمّلة (نفس نطاق الصلاحية).
+  if (idQuery) {
+    const hits = new Set(usersMatchingId(users, q!));
+    users = users.filter((u) => hits.has(u.id));
+  }
   return (
     <div className="page">
       <PageHead title="المستخدمون والأدوار" sub="إدارة الأدوار بأقل صلاحية لازمة" />
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم تحديث الدور.</Alert></div> : null}
       <form className="card card-pad row gap-8" style={{ marginBottom: 14 }}>
-        <input className="input" name="q" defaultValue={q ?? ""} placeholder="بحث بالاسم أو الهاتف" />
+        <input className="input" name="q" defaultValue={q ?? ""} placeholder="بحث بالاسم أو الهاتف أو الـID (S-7KQ4MF)" />
         <SubmitButton className="btn btn-outline btn-sm">بحث</SubmitButton>
       </form>
       <div className="table-wrap">
         <table className="table">
-          <thead><tr><th>الاسم</th><th>الهاتف</th><th>الأدوار</th><th>الحالة</th><th>منح دور</th></tr></thead>
+          <thead><tr><th>الاسم</th><th>الـID</th><th>الهاتف</th><th>الأدوار</th><th>الحالة</th><th>منح دور</th></tr></thead>
           <tbody>
             {users.map((u) => (
               <tr key={u.id}>
                 <td className="strong">{u.full_name}</td>
+                <td><AccountId id={idOf(u)} /></td>
                 <td className="mono small">{u.phone}</td>
                 <td className="small">{(u.roles ?? "").split(",").filter(Boolean).map((r: string) => ROLE_AR[r] ?? r).join(" · ")}</td>
                 <td><StatusBadge value={u.status} /></td>

@@ -2943,3 +2943,18 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .adv-box > summary::after { content: "▾"; margin-inline-start: auto; color: var(--muted); font-size: .9rem; }
 .adv-box[open] > summary::after { content: "▴"; }
 .adv-box .soft-panel { background: var(--card); }
+
+/* v44 — هوية الحساب القصيرة */
+.acct-id {
+  display: inline-flex; align-items: center; gap: 4px; direction: ltr;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .72rem; font-weight: 700;
+  background: var(--surface-2); color: var(--ink-soft, var(--ink)); border: 1px solid var(--line);
+  border-radius: 8px; padding: 1px 6px; letter-spacing: 0; white-space: nowrap;
+}
+.acct-id-md { font-size: .84rem; padding: 3px 8px; }
+.acct-id-text { letter-spacing: .02em; }
+.acct-id-copy {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 0; padding: 2px; cursor: pointer; color: var(--muted); border-radius: 5px;
+}
+.acct-id-copy:hover { color: var(--accent); background: var(--card); }

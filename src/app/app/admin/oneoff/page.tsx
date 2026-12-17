@@ -3,14 +3,15 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { ar } from "@/lib/format";
-import { resetUnlockGatesAction } from "./actions";
+import { resetUnlockGatesAction, fixCatalogAction } from "./actions";
+import { catalogFixPreview, REQUIRED_SUBJECTS } from "@/lib/catalog-fix";
 
 export const metadata = { title: "تعديل بيانات لمرة واحدة | نِلِمّها" };
 export const dynamic = "force-dynamic";
 
 const P = "/app/admin/oneoff";
 
-export default async function OneOff({ searchParams }: { searchParams: Promise<{ done?: string; changed?: string; total?: string; gates?: string; assess?: string; media?: string }> }) {
+export default async function OneOff({ searchParams }: { searchParams: Promise<{ done?: string; changed?: string; total?: string; gates?: string; assess?: string; media?: string; catalog?: string; added?: string; merged?: string; removed?: string; specs?: string }> }) {
   await requireRoles(["admin"], P);
   const sp = await searchParams;
 
@@ -18,6 +19,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
   const gating = Number(get<any>(`SELECT COUNT(*) c FROM lecture_nodes WHERE unlocks_next = 1`)?.c ?? 0);
   const assess = Number(get<any>(`SELECT COUNT(*) c FROM lecture_nodes WHERE unlocks_next = 1 AND type IN ('homework','exam')`)?.c ?? 0);
   const media = gating - assess;
+  const cat = catalogFixPreview();
   const lastBackup = get<any>(`SELECT key, value FROM app_settings WHERE key LIKE 'backup_unlock_gates_%' ORDER BY key DESC LIMIT 1`);
 
   // تشخيص للقراءة بس: الأصول اللي اترفعت قبل التخزين الدائم (من غير storage_key)
@@ -41,6 +43,44 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
           </Alert>
         </div>
       ) : null}
+
+      {sp.catalog ? (
+        <div style={{ marginBottom: 14 }}>
+          <Alert tone="success">
+            اتضاف {ar(Number(sp.added ?? 0))} مادة، واتدمج {ar(Number(sp.merged ?? 0))} مادة مكررة، واتشال {ar(Number(sp.removed ?? 0))} مادة تجريبية، واتدمج {ar(Number(sp.specs ?? 0))} تخصص مكرر.
+          </Alert>
+        </div>
+      ) : null}
+
+      <SectionCard title="كتالوج المواد وتخصصات المدرس">
+        <div className="stack gap-10">
+          <div className="row between"><span className="small muted">الأنظمة التعليمية</span><strong>{ar(cat.systems.length)}</strong></div>
+          <div className="row between"><span className="small muted">المواد الناقصة (من {ar(REQUIRED_SUBJECTS.length)} مادة أساسية)</span><strong>{ar(cat.missing.length)}</strong></div>
+          <div className="row between"><span className="small muted">مواد مكررة (بحتة/تطبيقية)</span><strong>{ar(cat.dups.length)}</strong></div>
+          <div className="row between"><span className="small muted">مواد تجريبية للتنضيف</span><strong>{ar(cat.tests.length)}</strong></div>
+          <div className="row between"><span className="small muted">تخصصات مكررة عند المدرسين</span><strong>{ar(cat.specDups.length)}</strong></div>
+          {cat.missing.length ? (
+            <details className="adv-box">
+              <summary>المواد الناقصة بالتفصيل</summary>
+              <div className="stack gap-4" style={{ marginTop: 8 }}>
+                {cat.missing.slice(0, 40).map((m, i) => (
+                  <span key={i} className="xs muted">{m.system} — {m.name}</span>
+                ))}
+              </div>
+            </details>
+          ) : null}
+          <p className="small muted">
+            الضغطة دي بتضيف المواد الناقصة لكل نظام، بتدمج «الرياضيات البحتة» و«التطبيقات» في «الرياضيات» (والمقررات المرتبطة بتتحول للمادة الأم)،
+            وبتشيل المادة التجريبية لو مش مربوطة بكورس، وبتوحّد تخصص المدرس لمادة واحدة وترتبه أبجديًا. مفيش كتابة وانت بتفتح الصفحة،
+            والنسخة الاحتياطية بتتحفظ قبل أي حذف. الإجراء آمن لو اتكرر.
+          </p>
+          <form action={fixCatalogAction}>
+            <SubmitButton className="btn btn-primary" confirm="متأكد؟ هيتم إصلاح كتالوج المواد والتخصصات مع حفظ نسخة احتياطية.">
+              صلّح كتالوج المواد والتخصصات
+            </SubmitButton>
+          </form>
+        </div>
+      </SectionCard>
 
       <SectionCard title="بوابات القفل على التقييمات القديمة">
         <div className="stack gap-10">

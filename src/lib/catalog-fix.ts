@@ -1,0 +1,155 @@
+import { all, get, id, nowIso, run, tx } from "./db";
+
+/**
+ * إصلاح كتالوج المواد والتخصصات — بيتشغل بأمر من الإدارة (شاشة oneoff)، مش مع
+ * الإقلاع ولا أول طلب. آمن لو اتشغل أكتر من مرة: بيضيف الناقص بس، وبيحفظ نسخة
+ * من أي صف بيتمسح في إعدادات التطبيق قبل الحذف.
+ */
+
+/** المواد الأساسية اللي أي نظام تعليمي لازم تكون فيها. */
+export const REQUIRED_SUBJECTS = [
+  "اللغة العربية",
+  "اللغة الإنجليزية",
+  "اللغة الفرنسية",
+  "اللغة الألمانية",
+  "اللغة الإيطالية",
+  "اللغة الإسبانية",
+  "الرياضيات",
+  "الفيزياء",
+  "الكيمياء",
+  "الأحياء",
+  "العلوم",
+  "الدراسات الاجتماعية",
+  "التاريخ",
+  "الجغرافيا",
+  "الفلسفة والمنطق",
+  "علم النفس والاجتماع",
+  "التربية الدينية الإسلامية",
+  "التربية الدينية المسيحية",
+  "الحاسب الآلي",
+];
+
+/** أسماء مكررة لازم تندمج في مادة واحدة. */
+const MATH_DUPLICATES = ["الرياضيات البحتة", "الرياضيات التطبيقية"];
+
+const TEST_SUBJECTS = ["اختبار البقاء 10"];
+
+const CODE_BY_NAME: Record<string, string> = {
+  "اللغة العربية": "arabic", "اللغة الإنجليزية": "english", "اللغة الفرنسية": "french",
+  "اللغة الألمانية": "german", "اللغة الإيطالية": "italian", "اللغة الإسبانية": "spanish",
+  "الرياضيات": "math", "الفيزياء": "physics", "الكيمياء": "chemistry", "الأحياء": "biology",
+  "العلوم": "science", "الدراسات الاجتماعية": "social", "التاريخ": "history",
+  "الجغرافيا": "geography", "الفلسفة والمنطق": "philosophy", "علم النفس والاجتماع": "psychology",
+  "التربية الدينية الإسلامية": "religion_islamic", "التربية الدينية المسيحية": "religion_christian",
+  "الحاسب الآلي": "computer",
+};
+
+export type CatalogFixReport = {
+  subjectsAdded: number;
+  subjectsMerged: number;
+  subjectsRemoved: number;
+  specialtiesMerged: number;
+  specialtiesAdded: number;
+  notes: string[];
+  backupKey: string | null;
+};
+
+/** تشخيص للقراءة بس — الصفحة بتعرضه قبل ما حد يدوس. */
+export function catalogFixPreview() {
+  const systems = all<any>(`SELECT id, name_ar FROM education_systems ORDER BY sort`);
+  const missing: { system: string; name: string }[] = [];
+  for (const sys of systems) {
+    const have = new Set(all<any>(`SELECT name_ar FROM subjects WHERE system_id = ?`, sys.id).map((r) => r.name_ar));
+    for (const name of REQUIRED_SUBJECTS) if (!have.has(name)) missing.push({ system: sys.name_ar, name });
+  }
+  const dups = all<any>(`SELECT id, name_ar, system_id FROM subjects WHERE name_ar IN (${MATH_DUPLICATES.map(() => "?").join(",")})`, ...MATH_DUPLICATES);
+  const tests = all<any>(`SELECT id, name_ar, system_id FROM subjects WHERE name_ar IN (${TEST_SUBJECTS.map(() => "?").join(",")})`, ...TEST_SUBJECTS);
+  const specDups = all<any>(`SELECT id, name_ar FROM freelancer_specialties WHERE name_ar LIKE '%البحتة%' OR name_ar LIKE '%التطبيقية%'`);
+  const specCount = Number(get<any>(`SELECT COUNT(*) c FROM freelancer_specialties`)?.c ?? 0);
+  return { systems, missing, dups, tests, specDups, specCount };
+}
+
+export function fixCatalog(): CatalogFixReport {
+  const report: CatalogFixReport = {
+    subjectsAdded: 0, subjectsMerged: 0, subjectsRemoved: 0,
+    specialtiesMerged: 0, specialtiesAdded: 0, notes: [], backupKey: null,
+  };
+  const backup: any = { at: nowIso(), subjects: [] as any[], specialties: [] as any[], courses: [] as any[] };
+  const systems = all<any>(`SELECT id, name_ar FROM education_systems ORDER BY sort`);
+
+  tx(() => {
+    for (const sys of systems) {
+      const existing = all<any>(`SELECT * FROM subjects WHERE system_id = ?`, sys.id);
+      const byName = new Map(existing.map((s) => [String(s.name_ar).trim(), s]));
+
+      // ١) الناقص: بيتضاف مرة واحدة بس.
+      for (const name of REQUIRED_SUBJECTS) {
+        if (byName.has(name)) continue;
+        const code = CODE_BY_NAME[name] ?? "subject";
+        run(`INSERT INTO subjects (id, system_id, name_ar, code, sort) VALUES (?,?,?,?,?)`,
+          id("sub"), sys.id, name, code, 0);
+        report.subjectsAdded += 1;
+      }
+
+      // ٢) دمج الرياضيات: الكورسات بتتحول للمادة الأم، وبعدها الصفوف المكررة بتتشال.
+      const mathMain = get<any>(`SELECT * FROM subjects WHERE system_id = ? AND name_ar = 'الرياضيات'`, sys.id);
+      for (const dupName of MATH_DUPLICATES) {
+        const dup = get<any>(`SELECT * FROM subjects WHERE system_id = ? AND name_ar = ?`, sys.id, dupName);
+        if (!dup) continue;
+        const used = all<any>(`SELECT id, title FROM courses WHERE subject_id = ?`, dup.id);
+        backup.subjects.push(dup);
+        backup.courses.push(...used);
+        if (mathMain) {
+          run(`UPDATE courses SET subject_id = ? WHERE subject_id = ?`, mathMain.id, dup.id);
+        }
+        run(`DELETE FROM subjects WHERE id = ?`, dup.id);
+        report.subjectsMerged += 1;
+      }
+
+      // ٣) المواد التجريبية: بتتشال بس لو مش مربوطة بكورس.
+      for (const testName of TEST_SUBJECTS) {
+        const row = get<any>(`SELECT * FROM subjects WHERE system_id = ? AND name_ar = ?`, sys.id, testName);
+        if (!row) continue;
+        const used = all<any>(`SELECT id, title FROM courses WHERE subject_id = ?`, row.id);
+        if (used.length > 0) {
+          report.notes.push(`المادة التجريبية «${testName}» فيها ${used.length} كورس — متشالتش.`);
+          continue;
+        }
+        backup.subjects.push(row);
+        run(`DELETE FROM subjects WHERE id = ?`, row.id);
+        report.subjectsRemoved += 1;
+      }
+
+      // ٤) الترتيب أبجديًا داخل كل نظام.
+      const rows = all<any>(`SELECT id, name_ar FROM subjects WHERE system_id = ?`, sys.id)
+        .sort((a, b) => String(a.name_ar).localeCompare(String(b.name_ar), "ar"));
+      rows.forEach((r, i) => run(`UPDATE subjects SET sort = ? WHERE id = ?`, i + 1, r.id));
+    }
+
+    // ٥) تخصصات المدرس: مادة واحدة لكل تخصص، والبحتة/التطبيقية بتندمج في «الرياضيات».
+    const specMath = get<any>(`SELECT * FROM freelancer_specialties WHERE name_ar = 'الرياضيات'`);
+    for (const name of MATH_DUPLICATES) {
+      const dup = get<any>(`SELECT * FROM freelancer_specialties WHERE name_ar = ?`, name);
+      if (!dup) continue;
+      backup.specialties.push(dup);
+      run(`UPDATE teacher_profiles SET specialty = 'الرياضيات' WHERE specialty = ?`, name);
+      run(`DELETE FROM freelancer_specialties WHERE id = ?`, dup.id);
+      report.specialtiesMerged += 1;
+    }
+    if (!specMath) {
+      run(`INSERT INTO freelancer_specialties (id, name_ar, group_ar, sort) VALUES (?,?,?,?)`, id("spc"), "الرياضيات", "مواد أساسية", 0);
+      report.specialtiesAdded += 1;
+    }
+    const specs = all<any>(`SELECT id, name_ar FROM freelancer_specialties`)
+      .sort((a, b) => String(a.name_ar).localeCompare(String(b.name_ar), "ar"));
+    specs.forEach((s, i) => run(`UPDATE freelancer_specialties SET sort = ? WHERE id = ?`, i + 1, s.id));
+  });
+
+  // نسخة احتياطية من أي حاجة اتغيرت — بتتحفظ في إعدادات التطبيق.
+  if (backup.subjects.length || backup.specialties.length || backup.courses.length) {
+    const key = `backup_catalog_fix_${nowIso()}`;
+    run(`INSERT INTO app_settings (key, value) VALUES (?,?)`, key, JSON.stringify(backup));
+    report.backupKey = key;
+  }
+  return report;
+}

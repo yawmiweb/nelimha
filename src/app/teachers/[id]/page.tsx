@@ -1,3 +1,5 @@
+import { AccountId } from "@/components/AccountId";
+import { publicId } from "@/lib/account-id";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MessageCircle, Send } from "lucide-react";
@@ -34,6 +36,7 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
                 <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>مدرس معتمد</span>
                 <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>{teacher.years_experience} سنة خبرة</span>
                 {teacher.specialty ? <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>{teacher.specialty}</span> : null}
+                <AccountId id={publicId(teacher.id, ["teacher"])} />
               </div>
             </div>
           </div>

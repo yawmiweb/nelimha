@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireRoles } from "@/lib/access";
 import { all, get, nowIso, run } from "@/lib/db";
 import { audit } from "@/lib/system";
+import { fixCatalog } from "@/lib/catalog-fix";
 
 const P = "/app/admin/oneoff";
 
@@ -31,4 +32,24 @@ export async function resetUnlockGatesAction() {
   audit(user.id, "oneoff.unlock_gates_reset", "system", key, { total, changed, assess, media });
   revalidatePath("/app/teacher");
   redirect(`${P}?done=1&changed=${changed}&total=${total}&gates=${rows.length}&assess=${assess}&media=${media}`);
+}
+
+/**
+ * إصلاح كتالوج المواد وتخصصات المدرس — بيضيف الناقص، بيدمج المكرر، وبيشيل
+ * المادة التجريبية. آمن لو اتكرر، وبيحفظ نسخة قبل أي حذف.
+ */
+export async function fixCatalogAction() {
+  const user = await requireRoles(["admin"], P);
+  const report = fixCatalog();
+  audit(user.id, "oneoff.catalog_fix", "system", report.backupKey ?? "catalog", report);
+  revalidatePath("/app/admin/catalog");
+  revalidatePath("/app/teacher/courses");
+  const q = new URLSearchParams({
+    catalog: "1",
+    added: String(report.subjectsAdded),
+    merged: String(report.subjectsMerged),
+    removed: String(report.subjectsRemoved),
+    specs: String(report.specialtiesMerged),
+  });
+  redirect(`${P}?${q.toString()}`);
 }
