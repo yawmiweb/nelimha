@@ -4,7 +4,7 @@ import { ChevronDown, Lock } from "lucide-react";
 import { NodeRows } from "@/components/NodeRows";
 import { LectureDesc } from "@/components/LectureDesc";
 import { lectureTree, lectureLockReason } from "@/lib/nodes";
-import { PageHead, Progress, StatusBadge, pl } from "@/components/ui";
+import { PageHead, Progress, StatusBadge, pl, Alert } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { createTicketAction } from "@/app/app/student/actions";
 import { fmtRelative, pct, shortGrade } from "@/lib/format";
@@ -21,8 +21,9 @@ const _UNUSED_GROUP_LABELS: Record<string, string> = {
 };
 const GROUP_ORDER = ["explain", "practice", "submit", "exam"];
 
-export default async function CoursePlayer({ params }: { params: Promise<{ id: string }> }) {
+export default async function CoursePlayer({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
   const { id } = await params;
+  const sp = await searchParams;
   const user = await requireUser(`/app/student/courses/${id}`);
   const course = getCourseRow(id);
   if (!course) notFound();
@@ -73,6 +74,7 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
 
   return (
     <div className="page crs">
+      {sp.error ? <div style={{ marginBottom: 12 }}><Alert tone="warn">{sp.error}</Alert></div> : null}
       <header className="crs-head">
         <div className="crs-head-main">
           <span className="crs-eyebrow">
