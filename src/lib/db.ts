@@ -266,6 +266,18 @@ const DEMO_PDF = [
   "%%EOF",
 ].join("\n");
 
+/**
+ * الأكاديمية اتشالت بقرار المالك، فأي اسم كورس لسه شايل «أكاديمية النخبة»
+ * بيتنضف مرة واحدة وبشكل متكرر الأمان (idempotent).
+ */
+function ensureNoAcademyRefs() {
+  try {
+    pipeline([
+      { sql: "UPDATE courses SET title = TRIM(REPLACE(REPLACE(title, ' — من أكاديمية النخبة', ''), ' من أكاديمية النخبة', '')) WHERE title LIKE '%أكاديمية النخبة%'", params: [] },
+    ]);
+  } catch {}
+}
+
 function ensureDemoIsolation() {
   const now = new Date().toISOString();
   const pdf = Buffer.from(DEMO_PDF, "latin1");
@@ -469,6 +481,7 @@ function ready() {
     ensureDemoTree();
     ensureDemoIsolation();
     ensureDemoLimitStudent();
+    ensureNoAcademyRefs();
   }
   global.__nelimha_ready = true;
 }

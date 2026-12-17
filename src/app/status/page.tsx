@@ -4,8 +4,8 @@ import { fmtDateTime } from "@/lib/format";
 
 export const metadata = { title: "حالة المنصة | نِلِمّها" };
 
-const LABEL: Record<StatusKey, string> = { done: "خلص", doing: "شغّال عليه", todo: "لسه" };
-const TONE: Record<StatusKey, string> = { done: "badge-success", doing: "badge-warn", todo: "badge" };
+const LABEL: Record<StatusKey, string> = { done: "خلص", doing: "شغّال عليه", todo: "لسه", cancelled: "مش جزء من المنصة" };
+const TONE: Record<StatusKey, string> = { done: "badge-success", doing: "badge-warn", todo: "badge", cancelled: "badge" };
 
 /**
  * صفحة حالة مفتوحة لأي حد من غير تسجيل دخول: المالك يفتحها من الموبايل
@@ -28,6 +28,7 @@ export default function StatusPage() {
         <span className="badge badge-success">خلص</span>
         <span className="badge badge-warn">شغّال عليه</span>
         <span className="badge">لسه</span>
+        <span className="badge">مش جزء من المنصة</span>
       </div>
 
       <div className="stack gap-12" style={{ marginTop: 22 }}>
