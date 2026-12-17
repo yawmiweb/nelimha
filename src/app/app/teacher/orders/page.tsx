@@ -5,6 +5,8 @@ import { all } from "@/lib/db";
 import { reviewOrderAction } from "../actions";
 import { fmtDateTime, money } from "@/lib/format";
 import { Wallet } from "lucide-react";
+import Link from "next/link";
+import { studentLimitBlock } from "@/lib/plans";
 
 export default async function TeacherOrders({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
@@ -18,6 +20,12 @@ export default async function TeacherOrders({ searchParams }: { searchParams: Pr
      WHERE c.teacher_user_id = ? ORDER BY o.created_at DESC`, user.id
   );
   const pending = orders.filter((o) => ["proof_uploaded", "under_review", "awaiting_payment"].includes(o.status));
+  // لو الخطة واقفة عند حد الطلاب، بنقولها للمدرس قبل ما يدوس — مش بعده.
+  const blockFor = new Map<string, string>();
+  for (const o of pending) {
+    const block = studentLimitBlock(user.id, o.student_user_id);
+    if (block) blockFor.set(o.id, block);
+  }
   const history = orders.filter((o) => !pending.includes(o));
 
   return (
@@ -45,12 +53,22 @@ export default async function TeacherOrders({ searchParams }: { searchParams: Pr
                 عرض إثبات التحويل {o.tx_ref ? `(${o.tx_ref})` : ""}
               </a>
             ) : <p className="xs muted">لا يوجد إثبات مرفوع بعد.</p>}
+            {blockFor.get(o.id) ? (
+              <Alert tone="warn">
+                {blockFor.get(o.id)}{" "}
+                <Link href="/app/teacher/plan" className="strong" style={{ textDecoration: "underline" }}>اطلب خطة أكبر من «خطتي»</Link>
+              </Alert>
+            ) : null}
             <div className="row gap-8 wrap">
+              {blockFor.get(o.id) ? (
+                <button type="button" className="btn btn-outline btn-sm" disabled>الحد مكتمل — التفعيل مقفول</button>
+              ) : (
               <form action={reviewOrderAction} className="row gap-6">
                 <input type="hidden" name="orderId" value={o.id} />
                 <input type="hidden" name="decision" value="confirm" />
                 <SubmitButton className="btn btn-primary btn-sm" confirm="تأكيد وصول المبلغ وتفعيل الاشتراك؟">تأكيد وتفعيل</SubmitButton>
               </form>
+              )}
               <form action={reviewOrderAction} className="row gap-6">
                 <input type="hidden" name="orderId" value={o.id} />
                 <input type="hidden" name="decision" value="reject" />
