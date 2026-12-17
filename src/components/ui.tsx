@@ -44,11 +44,12 @@ export function Avatar({ name, size }: { name: string; size?: "lg" }) {
   return <span className={`avatar ${size === "lg" ? "avatar-lg" : ""}`}>{initials}</span>;
 }
 
-/** Arabic count with correct dual/plural form: pl(3,"محاضرة") -> "3 محاضرات" */
+/** عدّاد عربي موحّد: pl(3, "محاضرة واحدة", "محاضرتان", "محاضرات") -> «٣ محاضرات»، والصفر -> «مفيش محاضرات». */
 export function pl(n: number, one: string, two?: string, few?: string): string {
+  if (n === 0) return `مفيش ${few ?? one}`;
   if (n === 1) return one;
   if (n === 2 && two) return two;
-  return `${n} ${few ?? one}`;
+  return `${ar(n)} ${few ?? one}`;
 }
 
 export function Progress({ value, accent }: { value: number; accent?: boolean }) {

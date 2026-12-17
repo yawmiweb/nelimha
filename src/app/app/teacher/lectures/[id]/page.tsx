@@ -40,7 +40,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
     <div className="page">
       <PageHead
         title={lecture.title}
-        sub={`${course.title} · ${countN(sections.length, "section")}`}
+        sub={`${course.title} · ${sections.length === 0 ? "من غير أقسام" : countN(sections.length, "section")}`}
         actions={
           <>
             <Link href={`/app/teacher/courses/${course.id}`} className="btn btn-outline btn-sm">الكورس</Link>
