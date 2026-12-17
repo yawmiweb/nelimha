@@ -4,7 +4,7 @@ import Link from "next/link";
  * غلاف المنصة: بانر مرسوم بالكود، عائلة واحدة وكل صفحة ليها رسمتها.
  * مش بيتستخدم لأغلفة الكورسات (دي بيعملها المدرس بنفسه).
  */
-export type CoverVariant = "store" | "discover" | "home" | "wallet" | "support" | "teacher";
+export type CoverVariant = "store" | "discover" | "home" | "wallet" | "support" | "teacher" | "teachers" | "plans" | "progress";
 
 const ART: Record<CoverVariant, React.ReactNode> = {
   store: (
@@ -101,8 +101,51 @@ const ART: Record<CoverVariant, React.ReactNode> = {
       <circle cx="132" cy="88" r="7" fill="#8859FF" opacity=".55" />
     </g>
   ),
+  teachers: (
+    <g>
+      {/* كارت مدرس: صورة دائرية واسم وخطين، وشارة تشغيل للحصة */}
+      <ellipse cx="100" cy="127" rx="64" ry="9" fill="#241640" opacity=".22" />
+      <rect x="24" y="22" width="152" height="88" rx="12" fill="#fff" opacity=".14" />
+      <rect x="52" y="38" width="96" height="80" rx="14" fill="#fff" opacity=".95" />
+      <circle cx="100" cy="64" r="16" fill="#F9E3D5" />
+      <circle cx="100" cy="59" r="6" fill="#8859FF" opacity=".55" />
+      <path d="M87 76 q13 -11 26 0 z" fill="#8859FF" opacity=".35" />
+      <rect x="72" y="90" width="56" height="6" rx="3" fill="#8859FF" opacity=".45" />
+      <rect x="84" y="102" width="32" height="6" rx="3" fill="#8859FF" opacity=".25" />
+      <circle cx="148" cy="96" r="17" fill="#8859FF" opacity=".9" />
+      <path d="M144 88 L156 96 L144 104 Z" fill="#fff" />
+    </g>
+  ),
+  plans: (
+    <g>
+      {/* تلات كروت خطط، الوسطاني هو المختار */}
+      <ellipse cx="100" cy="127" rx="64" ry="9" fill="#241640" opacity=".22" />
+      <rect x="24" y="36" width="58" height="76" rx="12" fill="#fff" opacity=".5" transform="rotate(-7 53 74)" />
+      <rect x="118" y="36" width="58" height="76" rx="12" fill="#fff" opacity=".5" transform="rotate(7 147 74)" />
+      <rect x="60" y="26" width="80" height="92" rx="14" fill="#fff" />
+      <rect x="74" y="42" width="52" height="8" rx="4" fill="#8859FF" opacity=".5" />
+      <rect x="74" y="58" width="36" height="6" rx="3" fill="#8859FF" opacity=".28" />
+      <rect x="74" y="72" width="44" height="6" rx="3" fill="#8859FF" opacity=".2" />
+      <rect x="74" y="90" width="52" height="16" rx="8" fill="#F9E3D5" />
+      <circle cx="86" cy="98" r="4" fill="#8859FF" opacity=".7" />
+    </g>
+  ),
+  progress: (
+    <g>
+      {/* دايرة تقدم وأعمدة نسبة */}
+      <ellipse cx="100" cy="127" rx="62" ry="9" fill="#241640" opacity=".22" />
+      <circle cx="70" cy="70" r="38" fill="none" stroke="#fff" strokeWidth="12" opacity=".22" />
+      <circle cx="70" cy="70" r="38" fill="none" stroke="#fff" strokeWidth="12" opacity=".95"
+        strokeDasharray="167 239" strokeLinecap="round" transform="rotate(-90 70 70)" />
+      <circle cx="70" cy="70" r="17" fill="#F9E3D5" opacity=".92" />
+      <rect x="124" y="44" width="52" height="12" rx="6" fill="#fff" opacity=".95" />
+      <rect x="124" y="44" width="34" height="12" rx="6" fill="#8859FF" opacity=".75" />
+      <rect x="124" y="68" width="52" height="12" rx="6" fill="#fff" opacity=".55" />
+      <rect x="124" y="68" width="22" height="12" rx="6" fill="#8859FF" opacity=".6" />
+      <rect x="124" y="92" width="52" height="12" rx="6" fill="#fff" opacity=".32" />
+    </g>
+  ),
 };
-
 const COPY: Record<CoverVariant, { title: string; line: string; cta: string; href: string }> = {
   store: { title: "مكتبة الكتب", line: "كتب وملخصات توصلك لباب البيت", cta: "اتفرج على الكتب", href: "/store" },
   discover: { title: "اكتشف كورسات", line: "اختار كورسك وابدأ من أول درس", cta: "شوف الكورسات", href: "/courses" },
@@ -110,6 +153,9 @@ const COPY: Record<CoverVariant, { title: string; line: string; cta: string; hre
   wallet: { title: "محفظتك", line: "اشحن، اشترك، وتابع كل جنيه", cta: "اشحن المحفظة", href: "/app/student/wallet" },
   support: { title: "الدعم معاك", line: "ابعت تذكرتك ورد عليك في نفس المكان", cta: "افتح تذكرة", href: "/app/support" },
   teacher: { title: "صفحتك كمدرس", line: "كورساتك، طلابك، وسمعتك", cta: "شوف صفحتك", href: "/app/teacher" },
+  teachers: { title: "المدرسين", line: "اختار مدرسك وشوف كورساته", cta: "شوف المدرسين", href: "/teachers" },
+  plans: { title: "الخطط", line: "خطة على مقاسك تفتح كورساتك", cta: "شوف الخطط", href: "/app/student/subscribe" },
+  progress: { title: "تقدمك", line: "نسبتك ودرجاتك ونقاطك محسوبة", cta: "شوف تقدمي", href: "/app/student/results" },
 };
 
 /** slot الرسم: مربع 16:9 جوه الإطار البنفسجي.
