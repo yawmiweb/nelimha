@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Pct } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { Check, ChevronLeft, ChevronRight, Maximize2, Minus, Plus, Timer, X } from "lucide-react";
 
@@ -185,7 +186,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
           <span className="row gap-6 xs muted"><span className="badge">سؤال {q?.position}</span> {q?.points} درجة</span>
           <span className="row gap-6">
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setZoom((z) => Math.max(0.75, z - 0.25))} aria-label="تصغير"><Minus size={16} /></button>
-            <span className="xs mono">{Math.round(zoom * 100)}%</span>
+            <span className="xs mono"><Pct value={zoom * 100} /></span>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setZoom((z) => Math.min(4, z + 0.25))} aria-label="تكبير"><Plus size={16} /></button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setFull(true)} aria-label="ملء الشاشة"><Maximize2 size={16} /></button>
           </span>

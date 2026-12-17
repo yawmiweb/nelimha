@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, FileText, Lock, PlayCircle, Users } from "lucide-react";
 import { PublicFooter, PublicHeader } from "@/components/PublicChrome";
-import { Avatar, Money, StatusBadge } from "@/components/ui";
+import { Avatar, Money, Pct, StatusBadge } from "@/components/ui";
 import { getCourseRow } from "@/lib/access";
 import { getSessionUser } from "@/lib/auth";
 import { get, all } from "@/lib/db";
@@ -109,7 +109,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
                       <span className="plan-price">
                         <span className="plan-price-old">{ar(pr.base)} جنيه</span>
                         <span className="plan-price-now">{ar(pr.final)} جنيه</span>
-                        <span className="plan-chip">خصم {ar(pr.pct)}%</span>
+                        <span className="plan-chip">خصم <Pct value={pr.pct} /></span>
                       </span>
                     );
                   }

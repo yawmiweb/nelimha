@@ -68,8 +68,8 @@ export default async function TeacherHome() {
 
   const published = courses.filter((c) => c.status === "published").length;
   const segs = [
-    { href: "/app/teacher/students?seg=top", label: "الأوائل", hint: "متوسط 65% أو أعلى", count: segCounts.top, icon: <TrendingUp size={16} /> },
-    { href: "/app/teacher/students?seg=behind", label: "متأخرون", hint: "متوسط أقل من 60%", count: segCounts.behind, icon: <Clock size={16} /> },
+    { href: "/app/teacher/students?seg=top", label: "الأوائل", hint: "متوسط عالي — من ٦٥ وفوق", count: segCounts.top, icon: <TrendingUp size={16} /> },
+    { href: "/app/teacher/students?seg=behind", label: "متأخرون", hint: "متوسط أقل من ٦٠", count: segCounts.behind, icon: <Clock size={16} /> },
     { href: "/app/teacher/students?seg=never", label: "لم يدخلوا", hint: "مشترك ولم يفتح أي محتوى", count: segCounts.never, icon: <UserX size={16} /> },
     { href: "/app/teacher/students?seg=unpaid", label: "غير مدفوعين", hint: "اشتراك غير مؤكد", count: segCounts.unpaid, icon: <BadgeDollarSign size={16} /> },
   ];

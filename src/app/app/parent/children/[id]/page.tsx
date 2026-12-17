@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PageHead, Progress, StatusBadge } from "@/components/ui";
+import { PageHead, Pct, Progress, StatusBadge } from "@/components/ui";
 import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
@@ -28,7 +28,7 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
     <div className="page">
       <PageHead title={child?.full_name ?? "الطالب"} sub={`${child?.system_name ?? ""} · ${child?.grade_name ?? ""}`} actions={<Link href="/app/parent" className="btn btn-outline btn-sm">رجوع</Link>} />
       <div className="grid-kpi" style={{ marginBottom: 16 }}>
-        <StatTile label="متوسط الدرجات" value={`${Math.round(stats.avg)}%`} icon={<Percent size={17} />} hint="متوسط كل التقييمات المسلّمة" />
+        <StatTile label="متوسط الدرجات" value={<Pct value={stats.avg} />} icon={<Percent size={17} />} hint="متوسط كل التقييمات المسلّمة" />
         <StatTile label="تقييمات مسلّمة" value={stats.done} icon={<ClipboardList size={17} />} hint="محاولات مصححة" />
         <StatTile label="كورسات مشترك بها" value={courses.length} icon={<BookOpen size={17} />} hint="كل الكورسات النشطة" />
         <StatTile label="حالة الحساب" value={<StatusBadge value={child?.status} />} icon={<ShieldCheck size={17} />} hint="حالة حساب الطالب" />

@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Pct } from "@/components/ui";
 import {
   Maximize2, Minimize2, Pause, Play, RectangleHorizontal, RotateCcw, RotateCw,
   Settings, Volume1, Volume2, VolumeX, Check,
@@ -309,7 +310,7 @@ export function PlatformPlayer({
             </button>
             {menu === "settings" ? (
               <div className="pp-menu" role="menu">
-                <div className="pp-menu-note">تقدّمك في الأجزاء: {shown}%</div>
+                <div className="pp-menu-note">تقدّمك في الأجزاء: <Pct value={shown} /></div>
                 <button type="button" role="menuitem" className="pp-menu-item"
                   onClick={() => { adapterRef.current?.setRate(1); setRate(1); setMenu(null); }}>
                   <span>إرجاع السرعة لـ1×</span>

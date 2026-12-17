@@ -376,7 +376,7 @@ export function buildCampaign(ownerId: string, kind: OwnerKind, cfg: CampaignCon
       last_exam: prog.last_exam,
       behind_lectures: prog.behind_count ? `${prog.behind_count} محاضرات` : null,
       missing_homework: null,
-      progress_percent: `${Math.round((prog.watched / (lectures.length || 1)) * 100)}%`,
+      progress_percent: pct((prog.watched / (lectures.length || 1)) * 100),
       report_link: `${process.env.APP_BASE_URL ?? "https://nelimha.onrender.com"}/r/${token}`,
       teacher_name: ownerName,
       platform_name: "نِلِمّها",

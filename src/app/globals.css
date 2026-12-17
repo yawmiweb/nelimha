@@ -3080,3 +3080,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
 .stat-num { font-size: 1.05rem; font-weight: 800; color: var(--ink); }
 .stat-lab { font-size: .72rem; color: var(--muted); }
+/* v34 — نسب في شيبس منفصلة: كل قيمة في صندوقها، فمفيش خلط اتجاه في سطر واحد */
+.pct-chips { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.pct-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; font-size: .72rem; color: var(--muted); white-space: nowrap; }
+.pct-chip b, .pct-chip span { color: var(--ink-2); font-weight: 700; }

@@ -296,7 +296,7 @@ export function teacherStats(userId: string, key: PeriodKey): StatsPayload {
       { label: "طلبات مستنية", value: num(agg.pendingOrders), hint: "إثبات دفع محتاج مراجعة", href: "/app/teacher/orders", icon: "clock" },
       { label: "كورسات منشورة", value: `${num(published)} / ${num(courses.length)}`, hint: "منشور من الإجمالي", href: "/app/teacher/courses", icon: "course" },
       { label: "دروس اتشاهدت", value: num(agg.views), hint: `${p.label}`, icon: "play" },
-      { label: "طلاب محتاجين متابعة", value: num(atRisk), hint: "متوسطهم أقل من 60%", href: "/app/teacher/students?seg=behind", icon: "alert" },
+      { label: "طلاب محتاجين متابعة", value: num(atRisk), hint: "متوسطهم أقل من ٦٠", href: "/app/teacher/students?seg=behind", icon: "alert" },
     ],
     series: [
       { title: "واجبات مستلمة", unit: "تسليم", bars: toSeries(agg.attemptDays, key), total: agg.attempts },

@@ -153,7 +153,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
                   </StyledSelect>
                 </label>
                 <label className="field"><span className="label">السعر (ج.م)</span><ArabicNumberInput name="price" defaultValue={Math.round(course.price_cents / 100)} /></label>
-                <label className="field"><span className="label">الخصم (% — من 0 لـ 99)</span>
+                <label className="field"><span className="label">الخصم (من ٠ لـ ٩٩)</span>
                   <ArabicNumberInput name="discount" defaultValue={course.discount_pct ?? 0} />
                   <span className="xs muted">{(() => { const pr = discountedPrice(course.price_cents, course.discount_pct); return pr.hasDiscount ? `الطالب بيدفع ${ar(pr.final)} جنيه بدل ${ar(pr.base)} جنيه` : "السعر النهائي بيتحسب من النسبة، مش بيتكتب."; })()}</span>
                 </label>

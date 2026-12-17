@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Empty, PageHead, Progress, SectionCard, StatusBadge } from "@/components/ui";
+import { Empty, PageHead, Pct, Progress, SectionCard, StatusBadge } from "@/components/ui";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { courseProgress } from "@/lib/student";
-import { ar, fmtDate, fmtDateTime, money, pct, shortGrade } from "@/lib/format";
+import { ar, fmtDate, fmtDateTime, money, pct } from "@/lib/format";
 import { AccountId } from "@/components/AccountId";
 import { idOf } from "@/lib/account-id";
 import { UserRound } from "lucide-react";
@@ -80,7 +80,7 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
     { label: "الشعبة", value: student.branch_name ?? "—" },
     { label: "المحافظة", value: student.governorate ?? "—" },
     { label: "موبايل ولي الأمر", value: student.guardian_phone ?? "—" },
-    { label: "السنة الدراسية", value: student.year_label ? `\u2066${student.year_label}\u2069` : "—" },
+    { label: "السنة الدراسية", value: student.year_label ? `\u2066${ar(student.year_label)}\u2069` : "—" },
     { label: "ملف الطالب", value: student.file_status ? labelOfFile(String(student.file_status)) : "—" },
   ];
 
@@ -114,9 +114,9 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
         <SectionCard title="الأرقام في كورساتك">
           <div className="stat-row">
             <div className="stat"><span className="stat-num">{ar(rows.length)}</span><span className="stat-lab">كورسات</span></div>
-            <div className="stat"><span className="stat-num">{pct(avgProgress)}</span><span className="stat-lab">متوسط التقدم</span></div>
+            <div className="stat"><span className="stat-num"><Pct value={avgProgress} /></span><span className="stat-lab">متوسط التقدم</span></div>
             <div className="stat"><span className="stat-num">{ar(totalAttempts)}</span><span className="stat-lab">تقييمات مسلّمة</span></div>
-            <div className="stat"><span className="stat-num">{pct(avgAll)}</span><span className="stat-lab">متوسط الدرجات</span></div>
+            <div className="stat"><span className="stat-num"><Pct value={avgAll} /></span><span className="stat-lab">متوسط الدرجات</span></div>
           </div>
         </SectionCard>
 
@@ -135,10 +135,14 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
                     <span className="prog-inline" style={{ flex: 1, minWidth: 140 }}>
                       <Progress value={c.progress.percent} />
                     </span>
-                    <span className="xs muted">التقدم {pct(c.progress.percent)} · {ar(Number(c.attempts ?? 0))} تقييم · متوسط الدرجات {pct(Number(c.avg_score ?? 0))}</span>
+                    <span className="pct-chips">
+                      <span className="pct-chip">التقدم <Pct value={Number(c.progress.percent)} /></span>
+                      <span className="pct-chip">{ar(Number(c.attempts ?? 0))} تقييم</span>
+                      <span className="pct-chip">متوسط الدرجات <Pct value={Number(c.avg_score ?? 0)} /></span>
+                    </span>
                   </div>
                   <div className="xs muted" style={{ marginTop: 6 }}>
-                    الاشتراك لحد {c.expires_at ? fmtDate(c.expires_at) : "—"}
+                    {c.expires_at ? `الاشتراك لحد ${fmtDate(c.expires_at)}` : "بدون تاريخ انتهاء"}
                   </div>
                 </div>
               ))}
@@ -160,7 +164,7 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
                       <td className="small muted">{a.course_title}</td>
                       <td className="strong">
                         {a.max_score ? `${ar(Number(a.score ?? 0))} / ${ar(Number(a.max_score))}` : "—"}
-                        <span className="xs muted"> ({pct(a.max_score ? (Number(a.score) * 100) / Number(a.max_score) : 0)})</span>
+                        <span className="xs muted"> (<Pct value={a.max_score ? (Number(a.score) * 100) / Number(a.max_score) : 0} />)</span>
                       </td>
                       <td className="xs muted">{a.submitted_at ? fmtDateTime(a.submitted_at) : "—"}{a.is_late ? " · متأخر" : ""}</td>
                     </tr>

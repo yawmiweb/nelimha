@@ -207,7 +207,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
                 <summary>إعدادات إضافية</summary>
                 <div className="stack gap-10" style={{ marginTop: 10 }}>
                   <div className="form-grid">
-                    <label className="field"><span className="label">درجة النجاح %</span><input className="input" type="number" name="passPercent" min={0} max={100} defaultValue={settings.pass_percent} /></label>
+                    <label className="field"><span className="label">نسبة النجاح</span><input className="input" type="number" name="passPercent" min={0} max={100} defaultValue={settings.pass_percent} /></label>
                     <label className="field"><span className="label">ترتيب الأسئلة</span>
                       <StyledSelect className="select" name="orderMode" defaultValue={settings.order_mode}>
                         <option value="original">زي ما رتّبتها</option>

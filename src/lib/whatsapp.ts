@@ -1,3 +1,4 @@
+import { pct } from "./format";
 /**
  * رسائل المتابعة على واتساب.
  * المتغيّرات بتتحسب لكل طالب وقت الإرسال، وأي قيمة ناقصة بترجع نص مفهوم
@@ -18,9 +19,9 @@ export const WA_VARIABLES: WaVariable[] = [
   { key: "last_exam", label: "آخر امتحان (الاسم والدرجة)", sample: "امتحان المحاضرة الرابعة — 7 من 10" },
   { key: "behind_lectures", label: "عدد المحاضرات المتأخرة", sample: "3 محاضرات" },
   { key: "missing_homework", label: "واجب مش مسلَّم", sample: "واجب المحاضرة الرابعة" },
-  { key: "progress_percent", label: "نسبة التقدم", sample: "65%" },
-  { key: "report_30", label: "تقرير آخر 30 يوم", sample: "حضر 6 محاضرات من 8، ومتوسط الدرجات 72%" },
-  { key: "report_90", label: "تقرير آخر 90 يوم", sample: "حضر 17 محاضرة من 24، ومتوسط الدرجات 68%" },
+  { key: "progress_percent", label: "نسبة التقدم", sample: pct(65) },
+  { key: "report_30", label: "تقرير آخر 30 يوم", sample: "حضر 6 محاضرات من 8، ومتوسط الدرجات " + pct(72) },
+  { key: "report_90", label: "تقرير آخر 90 يوم", sample: "حضر 17 محاضرة من 24، ومتوسط الدرجات " + pct(68) },
   { key: "teacher_name", label: "اسم المدرس", sample: "أ. محمود الشريف" },
   { key: "platform_name", label: "اسم المنصة", sample: "نِلِمّها" },
   { key: "guardian_name", label: "اسم ولي الأمر", sample: "سامي" },
@@ -36,7 +37,7 @@ const FALLBACKS: Record<string, string> = {
   last_exam: "لسه مفيش امتحان متصحح",
   behind_lectures: "مفيش تأخير",
   missing_homework: "مفيش واجب متأخر",
-  progress_percent: "0%",
+  progress_percent: pct(0),
   report_30: "مفيش بيانات كفاية لآخر 30 يوم",
   report_90: "مفيش بيانات كفاية لآخر 90 يوم",
   teacher_name: "المدرس",

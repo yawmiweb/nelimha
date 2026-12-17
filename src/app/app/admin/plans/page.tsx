@@ -32,7 +32,7 @@ function planForm(plan?: { id: string; name_ar: string; price_cents: number; dur
         <label className="field"><span className="label">المدة (أيام — سيبها فاضية لدايم)</span><ArabicNumberInput name="days" defaultValue={plan?.duration_days ?? ""} placeholder="30" /></label>
         <label className="field"><span className="label">حد الكورسات (فاضي = بلا حد)</span><ArabicNumberInput name="courses" defaultValue={plan?.course_limit ?? ""} /></label>
         <label className="field"><span className="label">حد الطلاب (فاضي = بلا حد)</span><ArabicNumberInput name="students" defaultValue={plan?.student_limit ?? ""} /></label>
-        <label className="field"><span className="label">الخصم (% — من 0 لـ 99)</span>
+        <label className="field"><span className="label">الخصم (من ٠ لـ ٩٩)</span>
           <ArabicNumberInput name="discount" defaultValue={String(plan?.discount_pct ?? 0)} />
           <span className="xs muted">{plan ? (() => { const pr = planPrice(plan); return pr.hasDiscount ? `السعر المعروض: ${ar(pr.final)} جنيه بدل ${ar(pr.base)} جنيه` : "مفيش خصم"; })() : "السعر بيتحسب من النسبة، مش بيتكتب."}</span>
         </label>

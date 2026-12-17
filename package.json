@@ -10,7 +10,9 @@
     "db:reset": "tsx scripts/db-reset.ts",
     "seed": "tsx scripts/seed.ts",
     "test:e2e": "playwright test",
-    "boot": "node scripts/boot.mjs"
+    "boot": "node scripts/boot.mjs",
+    "check:percent": "node scripts/check-percent.mjs",
+    "prebuild": "node scripts/check-percent.mjs"
   },
   "dependencies": {
     "better-sqlite3": "^12.4.1",
