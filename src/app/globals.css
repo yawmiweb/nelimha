@@ -2069,7 +2069,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 .pp-btn:hover { background: rgba(255,255,255,.14); }
 .pp-btn:focus-visible { outline: 2px solid #8859FF; outline-offset: 2px; }
 .pp-vol { width: 70px; accent-color: var(--primary); }
-.pp-time { font-size: .74rem; font-variant-numeric: tabular-nums; opacity: .9; }
+.pp-time { font-size: .74rem; font-variant-numeric: tabular-nums; opacity: .9; white-space: nowrap; }
 .pp-spacer { flex: 1; }
 .pp-select { background: rgba(255,255,255,.12); color: #fff; border: 0; border-radius: 8px; padding: 5px 6px; font-size: .74rem; font-family: inherit; }
 .pp-jump { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(10,7,16,.6); color: #fff; padding: 8px 12px; border-radius: 999px; font-size: .8rem; }

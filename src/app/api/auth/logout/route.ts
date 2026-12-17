@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { destroySession } from "@/lib/auth";
 
-export async function POST() {
+/** الخروج بيرجع لصفحة الموقع نفسها اللي الطلب جاي منها — مش لعنوان ثابت في الكود. */
+export async function POST(req: NextRequest) {
   await destroySession();
-  return NextResponse.redirect(new URL("/", process.env.APP_URL ?? "http://localhost:3000"), { status: 303 });
+  return NextResponse.redirect(new URL("/", req.nextUrl.origin), { status: 303 });
 }
