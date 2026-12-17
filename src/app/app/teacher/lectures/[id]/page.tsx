@@ -10,8 +10,9 @@ import { getRule } from "@/lib/content";
 import {
   addItemAction, addSectionAction, deleteItemAction, setUnlockRuleAction, toggleLecturePublishAction, toggleItemGateAction,
   addChapterAction, deleteChapterAction, moveChapterAction,
+  renameSectionAction, moveSectionAction, deleteSectionAction,
 } from "../../actions";
-import { ar, countN, fmtDate } from "@/lib/format";
+import { ar, countN, fmtDate, fmtDateTime, fmtRelative } from "@/lib/format";
 import { StyledSelect } from "@/components/StyledSelect";
 import {
   Play, FileText, Image as ImageIcon, Link2, ClipboardCheck, Megaphone, ChevronLeft,
@@ -128,14 +129,18 @@ export default async function LectureEditor({ params, searchParams }: { params: 
           </>
         }
       />
-      {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ.</Alert></div> : null}
+      {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ{lecture.updated_at ? ` · ${fmtDateTime(lecture.updated_at)}` : ""}.</Alert></div> : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
-      <div className="alert alert-info" style={{ marginBottom: 14 }}>
+      <div className="alert alert-info" style={{ marginBottom: 10 }}>
         حالة المحاضرة: <StatusBadge value={lecture.is_published ? "published" : "draft"} /> — {lecture.is_published ? "المحاضرة ظاهرة للطلاب المشتركين." : "المحاضرة مسودة، لا تظهر للطلاب."}
+      </div>
+      <div className="save-strip" style={{ marginBottom: 14 }}>
+        <span>آخر حفظ: {lecture.updated_at ? fmtRelative(lecture.updated_at) : "لسه محصلش"}</span>
+        <span className="xs muted">كل تعديل بيتحفظ لوحده — مفيش زرار حفظ.</span>
       </div>
 
       <div className="stack gap-16">
-        {sections.map((s) => {
+        {sections.map((s, si) => {
           const rule = getRule(s.unlock_rule_id);
           const sectionItems = items.filter((i) => i.section_id === s.id);
           return (
@@ -145,7 +150,71 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                   <h3 style={{ fontSize: "1rem" }}>{s.title}</h3>
                   <span className="xs muted">{sectionItems.length === 0 ? "من غير عناصر" : countN(sectionItems.length, "element")}</span>
                 </div>
-                {rule ? <span className="badge badge-warn">شرط فتح: {ruleSentence(rule)}</span> : <span className="badge">مفتوح</span>}
+                <div className="row gap-6" style={{ alignItems: "center", flexWrap: "wrap" }}>
+                  {rule ? <span className="badge badge-warn">شرط فتح: {ruleSentence(rule)}</span> : <span className="badge">مفتوح</span>}
+                  <div className="el-actions">
+                    <form action={moveSectionAction}>
+                      <input type="hidden" name="sectionId" value={s.id} />
+                      <input type="hidden" name="dir" value="up" />
+                      <SubmitButton className="btn btn-ghost btn-sm" pendingText="…">▲</SubmitButton>
+                    </form>
+                    <form action={moveSectionAction}>
+                      <input type="hidden" name="sectionId" value={s.id} />
+                      <input type="hidden" name="dir" value="down" />
+                      <SubmitButton className="btn btn-ghost btn-sm" pendingText="…">▼</SubmitButton>
+                    </form>
+                    <details className="el-more">
+                      <summary>إعدادات القسم<ChevronLeft size={14} aria-hidden /></summary>
+                      <div className="el-more-panel">
+                        <form action={renameSectionAction} className="stack gap-6">
+                          <input type="hidden" name="sectionId" value={s.id} />
+                          <label className="field"><span className="label">اسم القسم</span>
+                            <input className="input input-sm" name="title" defaultValue={s.title} required />
+                          </label>
+                          <SubmitButton className="btn btn-outline btn-sm">حفظ الاسم</SubmitButton>
+                        </form>
+                        <form action={setUnlockRuleAction} className="stack gap-6">
+                          <input type="hidden" name="scopeType" value="section" />
+                          <input type="hidden" name="scopeId" value={s.id} />
+                          <input type="hidden" name="courseId" value={course.id} />
+                          <input type="hidden" name="lectureId" value={lecture.id} />
+                          <span className="sec-title">شرط فتح القسم</span>
+                          <label className="field"><span className="label">الشرط</span>
+                            <StyledSelect className="select" name="ruleType" defaultValue="none">
+                              <option value="none">بلا شرط</option>
+                              <option value="submission">بعد تسليم واجب</option>
+                              <option value="score">بعد درجة</option>
+                              <option value="date">من تاريخ</option>
+                            </StyledSelect>
+                          </label>
+                          <label className="field"><span className="label">التقييم</span>
+                            <StyledSelect className="select" name="assessmentId" defaultValue="">
+                              <option value="">بدون</option>
+                              {assessments.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
+                            </StyledSelect>
+                          </label>
+                          <label className="field"><span className="label">أقل نسبة</span>
+                            <input className="input input-sm" name="minPercent" type="number" defaultValue={60} min={0} max={100} />
+                          </label>
+                          <label className="field"><span className="label">التاريخ</span><DateField name="date" placeholder="اختار تاريخ" /></label>
+                          <SubmitButton className="btn btn-outline btn-sm">تطبيق الشرط</SubmitButton>
+                        </form>
+                        <form action={deleteSectionAction} className="stack gap-6" style={{ borderTop: "1px solid var(--line)", paddingTop: 10 }}>
+                          <input type="hidden" name="sectionId" value={s.id} />
+                          <input type="hidden" name="force" value="1" />
+                          <span className="sec-title">حذف القسم</span>
+                          <span className="xs muted">
+                            {sectionItems.length === 0 ? "القسم فاضي — الحذف مش هيأثر على حاجة." : `القسم فيه ${countN(sectionItems.length, "element")} — هيتحذفوا معاه ومش هيرجعوا.`}
+                          </span>
+                          <SubmitButton
+                            className="btn btn-outline btn-sm"
+                            confirm={sectionItems.length === 0 ? "حذف القسم؟" : `القسم فيه ${sectionItems.length} عنصر — هيتحذفوا مع القسم. متأكد؟`}
+                          >حذف القسم</SubmitButton>
+                        </form>
+                      </div>
+                    </details>
+                  </div>
+                </div>
               </div>
               <div className="card-body stack gap-8">
                 {sectionItems.map((it) => {
@@ -164,86 +233,85 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                         </span>
                       </div>
                       <div className="el-actions">
-                        <details className="el-rule">
-                          <summary className="el-rule-btn">شرط الفتح<ChevronLeft size={14} aria-hidden /></summary>
-                          <form action={setUnlockRuleAction} className="el-rule-form">
-                            <input type="hidden" name="scopeType" value="item" />
-                            <input type="hidden" name="scopeId" value={it.id} />
-                            <input type="hidden" name="courseId" value={course.id} />
-                            <input type="hidden" name="lectureId" value={lecture.id} />
-                            <label className="field">
-                              <span className="label">الشرط</span>
-                              <StyledSelect className="select" name="ruleType" defaultValue="none">
-                                <option value="none">بلا شرط</option>
-                                <option value="submission">بعد تسليم واجب</option>
-                                <option value="score">بعد درجة</option>
-                                <option value="date">من تاريخ</option>
-                              </StyledSelect>
-                            </label>
-                            <label className="field">
-                              <span className="label">التقييم</span>
-                              <StyledSelect className="select" name="assessmentId" defaultValue="">
-                                <option value="">بدون</option>
-                                {assessments.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
-                              </StyledSelect>
-                            </label>
-                            <label className="field">
-                              <span className="label">أقل نسبة</span>
-                              <input className="input" name="minPercent" type="number" defaultValue={60} min={0} max={100} />
-                            </label>
-                            <label className="field">
-                              <span className="label">التاريخ</span>
-                              <DateField name="date" placeholder="اختار تاريخ" />
-                            </label>
-                            <SubmitButton className="btn btn-outline btn-sm">تطبيق الشرط</SubmitButton>
-                          </form>
-                        </details>
-                        {(it.type === "video_youtube" || it.type === "video_file") ? (
-                          <details className="el-rule">
-                            <summary className="el-rule-btn">أجزاء الفيديو ({ar(chaptersOf(it.id).length)})<ChevronLeft size={14} aria-hidden /></summary>
-                            <div className="el-rule-form stack gap-8">
-                              {chaptersOf(it.id).length === 0 ? <span className="xs muted">مفيش أجزاء — النقط مش هتظهر على الشريط.</span> : null}
-                              {chaptersOf(it.id).map((c, i) => (
-                                <div key={c.id} className="row gap-6" style={{ alignItems: "center" }}>
-                                  <span className="small" style={{ flex: 1 }}>{c.title} · {Math.floor(Number(c.start_sec) / 60)}:{String(Number(c.start_sec) % 60).padStart(2, "0")}</span>
-                                  <form action={moveChapterAction}>
-                                    <input type="hidden" name="chapterId" value={c.id} />
-                                    <input type="hidden" name="dir" value="up" />
-                                    <SubmitButton className="btn btn-ghost btn-sm" >▲</SubmitButton>
-                                  </form>
-                                  <form action={moveChapterAction}>
-                                    <input type="hidden" name="chapterId" value={c.id} />
-                                    <input type="hidden" name="dir" value="down" />
-                                    <SubmitButton className="btn btn-ghost btn-sm">▼</SubmitButton>
-                                  </form>
-                                  <form action={deleteChapterAction}>
-                                    <input type="hidden" name="chapterId" value={c.id} />
-                                    <SubmitButton className="btn btn-ghost btn-sm" confirm="حذف الجزء؟">حذف</SubmitButton>
-                                  </form>
-                                </div>
-                              ))}
-                              <form action={addChapterAction} className="row gap-6" style={{ alignItems: "end" }}>
+                        <details className="el-more">
+                          <summary>إعدادات إضافية<ChevronLeft size={14} aria-hidden /></summary>
+                          <div className="el-more-panel">
+                            <span className="sec-title">شرط فتح العنصر</span>
+                            <form action={setUnlockRuleAction} className="stack gap-6">
+                              <input type="hidden" name="scopeType" value="item" />
+                              <input type="hidden" name="scopeId" value={it.id} />
+                              <input type="hidden" name="courseId" value={course.id} />
+                              <input type="hidden" name="lectureId" value={lecture.id} />
+                              <label className="field"><span className="label">الشرط</span>
+                                <StyledSelect className="select" name="ruleType" defaultValue="none">
+                                  <option value="none">بلا شرط</option>
+                                  <option value="submission">بعد تسليم واجب</option>
+                                  <option value="score">بعد درجة</option>
+                                  <option value="date">من تاريخ</option>
+                                </StyledSelect>
+                              </label>
+                              <label className="field"><span className="label">التقييم</span>
+                                <StyledSelect className="select" name="assessmentId" defaultValue="">
+                                  <option value="">بدون</option>
+                                  {assessments.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
+                                </StyledSelect>
+                              </label>
+                              <label className="field"><span className="label">أقل نسبة</span>
+                                <input className="input input-sm" name="minPercent" type="number" defaultValue={60} min={0} max={100} />
+                              </label>
+                              <label className="field"><span className="label">التاريخ</span><DateField name="date" placeholder="اختار تاريخ" /></label>
+                              <SubmitButton className="btn btn-outline btn-sm">تطبيق الشرط</SubmitButton>
+                            </form>
+                            {(it.type === "video_youtube" || it.type === "video_file") ? (
+                              <div className="stack gap-8" style={{ borderTop: "1px solid var(--line)", paddingTop: 10 }}>
+                                <span className="sec-title">أجزاء الفيديو ({ar(chaptersOf(it.id).length)})</span>
+                                {chaptersOf(it.id).length === 0 ? <span className="xs muted">مفيش أجزاء — النقط مش هتظهر على الشريط.</span> : null}
+                                {chaptersOf(it.id).map((c) => (
+                                  <div key={c.id} className="row gap-6" style={{ alignItems: "center" }}>
+                                    <span className="small" style={{ flex: 1 }}>{c.title} · {Math.floor(Number(c.start_sec) / 60)}:{String(Number(c.start_sec) % 60).padStart(2, "0")}</span>
+                                    <form action={moveChapterAction}>
+                                      <input type="hidden" name="chapterId" value={c.id} />
+                                      <input type="hidden" name="dir" value="up" />
+                                      <SubmitButton className="btn btn-ghost btn-sm">▲</SubmitButton>
+                                    </form>
+                                    <form action={moveChapterAction}>
+                                      <input type="hidden" name="chapterId" value={c.id} />
+                                      <input type="hidden" name="dir" value="down" />
+                                      <SubmitButton className="btn btn-ghost btn-sm">▼</SubmitButton>
+                                    </form>
+                                    <form action={deleteChapterAction}>
+                                      <input type="hidden" name="chapterId" value={c.id} />
+                                      <SubmitButton className="btn btn-ghost btn-sm" confirm="حذف الجزء؟">حذف</SubmitButton>
+                                    </form>
+                                  </div>
+                                ))}
+                                <form action={addChapterAction} className="row gap-6" style={{ alignItems: "end" }}>
+                                  <input type="hidden" name="itemId" value={it.id} />
+                                  <label className="field" style={{ flex: 2 }}><span className="label">اسم الجزء</span><input className="input input-sm" name="title" placeholder="مثال: أنواع الواو" /></label>
+                                  <label className="field" style={{ flex: 1 }}><span className="label">الوقت</span><input className="input input-sm" name="start" placeholder="37:26" /></label>
+                                  <SubmitButton className="btn btn-outline btn-sm">إضافة جزء</SubmitButton>
+                                </form>
+                              </div>
+                            ) : null}
+                            {it.type === "assessment" ? (
+                              <form action={toggleItemGateAction} className="stack gap-6" style={{ borderTop: "1px solid var(--line)", paddingTop: 10 }}>
                                 <input type="hidden" name="itemId" value={it.id} />
-                                <label className="field" style={{ flex: 2 }}><span className="label">اسم الجزء</span><input className="input input-sm" name="title" placeholder="مثال: أنواع الواو" /></label>
-                                <label className="field" style={{ flex: 1 }}><span className="label">الوقت</span><input className="input input-sm" name="start" placeholder="37:26" /></label>
-                                <SubmitButton className="btn btn-outline btn-sm">إضافة جزء</SubmitButton>
+                                <input type="hidden" name="next" value={Number(it.gate_next ?? 0) === 1 ? "0" : "1"} />
+                                <span className="sec-title">قفل اللي بعده</span>
+                                <span className="xs muted">{Number(it.gate_next ?? 0) === 1 ? "العنصر اللي بعده مقفول لحد ما الطالب يخلص ده." : "الطالب يقدر يفتح اللي بعده من غير ما يخلص ده."}</span>
+                                <SubmitButton className={`btn btn-sm ${Number(it.gate_next ?? 0) === 1 ? "btn-primary" : "btn-outline"}`}>
+                                  {Number(it.gate_next ?? 0) === 1 ? "بيقفل اللي بعده لحد ما يخلصه ✓" : "اقفل اللي بعده لحد ما يخلصه"}
+                                </SubmitButton>
                               </form>
-                            </div>
-                          </details>
-                        ) : null}
-                        {it.type === "assessment" ? (
-                          <form action={toggleItemGateAction}>
-                            <input type="hidden" name="itemId" value={it.id} />
-                            <input type="hidden" name="next" value={Number(it.gate_next ?? 0) === 1 ? "0" : "1"} />
-                            <SubmitButton className={`btn btn-sm ${Number(it.gate_next ?? 0) === 1 ? "btn-primary" : "btn-outline"}`}>
-                              {Number(it.gate_next ?? 0) === 1 ? "بيقفل اللي بعده لحد ما يخلصه ✓" : "اقفل اللي بعده لحد ما يخلصه"}
-                            </SubmitButton>
-                          </form>
-                        ) : null}
-                        <form action={deleteItemAction}>
-                          <input type="hidden" name="itemId" value={it.id} />
-                          <SubmitButton className="btn btn-ghost btn-sm" confirm="حذف العنصر؟">حذف</SubmitButton>
-                        </form>
+                            ) : null}
+                            <form action={deleteItemAction} className="stack gap-6" style={{ borderTop: "1px solid var(--line)", paddingTop: 10 }}>
+                              <input type="hidden" name="itemId" value={it.id} />
+                              <span className="sec-title">حذف العنصر</span>
+                              <span className="xs muted">بيتحذف من المحاضرة نهائي.</span>
+                              <SubmitButton className="btn btn-outline btn-sm" confirm="حذف العنصر؟ مش هيرجع.">حذف العنصر</SubmitButton>
+                            </form>
+                          </div>
+                        </details>
                       </div>
                     </div>
                   );

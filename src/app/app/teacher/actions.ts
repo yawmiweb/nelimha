@@ -28,6 +28,12 @@ function courseOrThrow(courseId: string) {
   return course;
 }
 
+/** بيحدّث وقت آخر تعديل على المحاضرة — ده اللي بيتعرض للمدرس كحالة حفظ. */
+function touchLecture(lectureId: string) {
+  if (!lectureId) return;
+  run(`UPDATE lectures SET updated_at = ? WHERE id = ?`, nowIso(), lectureId);
+}
+
 /* ---------- الكورسات ---------- */
 export async function createCourseAction(formData: FormData) {
   const user = await teacherUser();
@@ -137,8 +143,70 @@ export async function addSectionAction(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim() || "قسم جديد";
   const pos = (get<any>(`SELECT MAX(position) p FROM lecture_sections WHERE lecture_id = ?`, lectureId)?.p ?? 0) + 1;
   run(`INSERT INTO lecture_sections (id, lecture_id, title, position, is_visible) VALUES (?,?,?,?,1)`, id("sec"), lectureId, title, pos);
+  touchLecture(lectureId);
   revalidatePath(`/app/teacher/lectures/${lectureId}`);
   redirect(`/app/teacher/lectures/${lectureId}?saved=1`);
+}
+
+async function sectionForEdit(sectionId: string) {
+  const user = await teacherUser();
+  const row = get<any>(`SELECT s.*, u.course_id FROM lecture_sections s JOIN lectures l ON l.id = s.lecture_id
+     JOIN course_units u ON u.id = l.unit_id WHERE s.id = ?`, sectionId);
+  if (!row) throw new AppError("القسم غير موجود", 404);
+  assertCourseManager(user, courseOrThrow(row.course_id), "content");
+  return row;
+}
+
+/** إعادة تسمية قسم. */
+export async function renameSectionAction(formData: FormData) {
+  const sectionId = String(formData.get("sectionId") ?? "");
+  const row = await sectionForEdit(sectionId);
+  const title = String(formData.get("title") ?? "").trim();
+  if (!title) redirect(`/app/teacher/lectures/${row.lecture_id}?error=${encodeURIComponent("اكتب اسم القسم")}`);
+  run(`UPDATE lecture_sections SET title = ? WHERE id = ?`, title, sectionId);
+  touchLecture(row.lecture_id);
+  revalidatePath(`/app/teacher/lectures/${row.lecture_id}`);
+  redirect(`/app/teacher/lectures/${row.lecture_id}?saved=1`);
+}
+
+/** ترتيب الأقسام: فوق/تحت. */
+export async function moveSectionAction(formData: FormData) {
+  const sectionId = String(formData.get("sectionId") ?? "");
+  const dir = String(formData.get("dir") ?? "up") === "down" ? 1 : -1;
+  const row = await sectionForEdit(sectionId);
+  const list = all<any>(`SELECT * FROM lecture_sections WHERE lecture_id = ? ORDER BY position, title`, row.lecture_id);
+  const idx = list.findIndex((s) => s.id === sectionId);
+  const swapWith = list[idx + dir];
+  if (swapWith) {
+    tx(() => {
+      run(`UPDATE lecture_sections SET position = ? WHERE id = ?`, Number(swapWith.position), row.id);
+      run(`UPDATE lecture_sections SET position = ? WHERE id = ?`, Number(row.position), swapWith.id);
+    });
+    touchLecture(row.lecture_id);
+  }
+  revalidatePath(`/app/teacher/lectures/${row.lecture_id}`);
+  redirect(`/app/teacher/lectures/${row.lecture_id}?saved=1`);
+}
+
+/** حذف قسم. لو فيه عناصر لازم يتأكد بالحقل force، والعناصر بتتحذف معاه. */
+export async function deleteSectionAction(formData: FormData) {
+  const sectionId = String(formData.get("sectionId") ?? "");
+  const row = await sectionForEdit(sectionId);
+  const items = all<any>(`SELECT id FROM content_items WHERE section_id = ?`, sectionId);
+  const force = String(formData.get("force") ?? "") === "1";
+  if (items.length > 0 && !force) {
+    redirect(`/app/teacher/lectures/${row.lecture_id}?error=${encodeURIComponent("القسم فيه عناصر — أكّد الحذف من إعدادات القسم")}`);
+  }
+  tx(() => {
+    for (const it of items) {
+      run(`DELETE FROM lecture_nodes WHERE lecture_id = ? AND content_item_id = ?`, row.lecture_id, it.id);
+      run(`DELETE FROM content_items WHERE id = ?`, it.id);
+    }
+    run(`DELETE FROM lecture_sections WHERE id = ?`, sectionId);
+  });
+  touchLecture(row.lecture_id);
+  revalidatePath(`/app/teacher/lectures/${row.lecture_id}`);
+  redirect(`/app/teacher/lectures/${row.lecture_id}?saved=1`);
 }
 
 export async function toggleLecturePublishAction(formData: FormData) {
@@ -252,6 +320,7 @@ export async function toggleItemGateAction(formData: FormData) {
   const course = courseOrThrow(String(unit?.course_id ?? ""));
   assertCourseManager(user, course, "content");
   run(`UPDATE lecture_nodes SET unlocks_next = ? WHERE lecture_id = ? AND content_item_id = ?`, next, lecture.id, itemId);
+  touchLecture(lecture.id);
   revalidatePath(`/app/teacher/lectures/${lecture.id}`);
   redirect(`/app/teacher/lectures/${lecture.id}?saved=1`);
 }
@@ -293,6 +362,7 @@ export async function addChapterAction(formData: FormData) {
   const pos = Number(get<any>(`SELECT MAX(position) p FROM video_chapters WHERE content_item_id = ?`, itemId)?.p ?? 0) + 1;
   run(`INSERT INTO video_chapters (id, content_item_id, title, start_sec, end_sec, position) VALUES (?,?,?,?,NULL,?)`,
     id("chp"), itemId, title, start, pos);
+  touchLecture(lecture.id);
   revalidatePath(`/app/teacher/lectures/${lecture.id}`);
   redirect(`/app/teacher/lectures/${lecture.id}?saved=1`);
 }
@@ -303,6 +373,7 @@ export async function deleteChapterAction(formData: FormData) {
   if (!row) throw new AppError("الجزء غير موجود", 404);
   const { lecture } = await chapterItem(String(row.content_item_id));
   run(`DELETE FROM video_chapters WHERE id = ?`, chapterId);
+  touchLecture(lecture.id);
   revalidatePath(`/app/teacher/lectures/${lecture.id}`);
   redirect(`/app/teacher/lectures/${lecture.id}?saved=1`);
 }
@@ -321,6 +392,7 @@ export async function moveChapterAction(formData: FormData) {
       run(`UPDATE video_chapters SET position = ? WHERE id = ?`, Number(swapWith.position), row.id);
       run(`UPDATE video_chapters SET position = ? WHERE id = ?`, Number(row.position), swapWith.id);
     });
+    touchLecture(lecture.id);
   }
   revalidatePath(`/app/teacher/lectures/${lecture.id}`);
   redirect(`/app/teacher/lectures/${lecture.id}?saved=1`);
@@ -333,7 +405,9 @@ export async function deleteItemAction(formData: FormData) {
      JOIN lectures l ON l.id = s.lecture_id JOIN course_units u ON u.id = l.unit_id WHERE i.id = ?`, itemId);
   if (!item) return;
   assertCourseManager(user, courseOrThrow(item.course_id), "content");
+  run(`DELETE FROM lecture_nodes WHERE lecture_id = ? AND content_item_id = ?`, item.lecture_id, itemId);
   run(`DELETE FROM content_items WHERE id = ?`, itemId);
+  touchLecture(item.lecture_id);
   revalidatePath(`/app/teacher/lectures/${item.lecture_id}`);
   redirect(`/app/teacher/lectures/${item.lecture_id}?saved=1`);
 }
@@ -359,6 +433,7 @@ export async function setUnlockRuleAction(formData: FormData) {
   else run(`UPDATE content_items SET unlock_rule_id = ? WHERE id = ?`, ruleId, scopeId);
   audit(user.id, "content.unlock_rule", scopeType, scopeId, { ruleType });
   const lectureId = String(formData.get("lectureId") ?? "");
+  touchLecture(lectureId);
   revalidatePath(`/app/teacher/lectures/${lectureId}`);
   redirect(`/app/teacher/lectures/${lectureId}?saved=1`);
 }

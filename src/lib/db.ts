@@ -226,6 +226,8 @@ function ensureColumns() {
   try { pipeline([{ sql: "ALTER TABLE money_settings ADD COLUMN payout_day INTEGER", params: [] }]); } catch {}
   try { pipeline([{ sql: "ALTER TABLE lecture_nodes ADD COLUMN unlocks_next INTEGER NOT NULL DEFAULT 1", params: [] }]); } catch {}
   try { pipeline([{ sql: "ALTER TABLE lectures ADD COLUMN open_all INTEGER NOT NULL DEFAULT 0", params: [] }]); } catch {}
+  // آخر مرة اتعدّل فيها محتوى المحاضرة — بيظهر للمدرس كحالة حفظ.
+  try { pipeline([{ sql: "ALTER TABLE lectures ADD COLUMN updated_at TEXT", params: [] }]); } catch {}
   try { pipeline([{ sql: "ALTER TABLE verification_requests ADD COLUMN document_asset_id TEXT", params: [] }]); } catch {}
   // مسار الملف في التخزين الدائم (B2). NULL للملفات القديمة اللي كانت على القرص بس.
   try { pipeline([{ sql: "ALTER TABLE media_assets ADD COLUMN storage_key TEXT", params: [] }]); } catch {}
