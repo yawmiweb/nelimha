@@ -2076,3 +2076,31 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 .pp-jump-fwd { inset-inline-end: 18%; }
 .pp-jump-back { inset-inline-start: 18%; }
 @media (max-width: 640px) { .pp { border-radius: var(--r); } .pp-bar { padding: 8px 10px 10px; } .pp-btn { width: 40px; height: 40px; } .pp-vol { display: none; } .pp-time { font-size: .7rem; } }
+
+/* صفحة المحاضرة: رأس بالعنوان ورقم المحاضرة، خريطة المحتوى بنفس كارت الكورس، والسابق/التالي على الأطراف */
+.lec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.lec-kicker { display: inline-block; font-size: .72rem; font-weight: 700; color: #6B3FE0; background: #F4EEFF; border-radius: 999px; padding: 3px 10px; }
+.lec-head .lec-title { margin: 8px 0 6px; }
+.lec-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lec-now { font-size: .82rem; font-weight: 700; color: var(--ink, #2B2320); }
+.lec-stage { display: block; }
+.lec-map { margin-top: 18px; background: var(--surface, #fff); border: 1px solid #EFE7DB; border-radius: 16px; padding: 14px; }
+.lec-map-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.lec-map-title { display: flex; flex-direction: column; gap: 2px; }
+.lec-map-kicker { font-size: .7rem; color: var(--muted); }
+.lec-map-title h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+.lec-map-progress { display: flex; align-items: center; gap: 6px; }
+.lec-map-count { font-size: .78rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #6B3FE0; }
+.lec-map-label { font-size: .7rem; color: var(--muted); }
+.lec-meter { width: 74px; height: 6px; border-radius: 999px; background: #F0E9DE; overflow: hidden; display: inline-block; }
+.lec-meter > span { display: block; height: 100%; background: var(--primary, #8859FF); border-radius: 999px; }
+.nrow.is-current { border-color: #D9CBFF; background: #FBF7FF; box-shadow: 0 0 0 3px rgba(136, 89, 255, .08); }
+.nrow-now { font-size: 10.5px; font-weight: 800; color: #5B32C4; background: #F4EEFF; border-radius: 999px; padding: 2px 8px; }
+.lec-nav { display: flex; align-items: stretch; justify-content: space-between; gap: 10px; margin-top: 18px; }
+.lec-nav-gap { flex: 1 1 auto; }
+.lec-nav-btn { display: inline-flex; align-items: center; gap: 8px; max-width: 47%; padding: 9px 12px; border-radius: 12px; border: 1px solid #E7DFD2; background: #fff; color: inherit; text-decoration: none; }
+.lec-nav-btn.is-next { border-color: #D9CBFF; background: #F7F2FF; }
+.lec-nav-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.lec-nav-kicker { font-size: .66rem; color: var(--muted); }
+.lec-nav-title { font-size: .8rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) { .lec-map { padding: 12px; border-radius: 14px; } .lec-nav-btn { max-width: 49%; } .lec-map-progress { gap: 4px; } .lec-meter { width: 56px; } }

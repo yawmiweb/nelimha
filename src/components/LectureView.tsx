@@ -1,29 +1,31 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, FileText, Lock, PlayCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, FileText, Lock } from "lucide-react";
 import { Alert } from "@/components/ui";
 import { VideoPlayer } from "@/components/VideoPlayer";
 import { PlatformPlayer } from "@/components/PlatformPlayer";
 import { PdfViewer } from "@/components/PdfViewer";
+import { NodeRows } from "@/components/NodeRows";
 import { Protected } from "@/components/Protect";
+import type { LNode } from "@/lib/nodes";
 
-export type LecturePartItem = { id: string; title: string; type: string; done: boolean };
-export type LecturePartData = { key: string; title: string; items: LecturePartItem[] };
+export type NavItem = { id: string; title: string; href: string };
 
 export interface LectureViewProps {
   item: any;
   course: any;
   lecture: any;
+  lectureNumber: number;
   section: any;
   payload: any;
   chapters: any[];
   completion: any;
   locked: boolean;
   reasons: string[];
-  siblings: LecturePartItem[];
-  parts?: LecturePartData[];
-  activePart?: string;
-  examItems?: LecturePartItem[];
-  emptyPart?: boolean;
+  prev: NavItem | null;
+  next: NavItem | null;
+  tree: LNode[];
+  doneCount: number;
+  totalCount: number;
   watermark: string;
   preview?: boolean;
   courseHref: string;
@@ -37,61 +39,34 @@ const TYPE_LABEL: Record<string, string> = {
 
 export function LectureView(props: LectureViewProps) {
   const {
-    item, course, lecture, section, payload, chapters, completion, locked, reasons,
-    siblings, parts, activePart, examItems, emptyPart, watermark, preview, courseHref, pages,
+    item, course, lecture, lectureNumber, payload, chapters, completion, locked, reasons,
+    prev, next, tree, doneCount, totalCount, watermark, preview, courseHref, pages,
   } = props;
-  const idx = siblings.findIndex((s) => s.id === item.id);
-  const prev = idx > 0 ? siblings[idx - 1] : null;
-  const next = idx >= 0 && idx < siblings.length - 1 ? siblings[idx + 1] : null;
   const href = (id: string) => (preview ? `/app/teacher/preview/lecture/${id}` : `/app/student/items/${id}`);
-  const baseHref = preview ? `/app/teacher/preview/lecture/${item.id}` : `/app/student/items/${item.id}`;
-  const tabs = (parts ?? []).filter((p) => p.key !== "exam");
-  const activeTitle = tabs.find((p) => p.key === activePart)?.title ?? "الشرح";
+  const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
 
   return (
     <div className="lec">
-      <div className="lec-top">
-        <nav className="crumbs" aria-label="مسار المحاضرة">
-          <Link href={courseHref}>{course.title}</Link>
-          <ChevronLeft size={13} />
-          <span>{lecture.title}</span>
-        </nav>
-        <div className="lec-titlebar">
-          <h1 className="lec-title">{emptyPart ? `${lecture.title} — ${activeTitle}` : item.title}</h1>
+      <nav className="crumbs" aria-label="مسار المحاضرة">
+        <Link href={courseHref}>{course.title}</Link>
+        <ChevronLeft size={13} />
+        <span>{lecture.title}</span>
+      </nav>
+
+      <header className="lec-head">
+        <div className="lec-head-main">
+          <span className="lec-kicker">المحاضرة {lectureNumber}</span>
+          <h1 className="lec-title">{lecture.title}</h1>
           <div className="lec-meta">
-            {!emptyPart ? <span className="pill-soft">{TYPE_LABEL[item.type] ?? "محتوى"}</span> : null}
-            {!emptyPart && item.duration_sec ? <span className="pill-soft">{Math.round(item.duration_sec / 60)} دقيقة</span> : null}
-            {!emptyPart && chapters.length ? <span className="pill-soft">{chapters.length} فصول</span> : null}
-            {completion && !emptyPart ? <span className="pill-ok"><Check size={12} /> تم تسجيل تقدمك</span> : null}
+            <span className="lec-now">{item.title}</span>
+            <span className="pill-soft">{TYPE_LABEL[item.type] ?? "محتوى"}</span>
+            {item.duration_sec ? <span className="pill-soft">{Math.round(item.duration_sec / 60)} دقيقة</span> : null}
+            {completion ? <span className="pill-ok"><Check size={12} /> تم تسجيل تقدمك</span> : null}
           </div>
         </div>
-      </div>
+      </header>
 
-      {tabs.length > 1 ? (
-        <div className="lec-parts" role="tablist" aria-label="أجزاء المحاضرة">
-          {tabs.map((p) => {
-            const first = p.items[0];
-            const to = first ? href(first.id) : `${baseHref}?part=${p.key}`;
-            return (
-              <Link key={p.key} href={to} className={`lec-part ${activePart === p.key ? "on" : ""}`} role="tab" aria-selected={activePart === p.key}>
-                <span className="lec-part-name">{p.title}</span>
-                <span className="lec-part-count">{p.items.length}</span>
-              </Link>
-            );
-          })}
-        </div>
-      ) : null}
-
-      {emptyPart ? (
-        <div className="lec-note lec-empty">
-          <p className="strong">المحاضرة دي فيها جزء «{activeTitle}» لسه مفيش.</p>
-          <p className="small muted">
-            {activePart === "solve"
-              ? "المدرس نزّل الشرح بس لحد دلوقتي، والحل بينزل بعد كده."
-              : "المدرس لسه ما نزّلش محتوى في الجزء ده."}
-          </p>
-        </div>
-      ) : locked ? (
+      {locked ? (
         <div className="lec-lock">
           <div className="row gap-8"><Lock size={17} color="#6a3fd6" /><span className="strong">المحتوى ده مقفول</span></div>
           <ul className="lec-lock-list">
@@ -100,7 +75,7 @@ export function LectureView(props: LectureViewProps) {
           <Link href={courseHref} className="btn btn-primary btn-sm">شوف شروط الفتح في الكورس</Link>
         </div>
       ) : (
-        <>
+        <div className="lec-stage">
           {item.type === "video_youtube" ? (
             <Protected watermark={watermark} label="الفيديو محمي" note={false}>
               <VideoPlayer kind="youtube" videoId={payload.video_id} chapters={chapters} itemId={item.id} initialPosition={completion?.position_sec ?? 0} />
@@ -133,40 +108,40 @@ export function LectureView(props: LectureViewProps) {
               <a className="btn btn-primary btn-sm" href={payload.url} target="_blank" rel="noreferrer" style={{ marginTop: 8 }}><FileText size={15} /> فتح الرابط</a>
             </div>
           ) : null}
-        </>
+        </div>
       )}
 
-      {siblings.length > 1 ? (
-        <section className="lec-steps-wrap">
-          <div className="lec-steps-head">
-            <span className="small strong">جوّه «{activeTitle}»</span>
-            <span className="xs muted" dir="ltr">{siblings.filter((s) => s.done).length}/{siblings.length}</span>
+      {tree.length ? (
+        <section className="lec-map" aria-label="محتويات المحاضرة">
+          <div className="lec-map-head">
+            <div className="lec-map-title">
+              <span className="lec-map-kicker">جوّه المحاضرة</span>
+              <h2>المحتوى</h2>
+            </div>
+            <div className="lec-map-progress">
+              <span className="lec-map-count" dir="ltr">{doneCount}/{totalCount}</span>
+              <span className="lec-map-label">خلصت</span>
+              <span className="lec-meter" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
+            </div>
           </div>
-          <div className="lec-steps">
-            {siblings.map((s, i) => (
-              <Link key={s.id} href={href(s.id)} className={`step ${s.id === item.id ? "step-now" : ""} ${s.done ? "step-done" : ""}`}>
-                <span className="step-num">{s.done ? <Check size={12} /> : i + 1}</span>
-                <span className="step-title">{s.title}</span>
-                <span className="step-type">{s.type.startsWith("video") ? <PlayCircle size={13} /> : <FileText size={13} />}</span>
-              </Link>
-            ))}
-          </div>
+          <NodeRows nodes={tree} currentId={item.id} />
         </section>
       ) : null}
 
-      {examItems && examItems.length ? (
-        <div className="lec-exam">
-          <span className="small strong">امتحان المحاضرة</span>
-          {examItems.map((e) => (
-            <Link key={e.id} href={href(e.id)} className="btn btn-outline btn-sm">{e.title} <ArrowLeft size={14} /></Link>
-          ))}
-        </div>
-      ) : null}
-
-      <div className="lec-nav">
-        {prev ? <Link href={href(prev.id)} className="btn btn-outline btn-sm"><ArrowRight size={14} /> السابق</Link> : <span />}
-        {next ? <Link href={href(next.id)} className="btn btn-primary btn-sm">التالي <ArrowLeft size={14} /></Link> : null}
-      </div>
+      <nav className="lec-nav" aria-label="التنقل بين المحتوى">
+        {prev ? (
+          <Link href={prev.href} className="lec-nav-btn is-prev">
+            <ArrowRight size={15} />
+            <span className="lec-nav-text"><span className="lec-nav-kicker">السابق</span><span className="lec-nav-title">{prev.title}</span></span>
+          </Link>
+        ) : <span className="lec-nav-gap" />}
+        {next ? (
+          <Link href={next.href} className="lec-nav-btn is-next">
+            <span className="lec-nav-text"><span className="lec-nav-kicker">التالي</span><span className="lec-nav-title">{next.title}</span></span>
+            <ArrowLeft size={15} />
+          </Link>
+        ) : null}
+      </nav>
 
       <p className="xs muted lec-foot">يُسجَّل موضع المشاهدة تلقائيًا. فتح الفيديو لا يعني إكماله.</p>
     </div>

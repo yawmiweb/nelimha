@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { getAsset, requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
-import { LectureView } from "@/components/LectureView";
+import { LectureView, type NavItem } from "@/components/LectureView";
+import { lectureTree, type LNode } from "@/lib/nodes";
 import { PreviewBar } from "@/components/PreviewBar";
 
 export default async function PreviewLecture({ params }: { params: Promise<{ id: string }> }) {
@@ -17,11 +18,23 @@ export default async function PreviewLecture({ params }: { params: Promise<{ id:
   if (course.teacher_user_id !== user.id && user.primary_role !== "admin") notFound();
   const payload = (() => { try { return JSON.parse(item.payload_json); } catch { return {}; } })();
   const chapters = all<any>(`SELECT * FROM video_chapters WHERE content_item_id = ? ORDER BY position`, item.id);
-  const siblings = all<any>(
-    `SELECT ci.id, ci.title, ci.type, 0 AS done FROM content_items ci
-     JOIN lecture_sections ls ON ls.id = ci.section_id WHERE ls.lecture_id = ? AND ci.is_visible = 1
-     ORDER BY ls.position, ci.position`, lecture.id
+  const tree = lectureTree(lecture.id, null);
+  const leaves: LNode[] = [];
+  const walk = (nodes: LNode[]) => nodes.forEach((n) => (n.children?.length ? walk(n.children) : leaves.push(n)));
+  walk(tree);
+  const navItem = (n: LNode): NavItem => ({
+    id: n.content_item_id ?? n.id,
+    title: n.title,
+    href: n.assessment_id ? `/app/student/assessments/${n.assessment_id}` : `/app/student/items/${n.content_item_id}`,
+  });
+  const pos = leaves.findIndex((n) => n.content_item_id === item.id);
+  const prev = pos > 0 ? navItem(leaves[pos - 1]) : null;
+  const next = pos >= 0 && pos < leaves.length - 1 ? navItem(leaves[pos + 1]) : null;
+  const ordered = all<any>(
+    `SELECT l.id FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE u.course_id = ? ORDER BY u.position, l.position, l.id`,
+    course.id
   );
+  const lectureNumber = Math.max(1, ordered.findIndex((r) => r.id === lecture.id) + 1);
   const asset = item.media_asset_id ? getAsset(item.media_asset_id) : null;
   return (
     <>
@@ -37,7 +50,12 @@ export default async function PreviewLecture({ params }: { params: Promise<{ id:
           completion={null}
           locked={false}
           reasons={[]}
-          siblings={siblings}
+          lectureNumber={lectureNumber}
+          prev={prev}
+          next={next}
+          tree={tree}
+          doneCount={leaves.filter((n) => n.done).length}
+          totalCount={leaves.length}
           watermark={`معاينة · ${user.full_name}`}
           preview
           courseHref={`/app/teacher/preview/course/${course.id}`}

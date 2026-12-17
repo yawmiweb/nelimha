@@ -39,7 +39,7 @@ function metaText(n: LNode, dur: string | null) {
   return bits.join(" · ");
 }
 
-export function NodeRows({ nodes, depth = 0 }: { nodes: LNode[]; depth?: number }) {
+export function NodeRows({ nodes, depth = 0, currentId }: { nodes: LNode[]; depth?: number; currentId?: string | null }) {
   return (
     <div className={`nrows${depth > 0 ? " nrows-sub" : ""}`}>
       {nodes.map((n) => {
@@ -47,7 +47,7 @@ export function NodeRows({ nodes, depth = 0 }: { nodes: LNode[]; depth?: number 
         const isSection = n.type === "section";
         const dur = fmtMin(n.meta?.duration_sec);
         return (
-          <details key={n.id} className={`nrow t-${n.type}${n.locked ? " is-locked" : ""}${n.done ? " is-done" : ""}`}>
+          <details key={n.id} className={`nrow t-${n.type}${n.locked ? " is-locked" : ""}${n.done ? " is-done" : ""}${currentId && n.content_item_id === currentId ? " is-current" : ""}`}>
             <summary className="nrow-head">
               <span className="nrow-ico"><Icon size={15} /></span>
               <span className="nrow-main">
@@ -57,6 +57,7 @@ export function NodeRows({ nodes, depth = 0 }: { nodes: LNode[]; depth?: number 
                 </span>
               </span>
               <span className="nrow-side">
+                {currentId && n.content_item_id === currentId ? <span className="nrow-now">إنت هنا</span> : null}
                 {n.done ? <Check size={13} className="nrow-done" /> : null}
                 {isSection ? <ChevronDown size={14} className="nrow-chev" />
                   : n.locked ? null : (
@@ -68,7 +69,7 @@ export function NodeRows({ nodes, depth = 0 }: { nodes: LNode[]; depth?: number 
             </summary>
             <div className="nrow-body">
               {isSection ? (
-                n.children.length ? <NodeRows nodes={n.children} depth={depth + 1} />
+                n.children.length ? <NodeRows nodes={n.children} depth={depth + 1} currentId={currentId} />
                   : <p className="nrow-empty">القسم ده لسه فاضي.</p>
               ) : n.locked ? (
                 <p className="nrow-lockednote"><Lock size={12} /> {n.reason}</p>

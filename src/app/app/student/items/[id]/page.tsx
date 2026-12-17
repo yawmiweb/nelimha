@@ -2,19 +2,11 @@ import { notFound, redirect } from "next/navigation";
 import { canAccessCourseContent, coursePermissions, getAsset, getCourseRow, requireUser } from "@/lib/access";
 import { buildAccessContext, evaluateRule, getRule } from "@/lib/content";
 import { all, get } from "@/lib/db";
-import { LectureView } from "@/components/LectureView";
+import { LectureView, type NavItem } from "@/components/LectureView";
+import { lectureTree, type LNode } from "@/lib/nodes";
 
-export type LecturePart = { key: string; title: string; items: { id: string; title: string; type: string; done: boolean }[] };
-
-function partKeyOf(sectionTitle: string) {
-  if (/امتحان|اختبار/.test(sectionTitle)) return "exam";
-  if (/حل|تطبيق|تمارين|واجب/.test(sectionTitle)) return "solve";
-  return "explain";
-}
-
-export default async function StudentItemPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
+export default async function StudentItemPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const sp = await searchParams;
   const user = await requireUser(`/app/student/items/${id}`);
   const item = get<any>(`SELECT * FROM content_items WHERE id = ?`, id);
   if (!item) notFound();
@@ -34,23 +26,24 @@ export default async function StudentItemPage({ params, searchParams }: { params
   const chapters = all<any>(`SELECT * FROM video_chapters WHERE content_item_id = ? ORDER BY position`, item.id);
   const completion = get<any>(`SELECT * FROM content_completions WHERE user_id = ? AND content_item_id = ?`, user.id, item.id);
 
-  const rows = all<any>(
-    `SELECT ci.id, ci.title, ci.type, ls.title AS section_title, ls.position AS section_pos,
-       (SELECT COUNT(*) FROM content_completions cc WHERE cc.user_id = ? AND cc.content_item_id = ci.id) AS done
-     FROM content_items ci JOIN lecture_sections ls ON ls.id = ci.section_id
-     WHERE ls.lecture_id = ? AND ls.is_visible = 1 AND ci.is_visible = 1
-     ORDER BY ls.position, ci.position`, user.id, lecture.id
+  const tree = lectureTree(lecture.id, user.id);
+  const leaves: LNode[] = [];
+  const walk = (nodes: LNode[]) => nodes.forEach((n) => (n.children?.length ? walk(n.children) : leaves.push(n)));
+  walk(tree);
+  const navItem = (n: LNode): NavItem => ({
+    id: n.content_item_id ?? n.id,
+    title: n.title,
+    href: n.assessment_id ? `/app/student/assessments/${n.assessment_id}` : `/app/student/items/${n.content_item_id}`,
+  });
+  const pos = leaves.findIndex((n) => n.content_item_id === item.id);
+  const prev = pos > 0 ? navItem(leaves[pos - 1]) : null;
+  const next = pos >= 0 && pos < leaves.length - 1 ? navItem(leaves[pos + 1]) : null;
+  const ordered = all<any>(
+    `SELECT l.id FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE u.course_id = ? ORDER BY u.position, l.position, l.id`,
+    course.id
   );
-  const flat = rows.map((r) => ({ id: r.id, title: r.title, type: r.type, done: !!r.done, part: partKeyOf(String(r.section_title ?? "")) }));
-  const parts: LecturePart[] = [
-    { key: "explain", title: "الشرح", items: flat.filter((r) => r.part === "explain") },
-    { key: "solve", title: "الحل", items: flat.filter((r) => r.part === "solve") },
-    { key: "exam", title: "الامتحان", items: flat.filter((r) => r.part === "exam") },
-  ];
-  const activePart = sp.part && parts.some((p) => p.key === sp.part) ? sp.part : (flat.find((r) => r.id === item.id)?.part ?? "explain");
-  const activeItems = parts.find((p) => p.key === activePart)?.items ?? [];
-  const siblings = activeItems.map((r) => ({ id: r.id, title: r.title, type: r.type, done: r.done }));
-  const examItems = parts.find((p) => p.key === "exam")?.items ?? [];
+  const lectureNumber = Math.max(1, ordered.findIndex((r) => r.id === lecture.id) + 1);
+  const doneCount = leaves.filter((n) => n.done).length;
 
   const watermark = `${user.full_name} · ${user.phone ?? ""}`;
   const asset = item.media_asset_id ? getAsset(item.media_asset_id) : null;
@@ -61,17 +54,18 @@ export default async function StudentItemPage({ params, searchParams }: { params
         item={item}
         course={course}
         lecture={lecture}
+        lectureNumber={lectureNumber}
         section={section}
         payload={payload}
         chapters={chapters}
         completion={completion}
         locked={!!res.locked}
         reasons={res.reasons ?? []}
-        siblings={siblings}
-        parts={parts}
-        activePart={activePart}
-        examItems={examItems}
-        emptyPart={activeItems.length === 0}
+        prev={prev}
+        next={next}
+        tree={tree}
+        doneCount={doneCount}
+        totalCount={leaves.length}
         watermark={watermark}
         courseHref={`/app/student/courses/${course.id}`}
         pages={asset?.page_count ?? undefined}
