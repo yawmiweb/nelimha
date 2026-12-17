@@ -96,7 +96,8 @@ export type StatsPayload = {
   breakdowns: Breakdown[];
 };
 
-const num = (n: number) => n.toLocaleString("ar-EG-u-nu-latn");
+// أرقام عربية-هندية زي باقي المنصة (كانت مفروضة لاتينية بالـ-u-nu-latn)
+const num = (n: number) => ar(n);
 const score = (avg: number | null | undefined) => (avg == null ? "—" : `${ar(Math.round(Number(avg)))}٪`);
 
 /* ===== جوهر الحساب لأي نطاق ===== */

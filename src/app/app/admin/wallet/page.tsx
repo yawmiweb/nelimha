@@ -96,7 +96,7 @@ export default async function AdminWallet() {
         </form>
       </SectionCard>
 
-      <SectionCard title={`التسوية والمستحقات · يوم الصرف ${payoutDay()}`}>
+      <SectionCard title={`التسوية والمستحقات · يوم الصرف ${ar(payoutDay())}`}>
         <form action={savePayoutDayAction} className="row gap-8" style={{ marginBottom: 14, flexWrap: "wrap" }}>
           <label className="field" style={{ maxWidth: 180 }}>
             <span className="label">يوم الصرف في الشهر</span>

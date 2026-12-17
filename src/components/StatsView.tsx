@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 import { PageHead, Empty, Progress } from "@/components/ui";
 import { StatTile } from "@/components/StatTile";
-import { label } from "@/lib/format";
+import { label, ar } from "@/lib/format";
 import { PERIOD_OPTIONS, type IconKey, type StatsPayload } from "@/lib/stats";
 
 const ICONS: Record<IconKey, React.ReactNode> = {
@@ -54,7 +54,7 @@ function Chart({ series }: { series: StatsPayload["series"][number] }) {
           <>
             <div className="stat-chart" dir="ltr">
               {series.bars.map((b, i) => (
-                <span key={i} className={`stat-bar ${b.value === 0 ? "zero" : ""}`} title={`${b.label}: ${b.value}`}>
+                <span key={i} className={`stat-bar ${b.value === 0 ? "zero" : ""}`} title={`${b.label}: ${ar(String(b.value))}`}>
                   <i style={{ height: `${Math.max(4, Math.round((b.value / max) * 100))}%` }} />
                 </span>
               ))}
@@ -117,7 +117,7 @@ export function StatsView({ data, base }: { data: StatsPayload; base: string }) 
                 {data.table.rows.map((r) => (
                   <tr key={r.title}>
                     <td className="strong">{r.href ? <Link href={r.href}>{r.title}</Link> : r.title}</td>
-                    {r.cells.map((c, i) => <td key={i} className="mono">{c}</td>)}
+                    {r.cells.map((c, i) => <td key={i} className="mono">{ar(String(c))}</td>)}
                   </tr>
                 ))}
               </tbody>
