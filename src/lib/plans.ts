@@ -21,7 +21,21 @@ export const FEATURE_LABEL: Record<string, string> = Object.fromEntries(FEATURES
 export interface PlanRow {
   id: string; name_ar: string; price_cents: number; duration_days: number | null;
   course_limit: number | null; student_limit: number | null; is_active: number;
-  position: number; note: string | null; created_at: string; updated_at: string;
+  position: number; note: string | null; discount_pct: number; cover_key: string | null;
+  created_at: string; updated_at: string;
+}
+
+/**
+ * الخصم نسبة مئوية بس، والسعر بيتحسب منها. التقريب لتحت لعدد صحيح من الجنيهات
+ * عشان الطالب ما يدفعش أكتر من النسبة، والمعروض هو المدفوع بالظبط.
+ * النسبة بتتحبس بين ٠ و٩٩ (١٠٠٪ معناها كورس مجاني، وده مساره التاني).
+ */
+export function planPrice(p: { price_cents: number; discount_pct?: number | null }) {
+  const base = Math.max(0, Math.round(p.price_cents / 100));
+  const pct = Math.min(99, Math.max(0, Math.round(Number(p.discount_pct ?? 0))));
+  if (!pct || base === 0) return { base, final: base, pct: 0, hasDiscount: false };
+  const final = Math.max(0, Math.floor((base * (100 - pct)) / 100));
+  return { base, final, pct, hasDiscount: final < base };
 }
 
 export interface PlanWithFeatures extends PlanRow { features: Record<string, boolean> }

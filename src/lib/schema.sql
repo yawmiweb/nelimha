@@ -648,6 +648,8 @@ CREATE TABLE IF NOT EXISTS plans (
   is_active INTEGER NOT NULL DEFAULT 1,
   position INTEGER NOT NULL DEFAULT 0,
   note TEXT,
+  discount_pct INTEGER NOT NULL DEFAULT 0, -- نسبة الخصم، ٠ = مفيش
+  cover_key TEXT,                          -- مفتاح الكوفر المرسوم بالكود
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );

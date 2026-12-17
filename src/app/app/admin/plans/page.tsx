@@ -3,7 +3,8 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { StyledSelect } from "@/components/StyledSelect";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
-import { FEATURES, listPlans, listPlanRequests, planHistory, seedPlans } from "@/lib/plans";
+import { FEATURES, listPlans, listPlanRequests, planHistory, planPrice, seedPlans } from "@/lib/plans";
+import { PLAN_COVERS } from "@/components/PlanCover";
 import { ar, countN } from "@/lib/format";
 import { deletePlanAction, grantPlanAction, rejectPlanRequestAction, removePlanAction, savePlanAction } from "./actions";
 
@@ -20,7 +21,7 @@ const DURATIONS = [
   { v: "forever", label: "دايم" },
 ];
 
-function planForm(plan?: { id: string; name_ar: string; price_cents: number; duration_days: number | null; course_limit: number | null; student_limit: number | null; is_active: number; features: Record<string, boolean> }) {
+function planForm(plan?: { id: string; name_ar: string; price_cents: number; duration_days: number | null; course_limit: number | null; student_limit: number | null; is_active: number; discount_pct: number; cover_key: string | null; features: Record<string, boolean> }) {
   return (
     <form action={savePlanAction} className="stack gap-12">
       {plan ? <input type="hidden" name="planId" value={plan.id} /> : null}
@@ -30,6 +31,15 @@ function planForm(plan?: { id: string; name_ar: string; price_cents: number; dur
         <label className="field"><span className="label">المدة (أيام — سيبها فاضية لدايم)</span><input className="input" name="days" inputMode="numeric" defaultValue={plan?.duration_days ?? ""} placeholder="٣٠" /></label>
         <label className="field"><span className="label">حد الكورسات (فاضي = بلا حد)</span><input className="input" name="courses" inputMode="numeric" defaultValue={plan?.course_limit ?? ""} /></label>
         <label className="field"><span className="label">حد الطلاب (فاضي = بلا حد)</span><input className="input" name="students" inputMode="numeric" defaultValue={plan?.student_limit ?? ""} /></label>
+        <label className="field"><span className="label">الخصم (٪ — من ٠ لـ ٩٩)</span>
+          <input className="input" name="discount" inputMode="numeric" defaultValue={String(plan?.discount_pct ?? 0)} />
+          <span className="xs muted">{plan ? (() => { const pr = planPrice(plan); return pr.hasDiscount ? `السعر المعروض: ${pr.final} جنيه بدل ${pr.base} جنيه` : "مفيش خصم"; })() : "السعر بيتحسب من النسبة، مش بيتكتب."}</span>
+        </label>
+        <label className="field"><span className="label">كوفر الخطة</span>
+          <StyledSelect className="select" name="cover" defaultValue={plan?.cover_key ?? "none"}>
+            {PLAN_COVERS.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+          </StyledSelect>
+        </label>
         <label className="field"><span className="label">ظاهرة للمدرسين</span>
           <span className="row gap-8" style={{ alignItems: "center" }}>
             <input type="checkbox" name="active" defaultChecked={(plan?.is_active ?? 1) === 1} /> <span className="small muted">تظهر في «خطتي»</span>

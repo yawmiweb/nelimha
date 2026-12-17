@@ -2,7 +2,8 @@ import { Alert, PageHead } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { get } from "@/lib/db";
-import { FEATURES, FEATURE_LABEL, listPlans, teacherPlan, seedPlans } from "@/lib/plans";
+import { FEATURES, FEATURE_LABEL, listPlans, planPrice, teacherPlan, seedPlans } from "@/lib/plans";
+import { PlanCover } from "@/components/PlanCover";
 import { ar } from "@/lib/format";
 import { requestPlanAction } from "./actions";
 
@@ -70,28 +71,47 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
       <div className="grid-2">
         {plans.map((p) => {
           const isCurrent = current.plan?.id === p.id && current.source === "granted";
+          const price = planPrice(p);
           return (
-            <section key={p.id} className="card card-pad stack gap-8">
-              <div className="row between">
-                <h3 style={{ fontSize: "1rem" }}>{p.name_ar}</h3>
-                <span className="badge">{egp(p.price_cents)}{p.duration_days ? ` / ${ar(p.duration_days)} يوم` : " · دايم"}</span>
+            <section key={p.id} className="plan-card">
+              <PlanCover coverKey={p.cover_key} />
+              <div className="plan-body">
+                <div className="row between" style={{ alignItems: "baseline" }}>
+                  <span className="plan-name">{p.name_ar}</span>
+                  <span className="xs muted">{p.duration_days ? `${ar(p.duration_days)} يوم` : "دايم"}</span>
+                </div>
+                <div className="plan-price">
+                  {price.hasDiscount ? (
+                    <>
+                      <span className="plan-price-old">{ar(price.base)} جنيه</span>
+                      <span className="plan-price-now">{ar(price.final)} جنيه</span>
+                      <span className="plan-chip">خصم {ar(price.pct)}٪</span>
+                    </>
+                  ) : (
+                    <span className="plan-price-now">{price.base === 0 ? "مجانية" : `${ar(price.base)} جنيه`}</span>
+                  )}
+                </div>
+                <div className="plan-limits">
+                  <span>الكورسات: {p.course_limit ? ar(p.course_limit) : "بلا حد"}</span>
+                  <span>الطلاب: {p.student_limit ? ar(p.student_limit) : "بلا حد"}</span>
+                </div>
+                <div className="plan-feats">
+                  {FEATURES.filter((f) => p.features[f.key]).map((f) => <span key={f.key}>· {FEATURE_LABEL[f.key]}</span>)}
+                  {FEATURES.every((f) => !p.features[f.key]) ? <span className="xs muted">مفيش ميزات إضافية</span> : null}
+                </div>
+                <div className="plan-actions">
+                  {isCurrent ? (
+                    <span className="plan-chip">خطتك الحالية</span>
+                  ) : openRequest ? (
+                    <span className="xs muted">عندك طلب مفتوح للإدارة.</span>
+                  ) : (
+                    <form action={requestPlanAction}>
+                      <input type="hidden" name="planId" value={p.id} />
+                      <SubmitButton className="btn btn-outline btn-sm">اطلب الاشتراك</SubmitButton>
+                    </form>
+                  )}
+                </div>
               </div>
-              <div className="small muted">
-                الكورسات: {p.course_limit ? ar(p.course_limit) : "بلا حد"} · الطلاب: {p.student_limit ? ar(p.student_limit) : "بلا حد"}
-              </div>
-              <div className="stack gap-4">
-                {FEATURES.filter((f) => p.features[f.key]).map((f) => <span key={f.key} className="small">· {FEATURE_LABEL[f.key]}</span>)}
-              </div>
-              {isCurrent ? (
-                <span className="badge badge-success" style={{ alignSelf: "flex-start" }}>خطتك الحالية</span>
-              ) : openRequest ? (
-                <span className="xs muted">عندك طلب مفتوح للإدارة.</span>
-              ) : (
-                <form action={requestPlanAction}>
-                  <input type="hidden" name="planId" value={p.id} />
-                  <SubmitButton className="btn btn-outline btn-sm">اطلب الاشتراك</SubmitButton>
-                </form>
-              )}
             </section>
           );
         })}

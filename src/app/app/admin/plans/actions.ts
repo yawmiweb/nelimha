@@ -27,16 +27,20 @@ export async function savePlanAction(formData: FormData) {
   const courses = num(formData.get("courses"));
   const students = num(formData.get("students"));
   const isActive = formData.get("active") ? 1 : 0;
+  // الخصم نسبة مئوية بس، ومحصورة بين ٠ و٩٩ (١٠٠٪ معناها مجاني وله مسار تاني).
+  const rawDiscount = num(formData.get("discount")) ?? 0;
+  const discount = Math.min(99, Math.max(0, Math.round(rawDiscount)));
+  const coverKey = String(formData.get("cover") ?? "none");
   const now = nowIso();
   let targetId = planId;
   if (planId) {
-    run(`UPDATE plans SET name_ar = ?, price_cents = ?, duration_days = ?, course_limit = ?, student_limit = ?, is_active = ?, updated_at = ? WHERE id = ?`,
-      name, Math.round(price * 100), days, courses, students, isActive, now, planId);
+    run(`UPDATE plans SET name_ar = ?, price_cents = ?, duration_days = ?, course_limit = ?, student_limit = ?, is_active = ?, discount_pct = ?, cover_key = ?, updated_at = ? WHERE id = ?`,
+      name, Math.round(price * 100), days, courses, students, isActive, discount, coverKey, now, planId);
   } else {
     targetId = id("plan");
     const pos = Number(get<{ p: number }>(`SELECT COALESCE(MAX(position), 0) + 1 AS p FROM plans`)?.p ?? 1);
-    run(`INSERT INTO plans (id, name_ar, price_cents, duration_days, course_limit, student_limit, is_active, position, created_at, updated_at)
-         VALUES (?,?,?,?,?,?,?,?,?,?)`, targetId, name, Math.round(price * 100), days, courses, students, isActive, pos, now, now);
+    run(`INSERT INTO plans (id, name_ar, price_cents, duration_days, course_limit, student_limit, is_active, discount_pct, cover_key, position, created_at, updated_at)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`, targetId, name, Math.round(price * 100), days, courses, students, isActive, discount, coverKey, pos, now, now);
   }
   for (const f of FEATURES) {
     const on = formData.get(`feat_${f.key}`) ? 1 : 0;
