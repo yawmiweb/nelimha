@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Money } from "./ui";
+import { planAllows } from "@/lib/plans";
 
 const PALETTES = [
   { c1: "#5b2ee0", c2: "#9b7bff" },
@@ -47,6 +48,7 @@ function CourseArt({ seed, glyph, index }: { seed: number; glyph: string; index:
 export function CourseCard({ course }: { course: any }) {
   const glyph = String(course.subject_name ?? course.title ?? "ن").trim().charAt(0);
   const teacher = course.teacher_display ?? course.teacher_name ?? "";
+  const verified = course.teacher_user_id ? planAllows(String(course.teacher_user_id), "verified_badge") : false;
   const initials = String(teacher).split(" ").filter(Boolean).slice(0, 2).map((w: string) => w.charAt(0)).join("");
   const free = course.pricing_type === "free" || Number(course.price_cents ?? 0) === 0;
   const seed = hash(String(course.id));
@@ -76,6 +78,7 @@ export function CourseCard({ course }: { course: any }) {
         <div className="ccard-teacher">
           <span className="ccard-avatar">{initials || "ن"}</span>
           <span className="ccard-teacher-name">{teacher}</span>
+          {verified ? <span className="ccard-verified" title="مدرس موثّق">✓ موثّق</span> : null}
         </div>
         <div className="ccard-foot">
           <span className="ccard-price">

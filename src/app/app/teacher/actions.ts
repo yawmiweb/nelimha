@@ -7,7 +7,7 @@ import { all, get, id, nowIso, run, tx } from "@/lib/db";
 import { audit, notify } from "@/lib/system";
 import { checkCourse, firstError } from "@/lib/validate";
 import { saveUpload, saveBuffer, trySaveUpload } from "@/lib/media";
-import { planLimits } from "@/lib/plans";
+import { planLimits, studentLimitBlock } from "@/lib/plans";
 import { ar } from "@/lib/format";
 import { courseNodes } from "@/lib/contentTree";
 import { createNode, deleteNode, moveNode } from "@/lib/contentTree";
@@ -473,6 +473,8 @@ export async function reviewOrderAction(formData: FormData) {
   const course = courseOrThrow(order.course_id);
   assertCourseManager(user, course, "payments");
   if (decision === "confirm") {
+    const block = studentLimitBlock(course.teacher_user_id, order.student_user_id);
+    if (block) redirect(`/app/teacher/orders?error=${encodeURIComponent(block)}`);
     tx(() => {
       run(`UPDATE subscription_orders SET status = 'confirmed', reviewed_by = ?, reviewed_at = ?, updated_at = ? WHERE id = ?`, user.id, nowIso(), nowIso(), orderId);
       const subId = id("sub");

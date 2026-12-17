@@ -155,3 +155,22 @@ export function seedPlans() {
     }
   });
 }
+
+/** هل المدرس وصل لحد الطلاب في خطته؟ بيرجّع رسالة عربية لو وصل، أو null. */
+export function studentLimitBlock(teacherUserId: string, studentUserId: string): string | null {
+  const { students, planName } = planLimits(teacherUserId);
+  if (students === null) return null;
+  const row = get<{ c: number }>(
+    `SELECT COUNT(DISTINCT e.student_user_id) AS c FROM enrollments e JOIN courses c ON c.id = e.course_id
+     WHERE c.teacher_user_id = ? AND e.status = 'active'`, teacherUserId
+  );
+  const already = get<{ c: number }>(
+    `SELECT COUNT(*) AS c FROM enrollments e JOIN courses c ON c.id = e.course_id
+     WHERE c.teacher_user_id = ? AND e.student_user_id = ? AND e.status = 'active'`, teacherUserId, studentUserId
+  );
+  if (Number(already?.c ?? 0) > 0) return null;
+  if (Number(row?.c ?? 0) >= students) {
+    return `خطتك «${planName}» بتسمح بـ ${students} طالب. الطالب ده هيبقى فوق الحد — شيل طالب أو اطلب خطة أكبر من «خطتي».`;
+  }
+  return null;
+}
