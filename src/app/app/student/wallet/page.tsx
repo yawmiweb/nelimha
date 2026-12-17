@@ -2,7 +2,7 @@ import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import Link from "next/link";
 import { Alert, Empty, Money, PageHead } from "@/components/ui";
 import { PlatformCover } from "@/components/PlatformCover";
-import { SubmitButton } from "@/components/SubmitButton";
+import { ProofUpload } from "@/components/ProofUpload";
 import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
 import { balanceOf, visibleMethods, walletHistory, myTopups } from "@/lib/wallet";
@@ -54,7 +54,12 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
             {pending.map((t) => (
               <div key={t.id} className="row between soft-panel" style={{ padding: "8px 10px" }}>
                 <span className="small">{t.method_label} · {t.reference || "بدون مرجع"}</span>
-                <Money cents={Number(t.amount_cents)} />
+                <span className="row gap-8" style={{ alignItems: "center" }}>
+                  {t.proof_asset_id ? (
+                    <a href={`/api/files/${t.proof_asset_id}`} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">صورة التحويل</a>
+                  ) : null}
+                  <Money cents={Number(t.amount_cents)} />
+                </span>
               </div>
             ))}
           </div>
@@ -87,8 +92,8 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
               <label className="field"><span className="label">المرجع أو رقم العملية</span><input className="input" name="reference" placeholder="رقم التحويل أو كود فوري" /></label>
             </div>
             <label className="field"><span className="label">ملاحظة (اختياري)</span><input className="input" name="note" placeholder="مثال: حوّلت من رقم والدي" /></label>
-            <Alert tone="info">بعد ما تحوّل، اكتب المرجع هنا. الإدارة أو المدرس بيأكدوا التحويل والرصيد بيتضاف.</Alert>
-            <SubmitButton className="btn btn-primary">أرسل طلب الشحن</SubmitButton>
+            <Alert tone="info">بعد ما تحوّل، ارفع صورة التحويل واكتب المرجع. الإدارة أو المدرس بيأكدوا التحويل والرصيد بيتضاف.</Alert>
+            <ProofUpload name="proof" submitLabel="أرسل طلب الشحن" />
           </form>
         )}
       </div>

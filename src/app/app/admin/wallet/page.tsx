@@ -38,7 +38,10 @@ export default async function AdminWallet() {
                   <Money cents={Number(t.amount_cents)} />
                 </div>
                 <div className="xs muted">{t.method_label} · {t.reference || "بدون مرجع"} · {String(t.created_at).slice(0, 16).replace("T", " ")}</div>
-                <div className="row gap-8" style={{ flexWrap: "wrap" }}>
+                <div className="row gap-8" style={{ flexWrap: "wrap", alignItems: "center" }}>
+                  {t.proof_asset_id ? (
+                    <a href={`/api/files/${t.proof_asset_id}`} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">افتح الصورة</a>
+                  ) : <span className="xs muted">مفيش صورة مرفوعة</span>}
                   <form action={approveTopupAction}><input type="hidden" name="topupId" value={t.id} /><SubmitButton className="btn btn-primary btn-sm">أكّد وأضف الرصيد</SubmitButton></form>
                   <form action={rejectTopupAction} className="row gap-8">
                     <input type="hidden" name="topupId" value={t.id} />

@@ -10,7 +10,11 @@ export async function topupRequestAction(formData: FormData) {
   const methodId = String(formData.get("methodId") ?? "");
   const reference = String(formData.get("reference") ?? "").trim();
   const note = String(formData.get("note") ?? "").trim();
-  const res = requestTopup(user.id, amount, methodId, reference, note);
+  // الصورة بتتحفظ الأول، ولو مفيش صورة الطلب مايتسجلش أصلًا.
+  const { saveUpload } = await import("@/lib/media");
+  const asset = await saveUpload(formData.get("proof") as File | null, { ownerId: user.id, policy: "private" });
+  if (!asset) redirect(`/app/student/wallet?error=${encodeURIComponent("ارفع صورة التحويل الأول.")}`);
+  const res = requestTopup(user.id, amount, methodId, reference, note, asset!.id);
   revalidatePath("/app/student/wallet");
   if (!res.ok) redirect(`/app/student/wallet?error=${encodeURIComponent(res.error)}`);
   redirect("/app/student/wallet?ok=1");

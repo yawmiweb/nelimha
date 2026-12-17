@@ -84,14 +84,16 @@ export function deleteMethod(methodId: string, ownerUserId: string | null) {
   else run(`DELETE FROM wallet_methods WHERE id = ? AND owner_kind = 'platform'`, methodId);
 }
 
-export function requestTopup(userId: string, amountCents: number, methodId: string, reference: string, note: string) {
+export function requestTopup(userId: string, amountCents: number, methodId: string, reference: string, note: string, proofAssetId: string) {
   const m = get<any>(`SELECT * FROM wallet_methods WHERE id = ? AND is_active = 1`, methodId);
   if (!m) return { ok: false as const, error: "الطريقة دي مش متاحة." };
+  // صورة التحويل إجبارية: الإدارة بتأكد الفلوس من الصورة، مش من رقم مكتوب.
+  if (!proofAssetId) return { ok: false as const, error: "ارفع صورة التحويل الأول." };
   const amount = Math.round(Number(amountCents));
   if (!Number.isFinite(amount) || amount < 1000) return { ok: false as const, error: "أقل مبلغ للشحن 10 جنيه." };
   const tid = id("wtu");
-  run(`INSERT INTO wallet_topups (id, user_id, amount_cents, method_id, method_label, reference, note, status, created_at)
-       VALUES (?,?,?,?,?,?,?, 'pending', ?)`, tid, userId, amount, methodId, m.label, reference ?? "", note ?? "", nowIso());
+  run(`INSERT INTO wallet_topups (id, user_id, amount_cents, method_id, method_label, reference, note, proof_asset_id, status, created_at)
+       VALUES (?,?,?,?,?,?,?,?, 'pending', ?)`, tid, userId, amount, methodId, m.label, reference ?? "", note ?? "", proofAssetId, nowIso());
   return { ok: true as const, topupId: tid };
 }
 
