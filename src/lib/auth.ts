@@ -37,7 +37,8 @@ export async function createSession(userId: string, userAgent?: string | null) {
   const jar = await cookies();
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true, sameSite: "lax", path: "/", expires: new Date(expires),
-    secure: (process.env.APP_URL ?? "").startsWith("https"),
+    // الموقع في الإنتاج بيشتغل على https دايمًا، والتطوير المحلي على http.
+    secure: process.env.NODE_ENV === "production",
   });
 }
 
