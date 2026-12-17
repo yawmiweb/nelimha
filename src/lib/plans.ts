@@ -6,20 +6,14 @@ import { all, get, id, nowIso, run } from "./db";
  * والأيام من لوحة الأدمن. أي تغيير بيسري على الطلب اللي بعده.
  */
 
-export type FeatureKey =
-  | "verified_badge" | "story" | "wa_campaigns" | "student_reports" | "course_colors"
-  | "discover_placement" | "coupons" | "data_export" | "fast_support";
+// المفاتيح اللي ليها سطح فعلي في المنصة وبس. أي ميزة لسه مش موجودة
+// ما تتحطّش هنا، عشان ما نبيعش حاجة المدرس ما يقدرش يستخدمها.
+export type FeatureKey = "verified_badge" | "wa_campaigns" | "course_colors";
 
 export const FEATURES: { key: FeatureKey; label: string; hint: string }[] = [
-  { key: "verified_badge", label: "علامة التوثيق", hint: "علامة جنب اسم المدرس" },
-  { key: "story", label: "الستوري", hint: "ستوري في صفحة المدرس" },
-  { key: "wa_campaigns", label: "حملات واتساب", hint: "إرسال حملات من المنصة" },
-  { key: "student_reports", label: "تقارير الطلاب", hint: "تقارير أداء مفصّلة" },
-  { key: "course_colors", label: "ألوان الكورسات", hint: "تخصيص لون كل كورس" },
-  { key: "discover_placement", label: "ظهور مميز في الاكتشاف", hint: "ترتيب أعلى في صفحة الاكتشاف" },
-  { key: "coupons", label: "كوبونات الخصم", hint: "إنشاء كوبونات للكورسات" },
-  { key: "data_export", label: "تصدير بيانات الطلاب", hint: "تنزيل بيانات طلابه" },
-  { key: "fast_support", label: "دعم أسرع", hint: "أولوية في طلبات الدعم" },
+  { key: "verified_badge", label: "علامة التوثيق", hint: "علامة «✓ موثّق» جنب اسم المدرس على كروت الكورسات" },
+  { key: "wa_campaigns", label: "حملات واتساب", hint: "صفحة حملة الإرسال للمدرس" },
+  { key: "course_colors", label: "ألوان الكورسات", hint: "اختيار شكل/لون كل كورس" },
 ];
 
 export const FEATURE_LABEL: Record<string, string> = Object.fromEntries(FEATURES.map((f) => [f.key, f.label]));
@@ -143,7 +137,7 @@ export function seedPlans() {
   const seed: { id: string; name: string; price: number; days: number | null; courses: number | null; students: number | null; feats: FeatureKey[] }[] = [
     { id: "plan_free", name: "المجانية", price: 0, days: null, courses: 2, students: 50, feats: [] },
     { id: "plan_pro", name: "برو", price: 19900, days: 30, courses: 10, students: 400,
-      feats: ["verified_badge", "student_reports", "course_colors", "coupons"] },
+      feats: ["verified_badge", "course_colors"] },
     { id: "plan_premium", name: "بريميوم", price: 49900, days: 30, courses: null, students: null,
       feats: FEATURES.map((f) => f.key) },
   ];

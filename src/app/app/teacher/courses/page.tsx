@@ -8,7 +8,6 @@ import { createCourseAction } from "../actions";
 import { countN, money } from "@/lib/format";
 import { BookOpen, ChevronLeft, Plus } from "lucide-react";
 import { StyledSelect } from "@/components/StyledSelect";
-import { planLimits, readOnlyCourseIds } from "@/lib/plans";
 
 export default async function TeacherCourses({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string; field?: string }> }) {
   const sp = await searchParams;
@@ -21,18 +20,11 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
      LEFT JOIN grade_levels g ON g.id = c.grade_level_id
      WHERE c.teacher_user_id = ? ORDER BY c.created_at DESC`, user.id
   );
-  const limits = planLimits(user.id);
-  const readOnly = new Set(readOnlyCourseIds(user.id));
   return (
     <div className="page stack gap-16">
       <PageHead title="كورساتي" sub="أنشئ كورسات، نظّم وحدات ومحاضرات، وانشرها بعد الاعتماد" />
       {sp.error ? <Alert tone="danger">{sp.error}</Alert> : null}
       {sp.saved ? <Alert tone="success">تم الحفظ.</Alert> : null}
-      {readOnly.size > 0 ? (
-        <Alert tone="warn">
-          خطتك «{limits.planName}» بتسمح بـ {countN(limits.courses ?? 0, "element")} — {countN(readOnly.size, "element")} فوق الحد للقراءة بس. كورساتك وطلابك زي ما هما، وتقدر تفتحهم وتشوفهم، بس التعديل فيهم مقفول لحد ما تطلب خطة أكبر من «خطتي».
-        </Alert>
-      ) : null}
 
       <section className="card">
         <div className="card-head">
@@ -51,7 +43,6 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
                 </span>
               </span>
               <span className="course-side">
-                {readOnly.has(c.id) ? <span className="badge">للقراءة بس</span> : null}
                 <StatusBadge value={c.status} />
                 <ChevronLeft size={16} className="seg-go" />
               </span>

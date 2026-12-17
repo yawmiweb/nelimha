@@ -13,6 +13,7 @@ import {
 import { countN, fmtDateTime, fmtRelative, money } from "@/lib/format";
 import { ExternalLink } from "lucide-react";
 import { StyledSelect } from "@/components/StyledSelect";
+import { planAllows } from "@/lib/plans";
 
 export default async function CourseBuilder({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
   const { id } = await params;
@@ -154,11 +155,13 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
                   </StyledSelect>
                 </label>
                 <label className="field"><span className="label">السعر (ج.م)</span><input className="input" name="price" type="number" min={0} defaultValue={Math.round(course.price_cents / 100)} /></label>
-                <label className="field"><span className="label">قالب الصفحة</span>
-                  <StyledSelect className="select" name="theme_key" defaultValue={course.theme_key}>
-                    <option value="clean">أبيض نظيف</option><option value="dark">داكن راقٍ</option><option value="fresh">أزرق تعليمي</option>
-                  </StyledSelect>
-                </label>
+                {planAllows(course.teacher_user_id, "course_colors") ? (
+                  <label className="field"><span className="label">قالب الصفحة</span>
+                    <StyledSelect className="select" name="theme_key" defaultValue={course.theme_key}>
+                      <option value="clean">أبيض نظيف</option><option value="dark">داكن راقٍ</option><option value="fresh">أزرق تعليمي</option>
+                    </StyledSelect>
+                  </label>
+                ) : null}
               </div>
               <SubmitButton className="btn btn-primary">حفظ الإعدادات</SubmitButton>
             </form>
