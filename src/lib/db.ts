@@ -271,9 +271,19 @@ const DEMO_PDF = [
  * بيتنضف مرة واحدة وبشكل متكرر الأمان (idempotent).
  */
 function ensureNoAcademyRefs() {
+  // الأكاديمية اتشالت بقرار المالك، فمفيش أي نص مخزّن على المنصة يذكرها:
+  // العنوان والوصف والبايو والإعلانات. التنضيف متكرر الأمان ومش بيمس أي نص تاني.
+  const strip = (table: string, cols: string[]) =>
+    cols.map((col) => ({
+      sql: `UPDATE ${table} SET ${col} = TRIM(REPLACE(REPLACE(REPLACE(${col}, ' من أكاديمية النخبة', ''), ' — من أكاديمية النخبة', ''), 'أكاديمية النخبة', '')) WHERE ${col} LIKE '%أكاديمية النخبة%'`,
+      params: [],
+    }));
   try {
     pipeline([
-      { sql: "UPDATE courses SET title = TRIM(REPLACE(REPLACE(title, ' — من أكاديمية النخبة', ''), ' من أكاديمية النخبة', '')) WHERE title LIKE '%أكاديمية النخبة%'", params: [] },
+      ...strip("courses", ["title", "description"]),
+      ...strip("teacher_profiles", ["headline", "bio"]),
+      ...strip("announcements", ["title", "body"]),
+      ...strip("content_items", ["title", "description"]),
     ]);
   } catch {}
 }
