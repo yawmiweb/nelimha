@@ -53,6 +53,9 @@ function youtubeAdapter(host: HTMLElement, videoId: string, opts: { start: numbe
       },
       events: {
         onReady: (e: any) => {
+          // الإطار بتاع يوتيوب مبياخدش أي ماوس: كل التحكم من شريطنا،
+          // وكده قائمة يوتيوب اليمنى (نسخ لينك الفيديو / كود التضمين) مش بتوصل للطالب.
+          try { const f = host.querySelector("iframe"); if (f) f.style.pointerEvents = "none"; } catch {}
           hooks.onReady(e.target.getDuration?.() ?? 0);
           if (opts.start > 2) e.target.seekTo(opts.start, true);
           if (wantPlay) { wantPlay = false; e.target.playVideo?.(); }

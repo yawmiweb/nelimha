@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 // أرقام عربية-هندية زي باقي المنصة، والعلامة نفسها صغيرة وشفافة
 const arDigits = (v: string) => String(v).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
@@ -23,6 +24,9 @@ export function Protected({
   const [devOpen, setDevOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [mark, setMark] = useState<{ top?: string; bottom?: string; left?: string; right?: string; visible: boolean }>({ bottom: "16%", left: "6%", visible: true });
+  // العلامة بتتحقن في body عشان تفضل ثابتة على الشاشة مهما كان فيه عنصر أب متحوّل
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   const pauseAll = useCallback(() => {
     document.querySelectorAll<HTMLMediaElement>("video,audio").forEach((m) => { try { m.pause(); } catch {} });
@@ -117,18 +121,23 @@ export function Protected({
         </div>
       ) : null}
       <div className="protected" ref={box} style={{ position: "relative" }}>
-        <div className="wm-layer" aria-hidden="true">
-          <span
-            className="wm-item"
-            style={{
-              top: mark.top, bottom: mark.bottom, left: mark.left, right: mark.right,
-              opacity: mark.visible ? 0.55 : 0,
-              transition: "opacity .9s ease",
-            }}
-          >
-            {arDigits(watermark)}
-          </span>
-        </div>
+        {mounted
+          ? createPortal(
+              <div className="wm-layer" aria-hidden="true">
+                <span
+                  className="wm-item"
+                  style={{
+                    top: mark.top, bottom: mark.bottom, left: mark.left, right: mark.right,
+                    opacity: mark.visible ? 0.55 : 0,
+                    transition: "opacity .9s ease",
+                  }}
+                >
+                  {arDigits(watermark)}
+                </span>
+              </div>,
+              document.body,
+            )
+          : null}
         {blackout ? (
           <div className="blackout" role="alert">
             <EyeOff size={28} />
