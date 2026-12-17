@@ -45,18 +45,21 @@ export function saveBuffer(buf: Buffer, opts: SaveOptions): AssetRow {
   const storagePath = path.join(dir, `${assetId}.${sniffed}`);
   fs.writeFileSync(storagePath, buf);
   const pageCount = sniffed === "pdf" ? countPdfPages(storagePath) : null;
-  // الملفات الصغيرة بتتخزن جوه قاعدة البيانات كمان، فبتفضل بعد إعادة النشر
-  // (القرص على الاستضافة المجانية مؤقت). الملفات الكبيرة بتفضل على القرص بس.
-  if (buf.length <= BLOB_MAX_BYTES) {
-    try { run(`INSERT OR REPLACE INTO media_blobs (asset_id, data) VALUES (?, ?)`, assetId, buf); }
-    catch (e: any) { console.error("blob-save-failed", assetId, buf.length, e?.message ?? e); }
-  }
   run(
     `INSERT INTO media_assets (id, owner_user_id, kind, access_policy, course_id, storage_path, mime, byte_size, original_name, page_count, created_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
     assetId, opts.ownerId, meta.kind, opts.policy ?? "private", opts.courseId ?? null,
     storagePath, meta.mime, buf.length, opts.originalName ?? null, pageCount, nowIso()
   );
+  // الملفات الصغيرة بتتخزن جوه قاعدة البيانات كمان، فبتفضل بعد إعادة النشر
+  // (القرص على الاستضافة المجانية مؤقت). الملفات الكبيرة بتفضل على القرص بس.
+  // لازم بعد صف media_assets: media_blobs عنده مفتاح خارجي عليه، والكتابة قبله
+  // كانت بتفشل بـ FOREIGN KEY constraint failed — وده كان بيضيّع كل ملف مرفوع
+  // مع أول إعادة نشر.
+  if (buf.length <= BLOB_MAX_BYTES) {
+    try { run(`INSERT OR REPLACE INTO media_blobs (asset_id, data) VALUES (?, ?)`, assetId, buf); }
+    catch (e: any) { console.error("blob-save-failed", assetId, buf.length, e?.message ?? e); }
+  }
   return get<AssetRow>(`SELECT * FROM media_assets WHERE id = ?`, assetId)!;
 }
 
