@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 /**
@@ -16,6 +17,8 @@ export function SettingsSheet({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
@@ -32,7 +35,7 @@ export function SettingsSheet({
       <button type="button" className={triggerClass} onClick={() => setOpen(true)} aria-haspopup="dialog">
         {label}
       </button>
-      {open ? (
+      {open && mounted ? createPortal(
         <div className="sheet-scrim" role="presentation" onClick={() => setOpen(false)}>
           <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
             <div className="sheet-head">
@@ -46,7 +49,8 @@ export function SettingsSheet({
             </div>
             <div className="stack gap-12">{children}</div>
           </div>
-        </div>
+        </div>,
+        document.body
       ) : null}
     </>
   );
