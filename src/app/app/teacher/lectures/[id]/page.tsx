@@ -9,6 +9,7 @@ import { all, get } from "@/lib/db";
 import { getRule } from "@/lib/content";
 import {
   addItemAction, addSectionAction, deleteItemAction, setUnlockRuleAction, toggleLecturePublishAction, toggleItemGateAction,
+  addChapterAction, deleteChapterAction, moveChapterAction,
 } from "../../actions";
 import { ar, countN, fmtDate } from "@/lib/format";
 import { StyledSelect } from "@/components/StyledSelect";
@@ -97,6 +98,13 @@ export default async function LectureEditor({ params, searchParams }: { params: 
      ORDER BY ci.position`,
     id, ...sections.map((s) => s.id)
   );
+  const chapterRows = all<any>(
+    `SELECT * FROM video_chapters WHERE content_item_id IN (
+       SELECT ci.id FROM content_items ci WHERE ci.section_id IN (${sections.length ? sections.map(() => "?").join(",") : "''"})
+     ) ORDER BY position, start_sec`,
+    ...sections.map((s2) => s2.id)
+  );
+  const chaptersOf = (itemId: string) => chapterRows.filter((c) => c.content_item_id === itemId);
   const assessments = all<any>(`SELECT id, title FROM assessments WHERE course_id = ? ORDER BY created_at DESC`, course.id);
   const firstItem = get<any>(`SELECT ci.id FROM content_items ci JOIN lecture_sections ls ON ls.id = ci.section_id
     WHERE ls.lecture_id = ? ORDER BY ls.position, ci.position LIMIT 1`, lecture.id);
@@ -190,6 +198,39 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                             <SubmitButton className="btn btn-outline btn-sm">تطبيق الشرط</SubmitButton>
                           </form>
                         </details>
+                        {(it.type === "video_youtube" || it.type === "video_file") ? (
+                          <details className="el-rule">
+                            <summary className="el-rule-btn">أجزاء الفيديو ({ar(chaptersOf(it.id).length)})<ChevronLeft size={14} aria-hidden /></summary>
+                            <div className="el-rule-form stack gap-8">
+                              {chaptersOf(it.id).length === 0 ? <span className="xs muted">مفيش أجزاء — النقط مش هتظهر على الشريط.</span> : null}
+                              {chaptersOf(it.id).map((c, i) => (
+                                <div key={c.id} className="row gap-6" style={{ alignItems: "center" }}>
+                                  <span className="small" style={{ flex: 1 }}>{c.title} · {Math.floor(Number(c.start_sec) / 60)}:{String(Number(c.start_sec) % 60).padStart(2, "0")}</span>
+                                  <form action={moveChapterAction}>
+                                    <input type="hidden" name="chapterId" value={c.id} />
+                                    <input type="hidden" name="dir" value="up" />
+                                    <SubmitButton className="btn btn-ghost btn-sm" >▲</SubmitButton>
+                                  </form>
+                                  <form action={moveChapterAction}>
+                                    <input type="hidden" name="chapterId" value={c.id} />
+                                    <input type="hidden" name="dir" value="down" />
+                                    <SubmitButton className="btn btn-ghost btn-sm">▼</SubmitButton>
+                                  </form>
+                                  <form action={deleteChapterAction}>
+                                    <input type="hidden" name="chapterId" value={c.id} />
+                                    <SubmitButton className="btn btn-ghost btn-sm" confirm="حذف الجزء؟">حذف</SubmitButton>
+                                  </form>
+                                </div>
+                              ))}
+                              <form action={addChapterAction} className="row gap-6" style={{ alignItems: "end" }}>
+                                <input type="hidden" name="itemId" value={it.id} />
+                                <label className="field" style={{ flex: 2 }}><span className="label">اسم الجزء</span><input className="input input-sm" name="title" placeholder="مثال: أنواع الواو" /></label>
+                                <label className="field" style={{ flex: 1 }}><span className="label">الوقت</span><input className="input input-sm" name="start" placeholder="37:26" /></label>
+                                <SubmitButton className="btn btn-outline btn-sm">إضافة جزء</SubmitButton>
+                              </form>
+                            </div>
+                          </details>
+                        ) : null}
                         {it.type === "assessment" ? (
                           <form action={toggleItemGateAction}>
                             <input type="hidden" name="itemId" value={it.id} />

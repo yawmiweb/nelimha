@@ -251,6 +251,76 @@ export async function toggleItemGateAction(formData: FormData) {
   redirect(`/app/teacher/lectures/${lecture.id}?saved=1`);
 }
 
+/* ---------- أجزاء الفيديو (النقط على شريط التقدم) ---------- */
+function parseClock(raw: string): number | null {
+  const t = raw.trim();
+  if (!t) return null;
+  if (/^\d+$/.test(t)) return Number(t);
+  const parts = t.split(":").map((x) => Number(x));
+  if (parts.some((n) => !Number.isFinite(n) || n < 0)) return null;
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  return null;
+}
+
+async function chapterItem(itemId: string) {
+  const user = await teacherUser();
+  const item = get<any>(`SELECT * FROM content_items WHERE id = ?`, itemId);
+  if (!item) throw new AppError("العنصر غير موجود", 404);
+  const section = get<any>(`SELECT * FROM lecture_sections WHERE id = ?`, item.section_id);
+  const lecture = get<any>(`SELECT * FROM lectures WHERE id = ?`, section?.lecture_id);
+  const unit = get<any>(`SELECT * FROM course_units WHERE id = ?`, lecture?.unit_id);
+  const course = courseOrThrow(String(unit?.course_id ?? ""));
+  assertCourseManager(user, course, "content");
+  return { item, lecture, course };
+}
+
+export async function addChapterAction(formData: FormData) {
+  const itemId = String(formData.get("itemId") ?? "");
+  const { item, lecture } = await chapterItem(itemId);
+  if (item.type !== "video_youtube" && item.type !== "video_file") {
+    throw new AppError("الأجزاء على الفيديو بس", 400);
+  }
+  const title = String(formData.get("title") ?? "").trim();
+  const start = parseClock(String(formData.get("start") ?? ""));
+  if (!title) redirect(`/app/teacher/lectures/${lecture.id}?error=${encodeURIComponent("اكتب اسم الجزء")}`);
+  if (start === null) redirect(`/app/teacher/lectures/${lecture.id}?error=${encodeURIComponent("اكتب وقت الجزء زي 12:30 أو 750")}`);
+  const pos = Number(get<any>(`SELECT MAX(position) p FROM video_chapters WHERE content_item_id = ?`, itemId)?.p ?? 0) + 1;
+  run(`INSERT INTO video_chapters (id, content_item_id, title, start_sec, end_sec, position) VALUES (?,?,?,?,NULL,?)`,
+    id("chp"), itemId, title, start, pos);
+  revalidatePath(`/app/teacher/lectures/${lecture.id}`);
+  redirect(`/app/teacher/lectures/${lecture.id}?saved=1`);
+}
+
+export async function deleteChapterAction(formData: FormData) {
+  const chapterId = String(formData.get("chapterId") ?? "");
+  const row = get<any>(`SELECT * FROM video_chapters WHERE id = ?`, chapterId);
+  if (!row) throw new AppError("الجزء غير موجود", 404);
+  const { lecture } = await chapterItem(String(row.content_item_id));
+  run(`DELETE FROM video_chapters WHERE id = ?`, chapterId);
+  revalidatePath(`/app/teacher/lectures/${lecture.id}`);
+  redirect(`/app/teacher/lectures/${lecture.id}?saved=1`);
+}
+
+export async function moveChapterAction(formData: FormData) {
+  const chapterId = String(formData.get("chapterId") ?? "");
+  const dir = String(formData.get("dir") ?? "up") === "down" ? 1 : -1;
+  const row = get<any>(`SELECT * FROM video_chapters WHERE id = ?`, chapterId);
+  if (!row) throw new AppError("الجزء غير موجود", 404);
+  const { lecture } = await chapterItem(String(row.content_item_id));
+  const list = all<any>(`SELECT * FROM video_chapters WHERE content_item_id = ? ORDER BY position, start_sec`, row.content_item_id);
+  const idx = list.findIndex((c) => c.id === chapterId);
+  const swapWith = list[idx + dir];
+  if (swapWith) {
+    tx(() => {
+      run(`UPDATE video_chapters SET position = ? WHERE id = ?`, Number(swapWith.position), row.id);
+      run(`UPDATE video_chapters SET position = ? WHERE id = ?`, Number(row.position), swapWith.id);
+    });
+  }
+  revalidatePath(`/app/teacher/lectures/${lecture.id}`);
+  redirect(`/app/teacher/lectures/${lecture.id}?saved=1`);
+}
+
 export async function deleteItemAction(formData: FormData) {
   const user = await teacherUser();
   const itemId = String(formData.get("itemId") ?? "");
