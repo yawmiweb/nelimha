@@ -29,6 +29,86 @@ export function typeOfContent(itemType: string, assessmentKind?: string | null):
   return "other";
 }
 
+/**
+ * العناصر اللي اتضافت بعد ما الشجرة اتبنت: بنضمها في القراءة بس.
+ * مفيش أي كتابة في الداتابيز هنا — الشجرة بتتقرأ في كل زيارة صفحة،
+ * والقاعدة إن مفيش كتابة في مسار أول طلب.
+ */
+function mergeMissingRows(lectureId: string, rows: any[]) {
+  const have = new Set(rows.map((r) => r.content_item_id).filter(Boolean));
+  const items = all<any>(
+    `SELECT ci.id, ci.type, ci.title, ci.assessment_id, ci.position,
+            s.position AS s_pos, s.title AS s_title
+       FROM content_items ci JOIN lecture_sections s ON s.id = ci.section_id
+      WHERE s.lecture_id = ? AND ci.is_visible = 1 ORDER BY s.position, ci.position, ci.id`, lectureId);
+  const out = rows.slice();
+  for (const it of items) {
+    if (have.has(it.id)) continue;
+    const sectionNodes = out.filter((r) => (r.parent_id ?? null) === null && r.type === "section");
+    const parent = sectionNodes.find((r) => Number(r.position) === Number(it.s_pos))
+      ?? sectionNodes.find((r) => cleanTitle(r.title) === cleanTitle(it.s_title));
+    const parentId = parent ? parent.id : null;
+    const pos = out.filter((r) => (r.parent_id ?? null) === parentId)
+      .reduce((m, r) => Math.max(m, Number(r.position) || 0), 0) + 1;
+    const kind = it.assessment_id
+      ? get<any>(`SELECT kind FROM assessments WHERE id = ?`, it.assessment_id)?.kind ?? null
+      : null;
+    out.push({
+      id: `v-${it.id}`, lecture_id: lectureId, parent_id: parentId, position: pos,
+      title: it.title || "بند", type: typeOfContent(it.type, kind), content_item_id: it.id,
+      assessment_id: it.assessment_id ?? null, is_visible: 1, created_at: nowIso(),
+    });
+  }
+  const haveAssess = new Set(out.map((r) => r.assessment_id).filter(Boolean));
+  for (const a of all<any>(
+    `SELECT id, title, kind FROM assessments WHERE lecture_id = ? AND status != 'archived' ORDER BY created_at`, lectureId)) {
+    if (haveAssess.has(a.id)) continue;
+    const pos = out.filter((r) => (r.parent_id ?? null) === null)
+      .reduce((m, r) => Math.max(m, Number(r.position) || 0), 0) + 1;
+    out.push({
+      id: `v-${a.id}`, lecture_id: lectureId, parent_id: null, position: pos, title: a.title || "تقييم",
+      type: a.kind === "exam" ? "exam" : "homework", content_item_id: null, assessment_id: a.id,
+      is_visible: 1, created_at: nowIso(),
+    });
+  }
+  return out;
+}
+
+/**
+ * بند جديد بياخد عقدته في نفس اللحظة اللي المدرس بيضيفه فيها.
+ * ده بيتنادى من أكشن المدرس، مش من مسار العرض.
+ */
+export function ensureItemNode(sectionId: string, itemId: string) {
+  const s = get<any>(`SELECT s.*, l.id AS lecture_id FROM lecture_sections s
+     JOIN lectures l ON l.id = s.lecture_id WHERE s.id = ?`, sectionId);
+  if (!s) return;
+  if (get<any>(`SELECT id FROM lecture_nodes WHERE content_item_id = ?`, itemId)) return;
+  const it = get<any>(`SELECT * FROM content_items WHERE id = ?`, itemId);
+  if (!it) return;
+  const now = nowIso();
+  let parent = get<any>(
+    `SELECT id FROM lecture_nodes WHERE lecture_id = ? AND parent_id IS NULL AND type = 'section' AND position = ?`,
+    s.lecture_id, Number(s.position ?? 0))
+    ?? get<any>(
+      `SELECT id FROM lecture_nodes WHERE lecture_id = ? AND parent_id IS NULL AND type = 'section' AND title = ?`,
+      s.lecture_id, s.title);
+  if (!parent) {
+    const sid = id("nd");
+    run(`INSERT INTO lecture_nodes (id, lecture_id, parent_id, position, title, type, is_visible, created_at)
+         VALUES (?,?,NULL,?,?, 'section', 1, ?)`, sid, s.lecture_id, Number(s.position ?? 0), s.title || "قسم", now);
+    parent = { id: sid };
+  }
+  const kind = it.assessment_id
+    ? get<any>(`SELECT kind FROM assessments WHERE id = ?`, it.assessment_id)?.kind ?? null
+    : null;
+  const pos = (get<any>(`SELECT MAX(position) p FROM lecture_nodes WHERE lecture_id = ? AND parent_id = ?`,
+    s.lecture_id, parent.id)?.p ?? -1) + 1;
+  run(`INSERT INTO lecture_nodes (id, lecture_id, parent_id, position, title, type, content_item_id, assessment_id, is_visible, created_at)
+       VALUES (?,?,?,?,?,?,?,?,1,?)`,
+    id("nd"), s.lecture_id, parent.id, pos, it.title || "بند", typeOfContent(it.type, kind),
+    it.id, it.assessment_id ?? null, now);
+}
+
 /** ترحيل مرة واحدة: الأقسام والبنود الموجودة بتتحول لعقد، ولو موجودة بالفعل مش بنكررها */
 export function backfillNodes(lectureId: string) {
   const existing = get<any>(`SELECT COUNT(*) c FROM lecture_nodes WHERE lecture_id = ?`, lectureId);
@@ -86,8 +166,8 @@ function completionSets(lectureId: string, studentId: string) {
 
 export function lectureTree(lectureId: string, studentId: string | null): LNode[] {
   backfillNodes(lectureId);
-  const rows = all<any>(
-    `SELECT * FROM lecture_nodes WHERE lecture_id = ? AND is_visible = 1 ORDER BY position, created_at`, lectureId);
+  const rows = mergeMissingRows(lectureId, all<any>(
+    `SELECT * FROM lecture_nodes WHERE lecture_id = ? AND is_visible = 1 ORDER BY position, created_at`, lectureId));
   const { doneItems, doneAssess } = studentId ? completionSets(lectureId, studentId) : { doneItems: new Set(), doneAssess: new Set() };
   const views = new Map<string, number>();
   if (studentId) {
@@ -98,8 +178,8 @@ export function lectureTree(lectureId: string, studentId: string | null): LNode[
   }
   // مدد الفيديوهات كلها باستعلام واحد بدل استعلام لكل عقدة
   const durations = new Map<string, any>();
-  all<any>(`SELECT id, duration_sec FROM content_items WHERE id IN (
-              SELECT content_item_id FROM lecture_nodes WHERE lecture_id = ? AND content_item_id IS NOT NULL)`, lectureId)
+  all<any>(`SELECT ci.id, ci.duration_sec FROM content_items ci
+              JOIN lecture_sections s ON s.id = ci.section_id WHERE s.lecture_id = ?`, lectureId)
     .forEach((r) => durations.set(r.id, r.duration_sec));
   const lecture = get<any>(`SELECT open_all FROM lectures WHERE id = ?`, lectureId);
   const openAll = Number(lecture?.open_all ?? 0) === 1;

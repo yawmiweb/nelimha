@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Maximize2, Minimize2, Pause, Play, RectangleHorizontal, RotateCcw, RotateCw,
-  Settings, Volume1, Volume2, VolumeX, Check, Gauge, MonitorPlay,
+  Settings, Volume1, Volume2, VolumeX, Check,
 } from "lucide-react";
 import { saveNodePositionAction } from "@/app/app/student/actions";
 import { createAdapter, type PlayerAdapter, type PlayerSource } from "@/components/playerAdapters";
@@ -220,7 +220,7 @@ export function PlatformPlayer({
         {failed ? <div className="pp-error"><p>{failed}</p></div> : null}
         {flash ? (
           <div key={flash.id} className={`pp-flash pp-flash-${flash.dir > 0 ? "fwd" : "back"}`}>
-            {flash.dir > 0 ? <RotateCw size={18} /> : <RotateCcw size={18} />}
+            {flash.dir > 0 ? <RotateCw size={17} strokeWidth={2} /> : <RotateCcw size={17} strokeWidth={2} />}
             <span>{flash.dir > 0 ? "+10 ثانية" : "−10 ثانية"}</span>
           </div>
         ) : null}
@@ -233,8 +233,8 @@ export function PlatformPlayer({
         </div>
 
         <div className="pp-controls">
-          <button type="button" className="pp-btn" onClick={started ? play : begin} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"}>
-            {playing ? <Pause size={19} /> : <Play size={19} />}
+          <button type="button" className="pp-btn pp-play" onClick={started ? play : begin} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"}>
+            {playing ? <Pause size={24} strokeWidth={2} /> : <Play size={24} strokeWidth={2} />}
           </button>
 
           <span className="pp-time">{fmt(time)}<span className="pp-slash">/</span>{fmt(totalDur)}</span>
@@ -243,6 +243,7 @@ export function PlatformPlayer({
           <div className="pp-line">
             <span className="pp-buf" style={{ width: `${pct}%` }} />
             <span className="pp-fill" style={{ width: `${pct}%` }} />
+            <span className="pp-thumb" style={{ insetInlineStart: `${pct}%` }} />
             {sorted.map((c) => (
               <button
                 key={`${c.title}-${c.startSec}`}
@@ -269,11 +270,9 @@ export function PlatformPlayer({
           </div>
         </div>
 
-          <span className="pp-grow" />
-
           <div className="pp-menu-wrap">
             <button type="button" className="pp-pill" onClick={() => setMenu(menu === "speed" ? null : "speed")} aria-label="سرعة التشغيل">
-              <Gauge size={15} /><span>{rate}×</span>
+              <span>{rate}×</span>
             </button>
             {menu === "speed" ? (
               <div className="pp-menu" role="menu">
@@ -289,7 +288,7 @@ export function PlatformPlayer({
 
           <div className="pp-menu-wrap">
             <button type="button" className="pp-pill" onClick={() => setMenu(menu === "quality" ? null : "quality")} aria-label="الجودة">
-              <MonitorPlay size={15} /><span>{quality ? (QUALITY_LABEL[quality] ?? quality) : "HD"}</span>
+              <span>{quality ? (QUALITY_LABEL[quality] ?? quality) : "HD"}</span>
             </button>
             {menu === "quality" ? (
               <div className="pp-menu" role="menu">
@@ -306,7 +305,7 @@ export function PlatformPlayer({
 
           <div className="pp-menu-wrap">
             <button type="button" className="pp-btn" onClick={() => setMenu(menu === "settings" ? null : "settings")} aria-label="إعدادات المشغّل">
-              <Settings size={18} />
+              <Settings size={17} strokeWidth={2} />
             </button>
             {menu === "settings" ? (
               <div className="pp-menu" role="menu">
@@ -320,10 +319,10 @@ export function PlatformPlayer({
           </div>
 
           <button type="button" className="pp-btn pp-wide-btn" onClick={() => setWide((w) => !w)} aria-label={wide ? "وضع عادي" : "وضع عريض"}>
-            <RectangleHorizontal size={18} />
+            <RectangleHorizontal size={17} strokeWidth={2} />
           </button>
           <button type="button" className="pp-btn" onClick={() => void toggleFull()} aria-label={full ? "خروج من ملء الشاشة" : "ملء الشاشة"}>
-            {full ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+            {full ? <Minimize2 size={17} strokeWidth={2} /> : <Maximize2 size={17} strokeWidth={2} />}
           </button>
 
           <button
@@ -333,7 +332,7 @@ export function PlatformPlayer({
               const next = !muted; a.setMuted(next); setMuted(next);
             }}
           >
-            {muted || volume === 0 ? <VolumeX size={18} /> : volume < 0.5 ? <Volume1 size={18} /> : <Volume2 size={18} />}
+            {muted || volume === 0 ? <VolumeX size={17} strokeWidth={2} /> : volume < 0.5 ? <Volume1 size={17} strokeWidth={2} /> : <Volume2 size={17} strokeWidth={2} />}
           </button>
         </div>
       </div>

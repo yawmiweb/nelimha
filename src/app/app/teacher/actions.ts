@@ -11,6 +11,7 @@ import { planLimits, studentLimitBlock, readOnlyBlock } from "@/lib/plans";
 import { ar } from "@/lib/format";
 import { courseNodes } from "@/lib/contentTree";
 import { createNode, deleteNode, moveNode } from "@/lib/contentTree";
+import { ensureItemNode } from "@/lib/nodes";
 import {
   createAssessment, ingestPdfAsQuestions, addBlankQuestion, deleteQuestion, mergeQuestions,
   splitQuestion, moveQuestion, setCorrectKey, updateSettings, publishAssessment, startNewVersion,
@@ -203,14 +204,18 @@ export async function addItemAction(formData: FormData) {
       title, kind: String(formData.get("kind") ?? "homework"), templateKey: String(formData.get("template") ?? "classic"),
     });
     assessmentId = created.assessmentId;
+    const assessItemId = id("itm");
     run(`INSERT INTO content_items (id, section_id, type, title, position, is_visible, payload_json, assessment_id, created_at)
-         VALUES (?,?,?,?,?,1,?,?,?)`, id("itm"), sectionId, type, title, pos, "{}", assessmentId, nowIso());
+         VALUES (?,?,?,?,?,1,?,?,?)`, assessItemId, sectionId, type, title, pos, "{}", assessmentId, nowIso());
+    ensureItemNode(sectionId, assessItemId);
     revalidatePath(`/app/teacher/lectures/${section.lecture_id}`);
     redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
   }
 
+  const newItemId = id("itm");
   run(`INSERT INTO content_items (id, section_id, type, title, position, is_visible, payload_json, media_asset_id, created_at)
-       VALUES (?,?,?,?,?,1,?,?,?)`, id("itm"), sectionId, type, title, pos, JSON.stringify(payload), assetId, nowIso());
+       VALUES (?,?,?,?,?,1,?,?,?)`, newItemId, sectionId, type, title, pos, JSON.stringify(payload), assetId, nowIso());
+  ensureItemNode(sectionId, newItemId);
   audit(user.id, "content.add", "section", sectionId, { type, title });
   revalidatePath(`/app/teacher/lectures/${section.lecture_id}`);
   redirect(`/app/teacher/lectures/${section.lecture_id}?saved=1`);
