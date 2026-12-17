@@ -63,7 +63,7 @@ export async function updateCourseAction(formData: FormData) {
   const courseId = String(formData.get("courseId") ?? "");
   const course = courseOrThrow(courseId);
   assertCourseManager(user, course, "manage");
-  { const ro = readOnlyBlock(course.teacher_user_id, course.id); console.error("ro-debug", JSON.stringify({ sessionUser: user.id, courseTeacher: course.teacher_user_id, courseId: course.id, limits: planLimits(course.teacher_user_id), ro })); if (ro) redirect(`/app/teacher/courses/${course.id}?error=${encodeURIComponent(ro)}`); }
+  { const ro = readOnlyBlock(course.teacher_user_id, course.id); if (ro) redirect(`/app/teacher/courses?error=${encodeURIComponent(ro)}`); }
   run(`UPDATE courses SET title = ?, description = ?, pricing_type = ?, price_cents = ?, theme_key = ?, subject_id = ?, grade_level_id = ?, branch_id = ? WHERE id = ?`,
     String(formData.get("title") ?? course.title), String(formData.get("description") ?? ""),
     String(formData.get("pricing_type") ?? course.pricing_type), Math.round(Number(formData.get("price") ?? 0) * 100),
@@ -600,7 +600,7 @@ export async function addNodeAction(formData: FormData) {
   const courseId = String(formData.get("courseId") ?? "");
   const course = courseOrThrow(courseId);
   assertCourseManager(user, course, "content");
-  { const ro = readOnlyBlock(course.teacher_user_id, course.id); if (ro) redirect(`/app/teacher/courses/${course.id}/content?error=${encodeURIComponent(ro)}`); }
+  { const ro = readOnlyBlock(course.teacher_user_id, course.id); if (ro) redirect(`/app/teacher/courses?error=${encodeURIComponent(ro)}`); }
   const parentId = String(formData.get("parentId") ?? "") || null;
   const kind = String(formData.get("kind") ?? "folder") as any;
   const title = String(formData.get("title") ?? "").trim() || "بدون عنوان";
