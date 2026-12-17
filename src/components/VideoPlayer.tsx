@@ -216,7 +216,7 @@ export function VideoPlayer({ kind, videoId, src, chapters, itemId, initialPosit
           <button type="button" className="vbtn" onClick={toggle} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"}>
             {playing ? <Pause size={15} /> : <Play size={15} fill="currentColor" />}
           </button>
-          <span className="vtime" dir="ltr"><span dir="ltr">{fmt(current)} / {fmt(duration)}</span></span>
+          <span className="vtime" dir="ltr"><span className="num-ltr"><span>{fmt(current)}</span><span aria-hidden>/</span><span>{fmt(duration)}</span></span></span>
           <span className="grow" />
           <button type="button" className="vbtn" onClick={toggleMute} aria-label={muted ? "إلغاء الكتم" : "كتم"}>
             {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}

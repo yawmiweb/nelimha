@@ -107,7 +107,7 @@ export function WatchPlayer({
             onChange={(e) => seekTo(Number(e.target.value))} aria-label="شريط التقدم"
             style={{ background: `linear-gradient(to left, var(--accent) ${progress}%, rgba(255,255,255,.28) ${progress}%)` }}
           />
-          <span className="wp-time" dir="ltr"><span className="wp-now">{clock(time)}</span> / {clock(dur)}</span>
+          <span className="wp-time" dir="ltr"><span className="wp-now">{clock(time)}</span><span aria-hidden>/</span><span>{clock(dur)}</span></span>
         </>
       ) : (
         <span className="wp-time wp-time-note">الفيديو ده بيتشغّل من عند المستضيف</span>
