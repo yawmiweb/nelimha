@@ -36,48 +36,6 @@
 }
 
 
-/* ===== الوضع الغامق =====
-   نفس التوكنز بقيمة غامقة، والهيراركية زي الفاتح: أرضية أغمق، سطح أفتح شوية،
-   حدود ظاهرة، ونص أساسي عالي التباين مع نص ثانوي أقل درجة (مش كله رمادي واحد). */
-[data-theme="dark"] {
-  --bg: #12111a;
-  --bg-2: #171623;
-  --surface: #1b1a26;
-  --surface-2: #211f2e;
-  --ink: #f2f0f7;
-  --ink-2: #d7d3e3;
-  --muted: #a39fb4;
-  --line: #2e2c3d;
-  --line-2: #3b3850;
-  --primary: #a78bfa;
-  --primary-600: #8b6df0;
-  --primary-soft: #262238;
-  --accent: #d8f27b;
-  --accent-soft: #2a2b1d;
-  --info: #8ab4f8;
-  --info-soft: #1e2436;
-  --danger: #f08a84;
-  --danger-soft: #33201f;
-  --success: #6ee7b7;
-  --success-soft: #16302a;
-  --shadow-sm: 0 3px 12px rgba(0, 0, 0, .45);
-  --shadow-md: 0 12px 30px rgba(0, 0, 0, .5);
-  --shadow-lg: 0 20px 46px rgba(0, 0, 0, .6);
-  color-scheme: dark;
-}
-/* لو المستخدم مختارش بنفسه، بنمشي ورا النظام */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #12111a; --bg-2: #171623; --surface: #1b1a26; --surface-2: #211f2e;
-    --ink: #f2f0f7; --ink-2: #d7d3e3; --muted: #a39fb4; --line: #2e2c3d; --line-2: #3b3850;
-    --primary: #a78bfa; --primary-600: #8b6df0; --primary-soft: #262238;
-    --accent-soft: #2a2b1d; --info: #8ab4f8; --info-soft: #1e2436;
-    --danger: #f08a84; --danger-soft: #33201f; --success: #6ee7b7; --success-soft: #16302a;
-    --shadow-sm: 0 3px 12px rgba(0,0,0,.45); --shadow-md: 0 12px 30px rgba(0,0,0,.5); --shadow-lg: 0 20px 46px rgba(0,0,0,.6);
-    color-scheme: dark;
-  }
-}
-
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
@@ -2655,3 +2613,46 @@ button.tree-link:hover { background: #fff; }
   .pcover-art { width: min(78%, 260px); height: auto; justify-self: center; order: 2; }
   .pcover-title { font-size: 1.12rem; }
 }
+
+/* ============================================================
+   الوضع الغامق — نفس التوكنز بقيمة غامقة، والهيراركية زي الفاتح.
+   الاختيار بيتحفظ في كوكي، وبيتحدد قبل أول رسم (سكريبت في الـ layout).
+   ============================================================ */
+html[data-theme="dark"] {
+  --bg: #14111d;
+  --bg-2: #191527;
+  --surface: #1e1a2b;
+  --surface-2: #241f33;
+  --ink: #f4f1fb;
+  --ink-2: #d9d3ea;
+  --muted: #a49dbb;
+  --line: #322c45;
+  --line-2: #413a58;
+  --primary: #a98bff;
+  --primary-600: #9673ff;
+  --primary-soft: #2a2340;
+  --accent: #c3aaff;
+  --accent-soft: #2b2440;
+  --info: #93a4ff;
+  --info-soft: #22243d;
+  --danger: #ff8b86;
+  --danger-soft: #3a2224;
+  --success: #58d3a6;
+  --success-soft: #16302a;
+  --peach: #3a2a22;
+  --glow: 0 18px 40px rgba(0, 0, 0, .55);
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, .45);
+  --shadow-md: 0 16px 36px rgba(0, 0, 0, .5);
+  --shadow-lg: 0 26px 60px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+html[data-theme="dark"] .role-student, html[data-theme="dark"] .role-teacher,
+html[data-theme="dark"] .role-academy, html[data-theme="dark"] .role-admin,
+html[data-theme="dark"] .role-parent {
+  --role: #a98bff; --role-2: #c3aaff; --role-soft: #2a2340;
+}
+/* الأسطح اللي كانت مكتوبة أبيض صريح */
+html[data-theme="dark"] .rail { background: var(--surface); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+html[data-theme="dark"] .appbar-chip { background: var(--surface); color: var(--role, var(--primary)); box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+html[data-theme="dark"] .appbar .avatar-ring { background: var(--surface-2); }
+html[data-theme="dark"] .cover-fallback { background: linear-gradient(150deg, #2a2340, #332a4d 60%, #1e1a2b); color: #d9d3ea; }
