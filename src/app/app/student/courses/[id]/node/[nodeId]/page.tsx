@@ -9,7 +9,7 @@ import { detectSource } from "@/lib/playerSource";
 import { SubmitButton } from "@/components/SubmitButton";
 import { getCourseRow, requireUser } from "@/lib/access";
 import { KIND_LABEL } from "@/lib/contentTreeShared";
-import { courseNodes, nodeById, pathTo, lockCtxFor, lockedIds, leavesUnder, nodePosition, isGate } from "@/lib/contentTree";
+import { courseNodes, nodeById, pathTo, lockCtxFor, lockedIds, leavesUnder, nodePosition, isGate, lockReason } from "@/lib/contentTree";
 import { ar } from "@/lib/format";
 import { leafHref } from "@/lib/contentTreeShared";
 import { markNodeCompleteAction } from "../../../../actions";
@@ -79,7 +79,7 @@ export default async function StudentNodePage({ params, searchParams }: {
       {isLocked ? (
         <section className="watch-card stack gap-12">
           <div className="row gap-8 strong"><Lock size={16} aria-hidden /> العنصر ده مقفول</div>
-          <p className="small muted">سلّم اللي قبله ويفتح لوحده.</p>
+          <p className="small muted">{lockReason(nodes, node, ctx) ?? "خلّص العنصر اللي قبله ويفتح لوحده."}</p>
           <Link href={back} className="btn btn-outline btn-sm" style={{ alignSelf: "flex-start" }}>العودة للكورس</Link>
         </section>
       ) : (

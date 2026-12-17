@@ -170,14 +170,20 @@ export function lockedIds(nodes: TreeNode[], ctx: LockCtx): Set<string> {
   };
   for (const g of nodes) {
     if (!isGate(g) || gateOpen(g, ctx)) continue;
+    // القفل بيمشي مع الترتيب في الكورس كله: كل اللي بعد البوابة في نفس المجلد،
+    // وكل اللي بعد المجلد اللي جواها، لحد آخر الكورس — بغض النظر عن المحاضرة.
     const sibs = childrenOf(nodes, g.parent_id);
     const idx = sibs.findIndex((x) => x.id === g.id);
     sibs.slice(idx + 1).forEach((x) => markSubtree(x.id));
-    const parent = g.parent_id ? nodeById(nodes, g.parent_id) : null;
-    if (parent && parent.parent_id !== null) {
+    let child: TreeNode = g;
+    let guard = 0;
+    while (child.parent_id && guard++ < 60) {
+      const parent = nodeById(nodes, child.parent_id);
+      if (!parent) break;
       const up = childrenOf(nodes, parent.parent_id);
       const pIdx = up.findIndex((x) => x.id === parent.id);
       up.slice(pIdx + 1).forEach((x) => markSubtree(x.id));
+      child = parent;
     }
   }
   for (const n of nodes) {

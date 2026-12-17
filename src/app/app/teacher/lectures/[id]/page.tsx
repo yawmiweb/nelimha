@@ -8,7 +8,7 @@ import { coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { getRule } from "@/lib/content";
 import {
-  addItemAction, addSectionAction, deleteItemAction, setUnlockRuleAction, toggleLecturePublishAction,
+  addItemAction, addSectionAction, deleteItemAction, setUnlockRuleAction, toggleLecturePublishAction, toggleItemGateAction,
 } from "../../actions";
 import { ar, countN, fmtDate } from "@/lib/format";
 import { StyledSelect } from "@/components/StyledSelect";
@@ -89,12 +89,13 @@ export default async function LectureEditor({ params, searchParams }: { params: 
   const items = all<any>(
     `SELECT ci.*, ma.original_name, ma.byte_size, ma.page_count,
         (SELECT COUNT(*) FROM assessment_questions q JOIN assessment_versions v ON v.id = q.version_id
-           WHERE v.assessment_id = ci.assessment_id) AS q_count
+           WHERE v.assessment_id = ci.assessment_id) AS q_count,
+        (SELECT n.unlocks_next FROM lecture_nodes n WHERE n.lecture_id = ? AND n.content_item_id = ci.id LIMIT 1) AS gate_next
      FROM content_items ci
      LEFT JOIN media_assets ma ON ma.id = ci.media_asset_id
      WHERE ci.section_id IN (${sections.length ? sections.map(() => "?").join(",") : "''"})
      ORDER BY ci.position`,
-    ...sections.map((s) => s.id)
+    id, ...sections.map((s) => s.id)
   );
   const assessments = all<any>(`SELECT id, title FROM assessments WHERE course_id = ? ORDER BY created_at DESC`, course.id);
   const firstItem = get<any>(`SELECT ci.id FROM content_items ci JOIN lecture_sections ls ON ls.id = ci.section_id
@@ -189,6 +190,15 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                             <SubmitButton className="btn btn-outline btn-sm">تطبيق الشرط</SubmitButton>
                           </form>
                         </details>
+                        {it.type === "assessment" ? (
+                          <form action={toggleItemGateAction}>
+                            <input type="hidden" name="itemId" value={it.id} />
+                            <input type="hidden" name="next" value={Number(it.gate_next ?? 0) === 1 ? "0" : "1"} />
+                            <SubmitButton className={`btn btn-sm ${Number(it.gate_next ?? 0) === 1 ? "btn-primary" : "btn-outline"}`}>
+                              {Number(it.gate_next ?? 0) === 1 ? "بيقفل اللي بعده لحد ما يخلصه ✓" : "اقفل اللي بعده لحد ما يخلصه"}
+                            </SubmitButton>
+                          </form>
+                        ) : null}
                         <form action={deleteItemAction}>
                           <input type="hidden" name="itemId" value={it.id} />
                           <SubmitButton className="btn btn-ghost btn-sm" confirm="حذف العنصر؟">حذف</SubmitButton>

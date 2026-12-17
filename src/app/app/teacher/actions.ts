@@ -233,6 +233,24 @@ export async function createCourseAssessmentAction(formData: FormData) {
   redirect(`/app/teacher/assessments/${created.assessmentId}?saved=1`);
 }
 
+/** «اقفل اللي بعده لحد ما الطالب يخلّصه» — على الواجب والامتحان بس. */
+export async function toggleItemGateAction(formData: FormData) {
+  const user = await teacherUser();
+  const itemId = String(formData.get("itemId") ?? "");
+  const next = String(formData.get("next") ?? "0") === "1" ? 1 : 0;
+  const item = get<any>(`SELECT * FROM content_items WHERE id = ?`, itemId);
+  if (!item) throw new AppError("العنصر غير موجود", 404);
+  if (item.type !== "assessment") throw new AppError("القفل على الواجب والامتحان بس", 400);
+  const section = get<any>(`SELECT * FROM lecture_sections WHERE id = ?`, item.section_id);
+  const lecture = get<any>(`SELECT * FROM lectures WHERE id = ?`, section?.lecture_id);
+  const unit = get<any>(`SELECT * FROM course_units WHERE id = ?`, lecture?.unit_id);
+  const course = courseOrThrow(String(unit?.course_id ?? ""));
+  assertCourseManager(user, course, "content");
+  run(`UPDATE lecture_nodes SET unlocks_next = ? WHERE lecture_id = ? AND content_item_id = ?`, next, lecture.id, itemId);
+  revalidatePath(`/app/teacher/lectures/${lecture.id}`);
+  redirect(`/app/teacher/lectures/${lecture.id}?saved=1`);
+}
+
 export async function deleteItemAction(formData: FormData) {
   const user = await teacherUser();
   const itemId = String(formData.get("itemId") ?? "");

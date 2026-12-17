@@ -4,6 +4,7 @@
  */
 import { all, get, id, nowIso, run } from "@/lib/db";
 import { cleanTitle } from "@/lib/nodeTitle";
+import { courseNodes, lockedIds, lockReason, lockCtxFor } from "@/lib/contentTree";
 
 export { cleanTitle };
 
@@ -102,6 +103,32 @@ export function lectureTree(lectureId: string, studentId: string | null): LNode[
     .forEach((r) => durations.set(r.id, r.duration_sec));
   const lecture = get<any>(`SELECT open_all FROM lectures WHERE id = ?`, lectureId);
   const openAll = Number(lecture?.open_all ?? 0) === 1;
+  // القاعدة: الفيديو والملف مفتوحين دايمًا. القفل بس لما المدرس يفعّل
+  // «اقفل اللي بعده» على واجب أو امتحان، وساعتها كل اللي بعده في الكورس بيتقفل.
+  const courseId = get<any>(
+    `SELECT u.course_id FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE l.id = ?`, lectureId
+  )?.course_id as string | undefined;
+  const isGateRow = (r: any) => (r.type === "homework" || r.type === "exam") && Number(r.unlocks_next ?? 1) === 1;
+  // أقرب بوابة قبل المحاضرة دي في ترتيب الكورس، ولسه الطالب مخلصهاش
+  let beforeBlocker: any = null;
+  if (studentId && courseId) {
+    const order = all<any>(
+      `SELECT l.id FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE u.course_id = ? ORDER BY u.position, l.position, l.id`,
+      courseId
+    ).map((r) => r.id as string);
+    const myIdx = order.indexOf(lectureId);
+    const before = myIdx > 0 ? order.slice(0, myIdx) : [];
+    if (before.length) {
+      const rowsBefore = all<any>(
+        `SELECT n.* FROM lecture_nodes n WHERE n.is_visible = 1 AND n.lecture_id IN (${before.map(() => "?").join(",")})
+         ORDER BY n.position, n.created_at`, ...before);
+      for (const r of rowsBefore) {
+        if (!isGateRow(r)) continue;
+        const done = r.assessment_id ? doneAssess.has(r.assessment_id) : false;
+        if (!done) beforeBlocker = r;
+      }
+    }
+  }
   const build = (parentId: string | null): LNode[] => {
     const kids = rows.filter((r) => (r.parent_id ?? null) === parentId);
     let prevIncomplete: any = null;
@@ -111,11 +138,11 @@ export function lectureTree(lectureId: string, studentId: string | null): LNode[
         ? children.length > 0 && children.every((c) => c.done)
         : r.content_item_id ? doneItems.has(r.content_item_id)
         : r.assessment_id ? doneAssess.has(r.assessment_id) : false;
-      const locked = !openAll && !!prevIncomplete;
-      const reason = locked
-        ? prevIncomplete.type === "homework" ? `سلّم «${prevIncomplete.title}» الأول عشان يفتح`
-          : prevIncomplete.type === "exam" ? `خلّص «${prevIncomplete.title}» الأول عشان يفتح`
-          : `افتح «${prevIncomplete.title}» الأول عشان يفتح`
+      const blocker = prevIncomplete ?? beforeBlocker;
+      const locked = !openAll && !!blocker;
+      const reason = locked && blocker
+        ? (blocker.type === "homework" ? `خلّص «${cleanTitle(blocker.title)}» الأول عشان يفتح`
+          : `خلّص «${cleanTitle(blocker.title)}» الأول عشان يفتح`)
         : null;
       const item = r.content_item_id ? { duration_sec: durations.get(r.content_item_id) ?? null } : null;
       const node: LNode = {
@@ -127,7 +154,7 @@ export function lectureTree(lectureId: string, studentId: string | null): LNode[
           views: r.content_item_id ? views.get(r.content_item_id) ?? 0 : 0,
         },
       };
-      if (!done && Number(r.unlocks_next ?? 1) === 1) prevIncomplete = node;
+      if (!done && isGateRow(r)) prevIncomplete = node;
       return node;
     });
   };
