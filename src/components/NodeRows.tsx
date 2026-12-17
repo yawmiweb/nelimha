@@ -59,7 +59,7 @@ export function NodeRows({ nodes, depth = 0, currentId }: { nodes: LNode[]; dept
               <span className="nrow-main">
                 <span className="nrow-title">{cleanTitle(n.title)}</span>
                 <span className={`nrow-meta${n.locked ? " is-lock" : ""}`}>
-                  {n.locked ? (<><Lock size={10} /> {n.reason}</>) : isSection ? `${n.children.length} عناصر` : metaText(n, dur)}
+                  {n.locked ? (<><Lock size={10} /> {n.reason}</>) : isSection ? (n.children.length === 1 ? "عنصر واحد" : `${n.children.length} عناصر`) : metaText(n, dur)}
                 </span>
               </span>
               <span className="nrow-side">
