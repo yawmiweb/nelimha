@@ -10,7 +10,7 @@ import {
 } from "@/lib/assessment";
 import {
   addQuestionAction, deleteQuestionAction, mergeQuestionsAction, moveQuestionAction, newVersionAction,
-  publishAssessmentAction, unpublishAssessmentAction, saveAnswerKeyAction, saveAssessmentSettingsAction, splitQuestionAction, uploadAssessmentPdfAction,
+  pasteQuestionsAction, publishAssessmentAction, replaceQuestionImageAction, unpublishAssessmentAction, saveAnswerKeyAction, saveAssessmentSettingsAction, splitQuestionAction, uploadAssessmentPdfAction,
   uploadAssessmentImagesAction,
 } from "../../actions";
 import { ar, countN, fmtDateTime, fmtRelative } from "@/lib/format";
@@ -100,6 +100,18 @@ export default async function AssessmentEditor({ params, searchParams }: { param
               <input className="input" name="stem" placeholder="أو أضف سؤالًا نصيًا" style={{ flex: 1, minWidth: 200 }} />
               <SubmitButton className="btn btn-outline btn-sm">إضافة سؤال</SubmitButton>
             </form>
+            <form action={pasteQuestionsAction} className="stack gap-8" style={{ marginTop: 12 }}>
+              <input type="hidden" name="assessmentId" value={id} />
+              <label className="field">
+                <span className="label">أو الصق نص الامتحان كامل وإحنا نقسّمه</span>
+                <textarea className="textarea" name="text" rows={6} required
+                  placeholder={"1) ما هو ناتج 2 + 3؟\nأ) 4\nب) 5\nج) 6\nد) 7\n2) ..."} />
+              </label>
+              <div className="row gap-8 wrap">
+                <SubmitButton className="btn btn-primary btn-sm" pendingText="جارٍ التقسيم…">قسّم النص لأسئلة</SubmitButton>
+                <span className="xs muted">كل سؤال يبدأ برقم، وكل اختيار بحرف أ/ب/ج/د في أول السطر.</span>
+              </div>
+            </form>
           </section>
 
           <section className="stack gap-12">
@@ -144,6 +156,12 @@ export default async function AssessmentEditor({ params, searchParams }: { param
                       ))}
                       <span className="xs muted">4 اختيارات ثابتة — بتتظهر للطالب بالشكل ده.</span>
                     </div>
+                    <form action={replaceQuestionImageAction} className="row gap-8 wrap" style={{ marginBottom: 8 }}>
+                      <input type="hidden" name="assessmentId" value={id} />
+                      <input type="hidden" name="questionId" value={q.id} />
+                      <FilePick name="file" accept="image/*,application/pdf" label={pages.length ? "استبدال صورة السؤال" : "أضف صورة للسؤال"} hint="صورة أو PDF" maxMb={6} />
+                      <SubmitButton className="btn btn-ghost btn-sm" pendingText="جارٍ الرفع…">حفظ الصورة</SubmitButton>
+                    </form>
                     <form action={saveAnswerKeyAction} className="row gap-6 wrap" style={{ alignItems: "end" }}>
                       <input type="hidden" name="assessmentId" value={id} />
                       <input type="hidden" name="questionId" value={q.id} />

@@ -383,3 +383,48 @@ export function regradeVersion(assessmentId: string, versionId: string, actorId:
     id("aud"), actorId, "assessment.regrade", "assessment", assessmentId, JSON.stringify({ versionId, affected: before.length, reason }), nowIso());
   return before.length;
 }
+
+/**
+ * مسار اللصق اليدوي: المدرس بيلزق نص الامتحان كامل، وإحنا بنقسّمه لأسئلة.
+ * بنمشي على السطور: سطر بيبدأ برقم = سؤال جديد، وسطر بيبدأ بحرف/رقم = اختيار،
+ * وأي سطر تاني بيكمّل اللي قبله. مفيش استخراج نص من PDF هنا، فمفيش حروف مقلوبة.
+ */
+export function parsePastedQuestions(raw: string): { stem: string; options: string[] }[] {
+  const lines = String(raw ?? "").replace(/\r/g, "").split("\n").map((l) => l.trim()).filter(Boolean);
+  const isQuestionStart = (l: string) => /^[(]?\d{1,3}\s*[)\].\-:]/.test(l) || /^س\s*\d{1,3}/.test(l);
+  const optionLine = /^[(]?([أ-يa-dA-D]|[1-4])\s*[)\].\-:]\s*(.+)$/;
+  const out: { stem: string; options: string[] }[] = [];
+  let cur: { stem: string; options: string[] } | null = null;
+  const flush = () => { if (cur && (cur.stem || cur.options.length)) out.push(cur); };
+  for (const l of lines) {
+    if (isQuestionStart(l)) {
+      flush();
+      cur = { stem: l.replace(/^[(]?\d{1,3}\s*[)\].\-:]\s*/, "").replace(/^س\s*\d{1,3}\s*[:.\-]?\s*/, ""), options: [] };
+      continue;
+    }
+    if (!cur) cur = { stem: "", options: [] };
+    const m = l.match(optionLine);
+    if (m) { cur.options.push(m[2].trim()); continue; }
+    if (cur.options.length) cur.options[cur.options.length - 1] = `${cur.options[cur.options.length - 1]} ${l}`.trim();
+    else cur.stem = cur.stem ? `${cur.stem} ${l}`.trim() : l;
+  }
+  flush();
+  return out;
+}
+
+/** بيدخل الأسئلة المقسومة على نسخة التقييم. الاختيارات بتتخزن كنصها، مش حروف. */
+export function ingestPastedQuestions(versionId: string, raw: string): number {
+  const parsed = parsePastedQuestions(raw);
+  if (parsed.length === 0) return 0;
+  let position = questionsOf(versionId).length;
+  tx(() => {
+    for (const q of parsed) {
+      position += 1;
+      const opts = q.options.length >= 2 ? q.options.slice(0, 6) : OPTION_SETS.arabic;
+      run(`INSERT INTO assessment_questions (id, version_id, position, type, source_kind, options_json, points, stem_text)
+           VALUES (?,?,?,?,?,?,?,?)`,
+        id("qst"), versionId, position, "single", "text", JSON.stringify(opts), 1, q.stem || null);
+    }
+  });
+  return parsed.length;
+}

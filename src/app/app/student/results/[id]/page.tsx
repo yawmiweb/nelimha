@@ -17,6 +17,18 @@ export default async function StudentResult({ params, searchParams }: { params: 
   if (detail.attempt.status === "in_progress") redirect(`/app/student/attempts/${id}`);
   const existingAppeal = get<any>(`SELECT * FROM assessment_appeals WHERE attempt_id = ? ORDER BY created_at DESC LIMIT 1`, id);
 
+  // مفتاح الإجابة ما ينفعش يوصل للمتصفح غير لما الطالب يكون من حقه يشوف التحليل.
+  const scoreMode = detail.settings.show_score ?? "immediate";
+  const resultAt = detail.settings.result_at ? new Date(detail.settings.result_at) : null;
+  const scoreReady = scoreMode === "immediate"
+    || (scoreMode === "after_grading" && detail.attempt.status === "graded")
+    || (scoreMode === "scheduled" && !!resultAt && Date.now() >= resultAt.getTime());
+  const canSeeKey = detail.settings.show_answers !== false && scoreReady;
+  const safeDetail = canSeeKey ? detail : {
+    ...detail,
+    questions: detail.questions.map((q: any) => ({ ...q, correct_key: null, explanation: null })),
+  };
+
   return (
     <div className="page" style={{ maxWidth: 900 }}>
       <PageHead title="النتيجة والتحليل" sub={detail.assessment.title} />
@@ -28,7 +40,7 @@ export default async function StudentResult({ params, searchParams }: { params: 
         </div>
       ) : null}
       <ResultView
-        detail={detail}
+        detail={safeDetail}
         viewer="student"
         appealForm={(qid) => (
           <details>

@@ -13,7 +13,7 @@ import { courseNodes } from "@/lib/contentTree";
 import { createNode, deleteNode, moveNode } from "@/lib/contentTree";
 import { ensureItemNode } from "@/lib/nodes";
 import {
-  createAssessment, ingestPdfAsQuestions, addBlankQuestion, deleteQuestion, mergeQuestions,
+  createAssessment, ingestPdfAsQuestions, ingestPastedQuestions, addBlankQuestion, deleteQuestion, mergeQuestions,
   splitQuestion, moveQuestion, setCorrectKey, updateSettings, publishAssessment, startNewVersion,
   validateForPublish, parseSettings, getAssessment, questionsOf,
 } from "@/lib/assessment";
@@ -493,6 +493,39 @@ export async function uploadAssessmentImagesAction(formData: FormData) {
   audit(user.id, "assessment.pages_ingest", "assessment", assessmentId, { pages: made, files: files.length });
   revalidatePath(`/app/teacher/assessments/${assessmentId}`);
   redirect(`/app/teacher/assessments/${assessmentId}?saved=${made}`);
+}
+
+export async function pasteQuestionsAction(formData: FormData) {
+  const user = await teacherUser();
+  const assessmentId = String(formData.get("assessmentId") ?? "");
+  const text = String(formData.get("text") ?? "");
+  const assessment = getAssessment(assessmentId);
+  if (!assessment) throw new AppError("التقييم غير موجود", 404);
+  assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
+  const count = ingestPastedQuestions(assessment.current_version_id, text);
+  if (count === 0) redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("مفيش أسئلة واضحة في النص — كل سؤال يبدأ برقم، والاختيارات بحروف أ/ب/ج/د")}`);
+  audit(user.id, "assessment.paste_split", "assessment", assessmentId, { questions: count });
+  revalidatePath(`/app/teacher/assessments/${assessmentId}`);
+  redirect(`/app/teacher/assessments/${assessmentId}?saved=${count}`);
+}
+
+/** استبدال صورة سؤال: بيرفع صورة/PDF ويحوّلها لصفحة السؤال بدل القديمة. */
+export async function replaceQuestionImageAction(formData: FormData) {
+  const user = await teacherUser();
+  const assessmentId = String(formData.get("assessmentId") ?? "");
+  const questionId = String(formData.get("questionId") ?? "");
+  const assessment = getAssessment(assessmentId);
+  if (!assessment) throw new AppError("التقييم غير موجود", 404);
+  assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
+  const asset = await saveUpload(formData.get("file") as File | null, { ownerId: user.id, policy: "course", courseId: assessment.course_id });
+  if (!asset) redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("اختار صورة أو PDF للسؤال")}`);
+  run(`DELETE FROM assessment_question_pages WHERE question_id = ?`, questionId);
+  run(`INSERT INTO assessment_question_pages (id, question_id, asset_id, page_no, position) VALUES (?,?,?,?,?)`,
+    id("qpg"), questionId, asset!.id, null, 0);
+  run(`UPDATE assessment_questions SET media_asset_id = ?, source_kind = 'image' WHERE id = ?`, asset!.id, questionId);
+  audit(user.id, "assessment.question_image", "assessment", assessmentId, { questionId });
+  revalidatePath(`/app/teacher/assessments/${assessmentId}`);
+  redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
 }
 
 export async function addQuestionAction(formData: FormData) {
