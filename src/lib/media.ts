@@ -11,7 +11,7 @@ const MAX_BYTES = 40 * 1024 * 1024;
 // نسخة قاعدة البيانات بقت للملفات الصغيرة بس (صور بروفايل وإثباتات تحويل)
 // عشان الداتابيز تفضل خفيفة.
 const BLOB_MAX_BYTES = s3Enabled ? 3 * 1024 * 1024 : MAX_BYTES;
-const BLOB_KINDS = ["pdf", "png", "jpg", "webp"];
+const BLOB_KINDS = ["pdf", "png", "jpg", "webp", "webm", "mp3"];
 
 const KIND_BY_EXT: Record<string, { mime: string; kind: string }> = {
   pdf: { mime: "application/pdf", kind: "pdf" },
@@ -37,13 +37,20 @@ export function sniff(buf: Buffer): string | null {
   return null;
 }
 
-export interface SaveOptions { ownerId: string | null; policy?: string; courseId?: string | null; originalName?: string }
+export interface SaveOptions {
+  ownerId: string | null; policy?: string; courseId?: string | null; originalName?: string;
+  /** تسجيل صوتي من المتصفح بييجي في حاوية webm/mp4، فبنحدد نوعه من الاسم بدل ما يتحسب فيديو. */
+  kindHint?: "audio" | "image" | "video" | "other";
+}
 
 export function saveBuffer(buf: Buffer, opts: SaveOptions): AssetRow {
   if (buf.length > MAX_BYTES) throw new Error("حجم الملف أكبر من الحد المسموح (40 ميجابايت).");
   const sniffed = sniff(buf);
   if (!sniffed) throw new Error("نوع الملف غير مدعوم. المسموح: PDF، صور، فيديو MP4/WebM، صوت.");
-  const meta = KIND_BY_EXT[sniffed] ?? { mime: "application/octet-stream", kind: "other" };
+  let meta = KIND_BY_EXT[sniffed] ?? { mime: "application/octet-stream", kind: "other" };
+  if (opts.kindHint === "audio" && (sniffed === "webm" || sniffed === "mp4")) {
+    meta = { mime: sniffed === "webm" ? "audio/webm" : "audio/mp4", kind: "audio" };
+  }
   const assetId = id("ast");
   const dir = path.join(UPLOAD_DIR, assetId.slice(0, 2));
   fs.mkdirSync(dir, { recursive: true });

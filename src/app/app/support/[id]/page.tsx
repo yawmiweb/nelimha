@@ -1,53 +1,109 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Alert, PageHead, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { requireUser } from "@/lib/access";
-import { all, get } from "@/lib/db";
-import { replyTicketAction } from "@/app/app/student/actions";
-import { fmtDateTime } from "@/lib/format";
+import { ChatComposer } from "@/components/ChatComposer";
+import { requireUser, canSeeTicket, isSupportStaff } from "@/lib/access";
+import { get } from "@/lib/db";
+import { replyTicketAction, setTicketStatusAction } from "@/app/app/student/actions";
+import { fmtDateTime, ar } from "@/lib/format";
+import { authorLabel, isTicketClosed, markTicketRead, scopeLabel, teacherIdOfTicket, ticketThread, unreadCount } from "@/lib/support";
+
+export const dynamic = "force-dynamic";
 
 export default async function TicketPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await requireUser(`/app/support/${id}`);
   const ticket = get<any>(`SELECT * FROM support_tickets WHERE id = ?`, id);
   if (!ticket) notFound();
-  const isStaff = ["admin", "support"].includes(user.primary_role) || (ticket.scope === "teacher" && ticket.scope_id === user.id)
-    || (ticket.scope === "course" && !!ticket.scope_id && get<any>(`SELECT teacher_user_id FROM courses WHERE id = ?`, ticket.scope_id)?.teacher_user_id === user.id);
-  if (ticket.requester_user_id !== user.id && !isStaff) notFound();
-  const messages = all<any>(`SELECT * FROM ticket_messages WHERE ticket_id = ? ORDER BY created_at`, id);
-  const courseOfTicket = ticket.scope === "course" && ticket.scope_id
-    ? get<any>(`SELECT title FROM courses WHERE id = ?`, ticket.scope_id)
-    : null;
+  if (!canSeeTicket(user, ticket)) notFound();
+
+  if (unreadCount(ticket.id, user.id) > 0) markTicketRead(ticket.id, user.id);
+  const messages = ticketThread(ticket.id);
+  const teacherId = teacherIdOfTicket(ticket);
+  const requester = get<any>(`SELECT full_name FROM users WHERE id = ?`, ticket.requester_user_id);
+  const staff = isSupportStaff(user);
+  const closed = isTicketClosed(ticket);
+  const backHref = staff ? (ticket.scope === "platform" ? "/app/admin/tickets" : "/app/teacher/support") : "/app/support";
 
   return (
     <div className="page" style={{ maxWidth: 820 }}>
-      <PageHead title={ticket.subject} sub={ticket.scope === "platform" ? `دعم نِلِمّها · ${ticket.category}` : ticket.scope === "course" ? `سؤال في كورس ${courseOfTicket?.title ?? ""}`.trim() : `دعم المدرس · ${ticket.category}`} actions={<StatusBadge value={ticket.status} />} />
-      <div className="stack gap-8">
+      <div className="chat-head">
+        <Link href={backHref} className="btn btn-ghost btn-sm">رجوع</Link>
+        <div className="chat-head-main">
+          <h1 className="chat-title">{ticket.subject}</h1>
+          <p className="xs muted">{scopeLabel(ticket)} · {requester?.full_name ?? "طالب"} · {ar(messages.length)} رسالة</p>
+        </div>
+        <StatusBadge value={ticket.status} />
+      </div>
+
+      <div className="chat">
         {messages.map((m) => {
           const mine = m.author_user_id === user.id;
-          const staff = m.is_staff === 1;
+          const who = authorLabel(m, user, teacherId);
           return (
-            <div key={m.id} className="card card-pad" style={{ background: staff ? "var(--primary-soft)" : mine ? "var(--surface-2)" : "var(--card)", borderColor: staff ? "var(--line)" : "var(--line)" }}>
-              <div className="row between gap-8 xs muted">
-                <span className="strong">{staff ? "فريق الدعم" : mine ? "أنت" : "المستخدم"}</span>
-                <span>{fmtDateTime(m.created_at)}</span>
+            <div key={m.id} className={`chat-msg${mine ? " mine" : ""}`}>
+              <div className="chat-meta">
+                <span className="chat-who">{who.name}</span>
+                {who.role ? <span className="chat-role">{who.role}</span> : null}
+                <span className="chat-time">{fmtDateTime(m.created_at)}</span>
               </div>
-              <p className="small" style={{ marginTop: 6, lineHeight: 1.9 }}>{m.body}</p>
+              {m.body ? <div className="bubble">{m.body}</div> : null}
+              {m.attachments.length > 0 ? (
+                <div className="chat-attach">
+                  {m.attachments.map((a) => (
+                    a.kind === "image" ? (
+                      <a key={a.id} href={`/api/files/${a.id}`} target="_blank" rel="noreferrer" className="chat-img-link">
+                        <img src={`/api/files/${a.id}`} alt="مرفق" className="chat-img" />
+                      </a>
+                    ) : a.kind === "audio" ? (
+                      <audio key={a.id} controls preload="metadata" className="chat-audio" src={`/api/files/${a.id}`} />
+                    ) : (
+                      <a key={a.id} href={`/api/files/${a.id}`} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">فتح المرفق</a>
+                    )
+                  ))}
+                </div>
+              ) : null}
             </div>
           );
         })}
       </div>
-      <div className="card card-pad" style={{ marginTop: 14 }}>
-        <form action={replyTicketAction} className="form-grid-1">
-          <input type="hidden" name="ticketId" value={ticket.id} />
-          <label className="field">
-            <span className="label">رد</span>
-            <textarea className="textarea" name="body" required placeholder="اكتب ردك…" />
-          </label>
-          <SubmitButton className="btn btn-primary">إرسال الرد</SubmitButton>
-        </form>
-        {isStaff ? <Alert tone="info">أنت ترد كفريق دعم. الرد يظهر للمستخدم ويُحدّث حالة التذكرة.</Alert> : null}
-      </div>
+
+      {closed ? (
+        <div className="card card-pad chat-closed">
+          <div>
+            <p className="small strong">المحادثة مقفولة</p>
+            <p className="xs muted">لو لسه محتاج حاجة، افتحها تاني وهنرد عليك.</p>
+          </div>
+          <form action={setTicketStatusAction}>
+            <input type="hidden" name="ticketId" value={ticket.id} />
+            <input type="hidden" name="status" value="in_review" />
+            <SubmitButton className="btn btn-outline btn-sm">افتح المحادثة</SubmitButton>
+          </form>
+        </div>
+      ) : (
+        <>
+          <ChatComposer action={replyTicketAction} ticketId={ticket.id} />
+          <div className="chat-foot">
+            <span className="xs muted">
+              {staff ? "أنت بترد كفريق الدعم — ردك بيظهر للطالب ويتبعتله إشعار." : "هنرد عليك هنا، وهيوصلك إشعار بالرد."}
+            </span>
+            <form action={setTicketStatusAction}>
+              <input type="hidden" name="ticketId" value={ticket.id} />
+              <input type="hidden" name="status" value="closed" />
+              <SubmitButton className="btn btn-ghost btn-sm" confirm="المحادثة هتتقفل ومش هتقدر تكتب فيها لحد ما تفتحها تاني." confirmTitle="تقفل المحادثة؟">
+                اقفل المحادثة
+              </SubmitButton>
+            </form>
+          </div>
+        </>
+      )}
+
+      {ticket.scope === "course" && ticket.scope_id ? (
+        <div style={{ marginTop: 12 }}>
+          <Alert tone="info">السؤال متعلق بكورس — المدرس بيشوفه من صفحة دعم المدرس.</Alert>
+        </div>
+      ) : null}
     </div>
   );
 }

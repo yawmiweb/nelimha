@@ -127,12 +127,41 @@ export function getAsset(assetId: string): AssetRow | undefined {
   return get<AssetRow>(`SELECT * FROM media_assets WHERE id = ?`, assetId);
 }
 
+/** دعم نِلِمّها = أدمن أو سابورت. */
+export function isSupportStaff(user: SessionUser | null): boolean {
+  if (!user) return false;
+  return user.roles.some((r) => r.role === "admin" || r.role === "support");
+}
+
+/** مين يقدر يشوف محادثة دعم: صاحبها، أو فريق الدعم، أو مدرس الكورس/المدرس. */
+export function canSeeTicket(user: SessionUser | null, ticket: any): boolean {
+  if (!user || !ticket) return false;
+  if (isSupportStaff(user)) return true;
+  if (ticket.requester_user_id === user.id) return true;
+  if (ticket.scope === "teacher" && ticket.scope_id === user.id) return true;
+  if (ticket.scope === "course" && ticket.scope_id) {
+    const course = getCourseRow(ticket.scope_id);
+    if (course && coursePermissions(user, course).canManage) return true;
+  }
+  return false;
+}
+
 export function canAccessAsset(user: SessionUser | null, asset: AssetRow | undefined): boolean {
   if (!asset) return false;
   if (!user) return asset.access_policy === "public";
   if (asset.access_policy === "public") return true;
   if (hasRole(user, "admin")) return true;
   if (asset.owner_user_id === user.id) return true;
+  // مرفقات محادثات الدعم: أي حد شايف المحادثة يقدر يفتح المرفق.
+  if (asset.access_policy === "ticket") {
+    const ticket = get<any>(
+      `SELECT t.* FROM ticket_attachments ta
+         JOIN ticket_messages tm ON tm.id = ta.message_id
+         JOIN support_tickets t ON t.id = tm.ticket_id
+        WHERE ta.asset_id = ? LIMIT 1`, asset.id
+    );
+    if (ticket && canSeeTicket(user, ticket)) return true;
+  }
   if (asset.access_policy === "private") return false;
   const course = asset.course_id ? getCourseRow(asset.course_id) : undefined;
   if (course && coursePermissions(user, course).canManage) return true;

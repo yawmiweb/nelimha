@@ -1,7 +1,9 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { requireUser, AppError, getCourseRow, isEnrolled } from "@/lib/access";
+import { requireUser, AppError, getCourseRow, isEnrolled, canSeeTicket } from "@/lib/access";
+import { trySaveUpload } from "@/lib/media";
+import { counterpartIds } from "@/lib/support";
 import { all, get, id, nowIso, run } from "@/lib/db";
 import { startAttempt } from "@/lib/assessment";
 import { notify } from "@/lib/system";
@@ -83,6 +85,20 @@ export async function uploadProofAction(formData: FormData) {
   redirect(`/app/student/orders/${orderId}?uploaded=1`);
 }
 
+/** مرفقات المحادثة: صور وتسجيلات صوت. بتتحفظ على التخزين الدائم وبتتربط بالرسالة. */
+async function saveTicketAttachments(ticketId: string, messageId: string, userId: string, formData: FormData) {
+  const files = formData.getAll("attachments").filter((f): f is File => typeof f !== "string" && f.size > 0).slice(0, 3);
+  let saved = 0;
+  for (const f of files) {
+    const isVoice = /^voice-/i.test(f.name) || f.type.startsWith("audio/");
+    const { asset } = await trySaveUpload(f, { ownerId: userId, policy: "ticket", originalName: f.name, kindHint: isVoice ? "audio" : undefined });
+    if (!asset) continue;
+    run(`INSERT INTO ticket_attachments (id, message_id, asset_id) VALUES (?,?,?)`, id("tatt"), messageId, asset.id);
+    saved += 1;
+  }
+  return saved;
+}
+
 export async function createTicketAction(formData: FormData) {
   const user = await requireUser("/app");
   const rawScope = String(formData.get("scope") ?? "platform");
@@ -92,17 +108,20 @@ export async function createTicketAction(formData: FormData) {
   const category = String(formData.get("category") ?? "عام");
   const subject = String(formData.get("subject") ?? "").trim();
   const body = String(formData.get("body") ?? "").trim();
-  if (!subject || !body) redirect(`/app/support?error=${encodeURIComponent("اكتب موضوع التذكرة وتفاصيلها")}`);
+  const hasFiles = formData.getAll("attachments").some((f) => typeof f !== "string" && f.size > 0);
+  if (!subject || (!body && !hasFiles)) redirect(`/app/support?error=${encodeURIComponent("اكتب موضوع المحادثة ورسالتها")}`);
   const ticketId = id("tkt");
   run(`INSERT INTO support_tickets (id, scope, scope_id, requester_user_id, category, subject, priority, status, created_at, updated_at)
        VALUES (?,?,?,?,?,?,?,?,?,?)`,
     ticketId, scope, scope === "platform" ? null : scopeId, user.id, category, subject, "normal", "new", nowIso(), nowIso());
+  const messageId = id("tmsg");
   run(`INSERT INTO ticket_messages (id, ticket_id, author_user_id, body, is_staff, created_at) VALUES (?,?,?,?,0,?)`,
-    id("tmsg"), ticketId, user.id, body, nowIso());
+    messageId, ticketId, user.id, body, nowIso());
+  await saveTicketAttachments(ticketId, messageId, user.id, formData);
   if (scope === "platform") {
-    all<any>(`SELECT user_id FROM user_roles WHERE role IN ('support','admin')`).forEach((s) => notify(s.user_id, "ticket", "تذكرة دعم جديدة", subject, "/app/admin/tickets"));
+    all<any>(`SELECT user_id FROM user_roles WHERE role IN ('support','admin')`).forEach((s) => notify(s.user_id, "ticket", "محادثة دعم جديدة", subject, "/app/admin/tickets"));
   } else if (scope === "teacher" && scopeId) {
-    notify(scopeId, "ticket", "تذكرة دعم جديدة", subject, "/app/teacher/support");
+    notify(scopeId, "ticket", "محادثة دعم جديدة", subject, "/app/teacher/support");
   } else if (scope === "course" && scopeId) {
     const course = get<any>(`SELECT teacher_user_id, title FROM courses WHERE id = ?`, scopeId);
     if (course) notify(course.teacher_user_id, "ticket", `سؤال جديد في ${course.title}`, subject, `/app/teacher/courses/${scopeId}`);
@@ -113,18 +132,39 @@ export async function createTicketAction(formData: FormData) {
 export async function replyTicketAction(formData: FormData) {
   const user = await requireUser("/app");
   const ticketId = String(formData.get("ticketId") ?? "");
-  const body = String(formData.get("body") ?? "").trim();
   const ticket = get<any>(`SELECT * FROM support_tickets WHERE id = ?`, ticketId);
-  if (!ticket) throw new AppError("التذكرة غير موجودة", 404);
-  const isStaff = ["admin", "support"].includes(user.primary_role) || (ticket.scope === "teacher" && ticket.scope_id === user.id)
-    || (ticket.scope === "course" && !!ticket.scope_id && get<any>(`SELECT teacher_user_id FROM courses WHERE id = ?`, ticket.scope_id)?.teacher_user_id === user.id);
-  const canSee = ticket.requester_user_id === user.id || isStaff;
-  if (!canSee) throw new AppError("غير مصرح", 403);
-  if (!body) redirect(`/app/support/${ticketId}`);
+  if (!ticket) throw new AppError("المحادثة غير موجودة", 404);
+  if (!canSeeTicket(user, ticket)) throw new AppError("غير مصرح", 403);
+  const body = String(formData.get("body") ?? "").trim();
+  const hasFiles = formData.getAll("attachments").some((f) => typeof f !== "string" && f.size > 0);
+  if (!body && !hasFiles) redirect(`/app/support/${ticketId}`);
+  const isStaff = user.id !== ticket.requester_user_id;
+  const messageId = id("tmsg");
   run(`INSERT INTO ticket_messages (id, ticket_id, author_user_id, body, is_staff, created_at) VALUES (?,?,?,?,?,?)`,
-    id("tmsg"), ticketId, user.id, body, isStaff ? 1 : 0, nowIso());
+    messageId, ticketId, user.id, body, isStaff ? 1 : 0, nowIso());
+  await saveTicketAttachments(ticketId, messageId, user.id, formData);
   run(`UPDATE support_tickets SET status = ?, updated_at = ? WHERE id = ?`, isStaff ? "waiting_user" : "in_review", nowIso(), ticketId);
-  if (isStaff) notify(ticket.requester_user_id, "ticket", "رد جديد على تذكرتك", body.slice(0, 120), `/app/support/${ticketId}`);
+  const preview = body ? body.slice(0, 120) : "مرفق جديد";
+  if (isStaff) {
+    notify(ticket.requester_user_id, "ticket", "رد جديد على محادثتك", preview, `/app/support/${ticketId}`);
+  } else {
+    counterpartIds(ticket).filter((uid) => uid !== user.id).forEach((uid) =>
+      notify(uid, "ticket", `رسالة جديدة في: ${ticket.subject}`, preview, ticket.scope === "platform" ? "/app/admin/tickets" : "/app/teacher/support"));
+  }
+  revalidatePath(`/app/support/${ticketId}`);
+  redirect(`/app/support/${ticketId}`);
+}
+
+export async function setTicketStatusAction(formData: FormData) {
+  const user = await requireUser("/app");
+  const ticketId = String(formData.get("ticketId") ?? "");
+  const status = String(formData.get("status") ?? "");
+  const ticket = get<any>(`SELECT * FROM support_tickets WHERE id = ?`, ticketId);
+  if (!ticket) throw new AppError("المحادثة غير موجودة", 404);
+  if (!canSeeTicket(user, ticket)) throw new AppError("غير مصرح", 403);
+  if (!["closed", "in_review"].includes(status)) redirect(`/app/support/${ticketId}`);
+  run(`UPDATE support_tickets SET status = ?, updated_at = ? WHERE id = ?`, status, nowIso(), ticketId);
+  revalidatePath(`/app/support/${ticketId}`);
   redirect(`/app/support/${ticketId}`);
 }
 

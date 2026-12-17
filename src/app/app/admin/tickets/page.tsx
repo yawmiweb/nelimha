@@ -1,48 +1,59 @@
-import Link from "next/link";
-import { Alert, Empty, PageHead, StatusBadge } from "@/components/ui";
-import { SubmitButton } from "@/components/SubmitButton";
+import { PageHead, Tabs } from "@/components/ui";
 import { requireRoles } from "@/lib/access";
-import { all } from "@/lib/db";
-import { updateTicketStatusAction } from "../actions";
-import { fmtRelative } from "@/lib/format";
-import { MessageSquare } from "lucide-react";
-import { StyledSelect } from "@/components/StyledSelect";
+import { all, get } from "@/lib/db";
+import { ar } from "@/lib/format";
+import { SupportInbox } from "@/components/SupportInbox";
+import { unreadMap } from "@/lib/support";
 
-export default async function AdminTickets({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+export const dynamic = "force-dynamic";
+
+export default async function AdminTickets({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   const sp = await searchParams;
+  const f = ["open", "closed", "all"].includes(String(sp.f)) ? String(sp.f) : "open";
   const staff = await requireRoles(["admin", "support"], "/app/admin/tickets");
-  const tickets = all<any>(
-    `SELECT t.*, u.full_name FROM support_tickets t JOIN users u ON u.id = t.requester_user_id
-     WHERE t.scope = 'platform' AND t.subject NOT LIKE 'RETENTION-CHECK%' ${staff.is_demo ? "AND u.is_demo = 1" : ""}
-     ORDER BY CASE WHEN t.status IN ('new','in_review') THEN 0 ELSE 1 END, t.updated_at DESC`
+  const demoWhere = staff.is_demo ? "AND u.is_demo = 1" : "";
+  const filterWhere = f === "open" ? "AND t.status NOT IN ('closed','resolved')" : f === "closed" ? "AND t.status IN ('closed','resolved')" : "";
+
+  const rows = all<any>(
+    `SELECT t.*, u.full_name AS requester_name,
+            (SELECT m.body FROM ticket_messages m WHERE m.ticket_id = t.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1) AS last_body,
+            (SELECT m.created_at FROM ticket_messages m WHERE m.ticket_id = t.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1) AS last_at
+       FROM support_tickets t JOIN users u ON u.id = t.requester_user_id
+      WHERE t.scope = 'platform' AND t.subject NOT LIKE 'RETENTION-CHECK%' ${demoWhere} ${filterWhere}
+      ORDER BY COALESCE(last_at, t.updated_at) DESC`
   );
+  const openCount = Number(get<any>(
+    `SELECT COUNT(*) c FROM support_tickets t JOIN users u ON u.id = t.requester_user_id
+      WHERE t.scope = 'platform' AND t.subject NOT LIKE 'RETENTION-CHECK%' ${demoWhere} AND t.status NOT IN ('closed','resolved')`
+  )?.c ?? 0);
+  const closedCount = Number(get<any>(
+    `SELECT COUNT(*) c FROM support_tickets t JOIN users u ON u.id = t.requester_user_id
+      WHERE t.scope = 'platform' AND t.subject NOT LIKE 'RETENTION-CHECK%' ${demoWhere} AND t.status IN ('closed','resolved')`
+  )?.c ?? 0);
+  const unread = unreadMap(staff.id);
+  const totalUnread = Object.values(unread).reduce((a, b) => a + b, 0);
+
   return (
     <div className="page">
-      <PageHead title="الدعم المركزي" sub="تذاكر نِلِمّها فقط — دعم المدرس والفريلانسر منفصل" />
-      {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم تحديث الحالة.</Alert></div> : null}
-      {tickets.length === 0 ? <div className="card"><Empty title="لا تذاكر" icon={<MessageSquare size={20} />} /></div> : (
-        <div className="stack gap-8">
-          {tickets.map((t) => (
-            <div key={t.id} className="card card-pad row between wrap gap-8">
-              <span>
-                <Link href={`/app/support/${t.id}`} className="small strong">{t.subject}</Link>
-                <div className="xs muted">{t.full_name} · {t.category} · {fmtRelative(t.updated_at)}</div>
-              </span>
-              <span className="row gap-6">
-                <StatusBadge value={t.status} />
-                <form action={updateTicketStatusAction} className="row gap-4">
-                  <input type="hidden" name="ticketId" value={t.id} />
-                  <StyledSelect className="select" name="status" defaultValue="in_review" style={{ minHeight: 34, fontSize: ".78rem" }}>
-                    {[["in_review", "قيد المراجعة"], ["waiting_user", "بانتظار المستخدم"], ["resolved", "تم الحل"], ["escalated", "تصعيد"], ["closed", "مغلقة"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                  </StyledSelect>
-                  <SubmitButton className="btn btn-ghost btn-sm">تحديث</SubmitButton>
-                </form>
-                <Link href={`/app/support/${t.id}`} className="btn btn-outline btn-sm">فتح</Link>
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
+      <PageHead
+        title="الدعم المركزي"
+        sub={totalUnread > 0 ? `${ar(totalUnread)} رسالة جديدة من المستخدمين` : "محادثات نِلِمّها فقط — دعم المدرس منفصل"}
+      />
+      <Tabs
+        active={f}
+        items={[
+          { href: "/app/admin/tickets", label: `مفتوحة (${ar(openCount)})` },
+          { href: "/app/admin/tickets?f=closed", label: `مقفولة (${ar(closedCount)})` },
+          { href: "/app/admin/tickets?f=all", label: "الكل" },
+        ]}
+      />
+      <div style={{ marginTop: 14 }}>
+        <SupportInbox
+          rows={rows.map((r) => ({ ...r, unread: unread[r.id] ?? 0 }))}
+          emptyTitle={f === "closed" ? "مفيش محادثات مقفولة" : "مفيش محادثات مفتوحة"}
+          emptyHint="لما مستخدم يفتح محادثة مع فريق نِلِمّها، هتظهر هنا."
+        />
+      </div>
     </div>
   );
 }

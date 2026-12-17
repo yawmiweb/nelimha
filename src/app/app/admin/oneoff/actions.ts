@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireRoles } from "@/lib/access";
-import { all, get, nowIso, run } from "@/lib/db";
+import { all, get, id, nowIso, run } from "@/lib/db";
 import { audit } from "@/lib/system";
 import { fixCatalog } from "@/lib/catalog-fix";
 
@@ -52,4 +52,39 @@ export async function fixCatalogAction() {
     specs: String(report.specialtiesMerged),
   });
   redirect(`${P}?${q.toString()}`);
+}
+
+/**
+ * محادثة دعم تجريبية عشان الشكل يبان للناس من غير ما نستخدم بيانات حد حقيقي.
+ * بتتعمل بضغطة من المالك، وبتتشال مع قايمة التنضيف.
+ */
+export async function seedDemoConversationAction() {
+  const user = await requireRoles(["admin"], P);
+  const student = get<any>(`SELECT id FROM users WHERE phone = '01000000001' LIMIT 1`);
+  if (!student) redirect(`${P}?demo=nouser`);
+  const agent = get<any>(`SELECT user_id FROM user_roles WHERE role = 'support' LIMIT 1`)
+    ?? get<any>(`SELECT user_id FROM user_roles WHERE role = 'admin' LIMIT 1`);
+  const subject = "محادثة تجريبية — تفعيل الكورس";
+  const existing = get<any>(`SELECT id FROM support_tickets WHERE subject = ? LIMIT 1`, subject);
+  if (existing) redirect(`${P}?demo=exists`);
+  const ticketId = id("tkt");
+  const now = nowIso();
+  run(`INSERT INTO support_tickets (id, scope, scope_id, requester_user_id, category, subject, priority, status, created_at, updated_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?)`,
+    ticketId, "platform", null, student.id, "الاشتراك والدفع", subject, "normal", "in_review", now, now);
+  const script: { staff: boolean; body: string }[] = [
+    { staff: false, body: "مساء الخير، حوّلت اشتراك الكورس ومش عارف أفغّله." },
+    { staff: true, body: "أهلاً بيك. ابعتلي صورة التحويل هنا وأنا أفعّله على طول." },
+    { staff: false, body: "تمام، دي صورة التحويل." },
+    { staff: true, body: "وصلت والكورس اتفعّل. جرّب تفتحه وقولي لو ظهرت أي مشكلة." },
+  ];
+  let t = Date.parse(now);
+  for (const m of script) {
+    t += 4 * 60 * 1000;
+    run(`INSERT INTO ticket_messages (id, ticket_id, author_user_id, body, is_staff, created_at) VALUES (?,?,?,?,?,?)`,
+      id("tmsg"), ticketId, m.staff ? (agent?.user_id ?? user.id) : student.id, m.body, m.staff ? 1 : 0, new Date(t).toISOString());
+  }
+  audit(user.id, "demo_conversation_seed", "support_tickets", ticketId, { subject });
+  revalidatePath(P);
+  redirect(`${P}?demo=done`);
 }
