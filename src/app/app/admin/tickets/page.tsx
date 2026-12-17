@@ -13,7 +13,7 @@ export default async function AdminTickets({ searchParams }: { searchParams: Pro
   const staff = await requireRoles(["admin", "support"], "/app/admin/tickets");
   const tickets = all<any>(
     `SELECT t.*, u.full_name FROM support_tickets t JOIN users u ON u.id = t.requester_user_id
-     WHERE t.scope = 'platform' ${staff.is_demo ? "AND u.is_demo = 1" : ""}
+     WHERE t.scope = 'platform' AND t.subject NOT LIKE 'RETENTION-CHECK%' ${staff.is_demo ? "AND u.is_demo = 1" : ""}
      ORDER BY CASE WHEN t.status IN ('new','in_review') THEN 0 ELSE 1 END, t.updated_at DESC`
   );
   return (

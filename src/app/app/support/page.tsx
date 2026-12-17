@@ -13,7 +13,7 @@ import { ar } from "@/lib/format";
 export default async function SupportPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const sp = await searchParams;
   const user = await requireUser("/app/support");
-  const tickets = all<any>(`SELECT * FROM support_tickets WHERE requester_user_id = ? ORDER BY updated_at DESC`, user.id);
+  const tickets = all<any>(`SELECT * FROM support_tickets WHERE requester_user_id = ? AND subject NOT LIKE 'RETENTION-CHECK%' ORDER BY updated_at DESC`, user.id);
   const teacherScopes = all<any>(
     `SELECT c.teacher_user_id, tp.display_name FROM enrollments e
      JOIN courses c ON c.id = e.course_id JOIN teacher_profiles tp ON tp.user_id = c.teacher_user_id
