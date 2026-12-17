@@ -634,3 +634,48 @@ CREATE TABLE IF NOT EXISTS content_nodes (
 );
 CREATE INDEX IF NOT EXISTS idx_nodes_course ON content_nodes(course_id, parent_id, position);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_nodes_legacy ON content_nodes(legacy_id) WHERE legacy_id IS NOT NULL;
+
+-- ===== خطط المنصة (باقات المدرس) =====
+-- الخطة نفسها بيانات بيديرها الأدمن، مش ثوابت في الكود. الميزات مفاتيح،
+-- والحدود أعمدة، والتطبيق بيقراها في كل طلب فالتغيير بيسري على طول.
+CREATE TABLE IF NOT EXISTS plans (
+  id TEXT PRIMARY KEY,
+  name_ar TEXT NOT NULL,
+  price_cents INTEGER NOT NULL DEFAULT 0,
+  duration_days INTEGER,                 -- NULL = دايم
+  course_limit INTEGER,                  -- NULL = بلا حد
+  student_limit INTEGER,
+  is_active INTEGER NOT NULL DEFAULT 1,
+  position INTEGER NOT NULL DEFAULT 0,
+  note TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS plan_features (
+  plan_id TEXT NOT NULL REFERENCES plans(id) ON DELETE CASCADE,
+  feature_key TEXT NOT NULL,
+  is_on INTEGER NOT NULL DEFAULT 1,
+  PRIMARY KEY (plan_id, feature_key)
+);
+CREATE TABLE IF NOT EXISTS teacher_subscriptions (
+  id TEXT PRIMARY KEY,
+  teacher_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  plan_id TEXT REFERENCES plans(id),
+  starts_at TEXT NOT NULL,
+  ends_at TEXT,                          -- NULL = دايم
+  status TEXT NOT NULL DEFAULT 'active', -- active | expired | removed
+  granted_by TEXT REFERENCES users(id),
+  note TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_teacher_subs_user ON teacher_subscriptions(teacher_user_id, created_at);
+CREATE TABLE IF NOT EXISTS plan_requests (
+  id TEXT PRIMARY KEY,
+  teacher_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  plan_id TEXT REFERENCES plans(id),
+  status TEXT NOT NULL DEFAULT 'open',   -- open | done | rejected
+  note TEXT,
+  handled_by TEXT REFERENCES users(id),
+  handled_at TEXT,
+  created_at TEXT NOT NULL
+);

@@ -1,0 +1,157 @@
+import { all, get, id, nowIso, run } from "./db";
+
+/**
+ * خطط المدرس: الخطة والميزات والحدود كلها بيانات في قاعدة البيانات.
+ * الكود بيعرف المفاتيح وبس (عشان يقدر يطبّقها)، والأسماء والأسعار والحدود
+ * والأيام من لوحة الأدمن. أي تغيير بيسري على الطلب اللي بعده.
+ */
+
+export type FeatureKey =
+  | "verified_badge" | "story" | "wa_campaigns" | "student_reports" | "course_colors"
+  | "discover_placement" | "coupons" | "data_export" | "fast_support";
+
+export const FEATURES: { key: FeatureKey; label: string; hint: string }[] = [
+  { key: "verified_badge", label: "علامة التوثيق", hint: "علامة جنب اسم المدرس" },
+  { key: "story", label: "الستوري", hint: "ستوري في صفحة المدرس" },
+  { key: "wa_campaigns", label: "حملات واتساب", hint: "إرسال حملات من المنصة" },
+  { key: "student_reports", label: "تقارير الطلاب", hint: "تقارير أداء مفصّلة" },
+  { key: "course_colors", label: "ألوان الكورسات", hint: "تخصيص لون كل كورس" },
+  { key: "discover_placement", label: "ظهور مميز في الاكتشاف", hint: "ترتيب أعلى في صفحة الاكتشاف" },
+  { key: "coupons", label: "كوبونات الخصم", hint: "إنشاء كوبونات للكورسات" },
+  { key: "data_export", label: "تصدير بيانات الطلاب", hint: "تنزيل بيانات طلابه" },
+  { key: "fast_support", label: "دعم أسرع", hint: "أولوية في طلبات الدعم" },
+];
+
+export const FEATURE_LABEL: Record<string, string> = Object.fromEntries(FEATURES.map((f) => [f.key, f.label]));
+
+export interface PlanRow {
+  id: string; name_ar: string; price_cents: number; duration_days: number | null;
+  course_limit: number | null; student_limit: number | null; is_active: number;
+  position: number; note: string | null; created_at: string; updated_at: string;
+}
+
+export interface PlanWithFeatures extends PlanRow { features: Record<string, boolean> }
+
+export function listPlans(includeHidden = false): PlanWithFeatures[] {
+  const rows = all<PlanRow>(
+    `SELECT * FROM plans ${includeHidden ? "" : "WHERE is_active = 1"} ORDER BY position, created_at`
+  );
+  const feats = all<{ plan_id: string; feature_key: string; is_on: number }>(`SELECT * FROM plan_features`);
+  return rows.map((p) => ({
+    ...p,
+    features: Object.fromEntries(feats.filter((f) => f.plan_id === p.id).map((f) => [f.feature_key, Number(f.is_on) === 1])),
+  }));
+}
+
+export function getPlan(planId: string): PlanWithFeatures | undefined {
+  return listPlans(true).find((p) => p.id === planId);
+}
+
+/* ---------- اشتراك المدرس ---------- */
+
+export interface TeacherPlan {
+  plan: PlanWithFeatures | null;      // الخطة السارية (أو المجانية لو خلص)
+  source: "granted" | "expired" | "none";
+  ends_at: string | null;             // نهاية الخطة الممنوحة (null = دايم)
+  expired_plan: PlanWithFeatures | null;
+}
+
+/** الخطة المجانية: أول خطة سعرها صفر، ولو مفيش، مفيش حدود ومفيش ميزات. */
+export function freePlan(): PlanWithFeatures | null {
+  return listPlans().find((p) => p.price_cents === 0) ?? null;
+}
+
+export function teacherPlan(teacherUserId: string): TeacherPlan {
+  const row = get<{ id: string; plan_id: string; ends_at: string | null; status: string }>(
+    `SELECT * FROM teacher_subscriptions WHERE teacher_user_id = ? AND status = 'active'
+     ORDER BY created_at DESC LIMIT 1`, teacherUserId
+  );
+  const free = freePlan();
+  if (!row) return { plan: free ?? null, source: "none", ends_at: null, expired_plan: null };
+  const plan = (row.plan_id ? getPlan(row.plan_id) : null) ?? null;
+  const expired = Boolean(row.ends_at && row.ends_at < nowIso());
+  if (expired) return { plan: free ?? null, source: "expired", ends_at: row.ends_at, expired_plan: plan };
+  return { plan, source: "granted", ends_at: row.ends_at, expired_plan: null };
+}
+
+export function planAllows(teacherUserId: string, feature: string): boolean {
+  const { plan } = teacherPlan(teacherUserId);
+  if (!plan) return false;
+  return plan.features[feature] === true;
+}
+
+/** حدود الخطة: عدد الكورسات وعدد الطلاب. null = بلا حد. */
+export function planLimits(teacherUserId: string): { courses: number | null; students: number | null; planName: string } {
+  const { plan } = teacherPlan(teacherUserId);
+  return { courses: plan?.course_limit ?? null, students: plan?.student_limit ?? null, planName: plan?.name_ar ?? "بدون خطة" };
+}
+
+export function grantPlan(opts: { teacherUserId: string; planId: string; durationDays?: number | null; grantedBy: string; note?: string }) {
+  const plan = getPlan(opts.planId);
+  const now = nowIso();
+  const days = opts.durationDays === undefined ? plan?.duration_days ?? null : opts.durationDays;
+  const ends = days && days > 0 ? new Date(Date.now() + days * 86400000).toISOString() : null;
+  // الاشتراك السابق بيتقفل بحالته، والتاريخ بيفضل زي ما هو.
+  run(`UPDATE teacher_subscriptions SET status = 'removed' WHERE teacher_user_id = ? AND status = 'active'`, opts.teacherUserId);
+  const subId = id("sub");
+  run(`INSERT INTO teacher_subscriptions (id, teacher_user_id, plan_id, starts_at, ends_at, status, granted_by, note, created_at)
+       VALUES (?,?,?,?,?,'active',?,?,?)`,
+    subId, opts.teacherUserId, opts.planId, now, ends, opts.grantedBy, opts.note ?? null, now);
+  return { id: subId, ends_at: ends };
+}
+
+export function removePlan(teacherUserId: string, actorId: string, note?: string) {
+  run(`UPDATE teacher_subscriptions SET status = 'removed' WHERE teacher_user_id = ? AND status = 'active'`, teacherUserId);
+  run(`INSERT INTO teacher_subscriptions (id, teacher_user_id, plan_id, starts_at, ends_at, status, granted_by, note, created_at)
+       VALUES (?,?,NULL,?,'removed',?,?,?)`,
+    id("sub"), teacherUserId, nowIso(), actorId, note ?? null, nowIso());
+}
+
+export function planHistory(teacherUserId: string) {
+  return all<{ id: string; plan_id: string | null; starts_at: string; ends_at: string | null; status: string; note: string | null }>(
+    `SELECT * FROM teacher_subscriptions WHERE teacher_user_id = ? ORDER BY created_at DESC`, teacherUserId
+  );
+}
+
+/* ---------- طلبات الاشتراك ---------- */
+
+export function openPlanRequest(teacherUserId: string, planId: string, note?: string) {
+  const existing = get<{ id: string }>(
+    `SELECT id FROM plan_requests WHERE teacher_user_id = ? AND status = 'open' LIMIT 1`, teacherUserId
+  );
+  if (existing) return existing.id;
+  const reqId = id("preq");
+  run(`INSERT INTO plan_requests (id, teacher_user_id, plan_id, status, note, created_at) VALUES (?,?,?,'open',?,?)`,
+    reqId, teacherUserId, planId, note ?? null, nowIso());
+  return reqId;
+}
+
+export function listPlanRequests(status = "open") {
+  return all<any>(
+    `SELECT r.*, u.full_name, u.phone, p.name_ar AS plan_name
+     FROM plan_requests r LEFT JOIN users u ON u.id = r.teacher_user_id
+     LEFT JOIN plans p ON p.id = r.plan_id
+     WHERE r.status = ? ORDER BY r.created_at DESC`, status
+  );
+}
+
+/** الخطط الافتراضية: نقطة بداية بيديرها الأدمن ويقدر يغيّرها أو يمسحها. */
+export function seedPlans() {
+  const have = get<{ c: number }>(`SELECT COUNT(*) AS c FROM plans`);
+  if (Number(have?.c ?? 0) > 0) return;
+  const now = nowIso();
+  const seed: { id: string; name: string; price: number; days: number | null; courses: number | null; students: number | null; feats: FeatureKey[] }[] = [
+    { id: "plan_free", name: "المجانية", price: 0, days: null, courses: 2, students: 50, feats: [] },
+    { id: "plan_pro", name: "برو", price: 19900, days: 30, courses: 10, students: 400,
+      feats: ["verified_badge", "student_reports", "course_colors", "coupons"] },
+    { id: "plan_premium", name: "بريميوم", price: 49900, days: 30, courses: null, students: null,
+      feats: FEATURES.map((f) => f.key) },
+  ];
+  seed.forEach((p, i) => {
+    run(`INSERT INTO plans (id, name_ar, price_cents, duration_days, course_limit, student_limit, is_active, position, created_at, updated_at)
+         VALUES (?,?,?,?,?,?,1,?,?,?)`, p.id, p.name, p.price, p.days, p.courses, p.students, i, now, now);
+    for (const f of FEATURES) {
+      run(`INSERT OR REPLACE INTO plan_features (plan_id, feature_key, is_on) VALUES (?,?,?)`, p.id, f.key, p.feats.includes(f.key) ? 1 : 0);
+    }
+  });
+}
