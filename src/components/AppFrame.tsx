@@ -114,6 +114,12 @@ export function AppFrame({
             </form>
             </div>
             <div className="appbar-zone appbar-end">
+            {/* على الموبايل الشريط الجانبي مدفون في القائمة، فزرار الخروج لازم يبقى ظاهر في الهيدر */}
+            <form action="/api/auth/logout" method="post" className="appbar-logout">
+              <button type="submit" className="appbar-icon-btn" aria-label="تسجيل الخروج" title="تسجيل الخروج">
+                <LogOut size={16} aria-hidden />
+              </button>
+            </form>
             <Link href={user.notificationsHref} className="appbar-alert" aria-label="الإشعارات">
               <span className="alert-ico">
                 <Bell size={16} />
