@@ -61,6 +61,15 @@ function youtubeAdapter(host: HTMLElement, videoId: string, opts: { start: numbe
           if (wantPlay) { wantPlay = false; e.target.playVideo?.(); }
         },
         onStateChange: (e: any) => hooks.onState(e.target.getPlayerState?.() === 1),
+        // أخطاء يوتيوب: من غير المعالج ده المشغل بيفضل على «جارٍ التحميل» للأبد.
+        onError: (e: any) => {
+          const code = Number(e?.data);
+          hooks.onError?.(
+            code === 101 || code === 150 ? "صاحب الفيديو قافل التضمين، فالفيديو مش بيتشغّل هنا."
+            : code === 100 || code === 2 ? "الفيديو مش موجود أو اللينك غلط."
+            : "يوتيوب مش قادر يشغّل الفيديو دلوقتي. جرّب تحدّث الصفحة."
+          );
+        },
       },
     });
   });
