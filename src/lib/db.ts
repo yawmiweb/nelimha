@@ -264,8 +264,8 @@ function ensureDemoTree() {
     const COURSE = "crs_ae6898d60c1e46a98f5465";
     const course = toObjects(pipeline([{ sql: "SELECT * FROM courses WHERE id = ?", params: [COURSE] }])[0])[0] as any;
     if (!course) return;
-    const already = toObjects(pipeline([{ sql: "SELECT id FROM content_nodes WHERE course_id = ? AND title = ? LIMIT 1", params: [COURSE, "الوحدة الأولى"] }])[0]);
-    if (already.length) return;
+    const have = toObjects(pipeline([{ sql: "SELECT COUNT(*) AS c FROM content_nodes WHERE id LIKE 'nod_demo%'", params: [] }])[0])[0] as any;
+    if ((have?.c ?? 0) >= 19) return;
     const vid = toObjects(pipeline([{ sql: "SELECT payload_json FROM content_nodes WHERE course_id = ? AND kind = 'video' ORDER BY created_at LIMIT 1", params: [COURSE] }])[0])[0] as any;
     const pdf = toObjects(pipeline([{ sql: "SELECT * FROM media_assets WHERE course_id = ? AND original_name = 'demo-lecture.pdf' LIMIT 1", params: [COURSE] }])[0])[0] as any;
     let videoPayload = "{}";
@@ -333,7 +333,8 @@ function ensureDemoTree() {
       SELECT 'enr_demophys', ?, id, 'active', 'demo', ?, ? FROM users WHERE phone = '01000000001'`,
       params: [COURSE, now, now] });
 
-    pipeline(stmts);
+    // كل جملة لوحدها: لو واحدة فشلت الباقي بيكمّل
+    for (const st of stmts) { try { pipeline([st]); } catch {} }
   } catch {}
 }
 
