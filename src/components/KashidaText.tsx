@@ -1,0 +1,68 @@
+"use client";
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { justify, kashida } from "@/lib/kashida";
+
+/**
+ * الكشيدة على مستوى المنصة كلها: بتمشي على نصوص الصفحة بعد ما تترسم،
+ * العناوين والأزرار واللافتات بتاخد مدّة على كل كلمة تنفع، والنص العادي
+ * بياخد مدّة على جزء من الكلمات زي تسوية النص العربي.
+ *
+ * بتشتغل على الـ DOM بعد الرسم (زي TableCards) لأن النصوص جاية من مكوّنات
+ * سيرفر كتير، وبتعيد نفسها لو الصفحة اتغيّرت، وبتشيل أي مدّة قديمة الأول
+ * فالنتيجة ثابتة ومش بتتكرر.
+ */
+const TATWEEL = /\u0640+/g;
+const HAS_ARABIC = /[\u0621-\u064A]/;
+const SKIP = "script,style,code,pre,textarea,input,select,option,[contenteditable=true],[data-no-kashida]";
+const HEADING = "h1,h2,h3,h4,h5,h6,button,a.btn,.btn,.badge,.label,.pill-soft,.pill-ok,.pill-warn,.page-title,.card-head h3,summary,.tab,.nav-item,.rail-item,.crumb";
+
+export function KashidaText() {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    let timer: number | undefined;
+    let running = false;
+
+    const apply = () => {
+      if (running) return;
+      running = true;
+      try {
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            const el = node.parentElement;
+            if (!el) return NodeFilter.FILTER_REJECT;
+            if (el.closest(SKIP)) return NodeFilter.FILTER_REJECT;
+            if (!HAS_ARABIC.test(node.nodeValue || "")) return NodeFilter.FILTER_REJECT;
+            return NodeFilter.FILTER_ACCEPT;
+          },
+        });
+        const nodes: Text[] = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+        for (const node of nodes) {
+          const raw = (node.nodeValue || "").replace(TATWEEL, "");
+          const isHeading = !!node.parentElement?.closest(HEADING);
+          const next = isHeading ? kashida(raw) : justify(raw);
+          if (next !== node.nodeValue) node.nodeValue = next;
+        }
+      } finally {
+        running = false;
+      }
+    };
+
+    const schedule = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(apply, 200);
+    };
+
+    apply();
+    const observer = new MutationObserver(schedule);
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, [pathname]);
+
+  return null;
+}

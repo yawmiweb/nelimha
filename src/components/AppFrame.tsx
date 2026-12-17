@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { TableCards } from "./TableCards";
+import { KashidaText } from "./KashidaText";
 import { Menu, X, LogOut, Bell, LifeBuoy, Search, Sparkles, Wallet, ChevronDown, UserRound, Eye } from "lucide-react";
 import {
   LayoutDashboard, BookOpen, Search as SearchIcon, Trophy, ClipboardList, Headphones, NotebookPen,
@@ -139,7 +140,7 @@ export function AppFrame({
           ) : null}
         </header>
 
-        <main className="page-wrap"><TableCards />{banner}<div key={pathname} className="page-shell">{children}</div></main>
+        <main className="page-wrap"><TableCards /><KashidaText />{banner}<div key={pathname} className="page-shell">{children}</div></main>
       </div>
 
       <nav className="bottom-nav" aria-label="تنقل سريع">
