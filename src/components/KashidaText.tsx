@@ -14,6 +14,9 @@ import { justify, kashida } from "@/lib/kashida";
  */
 const TATWEEL = /\u0640+/g;
 const HAS_ARABIC = /[\u0621-\u064A]/;
+// الأرقام الهندية اللي جاية من نص متخزّن (اسم كورس، عنوان، ملاحظة) بتتحوّل لاتيني وقت الرسم.
+const AR_DIGITS = /[\u0660-\u0669]/g;
+const HAS_AR_DIGIT = /[\u0660-\u0669]/;
 const SKIP = "script,style,code,pre,textarea,input,select,option,[contenteditable=true],[data-no-kashida]";
 const HEADING = "h1,h2,h3,h4,h5,h6,button,a.btn,.btn,.badge,.label,.pill-soft,.pill-ok,.pill-warn,.page-title,.card-head h3,summary,.tab,.nav-item,.rail-item,.crumb";
 
@@ -33,7 +36,8 @@ export function KashidaText() {
             const el = node.parentElement;
             if (!el) return NodeFilter.FILTER_REJECT;
             if (el.closest(SKIP)) return NodeFilter.FILTER_REJECT;
-            if (!HAS_ARABIC.test(node.nodeValue || "")) return NodeFilter.FILTER_REJECT;
+            const v = node.nodeValue || "";
+            if (!HAS_ARABIC.test(v) && !HAS_AR_DIGIT.test(v)) return NodeFilter.FILTER_REJECT;
             return NodeFilter.FILTER_ACCEPT;
           },
         });
@@ -42,7 +46,8 @@ export function KashidaText() {
         for (const node of nodes) {
           const raw = (node.nodeValue || "").replace(TATWEEL, "");
           const isHeading = !!node.parentElement?.closest(HEADING);
-          const next = isHeading ? kashida(raw) : justify(raw);
+          const next = (isHeading ? kashida(raw) : justify(raw))
+            .replace(AR_DIGITS, (d) => String(d.charCodeAt(0) - 0x0660));
           if (next !== node.nodeValue) node.nodeValue = next;
         }
       } finally {
