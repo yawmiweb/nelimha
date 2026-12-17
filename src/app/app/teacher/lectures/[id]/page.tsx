@@ -148,8 +148,8 @@ export default async function LectureEditor({ params, searchParams }: { params: 
           return (
             <section key={s.id} className="card sec-folder">
               <div className="card-head sec-folder-head">
+                <span className="sec-folder-ic" aria-hidden><FolderPlus size={16} /></span>
                 <div className="stack gap-2 sec-folder-title">
-                  <span className="sec-folder-ic" aria-hidden><FolderPlus size={16} /></span>
                   <h3 style={{ fontSize: "1rem" }}>{s.title}</h3>
                   <span className="xs muted">{sectionItems.length === 0 ? "من غير عناصر" : countN(sectionItems.length, "element")}</span>
                 </div>

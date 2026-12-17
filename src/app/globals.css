@@ -3102,8 +3102,10 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 @media (min-width: 720px) { .add-node-form { grid-template-columns: 1fr 1fr; align-items: end; } .add-node-form .btn { grid-column: 1 / -1; } }
 /* v36 — تدرّج المستويات: محاضرة ← قسم (فولدر) ← عناصر جواه */
 .sec-folder { border-inline-start: 3px solid var(--primary-200, #e2d6ff); }
-.sec-folder-head { background: var(--surface-2); border-radius: 14px 14px 0 0; }
-.sec-folder-title { display: flex; align-items: center; gap: 8px; flex-direction: row; }
+.sec-folder-head { background: var(--surface-2); border-radius: 14px 14px 0 0; gap: 10px; align-items: flex-start; }
+.sec-folder-title { min-width: 0; flex: 1 1 auto; }
+.sec-folder-title h3 { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .sec-folder-head { flex-wrap: wrap; row-gap: 6px; } .sec-folder-head .row { flex: 1 1 100%; } }
 .sec-folder-ic { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary-600); flex: 0 0 auto; }
 .sec-folder .card-body { padding-inline-start: 18px; }
 .sec-folder .el-row { border-inline-start: 2px solid var(--line); border-radius: 10px; }
