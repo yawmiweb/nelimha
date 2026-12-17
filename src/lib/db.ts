@@ -560,7 +560,7 @@ export function all<T = any>(sql: string, ...params: any[]): T[] {
 
 export function get<T = any>(sql: string, ...params: any[]): T | undefined {
   const log = queryLog.getStore();
-  if (log) { log.push({ sql, params }); return undefined; }
+  if (log) { log.push({ sql, params }); return {} as T; }
   if (!REMOTE) return localDb().prepare(sql).get(...params) as T | undefined;
   ready();
   const k = cacheKey(sql, params);

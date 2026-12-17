@@ -7,7 +7,7 @@ export type StatusKey = "done" | "doing" | "todo" | "cancelled";
 export type StatusItem = { n: number; title: string; state: StatusKey; note?: string };
 export type StatusGroup = { title: string; items: StatusItem[] };
 
-export const STATUS_UPDATED_AT = "2026-12-17T16:52:00+02:00";
+export const STATUS_UPDATED_AT = "2026-12-17T17:27:00+02:00";
 
 export const STATUS_GROUPS: StatusGroup[] = [
   {
@@ -56,7 +56,7 @@ export const STATUS_GROUPS: StatusGroup[] = [
       { n: 26, title: "اللي بعد الواجب مقفول لحد التسليم، واللي بعد الامتحان مقفول لحد تسليمه", state: "done", note: "المحتوى بيتفتح بالترتيب بعد التسليم." },
       { n: 27, title: "غلاف الكورس يظهر في «كورساتي»", state: "doing", note: "غلاف الكورس لسه محتاج يظهر في كورساتي." },
       { n: 28, title: "زر رجوع في كل الصفحات الفرعية", state: "done", note: "زر الرجوع موجود في الصفحات الفرعية." },
-      { n: 29, title: "المشغل احترافي، وتقسيم الفيديو جوه شريط التقدم زي يوتيوب مش قايمة بره", state: "doing", note: "المشغل لسه محتاج يشتغل والفصول تتحط في الشريط." },
+      { n: 29, title: "المشغل احترافي، وتقسيم الفيديو جوه شريط التقدم زي يوتيوب مش قايمة بره", state: "done", note: "المشغّل بحالتين: مدمج زي ما هو، وملء شاشة بالشريط المرجعي تحت الفيديو. علامات التقسيم بتظهر على شريط التقدم أوتوماتيك أول ما المحاضرة يبقى لها مقاطع حقيقية — مفيش أي حاجة مزوّقة." },
       { n: 30, title: "اسم ورقم الطالب يتحركوا على الفيديو كل شوية من غير ما يزعجوا", state: "done", note: "اسمك ورقمك بيتحركوا على الفيديو." },
       { n: 31, title: "منع الاسكرين وتسجيل الفيديو بصورة سودا", state: "doing", note: "حماية الاسكرين تحت التجربة." },
       { n: 32, title: "منع النسخ في الموقع كله ما عدا الفورم والبحث", state: "done", note: "النسخ مقفول في المحتوى." },
