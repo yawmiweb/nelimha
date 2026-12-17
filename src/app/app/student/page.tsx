@@ -57,24 +57,24 @@ export default async function StudentHome() {
         <StatTile href="/app/student/points" label="نقاطي" value={ar(stats.points)} icon={<Flame size={17} />} hint="نقاط تحفيزية لا تغيّر درجاتك" />
       </div>
 
+      {next ? (
+        <div className="lecture-hero">
+          <span className="badge" style={{ background: "rgba(255,255,255,.22)", color: "#fff" }}>أكمل من حيث توقفت</span>
+          <h2 style={{ marginTop: 10, color: "#fff", fontSize: "1.25rem" }}>{next.item_title}</h2>
+          <p className="small" style={{ opacity: .9, marginTop: 4 }}>{next.course_title} · {next.lecture_title}</p>
+          <div className="row gap-8 wrap" style={{ marginTop: 16 }}>
+            <Link href={`/app/student/items/${next.item_id}`} className="btn btn-lg btn-on-hero">
+              <PlayCircle size={18} /> تابع الآن
+            </Link>
+            <Link href={`/app/student/courses/${next.course_id}`} className="btn btn-lg btn-on-hero-2">تفاصيل الكورس</Link>
+          </div>
+        </div>
+      ) : (
+        <div className="card"><Empty title="لا يوجد محتوى متبقٍ" hint="كل المحاضرات المفتوحة أكملتها. شوف نتائجك أو اكتشف كورس جديد." icon={<CheckCircle2 size={20} />} /></div>
+      )}
+
       <div className="grid-2" style={{ alignItems: "start" }}>
         <div className="stack gap-16">
-          {next ? (
-            <div className="lecture-hero">
-              <span className="badge" style={{ background: "rgba(255,255,255,.22)", color: "#fff" }}>أكمل من حيث توقفت</span>
-              <h2 style={{ marginTop: 10, color: "#fff", fontSize: "1.25rem" }}>{next.item_title}</h2>
-              <p className="small" style={{ opacity: .9, marginTop: 4 }}>{next.course_title} · {next.lecture_title}</p>
-              <div className="row gap-8 wrap" style={{ marginTop: 16 }}>
-                <Link href={`/app/student/items/${next.item_id}`} className="btn btn-lg btn-on-hero">
-                  <PlayCircle size={18} /> تابع الآن
-                </Link>
-                <Link href={`/app/student/courses/${next.course_id}`} className="btn btn-lg btn-on-hero-2">تفاصيل الكورس</Link>
-              </div>
-            </div>
-          ) : (
-            <div className="card"><Empty title="لا يوجد محتوى متبقٍ" hint="كل المحاضرات المفتوحة أكملتها. شوف نتائجك أو اكتشف كورس جديد." icon={<CheckCircle2 size={20} />} /></div>
-          )}
-
           <section className="card">
             <div className="card-head"><h3>كورساتي</h3><div className="row gap-8"><Link href="/courses" className="btn btn-ghost btn-sm"><Sparkles size={14} /> اكتشف كورسات</Link><Link href="/app/student/courses" className="small strong" style={{ color: "var(--role)" }}>كل الكورسات</Link></div></div>
             <div className="card-body grid-2">
