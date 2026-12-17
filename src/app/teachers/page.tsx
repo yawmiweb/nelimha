@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { countN } from "@/lib/format";
 import { PublicFooter, PublicHeader } from "@/components/PublicChrome";
 import { Avatar } from "@/components/ui";
 import { all } from "@/lib/db";
@@ -30,7 +31,7 @@ export default async function TeachersPage() {
               <p className="small muted" style={{ marginTop: 10, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{t.bio}</p>
               <div className="row gap-6 wrap" style={{ marginTop: 10 }}>
                 <span className="badge badge-success">معتمد</span>
-                <span className="badge">{t.courses_count} كورس</span>
+                <span className="badge">{countN(t.courses_count, "course")}</span>
                 {t.governorate ? <span className="badge">{t.governorate}</span> : null}
               </div>
             </Link>

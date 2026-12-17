@@ -47,7 +47,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
             <p style={{ opacity: .85, marginTop: 8, maxWidth: "65ch" }}>{course.description}</p>
             <div className="row gap-16 wrap small" style={{ marginTop: 14, opacity: .9 }}>
               <span className="row gap-6"><Users size={15} /> {countN(studentsCount, "student")} مشترك</span>
-              <span className="row gap-6"><PlayCircle size={15} /> {lectures.length} محاضرة</span>
+              <span className="row gap-6"><PlayCircle size={15} /> {countN(lectures.length, "lecture")}</span>
               <span className="row gap-6"><FileText size={15} /> {countN(chapters, "element")} محتوى</span>
             </div>
           </div>
@@ -56,13 +56,13 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
         <div className="container" style={{ display: "grid", gap: 20, gridTemplateColumns: "repeat(auto-fit,minmax(min(300px,100%),1fr))", paddingBlock: 24 }}>
           <div className="stack gap-16">
             <section className="card">
-              <div className="card-head"><h3>محتوى الكورس</h3><span className="small muted">{lectures.length} محاضرة</span></div>
+              <div className="card-head"><h3>محتوى الكورس</h3><span className="small muted">{countN(lectures.length, "lecture")}</span></div>
               <div className="card-body stack gap-16">
                 {tree.map((unit: any) => (
                   <div key={unit.id}>
                     <div className="row between" style={{ marginBottom: 8 }}>
                       <h4 style={{ fontSize: ".95rem" }}>{unit.title}</h4>
-                      <span className="xs muted">{unit.lectures.length} محاضرة</span>
+                      <span className="xs muted">{countN(unit.lectures.length, "lecture")}</span>
                     </div>
                     <div className="stack gap-8">
                       {unit.lectures.map((l: any, li: number) => (

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Money } from "./ui";
-import { ar, discountedPrice, shortGrade } from "@/lib/format";
+import { ar, discountedPrice, shortGrade, yearRange } from "@/lib/format";
 import { Pct } from "@/components/ui";
 import { planAllows } from "@/lib/plans";
 
@@ -56,7 +56,7 @@ export function CourseCard({ course }: { course: any }) {
   const price = discountedPrice(Number(course.price_cents ?? 0), course.discount_pct);
   const seed = hash(String(course.id));
   const index = hash(String(course.subject_id ?? course.title ?? "x")) % PALETTES.length;
-  const cohort = course.year_label ?? "";
+  const cohort = yearRange(course.year_label);
 
   return (
     <Link href={`/courses/${course.id}`} className="ccard">

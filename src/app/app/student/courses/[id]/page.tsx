@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Lock } from "lucide-react";
 import { NodeRows } from "@/components/NodeRows";
 import { LectureDesc } from "@/components/LectureDesc";
-import { lectureTree } from "@/lib/nodes";
+import { lectureTree, lectureLockReason } from "@/lib/nodes";
 import { PageHead, Progress, StatusBadge, pl } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { createTicketAction } from "@/app/app/student/actions";
@@ -107,6 +107,7 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
                   s.items.forEach((it: any) => { grouped[groupOf(String(s.title ?? ""), it)].push({ ...it, section: s }); });
                 });
                 const itemCount = Object.values(grouped).reduce((n, arr) => n + arr.length, 0);
+                const lecLock = lectureLockReason(l.id, user.id);
                 if (itemCount === 0) {
                   return (
                     <div key={l.id} className="lec-acc lec-acc-empty">
@@ -126,8 +127,10 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
                         <span className="lec-acc-title">{l.title}</span>
                         {l.summary ? <LectureDesc text={l.summary} /> : null}
                       </span>
+                      {lecLock ? <span className="lec-lock" title={lecLock}><Lock size={13} /> مقفولة</span> : null}
                       <ChevronDown size={16} className="lec-acc-chev" />
                     </summary>
+                    {lecLock ? <div className="lec-lock-reason"><Lock size={12} /> {lecLock}</div> : null}
                     <div className="lec-acc-body">
                       <NodeRows nodes={lectureTree(l.id, user.id)} />
                     </div>

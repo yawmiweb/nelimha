@@ -42,8 +42,15 @@ export function fmtRelative(iso?: string | null) {
   return fmtDate(iso);
 }
 export function money(cents: number) {
-  const egp = cents / 100;
-  return `${egp.toLocaleString("en-US", { maximumFractionDigits: 0 })} ج.م`;
+  const egp = Math.round(cents / 100);
+  // الرقم الأول ثم العملة، والرقم معزول LTR عشان مايتقلبش في نص عربي
+  return `\u2066${egp.toLocaleString("en-US")}\u2069 ج.م`;
+}
+
+/** «2026 / 2027» — ترتيب واحد للسنة الدراسية في كل مكان. */
+export function yearRange(label?: string | null) {
+  if (!label) return "";
+  return `\u2066${String(label).replace(/\s*\/\s*/g, " / ")}\u2069`;
 }
 /**
  * الأرقام في المنصة كلها لاتينية 0123456789 — قرار يوسف (17 ديسمبر 2026).

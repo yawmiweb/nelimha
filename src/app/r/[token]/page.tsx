@@ -1,4 +1,4 @@
-import { pct } from "@/lib/format";
+import { pct, countN } from "@/lib/format";
 import { notFound } from "next/navigation";
 import { get } from "@/lib/db";
 import { reportData } from "@/lib/wa-campaign";
@@ -73,7 +73,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
       <article className="rpt-sheet">
         <h2 className="rpt-h2">الخلاصة</h2>
         <ul className="rpt-summary">
-          <li><span>متأخر عن</span><b>{data.behind} محاضرة</b></li>
+          <li><span>متأخر عن</span><b>{countN(data.behind, "lecture")}</b></li>
           <li><span>امتحانات مش متعدّية</span><b>{data.notPassed}</b></li>
           <li><span>واجبات مش مسلَّمة</span><b>{data.missingHw}</b></li>
           <li><span>المستوى</span><b>{level}</b></li>

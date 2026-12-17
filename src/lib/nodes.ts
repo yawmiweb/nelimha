@@ -261,3 +261,40 @@ export function nodeAction(type: NodeType): string {
 export function nodeIcon(type: NodeType) {
   return type;
 }
+
+/**
+ * سبب قفل المحاضرة نفسها: آخر عنصر في المحاضرة اللي قبلها لسه ما خلصش.
+ * نفس القاعدة اللي بتقفل العناصر — من غير استثناءات.
+ */
+export function lectureLockReason(lectureId: string, studentId?: string | null): string | null {
+  if (!studentId) return null;
+  const lecture = get<any>(`SELECT open_all FROM lectures WHERE id = ?`, lectureId);
+  if (Number(lecture?.open_all ?? 0) === 1) return null;
+  const courseId = get<any>(
+    `SELECT u.course_id FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE l.id = ?`, lectureId
+  )?.course_id as string | undefined;
+  if (!courseId) return null;
+  const order = all<any>(
+    `SELECT l.id FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE u.course_id = ? ORDER BY u.position, l.position, l.id`,
+    courseId
+  ).map((r) => r.id as string);
+  const myIdx = order.indexOf(lectureId);
+  if (myIdx <= 0) return null;
+  const prevLectureId = order[myIdx - 1];
+  const prevNodes = all<any>(
+    `SELECT n.* FROM lecture_nodes n WHERE n.is_visible = 1 AND n.lecture_id = ? ORDER BY n.position, n.created_at`,
+    prevLectureId
+  );
+  const lastPrev = prevNodes.length ? prevNodes[prevNodes.length - 1] : null;
+  if (!lastPrev) return null;
+  const done = lastPrev.content_item_id
+    ? !!get<any>(`SELECT 1 AS x FROM content_completions WHERE user_id = ? AND content_item_id = ?`, studentId, lastPrev.content_item_id)
+    : lastPrev.assessment_id
+      ? !!get<any>(`SELECT 1 AS x FROM assessment_attempts WHERE student_user_id = ? AND assessment_id = ? AND status <> 'in_progress'`, studentId, lastPrev.assessment_id)
+      : true;
+  if (done) return null;
+  const title = cleanTitle(lastPrev.title);
+  return lastPrev.type === "exam" ? `حل امتحان «${title}» الأول عشان تفتح`
+    : lastPrev.type === "homework" ? `سلّم «${title}» الأول عشان تفتح`
+    : `خلّص «${title}» الأول عشان تفتح`;
+}

@@ -213,7 +213,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                           </span>
                           <SubmitButton
                             className="btn btn-outline btn-sm"
-                            confirm={sectionItems.length === 0 ? "حذف القسم؟" : `القسم فيه ${sectionItems.length} عنصر — هيتحذفوا مع القسم. متأكد؟`}
+                            confirm={sectionItems.length === 0 ? "حذف القسم؟" : `القسم فيه ${countN(sectionItems.length, "element")} — هيتحذفوا مع القسم. متأكد؟`}
                           >حذف القسم</SubmitButton>
                         </form>
                     </SettingsSheet>

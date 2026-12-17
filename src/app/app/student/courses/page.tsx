@@ -3,7 +3,7 @@ import { BookOpen } from "lucide-react";
 import { PageHead, Progress, Empty, Pct } from "@/components/ui";
 import { requireUser } from "@/lib/access";
 import { courseProgress, enrolledCourses } from "@/lib/student";
-import { ar, fmtDate, shortGrade } from "@/lib/format";
+import { ar, fmtDate, shortGrade, countN } from "@/lib/format";
 import { CourseCover } from "@/components/CourseCover";
 
 export default async function MyCourses() {
@@ -31,7 +31,7 @@ export default async function MyCourses() {
                 <div className="stack gap-4" style={{ marginTop: 6 }}>
                   <div className="row between xs muted">
                     <span>التقدم</span>
-                    <span>{p.total > 0 ? `${ar(p.completed)} من ${ar(p.total)} عنصر` : "المحتوى بينزل قريب"}</span>
+                    <span>{p.total > 0 ? `${ar(p.completed)} من ${countN(p.total, "element")}` : "المحتوى بينزل قريب"}</span>
                   </div>
                   {p.total > 0 ? <Progress value={p.percent} /> : null}
                 </div>
