@@ -1,43 +1,12 @@
 import { all, get, id, nowIso, run } from "./db";
+export type { NodeKind, TreeNode } from "./contentTreeShared";
+export { NODE_KINDS, KIND_LABEL, LEAF_ACTION, leafHref } from "./contentTreeShared";
+import type { NodeKind, TreeNode } from "./contentTreeShared";
 
 /**
  * شجرة محتوى الكورس: عقدة واحدة لكل حاجة، والمجلد بيشيل أي نوع جواه لحد أي عمق.
  * kind: folder | video | file | assignment | exam | text
  */
-export type NodeKind = "folder" | "video" | "file" | "assignment" | "exam" | "text";
-
-export interface TreeNode {
-  id: string;
-  course_id: string;
-  parent_id: string | null;
-  kind: NodeKind;
-  title: string;
-  position: number;
-  payload_json: string;
-  media_asset_id: string | null;
-  assessment_id: string | null;
-  unlock_rule_id: string | null;
-  lock_on: string | null;
-  lock_ref: string | null;
-  is_published: number;
-  legacy_type: string | null;
-  original_name?: string | null;
-  byte_size?: number | null;
-  page_count?: number | null;
-  q_count?: number | null;
-}
-
-export const NODE_KINDS: [NodeKind, string][] = [
-  ["folder", "مجلد"],
-  ["video", "فيديو"],
-  ["file", "ملف"],
-  ["assignment", "واجب"],
-  ["exam", "امتحان"],
-  ["text", "نص"],
-];
-
-export const KIND_LABEL: Record<string, string> = Object.fromEntries(NODE_KINDS);
-
 export function courseNodes(courseId: string): TreeNode[] {
   return all<TreeNode>(
     `SELECT n.*, ma.original_name, ma.byte_size, ma.page_count,
@@ -175,24 +144,42 @@ export function lockReason(nodes: TreeNode[], node: TreeNode, ctx: LockCtx): str
 }
 
 /** الفعل اللي على الطالب في آخر السطر، حسب نوع العنصر. */
-export const LEAF_ACTION: Record<string, string> = {
-  video: "مشاهدة",
-  file: "فتح الملف",
-  assignment: "تسليم",
-  exam: "امتحن",
-  text: "قراءة",
-};
-
-/** رابط فتح العنصر للطالب. */
-export function leafHref(node: TreeNode, courseId: string) {
-  if ((node.kind === "assignment" || node.kind === "exam") && node.assessment_id) {
-    return `/app/student/assessments/${node.assessment_id}`;
-  }
-  return `/app/student/courses/${courseId}/node/${node.id}`;
-}
-
-/** وصف قصير للعقدة (اسم الملف وحجمه) للاستخدام في صفحة العرض. */
+/** وصف قصير للعقدة (اسم الملف) للاستخدام في صفحة العرض. */
 export function nodeLineOf(n: TreeNode) {
   if (n.original_name) return n.original_name;
   return "";
+}
+
+/* ===== بوابات متتالية: الواجب/الامتحان بيفتح اللي بعده ===== */
+export function isGate(n: TreeNode) {
+  return (n.kind === "assignment" || n.kind === "exam") && !!n.assessment_id;
+}
+
+function gateOpen(n: TreeNode, ctx: LockCtx) {
+  return !!(n.assessment_id && ctx.submitted.has(n.assessment_id));
+}
+
+/** كل اللي مقفول: بوابات متتالية + القفل اليدوي اللي المدرس حطه. */
+export function lockedIds(nodes: TreeNode[], ctx: LockCtx): Set<string> {
+  const locked = new Set<string>();
+  const markSubtree = (nodeId: string) => {
+    locked.add(nodeId);
+    for (const d of descendantsOf(nodes, nodeId)) locked.add(d);
+  };
+  for (const g of nodes) {
+    if (!isGate(g) || gateOpen(g, ctx)) continue;
+    const sibs = childrenOf(nodes, g.parent_id);
+    const idx = sibs.findIndex((x) => x.id === g.id);
+    sibs.slice(idx + 1).forEach((x) => markSubtree(x.id));
+    const parent = g.parent_id ? nodeById(nodes, g.parent_id) : null;
+    if (parent && parent.parent_id !== null) {
+      const up = childrenOf(nodes, parent.parent_id);
+      const pIdx = up.findIndex((x) => x.id === parent.id);
+      up.slice(pIdx + 1).forEach((x) => markSubtree(x.id));
+    }
+  }
+  for (const n of nodes) {
+    if (n.lock_on && n.lock_ref && !refSatisfied(nodes, n.lock_ref, ctx)) markSubtree(n.id);
+  }
+  return locked;
 }

@@ -632,5 +632,5 @@ export async function setNodeLockAction(formData: FormData) {
     on, on && lockRef ? lockRef : null, nodeId, courseId);
   audit(user.id, "content.node.lock", "course", courseId, { nodeId, lockOn: on, lockRef });
   revalidatePath(`/app/teacher/courses/${courseId}/content`);
-  redirect(`/app/teacher/courses/${courseId}/content?saved=1${folderId ? `&folder=${folderId}` : ""}`);
+  redirect(`/app/teacher/courses/${courseId}/content?saved=1${folderId ? `&open=${folderId}` : ""}`);
 }

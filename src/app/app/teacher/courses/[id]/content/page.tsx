@@ -3,11 +3,11 @@ import { notFound, redirect } from "next/navigation";
 import { Alert, PageHead } from "@/components/ui";
 import { CourseTree } from "@/components/CourseTree";
 import { coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
-import { courseNodes } from "@/lib/contentTree";
+import { courseNodes, lockCtxFor, lockedIds } from "@/lib/contentTree";
 
 export default async function CourseContentPage({ params, searchParams }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ folder?: string; saved?: string; error?: string }>;
+  searchParams: Promise<{ open?: string; saved?: string; error?: string }>;
 }) {
   const { id } = await params;
   const sp = await searchParams;
@@ -16,7 +16,9 @@ export default async function CourseContentPage({ params, searchParams }: {
   if (!course) notFound();
   if (!coursePermissions(user, course).canManage) redirect(`/app/teacher/courses/${id}`);
   const nodes = courseNodes(course.id);
-  const folderId = sp.folder && nodes.some((n) => n.id === sp.folder && n.kind === "folder") ? sp.folder : null;
+  const ctx = lockCtxFor(user.id);
+  const locked = [...lockedIds(nodes, ctx)];
+  const initialOpen = String(sp.open ?? "").split(",").filter((x) => nodes.some((n) => n.id === x && n.kind === "folder"));
 
   return (
     <div className="page">
@@ -33,7 +35,7 @@ export default async function CourseContentPage({ params, searchParams }: {
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ.</Alert></div> : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       <section className="card card-pad">
-        <CourseTree courseId={course.id} nodes={nodes} folderId={folderId} basePath={`/app/teacher/courses/${course.id}/content`} canManage />
+        <CourseTree courseId={course.id} nodes={nodes} canManage locked={locked} done={[...ctx.completed]} initialOpen={initialOpen} />
       </section>
     </div>
   );

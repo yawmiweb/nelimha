@@ -5,7 +5,7 @@ import { PageHead } from "@/components/ui";
 import { PdfViewer } from "@/components/PdfViewer";
 import { SubmitButton } from "@/components/SubmitButton";
 import { getCourseRow, requireUser } from "@/lib/access";
-import { courseNodes, nodeById, pathTo, lockReason, lockCtxFor, nodeLineOf } from "@/lib/contentTree";
+import { courseNodes, nodeById, pathTo, lockCtxFor, lockedIds, nodeLineOf } from "@/lib/contentTree";
 import { markNodeCompleteAction } from "../../../../actions";
 
 function youtubeId(url: string) {
@@ -22,10 +22,11 @@ export default async function StudentNodePage({ params }: { params: Promise<{ id
   const node = nodeById(nodes, nodeId);
   if (!node) notFound();
   const ctx = lockCtxFor(user.id);
-  const lock = lockReason(nodes, node, ctx);
+  const lock = lockedIds(nodes, ctx).has(node.id);
   const done = ctx.completed.has(node.id);
   const trail = pathTo(nodes, node.parent_id);
-  const back = `/app/student/courses/${course.id}/content${node.parent_id ? `?folder=${node.parent_id}` : ""}`;
+  const chain = trail.map((t) => t.id).join(",");
+  const back = `/app/student/courses/${course.id}/content${chain ? `?open=${chain}` : ""}`;
   let payload: any = {};
   try { payload = JSON.parse(node.payload_json ?? "{}"); } catch { payload = {}; }
 
@@ -38,8 +39,8 @@ export default async function StudentNodePage({ params }: { params: Promise<{ id
       />
       {lock ? (
         <section className="card card-pad stack gap-12">
-          <div className="row gap-8 strong"><Lock size={16} aria-hidden /> {lock}</div>
-          <p className="small muted">أول ما تخلص اللي قبله، العنصر ده يفتح لوحده.</p>
+          <div className="row gap-8 strong"><Lock size={16} aria-hidden /> العنصر ده مقفول</div>
+          <p className="small muted">سلّم اللي قبله ويفتح لوحده.</p>
           <Link href={back} className="btn btn-outline btn-sm" style={{ alignSelf: "flex-start" }}>رجوع للمحتوى</Link>
         </section>
       ) : (

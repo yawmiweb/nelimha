@@ -1,16 +1,16 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { SubmitButton } from "@/components/SubmitButton";
 import { StyledSelect } from "@/components/StyledSelect";
 import { FilePick } from "@/components/FilePick";
 import { countN } from "@/lib/format";
-import {
-  KIND_LABEL, LEAF_ACTION, NODE_KINDS, childrenOf, pathTo, lockReason, leafHref,
-  type TreeNode, type LockCtx,
-} from "@/lib/contentTree";
+import { KIND_LABEL, LEAF_ACTION, NODE_KINDS, leafHref, type TreeNode } from "@/lib/contentTreeShared";
 import { addNodeAction, deleteNodeAction, moveNodeAction, setNodeLockAction } from "@/app/app/teacher/actions";
 import {
   Folder, FolderOpen, Play, FileText, ClipboardCheck, PenLine, AlignRight,
-  ChevronLeft, ChevronUp, ChevronDown, Trash2, Plus, Lock, CheckCircle2,
+  ChevronLeft, ChevronDown, ChevronUp, Trash2, Plus, Lock, CheckCircle2, X,
 } from "lucide-react";
 
 function KindIcon({ kind, big }: { kind: string; big?: boolean }) {
@@ -52,160 +52,165 @@ function nodeLine(n: TreeNode) {
 }
 
 export function CourseTree({
-  courseId, nodes, folderId, basePath, canManage, locks,
+  courseId, nodes, canManage, locked = [], done = [], initialOpen = [],
 }: {
-  courseId: string; nodes: TreeNode[]; folderId: string | null; basePath: string;
-  canManage: boolean; locks?: LockCtx;
+  courseId: string;
+  nodes: TreeNode[];
+  canManage: boolean;
+  locked?: string[];
+  done?: string[];
+  initialOpen?: string[];
 }) {
-  const trail = pathTo(nodes, folderId);
-  const current = folderId ? trail[trail.length - 1] ?? null : null;
-  const rows = childrenOf(nodes, folderId);
-  const folderQs = folderId ?? "";
-  const ctx = locks ?? { submitted: new Set<string>(), completed: new Set<string>() };
+  const [open, setOpen] = useState<string[]>(initialOpen);
+  const lockedSet = new Set(locked);
+  const doneSet = new Set(done);
+  const isOpen = (id: string) => open.includes(id);
+  const toggle = (id: string) => setOpen((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const kidsOf = (pid: string | null) => nodes.filter((n) => (n.parent_id ?? null) === pid);
   const conditions = nodes.filter((n) => n.kind === "assignment" || n.kind === "exam");
+
+  const addPanel = (parentId: string | null, label: string) => (
+    <details className="tree-add" key={`add-${parentId ?? "root"}`}>
+      <summary className="btn btn-outline btn-sm"><Plus size={14} aria-hidden /> إضافة داخل {label}</summary>
+      <form action={addNodeAction} className="form-grid cols-2 tree-add-form">
+        <input type="hidden" name="courseId" value={courseId} />
+        <input type="hidden" name="parentId" value={parentId ?? ""} />
+        <label className="field">
+          <span className="label">النوع</span>
+          <StyledSelect className="select" name="kind" defaultValue="folder">
+            {NODE_KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </StyledSelect>
+        </label>
+        <label className="field"><span className="label">العنوان</span><input className="input" name="title" required placeholder="اسم المجلد أو العنصر" /></label>
+        <label className="field"><span className="label">ملف (للفيديو أو الملف)</span><FilePick name="file" accept=".pdf,image/*,video/mp4,video/webm" label="اختار ملف" /></label>
+        <label className="field"><span className="label">أو رابط (يوتيوب/خارجي)</span><input className="input" name="url" placeholder="https://youtube.com/watch?v=..." /></label>
+        <label className="field"><span className="label">نص (لو النوع نص)</span><input className="input" name="body" placeholder="النص اللي الطالب يشوفه" /></label>
+        <div className="field" style={{ justifyContent: "end" }}><SubmitButton className="btn btn-primary btn-sm">إضافة</SubmitButton></div>
+      </form>
+    </details>
+  );
+
+  const row = (n: TreeNode, siblings: TreeNode[], index: number) => {
+    const isFolder = n.kind === "folder";
+    const kids = isFolder ? kidsOf(n.id) : [];
+    const line = isFolder ? (kids.length === 0 ? "فاضي" : countN(kids.length, "element")) : nodeLine(n);
+    const isLocked = lockedSet.has(n.id);
+    const isDone = !isFolder && doneSet.has(n.id);
+    const verb = LEAF_ACTION[n.kind];
+
+    const body = (
+      <>
+        <span className={`tree-ico${isFolder ? " is-folder" : ""}`}><KindIcon kind={n.kind} big={isFolder && isOpen(n.id)} /></span>
+        <span className="tree-main">
+          <span className="tree-title">{n.title}</span>
+          <span className="tree-meta">
+            <span className="tree-type">{KIND_LABEL[n.kind] ?? "عنصر"}</span>
+            {line ? <span className="tree-dot" aria-hidden>·</span> : null}
+            {line ? <span className="tree-line">{line}</span> : null}
+            {isDone ? <span className="tree-done"><CheckCircle2 size={12} aria-hidden /> خلصته</span> : null}
+          </span>
+        </span>
+      </>
+    );
+
+    return (
+      <div key={n.id} className={`tree-item${isLocked ? " is-locked" : ""}`}>
+        <div className={`tree-row${isFolder ? " is-folder" : ""}`}>
+          {isFolder ? (
+            <button type="button" className="tree-link" onClick={() => toggle(n.id)} aria-expanded={isOpen(n.id)}>
+              {body}
+              <ChevronDown size={16} className={`tree-go${isOpen(n.id) ? " is-open" : ""}`} aria-hidden />
+            </button>
+          ) : isLocked ? (
+            <span className="tree-link">{body}<Lock size={14} className="tree-lock-ico" aria-hidden /></span>
+          ) : (
+            <Link href={leafHref(n, courseId)} className="tree-link">{body}</Link>
+          )}
+
+          {canManage ? (
+            <span className="tree-actions">
+              <details className="tree-lock">
+                <summary className="lock-chip" title="شرط الفتح"><Lock size={12} aria-hidden /> شرط الفتح</summary>
+                <form action={setNodeLockAction} className="tree-lock-form">
+                  <input type="hidden" name="courseId" value={courseId} />
+                  <input type="hidden" name="nodeId" value={n.id} />
+                  <input type="hidden" name="folderId" value="" />
+                  <StyledSelect className="select select-sm" name="lockOn" defaultValue={n.lock_on ?? ""}>
+                    <option value="">مفتوح</option>
+                    <option value="submitted">بعد التسليم</option>
+                    <option value="completed">بعد الإخلاص</option>
+                  </StyledSelect>
+                  <StyledSelect className="select select-sm" name="lockRef" defaultValue={n.lock_ref ?? ""}>
+                    <option value="">اختار الواجب/الامتحان</option>
+                    {conditions.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+                  </StyledSelect>
+                  <SubmitButton className="btn btn-outline btn-sm">حفظ</SubmitButton>
+                </form>
+              </details>
+              <form action={moveNodeAction}>
+                <input type="hidden" name="courseId" value={courseId} />
+                <input type="hidden" name="nodeId" value={n.id} />
+                <input type="hidden" name="folderId" value={n.parent_id ?? ""} />
+                <input type="hidden" name="dir" value={-1} />
+                {index === 0 ? <span className="icon-btn is-off" aria-hidden /> : <SubmitButton className="icon-btn" aria-label="لأعلى"><ChevronUp size={14} aria-hidden /></SubmitButton>}
+              </form>
+              <form action={moveNodeAction}>
+                <input type="hidden" name="courseId" value={courseId} />
+                <input type="hidden" name="nodeId" value={n.id} />
+                <input type="hidden" name="folderId" value={n.parent_id ?? ""} />
+                <input type="hidden" name="dir" value={1} />
+                {index === siblings.length - 1 ? <span className="icon-btn is-off" aria-hidden /> : <SubmitButton className="icon-btn" aria-label="لتحت"><ChevronDown size={14} aria-hidden /></SubmitButton>}
+              </form>
+              <form action={deleteNodeAction}>
+                <input type="hidden" name="courseId" value={courseId} />
+                <input type="hidden" name="nodeId" value={n.id} />
+                <input type="hidden" name="folderId" value={n.parent_id ?? ""} />
+                <SubmitButton className="icon-btn danger" confirm={isFolder ? "حذف المجلد وكل اللي جواه؟" : "حذف العنصر؟"} aria-label="حذف"><Trash2 size={14} aria-hidden /></SubmitButton>
+              </form>
+            </span>
+          ) : (
+            <span className="tree-verb-wrap">
+              {isFolder || isLocked ? null : <Link href={leafHref(n, courseId)} className="tree-verb">{verb ?? "افتح"}</Link>}
+            </span>
+          )}
+        </div>
+
+        {isFolder && isOpen(n.id) ? (
+          <div className="tree-kids">
+            <div className="tree-kids-head">
+              <span className="row gap-6"><FolderOpen size={14} color="var(--accent)" aria-hidden /> <span className="strong small">{n.title}</span></span>
+              <button type="button" className="tree-close" onClick={() => toggle(n.id)}><X size={13} aria-hidden /> إغلاق</button>
+            </div>
+            {kids.length === 0 ? (
+              <p className="xs muted" style={{ padding: "4px 0" }}>المجلد ده فاضي.</p>
+            ) : kids.map((k, i) => row(k, kids, i))}
+            {canManage ? addPanel(n.id, `«${n.title}»`) : null}
+          </div>
+        ) : null}
+      </div>
+    );
+  };
+
+  const roots = kidsOf(null);
 
   return (
     <div className="stack gap-12">
-      <nav className="crumbs" aria-label="مسار المحتوى">
-        <Link href={basePath} className="crumb">محتوى الكورس</Link>
-        {trail.map((t) => (
-          <span key={t.id} className="crumb-sep">
-            <ChevronLeft size={13} aria-hidden />
-            {t.id === folderId
-              ? <span className="crumb crumb-here">{t.title}</span>
-              : <Link href={`${basePath}?folder=${t.id}`} className="crumb">{t.title}</Link>}
-          </span>
-        ))}
-      </nav>
+      <div className="tree-head">
+        <h3 className="row gap-8" style={{ alignItems: "center" }}>
+          <FolderOpen size={17} color="var(--accent)" aria-hidden /> محتوى الكورس
+        </h3>
+        <span className="xs muted">{roots.length === 0 ? "لسه مفيش محتوى" : countN(roots.length, "element")}</span>
+      </div>
 
-      {current ? (
-        <div className="tree-head">
-          <h3 className="row gap-8" style={{ alignItems: "center" }}>
-            <FolderOpen size={17} color="var(--accent)" aria-hidden /> {current.title}
-          </h3>
-          <span className="xs muted">{rows.length === 0 ? "فاضي" : countN(rows.length, "element")}</span>
-        </div>
-      ) : (
-        <div className="tree-head">
-          <h3>محتوى الكورس</h3>
-          <span className="xs muted">{rows.length === 0 ? "لسه مفيش محتوى" : countN(rows.length, "element")}</span>
-        </div>
-      )}
-
-      {rows.length === 0 ? (
-        <p className="xs muted">المجلد ده فاضي. {canManage ? "أضف مجلد أو عنصر من الزرار تحت." : ""}</p>
+      {roots.length === 0 ? (
+        <p className="xs muted">لسه مفيش محتوى في الكورس. {canManage ? "أضف مجلد أو عنصر من الزرار تحت." : ""}</p>
       ) : (
         <div className="tree-list">
-          {rows.map((n, i) => {
-            const isFolder = n.kind === "folder";
-            const kids = isFolder ? childrenOf(nodes, n.id) : [];
-            const line = isFolder ? (kids.length === 0 ? "فاضي" : countN(kids.length, "element")) : nodeLine(n);
-            const lock = lockReason(nodes, n, ctx);
-            const done = !isFolder && ctx.completed.has(n.id);
-            const body = (
-              <>
-                <span className={`tree-ico${isFolder ? " is-folder" : ""}`}><KindIcon kind={n.kind} big={isFolder} /></span>
-                <span className="tree-main">
-                  <span className="tree-title">{n.title}</span>
-                  <span className="tree-meta">
-                    <span className="tree-type">{KIND_LABEL[n.kind] ?? "عنصر"}</span>
-                    {line ? <span className="tree-dot" aria-hidden>·</span> : null}
-                    {line ? <span className="tree-line">{line}</span> : null}
-                    {done ? <span className="tree-done"><CheckCircle2 size={12} aria-hidden /> خلصته</span> : null}
-                  </span>
-                  {lock ? (
-                    <span className="tree-lock-note"><Lock size={12} aria-hidden /> {lock}</span>
-                  ) : null}
-                </span>
-              </>
-            );
-            const verb = LEAF_ACTION[n.kind];
-            return (
-              <div key={n.id} className={`tree-row${isFolder ? " is-folder" : ""}${lock ? " is-locked" : ""}`}>
-                {isFolder ? (
-                  <Link href={`${basePath}?folder=${n.id}`} className="tree-link">{body}<ChevronLeft size={16} className="tree-go" aria-hidden /></Link>
-                ) : lock ? (
-                  <span className="tree-link">{body}</span>
-                ) : (
-                  <Link href={leafHref(n, courseId)} className="tree-link">{body}</Link>
-                )}
-
-                {canManage ? (
-                  <span className="tree-actions">
-                    {!isFolder || true ? (
-                      <details className="tree-lock">
-                        <summary className="lock-chip" title="شرط الفتح">
-                          <Lock size={12} aria-hidden /> شرط الفتح
-                        </summary>
-                        <form action={setNodeLockAction} className="tree-lock-form">
-                          <input type="hidden" name="courseId" value={courseId} />
-                          <input type="hidden" name="nodeId" value={n.id} />
-                          <input type="hidden" name="folderId" value={folderQs} />
-                          <StyledSelect className="select select-sm" name="lockOn" defaultValue={n.lock_on ?? ""}>
-                            <option value="">مفتوح</option>
-                            <option value="submitted">بعد التسليم</option>
-                            <option value="completed">بعد الإخلاص</option>
-                          </StyledSelect>
-                          <StyledSelect className="select select-sm" name="lockRef" defaultValue={n.lock_ref ?? ""}>
-                            <option value="">اختار الواجب/الامتحان</option>
-                            {conditions.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-                          </StyledSelect>
-                          <SubmitButton className="btn btn-outline btn-sm">حفظ</SubmitButton>
-                        </form>
-                      </details>
-                    ) : null}
-                    <form action={moveNodeAction}>
-                      <input type="hidden" name="courseId" value={courseId} />
-                      <input type="hidden" name="nodeId" value={n.id} />
-                      <input type="hidden" name="folderId" value={folderQs} />
-                      <input type="hidden" name="dir" value={-1} />
-                      {i === 0 ? <span className="icon-btn is-off" aria-hidden /> : <SubmitButton className="icon-btn" aria-label="لأعلى"><ChevronUp size={14} aria-hidden /></SubmitButton>}
-                    </form>
-                    <form action={moveNodeAction}>
-                      <input type="hidden" name="courseId" value={courseId} />
-                      <input type="hidden" name="nodeId" value={n.id} />
-                      <input type="hidden" name="folderId" value={folderQs} />
-                      <input type="hidden" name="dir" value={1} />
-                      {i === rows.length - 1 ? <span className="icon-btn is-off" aria-hidden /> : <SubmitButton className="icon-btn" aria-label="لتحت"><ChevronDown size={14} aria-hidden /></SubmitButton>}
-                    </form>
-                    <form action={deleteNodeAction}>
-                      <input type="hidden" name="courseId" value={courseId} />
-                      <input type="hidden" name="nodeId" value={n.id} />
-                      <input type="hidden" name="folderId" value={folderQs} />
-                      <SubmitButton className="icon-btn danger" confirm={isFolder ? "حذف المجلد وكل اللي جواه؟" : "حذف العنصر؟"} aria-label="حذف"><Trash2 size={14} aria-hidden /></SubmitButton>
-                    </form>
-                  </span>
-                ) : (
-                  <span className="tree-verb-wrap">
-                    {isFolder || lock ? null : <Link href={leafHref(n, courseId)} className="tree-verb">{verb ?? "افتح"}</Link>}
-                  </span>
-                )}
-              </div>
-            );
-          })}
+          {roots.map((n, i) => row(n, roots, i))}
         </div>
       )}
 
-      {canManage ? (
-        <details className="tree-add">
-          <summary className="btn btn-outline btn-sm"><Plus size={14} aria-hidden /> إضافة داخل {current ? `«${current.title}»` : "الكورس"}</summary>
-          <form action={addNodeAction} className="form-grid cols-2 tree-add-form">
-            <input type="hidden" name="courseId" value={courseId} />
-            <input type="hidden" name="parentId" value={folderQs} />
-            <label className="field">
-              <span className="label">النوع</span>
-              <StyledSelect className="select" name="kind" defaultValue="folder">
-                {NODE_KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </StyledSelect>
-            </label>
-            <label className="field"><span className="label">العنوان</span><input className="input" name="title" required placeholder="اسم المجلد أو العنصر" /></label>
-            <label className="field"><span className="label">ملف (للفيديو أو الملف)</span><FilePick name="file" accept=".pdf,image/*,video/mp4,video/webm" label="اختار ملف" /></label>
-            <label className="field"><span className="label">أو رابط (يوتيوب/خارجي)</span><input className="input" name="url" placeholder="https://youtube.com/watch?v=..." /></label>
-            <label className="field"><span className="label">نص (لو النوع نص)</span><input className="input" name="body" placeholder="النص اللي الطالب يشوفه" /></label>
-            <div className="field" style={{ justifyContent: "end" }}><SubmitButton className="btn btn-primary btn-sm">إضافة</SubmitButton></div>
-          </form>
-        </details>
-      ) : null}
+      {canManage ? addPanel(null, "الكورس") : null}
     </div>
   );
 }

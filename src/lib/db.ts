@@ -328,6 +328,11 @@ function ensureDemoTree() {
     node("nod_demo_l2", "nod_demo_u1", "folder", "المحاضرة التانية", 2);
     node("nod_demo_u2", null, "folder", "الوحدة التانية", 2);
 
+    // الطالب التجريبي مسجّل في الكورس عشان المعاينة تبقى من جلسة طالب حقيقية
+    stmts.push({ sql: `INSERT OR IGNORE INTO enrollments (id, course_id, student_user_id, status, source, starts_at, created_at)
+      SELECT 'enr_demophys', ?, id, 'active', 'demo', ?, ? FROM users WHERE phone = '01000000001'`,
+      params: [COURSE, now, now] });
+
     pipeline(stmts);
   } catch {}
 }
