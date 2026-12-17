@@ -7,6 +7,8 @@ import { counterpartIds } from "@/lib/support";
 import { all, get, id, nowIso, run } from "@/lib/db";
 import { startAttempt } from "@/lib/assessment";
 import { notify } from "@/lib/system";
+import { firstNameOnly } from "@/lib/profile-extras";
+import { audit } from "@/lib/system";
 
 export async function startAttemptAction(formData: FormData) {
   const user = await requireUser("/app/student");
@@ -218,4 +220,53 @@ export async function saveNodePositionAction(courseId: string, nodeId: string, s
   run(`INSERT INTO content_node_positions (id, user_id, node_id, seconds, updated_at) VALUES (?,?,?,?,?)
        ON CONFLICT (user_id, node_id) DO UPDATE SET seconds = excluded.seconds, updated_at = excluded.updated_at`,
     id("cnp"), user.id, nodeId, Math.max(0, Math.floor(seconds || 0)), nowIso());
+}
+
+/* ---------- متابعة المدرس وتقييم الكورس ---------- */
+
+export async function toggleFollowTeacherAction(formData: FormData) {
+  const teacherId = String(formData.get("teacherId") ?? "");
+  const back = String(formData.get("back") ?? "/");
+  const user = await requireUser(`/teachers/${teacherId}`);
+  if (!teacherId || teacherId === user.id) redirect(back);
+  const existing = get<any>(`SELECT id FROM teacher_follows WHERE user_id = ? AND teacher_user_id = ?`, user.id, teacherId);
+  if (existing) run(`DELETE FROM teacher_follows WHERE id = ?`, existing.id);
+  else run(`INSERT INTO teacher_follows (id, user_id, teacher_user_id, created_at) VALUES (?,?,?,?)`,
+    id("flw"), user.id, teacherId, nowIso());
+  revalidatePath(`/teachers/${teacherId}`);
+  redirect(back);
+}
+
+export async function rateCourseAction(formData: FormData) {
+  const courseId = String(formData.get("courseId") ?? "");
+  const back = String(formData.get("back") ?? "/app/student");
+  const user = await requireUser(back);
+  const stars = Number(formData.get("stars") ?? 0);
+  const course = get<any>(`SELECT id, teacher_user_id FROM courses WHERE id = ?`, courseId);
+  if (!course) redirect(back);
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
+    redirect(`${back}?rateError=${encodeURIComponent("اختار من نجمة لخمس نجوم.")}`);
+  }
+  // تقييم واحد لكل طالب لكل كورس، ومش بيتعدل بعد كده.
+  const existing = get<any>(`SELECT id FROM teacher_ratings WHERE course_id = ? AND student_user_id = ?`, courseId, user.id);
+  if (existing) redirect(back);
+  const done = get<any>(
+    `SELECT COUNT(*) AS c FROM content_completions cc
+     JOIN content_items ci ON ci.id = cc.content_item_id
+     JOIN lecture_sections ls ON ls.id = ci.section_id
+     JOIN lectures l ON l.id = ls.lecture_id
+     JOIN course_units cu ON cu.id = l.unit_id
+     WHERE cu.course_id = ? AND cc.user_id = ? AND cc.completed_at IS NOT NULL`,
+    courseId, user.id
+  );
+  if (Number(done?.c ?? 0) === 0) {
+    redirect(`${back}?rateError=${encodeURIComponent("التقييم بيفتح بعد ما تخلّص عنصر واحد من الكورس.")}`);
+  }
+  const me = get<any>(`SELECT full_name FROM users WHERE id = ?`, user.id);
+  run(`INSERT INTO teacher_ratings (id, teacher_user_id, course_id, student_user_id, stars, display_name, created_at) VALUES (?,?,?,?,?,?,?)`,
+    id("rat"), course.teacher_user_id, courseId, user.id, stars, firstNameOnly(me?.full_name ?? ""), nowIso());
+  audit(user.id, "rating.create", "course", courseId, { stars });
+  revalidatePath(back);
+  revalidatePath(`/teachers/${course.teacher_user_id}`);
+  redirect(back);
 }

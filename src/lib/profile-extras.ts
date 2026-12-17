@@ -4,10 +4,22 @@
  */
 import { all, get } from "@/lib/db";
 
+/**
+ * الجداول دي بتتعمل بإجراء oneoff بيشغّله المالك. لحد ما يتشغّل، أي قراءة بترجع
+ * قيمة فاضية بدل ما تكسر الصفحة — عشان الصفحات تشتغل قبل وبعد الإجراء.
+ */
+function safe<T>(fn: () => T, fallback: T): T {
+  try { return fn(); } catch { return fallback; }
+}
+
 export interface RatingSummary { avg: number; count: number }
 
 /** متوسط تقييمات المدرس (أو كورس معيّن لو اتبعت courseId). */
 export function ratingSummary(teacherUserId: string, courseId?: string): RatingSummary {
+  return safe(() => ratingSummaryUnsafe(teacherUserId, courseId), { avg: 0, count: 0 });
+}
+
+function ratingSummaryUnsafe(teacherUserId: string, courseId?: string): RatingSummary {
   const row = courseId
     ? get<any>(`SELECT AVG(stars) AS avg, COUNT(*) AS c FROM teacher_ratings WHERE teacher_user_id = ? AND course_id = ?`, teacherUserId, courseId)
     : get<any>(`SELECT AVG(stars) AS avg, COUNT(*) AS c FROM teacher_ratings WHERE teacher_user_id = ?`, teacherUserId);
@@ -15,15 +27,19 @@ export function ratingSummary(teacherUserId: string, courseId?: string): RatingS
 }
 
 export function followersCount(teacherUserId: string): number {
-  return Number(get<any>(`SELECT COUNT(*) AS c FROM teacher_follows WHERE teacher_user_id = ?`, teacherUserId)?.c ?? 0);
+  return safe(() => Number(get<any>(`SELECT COUNT(*) AS c FROM teacher_follows WHERE teacher_user_id = ?`, teacherUserId)?.c ?? 0), 0);
 }
 
 export function isFollowing(userId: string, teacherUserId: string): boolean {
-  return !!get<any>(`SELECT 1 AS x FROM teacher_follows WHERE user_id = ? AND teacher_user_id = ?`, userId, teacherUserId);
+  return safe(() => !!get<any>(`SELECT 1 AS x FROM teacher_follows WHERE user_id = ? AND teacher_user_id = ?`, userId, teacherUserId), false);
 }
 
 /** هل الطالب خلّص عنصر واحد على الأقل من الكورس؟ التقييم بيتفتح بعد كده بس. */
 export function canRateCourse(userId: string, courseId: string): boolean {
+  return safe(() => canRateCourseUnsafe(userId, courseId), false);
+}
+
+function canRateCourseUnsafe(userId: string, courseId: string): boolean {
   const done = get<any>(
     `SELECT COUNT(*) AS c FROM content_completions cc
      JOIN content_items i ON i.id = cc.content_item_id
@@ -37,7 +53,7 @@ export function canRateCourse(userId: string, courseId: string): boolean {
 }
 
 export function myRating(userId: string, courseId: string) {
-  return get<any>(`SELECT * FROM teacher_ratings WHERE student_user_id = ? AND course_id = ?`, userId, courseId);
+  return safe(() => get<any>(`SELECT * FROM teacher_ratings WHERE student_user_id = ? AND course_id = ?`, userId, courseId), undefined);
 }
 
 /** أول اسم بس — مفيش أي بيانات تانية عن الطالب في التقييم. */
@@ -49,15 +65,15 @@ export function firstNameOnly(fullName: string): string {
 }
 
 export function courseRatings(teacherUserId: string, limit = 6) {
-  return all<any>(
+  return safe(() => all<any>(
     `SELECT r.*, u.full_name FROM teacher_ratings r JOIN users u ON u.id = r.student_user_id
      WHERE r.teacher_user_id = ? ORDER BY r.created_at DESC LIMIT ?`, teacherUserId, limit
-  );
+  ), []);
 }
 
 export function teacherGroups(teacherUserId: string) {
-  return all<any>(
+  return safe(() => all<any>(
     `SELECT * FROM teacher_support_channels WHERE teacher_user_id = ? AND kind IN ('group_whatsapp','group_telegram') AND value <> ''`,
     teacherUserId
-  );
+  ), []);
 }

@@ -8,6 +8,11 @@ import { PublicFooter, PublicHeader } from "@/components/PublicChrome";
 import { CourseCard } from "@/components/CourseCard";
 import { Avatar } from "@/components/ui";
 import { all, get } from "@/lib/db";
+import { getSessionUser } from "@/lib/auth";
+import { followersCount, isFollowing, ratingSummary, teacherGroups } from "@/lib/profile-extras";
+import { Star, Users } from "lucide-react";
+import { toggleFollowTeacherAction } from "@/app/app/student/actions";
+import { num } from "@/lib/format";
 
 export default async function TeacherPublicPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -23,6 +28,12 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
      WHERE c.teacher_user_id = ? AND c.status = 'published' ORDER BY c.published_at DESC`, id
   );
   const channels = all<any>(`SELECT * FROM teacher_support_channels WHERE teacher_user_id = ? AND is_public = 1`, id);
+  const me = await getSessionUser();
+  const rating = ratingSummary(id);
+  const followers = followersCount(id);
+  const following = me ? isFollowing(me.id, id) : false;
+  const groups = teacherGroups(id);
+  const back = `/teachers/${id}`;
   return (
     <>
       <PublicHeader />
@@ -37,6 +48,10 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
                 <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>مدرس معتمد</span>
                 <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>{ar(teacher.years_experience)} سنة خبرة</span>
                 {teacher.specialty ? <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>{teacher.specialty}</span> : null}
+                {rating.count > 0 ? (
+                  <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}><Star size={12} /> {num(Math.round(rating.avg * 10) / 10)} · {num(rating.count)} تقييم</span>
+                ) : null}
+                <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}><Users size={12} /> {num(followers)} متابع</span>
                 <AccountId id={publicId(teacher.id, ["teacher"])} />
               </div>
             </div>
@@ -45,8 +60,26 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
         <main className="container" style={{ paddingBlock: 24, display: "grid", gap: 20, gridTemplateColumns: "repeat(auto-fit,minmax(min(300px,100%),1fr))" }}>
           <div className="stack gap-16">
             <section className="card card-pad">
-              <h3>عن المدرس</h3>
+              <div className="row between gap-8 wrap">
+                <h3>عن المدرس</h3>
+                {me && me.id !== teacher.user_id ? (
+                  <form action={toggleFollowTeacherAction}>
+                    <input type="hidden" name="teacherId" value={teacher.user_id} />
+                    <input type="hidden" name="back" value={back} />
+                    <button className={`btn btn-sm ${following ? "btn-outline" : "btn-primary"}`} type="submit">
+                      {following ? "إلغاء المتابعة" : "متابعة"}
+                    </button>
+                  </form>
+                ) : null}
+              </div>
               <p className="small muted" style={{ marginTop: 8 }}>{teacher.bio}</p>
+              {teacher.qualification || teacher.qualification_year ? (
+                <p className="small" style={{ marginTop: 8 }}>
+                  <span className="muted">المؤهل: </span>
+                  <strong>{teacher.qualification || "—"}</strong>
+                  {teacher.qualification_year ? <span className="muted"> — تخرج {num(teacher.qualification_year)}</span> : null}
+                </p>
+              ) : null}
               {teacher.youtube_channel ? (
                 <p className="small" style={{ marginTop: 10 }}>
                   قناة يوتيوب: <a href={teacher.youtube_channel} target="_blank" rel="noreferrer" style={{ color: "var(--primary)", fontWeight: 700 }}>زيارة القناة</a>
@@ -72,7 +105,15 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
                       : c.value}</div>
                   </div>
                 ))}
-                {channels.length === 0 ? <p className="small muted">لم يحدد المدرس وسائل دعم عامة.</p> : null}
+                {groups.map((g: any) => (
+                  <div key={g.id} className="soft-panel">
+                    <div className="xs muted">{g.kind === "group_whatsapp" ? "جروب واتساب" : "جروب تليجرام"}</div>
+                    <a href={g.value} target="_blank" rel="noreferrer" className="small strong row gap-6" style={{ color: "var(--primary)" }}>
+                      {g.kind === "group_whatsapp" ? <MessageCircle size={14} /> : <Send size={14} />} انضم للجروب
+                    </a>
+                  </div>
+                ))}
+                {channels.length === 0 && groups.length === 0 ? <p className="small muted">لم يحدد المدرس وسائل دعم عامة.</p> : null}
               </div>
               <p className="xs muted" style={{ marginTop: 10 }}>مشاكل الحساب والتطبيق تذهب إلى <Link href="/help" style={{ color: "var(--primary)" }}>دعم نِلِمّها</Link>.</p>
             </section>

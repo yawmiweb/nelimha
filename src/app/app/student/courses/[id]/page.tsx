@@ -8,12 +8,14 @@ import { LectureDesc } from "@/components/LectureDesc";
 import { lectureTree, lectureLockReason } from "@/lib/nodes";
 import { PageHead, Progress, StatusBadge, pl, Alert } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { createTicketAction } from "@/app/app/student/actions";
-import { fmtRelative, pct, shortGrade } from "@/lib/format";
+import { createTicketAction, rateCourseAction } from "@/app/app/student/actions";
+import { fmtRelative, num, pct, shortGrade } from "@/lib/format";
 import { canAccessCourseContent, coursePermissions, getCourseRow, requireUser } from "@/lib/access";
 import { buildAccessContext, courseTree, evaluateRule, getRule } from "@/lib/content";
 import { courseProgress } from "@/lib/student";
 import { all, get } from "@/lib/db";
+import { canRateCourse, myRating, ratingSummary } from "@/lib/profile-extras";
+import { Star } from "lucide-react";
 
 const _UNUSED_GROUP_LABELS: Record<string, string> = {
   explain: "الشرح",
@@ -23,7 +25,7 @@ const _UNUSED_GROUP_LABELS: Record<string, string> = {
 };
 const GROUP_ORDER = ["explain", "practice", "submit", "exam"];
 
-export default async function CoursePlayer({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
+export default async function CoursePlayer({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; rateError?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
   const user = await requireUser(`/app/student/courses/${id}`);
@@ -61,6 +63,9 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
   );
   // الغلاف بياخد نفس اللون والنقشة اللي في كارت الكتالوج: نفس البذرة ونفس لوحة اللون.
   const art = courseArt({ ...course, subject_name: meta?.subject_name });
+  const rateOpen = canRateCourse(user.id, course.id);
+  const myRate = myRating(user.id, course.id);
+  const courseRating = ratingSummary(course.teacher_user_id, course.id);
 
   const allItems = tree.flatMap((u: any) => u.lectures).flatMap((l: any) => l.sections).flatMap((s: any) => s.items);
   const assessmentIds = allItems.filter((i: any) => i.type === "assessment" && i.assessment_id).map((i: any) => i.assessment_id);
@@ -183,6 +188,33 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
           </section>
         ))}
       </div>
+
+      <section className="card card-pad" style={{ marginTop: 16 }}>
+        <div className="row between gap-8 wrap">
+          <h3 style={{ fontSize: "1rem" }}>تقييمك للكورس</h3>
+          {courseRating.count > 0 ? (
+            <span className="badge"><Star size={12} /> {num(Math.round(courseRating.avg * 10) / 10)} · {num(courseRating.count)} تقييم</span>
+          ) : null}
+        </div>
+        {myRate ? (
+          <p className="small muted" style={{ marginTop: 8 }}>قيّمت الكورس {num(myRate.stars)} من 5. شكرًا ليك.</p>
+        ) : rateOpen ? (
+          <form action={rateCourseAction} className="row gap-8 wrap" style={{ marginTop: 10, alignItems: "center" }}>
+            <input type="hidden" name="courseId" value={course.id} />
+            <input type="hidden" name="back" value={`/app/student/courses/${course.id}`} />
+            <span className="small muted">قيّم من 1 لـ5:</span>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <label key={n} className="row gap-4 small" style={{ alignItems: "center" }}>
+                <input type="radio" name="stars" value={n} required /> {num(n)}
+              </label>
+            ))}
+            <SubmitButton className="btn btn-primary btn-sm">ابعت التقييم</SubmitButton>
+          </form>
+        ) : (
+          <p className="small muted" style={{ marginTop: 8 }}>التقييم بيفتح بعد ما تخلّص أول عنصر من الكورس.</p>
+        )}
+        {sp.rateError ? <div style={{ marginTop: 10 }}><Alert tone="warn">{sp.rateError}</Alert></div> : null}
+      </section>
 
       <section className="crs-support" id="support">
         <div className="row between gap-8">
