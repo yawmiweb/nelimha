@@ -23,8 +23,10 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
   const teacherId = teacherIdOfTicket(ticket);
   const requester = get<any>(`SELECT full_name FROM users WHERE id = ?`, ticket.requester_user_id);
   const staff = isSupportStaff(user);
+  // اللي مش صاحب المحادثة هو اللي بيرد عليها (مدرس أو فريق دعم)
+  const responder = user.id !== ticket.requester_user_id;
   const closed = isTicketClosed(ticket);
-  const backHref = staff ? (ticket.scope === "platform" ? "/app/admin/tickets" : "/app/teacher/support") : "/app/support";
+  const backHref = responder ? (ticket.scope === "platform" ? "/app/admin/tickets" : "/app/teacher/support") : "/app/support";
 
   return (
     <div className="page" style={{ maxWidth: 820 }}>
@@ -86,7 +88,7 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
           <ChatComposer action={replyTicketAction} ticketId={ticket.id} />
           <div className="chat-foot">
             <span className="xs muted">
-              {staff ? "أنت بترد كفريق الدعم — ردك بيظهر للطالب ويتبعتله إشعار." : "هنرد عليك هنا، وهيوصلك إشعار بالرد."}
+              {responder ? "أنت بترد على الطالب — ردك بيظهرله ويوصله إشعار." : "هنرد عليك هنا، وهيوصلك إشعار بالرد."}
             </span>
             <form action={setTicketStatusAction}>
               <input type="hidden" name="ticketId" value={ticket.id} />

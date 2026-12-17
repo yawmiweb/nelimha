@@ -40,7 +40,14 @@ export async function resetUnlockGatesAction() {
  */
 export async function fixCatalogAction() {
   const user = await requireRoles(["admin"], P);
-  const report = fixCatalog();
+  let report;
+  try {
+    report = fixCatalog();
+  } catch (e: any) {
+    // الإصلاح بيكتب خطوة خطوة على قاعدة مستضافة (مفيش تراجع تلقائي)، فلو حصل خطأ
+    // بنقوله بالعربي بدل صفحة خطأ، والخطوات اللي عدت بتفضل متسجلة والضغطة التانية بتكمل.
+    redirect(`${P}?catalogErr=${encodeURIComponent(String(e?.message ?? e).slice(0, 200))}`);
+  }
   audit(user.id, "oneoff.catalog_fix", "system", report.backupKey ?? "catalog", report);
   revalidatePath("/app/admin/catalog");
   revalidatePath("/app/teacher/courses");

@@ -3047,3 +3047,4 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   .chat-tools { width: 100%; justify-content: flex-end; }
   .chat-send { margin-inline-start: auto; }
 }
+

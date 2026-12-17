@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 const P = "/app/admin/oneoff";
 
-export default async function OneOff({ searchParams }: { searchParams: Promise<{ done?: string; changed?: string; total?: string; gates?: string; assess?: string; media?: string; catalog?: string; added?: string; merged?: string; removed?: string; specs?: string }> }) {
+export default async function OneOff({ searchParams }: { searchParams: Promise<{ done?: string; changed?: string; total?: string; gates?: string; assess?: string; media?: string; catalog?: string; added?: string; merged?: string; removed?: string; specs?: string; demo?: string; catalogErr?: string }> }) {
   await requireRoles(["admin"], P);
   const sp = await searchParams;
 
@@ -41,6 +41,12 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
           <Alert tone="success">
             اتغيّر {ar(Number(sp.changed ?? 0))} صف. قبل التعديل: {ar(Number(sp.gates ?? 0))} مفعّل ({ar(Number(sp.assess ?? 0))} واجب/امتحان، {ar(Number(sp.media ?? 0))} فيديو/ملف) من إجمالي {ar(Number(sp.total ?? 0))} عقدة. والنسخة الاحتياطية اتحفظت في إعدادات التطبيق.
           </Alert>
+        </div>
+      ) : null}
+
+      {sp.catalogErr ? (
+        <div style={{ marginBottom: 14 }}>
+          <Alert tone="danger">الإصلاح وقف في النص: {sp.catalogErr}. الضغطة التانية بتكمّل من غير ما تكرر اللي اتعمل.</Alert>
         </div>
       ) : null}
 

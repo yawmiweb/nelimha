@@ -64,9 +64,34 @@ export function catalogFixPreview() {
   }
   const dups = all<any>(`SELECT id, name_ar, system_id FROM subjects WHERE name_ar IN (${MATH_DUPLICATES.map(() => "?").join(",")})`, ...MATH_DUPLICATES);
   const tests = all<any>(`SELECT id, name_ar, system_id FROM subjects WHERE name_ar IN (${TEST_SUBJECTS.map(() => "?").join(",")})`, ...TEST_SUBJECTS);
-  const specDups = all<any>(`SELECT id, name_ar FROM freelancer_specialties WHERE name_ar LIKE '%البحتة%' OR name_ar LIKE '%التطبيقية%'`);
-  const specCount = Number(get<any>(`SELECT COUNT(*) c FROM freelancer_specialties`)?.c ?? 0);
+  const specDups = all<any>(`SELECT specialty AS name_ar, COUNT(*) c FROM teacher_profiles WHERE specialty LIKE '%البحتة%' OR specialty LIKE '%التطبيقية%' GROUP BY specialty`);
+  const specCount = Number(get<any>(`SELECT COUNT(DISTINCT specialty) c FROM teacher_profiles WHERE specialty IS NOT NULL AND specialty <> ''`)?.c ?? 0);
   return { systems, missing, dups, tests, specDups, specCount };
+}
+
+
+/**
+ * قبل حذف أي مادة: أي طالب مختارها بيتحوّل للمادة الأم.
+ * `student_subjects.subject_id` عليه مفتاح خارجي، فالحذف من غير التحويل ده
+ * بيرمي FOREIGN KEY constraint failed ويوقف الإصلاح في نصه.
+ */
+function repointStudentSubjects(fromId: string, toId: string | null) {
+  if (toId) {
+    run(`INSERT OR IGNORE INTO student_subjects (student_user_id, subject_id)
+         SELECT student_user_id, ? FROM student_subjects WHERE subject_id = ?`, toId, fromId);
+  }
+  run(`DELETE FROM student_subjects WHERE subject_id = ?`, fromId);
+}
+
+/** حذف مادة بأمان: بترجع رسالة لو فيه حاجة لسه مربوطة بيها بدل ما توقف كل الإصلاح. */
+function deleteSubjectSafely(subjectId: string, toId: string | null): string | null {
+  repointStudentSubjects(subjectId, toId);
+  try {
+    run(`DELETE FROM subjects WHERE id = ?`, subjectId);
+    return null;
+  } catch (e: any) {
+    return String(e?.message ?? e);
+  }
 }
 
 export function fixCatalog(): CatalogFixReport {
@@ -102,7 +127,8 @@ export function fixCatalog(): CatalogFixReport {
         if (mathMain) {
           run(`UPDATE courses SET subject_id = ? WHERE subject_id = ?`, mathMain.id, dup.id);
         }
-        run(`DELETE FROM subjects WHERE id = ?`, dup.id);
+        const err = deleteSubjectSafely(dup.id, mathMain?.id ?? null);
+        if (err) { report.notes.push(`«${dupName}» متشالتش: ${err}`); continue; }
         report.subjectsMerged += 1;
       }
 
@@ -116,7 +142,8 @@ export function fixCatalog(): CatalogFixReport {
           continue;
         }
         backup.subjects.push(row);
-        run(`DELETE FROM subjects WHERE id = ?`, row.id);
+        const err = deleteSubjectSafely(row.id, null);
+        if (err) { report.notes.push(`«${testName}» متشالتش: ${err}`); continue; }
         report.subjectsRemoved += 1;
       }
 
@@ -126,23 +153,16 @@ export function fixCatalog(): CatalogFixReport {
       rows.forEach((r, i) => run(`UPDATE subjects SET sort = ? WHERE id = ?`, i + 1, r.id));
     }
 
-    // ٥) تخصصات المدرس: مادة واحدة لكل تخصص، والبحتة/التطبيقية بتندمج في «الرياضيات».
-    const specMath = get<any>(`SELECT * FROM freelancer_specialties WHERE name_ar = 'الرياضيات'`);
+    // ٥) تخصص المدرس: مادة واحدة لكل تخصص، والبحتة/التطبيقية بتصير «الرياضيات».
+    //     التخصص متخزن نص في teacher_profiles.specialty، مش في جدول الفريلانسر
+    //     (الجدول ده لخدمات الفريلانسر زي المونتاج والتصميم، ومش مكان مواد الدراسة).
     for (const name of MATH_DUPLICATES) {
-      const dup = get<any>(`SELECT * FROM freelancer_specialties WHERE name_ar = ?`, name);
-      if (!dup) continue;
-      backup.specialties.push(dup);
+      const used = all<any>(`SELECT user_id, specialty FROM teacher_profiles WHERE specialty = ?`, name);
+      if (used.length === 0) continue;
+      backup.specialties.push(...used);
       run(`UPDATE teacher_profiles SET specialty = 'الرياضيات' WHERE specialty = ?`, name);
-      run(`DELETE FROM freelancer_specialties WHERE id = ?`, dup.id);
-      report.specialtiesMerged += 1;
+      report.specialtiesMerged += used.length;
     }
-    if (!specMath) {
-      run(`INSERT INTO freelancer_specialties (id, name_ar, group_ar, sort) VALUES (?,?,?,?)`, id("spc"), "الرياضيات", "مواد أساسية", 0);
-      report.specialtiesAdded += 1;
-    }
-    const specs = all<any>(`SELECT id, name_ar FROM freelancer_specialties`)
-      .sort((a, b) => String(a.name_ar).localeCompare(String(b.name_ar), "ar"));
-    specs.forEach((s, i) => run(`UPDATE freelancer_specialties SET sort = ? WHERE id = ?`, i + 1, s.id));
   });
 
   // نسخة احتياطية من أي حاجة اتغيرت — بتتحفظ في إعدادات التطبيق.

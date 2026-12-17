@@ -116,7 +116,8 @@ export function ChatComposer({
             name="attachments"
             accept="image/*"
             multiple
-            hidden
+            className="sr-only"
+            aria-label="إرفاق صورة"
             onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }}
           />
           <button type="button" className="chat-tool" onClick={() => fileRef.current?.click()} title="صورة" aria-label="إرفاق صورة">
