@@ -2084,12 +2084,12 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 .lec-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .lec-now { font-size: .82rem; font-weight: 700; color: var(--ink, #2B2320); }
 .lec-stage { display: block; }
-.lec-map { margin-top: 18px; background: var(--surface, #fff); border: 1px solid #EFE7DB; border-radius: 16px; padding: 14px; }
+.lec-map { margin-top: 22px; }
 .lec-map-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .lec-map-title { display: flex; flex-direction: column; gap: 2px; }
 .lec-map-kicker { font-size: .7rem; color: var(--muted); }
 .lec-map-title h2 { margin: 0; font-size: 1rem; font-weight: 700; }
-.lec-map-progress { display: flex; align-items: center; gap: 6px; }
+.lec-map-progress { display: flex; align-items: center; gap: 7px; }
 .lec-map-count { font-size: .78rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #6B3FE0; }
 .lec-map-label { font-size: .7rem; color: var(--muted); }
 .lec-meter { width: 74px; height: 6px; border-radius: 999px; background: #F0E9DE; overflow: hidden; display: inline-block; }
@@ -2103,4 +2103,4 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 .lec-nav-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .lec-nav-kicker { font-size: .66rem; color: var(--muted); }
 .lec-nav-title { font-size: .8rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 640px) { .lec-map { padding: 12px; border-radius: 14px; } .lec-nav-btn { max-width: 49%; } .lec-map-progress { gap: 4px; } .lec-meter { width: 56px; } }
+@media (max-width: 640px) { .lec-nav-btn { max-width: 49%; } .lec-map-progress { gap: 4px; } .lec-meter { width: 56px; } }

@@ -21,8 +21,8 @@ const ICONS: Record<string, any> = {
 
 /** القسم اللي جوّه العنصر الحالي بيتفتح لوحده، عشان اللي بيتفرّج عليه يبان */
 function holdsCurrent(n: LNode, id: string): boolean {
-  if (n.content_item_id === id) return true;
-  return (n.children ?? []).some((c) => holdsCurrent(c, id));
+  if (n.type !== "section") return false;
+  return (n.children ?? []).some((c) => c.content_item_id === id || holdsCurrent(c, id));
 }
 
 function hrefFor(n: LNode) {
