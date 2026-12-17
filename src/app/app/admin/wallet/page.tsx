@@ -11,6 +11,7 @@ import {
   saveMoneySettingsAction, saveTeacherMoneyAction, payoutAction, savePayoutDayAction,
 } from "./actions";
 import { StyledSelect } from "@/components/StyledSelect";
+import { ar } from "@/lib/format";
 
 export const metadata = { title: "الفلوس | نِلِمّها" };
 
@@ -26,10 +27,10 @@ export default async function AdminWallet() {
       <PageHead title="الفلوس" sub="الشحن، طرق الدفع، العمولة، ومستحقات كل مدرس — كلها من هنا." />
 
       <div className="grid-kpi" style={{ marginBottom: 14 }}>
-        <div className="stat-tile"><div className="st-label">طلبات شحن مستنية</div><div className="st-value">{topups.length}</div></div>
-        <div className="stat-tile"><div className="st-label">عمولة المنصة الافتراضية</div><div className="st-value">{moneySetting("commission_default")}٪</div></div>
+        <div className="stat-tile"><div className="st-label">طلبات شحن مستنية</div><div className="st-value">{ar(topups.length)}</div></div>
+        <div className="stat-tile"><div className="st-label">عمولة المنصة الافتراضية</div><div className="st-value">{ar(moneySetting("commission_default"))}٪</div></div>
         <div className="stat-tile"><div className="st-label">اشتراك المدرس المباشر</div><div className="st-value"><Money cents={moneySetting("direct_monthly_cents")} /></div></div>
-        <div className="stat-tile"><div className="st-label">اشتراكات مؤكدة</div><div className="st-value">{subs.length}</div></div>
+        <div className="stat-tile"><div className="st-label">اشتراكات مؤكدة</div><div className="st-value">{ar(subs.length)}</div></div>
       </div>
 
       <SectionCard title="طلبات الشحن المستنية">

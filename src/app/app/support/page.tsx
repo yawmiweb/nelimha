@@ -8,6 +8,7 @@ import { createTicketAction } from "@/app/app/student/actions";
 import { fmtRelative } from "@/lib/format";
 import { LifeBuoy } from "lucide-react";
 import { StyledSelect } from "@/components/StyledSelect";
+import { ar } from "@/lib/format";
 
 export default async function SupportPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const sp = await searchParams;
@@ -26,7 +27,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       <div className="grid-2">
         <section className="card">
-          <div className="card-head"><h3>تذاكري</h3><span className="xs muted">{tickets.length}</span></div>
+          <div className="card-head"><h3>تذاكري</h3><span className="xs muted">{ar(tickets.length)}</span></div>
           <div className="card-body stack gap-8">
             {tickets.length === 0 ? <Empty title="لا تذاكر" hint="افتح تذكرة لو عندك مشكلة." icon={<LifeBuoy size={20} />} /> : tickets.map((t) => (
               <Link key={t.id} href={`/app/support/${t.id}`} className="soft-panel row between gap-8 hoverable">

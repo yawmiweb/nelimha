@@ -8,6 +8,7 @@ import { getAssessment, questionsOf } from "@/lib/assessment";
 import { manualGradeAction } from "../../../actions";
 import { countN, fmtDateTime } from "@/lib/format";
 import { ClipboardList } from "lucide-react";
+import { ar } from "@/lib/format";
 
 export default async function AttemptsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
   const { id } = await params;
@@ -81,7 +82,7 @@ export default async function AttemptsPage({ params, searchParams }: { params: P
 
       {appeals.length > 0 ? (
         <section className="card" style={{ marginTop: 16 }}>
-          <div className="card-head"><h3>الاعتراضات</h3><span className="xs muted">{appeals.length}</span></div>
+          <div className="card-head"><h3>الاعتراضات</h3><span className="xs muted">{ar(appeals.length)}</span></div>
           <div className="card-body stack gap-8">
             {appeals.map((ap) => (
               <div key={ap.id} className="soft-panel">

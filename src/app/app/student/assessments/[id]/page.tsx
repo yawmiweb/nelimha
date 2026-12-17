@@ -8,6 +8,7 @@ import { getAssessment, getVersion, parseSettings, questionsOf } from "@/lib/ass
 import { all } from "@/lib/db";
 import { startAttemptAction } from "../../actions";
 import { fmtDateTime, label, pct } from "@/lib/format";
+import { ar } from "@/lib/format";
 
 export default async function AssessmentIntro({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
   const { id } = await params;
@@ -35,7 +36,7 @@ export default async function AssessmentIntro({ params, searchParams }: { params
         <div className="card card-pad stack gap-12">
           <p className="muted small">{assessment.description}</p>
           <div className="grid-kpi">
-            <div className="soft-panel"><div className="xs muted">عدد الأسئلة</div><div className="strong">{questions.length}</div></div>
+            <div className="soft-panel"><div className="xs muted">عدد الأسئلة</div><div className="strong">{ar(questions.length)}</div></div>
             <div className="soft-panel"><div className="xs muted">الدرجة</div><div className="strong">{questions.reduce((n, q) => n + q.points, 0)}</div></div>
             <div className="soft-panel"><div className="xs muted">المحاولات</div><div className="strong">{attempts.length} من {settings.attempts_allowed}</div></div>
             <div className="soft-panel"><div className="xs muted">النجاح</div><div className="strong">{pct(settings.pass_percent)}</div></div>

@@ -4,6 +4,7 @@ import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { requestLinkAction, respondLinkAction } from "../actions";
 import { fmtDateTime } from "@/lib/format";
+import { ar } from "@/lib/format";
 
 export default async function ParentLink({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
@@ -26,7 +27,7 @@ export default async function ParentLink({ searchParams }: { searchParams: Promi
         </form>
       </div>
       <section className="card">
-        <div className="card-head"><h3>الطلبات والروابط</h3><span className="xs muted">{links.length}</span></div>
+        <div className="card-head"><h3>الطلبات والروابط</h3><span className="xs muted">{ar(links.length)}</span></div>
         <div className="card-body stack gap-8">
           {links.length === 0 ? <Empty title="لا روابط" /> : links.map((l) => (
             <div key={l.id} className="soft-panel row between gap-8">

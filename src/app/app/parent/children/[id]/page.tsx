@@ -7,6 +7,7 @@ import { all, get } from "@/lib/db";
 import { courseProgress, enrolledCourses, studentStats } from "@/lib/student";
 import { fmtDateTime, label } from "@/lib/format";
 import { BookOpen, ClipboardList, Percent, ShieldCheck } from "lucide-react";
+import { ar } from "@/lib/format";
 
 export default async function ChildPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -54,7 +55,7 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
               const p = courseProgress(id, c.id);
               return (
                 <div key={c.id} className="stack gap-4">
-                  <div className="row between small"><span>{c.title}</span><span className="xs muted"><span className="num-ltr"><span>{p.completed}</span><span aria-hidden>/</span><span>{p.total}</span></span></span></div>
+                  <div className="row between small"><span>{c.title}</span><span className="xs muted"><span className="num-ltr"><span>{ar(p.completed)}</span><span aria-hidden>/</span><span>{ar(p.total)}</span></span></span></div>
                   <Progress value={p.percent} />
                 </div>
               );

@@ -1,5 +1,6 @@
 import { all, get } from "./db";
 import { fmtDate, money } from "./format";
+import { ar } from "./format";
 
 /**
  * إحصائيات حقيقية محسوبة من جداول المنصة نفسها.
@@ -41,7 +42,7 @@ export type Bar = { label: string; value: number };
 
 function dayLabel(ms: number) {
   const d = new Date(ms);
-  return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+  return `${ar(d.getUTCDate())}/${ar(d.getUTCMonth() + 1)}`;
 }
 
 function buckets(key: PeriodKey) {
@@ -96,7 +97,7 @@ export type StatsPayload = {
 };
 
 const num = (n: number) => n.toLocaleString("ar-EG-u-nu-latn");
-const score = (avg: number | null | undefined) => (avg == null ? "—" : `${Math.round(Number(avg))}%`);
+const score = (avg: number | null | undefined) => (avg == null ? "—" : `${ar(Math.round(Number(avg)))}٪`);
 
 /* ===== جوهر الحساب لأي نطاق ===== */
 

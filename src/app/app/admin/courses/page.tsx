@@ -5,6 +5,7 @@ import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { toggleCourseStatusAction } from "../actions";
 import { money } from "@/lib/format";
+import { ar } from "@/lib/format";
 
 export default async function AdminCourses({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const sp = await searchParams;
@@ -26,7 +27,7 @@ export default async function AdminCourses({ searchParams }: { searchParams: Pro
                 <td><Link href={`/courses/${c.id}`} className="strong">{c.title}</Link></td>
                 <td className="small muted">{c.teacher_name}</td>
                 <td>{money(c.price_cents)}</td>
-                <td>{c.students}</td>
+                <td>{ar(c.students)}</td>
                 <td><StatusBadge value={c.status} /></td>
                 <td>
                   <form action={toggleCourseStatusAction}>

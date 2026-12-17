@@ -1,6 +1,7 @@
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { PreviewBar } from "@/components/PreviewBar";
+import { ar } from "@/lib/format";
 
 export default async function PreviewProfile() {
   const user = await requireRoles(["teacher", "teacher_team", "academy", "admin"], "/app/teacher/preview/profile");
@@ -20,7 +21,7 @@ export default async function PreviewProfile() {
           </div>
         </div>
         <section className="card">
-          <div className="card-head"><h3>كورساته المنشورة</h3><span className="xs muted">{courses.length}</span></div>
+          <div className="card-head"><h3>كورساته المنشورة</h3><span className="xs muted">{ar(courses.length)}</span></div>
           <div className="card-body grid-3">
             {courses.map((c) => (
               <div key={c.id} className="cover-card">
