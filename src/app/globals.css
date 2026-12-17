@@ -3123,3 +3123,10 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .ccard-teacher .ccard-teacher-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 /* v39 — سبب القفل جوه الهيدر نفسه، ظاهر والمحاضرة مطوية وعلى الموبايل */
 .lec-lock-line { display: flex; align-items: center; gap: 5px; font-size: .74rem; color: var(--danger-ink); margin-top: 3px; white-space: normal; overflow-wrap: anywhere; }
+/* v40 — صف الشارات بيسحب أفقي والشارة الأخيرة بتظهر كاملة */
+.chips { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+.chips::-webkit-scrollbar { display: none; }
+.chips > * { scroll-snap-align: start; }
+@media (max-width: 640px) { .chips { padding-inline: 4px 18px; } .chips .chip { font-size: .78rem; padding: 7px 12px; } }
+/* v40 — سنة الكورس سطر مستقل تحت العنوان */
+.ccard-year { display: block; font-size: .72rem; color: var(--muted); margin-top: 2px; }

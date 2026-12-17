@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Money } from "./ui";
-import { ar, discountedPrice, shortGrade, yearRange } from "@/lib/format";
+import { ar, discountedPrice, money, shortGrade, yearRange } from "@/lib/format";
 import { Pct } from "@/components/ui";
 import { planAllows } from "@/lib/plans";
 
@@ -75,7 +75,7 @@ export function CourseCard({ course }: { course: any }) {
         </div>
         <h3 className="ccard-title">
           {course.title}
-          {cohort ? <span className="ccard-cohort"> — {cohort}</span> : null}
+          {cohort ? <span className="ccard-year">العام الدراسي {cohort}</span> : null}
         </h3>
         {course.description ? <p className="ccard-desc">{course.description}</p> : null}
         <div className="ccard-teacher">
@@ -87,8 +87,8 @@ export function CourseCard({ course }: { course: any }) {
           <span className="ccard-price">
             {free ? "مجاني" : price.hasDiscount ? (
               <span className="plan-price">
-                <span className="plan-price-old">{ar(price.base)} جنيه</span>
-                <span className="plan-price-now">{ar(price.final)} جنيه</span>
+                {price.base > price.final ? <span className="plan-price-old">{money(price.base * 100)}</span> : null}
+                <span className="plan-price-now">{money(price.final * 100)}</span>
                 <span className="plan-chip">خصم <Pct value={price.pct} /></span>
               </span>
             ) : <Money cents={course.price_cents} free={false} />}

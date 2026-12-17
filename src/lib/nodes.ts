@@ -292,8 +292,8 @@ export function lectureLockReason(lectureId: string, studentId?: string | null):
   const prevTree = lectureTree(order[myIdx - 1], studentId);
   const lastPrev = prevTree.length ? prevTree[prevTree.length - 1] : null;
   if (!lastPrev || lastPrev.done) return null;
-  const title = lastPrev.title;
-  return lastPrev.type === "exam" ? `حل امتحان «${title}» الأول عشان تفتح`
-    : lastPrev.type === "homework" ? `سلّم «${title}» الأول عشان تفتح`
-    : `خلّص «${title}» الأول عشان تفتح`;
+  // السبب بيذكر المحاضرة اللي قبلها، مش عنصر جواها
+  const prevTitle = String(get<any>(`SELECT title FROM lectures WHERE id = ?`, order[myIdx - 1])?.title ?? "").replace(/\s+/g, " ").trim();
+  const what = lastPrev.type === "exam" ? "امتحان" : lastPrev.type === "homework" ? "واجب" : "آخر عنصر";
+  return `حل ${what} «${prevTitle}» الأول عشان تفتح`;
 }

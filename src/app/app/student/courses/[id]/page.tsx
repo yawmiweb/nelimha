@@ -90,8 +90,6 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
         <div className="crs-progress">
           <span className="crs-progress-num">{pct(progress.percent)}</span>
           <Progress value={progress.percent} />
-          <Link href="/app/student/courses" className="crs-back">كورساتي</Link>
-          {lastOrder ? <Link href={`/app/student/orders/${lastOrder.id}`} className="crs-back">تفاصيل الطلب</Link> : null}
         </div>
       </header>
 
