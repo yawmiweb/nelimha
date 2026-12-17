@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, CheckCircle2, Lock, Play } from "lucide-react";
 import { PdfViewer } from "@/components/PdfViewer";
+import { Protected } from "@/components/Protect";
 import { WatchPlayer } from "@/components/WatchPlayer";
 import { SubmitButton } from "@/components/SubmitButton";
 import { getCourseRow, requireUser } from "@/lib/access";
@@ -39,6 +40,7 @@ export default async function StudentNodePage({ params, searchParams }: {
   let payload: any = {};
   try { payload = JSON.parse(node.payload_json ?? "{}"); } catch { payload = {}; }
   const autoplay = sp.play === "1";
+  const watermark = `${(user as any).full_name ?? ""} · ${(user as any).phone ?? ""}`;
   const startAt = nodePosition(user.id, node.id);
   const siblings = leavesUnder(nodes, node.parent_id);
   const pos = siblings.findIndex((x) => x.id === node.id);
@@ -84,12 +86,16 @@ export default async function StudentNodePage({ params, searchParams }: {
             {node.kind === "video" ? (
               (() => {
                 const yt = payload.url ? youtubeId(String(payload.url)) : null;
-                return <WatchPlayer youtubeId={yt} src={node.media_asset_id ? `/api/files/${node.media_asset_id}` : null} title={`${KIND_LABEL[node.kind]} · ${node.title}`} start={startAt} courseId={course.id} nodeId={node.id} autoplay={autoplay} />;
+                return (
+                  <Protected watermark={watermark} label="الفيديو محمي" note={false}>
+                    <WatchPlayer youtubeId={yt} src={node.media_asset_id ? `/api/files/${node.media_asset_id}` : null} title={`${KIND_LABEL[node.kind]} · ${node.title}`} start={startAt} courseId={course.id} nodeId={node.id} autoplay={autoplay} />
+                  </Protected>
+                );
               })()
             ) : null}
             {node.kind === "file" ? (
               node.media_asset_id
-                ? <PdfViewer assetId={node.media_asset_id} title={node.title} pages={node.page_count} />
+                ? <Protected watermark={watermark} label="الملف محمي"><PdfViewer assetId={node.media_asset_id} title={node.title} pages={node.page_count} /></Protected>
                 : <p className="small muted">الملف لسه ما اترفعش.</p>
             ) : null}
             {node.kind === "text" ? (
