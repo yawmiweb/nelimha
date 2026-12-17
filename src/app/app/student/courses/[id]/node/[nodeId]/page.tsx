@@ -88,7 +88,7 @@ export default async function StudentNodePage({ params, searchParams }: {
                 const yt = payload.url ? youtubeId(String(payload.url)) : null;
                 return (
                   <Protected watermark={watermark} label="الفيديو محمي" note={false}>
-                    <WatchPlayer youtubeId={yt} src={node.media_asset_id ? `/api/files/${node.media_asset_id}` : null} title={`${KIND_LABEL[node.kind]} · ${node.title}`} start={startAt} courseId={course.id} nodeId={node.id} autoplay={autoplay} />
+                    <WatchPlayer youtubeId={yt} src={node.media_asset_id ? `/api/files/${node.media_asset_id}` : null} title={node.title} start={startAt} courseId={course.id} nodeId={node.id} autoplay={autoplay} />
                   </Protected>
                 );
               })()

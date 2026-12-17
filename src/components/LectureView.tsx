@@ -78,12 +78,12 @@ export function LectureView(props: LectureViewProps) {
         <div className="lec-stage">
           {item.type === "video_youtube" ? (
             <Protected watermark={watermark} label="الفيديو محمي" note={false}>
-              <WatchPlayer youtubeId={payload.video_id} title={item.title} start={completion?.position_sec ?? 0} courseId={course.id} nodeId={item.id} />
+              <WatchPlayer youtubeId={payload.video_id} title="" start={completion?.position_sec ?? 0} courseId={course.id} nodeId={item.id} />
             </Protected>
           ) : null}
           {item.type === "video_file" ? (
             <Protected watermark={watermark} label="الفيديو محمي" note={false}>
-              <WatchPlayer src={`/api/files/${item.media_asset_id}`} title={item.title} start={completion?.position_sec ?? 0} courseId={course.id} nodeId={item.id} />
+              <WatchPlayer src={`/api/files/${item.media_asset_id}`} title="" start={completion?.position_sec ?? 0} courseId={course.id} nodeId={item.id} />
             </Protected>
           ) : null}
           {item.type === "pdf" || item.type === "analysis_file" ? (() => {

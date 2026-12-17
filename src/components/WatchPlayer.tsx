@@ -137,18 +137,19 @@ export function WatchPlayer({
 
   const chrome = (
     <div className="wp-bar">
-      <button type="button" className="wp-btn" onClick={() => seekBy(-10)} aria-label="رجوع ١٠ ثواني"><RotateCcw size={16} aria-hidden /></button>
-      <button type="button" className="wp-btn wp-play" onClick={toggle} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"}>
-        {playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}
-      </button>
-      <button type="button" className="wp-btn" onClick={() => seekBy(10)} aria-label="تقديم ١٠ ثواني"><RotateCw size={16} aria-hidden /></button>
-      <span className="wp-time">{clock(time)}</span>
+      <div className="wp-group">
+        <button type="button" className="wp-btn" onClick={() => seekBy(-10)} aria-label="رجوع ١٠ ثواني"><RotateCcw size={16} aria-hidden /></button>
+        <button type="button" className="wp-btn wp-play" onClick={toggle} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"}>
+          {playing ? <Pause size={20} aria-hidden /> : <Play size={20} aria-hidden />}
+        </button>
+        <button type="button" className="wp-btn" onClick={() => seekBy(10)} aria-label="تقديم ١٠ ثواني"><RotateCw size={16} aria-hidden /></button>
+      </div>
       <input
         className="wp-range" type="range" min={0} max={Math.max(1, Math.floor(dur))} value={Math.floor(time)}
         onChange={(e) => seekTo(Number(e.target.value))} aria-label="شريط التقدم"
         style={{ background: `linear-gradient(to left, var(--accent) ${progress}%, rgba(255,255,255,.28) ${progress}%)` }}
       />
-      <span className="wp-time">{clock(dur)}</span>
+      <span className="wp-time"><span className="wp-now">{clock(time)}</span> / {clock(dur)}</span>
       <button type="button" className="wp-btn" onClick={toggleMute} aria-label={muted ? "إلغاء الكتم" : "كتم"}>
         {muted ? <VolumeX size={16} aria-hidden /> : <Volume2 size={16} aria-hidden />}
       </button>
@@ -162,7 +163,7 @@ export function WatchPlayer({
   if (youtubeId) {
     return (
       <div className="watch-outer">
-        <div className="wp-head"><span className="wp-chip">{title}</span></div>
+        {title ? <div className="wp-head"><h3 className="wp-title">{title}</h3></div> : null}
         <div className="watch-frame" ref={frame}>
           <div className="wp-stage" onClick={toggle} role="presentation">
             <div ref={host} className="wp-yt" />
@@ -176,7 +177,7 @@ export function WatchPlayer({
   if (src) {
     return (
       <div className="watch-outer">
-        <div className="wp-head"><span className="wp-chip">{title}</span></div>
+        {title ? <div className="wp-head"><h3 className="wp-title">{title}</h3></div> : null}
         <div className="watch-frame" ref={frame}>
         <div className="wp-stage">
           <video
