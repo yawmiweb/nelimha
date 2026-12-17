@@ -18,7 +18,7 @@ export default async function PreviewProfile() {
           <span className="avatar" style={{ width: 72, height: 72, fontSize: "1.4rem" }}>{name.slice(0, 1)}</span>
           <div className="grow">
             <h1 style={{ fontSize: "1.5rem" }}>{name}</h1>
-            <p className="small muted">{profile?.specialty ?? "مدرس"} · {profile?.governorate ?? "مصر"} · خبرة {profile?.years_experience ?? 0} سنة</p>
+            <p className="small muted">{profile?.specialty ?? "مدرس"} · {profile?.governorate ?? "مصر"} · خبرة {ar(profile?.years_experience ?? 0)} سنة</p>
             <p className="small" style={{ marginTop: 6 }}>{profile?.bio ?? "لا يوجد وصف بعد — اكتب نبذة من صفحة «صفحتي العامة»."}</p>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { ar } from "@/lib/format";
 import { AccountId } from "@/components/AccountId";
 import { publicId } from "@/lib/account-id";
 import Link from "next/link";
@@ -34,7 +35,7 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
               <p style={{ opacity: .9 }}>{teacher.headline}</p>
               <div className="row gap-6 wrap" style={{ marginTop: 8 }}>
                 <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>مدرس معتمد</span>
-                <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>{teacher.years_experience} سنة خبرة</span>
+                <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>{ar(teacher.years_experience)} سنة خبرة</span>
                 {teacher.specialty ? <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>{teacher.specialty}</span> : null}
                 <AccountId id={publicId(teacher.id, ["teacher"])} />
               </div>
