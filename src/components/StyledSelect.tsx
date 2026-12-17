@@ -141,7 +141,7 @@ export function StyledSelect({
   let lastGroup: string | undefined;
 
   return (
-    <div className={`sel styled-select${className ? ` ${className}` : ""}`} ref={rootRef} style={style}>
+    <div className="sel styled-select" ref={rootRef} style={style}>
       <select
         ref={selectRef}
         name={name}
@@ -160,7 +160,7 @@ export function StyledSelect({
       <button
         type="button"
         ref={btnRef}
-        className={`sel-btn${open ? " is-open" : ""}${selected ? "" : " is-empty"}`}
+        className={`sel-btn${className ? ` ${className}` : ""}${open ? " is-open" : ""}${selected ? "" : " is-empty"}`}
         role="combobox"
         aria-expanded={open}
         aria-haspopup="listbox"
