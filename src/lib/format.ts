@@ -70,3 +70,41 @@ export const BADGE_CLASS: Record<string, string> = {
 export function badgeClass(key?: string | null) {
   return BADGE_CLASS[key ?? ""] ?? "badge";
 }
+
+/**
+ * صيغ العدّ العربي: ١ كورس، ٢ كورسان، ٣–١٠ كورسات، ١١+ كورسًا.
+ * أي صفحة بتعدّ حاجة تستخدم countN، مفيش أرقام ملزوقة في النص.
+ */
+export type CountForms = { one: string; two: string; few: string; many: string };
+
+export const COUNTED = {
+  course: { one: "كورس", two: "كورسان", few: "كورسات", many: "كورسًا" },
+  student: { one: "طالب", two: "طالبان", few: "طلاب", many: "طالبًا" },
+  teacher: { one: "مدرس", two: "مدرسان", few: "مدرسين", many: "مدرسًا" },
+  lecture: { one: "محاضرة", two: "محاضرتان", few: "محاضرات", many: "محاضرة" },
+  lesson: { one: "درس", two: "درسان", few: "دروس", many: "درسًا" },
+  question: { one: "سؤال", two: "سؤالان", few: "أسئلة", many: "سؤالًا" },
+  assessment: { one: "تقييم", two: "تقييمان", few: "تقييمات", many: "تقييمًا" },
+  degree: { one: "درجة", two: "درجتان", few: "درجات", many: "درجة" },
+  point: { one: "نقطة", two: "نقطتان", few: "نقاط", many: "نقطة" },
+  book: { one: "كتاب", two: "كتابان", few: "كتب", many: "كتابًا" },
+  order: { one: "طلب", two: "طلبان", few: "طلبات", many: "طلبًا" },
+  file: { one: "ملف", two: "ملفان", few: "ملفات", many: "ملفًا" },
+  message: { one: "رسالة", two: "رسالتان", few: "رسائل", many: "رسالة" },
+  day: { one: "يوم", two: "يومان", few: "أيام", many: "يومًا" },
+  minute: { one: "دقيقة", two: "دقيقتان", few: "دقائق", many: "دقيقة" },
+  hour: { one: "ساعة", two: "ساعتان", few: "ساعات", many: "ساعة" },
+} as const satisfies Record<string, CountForms>;
+
+/** «٣ كورسات» — الرقم وصيغته الصح في نص واحد. */
+export function count(n: number, forms: CountForms) {
+  const r = Math.abs(n) % 100;
+  const form = r === 1 || r === 0 ? forms.one
+    : r === 2 ? forms.two
+    : r <= 10 ? forms.few
+    : forms.many;
+  return `${ar(n)} ${form}`;
+}
+export function countN(n: number, noun: keyof typeof COUNTED) {
+  return count(n, COUNTED[noun]);
+}

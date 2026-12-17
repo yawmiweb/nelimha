@@ -4,7 +4,7 @@ import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { courseProgress, enrolledCourses, studentStats } from "@/lib/student";
-import { fmtDateTime } from "@/lib/format";
+import { count, fmtDateTime } from "@/lib/format";
 import { BookOpen, ClipboardList, Flame, Percent, Users } from "lucide-react";
 
 export default async function ParentHome() {
@@ -18,7 +18,7 @@ export default async function ParentHome() {
     <div className="page">
       <PageHead title="متابعة الأبناء" sub="متابعة الأبناء المرتبطين فقط" actions={<Link href="/app/parent/link" className="btn btn-primary btn-sm">ربط طالب</Link>} />
       {links.some((l) => l.status === "pending") ? (
-        <div style={{ marginBottom: 14 }}><Alert tone="warn">يوجد {links.filter((l) => l.status === "pending").length} طلب ربط بانتظار التأكيد.</Alert></div>
+        <div style={{ marginBottom: 14 }}><Alert tone="warn">يوجد {count(links.filter((l) => l.status === "pending").length, { one: "طلب ربط", two: "طلبَي ربط", few: "طلبات ربط", many: "طلب ربط" })} بانتظار التأكيد.</Alert></div>
       ) : null}
       {active.length === 0 ? (
         <div className="card"><Empty title="لا أبناء مرتبطون" hint="اربط حساب ابنك برقم هاتفه لمتابعة نتائجه." icon={<Users size={20} />} action={<Link href="/app/parent/link" className="btn btn-primary btn-sm">ربط طالب</Link>} /></div>

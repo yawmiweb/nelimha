@@ -12,7 +12,7 @@ import {
   addQuestionAction, deleteQuestionAction, mergeQuestionsAction, moveQuestionAction, newVersionAction,
   publishAssessmentAction, saveAnswerKeyAction, saveAssessmentSettingsAction, splitQuestionAction, uploadAssessmentPdfAction,
 } from "../../actions";
-import { fmtDateTime } from "@/lib/format";
+import { countN, fmtDateTime } from "@/lib/format";
 import { StyledSelect } from "@/components/StyledSelect";
 
 const KEYS = [["a", "أ"], ["b", "ب"], ["c", "ج"], ["d", "د"]];
@@ -38,7 +38,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
     <div className="page">
       <PageHead
         title={assessment.title}
-        sub={`${course.title} · نسخة ${version?.version_no ?? 1} · ${questions.length} سؤال · ${totalPoints} درجة`}
+        sub={`${course.title} · نسخة ${version?.version_no ?? 1} · ${countN(questions.length, "question")} · ${countN(totalPoints, "degree")}`}
         actions={
           <>
             <Link href={`/app/teacher/courses/${course.id}`} className="btn btn-outline btn-sm">الكورس</Link>

@@ -4,7 +4,7 @@ import { PageHead, StatusBadge, Empty } from "@/components/ui";
 import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
-import { ar, fmtDateTime, fmtRelative, money } from "@/lib/format";
+import { ar, countN, fmtDateTime, fmtRelative, money } from "@/lib/format";
 
 export default async function TeacherHome() {
   const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], "/app/teacher");
@@ -89,7 +89,7 @@ export default async function TeacherHome() {
 
       <div className="grid-kpi">
         <StatTile href="/app/teacher/courses" label="كورساتي" value={courses.length} icon={<BookOpen size={17} />} hint={`${published} منشور${courses.length - published ? ` · ${courses.length - published} مسودة` : ""}`} />
-        <StatTile href="/app/teacher/students?seg=all" label="طلاب مشتركون" value={students} icon={<Users size={17} />} hint={`على ${courses.length} كورس`} trend={trendOf(newStudents7, newStudentsPrev)} />
+        <StatTile href="/app/teacher/students?seg=all" label="طلاب مشتركون" value={students} icon={<Users size={17} />} hint={`على ${countN(courses.length, "course")}`} trend={trendOf(newStudents7, newStudentsPrev)} />
         <StatTile href="/app/teacher/orders" label="طلبات تحتاج مراجعة" value={pendingOrders.length} icon={<Wallet size={17} />} hint="اشتراكات بانتظار التأكيد" />
         <StatTile href="/app/teacher/orders?status=confirmed" label="إجمالي المؤكد" value={money(revenue)} icon={<ClipboardCheck size={17} />} hint={`${money(revenue7)} منهم آخر ٧ أيام`} trend={trendOf(revenue7, revenuePrev)} />
       </div>

@@ -5,7 +5,7 @@ import { SafeImage } from "@/components/SafeImage";
 import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
 import { parseSettings } from "@/lib/assessment";
-import { ar } from "@/lib/format";
+import { ar, countN } from "@/lib/format";
 
 /** حروف الاختيار من متعدد في الواجهة عربية، والمفتاح في قاعدة البيانات لاتيني */
 const LETTER: Record<string, string> = { A: "أ", B: "ب", C: "ج", D: "د", E: "هـ" };
@@ -38,7 +38,7 @@ export default async function MistakesPage() {
       <PageHead
         title="دفتر الأخطاء"
         sub={rows.length
-          ? `${ar(rows.length)} سؤال محتاج مراجعة في ${ar(groups.size)} ${groups.size === 1 ? "تقييم" : "تقييمات"}`
+          ? `${countN(rows.length, "question")} محتاج مراجعة في ${countN(groups.size, "assessment")}`
           : "كل سؤال أخطأت فيه، عشان تراجعه قبل الامتحان"}
       />
       {rows.length === 0 ? (
@@ -50,7 +50,7 @@ export default async function MistakesPage() {
               <div className="card-head">
                 <div className="stack gap-2">
                   <h3>{g.title}</h3>
-                  <span className="xs muted">{ar(g.items.length)} سؤال محتاج مراجعة</span>
+                  <span className="xs muted">{countN(g.items.length, "question")} محتاج مراجعة</span>
                 </div>
                 <Link href={`/app/student/assessments/${g.id}`} className="btn btn-outline btn-sm"><RotateCcw size={14} /> أعد التدريب</Link>
               </div>

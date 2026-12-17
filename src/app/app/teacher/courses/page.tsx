@@ -5,7 +5,7 @@ import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { branches, grades, subjects, systems } from "@/lib/catalog";
 import { createCourseAction } from "../actions";
-import { ar, money } from "@/lib/format";
+import { countN, money } from "@/lib/format";
 import { BookOpen, ChevronLeft, Plus } from "lucide-react";
 import { StyledSelect } from "@/components/StyledSelect";
 
@@ -29,7 +29,7 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
       <section className="card">
         <div className="card-head">
           <h3 className="row gap-8" style={{ alignItems: "center" }}><BookOpen size={16} color="var(--accent)" />كورساتي</h3>
-          <span className="xs muted">{ar(courses.length)} كورس</span>
+          <span className="xs muted">{countN(courses.length, "course")}</span>
         </div>
         <div className="card-body">
           {courses.length === 0 ? (
@@ -39,7 +39,7 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
               <span className="course-main">
                 <span className="course-title">{c.title}</span>
                 <span className="course-meta">
-                  {[c.grade_name ?? c.subject_name, money(c.price_cents), `${ar(c.students)} طالب`].filter(Boolean).join(" · ")}
+                  {[c.grade_name ?? c.subject_name, money(c.price_cents), countN(c.students, "student")].filter(Boolean).join(" · ")}
                 </span>
               </span>
               <span className="course-side">

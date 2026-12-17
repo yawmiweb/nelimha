@@ -3,7 +3,7 @@ import { StatTile } from "@/components/StatTile";
 import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
 import { courseLeaderboardRows, enrolledCourses, maskName, studentStats } from "@/lib/student";
-import { ar, fmtDate } from "@/lib/format";
+import { ar, countN, fmtDate } from "@/lib/format";
 import { Award, Flame, Trophy } from "lucide-react";
 
 export default async function PointsPage() {
@@ -75,7 +75,7 @@ export default async function PointsPage() {
                       <span className={`badge ${i === 0 ? "badge-warn" : ""}`}>{ar(i + 1)}</span>
                       <span className="small strong">{r.id === user.id ? "أنت" : (b.settings?.display_mode === "full" ? r.full_name : maskName(r.full_name))}</span>
                     </span>
-                    <span className="small strong">{ar(r.total)} نقطة</span>
+                    <span className="small strong">{countN(r.total, "point")}</span>
                   </div>
                 ))}
               </div>
@@ -91,7 +91,7 @@ export default async function PointsPage() {
             {quiet.map((b, i) => (
               <div key={b.course.id} className="row between gap-8" style={{ padding: "6px 0", borderBottom: i < quiet.length - 1 ? "1px solid var(--line)" : "none" }}>
                 <span className="small strong">{b.course.title}</span>
-                <span className="badge">{ar(0)} نقطة</span>
+                <span className="badge">{countN(0, "point")}</span>
               </div>
             ))}
             <div className="xs muted" style={{ paddingTop: 4 }}>أول تسليم أو اجتياز في أي كورس منهم هيظهر هنا.</div>

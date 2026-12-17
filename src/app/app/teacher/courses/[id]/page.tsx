@@ -10,7 +10,7 @@ import {
   addLectureAction, addUnitAction, createCourseAssessmentAction, deleteLectureAction, toggleCoursePublishAction,
   toggleLecturePublishAction, updateCourseAction, manualUnlockAction, saveCourseSupportAction,
 } from "../../actions";
-import { fmtDateTime, fmtRelative, money } from "@/lib/format";
+import { countN, fmtDateTime, fmtRelative, money } from "@/lib/format";
 import { ExternalLink } from "lucide-react";
 import { StyledSelect } from "@/components/StyledSelect";
 
@@ -38,7 +38,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
     <div className="page">
       <PageHead
         title={course.title}
-        sub={`${course.status === "published" ? "منشور" : "مسودة"} · ${money(course.price_cents)} · ${students.length} طالب`}
+        sub={`${course.status === "published" ? "منشور" : "مسودة"} · ${money(course.price_cents)} · ${countN(students.length, "student")}`}
         actions={
           <>
             <Link href={`/app/teacher/preview/course/${course.id}`} className="btn btn-secondary btn-sm">معاينة كطالب</Link>
@@ -183,7 +183,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
           <section className="card card-pad" id="support">
             <div className="row between gap-8">
               <h3 style={{ fontSize: "1rem" }}>دعم الكورس</h3>
-              <span className="pill">{courseTickets.length} سؤال</span>
+              <span className="pill">{countN(courseTickets.length, "question")}</span>
             </div>
             <p className="xs muted" style={{ marginTop: 4 }}>
               ده الدعم اللي الطلاب بيشوفوه جوه صفحة الكورس. دعم نِلِمّها للحساب والتطبيق منفصل عنه.
