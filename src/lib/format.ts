@@ -57,7 +57,8 @@ export function ar(n: number | string) {
 export function pct(n: number) {
   // الرقم ثم علامة النسبة بعده بصريًا. علامة LRM بعدها بتمنع RTL من قلب الترتيب
   // (كانت بتظهر «٪٠» بدل «٠٪»).
-  return `${ar(Math.round(n))}٪\u200E`;
+  // عزل LTR حوالين الرقم والعلامة عشان تترسم «٠٪» (رقم ثم علامة) جوه نص عربي.
+  return `\u2066${ar(Math.round(n))}٪\u2069`;
 }
 export const STATUS_LABELS: Record<string, string> = {
   draft: "مسودة", pending: "قيد المراجعة", needs_info: "يحتاج استكمال", approved: "مقبول",
