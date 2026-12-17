@@ -1,4 +1,5 @@
 import { all, get, id, nowIso, run } from "./db";
+import { ar } from "./format";
 
 /**
  * خطط المدرس: الخطة والميزات والحدود كلها بيانات في قاعدة البيانات.
@@ -178,7 +179,7 @@ export function studentLimitBlock(teacherUserId: string, studentUserId: string):
   );
   if (Number(already?.c ?? 0) > 0) return null;
   if (Number(row?.c ?? 0) >= students) {
-    return `خطتك «${planName}» بتسمح بـ ${students} طالب. الطالب ده هيبقى فوق الحد، فشيل طالب تاني عشان تبقى جوه الحد، أو اطلب خطة أكبر من «خطتي».`;
+    return `خطتك «${planName}» بتسمح بـ ${ar(students)} طالب. الطالب ده هيبقى فوق الحد، فشيل طالب تاني عشان تبقى جوه الحد، أو اطلب خطة أكبر من «خطتي».`;
   }
   return null;
 }
