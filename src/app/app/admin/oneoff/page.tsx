@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 const P = "/app/admin/oneoff";
 
-export default async function OneOff({ searchParams }: { searchParams: Promise<{ done?: string; changed?: string; total?: string; gates?: string; assess?: string; media?: string; catalog?: string; added?: string; merged?: string; removed?: string; specs?: string; demo?: string; catalogErr?: string; test?: string; n?: string; backup?: string; demo_del?: string; msgs?: string; stages?: string; grades?: string; grade_multi?: string }> }) {
+export default async function OneOff({ searchParams }: { searchParams: Promise<{ done?: string; changed?: string; total?: string; gates?: string; assess?: string; media?: string; catalog?: string; added?: string; merged?: string; removed?: string; specs?: string; demo?: string; catalogErr?: string; test?: string; n?: string; backup?: string; demo_del?: string; msgs?: string; stages?: string; grades?: string; grade_multi?: string; ng?: string; ns?: string; g3?: string; ys?: string }> }) {
   await requireRoles(["admin"], P);
   const sp = await searchParams;
 
@@ -72,7 +72,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
 
       {sp.grades ? (
         <div style={{ marginBottom: 14 }}>
-          <Alert tone="success">اتغيّر {ar(Number(sp.grades))} صف في خريطة الصفوف، والنسخة الاحتياطية محفوظة في إعدادات التطبيق.</Alert>
+          <Alert tone="success">اتغيّر {ar(Number(sp.grades))} صف في خريطة الصفوف، والنسخة الاحتياطية محفوظة في إعدادات التطبيق. (تشخيص: صفوف {ar(Number(sp.ng ?? 0))} · أنظمة {ar(Number(sp.ns ?? 0))} · تالتة {sp.g3 === "1" ? "تمام" : "مش موجودة"} · يوسف {ar(Number(sp.ys ?? 0))})</Alert>
         </div>
       ) : null}
 

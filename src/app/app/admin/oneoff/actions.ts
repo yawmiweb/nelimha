@@ -224,7 +224,7 @@ export async function fixStagesAction() {
 export async function fixGradeMapAction() {
   const user = await requireRoles(["admin"], P);
 
-  const systems = all<any>(`SELECT id, key, name_ar FROM education_systems`);
+  const systems = all<any>(`SELECT id, name_ar FROM education_systems`);
   const grades = all<any>(`SELECT id, system_id, name_ar, sort FROM grade_levels`);
   const branches = all<any>(`SELECT id, grade_level_id, name_ar FROM branches`);
   const courses = all<any>(`SELECT id, title, grade_level_id, branch_id FROM courses`);
@@ -233,23 +233,21 @@ export async function fixGradeMapAction() {
   const changes: any[] = [];
 
   // ١) اسم الصف الثالث في كل نظام زي ما هو في البذرة — «الثانوية العامة» على العام بس
-  const nameByKey: Record<string, string> = {
-    general_secondary: "الصف الثالث الثانوي (الثانوية العامة)",
-    egyptian_baccalaureate: "الصف الثالث الثانوي (البكالوريا)",
-    azhar_secondary: "الصف الثالث الثانوي الأزهري",
-    azhar_baccalaureate: "الصف الثالث الثانوي (البكالوريا الأزهرية)",
+  const nameBySystemId: Record<string, string> = {
+    sys_general_secondary: "الصف الثالث الثانوي (الثانوية العامة)",
+    sys_egyptian_baccalaureate: "الصف الثالث الثانوي (البكالوريا)",
+    sys_azhar_secondary: "الصف الثالث الثانوي الأزهري",
+    sys_azhar_baccalaureate: "الصف الثالث الثانوي (البكالوريا الأزهرية)",
   };
   for (const g of grades) {
-    const sys = systems.find((x) => x.id === g.system_id);
-    const target = sys ? nameByKey[String(sys.key)] : null;
+    const target = nameBySystemId[String(g.system_id)];
     if (!target || Number(g.sort) !== 3) continue;
     if (String(g.name_ar) === target) continue;
     run(`UPDATE grade_levels SET name_ar = ? WHERE id = ?`, target, g.id);
     changes.push({ kind: "grade_rename", id: g.id, from: g.name_ar, to: target });
   }
 
-  const general = systems.find((x) => String(x.key) === "general_secondary");
-  const g3 = general ? all<any>(`SELECT id, name_ar FROM grade_levels WHERE system_id = ? AND sort = 3`, general.id)[0] : null;
+  const g3 = grades.find((g) => String(g.system_id) === "sys_general_secondary" && Number(g.sort) === 3) ?? null;
 
   // ٢) الطالب التجريبي: لو فيه أكتر من حساب باسم يوسف، مفيش تغيير
   const youssef = all<any>(
@@ -283,5 +281,5 @@ export async function fixGradeMapAction() {
   audit(user.id, "oneoff.fix_grade_map", "grade_levels", g3?.id ?? "all", { changes: changes.length, backupKey });
   revalidatePath("/app/admin/oneoff");
   revalidatePath("/app/admin/catalog");
-  redirect(`${P}?grades=${changes.length}&backup=${encodeURIComponent(backupKey)}`);
+  redirect(`${P}?grades=${changes.length}&backup=${encodeURIComponent(backupKey)}&ng=${grades.length}&ns=${systems.length}&g3=${g3 ? "1" : "0"}&ys=${youssef.length}`);
 }
