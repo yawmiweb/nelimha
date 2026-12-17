@@ -44,7 +44,7 @@ export function fmtRelative(iso?: string | null) {
 export function money(cents: number) {
   const egp = Math.round(cents / 100);
   // الرقم الأول ثم العملة، والرقم معزول LTR عشان مايتقلبش في نص عربي
-  return `\u2066${egp.toLocaleString("en-US")}\u2069 ج.م`;
+  return `\u2066${egp.toLocaleString("en-US")} ج.م\u2069`;
 }
 
 /** «2026 / 2027» — ترتيب واحد للسنة الدراسية في كل مكان. */
