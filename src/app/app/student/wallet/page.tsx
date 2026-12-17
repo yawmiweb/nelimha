@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Alert, Empty, Money, PageHead } from "@/components/ui";
+import { PlatformCover } from "@/components/PlatformCover";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
@@ -22,6 +23,7 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
   return (
     <div className="page">
       <PageHead title="المحفظة" sub="تشحن رصيدك، وتشتري الكورس على طول من غير انتظار موافقة." />
+      <div style={{ marginBottom: 16 }}><PlatformCover variant="wallet" compact /></div>
 
       {sp.error ? <div style={{ marginBottom: 12 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       {sp.ok ? <div style={{ marginBottom: 12 }}><Alert tone="success">طلب الشحن وصل، وهيتأكد ويتضاف للرصيد.</Alert></div> : null}

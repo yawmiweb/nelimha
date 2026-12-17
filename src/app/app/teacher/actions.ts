@@ -284,6 +284,29 @@ export async function uploadAssessmentPdfAction(formData: FormData) {
   redirect(`/app/teacher/assessments/${assessmentId}?saved=${count}`);
 }
 
+/** صور متعددة مرة واحدة: كل صورة تبقى سؤال في التقييم بالترتيب. */
+export async function uploadAssessmentImagesAction(formData: FormData) {
+  const user = await teacherUser();
+  const assessmentId = String(formData.get("assessmentId") ?? "");
+  const assessment = getAssessment(assessmentId);
+  if (!assessment) throw new AppError("التقييم غير موجود", 404);
+  assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
+  const files = formData.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
+  if (files.length === 0) redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("اختار صورة واحدة على الأقل")}`);
+  let made = 0;
+  for (const f of files.slice(0, 60)) {
+    const isPdf = /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name);
+    const asset = await saveUpload(f, { ownerId: user.id, policy: "course", courseId: assessment.course_id });
+    if (!asset) continue;
+    if (isPdf) { made += ingestPdfAsQuestions(assessment.current_version_id, asset.id); continue; }
+    addBlankQuestion(assessment.current_version_id, { assetId: asset.id });
+    made += 1;
+  }
+  audit(user.id, "assessment.pages_ingest", "assessment", assessmentId, { pages: made, files: files.length });
+  revalidatePath(`/app/teacher/assessments/${assessmentId}`);
+  redirect(`/app/teacher/assessments/${assessmentId}?saved=${made}`);
+}
+
 export async function addQuestionAction(formData: FormData) {
   const user = await teacherUser();
   const assessmentId = String(formData.get("assessmentId") ?? "");

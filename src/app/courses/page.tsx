@@ -4,6 +4,7 @@ import { Empty } from "@/components/ui";
 import { publishedCourses, systems, grades, subjects } from "@/lib/catalog";
 import Link from "next/link";
 import { Search } from "lucide-react";
+import { PlatformCover } from "@/components/PlatformCover";
 
 export const metadata = { title: "الكورسات | نِلِمّها" };
 
@@ -24,6 +25,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
     <>
       <PublicHeader />
       <main className="container discover">
+        <div style={{ marginBottom: 18 }}><PlatformCover variant="discover" /></div>
         <header className="d-head">
           <div className="d-head-row">
             <h1>الكورسات</h1>

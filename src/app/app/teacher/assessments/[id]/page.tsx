@@ -11,6 +11,7 @@ import {
 import {
   addQuestionAction, deleteQuestionAction, mergeQuestionsAction, moveQuestionAction, newVersionAction,
   publishAssessmentAction, saveAnswerKeyAction, saveAssessmentSettingsAction, splitQuestionAction, uploadAssessmentPdfAction,
+  uploadAssessmentImagesAction,
 } from "../../actions";
 import { countN, fmtDateTime } from "@/lib/format";
 import { StyledSelect } from "@/components/StyledSelect";
@@ -78,11 +79,19 @@ export default async function AssessmentEditor({ params, searchParams }: { param
         <div className="stack gap-16">
           <section className="card card-pad">
             <h3 style={{ fontSize: "1rem" }}>مصدر الأسئلة</h3>
-            <p className="xs muted" style={{ marginTop: 4 }}>ارفع PDF: كل صفحة تتحول لسؤال مستقل مرتبط بصورتها. يمكنك بعدها الدمج والتقسيم والحذف والترتيب.</p>
+            <p className="xs muted" style={{ marginTop: 4 }}>ارفع الصفحات صور أو PDF: كل صورة أو صفحة تتحول لسؤال مستقل بالترتيب، وبعدها تظبط الاختيارات والإجابة الصح.</p>
             <form action={uploadAssessmentPdfAction} className="row gap-8 wrap" style={{ marginTop: 10 }}>
               <input type="hidden" name="assessmentId" value={id} />
               <FilePick name="file" accept="application/pdf" label="اختار ملف PDF" hint="ارفع ورقة الامتحان كـ PDF" required />
               <SubmitButton className="btn btn-primary btn-sm" pendingText="جارٍ التحويل…">رفع PDF وتحويل الصفحات</SubmitButton>
+            </form>
+            <form action={uploadAssessmentImagesAction} className="stack gap-8" style={{ marginTop: 12 }}>
+              <input type="hidden" name="assessmentId" value={id} />
+              <input className="input" type="file" name="files" multiple accept="image/*,application/pdf" required />
+              <div className="row gap-8 wrap">
+                <SubmitButton className="btn btn-primary btn-sm" pendingText="جارٍ تحويل الصور…">رفع الصور وتحويلها أسئلة</SubmitButton>
+                <span className="xs muted">تقدر تختار عشرين صورة مرة واحدة.</span>
+              </div>
             </form>
             <div className="divider" />
             <form action={addQuestionAction} className="row gap-8 wrap">

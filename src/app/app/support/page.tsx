@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Alert, Empty, PageHead, StatusBadge } from "@/components/ui";
+import { PlatformCover } from "@/components/PlatformCover";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
@@ -21,6 +22,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
   return (
     <div className="page" style={{ maxWidth: 900 }}>
       <PageHead title="الدعم" sub="دعم نِلِمّها للحساب والتطبيق، ودعم المدرس للأسئلة العلمية" />
+      <div style={{ marginBottom: 16 }}><PlatformCover variant="support" compact /></div>
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       <div className="grid-2">
         <section className="card">
