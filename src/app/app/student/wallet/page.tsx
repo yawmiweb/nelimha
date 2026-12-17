@@ -5,7 +5,7 @@ import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
 import { balanceOf, visibleMethods, walletHistory, myTopups } from "@/lib/wallet";
 import { ar, fmtDate } from "@/lib/format";
-import { ArrowDownLeft, ArrowUpRight, History, Wallet } from "lucide-react";
+import { History, Receipt, Wallet } from "lucide-react";
 import { topupRequestAction } from "./actions";
 
 export const metadata = { title: "المحفظة | نِلِمّها" };
@@ -52,7 +52,7 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
       )}
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
-        <div className="card-head"><h3>اشحن المحفظة</h3><ArrowDownLeft size={16} color="var(--accent)" /></div>
+        <div className="card-head"><h3>اشحن المحفظة</h3><Wallet size={16} color="var(--accent)" /></div>
         {methods.length === 0 ? (
           <Alert tone="warn">مفيش طرق شحن متاحة دلوقتي. كلّم الدعم.</Alert>
         ) : (
@@ -84,7 +84,7 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
       </div>
 
       <div className="card card-pad">
-        <div className="card-head"><h3>الحركات</h3><ArrowUpRight size={16} /></div>
+        <div className="card-head"><h3>الحركات</h3><Receipt size={16} color="var(--accent)" /></div>
         {txns.length === 0 ? <Empty title="مفيش حركات لسه" hint="أول شحن هيظهر هنا بالطريقة والمرجع." /> : (
           <div className="stack gap-8">
             {txns.map((t) => (
