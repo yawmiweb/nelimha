@@ -8,13 +8,14 @@ export const metadata = { title: "مركز المساعدة | نِلِمّها" 
 
 const AUDIENCE_LABELS: Record<string, string> = {
   student: "دليل الطالب", parent: "دليل ولي الأمر", teacher: "دليل المدرس",
-  teacher_team: "دليل فريق المدرس", academy: "دليل الأكاديمية", admin: "دليل الإدارة",
+  teacher_team: "دليل فريق المدرس", admin: "دليل الإدارة",
 };
 
 export default async function HelpPage() {
   const user = await getSessionUser();
   const audience = user?.primary_role ?? "student";
-  const articles = all<any>(`SELECT * FROM help_articles WHERE is_published = 1 ORDER BY audience, position, title`);
+  // الأكاديمية اتشالت بقرار المالك، فمقالاتها ما بتظهرش ولا لينك ليها.
+  const articles = all<any>(`SELECT * FROM help_articles WHERE is_published = 1 AND audience <> 'academy' ORDER BY audience, position, title`);
   const mine = articles.filter((a) => a.audience === audience);
   const others = articles.filter((a) => a.audience !== audience);
   return (

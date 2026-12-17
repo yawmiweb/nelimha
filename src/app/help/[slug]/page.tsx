@@ -5,6 +5,8 @@ import { get } from "@/lib/db";
 
 export default async function HelpArticle({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  // الأكاديمية مش جزء من المنصة، فصفحتها مش موجودة.
+  if (slug === "academy-guide") notFound();
   const article = get<any>(`SELECT * FROM help_articles WHERE slug = ? AND is_published = 1`, slug);
   if (!article) notFound();
   return (
