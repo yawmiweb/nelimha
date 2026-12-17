@@ -143,7 +143,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
           setZoom(Math.min(4, Math.max(1, pinch.current.zoom * ratio)));
         }
       }}
-      onTouchEnd={() => { pinch.current = null; }}
+      onTouchEnd={() => { pinch.current = null; setZoom((z) => Math.min(4, Math.max(1, Math.round(z * 4) / 4))); }}
     >
       {q?.pages?.length ? q.pages.map((p, i) => (
         <img key={i} src={`/api/files/${p.assetId}`} alt={`صفحة السؤال ${q.position}`} className="q-image" style={{ transform: `scale(${zoom})` }} />
@@ -185,8 +185,8 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
         <div className="row between gap-8" style={{ padding: "8px 12px", borderBottom: "1px solid var(--line)" }}>
           <span className="row gap-6 xs muted"><span className="badge">سؤال {q?.position}</span> {q?.points} درجة</span>
           <span className="row gap-6">
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setZoom(1)} aria-label="ملء العرض">ملء العرض</button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setZoom((z) => Math.max(0.75, z - 0.25))} aria-label="تصغير"><Minus size={16} /></button>
+            <button type="button" onClick={() => setZoom(1)} aria-label="ملء العرض" aria-pressed={zoom === 1} className={`btn btn-sm ${zoom === 1 ? "btn-primary" : "btn-ghost"}`}>ملء العرض</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setZoom((z) => Math.max(1, z - 0.25))} aria-label="تصغير"><Minus size={16} /></button>
             <span className="xs mono"><Pct value={zoom * 100} /></span>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setZoom((z) => Math.min(4, z + 0.25))} aria-label="تكبير"><Plus size={16} /></button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setFull(true)} aria-label="ملء الشاشة"><Maximize2 size={16} /></button>

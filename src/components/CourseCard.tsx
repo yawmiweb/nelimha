@@ -48,15 +48,22 @@ export function CourseArt({ seed, glyph, index }: { seed: number; glyph: string;
   );
 }
 
-export function CourseCard({ course }: { course: any }) {
+/** مصدر واحد لرسم الغلاف: نفس البذرة ونفس لوحة اللون ونفس الحرف في الكارت وصفحة الكورس. */
+export function courseArt(course: any) {
+  const seed = hash(String(course.id));
+  const key = String(course.subject_id ?? course.subject_name ?? course.title ?? "x");
+  const index = hash(key) % PALETTES.length;
   const glyph = String(course.subject_name ?? course.title ?? "ن").trim().charAt(0);
+  return { seed, index, glyph };
+}
+
+export function CourseCard({ course }: { course: any }) {
   const teacher = course.teacher_display ?? course.teacher_name ?? "";
   const verified = course.teacher_user_id ? planAllows(String(course.teacher_user_id), "verified_badge") : false;
   const initials = String(teacher).split(" ").filter(Boolean).slice(0, 2).map((w: string) => w.charAt(0)).join("");
   const free = course.pricing_type === "free" || Number(course.price_cents ?? 0) === 0;
   const price = discountedPrice(Number(course.price_cents ?? 0), course.discount_pct);
-  const seed = hash(String(course.id));
-  const index = hash(String(course.subject_id ?? course.title ?? "x")) % PALETTES.length;
+  const { seed, index, glyph } = courseArt(course);
   const cohort = yearRange(course.year_label);
 
   return (

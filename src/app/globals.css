@@ -3158,3 +3158,9 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .crs-cover { max-height: 240px; overflow: hidden; }
 .crs-cover svg { height: 240px; }
 @media (max-width: 640px) { .crs-cover { max-height: 180px; } .crs-cover svg { height: 180px; } }
+/* v46 — كابشن الغلاف: المادة والصف والعنوان على الغلاف نفسه بدل بلوك فاضي */
+.crs-cover-cap { position: absolute; inset-inline: 0; bottom: 0; z-index: 2; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; color: #fff; background: linear-gradient(to top, rgba(18,12,36,.62), rgba(18,12,36,.18) 60%, rgba(18,12,36,0)); }
+.crs-cover-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.crs-cover-tag { font-size: .68rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,.24); border: 1px solid rgba(255,255,255,.28); }
+.crs-cover-title { font-size: 1.05rem; font-weight: 900; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 8px rgba(0,0,0,.25); }
+@media (max-width: 640px) { .crs-cover-cap { padding: 10px 12px; } .crs-cover-title { font-size: .95rem; } }

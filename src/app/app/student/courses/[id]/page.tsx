@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { BookOpen, ChevronDown, ChevronLeft, GraduationCap, Lock } from "lucide-react";
 import { VerifiedIcon } from "@/components/VerifiedIcon";
-import { CourseArt, hash } from "@/components/CourseCard";
+import { CourseArt, courseArt } from "@/components/CourseCard";
 import { NodeRows } from "@/components/NodeRows";
 import { LectureDesc } from "@/components/LectureDesc";
 import { lectureTree, lectureLockReason } from "@/lib/nodes";
@@ -54,12 +54,13 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
   );
   const teacherName = teacher?.display_name ?? teacher?.full_name ?? "مدرس";
   const teacherInitials = String(teacherName).replace(/^أ\.\s*/, "").split(/\s+/).slice(0, 2).map((w: string) => w[0]).join("");
-  const coverSeed = hash(course.id);
   const meta = get<any>(
     `SELECT g.name_ar AS grade_name, s.name_ar AS subject_name
      FROM courses c LEFT JOIN grade_levels g ON g.id = c.grade_level_id LEFT JOIN subjects s ON s.id = c.subject_id
      WHERE c.id = ?`, course.id
   );
+  // الغلاف بياخد نفس اللون والنقشة اللي في كارت الكتالوج: نفس البذرة ونفس لوحة اللون.
+  const art = courseArt({ ...course, subject_name: meta?.subject_name });
 
   const allItems = tree.flatMap((u: any) => u.lectures).flatMap((l: any) => l.sections).flatMap((s: any) => s.items);
   const assessmentIds = allItems.filter((i: any) => i.type === "assessment" && i.assessment_id).map((i: any) => i.assessment_id);
@@ -103,12 +104,19 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
   return (
     <div className="page crs">
       <div className="crs-cover">
-        <CourseArt seed={coverSeed} glyph={String(course.title ?? "ن")[0]} index={coverSeed % 6} />
+        <CourseArt {...art} />
+        <div className="crs-cover-cap">
+          <div className="crs-cover-tags">
+            {meta?.subject_name ? <span className="crs-cover-tag">{meta.subject_name}</span> : null}
+            {shortGrade(meta?.grade_name) ? <span className="crs-cover-tag">{shortGrade(meta?.grade_name)}</span> : null}
+          </div>
+          <div className="crs-cover-title">{course.title}</div>
+        </div>
       </div>
 
       <header className="crs-head">
         <div className="crs-head-main">
-          <h1 className="crs-title">{course.title}</h1>
+          <h1 className="crs-title sr-only">{course.title}</h1>
           <Link href={`/teachers/${course.teacher_user_id}`} className="crs-teacher-line">
             <span className="crs-teacher-ava">{teacherInitials || "ن"}</span>
             <span className="crs-teacher-name">{teacherName}</span>
