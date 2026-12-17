@@ -587,6 +587,7 @@ h1, h2, h3 { letter-spacing: -.4px; }
   --success: #1f9d72;
   --success-soft: #e8f8f1;
   --peach: #f9e3d5;
+  --card: #ffffff;
   --glow: 0 18px 40px rgba(136, 89, 255, .18);
   --shadow-sm: 0 6px 18px rgba(60, 40, 90, .06);
   --shadow-md: 0 16px 36px rgba(60, 40, 90, .09);
@@ -2640,6 +2641,7 @@ html[data-theme="dark"] {
   --success: #58d3a6;
   --success-soft: #16302a;
   --peach: #3a2a22;
+  --card: #1e1a2b;
   --glow: 0 18px 40px rgba(0, 0, 0, .55);
   --shadow-sm: 0 6px 18px rgba(0, 0, 0, .45);
   --shadow-md: 0 16px 36px rgba(0, 0, 0, .5);
@@ -2652,6 +2654,7 @@ html[data-theme="dark"] .role-parent {
   --role: #a98bff; --role-2: #c3aaff; --role-soft: #2a2340;
 }
 /* الأسطح اللي كانت مكتوبة أبيض صريح */
+html[data-theme="dark"] .appbar { background: var(--surface); color: var(--ink); }
 html[data-theme="dark"] .rail { background: var(--surface); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 html[data-theme="dark"] .appbar-chip { background: var(--surface); color: var(--role, var(--primary)); box-shadow: 0 2px 8px rgba(0,0,0,.45); }
 html[data-theme="dark"] .appbar .avatar-ring { background: var(--surface-2); }
