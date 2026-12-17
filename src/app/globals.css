@@ -2538,3 +2538,13 @@ button.tree-link:hover { background: #fff; }
   .sheet-scrim { align-items: center; }
   .sheet { border-radius: 22px; max-height: 82vh; }
 }
+
+/* v51 — الشل: القائمة بتغطي الشاشة كلها، والمحتوى بياخد الباقي */
+@media (min-width: 901px) {
+  .app-frame { display: block; }
+  .rail {
+    position: fixed; inset-block: 0; inset-inline-start: 0;
+    height: 100vh; min-height: 100vh; z-index: 40;
+  }
+  .app-body { margin-inline-start: 258px; min-height: 100vh; }
+}
