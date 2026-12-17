@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ChevronDown, Lock } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronLeft, GraduationCap, Lock } from "lucide-react";
+import { VerifiedIcon } from "@/components/VerifiedIcon";
+import { CourseArt, hash } from "@/components/CourseCard";
 import { NodeRows } from "@/components/NodeRows";
 import { LectureDesc } from "@/components/LectureDesc";
 import { lectureTree, lectureLockReason } from "@/lib/nodes";
@@ -47,9 +49,12 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
     course.id, user.id
   );
   const teacher = get<any>(
-    `SELECT u.full_name, tp.display_name FROM users u LEFT JOIN teacher_profiles tp ON tp.user_id = u.id WHERE u.id = ?`,
+    `SELECT u.full_name, tp.display_name, tp.is_verified, tp.avatar_svg FROM users u LEFT JOIN teacher_profiles tp ON tp.user_id = u.id WHERE u.id = ?`,
     course.teacher_user_id
   );
+  const teacherName = teacher?.display_name ?? teacher?.full_name ?? "مدرس";
+  const teacherInitials = String(teacherName).replace(/^أ\.\s*/, "").split(/\s+/).slice(0, 2).map((w: string) => w[0]).join("");
+  const coverSeed = hash(course.id);
   const meta = get<any>(
     `SELECT g.name_ar AS grade_name, s.name_ar AS subject_name
      FROM courses c LEFT JOIN grade_levels g ON g.id = c.grade_level_id LEFT JOIN subjects s ON s.id = c.subject_id
@@ -97,24 +102,30 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
 
   return (
     <div className="page crs">
-      {sp.error ? <div style={{ marginBottom: 12 }}><Alert tone="warn">{sp.error}</Alert></div> : null}
+      <div className="crs-cover">
+        <CourseArt seed={coverSeed} glyph={String(course.title ?? "ن")[0]} index={coverSeed % 6} />
+      </div>
+
       <header className="crs-head">
         <div className="crs-head-main">
-          <span className="crs-eyebrow">
-            {[meta?.subject_name, shortGrade(meta?.grade_name)].filter(Boolean).join(" · ")}
-          </span>
           <h1 className="crs-title">{course.title}</h1>
-          <div className="crs-meta">
-            <span>{teacher?.display_name ?? teacher?.full_name}</span>
-            <span className="crs-dot">•</span>
-            <span>{pl(lectureCount, "محاضرة واحدة", "محاضرتان", "محاضرات")}</span>
+          <Link href={`/teachers/${course.teacher_user_id}`} className="crs-teacher-line">
+            <span className="crs-teacher-ava">{teacherInitials || "ن"}</span>
+            <span className="crs-teacher-name">{teacherName}</span>
+            {teacher?.is_verified ? <VerifiedIcon size={15} /> : null}
+            <ChevronLeft size={15} style={{ marginInlineStart: "auto", opacity: .5 }} />
+          </Link>
+          <div className="crs-badges">
+            <span className="badge badge-success">{pct(progress.percent)} مكتمل</span>
+            <span className="badge">{pl(lectureCount, "محاضرة واحدة", "محاضرتان", "محاضرات")}</span>
+            {meta?.subject_name ? <span className="badge">{meta.subject_name}</span> : null}
+            {shortGrade(meta?.grade_name) ? <span className="badge">{shortGrade(meta?.grade_name)}</span> : null}
           </div>
-        </div>
-        <div className="crs-progress">
-          <span className="crs-progress-num">{pct(progress.percent)}</span>
-          <Progress value={progress.percent} />
+          <div style={{ marginTop: 10 }}><Progress value={progress.percent} /></div>
         </div>
       </header>
+
+      {sp.error ? <div style={{ marginBottom: 12 }}><Alert tone="warn">{sp.error}</Alert></div> : null}
 
       <div className="crs-units">
         {tree.map((unit: any, ui: number) => (

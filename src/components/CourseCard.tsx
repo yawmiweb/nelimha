@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { VerifiedIcon } from "./VerifiedIcon";
 import { Money } from "./ui";
 import { ar, discountedPrice, money, shortGrade, yearRange } from "@/lib/format";
 import { Pct } from "@/components/ui";
@@ -13,13 +14,13 @@ const PALETTES = [
   { c1: "#3a2a63", c2: "#7a5bd6" },
 ];
 
-function hash(str: string) {
+export function hash(str: string) {
   let h = 0;
   for (let i = 0; i < str.length; i += 1) h = (h * 31 + str.charCodeAt(i)) % 100000;
   return h;
 }
 
-function CourseArt({ seed, glyph, index }: { seed: number; glyph: string; index: number }) {
+export function CourseArt({ seed, glyph, index }: { seed: number; glyph: string; index: number }) {
   const p = PALETTES[index % PALETTES.length];
   const g = `g${seed}`, r = `r${seed}`;
   return (
@@ -81,7 +82,7 @@ export function CourseCard({ course }: { course: any }) {
         <div className="ccard-teacher">
           <span className="ccard-avatar">{initials || "ن"}</span>
           <span className="ccard-teacher-name">{teacher}</span>
-          {verified ? <span className="ccard-verified" title="مدرس موثّق">✓ موثّق</span> : null}
+          {verified ? <VerifiedIcon size={14} /> : null}
         </div>
         <div className="ccard-foot">
           <span className="ccard-price">

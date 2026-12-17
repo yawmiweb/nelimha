@@ -143,12 +143,9 @@ export function AppShell({ user, children, banner }: { user: SessionUser; childr
   const studentWallet = walletByRole[role]
     ? { points, walletHref: walletByRole[role], walletLabel: "المحفظة" }
     : {};
-  const nextItem = role === "student"
-    ? get<any>(`SELECT ci.title FROM content_items ci ORDER BY ci.position LIMIT 1`)
-    : null;
-  const ticker = role === "student"
-    ? (nextItem ? `المهمة الأولى في برنامجك: ${nextItem.title}` : "برنامجك جاهز — ابدأ بأول محاضرة")
-    : undefined;
+  // الشريط العلوي كان بيعرض «المهمة الأولى» من أول عنصر في المنصة كلها — كلام مش صحيح
+  // لكل طالب. اتشال لحد ما يبقى ليه مصدر حقيقي (آخر عنصر ناقص للطالب نفسه).
+  const ticker = undefined;
   return (
     <AppFrame
       groups={groups}

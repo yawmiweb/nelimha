@@ -3143,3 +3143,14 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .ccard-price .plan-price { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 6px; height: auto; }
 .ccard-price .plan-price-old { font-size: .7rem; font-weight: 700; color: var(--muted); line-height: 1.5; }
 .ccard-price .plan-price-now { font-size: .85rem; font-weight: 900; }
+/* v44 — التوثيق أيقونة، واسم المدرس سطر واحد */
+.verified-ico { display: inline-flex; align-items: center; color: var(--role, var(--primary)); flex: 0 0 auto; }
+.ccard-teacher { min-width: 0; }
+.ccard-teacher-name { min-width: 0; flex: 1 1 auto; }
+.crs-cover { border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: var(--card); box-shadow: 0 10px 26px rgba(28,20,60,.08); }
+.crs-cover svg { display: block; width: 100%; height: auto; }
+.crs-teacher-line { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); text-decoration: none; color: inherit; max-width: 100%; }
+.crs-teacher-line:hover { border-color: color-mix(in srgb, var(--role, var(--primary)) 40%, var(--line)); }
+.crs-teacher-ava { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: .7rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--primary), var(--accent-ink)); flex: 0 0 auto; }
+.crs-teacher-name { font-weight: 800; font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.crs-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
