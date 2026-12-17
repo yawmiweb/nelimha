@@ -139,7 +139,8 @@ export function WatchPlayer({
             <input
               className="wp-range" type="range" min={0} max={Math.max(1, Math.floor(dur))} value={Math.floor(time)}
               onChange={(e) => seekTo(Number(e.target.value))} aria-label="شريط التقدم"
-              style={{ background: `linear-gradient(to left, var(--accent) ${progress}%, rgba(255,255,255,.22) ${progress}%)` }}
+              data-at-start={progress <= 0 ? "true" : undefined}
+              style={{ background: `linear-gradient(to left, var(--accent) ${progress}%, rgba(255,255,255,.14) ${progress}%)` }}
             />
             {markers.length ? (
               <span className="wp-segs" aria-hidden>
@@ -205,7 +206,6 @@ export function WatchPlayer({
               <button type="button" className="wp-cover-play" onClick={(e) => { e.stopPropagation(); toggle(); }} aria-label="تشغيل الفيديو">
                 <Play size={26} aria-hidden />
               </button>
-              <span className="wp-cover-note">محاضرة مسجّلة — اضغط تشغيل</span>
             </div>
           ) : null}
           {failed ? (
