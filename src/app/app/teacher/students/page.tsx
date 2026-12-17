@@ -3,7 +3,7 @@ import { Empty, PageHead, Progress, StatusBadge } from "@/components/ui";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { courseProgress } from "@/lib/student";
-import { fmtDate, pct } from "@/lib/format";
+import { fmtDate, pct, ar } from "@/lib/format";
 import { Users } from "lucide-react";
 
 const SEGS: { key: string; label: string; hint: string }[] = [
@@ -66,11 +66,11 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
       {myCourses.length > 1 ? (
         <div className="chips" style={{ marginBottom: 10 }}>
           <Link href={qs({ course: "all" })} className={`chip ${courseFilter === "all" ? "active" : ""}`}>
-            كل الكورسات <span className="xs">({rows.length})</span>
+            كل الكورسات <span className="xs">({ar(rows.length)})</span>
           </Link>
           {myCourses.map((c) => (
             <Link key={c.id} href={qs({ course: c.id })} className={`chip ${courseFilter === c.id ? "active" : ""}`}>
-              {c.title} <span className="xs">({rows.filter((r) => r.course_id === c.id).length})</span>
+              {c.title} <span className="xs">({ar(rows.filter((r) => r.course_id === c.id).length)})</span>
             </Link>
           ))}
         </div>
@@ -78,7 +78,7 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
       <div className="chips" style={{ marginBottom: 14 }}>
         {SEGS.map((s) => (
           <Link key={s.key} href={qs({ seg: s.key })} className={`chip ${seg === s.key ? "active" : ""}`}>
-            {s.label} <span className="xs">({counts[s.key] ?? 0})</span>
+            {s.label} <span className="xs">({ar(counts[s.key] ?? 0)})</span>
           </Link>
         ))}
       </div>
