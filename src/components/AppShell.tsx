@@ -1,5 +1,6 @@
 import { SessionUser } from "@/lib/auth";
 import { get } from "@/lib/db";
+import { planAllows } from "@/lib/plans";
 import { AppFrame, NavGroup } from "./AppFrame";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -74,7 +75,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
           { href: "/app/teacher/announcements", label: "الإعلانات", icon: "notifications" },
           { href: "/app/teacher/wallet", label: "فلوسي", icon: "payments" },
           { href: "/app/teacher/whatsapp", label: "واتساب", icon: "tickets" },
-          { href: "/app/teacher/whatsapp/send", label: "حملة إرسال", icon: "tickets" },
+          ...(planAllows(user.id, "wa_campaigns") ? [{ href: "/app/teacher/whatsapp/send", label: "حملة إرسال", icon: "tickets" }] : []),
           { href: "/app/teacher/team", label: "الفريق والصلاحيات", icon: "team" },
           { href: "/app/teacher/support", label: "دعم المدرس", icon: "support", count: tickets },
           { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },

@@ -1,4 +1,6 @@
 import { requireUser } from "@/lib/access";
+import { planAllows } from "@/lib/plans";
+import { redirect } from "next/navigation";
 import { ownerCourses, ownerLectures, listPresets } from "@/lib/wa-campaign";
 import { WaCampaign } from "@/components/WaCampaign";
 
@@ -6,6 +8,10 @@ export const metadata = { title: "حملة واتساب | نِلِمّها" };
 
 export default async function Page() {
   const user = await requireUser("/app/teacher/whatsapp/send");
+  // حملات الواتساب ميزة في الخطة، والقرار بيتقرا في كل طلب.
+  if (!planAllows(user.id, "wa_campaigns")) {
+    redirect(`/app/teacher/whatsapp?error=${encodeURIComponent("حملات الواتساب مش ضمن خطتك. اطلب خطة أكبر من «خطتي».")}`);
+  }
   const kind = "teacher" as const;
   const courses = ownerCourses(user.id, kind);
   const lectures = courses.flatMap((c) =>

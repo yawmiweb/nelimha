@@ -174,3 +174,23 @@ export function studentLimitBlock(teacherUserId: string, studentUserId: string):
   }
   return null;
 }
+
+/**
+ * الكورسات اللي فوق حد الخطة: بتفضل ظاهرة ومتاحة للطالب، لكن المدرس ميقدرش
+ * يعدّل فيها (قراءة فقط) لحد ما يخفّض أو يرقّي خطته. الأقدم هو اللي بيفضل مفتوح.
+ */
+export function readOnlyCourseIds(teacherUserId: string): string[] {
+  const { courses } = planLimits(teacherUserId);
+  if (courses === null) return [];
+  const rows = all<{ id: string }>(
+    `SELECT id FROM courses WHERE teacher_user_id = ? AND status != 'archived' ORDER BY created_at`, teacherUserId
+  );
+  return rows.slice(courses).map((r) => r.id);
+}
+
+/** رسالة عربية لو الكورس ده بقى للقراءة فقط بعد انتهاء/تصغير الخطة. */
+export function readOnlyBlock(teacherUserId: string, courseId: string): string | null {
+  return readOnlyCourseIds(teacherUserId).includes(courseId)
+    ? "الكورس ده فوق حدود خطتك، فهو للقراءة بس دلوقتي. شيل كورس تاني من الحد أو اطلب خطة أكبر من «خطتي» وترجع تعدّل فيه."
+    : null;
+}
