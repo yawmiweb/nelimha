@@ -24,3 +24,12 @@ export const CONTACT_VERIFICATION_READY = CONTACT_VERIFICATION_ENABLED && Boolea
  * أو يتشال المفتاح من الإعدادات، والشريط يختفي من كل الصفحات مرة واحدة.
  */
 export const DEMO_BANNER_ENABLED = process.env.DEMO_BANNER !== "0";
+
+
+/**
+ * صفحة تأكيد بيانات الاتصال (/verify): مقفولة للجميع دلوقتي لأن مفيش مزوّد إرسال.
+ * الصفحة موجودة وبتتفتح بمفتاح واحد لما يتوفر مزوّد SMS: CONTACT_VERIFICATION_PAGE=1.
+ * وطول ما المفتاح مقفول: المسجّل اللي يفتح الرابط بالكتابة بيرجع لمساحته،
+ * والزائر بيروح للدخول، ومفيش أي لينك ليها في الموقع.
+ */
+export const CONTACT_VERIFICATION_PAGE_ENABLED = process.env.CONTACT_VERIFICATION_PAGE === "1";

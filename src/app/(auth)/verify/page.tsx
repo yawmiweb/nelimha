@@ -4,7 +4,7 @@ import { ShieldCheck } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
 import { reviewState } from "@/lib/review";
 import { kashida, justify } from "@/lib/kashida";
-import { CONTACT_VERIFICATION_READY } from "@/lib/flags";
+import { CONTACT_VERIFICATION_READY, CONTACT_VERIFICATION_PAGE_ENABLED } from "@/lib/flags";
 
 export const metadata = { title: "تأكيد بيانات الاتصال | نِلِمّها" };
 
@@ -22,9 +22,11 @@ export const metadata = { title: "تأكيد بيانات الاتصال | نِ�
  */
 export default async function VerifyPage() {
   const user = await getSessionUser();
-  // أي حد مسجّل دخول بيشوف صفحة صريحة تقول إن تأكيد الرقم لسه مش مفعّل.
-  // مفيش 404 لصفحة موجودة، ومفيش دعوة عامة ليها: الزائر الغريب بيروح للدخول.
-  if (!user) redirect(`/login?next=${encodeURIComponent("/verify")}`);
+  // الصفحة مقفولة للجميع دلوقتي: مفيش مزوّد إرسال، فمفيش سبب حد يشوفها.
+  // المسجّل بيرجع لمساحته، والزائر بيروح للدخول. الصفحة نفسها باقية زي ما هي
+  // وبتتفتح بمفتاح واحد (CONTACT_VERIFICATION_PAGE=1) يوم ما يبقى فيه مزوّد.
+  if (!CONTACT_VERIFICATION_PAGE_ENABLED) redirect(user ? "/app" : "/login");
+  if (!user) redirect("/login");
 
   const state = reviewState(user.id);
   const pending = state.status === "pending" || state.status === "needs_info";
