@@ -45,7 +45,7 @@ export function WatchPlayer({
   // وبيخلّي المشغّل يبان مشغّلنا من أول لحظة.
   const [started, setStarted] = useState(autoplay);
   // الحالة المكبّرة (ملء الشاشة): ليها شكل الشريط المرجعي، والمدمجة تفضل زي ما هي.
-  const [full, setFull] = useState(false);
+  const [big, setBig] = useState(false);
   // العلامة المائية جوّه مستطيل المشغّل بالظبط: أفقية، في الهوامش والأركان،
   // عمرها ما تعدّي على زرار التشغيل ولا على نص القايمة تحت.
   const [markSpot, setMarkSpot] = useState<{ top?: string; bottom?: string; left?: string; right?: string; on: boolean }>({ top: "12%", left: "4%", on: true });
@@ -91,7 +91,7 @@ export function WatchPlayer({
   }, [key, start, autoplay]);
 
   useEffect(() => {
-    const onFs = () => setFull(Boolean(document.fullscreenElement) && document.fullscreenElement === frame.current);
+    const onFs = () => setBig(Boolean(document.fullscreenElement) && document.fullscreenElement === frame.current);
     document.addEventListener("fullscreenchange", onFs);
     return () => document.removeEventListener("fullscreenchange", onFs);
   }, []);
@@ -175,7 +175,7 @@ export function WatchPlayer({
 
   return (
     <div className="watch-outer">
-      <div className={`watch-frame${full ? " is-full" : ""}`} ref={frame}>
+      <div className={`watch-frame${big ? " is-full" : ""}`} ref={frame}>
         <div className="wp-stage" onClick={toggle} role="presentation">
           <div ref={host} className="wp-yt" />
           {mark ? (
@@ -188,7 +188,7 @@ export function WatchPlayer({
             </span>
           ) : null}
           {title ? <span className="wp-caption" aria-hidden>{title}</span> : null}
-          {full && started && !playing && !failed ? (
+          {big && started && !playing && !failed ? (
             <button type="button" className="wp-bigplay" onClick={(e) => { e.stopPropagation(); toggle(); }} aria-label="تشغيل الفيديو">
               <Play size={26} aria-hidden />
             </button>
