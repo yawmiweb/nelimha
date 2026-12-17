@@ -97,6 +97,7 @@ export const COUNTED = {
   attempt: { one: "محاولة", two: "محاولتان", few: "محاولات", many: "محاولة" },
   section: { one: "قسم", two: "قسمان", few: "أقسام", many: "قسمًا" },
   element: { one: "عنصر", two: "عنصران", few: "عناصر", many: "عنصرًا" },
+  page: { one: "صفحة", two: "صفحتان", few: "صفحات", many: "صفحة" },
 } as const satisfies Record<string, CountForms>;
 
 /** «٣ كورسات» — الرقم وصيغته الصح في نص واحد. */

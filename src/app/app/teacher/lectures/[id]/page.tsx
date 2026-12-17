@@ -3,19 +3,78 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Alert, PageHead, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
+import { DateField } from "@/components/DateField";
 import { coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { getRule } from "@/lib/content";
 import {
   addItemAction, addSectionAction, deleteItemAction, setUnlockRuleAction, toggleLecturePublishAction,
 } from "../../actions";
-import { countN, fmtDate } from "@/lib/format";
+import { ar, countN, fmtDate } from "@/lib/format";
 import { StyledSelect } from "@/components/StyledSelect";
+import {
+  Play, FileText, Image as ImageIcon, Link2, ClipboardCheck, Megaphone, ChevronLeft,
+} from "lucide-react";
 
 const TYPES: [string, string][] = [
   ["video_youtube", "فيديو YouTube"], ["video_file", "رفع فيديو"], ["pdf", "ملف PDF"],
   ["image", "صورة"], ["link", "رابط خارجي"], ["announcement", "تعليمات/إعلان"], ["assessment", "واجب أو امتحان"],
 ];
+
+const TYPE_LABEL: Record<string, string> = Object.fromEntries(TYPES);
+
+function TypeIcon({ type }: { type: string }) {
+  const size = 15;
+  if (type === "video_youtube" || type === "video_file") return <Play size={size} aria-hidden />;
+  if (type === "pdf") return <FileText size={size} aria-hidden />;
+  if (type === "image") return <ImageIcon size={size} aria-hidden />;
+  if (type === "link") return <Link2 size={size} aria-hidden />;
+  if (type === "assessment") return <ClipboardCheck size={size} aria-hidden />;
+  return <Megaphone size={size} aria-hidden />;
+}
+
+/** حجم الملف بالعربي: ١٫٢ ميجا، ٣٤٠ كيلو */
+function fileSize(bytes?: number | null) {
+  if (!bytes) return "";
+  if (bytes >= 1024 * 1024) return `${ar((bytes / (1024 * 1024)).toFixed(1)).replace(".", "٫")} ميجا`;
+  return `${ar(Math.max(1, Math.round(bytes / 1024)))} كيلو`;
+}
+
+/** سطر واحد بيوصف محتوى العنصر الحقيقي، من غير أي معرّف داخلي. */
+function contentLine(it: any) {
+  let payload: any = {};
+  try { payload = JSON.parse(it.payload_json ?? "{}"); } catch { payload = {}; }
+  if (it.type === "pdf" || it.type === "image" || it.type === "video_file") {
+    const name = it.original_name ?? "ملف";
+    const size = fileSize(it.byte_size);
+    const pages = it.type === "pdf" && it.page_count ? `${countN(it.page_count, "page")}` : "";
+    return [name, size, pages].filter(Boolean).join(" · ");
+  }
+  if (it.type === "video_youtube") return "فيديو من يوتيوب — بيتشغّل جوّه المنصة";
+  if (it.type === "link") {
+    try { return new URL(payload.url).host.replace(/^www\./, ""); } catch { return "رابط خارجي"; }
+  }
+  if (it.type === "announcement") {
+    const body = String(payload.body ?? "").trim();
+    return body.length > 70 ? `${body.slice(0, 70)}…` : body || "تعليمات نصية";
+  }
+  if (it.type === "assessment") {
+    return it.q_count ? countN(it.q_count, "question") : "لسه من غير أسئلة";
+  }
+  return "";
+}
+
+/** شرط الفتح في جملة قصيرة. */
+function ruleSentence(rule: ReturnType<typeof getRule>) {
+  if (!rule) return "";
+  const parts = rule.conditions.map((c: any) => {
+    if (c.type === "submission") return "بعد تسليم الواجب";
+    if (c.type === "score") return `بعد ${ar(Math.round(c.min_percent ?? 60))}٪ في التقييم`;
+    if (c.type === "date") return `من ${fmtDate(c.at)}`;
+    return "بشرط";
+  });
+  return parts.join(rule.mode === "any" ? " أو " : " و ");
+}
 
 export default async function LectureEditor({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
   const { id } = await params;
@@ -28,7 +87,13 @@ export default async function LectureEditor({ params, searchParams }: { params: 
   if (!coursePermissions(user, course).canManage) redirect(`/app/teacher/courses/${course.id}`);
   const sections = all<any>(`SELECT * FROM lecture_sections WHERE lecture_id = ? ORDER BY position`, id);
   const items = all<any>(
-    `SELECT * FROM content_items WHERE section_id IN (${sections.length ? sections.map(() => "?").join(",") : "''"}) ORDER BY position`,
+    `SELECT ci.*, ma.original_name, ma.byte_size, ma.page_count,
+        (SELECT COUNT(*) FROM assessment_questions q JOIN assessment_versions v ON v.id = q.version_id
+           WHERE v.assessment_id = ci.assessment_id) AS q_count
+     FROM content_items ci
+     LEFT JOIN media_assets ma ON ma.id = ci.media_asset_id
+     WHERE ci.section_id IN (${sections.length ? sections.map(() => "?").join(",") : "''"})
+     ORDER BY ci.position`,
     ...sections.map((s) => s.id)
   );
   const assessments = all<any>(`SELECT id, title FROM assessments WHERE course_id = ? ORDER BY created_at DESC`, course.id);
@@ -63,74 +128,98 @@ export default async function LectureEditor({ params, searchParams }: { params: 
       <div className="stack gap-16">
         {sections.map((s) => {
           const rule = getRule(s.unlock_rule_id);
+          const sectionItems = items.filter((i) => i.section_id === s.id);
           return (
             <section key={s.id} className="card">
               <div className="card-head">
-                <div>
+                <div className="stack gap-2">
                   <h3 style={{ fontSize: "1rem" }}>{s.title}</h3>
-                  <span className="xs muted mono">{s.id}</span>
+                  <span className="xs muted">{sectionItems.length === 0 ? "من غير عناصر" : countN(sectionItems.length, "element")}</span>
                 </div>
-                {rule ? <span className="badge badge-warn">شرط فتح: {rule.conditions.map((c) => c.type).join(", ")}</span> : <span className="badge">مفتوح</span>}
+                {rule ? <span className="badge badge-warn">شرط فتح: {ruleSentence(rule)}</span> : <span className="badge">مفتوح</span>}
               </div>
               <div className="card-body stack gap-8">
-                {items.filter((i) => i.section_id === s.id).map((it) => {
+                {sectionItems.map((it) => {
                   const itemRule = getRule(it.unlock_rule_id);
+                  const meta = contentLine(it);
                   return (
-                    <div key={it.id} className="row between gap-8 wrap" style={{ border: "1px solid var(--line)", borderRadius: 10, padding: "8px 12px" }}>
-                      <span>
-                        <span className="small strong">{it.title}</span>
-                        <span className="xs muted" style={{ marginInlineStart: 8 }}>{TYPES.find((t) => t[0] === it.type)?.[1] ?? it.type}</span>
-                        {itemRule ? <span className="badge badge-warn" style={{ marginInlineStart: 8 }}>مقفول بشرط</span> : null}
-                        <span className="xs muted mono" style={{ display: "block" }}>{it.id}</span>
-                      </span>
-                      <span className="row gap-6 wrap item-controls">
-                        <form action={setUnlockRuleAction} className="row gap-4 rule-form">
-                          <input type="hidden" name="scopeType" value="item" />
-                          <input type="hidden" name="scopeId" value={it.id} />
-                          <input type="hidden" name="courseId" value={course.id} />
-                          <input type="hidden" name="lectureId" value={lecture.id} />
-                          <StyledSelect className="select" name="ruleType" defaultValue="none" style={{ minHeight: 34, padding: "4px 8px", fontSize: ".78rem", minWidth: 120 }}>
-                            <option value="none">بلا شرط</option>
-                            <option value="submission">بعد تسليم</option>
-                            <option value="score">بعد درجة</option>
-                            <option value="date">بتاريخ</option>
-                          </StyledSelect>
-                          <StyledSelect className="select" name="assessmentId" defaultValue="" style={{ minHeight: 34, padding: "4px 8px", fontSize: ".78rem", maxWidth: 150 }}>
-                            <option value="">التقييم…</option>
-                            {assessments.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
-                          </StyledSelect>
-                          <input className="input" name="minPercent" type="number" defaultValue={60} min={0} max={100} style={{ width: 64, minHeight: 34 }} />
-                          <input className="input" name="date" type="datetime-local" style={{ minHeight: 34, fontSize: ".75rem", maxWidth: 170, minWidth: 0 }} />
-                          <SubmitButton className="btn btn-ghost btn-sm">تطبيق</SubmitButton>
-                        </form>
+                    <div key={it.id} className="el-row">
+                      <span className="el-ico"><TypeIcon type={it.type} /></span>
+                      <div className="el-main">
+                        <span className="el-title">{it.title}</span>
+                        <span className="el-meta">
+                          <span className="el-type">{TYPE_LABEL[it.type] ?? "عنصر"}</span>
+                          {meta ? <span className="el-dot" aria-hidden>·</span> : null}
+                          {meta ? <span className="el-content">{meta}</span> : null}
+                          {itemRule ? <span className="el-rule-chip">مقفول: {ruleSentence(itemRule)}</span> : null}
+                        </span>
+                      </div>
+                      <div className="el-actions">
+                        <details className="el-rule">
+                          <summary className="el-rule-btn">شرط الفتح<ChevronLeft size={14} aria-hidden /></summary>
+                          <form action={setUnlockRuleAction} className="el-rule-form">
+                            <input type="hidden" name="scopeType" value="item" />
+                            <input type="hidden" name="scopeId" value={it.id} />
+                            <input type="hidden" name="courseId" value={course.id} />
+                            <input type="hidden" name="lectureId" value={lecture.id} />
+                            <label className="field">
+                              <span className="label">الشرط</span>
+                              <StyledSelect className="select" name="ruleType" defaultValue="none">
+                                <option value="none">بلا شرط</option>
+                                <option value="submission">بعد تسليم واجب</option>
+                                <option value="score">بعد درجة</option>
+                                <option value="date">من تاريخ</option>
+                              </StyledSelect>
+                            </label>
+                            <label className="field">
+                              <span className="label">التقييم</span>
+                              <StyledSelect className="select" name="assessmentId" defaultValue="">
+                                <option value="">بدون</option>
+                                {assessments.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
+                              </StyledSelect>
+                            </label>
+                            <label className="field">
+                              <span className="label">أقل نسبة</span>
+                              <input className="input" name="minPercent" type="number" defaultValue={60} min={0} max={100} />
+                            </label>
+                            <label className="field">
+                              <span className="label">التاريخ</span>
+                              <DateField name="date" placeholder="اختار تاريخ" />
+                            </label>
+                            <SubmitButton className="btn btn-outline btn-sm">تطبيق الشرط</SubmitButton>
+                          </form>
+                        </details>
                         <form action={deleteItemAction}>
                           <input type="hidden" name="itemId" value={it.id} />
                           <SubmitButton className="btn btn-ghost btn-sm" confirm="حذف العنصر؟">حذف</SubmitButton>
                         </form>
-                      </span>
+                      </div>
                     </div>
                   );
                 })}
 
-                <form action={addItemAction} className="form-grid" style={{ background: "var(--surface-2)", padding: 12, borderRadius: 12 }}>
-                  <input type="hidden" name="sectionId" value={s.id} />
-                  <label className="field"><span className="label">نوع العنصر</span>
-                    <StyledSelect className="select" name="type" defaultValue="video_youtube">
-                      {TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                    </StyledSelect>
-                  </label>
-                  <label className="field"><span className="label">العنوان</span><input className="input" name="title" required placeholder="عنوان العنصر" /></label>
-                  <label className="field"><span className="label">رابط (يوتيوب/خارجي)</span><input className="input" name="url" placeholder="https://youtube.com/watch?v=..." /></label>
-                  <label className="field"><span className="label">ملف (PDF/صورة/فيديو)</span><FilePick name="file" accept=".pdf,image/*,video/mp4,video/webm" label="اختار ملف" /></label>
-                  <label className="field"><span className="label">نص التعليمات (للإعلان)</span><input className="input" name="body" /></label>
-                  <label className="field"><span className="label">نوع التقييم (لو اخترت واجب/امتحان)</span>
-                    <StyledSelect className="select" name="kind" defaultValue="homework"><option value="homework">واجب</option><option value="exam">امتحان</option><option value="practice">تدريب</option></StyledSelect>
-                  </label>
-                  <label className="field"><span className="label">قالب الحل</span>
-                    <StyledSelect className="select" name="template" defaultValue="classic"><option value="classic">كلاسيكي</option><option value="compact">مختصر</option><option value="focus">تركيز</option></StyledSelect>
-                  </label>
-                  <div className="field" style={{ justifyContent: "end" }}><SubmitButton className="btn btn-primary btn-sm">إضافة العنصر</SubmitButton></div>
-                </form>
+                <details className="el-add">
+                  <summary className="btn btn-outline btn-sm el-add-btn">إضافة عنصر للقسم</summary>
+                  <form action={addItemAction} className="form-grid cols-2" style={{ background: "var(--surface-2)", padding: 12, borderRadius: 12, marginTop: 8 }}>
+                    <input type="hidden" name="sectionId" value={s.id} />
+                    <label className="field"><span className="label">نوع العنصر</span>
+                      <StyledSelect className="select" name="type" defaultValue="video_youtube">
+                        {TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                      </StyledSelect>
+                    </label>
+                    <label className="field"><span className="label">العنوان</span><input className="input" name="title" required placeholder="عنوان العنصر" /></label>
+                    <label className="field"><span className="label">رابط (يوتيوب/خارجي)</span><input className="input" name="url" placeholder="https://youtube.com/watch?v=..." /></label>
+                    <label className="field"><span className="label">ملف (PDF/صورة/فيديو)</span><FilePick name="file" accept=".pdf,image/*,video/mp4,video/webm" label="اختار ملف" /></label>
+                    <label className="field"><span className="label">نص التعليمات (للإعلان)</span><input className="input" name="body" /></label>
+                    <label className="field"><span className="label">نوع التقييم (لو اخترت واجب/امتحان)</span>
+                      <StyledSelect className="select" name="kind" defaultValue="homework"><option value="homework">واجب</option><option value="exam">امتحان</option><option value="practice">تدريب</option></StyledSelect>
+                    </label>
+                    <label className="field"><span className="label">قالب الحل</span>
+                      <StyledSelect className="select" name="template" defaultValue="classic"><option value="classic">كلاسيكي</option><option value="compact">مختصر</option><option value="focus">تركيز</option></StyledSelect>
+                    </label>
+                    <div className="field" style={{ justifyContent: "end" }}><SubmitButton className="btn btn-primary btn-sm">إضافة العنصر</SubmitButton></div>
+                  </form>
+                </details>
               </div>
             </section>
           );
