@@ -222,7 +222,7 @@ export function PlatformPlayer({
             onChange={(e) => { const v = videoRef.current; const n = Number(e.target.value); if (v) { v.volume = n; v.muted = n === 0; } setVolume(n); setMuted(n === 0); }}
             className="pp-vol" aria-label="الصوت"
           />
-          <span className="pp-time">{fmt(time)} / {fmt(duration)}</span>
+          <span className="pp-time"><span dir="ltr">{fmt(time)} / {fmt(duration)}</span></span>
           <span className="pp-spacer" />
           {qualities.length > 1 ? (
             <select className="pp-select" value={quality} onChange={(e) => setQuality(e.target.value)} aria-label="الجودة">

@@ -114,7 +114,7 @@ export function Protected({
             className="wm-item"
             style={{
               top: mark.top, left: mark.left,
-              opacity: mark.visible ? 0.55 : 0,
+              opacity: mark.visible ? 0.7 : 0,
               transition: "opacity .9s ease",
             }}
           >

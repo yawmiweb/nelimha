@@ -54,7 +54,7 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
               const p = courseProgress(id, c.id);
               return (
                 <div key={c.id} className="stack gap-4">
-                  <div className="row between small"><span>{c.title}</span><span className="xs muted">{p.completed}/{p.total}</span></div>
+                  <div className="row between small"><span>{c.title}</span><span className="xs muted"><span dir="ltr">{p.completed}/{p.total}</span></span></div>
                   <Progress value={p.percent} />
                 </div>
               );
