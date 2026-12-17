@@ -171,7 +171,7 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .page { padding: 22px; max-width: 1240px; width: 100%; margin-inline: auto; }
 .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
 .page-title { font-size: 1.45rem; font-weight: 800; }
-.page-sub { color: var(--muted); font-size: .87rem; margin-top: 2px; }
+.page-sub { color: var(--muted); font-size: .87rem; margin-top: 2px; white-space: pre-line; }
 .mobile-nav { display: none; }
 @media (max-width: 900px) {
   .app-shell { flex-direction: column; }
@@ -2263,7 +2263,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 .datefield-panel {
   position: absolute; z-index: 40; inset-inline-start: 0; top: calc(100% + 6px); width: 264px;
   background: var(--card); border: 1px solid var(--line-2); border-radius: 14px; padding: 10px;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-lg); max-width: calc(100vw - 16px);
 }
 html[data-theme="dark"] .datefield-panel { box-shadow: 0 26px 60px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .05); }
 .datefield-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }

@@ -49,7 +49,7 @@ export default async function StudentHome() {
       <HeroSlides />
       <PageHead
         title={`أهلًا ${user.full_name.split(" ")[0]} 👋`}
-        sub={`${profile?.grade_name ? `${profile.system_name} · ${profile.grade_name}${profile.branch_name ? ` · ${profile.branch_name}` : ""} — ` : ""}جاهز لمذاكرة النهارده؟`}
+        sub={`${profile?.grade_name ? `${profile.system_name} · ${profile.grade_name}${profile.branch_name ? ` · ${profile.branch_name}` : ""}\n` : ""}جاهز لمذاكرة النهارده؟`}
       />
 
       <div className="grid-kpi">

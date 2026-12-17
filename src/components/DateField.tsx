@@ -34,6 +34,7 @@ export function DateField({
     return { y: d.getFullYear(), m: d.getMonth() };
   });
   const root = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -43,6 +44,20 @@ export function DateField({
     document.addEventListener("mousedown", onDoc);
     return () => document.removeEventListener("mousedown", onDoc);
   }, [open]);
+
+  // اللوحة بتتزق جوه الشاشة لو خرجت من أي جنب (على الموبايل بتحصل كتير)
+  useEffect(() => {
+    if (!open) return;
+    const el = panel.current;
+    if (!el) return;
+    el.style.transform = "";
+    const r = el.getBoundingClientRect();
+    const gutter = 8;
+    let dx = 0;
+    if (r.left < gutter) dx = gutter - r.left;
+    else if (r.right > window.innerWidth - gutter) dx = window.innerWidth - gutter - r.right;
+    if (dx) el.style.transform = `translateX(${dx}px)`;
+  }, [open, view]);
 
   const grid = useMemo(() => {
     const first = new Date(view.y, view.m, 1);
@@ -74,7 +89,7 @@ export function DateField({
         <span>{shown}</span>
       </button>
       {open ? (
-        <div className="datefield-panel" role="dialog" aria-label={label ?? placeholder}>
+        <div className="datefield-panel" ref={panel} role="dialog" aria-label={label ?? placeholder}>
           <div className="datefield-head">
             <button type="button" className="datefield-nav" aria-label="الشهر السابق" onClick={() => setView((v) => (v.m === 0 ? { y: v.y - 1, m: 11 } : { y: v.y, m: v.m - 1 }))}>
               <ChevronRight size={16} aria-hidden />
