@@ -23,11 +23,11 @@ export default async function PreviewProfile() {
           </div>
         </div>
         <section className="card">
-          <div className="card-head"><h3>كورساته المنشورة</h3><span className="xs muted">{ar(courses.length)}</span></div>
+          <div className="card-head"><h3>كورساته المنشورة {courses.length > 0 ? <span className="badge">{ar(courses.length)}</span> : null}</h3></div>
           <div className="card-body grid-3">
             {courses.map((c) => (
               <div key={c.id} className="cover-card">
-                <div className="cover cover-fallback"><span className="cover-mark">كورس</span></div>
+                <div className="cover cover-fallback"><span className="cover-mark">{c.subject_name ?? c.subject ?? "كورس"}</span></div>
                 <div className="cover-body"><h3 style={{ fontSize: ".95rem" }}>{c.title}</h3></div>
               </div>
             ))}

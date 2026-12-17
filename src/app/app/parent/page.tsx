@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { Alert, Empty, PageHead, Progress, StatusBadge } from "@/components/ui";
+import { Alert, Empty, PageHead, Pct, Progress, StatusBadge } from "@/components/ui";
 import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { courseProgress, enrolledCourses, studentStats } from "@/lib/student";
-import { count, fmtDateTime, pct } from "@/lib/format";
+import { count, fmtDateTime } from "@/lib/format";
 import { BookOpen, ClipboardList, Flame, Percent, Users } from "lucide-react";
 
 export default async function ParentHome() {
@@ -50,7 +50,7 @@ export default async function ParentHome() {
                 </div>
                 <div className="card-body">
                   <div className="grid-kpi" style={{ marginBottom: 12 }}>
-                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label="متوسط الدرجات" value={pct(stats.avg)} icon={<Percent size={17} />} hint="متوسط كل التقييمات" go="التفاصيل" />
+                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label="متوسط الدرجات" value={<Pct value={stats.avg} />} icon={<Percent size={17} />} hint="متوسط كل التقييمات" go="التفاصيل" />
                     <StatTile href={`/app/parent/children/${l.student_user_id}`} label="تقييمات مسلّمة" value={stats.done} icon={<ClipboardList size={17} />} hint="اضغط تشوف المحاولات" go="اعرض" />
                     <StatTile href={`/app/parent/children/${l.student_user_id}`} label="كورسات" value={stats.courses} icon={<BookOpen size={17} />} hint="الكورسات المشترك فيها" go="اعرض" />
                     <StatTile label="نقاط" value={stats.points} icon={<Flame size={17} />} hint="نقاط تحفيزية" />
@@ -71,7 +71,7 @@ export default async function ParentHome() {
                         const p = courseProgress(l.student_user_id, c.id);
                         return (
                           <div key={c.id} className="stack gap-4">
-                            <div className="row between small"><span>{c.title}</span><span className="xs muted">{pct(p.percent)}</span></div>
+                            <div className="row between small"><span>{c.title}</span><span className="xs muted"><Pct value={p.percent} /></span></div>
                             <Progress value={p.percent} />
                           </div>
                         );

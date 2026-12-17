@@ -98,7 +98,7 @@ export type StatsPayload = {
 
 // أرقام عربية-هندية زي باقي المنصة (كانت مفروضة لاتينية بالـ-u-nu-latn)
 const num = (n: number) => ar(n);
-const score = (avg: number | null | undefined) => (avg == null ? "—" : `${ar(Math.round(Number(avg)))}%`);
+const score = (avg: number | null | undefined) => (avg == null ? "—" : `\u2066${ar(Math.round(Number(avg)))}٪\u2069`);
 
 /* ===== جوهر الحساب لأي نطاق ===== */
 

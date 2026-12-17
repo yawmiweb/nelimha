@@ -52,6 +52,14 @@ export function pl(n: number, one: string, two?: string, few?: string): string {
   return `${ar(n)} ${few ?? one}`;
 }
 
+/**
+ * نسبة مئوية بشكل واحد في المنصة كلها: الرقم ثم العلامة على يمينه.
+ * الاتجاه مقفول LTR ومعزول، فالشكل ما بيتقلبش حسب سياق النص العربي.
+ */
+export function Pct({ value, className }: { value: number; className?: string }) {
+  return <span dir="ltr" className={className} style={{ unicodeBidi: "isolate" }}>{ar(Math.round(value))}٪</span>;
+}
+
 export function Progress({ value, accent }: { value: number; accent?: boolean }) {
   return (
     <div className={`progress ${accent ? "accent" : ""}`}>
