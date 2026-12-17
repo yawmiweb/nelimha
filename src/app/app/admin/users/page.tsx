@@ -7,7 +7,7 @@ import { StyledSelect } from "@/components/StyledSelect";
 
 const ROLES = [["student", "طالب"], ["parent", "ولي أمر"], ["teacher", "مدرس"], ["teacher_team", "فريق مدرس"], ["freelancer", "فريلانسر"], ["support", "دعم"], ["admin", "إدارة"]];
 
-const ROLE_AR: Record<string, string> = { student: "طالب", parent: "ولي أمر", teacher: "مدرس", academy: "أكاديمية", admin: "إدارة", support: "دعم", team: "فريق" };
+const ROLE_AR: Record<string, string> = { student: "طالب", parent: "ولي أمر", teacher: "مدرس", teacher_team: "فريق مدرس", freelancer: "فريلانسر", academy: "فريلانسر", admin: "إدارة", support: "دعم", team: "فريق" };
 
 export default async function AdminUsers({ searchParams }: { searchParams: Promise<{ saved?: string; q?: string }> }) {
   const sp = await searchParams;
