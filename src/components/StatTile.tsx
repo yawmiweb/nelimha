@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export function StatTile({
-  href, label, value, icon, hint, go = "افتح", trend,
+  href, label, value, icon, hint, trend,
 }: { href?: string; label: string; value: React.ReactNode; icon: React.ReactNode; hint?: string; go?: string; trend?: { dir: "up" | "down" | "flat"; text: string } }) {
   const inner = (
     <>

@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Award, BookOpen, CheckCircle2, ClipboardList, Flame, PlayCircle, Sparkles, Timer } from "lucide-react";
+import { Award, Bell, BookOpen, CheckCircle2, ClipboardList, Flame, PlayCircle, Sparkles, Timer } from "lucide-react";
 import { Empty, PageHead, Progress, StatusBadge } from "@/components/ui";
 import { StatTile } from "@/components/StatTile";
 import { requireUser } from "@/lib/access";
 import { get, all } from "@/lib/db";
 import { courseProgress, enrolledCourses, nextUp, pendingTasks, recentResults, studentStats } from "@/lib/student";
-import { fmtDateTime, label, money } from "@/lib/format";
+import { ar, fmtDateTime, label, money } from "@/lib/format";
 
 export default async function StudentHome() {
   const user = await requireUser("/app/student");
@@ -45,20 +45,16 @@ export default async function StudentHome() {
 
   return (
     <div className="page stack gap-16">
-      <div className="row between wrap gap-12">
-        <div>
-          <h1 style={{ fontSize: "1.5rem" }}>أهلًا {user.full_name.split(" ")[0]} 👋</h1>
-          <p className="small muted" style={{ marginTop: 4 }}>
-            {profile?.grade_name ? `${profile.system_name} · ${profile.grade_name}${profile.branch_name ? ` · ${profile.branch_name}` : ""}` : "جاهز لمذاكرة النهارده؟"}
-          </p>
-        </div>
-      </div>
+      <PageHead
+        title={`أهلًا ${user.full_name.split(" ")[0]} 👋`}
+        sub={profile?.grade_name ? `${profile.system_name} · ${profile.grade_name}${profile.branch_name ? ` · ${profile.branch_name}` : ""}` : "جاهز لمذاكرة النهارده؟"}
+      />
 
       <div className="grid-kpi">
-        <StatTile href="/app/student/courses" label="كورساتي" value={stats.courses} icon={<BookOpen size={17} />} hint="كل الكورسات المشترك فيها" go="اعرض" />
-        <StatTile href="/app/student/results" label="متوسط الدرجات" value={`${Math.round(stats.avg)}%`} icon={<Award size={17} />} hint="متوسط كل التقييمات المسلّمة" go="النتائج" />
-        <StatTile href="/app/student/results" label="تقييمات مسلّمة" value={stats.done} icon={<ClipboardList size={17} />} hint="اضغط تشوف كل محاولاتك" go="اعرض" trend={{ dir: done7 > donePrev ? "up" : done7 === donePrev ? "flat" : "down", text: `${done7} في آخر ٧ أيام` }} />
-        <StatTile href="/app/student/points" label="نقاطي" value={stats.points} icon={<Flame size={17} />} hint="نقاط تحفيزية لا تغيّر درجاتك" go="النقاط" />
+        <StatTile href="/app/student/courses" label="كورساتي" value={ar(stats.courses)} icon={<BookOpen size={17} />} hint="كل الكورسات المشترك فيها" />
+        <StatTile href="/app/student/results" label="متوسط الدرجات" value={`${ar(Math.round(stats.avg))}٪`} icon={<Award size={17} />} hint="متوسط كل التقييمات المسلّمة" />
+        <StatTile href="/app/student/results" label="تقييمات مسلّمة" value={ar(stats.done)} icon={<ClipboardList size={17} />} hint="اضغط تشوف كل محاولاتك" trend={{ dir: done7 > donePrev ? "up" : done7 === donePrev ? "flat" : "down", text: `${ar(done7)} في آخر ٧ أيام` }} />
+        <StatTile href="/app/student/points" label="نقاطي" value={ar(stats.points)} icon={<Flame size={17} />} hint="نقاط تحفيزية لا تغيّر درجاتك" />
       </div>
 
       <div className="grid-2">
@@ -83,7 +79,9 @@ export default async function StudentHome() {
             <div className="card-head"><h3>كورساتي</h3><div className="row gap-8"><Link href="/courses" className="btn btn-ghost btn-sm"><Sparkles size={14} /> اكتشف كورسات</Link><Link href="/app/student/courses" className="small strong" style={{ color: "var(--role)" }}>كل الكورسات</Link></div></div>
             <div className="card-body grid-2">
               {courses.length === 0 ? (
-                <p className="small muted">لم تشترك في كورس بعد. <Link href="/courses" style={{ color: "var(--role)" }}>اكتشف الكورسات</Link></p>
+                <div style={{ gridColumn: "1 / -1" }}>
+                  <Empty title="لسه مشترك في كورس" hint="اكتشف كورسات المدرسين وابدأ بأقرب واحد ليك." icon={<BookOpen size={20} />} action={<Link href="/courses" className="btn btn-primary btn-sm">اكتشف كورسات</Link>} />
+                </div>
               ) : courses.slice(0, 4).map((c) => {
                 const p = courseProgress(user.id, c.id);
                 return (
@@ -93,7 +91,7 @@ export default async function StudentHome() {
                       <h3 style={{ fontSize: ".95rem", lineHeight: 1.5 }}>{c.title}</h3>
                       <div className="cover-meta"><span>{c.teacher_name}</span></div>
                       <Progress value={p.percent} />
-                      <div className="row between"><span className="xs muted">{p.percent}% مكتمل</span><span className="st-go" style={{ marginTop: 0 }}>ادخل الكورس</span></div>
+                      <div className="row between"><span className="xs muted">{ar(p.percent)}٪ مكتمل</span><span className="st-go" style={{ marginTop: 0 }}>ادخل الكورس</span></div>
                     </div>
                   </Link>
                 );
@@ -104,7 +102,7 @@ export default async function StudentHome() {
           <section className="card">
             <div className="card-head"><h3>مهام اليوم</h3><Link href="/app/student/courses" className="small">كل كورساتي</Link></div>
             <div className="card-body stack gap-8">
-              {tasks.length === 0 ? <p className="small muted">لا توجد واجبات أو امتحانات مفتوحة الآن.</p> : tasks.map((t) => (
+              {tasks.length === 0 ? <Empty title="مفيش مهام مفتوحة دلوقتي" hint="لما المدرس ينزّل واجب أو امتحان هتلاقيه هنا." icon={<ClipboardList size={20} />} /> : tasks.map((t) => (
                 <Link key={t.id} href={`/app/student/assessments/${t.id}`} className="soft-panel row between gap-8 hoverable">
                   <span className="row gap-8">
                     <span className="badge badge-warn">{label(t.kind)}</span>
@@ -121,7 +119,7 @@ export default async function StudentHome() {
           <section className="card">
             <div className="card-head"><h3>آخر النتائج</h3><Link href="/app/student/results" className="small">كل النتائج</Link></div>
             <div className="card-body stack gap-8">
-              {results.length === 0 ? <p className="small muted">لا توجد نتائج بعد. حل أول واجب وشوف تصحيحك فورًا.</p> : results.map((r) => (
+              {results.length === 0 ? <Empty title="لسه مفيش نتائج" hint="حل أول واجب وهتشوف تصحيحك هنا فورًا." icon={<Award size={20} />} /> : results.map((r) => (
                 <Link key={r.id} href={`/app/student/results/${r.id}`} className="soft-panel row between gap-8 hoverable">
                   <span>
                     <div className="small strong">{r.title}</div>
@@ -136,11 +134,14 @@ export default async function StudentHome() {
           <section className="card">
             <div className="card-head"><h3>إشعارات</h3><Link href="/app/notifications" className="small">الكل</Link></div>
             <div className="card-body stack gap-8">
-              {notifications.length === 0 ? <p className="small muted">لا إشعارات.</p> : notifications.map((n) => (
-                <div key={n.id} className="stack gap-2">
-                  <div className="small strong">{n.title}</div>
-                  <div className="xs muted">{n.body}</div>
-                </div>
+              {notifications.length === 0 ? <Empty title="مفيش إشعارات" hint="أي جديد في كورساتك هيوصلك هنا." icon={<Bell size={20} />} /> : notifications.map((n) => (
+                <Link key={n.id} href="/app/notifications" className="soft-panel row between gap-8 hoverable">
+                  <span>
+                    <div className="small strong">{n.title}</div>
+                    <div className="xs muted">{n.body}</div>
+                  </span>
+                  <span className="xs muted" style={{ flex: "0 0 auto" }}>{fmtDateTime(n.created_at)}</span>
+                </Link>
               ))}
             </div>
           </section>

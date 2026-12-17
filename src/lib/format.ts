@@ -33,6 +33,11 @@ export function money(cents: number) {
   const egp = cents / 100;
   return `${egp.toLocaleString("ar-EG-u-nu-latn", { maximumFractionDigits: 0 })} ج.م`;
 }
+/** أرقام عربية-هندية، عشان الأرقام تبان زي باقي النصوص */
+export function ar(n: number | string) {
+  return String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+}
+
 export function pct(n: number) {
   return `${Math.round(n)}%`;
 }
