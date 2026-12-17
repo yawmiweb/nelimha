@@ -2770,3 +2770,8 @@ html[data-theme="dark"] .nrow-reason,
 html[data-theme="dark"] .nrow-lockednote,
 html[data-theme="dark"] .nrow-empty { color: var(--neg); }
 html[data-theme="dark"] .rpt-items li.ok .rpt-dot { background: var(--pos); }
+/* تنبيهات الحالات على أسطح غامقة */
+html[data-theme="dark"] .alert-info { background: var(--info-soft); border-color: #3a3f66; color: #b9c4ff; }
+html[data-theme="dark"] .alert-success { background: var(--success-soft); border-color: #2b5a48; color: #7fe3bb; }
+html[data-theme="dark"] .alert-warn { background: #3a2f18; border-color: #5c4a22; color: #f0c14b; }
+html[data-theme="dark"] .alert-danger { background: var(--danger-soft); border-color: #5c3033; color: #ff9b95; }
