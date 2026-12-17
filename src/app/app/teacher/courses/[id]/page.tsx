@@ -73,35 +73,35 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
                     <div key={l.id} className="row between gap-8" style={{ background: "#fff", borderRadius: 10, padding: "6px 10px", border: "1px solid var(--line)" }}>
                       <Link href={`/app/teacher/lectures/${l.id}`} className="small strong">{l.title}</Link>
                       <span className="row gap-6">
-                        <StatusBadge value={l.is_published ? "published" : "draft"} text={l.is_published ? "منشورة" : "مسودة"} />
+                        <StatusBadge value={l.is_published ? "published" : "draft"} text={l.is_published ? "منشورة" : "مسودة"} /> {readOnlyNote ? null : (
                         <form action={toggleLecturePublishAction}>
                           <input type="hidden" name="lectureId" value={l.id} />
                           <SubmitButton className="btn btn-ghost btn-sm">{l.is_published ? "إخفاء" : "نشر"}</SubmitButton>
-                        </form>
+                        </form>)} {readOnlyNote ? null : (
                         <form action={deleteLectureAction}>
                           <input type="hidden" name="lectureId" value={l.id} />
                           <SubmitButton className="btn btn-ghost btn-sm" confirm="حذف المحاضرة وكل محتواها؟">حذف</SubmitButton>
-                        </form>
+                        </form>)}
                       </span>
                     </div>
-                  ))}
+                  ))} {readOnlyNote ? null : (
                   <form action={addLectureAction} className="row gap-6">
                     <input type="hidden" name="unitId" value={unit.id} />
                     <input className="input" name="title" placeholder="اسم محاضرة جديدة" />
                     <SubmitButton className="btn btn-outline btn-sm">إضافة محاضرة</SubmitButton>
-                  </form>
+                  </form>)}
                 </div>
-              ))}
+              ))} {readOnlyNote ? null : (
               <form action={addUnitAction} className="row gap-6">
                 <input type="hidden" name="courseId" value={course.id} />
                 <input className="input" name="title" placeholder="اسم وحدة جديدة (مثال: الشهر الأول)" />
                 <SubmitButton className="btn btn-outline btn-sm">إضافة وحدة</SubmitButton>
-              </form>
+              </form>)}
             </div>
           </section>
 
           <section className="card">
-            <div className="card-head"><h3>التقييمات</h3></div>
+            <div className="card-head"><h3>التقييمات</h3></div> {readOnlyNote ? null : (
             <form action={createCourseAssessmentAction} className="row gap-8 wrap" style={{ padding: "12px 14px", borderBottom: "1px solid var(--line)" }}>
               <input type="hidden" name="courseId" value={course.id} />
               <input className="input" name="title" placeholder="اسم الواجب أو الامتحان" required style={{ flex: "1 1 200px", minWidth: 160 }} />
@@ -111,7 +111,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
                 <option value="quiz">تدريب</option>
               </StyledSelect>
               <SubmitButton className="btn btn-primary btn-sm">إنشاء</SubmitButton>
-            </form>
+            </form>)}
             <div className="card-body stack gap-8">
               <p className="xs muted">بعد الإنشاء ارفع ملف الـ PDF من داخل التقييم: كل صفحة تتحول لسؤال، وبعدها اضبط مفتاح الإجابة وانشر.</p>
               {assessments.length === 0 ? <p className="small muted">لا تقييمات بعد — أنشئ أول واحد من الفورم فوق.</p> : assessments.map((a) => (
@@ -192,7 +192,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
             </div>
             <p className="xs muted" style={{ marginTop: 4 }}>
               ده الدعم اللي الطلاب بيشوفوه جوه صفحة الكورس. دعم نِلِمّها للحساب والتطبيق منفصل عنه.
-            </p>
+            </p> {readOnlyNote ? null : (
             <form action={saveCourseSupportAction} className="form-grid-1" style={{ marginTop: 10 }}>
               <input type="hidden" name="courseId" value={course.id} />
               <label className="field"><span className="label">مواعيد الرد</span>
@@ -209,7 +209,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
                 دعم الكورس مفتوح للطلاب
               </label>
               <SubmitButton className="btn btn-primary btn-sm">حفظ إعدادات الدعم</SubmitButton>
-            </form>
+            </form>)}
             <div className="stack gap-6" style={{ marginTop: 12 }}>
               {courseTickets.length === 0 ? <p className="small muted">مفيش أسئلة من الطلاب على الكورس ده لسه.</p> : courseTickets.map((t) => (
                 <Link key={t.id} href={`/app/support/${t.id}`} className="soft-panel row between gap-8 hoverable">
@@ -224,7 +224,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
           </section>
 
           <section className="card card-pad">
-            <h3 style={{ fontSize: "1rem" }}>فتح يدوي لطالب</h3>
+            <h3 style={{ fontSize: "1rem" }}>فتح يدوي لطالب</h3> {readOnlyNote ? null : (
             <form action={manualUnlockAction} className="form-grid-1" style={{ marginTop: 8 }}>
               <input type="hidden" name="courseId" value={course.id} />
               <label className="field"><span className="label">رقم هاتف الطالب</span><input className="input mono" name="phone" placeholder="01xxxxxxxxx" required /></label>
@@ -235,7 +235,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
               </label>
               <label className="field"><span className="label">معرف العنصر</span><input className="input mono" name="scopeId" required placeholder="انسخه من صفحة المحاضرة" /></label>
               <SubmitButton className="btn btn-outline btn-sm">فتح يدوي</SubmitButton>
-            </form>
+            </form>)}
           </section>
         </div>
       </div>
