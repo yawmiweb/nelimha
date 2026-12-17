@@ -28,7 +28,7 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
 
       <div className="card card-pad" style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
         <div className="row gap-12" style={{ alignItems: "center" }}>
-          <span className="st-ico" aria-hidden="true"><Wallet size={18} /></span>
+          <span className="bal-ico" aria-hidden="true"><Wallet size={18} /></span>
           <div>
             <div className="small muted">رصيدك الحالي</div>
             <div style={{ fontSize: 30, fontWeight: 700, color: "var(--primary)", lineHeight: 1.25 }}>{ar(Math.round(balance / 100))} <span style={{ fontSize: "1rem", fontWeight: 600 }}>ج.م</span></div>

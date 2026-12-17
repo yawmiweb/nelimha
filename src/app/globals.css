@@ -2149,3 +2149,5 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 .pay-opt:has(input:checked) { border-color: var(--primary); background: #F7F2FF; }
 .pay-opt:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
 .pay-opt-body { min-width: 0; display: block; }
+
+.bal-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); flex: 0 0 40px; }
