@@ -30,7 +30,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         ]},
         { label: "المساعدة", items: [
           { href: "/app/support", label: "الدعم", icon: "support" },
-          { href: "/app/student/settings", label: "الإعدادات", icon: "settings" },
+          { href: "/app/settings", label: "الإعدادات", icon: "settings" },
         ]},
       ],
     };
