@@ -125,7 +125,7 @@ export function AppFrame({
             </Link>
             {user.walletHref ? (
               <Link href={user.walletHref} className="appbar-chip hide-mobile" title={user.walletLabel ?? "المحفظة"}>
-                <Wallet size={15} /> {user.points ?? 0}
+                <Wallet size={15} /> {ar(user.points ?? 0)}
               </Link>
             ) : null}
             <Link href={homeHref} className="avatar-ring" aria-label={user.name} title={user.name}>

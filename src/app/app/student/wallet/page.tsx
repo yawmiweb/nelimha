@@ -1,3 +1,4 @@
+import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import Link from "next/link";
 import { Alert, Empty, Money, PageHead } from "@/components/ui";
 import { PlatformCover } from "@/components/PlatformCover";
@@ -75,7 +76,7 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
               </div>
             </fieldset>
             <div className="form-grid-2">
-              <label className="field"><span className="label">المبلغ بالجنيه</span><input className="input" name="amount" type="number" min={10} step={5} placeholder="500" required /></label>
+              <label className="field"><span className="label">المبلغ بالجنيه</span><ArabicNumberInput name="amount" placeholder="500" required /></label>
               <label className="field"><span className="label">المرجع أو رقم العملية</span><input className="input" name="reference" placeholder="رقم التحويل أو كود فوري" /></label>
             </div>
             <label className="field"><span className="label">ملاحظة (اختياري)</span><input className="input" name="note" placeholder="مثال: حوّلت من رقم والدي" /></label>

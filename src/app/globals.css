@@ -12,7 +12,7 @@
   --surface-2: #f8faf7;
   --ink: #17251f;
   --ink-2: #33463c;
-  --muted: #7a8981;
+  --muted: #6e6680;
   --line: #e8ede8;
   --line-2: #d7e0d8;
   --primary: #1c6b50;
@@ -574,7 +574,7 @@ h1, h2, h3 { letter-spacing: -.4px; }
   --surface-2: #fdfaf6;
   --ink: #211a33;
   --ink-2: #3d3352;
-  --muted: #837a93;
+  --muted: #6e6680;
   --line: #efe8dd;
   --line-2: #e2d8c9;
   --primary: #8859ff;

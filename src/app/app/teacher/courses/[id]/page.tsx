@@ -1,3 +1,4 @@
+import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Alert, PageHead, StatusBadge, pl } from "@/components/ui";
@@ -156,9 +157,9 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
                     <option value="monthly">شهري</option><option value="term">بالترم</option><option value="yearly">سنوي</option>
                   </StyledSelect>
                 </label>
-                <label className="field"><span className="label">السعر (ج.م)</span><input className="input" name="price" type="number" min={0} defaultValue={Math.round(course.price_cents / 100)} /></label>
+                <label className="field"><span className="label">السعر (ج.م)</span><ArabicNumberInput name="price" defaultValue={Math.round(course.price_cents / 100)} /></label>
                 <label className="field"><span className="label">الخصم (٪ — من ٠ لـ ٩٩)</span>
-                  <input className="input" name="discount" type="number" min={0} max={99} defaultValue={course.discount_pct ?? 0} />
+                  <ArabicNumberInput name="discount" defaultValue={course.discount_pct ?? 0} />
                   <span className="xs muted">{(() => { const pr = discountedPrice(course.price_cents, course.discount_pct); return pr.hasDiscount ? `الطالب بيدفع ${ar(pr.final)} جنيه بدل ${ar(pr.base)} جنيه` : "السعر النهائي بيتحسب من النسبة، مش بيتكتب."; })()}</span>
                 </label>
                 {planAllows(course.teacher_user_id, "course_colors") ? (

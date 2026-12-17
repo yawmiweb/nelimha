@@ -1,3 +1,4 @@
+import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import Link from "next/link";
 import { Alert, Empty, PageHead, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -117,7 +118,7 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
                     <option value="monthly">شهري</option><option value="term">بالترم</option><option value="yearly">سنوي</option>
                   </StyledSelect>
                 </label>
-                <label className="field"><span className="label">السعر (ج.م)</span><input className="input" name="price" type="number" min={0} step={1} defaultValue={0} /></label>
+                <label className="field"><span className="label">السعر (ج.م)</span><ArabicNumberInput name="price" defaultValue={0} /></label>
                 <label className="field"><span className="label">قالب الصفحة</span>
                   <StyledSelect className="select" name="theme_key" defaultValue="clean">
                     <option value="clean">أبيض نظيف</option><option value="dark">داكن راقٍ</option><option value="fresh">أزرق تعليمي</option>
