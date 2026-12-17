@@ -2203,3 +2203,8 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
   .course-title { font-size: .88rem; }
   .course-meta { font-size: .72rem; }
 }
+
+/* v39 — التصنيف عمودين، والعنصر الأصلي المخفي للـ Select مش بيرسم أي حاجة */
+.form-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 560px) { .form-grid.cols-2 { grid-template-columns: 1fr; } }
+.styled-select-native { opacity: 0; clip-path: inset(50%); }

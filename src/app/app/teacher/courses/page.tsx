@@ -71,7 +71,7 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
 
             <section className="form-section">
               <h2 className="form-section-title">التصنيف</h2>
-              <div className="form-grid">
+              <div className="form-grid cols-2">
                 <label className="field"><span className="label">النظام</span>
                   <StyledSelect className="select" name="system_id" defaultValue="">
                     <option value="">بدون تحديد</option>
