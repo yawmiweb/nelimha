@@ -83,7 +83,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                         {itemRule ? <span className="badge badge-warn" style={{ marginInlineStart: 8 }}>مقفول بشرط</span> : null}
                         <span className="xs muted mono" style={{ display: "block" }}>{it.id}</span>
                       </span>
-                      <span className="row gap-6">
+                      <span className="row gap-6 wrap item-controls">
                         <form action={setUnlockRuleAction} className="row gap-4">
                           <input type="hidden" name="scopeType" value="item" />
                           <input type="hidden" name="scopeId" value={it.id} />
@@ -100,7 +100,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                             {assessments.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
                           </StyledSelect>
                           <input className="input" name="minPercent" type="number" defaultValue={60} min={0} max={100} style={{ width: 64, minHeight: 34 }} />
-                          <input className="input" name="date" type="datetime-local" style={{ minHeight: 34, fontSize: ".75rem" }} />
+                          <input className="input" name="date" type="datetime-local" style={{ minHeight: 34, fontSize: ".75rem", maxWidth: 170, minWidth: 0 }} />
                           <SubmitButton className="btn btn-ghost btn-sm">تطبيق</SubmitButton>
                         </form>
                         <form action={deleteItemAction}>

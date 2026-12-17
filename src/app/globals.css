@@ -2208,3 +2208,12 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 .form-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 560px) { .form-grid.cols-2 { grid-template-columns: 1fr; } }
 .styled-select-native { opacity: 0; clip-path: inset(50%); }
+
+/* v40 — صف أدوات العنصر داخل المحاضرة: يلتف بدل ما يطلع بره الكارت على الموبايل */
+.item-controls { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
+.item-controls > * { min-width: 0; }
+.item-controls .input, .item-controls .select, .item-controls .styled-select { max-width: 100%; }
+@media (max-width: 640px) {
+  .item-controls { gap: 6px; }
+  .item-controls .input[type="datetime-local"] { flex: 1 1 130px; }
+}
