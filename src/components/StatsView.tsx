@@ -45,7 +45,7 @@ function Chart({ series }: { series: StatsPayload["series"][number] }) {
     <section className="card">
       <div className="card-head">
         <h3>{series.title}</h3>
-        <span className="pill">{series.total.toLocaleString("ar-EG-u-nu-latn")} {series.unit}</span>
+        <span className="pill">{ar(series.total)} {series.unit}</span>
       </div>
       <div className="card-body">
         {series.total === 0 ? (
@@ -140,7 +140,7 @@ export function StatsView({ data, base }: { data: StatsPayload; base: string }) 
                   <div key={i.label} className="brk-row">
                     <div className="row between">
                       <span className="small">{label(i.label)}</span>
-                      <span className="small mono strong">{i.value.toLocaleString("ar-EG-u-nu-latn")}</span>
+                      <span className="small mono strong">{ar(i.value)}</span>
                     </div>
                     <Progress value={(i.value / total) * 100} accent />
                   </div>

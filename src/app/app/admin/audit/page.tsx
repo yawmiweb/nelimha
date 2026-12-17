@@ -74,7 +74,7 @@ export default async function AuditPage() {
                 <tr key={r.id}>
                   <td className="xs muted" style={{ whiteSpace: "nowrap" }}>{fmtDateTime(r.created_at)}</td>
                   <td className="small" style={{ whiteSpace: "nowrap" }}>{r.full_name ?? "النظام"}</td>
-                  <td className="small" style={{ whiteSpace: "nowrap" }}>{ACTIONS[r.action] ?? "تحديث"}</td>
+                  <td className="small" style={{ whiteSpace: "nowrap" }}>{ACTIONS[r.action] ?? (r.action || "—")}</td>
                   <td className="small muted">{KINDS[r.entity_type] ?? "—"}</td>
                   <td className="small" style={{ whiteSpace: "nowrap" }}>{who || "—"}</td>
                   <td className="xs muted">{meta || "—"}</td>
