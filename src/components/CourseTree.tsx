@@ -109,11 +109,26 @@ export function CourseTree({
         </button>
         <label className="field"><span className="label">الاسم</span><input className="input" name="title" required placeholder={kind === "folder" ? "اسم المجلد" : "اسم العنصر"} /></label>
         <label className="field"><span className="label">الوصف (اختياري)</span><input className="input" name="description" placeholder="سطر بيظهر تحت الاسم" /></label>
-        {kind === "video" || kind === "file" ? (
+        {kind === "video" ? (
           <>
-            <label className="field"><span className="label">ملف</span><FilePick name="file" accept=".pdf,image/*,video/mp4,video/webm" label="اختار ملف" /></label>
-            <label className="field"><span className="label">أو رابط (يوتيوب / جوجل درايف)</span><input className="input" name="url" placeholder="https://..." /></label>
+            <label className="field">
+              <span className="label">رابط الفيديو (يوتيوب أو جوجل درايف)</span>
+              <input className="input" name="url" placeholder="https://..." />
+              <span className="xs muted">ده الطريق الأساسي للمحاضرة. الرابط بيشتغل على طول ومفيش حد لحجمه.</span>
+            </label>
+            <label className="field">
+              <span className="label">أو ارفع ملف فيديو من عندك</span>
+              <FilePick name="file" accept="video/mp4,video/webm" label="اختار فيديو" hint="MP4 أو WebM، لحد ٦ ميجابايت" maxMb={6} />
+              <span className="xs muted">الحد ٦ ميجابايت للملف المرفوع (دقيقة تقريبًا). المحاضرة الأطول ارفعها على يوتيوب أو درايف وحط رابطها فوق.</span>
+            </label>
           </>
+        ) : null}
+        {kind === "file" ? (
+          <label className="field">
+            <span className="label">الملف (PDF أو صورة)</span>
+            <FilePick name="file" accept=".pdf,image/*" label="اختار ملف" hint="PDF أو صورة، لحد ٦ ميجابايت" maxMb={6} />
+            <span className="xs muted">لو الملف أكبر من ٦ ميجابايت، اضغطه أو قسّمه على أكتر من ملف.</span>
+          </label>
         ) : null}
         {kind === "text" ? (
           <label className="field"><span className="label">النص</span><textarea className="input" name="body" rows={4} placeholder="النص اللي الطالب يشوفه" /></label>
