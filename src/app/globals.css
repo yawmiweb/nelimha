@@ -2373,7 +2373,8 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
   margin-inline-start: 16px; border-inline-start: 2px solid var(--line);
   padding-inline-start: 12px; margin-top: 8px; display: flex; flex-direction: column; gap: 8px;
 }
-.tree-kids-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 2px; }
+.tree-kids-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 6px; border-bottom: 1px dashed var(--line); margin-bottom: 2px; }
+.tree-kids-label { display: inline-flex; align-items: center; gap: 5px; font-size: .74rem; font-weight: 600; color: var(--muted); }
 .tree-close {
   display: inline-flex; align-items: center; gap: 4px; font-size: .74rem; font-weight: 600;
   color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 999px;

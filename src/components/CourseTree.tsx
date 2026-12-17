@@ -178,7 +178,7 @@ export function CourseTree({
         {isFolder && isOpen(n.id) ? (
           <div className="tree-kids">
             <div className="tree-kids-head">
-              <span className="row gap-6"><FolderOpen size={14} color="var(--accent)" aria-hidden /> <span className="strong small">{n.title}</span></span>
+              <span className="tree-kids-label"><FolderOpen size={13} color="var(--accent)" aria-hidden /> داخل «{n.title}»</span>
               <button type="button" className="tree-close" onClick={() => toggle(n.id)}><X size={13} aria-hidden /> إغلاق</button>
             </div>
             {kids.length === 0 ? (
