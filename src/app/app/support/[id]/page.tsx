@@ -29,14 +29,17 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
   const backHref = responder ? (ticket.scope === "platform" ? "/app/admin/tickets" : "/app/teacher/support") : "/app/support";
 
   return (
-    <div className="page" style={{ maxWidth: 820 }}>
-      <div className="chat-head">
-        <Link href={backHref} className="btn btn-ghost btn-sm">رجوع</Link>
-        <div className="chat-head-main">
-          <h1 className="chat-title">{ticket.subject}</h1>
-          <p className="xs muted">{scopeLabel(ticket)} · {requester?.full_name ?? "طالب"} · {ar(messages.length)} رسالة</p>
+    <div className="page" style={{ maxWidth: 900 }}>
+      <div className="page-head">
+        <div>
+          <h1 className="page-title">
+            {ticket.subject} <StatusBadge value={ticket.status} />
+          </h1>
+          <p className="page-sub">{scopeLabel(ticket)} · {requester?.full_name ?? "طالب"} · {ar(messages.length)} رسالة</p>
         </div>
-        <StatusBadge value={ticket.status} />
+        <div className="row gap-8 wrap">
+          <Link href={backHref} className="btn btn-ghost btn-sm">رجوع</Link>
+        </div>
       </div>
 
       <div className="chat">

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { ar } from "@/lib/format";
 
 /**
  * تاريخ اليوم في شريط الديسكتوب بس، بتوقيت القاهرة.
@@ -16,7 +17,7 @@ const FMT = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
 export function HeaderDate() {
   const [today, setToday] = useState("");
   useEffect(() => {
-    setToday(FMT.format(new Date()));
+    setToday(ar(FMT.format(new Date())));
   }, []);
   return (
     <span className="nav-date" aria-label="تاريخ اليوم">
