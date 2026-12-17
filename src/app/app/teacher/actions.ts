@@ -79,6 +79,7 @@ export async function toggleCoursePublishAction(formData: FormData) {
   const courseId = String(formData.get("courseId") ?? "");
   const course = courseOrThrow(courseId);
   assertCourseManager(user, course, "manage");
+  { const ro = readOnlyBlock(courseOrThrow(String(formData.get("courseId") ?? "")).teacher_user_id, String(formData.get("courseId") ?? "")); if (ro) redirect(`/app/teacher/courses?error=${encodeURIComponent(ro)}`); }
   if (course.status === "published") {
     run(`UPDATE courses SET status = 'draft' WHERE id = ?`, courseId);
     audit(user.id, "course.unpublish", "course", courseId, {});
@@ -101,6 +102,7 @@ export async function addUnitAction(formData: FormData) {
   const user = await teacherUser();
   const courseId = String(formData.get("courseId") ?? "");
   assertCourseManager(user, courseOrThrow(courseId), "content");
+  { const ro = readOnlyBlock(courseOrThrow(String(formData.get("courseId") ?? "")).teacher_user_id, String(formData.get("courseId") ?? "")); if (ro) redirect(`/app/teacher/courses?error=${encodeURIComponent(ro)}`); }
   const title = String(formData.get("title") ?? "").trim() || "وحدة جديدة";
   const pos = (get<any>(`SELECT MAX(position) p FROM course_units WHERE course_id = ?`, courseId)?.p ?? 0) + 1;
   run(`INSERT INTO course_units (id, course_id, title, position) VALUES (?,?,?,?)`, id("unt"), courseId, title, pos);
@@ -114,6 +116,7 @@ export async function addLectureAction(formData: FormData) {
   const unit = get<any>(`SELECT * FROM course_units WHERE id = ?`, unitId);
   if (!unit) throw new AppError("الوحدة غير موجودة", 404);
   assertCourseManager(user, courseOrThrow(unit.course_id), "content");
+  { const ro = readOnlyBlock(courseOrThrow(String(formData.get("courseId") ?? "")).teacher_user_id, String(formData.get("courseId") ?? "")); if (ro) redirect(`/app/teacher/courses?error=${encodeURIComponent(ro)}`); }
   const title = String(formData.get("title") ?? "").trim() || "محاضرة جديدة";
   const pos = (get<any>(`SELECT MAX(position) p FROM lectures WHERE unit_id = ?`, unitId)?.p ?? 0) + 1;
   const lectureId = id("lec");
@@ -141,6 +144,7 @@ export async function toggleLecturePublishAction(formData: FormData) {
   const lecture = get<any>(`SELECT l.*, u.course_id FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE l.id = ?`, lectureId);
   if (!lecture) throw new AppError("المحاضرة غير موجودة", 404);
   assertCourseManager(user, courseOrThrow(lecture.course_id), "content");
+  { const ro = readOnlyBlock(courseOrThrow(String(formData.get("courseId") ?? "")).teacher_user_id, String(formData.get("courseId") ?? "")); if (ro) redirect(`/app/teacher/courses?error=${encodeURIComponent(ro)}`); }
   run(`UPDATE lectures SET is_published = ? WHERE id = ?`, lecture.is_published ? 0 : 1, lectureId);
   revalidatePath(`/app/teacher/lectures/${lectureId}`);
   redirect(`/app/teacher/lectures/${lectureId}?saved=1`);
@@ -152,6 +156,7 @@ export async function deleteLectureAction(formData: FormData) {
   const lecture = get<any>(`SELECT l.*, u.course_id FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE l.id = ?`, lectureId);
   if (!lecture) return;
   assertCourseManager(user, courseOrThrow(lecture.course_id), "content");
+  { const ro = readOnlyBlock(courseOrThrow(String(formData.get("courseId") ?? "")).teacher_user_id, String(formData.get("courseId") ?? "")); if (ro) redirect(`/app/teacher/courses?error=${encodeURIComponent(ro)}`); }
   run(`DELETE FROM lectures WHERE id = ?`, lectureId);
   revalidatePath(`/app/teacher/courses/${lecture.course_id}`);
   redirect(`/app/teacher/courses/${lecture.course_id}?saved=1`);

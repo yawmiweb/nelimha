@@ -46,12 +46,12 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
           <>
             <Link href={`/app/teacher/preview/course/${course.id}`} className="btn btn-secondary btn-sm">معاينة كطالب</Link>
             {course.status === "published" ? <Link href={`/courses/${course.id}`} className="btn btn-outline btn-sm" target="_blank">الصفحة العامة <ExternalLink size={14} /></Link> : null}
-            <form action={toggleCoursePublishAction}>
+            {readOnlyNote ? null : <form action={toggleCoursePublishAction}>
               <input type="hidden" name="courseId" value={course.id} />
               <SubmitButton className={course.status === "published" ? "btn btn-outline btn-sm" : "btn btn-primary btn-sm"}>
                 {course.status === "published" ? "إلغاء النشر" : "نشر الكورس"}
               </SubmitButton>
-            </form>
+            </form>}
           </>
         }
       />
@@ -125,7 +125,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
         </div>
 
         <div className="stack gap-16">
-          <section className="card card-pad">
+          {readOnlyNote ? null : <section className="card card-pad">
             <h3 style={{ fontSize: "1rem" }}>إعدادات الكورس</h3>
             <form action={updateCourseAction} className="form-grid-1" style={{ marginTop: 10 }}>
               <input type="hidden" name="courseId" value={course.id} />
@@ -167,7 +167,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
               </div>
               <SubmitButton className="btn btn-primary">حفظ الإعدادات</SubmitButton>
             </form>
-          </section>
+          </section>}
 
           <section className="card card-pad">
             <div className="row between gap-8">
