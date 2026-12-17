@@ -146,9 +146,10 @@ export default async function LectureEditor({ params, searchParams }: { params: 
           const rule = getRule(s.unlock_rule_id);
           const sectionItems = items.filter((i) => i.section_id === s.id);
           return (
-            <section key={s.id} className="card">
-              <div className="card-head">
-                <div className="stack gap-2">
+            <section key={s.id} className="card sec-folder">
+              <div className="card-head sec-folder-head">
+                <div className="stack gap-2 sec-folder-title">
+                  <span className="sec-folder-ic" aria-hidden><FolderPlus size={16} /></span>
                   <h3 style={{ fontSize: "1rem" }}>{s.title}</h3>
                   <span className="xs muted">{sectionItems.length === 0 ? "من غير عناصر" : countN(sectionItems.length, "element")}</span>
                 </div>
@@ -366,15 +367,9 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                   {sp.add === "video" && sp.sec === s.id ? (
                     <form action={addItemAction} className="add-node-form">
                       <input type="hidden" name="sectionId" value={s.id} />
-                      <label className="field"><span className="label">الفيديو منين؟</span>
-                        <StyledSelect className="select" name="type" defaultValue="video_youtube">
-                          <option value="video_youtube">رابط يوتيوب</option>
-                          <option value="video_file">ملف فيديو مرفوع</option>
-                        </StyledSelect>
-                      </label>
+                      <input type="hidden" name="type" value="video_file" />
                       <label className="field"><span className="label">العنوان</span><input className="input" name="title" placeholder="اسم الفيديو" /></label>
-                      <label className="field"><span className="label">الرابط</span><input className="input" name="url" placeholder="https://youtube.com/watch?v=..." /></label>
-                      <label className="field"><span className="label">أو ارفع ملف</span><FilePick name="file" accept="video/mp4,video/webm" label="اختار فيديو" /></label>
+                      <label className="field"><span className="label">ملف الفيديو</span><FilePick name="file" accept="video/mp4,video/webm" label="اختار فيديو" /></label>
                       <SubmitButton className="btn btn-primary btn-sm">ضيف الفيديو</SubmitButton>
                     </form>
                   ) : null}

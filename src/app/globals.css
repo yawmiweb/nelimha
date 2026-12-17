@@ -3100,3 +3100,10 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .add-node-form .field { gap: 4px; }
 .add-node-form .btn { justify-self: start; }
 @media (min-width: 720px) { .add-node-form { grid-template-columns: 1fr 1fr; align-items: end; } .add-node-form .btn { grid-column: 1 / -1; } }
+/* v36 — تدرّج المستويات: محاضرة ← قسم (فولدر) ← عناصر جواه */
+.sec-folder { border-inline-start: 3px solid var(--primary-200, #e2d6ff); }
+.sec-folder-head { background: var(--surface-2); border-radius: 14px 14px 0 0; }
+.sec-folder-title { display: flex; align-items: center; gap: 8px; flex-direction: row; }
+.sec-folder-ic { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary-600); flex: 0 0 auto; }
+.sec-folder .card-body { padding-inline-start: 18px; }
+.sec-folder .el-row { border-inline-start: 2px solid var(--line); border-radius: 10px; }

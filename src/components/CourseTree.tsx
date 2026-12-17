@@ -5,7 +5,7 @@ import Link from "next/link";
 import { SubmitButton } from "@/components/SubmitButton";
 import { StyledSelect } from "@/components/StyledSelect";
 import { FilePick } from "@/components/FilePick";
-import { countN } from "@/lib/format";
+import { ar, countN } from "@/lib/format";
 import { KIND_HINT, KIND_LABEL, LEAF_ACTION, NODE_KINDS, leafHref, type TreeNode } from "@/lib/contentTreeShared";
 import { addNodeAction, deleteNodeAction, moveNodeToAction, setNodeLockAction, toggleGateAction, togglePublishAction } from "@/app/app/teacher/actions";
 import {
@@ -25,8 +25,8 @@ function KindIcon({ kind, big }: { kind: string; big?: boolean }) {
 
 function fileSize(bytes?: number | null) {
   if (!bytes) return "";
-  const n = bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ".")} ميجا` : `${Math.max(1, Math.round(bytes / 1024))} كيلو`;
-  return n.replace(/[0-9]/g, (d) => "0123456789"[Number(d)]);
+  const n = bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, "")} ميجا` : `${Math.max(1, Math.round(bytes / 1024))} كيلو`;
+  return ar(n);
 }
 
 /** سطر وصف المحتوى الحقيقي للعقدة، من غير أي معرّف داخلي. */
@@ -112,22 +112,22 @@ export function CourseTree({
         {kind === "video" ? (
           <>
             <label className="field">
-              <span className="label">رابط الفيديو (يوتيوب أو جوجل درايف)</span>
+              <span className="label">رابط الفيديو المباشر (mp4 أو webm)</span>
               <input className="input" name="url" placeholder="https://..." />
               <span className="xs muted">ده الطريق الأساسي للمحاضرة. الرابط بيشتغل على طول ومفيش حد لحجمه.</span>
             </label>
             <label className="field">
               <span className="label">أو ارفع ملف فيديو من عندك</span>
-              <FilePick name="file" accept="video/mp4,video/webm" label="اختار فيديو" hint="MP4 أو WebM، لحد 6 ميجابايت" maxMb={6} />
-              <span className="xs muted">الحد 6 ميجابايت للملف المرفوع (دقيقة تقريبًا). المحاضرة الأطول ارفعها على يوتيوب أو درايف وحط رابطها فوق.</span>
+              <FilePick name="file" accept="video/mp4,video/webm" label="اختار فيديو" hint="MP4 أو WebM، لحد ٦ ميجابايت" maxMb={6} />
+              <span className="xs muted">الحد ٦ ميجابايت للملف المرفوع (دقيقة تقريبًا). المحاضرة الأطول ارفعها على استضافة ملفات وحط رابطها فوق.</span>
             </label>
           </>
         ) : null}
         {kind === "file" ? (
           <label className="field">
             <span className="label">الملف (PDF أو صورة)</span>
-            <FilePick name="file" accept=".pdf,image/*" label="اختار ملف" hint="PDF أو صورة، لحد 6 ميجابايت" maxMb={6} />
-            <span className="xs muted">لو الملف أكبر من 6 ميجابايت، اضغطه أو قسّمه على أكتر من ملف.</span>
+            <FilePick name="file" accept=".pdf,image/*" label="اختار ملف" hint="PDF أو صورة، لحد ٦ ميجابايت" maxMb={6} />
+            <span className="xs muted">لو الملف أكبر من ٦ ميجابايت، اضغطه أو قسّمه على أكتر من ملف.</span>
           </label>
         ) : null}
         {kind === "text" ? (
