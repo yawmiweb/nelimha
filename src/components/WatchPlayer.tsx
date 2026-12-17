@@ -192,7 +192,7 @@ export function WatchPlayer({
               {arDigits(String(mark).replace(/\u0640/g, ""))}
             </span>
           ) : null}
-          {title ? <span className="wp-caption" aria-hidden>{title}</span> : null}
+          {title && started ? <span className="wp-caption" aria-hidden>{title}</span> : null}
           {started && !playing && !failed ? (
             <button type="button" className="wp-bigplay" onClick={(e) => { e.stopPropagation(); toggle(); }} aria-label="تشغيل الفيديو">
               <Play size={26} aria-hidden />
