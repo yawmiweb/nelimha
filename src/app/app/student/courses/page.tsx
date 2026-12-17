@@ -4,6 +4,7 @@ import { PageHead, Progress, Empty } from "@/components/ui";
 import { requireUser } from "@/lib/access";
 import { courseProgress, enrolledCourses } from "@/lib/student";
 import { ar, fmtDate } from "@/lib/format";
+import { CourseCover } from "@/components/CourseCover";
 
 export default async function MyCourses() {
   const user = await requireUser("/app/student/courses");
@@ -18,7 +19,9 @@ export default async function MyCourses() {
           {courses.map((c) => {
             const p = courseProgress(user.id, c.id);
             return (
-              <Link key={c.id} href={`/app/student/courses/${c.id}`} className="card card-pad hoverable stack gap-8">
+              <Link key={c.id} href={`/app/student/courses/${c.id}`} className="crs-card">
+                <CourseCover subject={c.subject_name} title={c.title} grade={c.grade_name} />
+                <div className="crs-card-body">
                 <div className="row between">
                   <span className="badge badge-brand">{c.subject_name}</span>
                   {p.total > 0 ? <span className="crs-pct">{ar(p.percent)}٪</span> : null}
@@ -33,6 +36,7 @@ export default async function MyCourses() {
                   {p.total > 0 ? <Progress value={p.percent} /> : null}
                 </div>
                 {c.expires_at ? <p className="xs muted">ينتهي في {fmtDate(c.expires_at)}</p> : <p className="xs muted">مفتوح من غير تاريخ انتهاء</p>}
+                </div>
               </Link>
             );
           })}

@@ -2125,3 +2125,13 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 .mistake-num { font-size: .8rem; font-weight: 800; color: var(--ink, #2B2320); }
 .mistake-body { min-width: 0; }
 @media (max-width: 640px) { .mistake-row { grid-template-columns: minmax(0, 1fr); } .mistake-side { flex-direction: row; flex-wrap: wrap; align-items: center; } }
+
+/* غلاف الكورس المرسوم: لون المادة + حرفها كعلامة + اسمها */
+.crs-cover { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-lg) var(--r-lg) 0 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; padding: 14px; color: #fff; }
+.crs-cover::after { content: ""; position: absolute; inset: 0; background: radial-gradient(320px 160px at 85% 0%, rgba(255,255,255,.28), transparent 65%); pointer-events: none; }
+.crs-cover-mark { position: absolute; inset-inline-start: 12px; top: -6px; font-size: 5.2rem; font-weight: 900; line-height: 1; color: rgba(255,255,255,.18); pointer-events: none; }
+.crs-cover-subject { position: relative; z-index: 1; font-size: .95rem; font-weight: 800; }
+.crs-cover-grade { position: relative; z-index: 1; font-size: .7rem; opacity: .85; }
+.crs-card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-sm); transition: .16s ease; }
+.crs-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.crs-card-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
