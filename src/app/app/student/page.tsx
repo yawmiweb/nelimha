@@ -57,6 +57,8 @@ export default async function StudentHome() {
         <StatTile href="/app/student/points" label="نقاطي" value={ar(stats.points)} icon={<Flame size={17} />} hint="نقاط تحفيزية لا تغيّر درجاتك" />
       </div>
 
+      <div className="grid-2" style={{ alignItems: "start" }}>
+        <div className="stack gap-16">
       {next ? (
         <div className="lecture-hero">
           <span className="badge" style={{ background: "rgba(255,255,255,.22)", color: "#fff" }}>أكمل من حيث توقفت</span>
@@ -73,8 +75,6 @@ export default async function StudentHome() {
         <div className="card"><Empty title="لا يوجد محتوى متبقٍ" hint="كل المحاضرات المفتوحة أكملتها. شوف نتائجك أو اكتشف كورس جديد." icon={<CheckCircle2 size={20} />} /></div>
       )}
 
-      <div className="grid-2" style={{ alignItems: "start" }}>
-        <div className="stack gap-16">
           <section className="card">
             <div className="card-head"><h3>كورساتي</h3><div className="row gap-8"><Link href="/courses" className="btn btn-ghost btn-sm"><Sparkles size={14} /> اكتشف كورسات</Link><Link href="/app/student/courses" className="small strong" style={{ color: "var(--role)" }}>كل الكورسات</Link></div></div>
             <div className="card-body grid-2">
@@ -99,6 +99,9 @@ export default async function StudentHome() {
             </div>
           </section>
 
+        </div>
+
+        <div className="stack gap-16">
           <section className="card">
             <div className="card-head"><h3>مهام اليوم</h3><Link href="/app/student/courses" className="small">كل كورساتي</Link></div>
             <div className="card-body stack gap-8">
@@ -113,9 +116,6 @@ export default async function StudentHome() {
               ))}
             </div>
           </section>
-        </div>
-
-        <div className="stack gap-16">
           <section className="card">
             <div className="card-head"><h3>آخر النتائج</h3><Link href="/app/student/results" className="small">كل النتائج</Link></div>
             <div className="card-body stack gap-8">
