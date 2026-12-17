@@ -39,24 +39,20 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
   const myCourses = all<any>(`SELECT id, title FROM courses WHERE teacher_user_id = ? ORDER BY created_at DESC`, user.id);
   const courseFilter = myCourses.some((c) => c.id === sp.course) ? sp.course! : "all";
   const inCourse = courseFilter === "all" ? rows : rows.filter((r) => r.course_id === courseFilter);
-  const filtered = inCourse.filter((r) => {
-    if (seg === "top") return r.avg_score >= 65;
-    if (seg === "behind") return r.attempts > 0 && r.avg_score < 60;
-    if (seg === "never") return r.completions === 0;
-    if (seg === "unpaid") return r.paid === 0;
-    return true;
-  });
-  // صف واحد لكل طالب في «كل الكورسات» — عشان نفس الطالب ما يتكررش لكل كورس.
-  const grouped = (() => {
+
+  // صف واحد لكل طالب — الأرقام كلها من نفس المصدر اللي الجدول بيعرضه.
+  const groupedAll = (() => {
     const byStudent = new Map<string, any>();
-    for (const r of filtered) {
+    for (const r of inCourse) {
       const prog = courseProgress(r.id, r.course_id);
       const cur = byStudent.get(r.id) ?? {
         id: r.id, full_name: r.full_name, phone: r.phone, roles: r.roles,
-        courses: 0, attempts: 0, avg_sum: 0, avg_n: 0, percent_sum: 0,
+        courses: 0, attempts: 0, completions: 0, paid: 0, avg_sum: 0, avg_n: 0, percent_sum: 0,
       };
       cur.courses += 1;
       cur.attempts += Number(r.attempts ?? 0);
+      cur.completions += Number(r.completions ?? 0);
+      cur.paid += Number(r.paid ?? 0);
       if (Number(r.attempts ?? 0) > 0) { cur.avg_sum += Number(r.avg_score ?? 0); cur.avg_n += 1; }
       cur.percent_sum += Number(prog.percent ?? 0);
       byStudent.set(r.id, cur);
@@ -68,12 +64,24 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
     }));
   })();
 
+  const segMatch = (r: any) => {
+    if (seg === "top") return r.avg_score >= 65;
+    if (seg === "behind") return r.attempts > 0 && r.avg_score < 60;
+    if (seg === "never") return r.completions === 0;
+    if (seg === "unpaid") return r.paid === 0;
+    return true;
+  };
+
+  const isAllCourses = courseFilter === "all";
+  const grouped = groupedAll.filter(segMatch);
+  const filtered = inCourse.filter(segMatch);
+  const countBase: any[] = isAllCourses ? groupedAll : inCourse;
   const counts: Record<string, number> = {
-    all: inCourse.length,
-    top: inCourse.filter((r) => r.avg_score >= 65).length,
-    behind: inCourse.filter((r) => r.attempts > 0 && r.avg_score < 60).length,
-    never: inCourse.filter((r) => r.completions === 0).length,
-    unpaid: inCourse.filter((r) => r.paid === 0).length,
+    all: countBase.length,
+    top: countBase.filter((r) => r.avg_score >= 65).length,
+    behind: countBase.filter((r) => r.attempts > 0 && r.avg_score < 60).length,
+    never: countBase.filter((r) => r.completions === 0).length,
+    unpaid: countBase.filter((r) => r.paid === 0).length,
   };
   const qs = (o: { seg?: string; course?: string }) => {
     const params = new URLSearchParams();
@@ -94,7 +102,7 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
       {myCourses.length > 1 ? (
         <div className="chips" style={{ marginBottom: 10 }}>
           <Link href={qs({ course: "all" })} className={`chip ${courseFilter === "all" ? "active" : ""}`}>
-            كل الكورسات <span className="xs">({ar(rows.length)})</span>
+            كل الكورسات <span className="xs">({ar(groupedAll.length)})</span>
           </Link>
           {myCourses.map((c) => (
             <Link key={c.id} href={qs({ course: c.id })} className={`chip ${courseFilter === c.id ? "active" : ""}`}>

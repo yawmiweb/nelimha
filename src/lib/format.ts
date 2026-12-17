@@ -53,7 +53,8 @@ export function ar(n: number | string) {
 }
 
 export function pct(n: number) {
-  return `${ar(Math.round(n))}%`;
+  // علامة النسبة بعد الرقم زي ما بيّنا، والـLRM بيثبتها في مكانها جوه نص عربي.
+  return `${ar(Math.round(n))}%\u200E`;
 }
 export const STATUS_LABELS: Record<string, string> = {
   draft: "مسودة", pending: "قيد المراجعة", needs_info: "يحتاج استكمال", approved: "مقبول",
