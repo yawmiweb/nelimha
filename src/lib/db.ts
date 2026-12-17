@@ -270,7 +270,7 @@ function ensureDemoTree() {
     // المجلدات الفاضية اللي فضلت من الشكل القديم بتتشال دايمًا
     try { pipeline([{ sql: "DELETE FROM content_nodes WHERE id IN ('nod_demo_l2','nod_demo_u2')", params: [] }]); } catch {}
     const have = toObjects(pipeline([{ sql: "SELECT COUNT(*) AS c FROM content_nodes WHERE id LIKE 'nod_demo%'", params: [] }])[0])[0] as any;
-    if ((have?.c ?? 0) >= 19) return;
+    if ((have?.c ?? 0) >= 17) return;
     const vid = toObjects(pipeline([{ sql: "SELECT payload_json FROM content_nodes WHERE course_id = ? AND kind = 'video' ORDER BY created_at LIMIT 1", params: [COURSE] }])[0])[0] as any;
     const pdf = toObjects(pipeline([{ sql: "SELECT * FROM media_assets WHERE course_id = ? AND original_name = 'demo-lecture.pdf' LIMIT 1", params: [COURSE] }])[0])[0] as any;
     let videoPayload = "{}";
@@ -330,8 +330,6 @@ function ensureDemoTree() {
     node("nod_demo_exam", "nod_demo_emtehan", "exam", "امتحان الشهر", 1, { asm: "asm_demoexam" });
     node("nod_demo_exam_v", "nod_demo_emtehan", "video", "فيديو حل الامتحان", 2, { payload: videoPayload, lockOn: "submitted", lockRef: "nod_demo_exam" });
     node("nod_demo_exam_f", "nod_demo_emtehan", "file", "ملف حل الامتحان", 3, { asset: pdf ? solPdfId : null, lockOn: "submitted", lockRef: "nod_demo_exam" });
-    node("nod_demo_l2", "nod_demo_u1", "folder", "المحاضرة التانية", 2);
-    node("nod_demo_u2", null, "folder", "الوحدة التانية", 2);
 
     // الطالب التجريبي مسجّل في الكورس عشان المعاينة تبقى من جلسة طالب حقيقية
     stmts.push({ sql: `INSERT OR IGNORE INTO enrollments (id, course_id, student_user_id, status, source, starts_at, created_at)
