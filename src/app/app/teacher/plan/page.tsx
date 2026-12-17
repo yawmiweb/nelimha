@@ -83,7 +83,7 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
                 {FEATURES.filter((f) => p.features[f.key]).map((f) => <span key={f.key} className="small">· {FEATURE_LABEL[f.key]}</span>)}
               </div>
               {isCurrent ? (
-                <span className="badge badge-success">خطتك الحالية</span>
+                <span className="badge badge-success" style={{ alignSelf: "flex-start" }}>خطتك الحالية</span>
               ) : openRequest ? (
                 <span className="xs muted">عندك طلب مفتوح للإدارة.</span>
               ) : (
