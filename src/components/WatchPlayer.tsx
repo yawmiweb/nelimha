@@ -44,6 +44,8 @@ export function WatchPlayer({
   // غلاف بتاعنا فوق الفيديو لحد أول تشغيل: بيغطي شريط عنوان يوتيوب اللي بيظهر قبل التشغيل،
   // وبيخلّي المشغّل يبان مشغّلنا من أول لحظة.
   const [started, setStarted] = useState(autoplay);
+  // الحالة المكبّرة (ملء الشاشة): ليها شكل الشريط المرجعي، والمدمجة تفضل زي ما هي.
+  const [full, setFull] = useState(false);
   // العلامة المائية جوّه مستطيل المشغّل بالظبط: أفقية، في الهوامش والأركان،
   // عمرها ما تعدّي على زرار التشغيل ولا على نص القايمة تحت.
   const [markSpot, setMarkSpot] = useState<{ top?: string; bottom?: string; left?: string; right?: string; on: boolean }>({ top: "12%", left: "4%", on: true });
@@ -87,6 +89,12 @@ export function WatchPlayer({
     return () => { window.clearInterval(timer); a.destroy(); adapter.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, start, autoplay]);
+
+  useEffect(() => {
+    const onFs = () => setFull(Boolean(document.fullscreenElement) && document.fullscreenElement === frame.current);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
+  }, []);
 
   // التعتيم لما الصفحة تتخفي: بنوقف التشغيل من المحوّل بدل ما نغطي الإطار
   useEffect(() => {
@@ -167,7 +175,7 @@ export function WatchPlayer({
 
   return (
     <div className="watch-outer">
-      <div className="watch-frame" ref={frame}>
+      <div className={`watch-frame${full ? " is-full" : ""}`} ref={frame}>
         <div className="wp-stage" onClick={toggle} role="presentation">
           <div ref={host} className="wp-yt" />
           {mark ? (
@@ -180,6 +188,11 @@ export function WatchPlayer({
             </span>
           ) : null}
           {title ? <span className="wp-caption" aria-hidden>{title}</span> : null}
+          {full && started && !playing && !failed ? (
+            <button type="button" className="wp-bigplay" onClick={(e) => { e.stopPropagation(); toggle(); }} aria-label="تشغيل الفيديو">
+              <Play size={26} aria-hidden />
+            </button>
+          ) : null}
           {!started && !failed ? (
             <div className="wp-cover">
               <span className="wp-cover-art" aria-hidden="true" />
