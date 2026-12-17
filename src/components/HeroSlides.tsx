@@ -38,10 +38,9 @@ export const HERO_SLIDES: HeroSlide[] = [
   {
     id: "subscribe-book",
     title: "اشترك في كورسك، واطلب كتابك بضغطة زر",
-    cta: "اشترك واطلب كتابك",
-    href: "/store",
+    cta: "اشترك في كورسك",
+    href: "/app/student/courses",
     art: "plans",
-    ctaOff: true,
   },
 ];
 
@@ -75,7 +74,8 @@ export function HeroSlides({ slides = HERO_SLIDES }: { slides?: HeroSlide[] }) {
               aria-hidden={k !== idx}
             >
               <div className="pcover-text">
-                <h2 className="pcover-title">{s.title}</h2>
+                {/* data-no-kashida: عنوان الشرائح من غير تطويل، العرض طبيعي */}
+                <h2 className="pcover-title" data-no-kashida>{s.title}</h2>
                 {s.line ? <p className="pcover-line">{s.line}</p> : null}
                 {s.ctaOff ? (
                   <span className="pcover-cta is-off" aria-disabled="true">{s.cta}</span>
