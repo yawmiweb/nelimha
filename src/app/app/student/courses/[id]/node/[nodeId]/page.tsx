@@ -4,7 +4,7 @@ import { ArrowRight, CheckCircle2, Lock, Play } from "lucide-react";
 import { PdfViewer } from "@/components/PdfViewer";
 import { Protected } from "@/components/Protect";
 import { WatchPlayer } from "@/components/WatchPlayer";
-import { detectSource } from "@/components/playerAdapters";
+import { detectSource } from "@/lib/playerSource";
 import { SubmitButton } from "@/components/SubmitButton";
 import { getCourseRow, requireUser } from "@/lib/access";
 import { KIND_LABEL } from "@/lib/contentTreeShared";
