@@ -11,7 +11,8 @@ import { ar } from "@/lib/format";
 export type HeroSlide = {
   id: string;
   title: string;
-  line: string;
+  /* سطر الدعم اختياري: الشرائح الحالية من غير سطر، العنوان والزر وبس */
+  line?: string;
   cta: string;
   href: string;
   art: CoverVariant;
@@ -22,24 +23,21 @@ export type HeroSlide = {
 export const HERO_SLIDES: HeroSlide[] = [
   {
     id: "one-place",
-    title: "كل اللي بتدور عليه، نلمّها لمّها ليك في منصة واحدة.",
-    line: "كورسات، محاضرات، واجبات، وامتحانات، ومتابعة لشغلك.",
+    title: "كل اللي بتدور عليه، نلمّها لمّها ليك في منصة واحدة",
     cta: "افتح كورساتي",
     href: "/app/student/courses",
     art: "home",
   },
   {
     id: "pick-course",
-    title: "اختار كورسك واستمتع بتجربة جديدة وفريدة.",
-    line: "كل مدرس بكورسه، وكل محاضرة بملفاتها، وكل واجب بيتصحح.",
+    title: "اختار كورسك واستمتع بتجربة جديدة وفريدة",
     cta: "شوف الكورسات",
     href: "/courses",
     art: "teachers",
   },
   {
     id: "subscribe-book",
-    title: "اشترك في كورساتك واطلب كتابك بضغطة زر.",
-    line: "اشتراكك بيفتح الكورس على طول، وكتابك بيتطلب من هنا.",
+    title: "اشترك في كورساتك واطلب كتابك بضغطة زر",
     cta: "اشترك واطلب كتابك",
     href: "/store",
     art: "plans",
@@ -78,7 +76,7 @@ export function HeroSlides({ slides = HERO_SLIDES }: { slides?: HeroSlide[] }) {
             >
               <div className="pcover-text">
                 <h2 className="pcover-title">{s.title}</h2>
-                <p className="pcover-line">{s.line}</p>
+                {s.line ? <p className="pcover-line">{s.line}</p> : null}
                 {s.ctaOff ? (
                   <span className="pcover-cta is-off" aria-disabled="true">{s.cta}</span>
                 ) : (
