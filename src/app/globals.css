@@ -2504,3 +2504,15 @@ button.tree-link:hover { background: #fff; }
   .wp-speed { padding: 5px 6px; font-size: .68rem; }
   .watch-frame { border-radius: 16px; }
 }
+
+/* v49 — عمق الشجرة باين، الشل بكامل الشاشة، والمشغل جوه الشاشة */
+.tree-root .tree-kids {
+  margin-inline-start: 20px;
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 12px;
+}
+.tree-root .tree-kids .tree-kids .tree-kids { margin-inline-start: 20px; }
+.app-shell, .app-body { min-height: 100vh; }
+.rail { min-height: 100vh; height: 100vh; }
+.watch-frame { max-width: min(100%, calc(70vh * 16 / 9)); margin-inline: auto; }
+.watch-stage, .wp-stage { max-height: 70vh; }

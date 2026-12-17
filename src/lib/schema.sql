@@ -623,6 +623,8 @@ CREATE TABLE IF NOT EXISTS content_nodes (
   media_asset_id TEXT REFERENCES media_assets(id),
   assessment_id TEXT,
   unlock_rule_id TEXT REFERENCES content_unlock_rules(id),
+  description TEXT,
+  gate_after INTEGER NOT NULL DEFAULT 1,     -- الواجب/الامتحان يقفل اللي بعده؟
   lock_on TEXT,                              -- submitted | completed
   lock_ref TEXT,                             -- العقدة اللي الشرط متعلق بيها
   is_published INTEGER NOT NULL DEFAULT 1,

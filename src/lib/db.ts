@@ -136,7 +136,7 @@ function ensureColumns() {
   try { pipeline([{ sql: `CREATE TABLE IF NOT EXISTS content_nodes (
       id TEXT PRIMARY KEY, course_id TEXT NOT NULL, parent_id TEXT, kind TEXT NOT NULL, title TEXT NOT NULL,
       position INTEGER NOT NULL DEFAULT 0, payload_json TEXT NOT NULL DEFAULT '{}', media_asset_id TEXT,
-      assessment_id TEXT, unlock_rule_id TEXT, lock_on TEXT, lock_ref TEXT, is_published INTEGER NOT NULL DEFAULT 1,
+      assessment_id TEXT, unlock_rule_id TEXT, description TEXT, gate_after INTEGER NOT NULL DEFAULT 1, lock_on TEXT, lock_ref TEXT, is_published INTEGER NOT NULL DEFAULT 1,
       legacy_type TEXT, legacy_id TEXT, created_at TEXT NOT NULL)`, params: [] }]); } catch {}
   try { pipeline([{ sql: `CREATE TABLE IF NOT EXISTS content_node_completions (
       id TEXT PRIMARY KEY, user_id TEXT NOT NULL, node_id TEXT NOT NULL, completed_at TEXT NOT NULL,
@@ -145,6 +145,8 @@ function ensureColumns() {
       id TEXT PRIMARY KEY, user_id TEXT NOT NULL, node_id TEXT NOT NULL, seconds INTEGER NOT NULL DEFAULT 0,
       updated_at TEXT NOT NULL, UNIQUE (user_id, node_id))`, params: [] }]); } catch {}
   for (const sql of [
+    `ALTER TABLE content_nodes ADD COLUMN description TEXT`,
+    `ALTER TABLE content_nodes ADD COLUMN gate_after INTEGER NOT NULL DEFAULT 1`,
     `ALTER TABLE content_nodes ADD COLUMN lock_on TEXT`,
     `ALTER TABLE content_nodes ADD COLUMN lock_ref TEXT`,
   ]) { try { pipeline([{ sql, params: [] }]); } catch {} }

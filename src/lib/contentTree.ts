@@ -54,6 +54,7 @@ export function descendantsOf(nodes: TreeNode[], nodeId: string): string[] {
 export function createNode(opts: {
   courseId: string; parentId: string | null; kind: NodeKind; title: string;
   payload?: any; mediaAssetId?: string | null; assessmentId?: string | null;
+  description?: string; gateAfter?: boolean;
 }) {
   const pos = (get<any>(
     `SELECT MAX(position) p FROM content_nodes WHERE course_id = ? AND parent_id IS ?`,
@@ -61,10 +62,11 @@ export function createNode(opts: {
   )?.p ?? 0) + 1;
   const nodeId = id("nod");
   run(
-    `INSERT INTO content_nodes (id, course_id, parent_id, kind, title, position, payload_json, media_asset_id, assessment_id, is_published, created_at)
-     VALUES (?,?,?,?,?,?,?,?,?,1,?)`,
+    `INSERT INTO content_nodes (id, course_id, parent_id, kind, title, position, payload_json, media_asset_id, assessment_id, description, gate_after, is_published, created_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,1,?)`,
     nodeId, opts.courseId, opts.parentId, opts.kind, opts.title, pos,
-    JSON.stringify(opts.payload ?? {}), opts.mediaAssetId ?? null, opts.assessmentId ?? null, nowIso()
+    JSON.stringify(opts.payload ?? {}), opts.mediaAssetId ?? null, opts.assessmentId ?? null,
+    opts.description ?? null, opts.gateAfter === false ? 0 : 1, nowIso()
   );
   return nodeId;
 }
@@ -152,7 +154,7 @@ export function nodeLineOf(n: TreeNode) {
 
 /* ===== بوابات متتالية: الواجب/الامتحان بيفتح اللي بعده ===== */
 export function isGate(n: TreeNode) {
-  return (n.kind === "assignment" || n.kind === "exam") && !!n.assessment_id;
+  return (n.kind === "assignment" || n.kind === "exam") && !!n.assessment_id && n.gate_after !== 0;
 }
 
 function gateOpen(n: TreeNode, ctx: LockCtx) {
