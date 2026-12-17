@@ -778,11 +778,17 @@ export async function saveProfileAction(formData: FormData) {
   if (displayName.length < 3) redirect("/app/teacher/profile?error=" + encodeURIComponent("اكتب الاسم الظاهر — 3 حروف على الأقل."));
   const years = Number(formData.get("years") ?? 0);
   if (!Number.isFinite(years) || years < 0 || years > 60) redirect("/app/teacher/profile?error=" + encodeURIComponent("سنين الخبرة لازم تكون رقم بين 0 و 60."));
-  run(`UPDATE teacher_profiles SET display_name = ?, headline = ?, bio = ?, governorate = ?, years_experience = ?, youtube_channel = ?, sample_video_url = ?, theme_key = ?, accent_color = ? WHERE user_id = ?`,
+  const qualYearRaw = String(formData.get("qualYear") ?? "").trim();
+  const qualYear = qualYearRaw === "" ? null : Number(qualYearRaw);
+  if (qualYear !== null && (!Number.isFinite(qualYear) || qualYear < 1950 || qualYear > 2040)) {
+    redirect("/app/teacher/profile?error=" + encodeURIComponent("سنة التخرج لازم تكون رقم بين 1950 و 2040."));
+  }
+  run(`UPDATE teacher_profiles SET display_name = ?, headline = ?, bio = ?, governorate = ?, years_experience = ?, youtube_channel = ?, sample_video_url = ?, theme_key = ?, accent_color = ?, qualification = ?, qualification_year = ? WHERE user_id = ?`,
     String(formData.get("displayName") ?? ""), String(formData.get("headline") ?? ""), String(formData.get("bio") ?? ""),
     String(formData.get("governorate") ?? ""), Number(formData.get("years") ?? 0),
     String(formData.get("youtube") ?? ""), String(formData.get("sample") ?? ""),
-    String(formData.get("theme") ?? "clean"), String(formData.get("accent") ?? "#0B6B57"), user.id);
+    String(formData.get("theme") ?? "clean"), String(formData.get("accent") ?? "#0B6B57"),
+    String(formData.get("qualification") ?? "").trim().slice(0, 160), qualYear, user.id);
   const channels = all<any>(`SELECT * FROM teacher_support_channels WHERE teacher_user_id = ?`, user.id);
   const upsert = (kind: string, label: string, value: string) => {
     if (!value) return;
@@ -795,6 +801,8 @@ export async function saveProfileAction(formData: FormData) {
   upsert("telegram", "جروب التليجرام", String(formData.get("telegram") ?? ""));
   upsert("hours", "مواعيد الدعم", String(formData.get("hours") ?? ""));
   upsert("rules", "قواعد التواصل", String(formData.get("rules") ?? ""));
+  upsert("group_whatsapp", "جروب واتساب", String(formData.get("groupWhatsapp") ?? "").trim().slice(0, 300));
+  upsert("group_telegram", "جروب تليجرام", String(formData.get("groupTelegram") ?? "").trim().slice(0, 300));
   revalidatePath("/app/teacher/profile");
   redirect("/app/teacher/profile?saved=1");
 }

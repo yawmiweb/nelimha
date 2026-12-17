@@ -304,3 +304,63 @@ export async function addStudentProfileColumnsAction() {
   revalidatePath("/app/admin/oneoff");
   redirect(`${P}?cols_added=${added.length}&cols_skipped=${skipped.length}&cols=${encodeURIComponent(added.join(","))}`);
 }
+
+/**
+ * إضافات بروفايل المدرس: المؤهل وسنة التخرج، التقييمات، المتابعة.
+ * إضافة بس — أعمدة جديدة + جدولين جديدين. مفيش تعديل ولا حذف لأي حقل موجود.
+ */
+export async function addTeacherProfileExtrasAction() {
+  const user = await requireRoles(["admin"], P);
+
+  const cols: [string, string][] = [
+    ["qualification", "TEXT"],
+    ["qualification_year", "INTEGER"],
+  ];
+  const existing = all<any>(`PRAGMA table_info(teacher_profiles)`).map((r) => String(r.name));
+  const added: string[] = [];
+  const skipped: string[] = [];
+  for (const [name, type] of cols) {
+    if (existing.includes(name)) { skipped.push(name); continue; }
+    run(`ALTER TABLE teacher_profiles ADD COLUMN ${name} ${type}`);
+    added.push(name);
+  }
+
+  const tables = ["teacher_ratings", "teacher_follows"];
+  const tablesBefore = all<any>(`SELECT name FROM sqlite_master WHERE type = 'table'`).map((r) => String(r.name));
+  const tablesAdded: string[] = [];
+  const tablesSkipped: string[] = [];
+
+  if (!tablesBefore.includes("teacher_ratings")) {
+    run(`CREATE TABLE teacher_ratings (
+      id TEXT PRIMARY KEY,
+      teacher_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      course_id TEXT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+      student_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      stars INTEGER NOT NULL,
+      display_name TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      UNIQUE (course_id, student_user_id)
+    )`);
+    run(`CREATE INDEX idx_teacher_ratings_teacher ON teacher_ratings (teacher_user_id)`);
+    tablesAdded.push("teacher_ratings");
+  } else tablesSkipped.push("teacher_ratings");
+
+  if (!tablesBefore.includes("teacher_follows")) {
+    run(`CREATE TABLE teacher_follows (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      teacher_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_at TEXT NOT NULL,
+      UNIQUE (user_id, teacher_user_id)
+    )`);
+    run(`CREATE INDEX idx_teacher_follows_teacher ON teacher_follows (teacher_user_id)`);
+    tablesAdded.push("teacher_follows");
+  } else tablesSkipped.push("teacher_follows");
+
+  audit(user.id, "oneoff.add_teacher_profile_extras", "teacher_profiles", "schema", {
+    added, skipped, tablesAdded, tablesSkipped, tables,
+  });
+  revalidatePath("/app/admin/oneoff");
+  revalidatePath("/app/teacher/profile");
+  redirect(`${P}?tpe=1&cols_added=${added.length}&cols_skipped=${skipped.length}&tables_added=${tablesAdded.length}&tables_skipped=${tablesSkipped.length}`);
+}

@@ -126,8 +126,6 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
           <div className="crs-badges">
             <span className="badge badge-success">{pct(progress.percent)} مكتمل</span>
             <span className="badge">{pl(lectureCount, "محاضرة واحدة", "محاضرتان", "محاضرات")}</span>
-            {meta?.subject_name ? <span className="badge">{meta.subject_name}</span> : null}
-            {shortGrade(meta?.grade_name) ? <span className="badge">{shortGrade(meta?.grade_name)}</span> : null}
           </div>
           <div style={{ marginTop: 10 }}><Progress value={progress.percent} /></div>
         </div>

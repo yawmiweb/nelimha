@@ -9,6 +9,8 @@
 | ٢ | `fixGradeMapAction` | ١٧ ديسمبر ٢٠٢٦، ١١:٣٤ م | إرجاع أسماء الصفوف الثالثة لأصلها في كل نظام، نقل حساب الطالب التجريبي للثالث الثانوي (علمي رياضة)، ونقل الكورس التجريبي على نفس الصف (٦ تغييرات) | `app_settings.backup_grade_map_2026-12-17T21:34:24.644Z` |
 | ٣ | `addStudentProfileColumnsAction` | ١٨ ديسمبر ٢٠٢٦، ١٢:٠٥ ص | إضافة ٣ أعمدة نصية لـ`student_profiles`: `gender`، `religion`، `second_language` (إضافة بس، مفيش حذف ولا تعديل بيانات) | مفيش نسخة — إضافة أعمدة فاضية مش بتغيّر أي بيانات موجودة |
 
+| ٤ | `addTeacherProfileExtrasAction` | ١٨ ديسمبر ٢٠٢٦، ٢:٠٠ ص | إضافة `teacher_profiles.qualification` و`teacher_profiles.qualification_year`، وجدولين جديدين: `teacher_ratings` (UNIQUE على course_id + student_user_id، تقييم واحد لكل طالب لكل كورس) و`teacher_follows` (UNIQUE على user_id + teacher_user_id)، مع فهرسين (إضافة بس، مفيش تعديل ولا حذف) | مفيش نسخة — أعمدة وجداول جديدة فاضية مش بتغيّر أي بيانات موجودة |
+
 ## قاعدة
 - أي حذف: SELECT بالـid أول، حفظ المحتوى في نسخة، وبعدين حذف بالـid بالظبط.
 - أي تعديل: نسخة كاملة من الجداول المتأثرة في `app_settings` بمفتاح `backup_*`.

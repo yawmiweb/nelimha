@@ -29,8 +29,8 @@ export function canRateCourse(userId: string, courseId: string): boolean {
      JOIN content_items i ON i.id = cc.content_item_id
      JOIN lecture_sections s ON s.id = i.section_id
      JOIN lectures l ON l.id = s.lecture_id
-     JOIN course_units u ON u.id = l.course_id OR u.id = l.unit_id
-     WHERE u.course_id = ? AND cc.user_id = ?`,
+     JOIN course_units u ON u.id = l.unit_id
+     WHERE u.course_id = ? AND cc.user_id = ? AND cc.completed_at IS NOT NULL`,
     courseId, userId
   );
   return Number(done?.c ?? 0) > 0;

@@ -28,7 +28,9 @@ export default async function TeacherProfile({ searchParams }: { searchParams: P
           <label className="field"><span className="label">الاسم الظاهر</span><input className="input" name="displayName" defaultValue={profile?.display_name ?? ""} required /></label>
           <label className="field"><span className="label">العنوان التعريفي</span><input className="input" name="headline" defaultValue={profile?.headline ?? ""} /></label>
           <label className="field"><span className="label">المحافظة</span><input className="input" name="governorate" defaultValue={profile?.governorate ?? ""} /></label>
+          <label className="field"><span className="label">سنة التخرج</span><input className="input" type="number" name="qualYear" min={1950} max={2040} defaultValue={profile?.qualification_year ?? ""} /></label>
           <label className="field"><span className="label">سنوات الخبرة</span><input className="input" type="number" name="years" min={0} defaultValue={profile?.years_experience ?? 0} /></label>
+          <label className="field"><span className="label">المؤهل</span><input className="input" name="qualification" defaultValue={profile?.qualification ?? ""} placeholder="مثال: بكالوريوس علوم – قسم رياضيات" /></label>
           <label className="field"><span className="label">قناة YouTube</span><input className="input" name="youtube" dir="ltr" defaultValue={profile?.youtube_channel ?? ""} /></label>
           <label className="field"><span className="label">فيديو تعريفي (حتى 5 دقائق)</span><input className="input" name="sample" dir="ltr" defaultValue={profile?.sample_video_url ?? ""} /></label>
           <label className="field"><span className="label">قالب الصفحة</span>
@@ -46,6 +48,8 @@ export default async function TeacherProfile({ searchParams }: { searchParams: P
           <label className="field"><span className="label">تليجرام</span><input className="input" name="telegram" defaultValue={ch("telegram")} /></label>
           <label className="field"><span className="label">مواعيد الدعم</span><input className="input" name="hours" defaultValue={ch("hours")} /></label>
           <label className="field"><span className="label">قواعد التواصل</span><input className="input" name="rules" defaultValue={ch("rules")} /></label>
+          <label className="field"><span className="label">جروب واتساب</span><input className="input" name="groupWhatsapp" dir="ltr" defaultValue={ch("group_whatsapp")} placeholder="https://chat.whatsapp.com/..." /></label>
+          <label className="field"><span className="label">جروب تليجرام</span><input className="input" name="groupTelegram" dir="ltr" defaultValue={ch("group_telegram")} placeholder="https://t.me/..." /></label>
         </div>
         <SubmitButton className="btn btn-primary">حفظ</SubmitButton>
       </form>
