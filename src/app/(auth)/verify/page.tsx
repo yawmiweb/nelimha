@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
-import { getSessionUser, hasRole } from "@/lib/auth";
+import { getSessionUser } from "@/lib/auth";
 import { reviewState } from "@/lib/review";
 import { kashida, justify } from "@/lib/kashida";
 import { CONTACT_VERIFICATION_READY } from "@/lib/flags";
@@ -22,9 +22,9 @@ export const metadata = { title: "تأكيد بيانات الاتصال | نِ�
  */
 export default async function VerifyPage() {
   const user = await getSessionUser();
-  // الصفحة مقفولة: أي حد غير الإدارة بيشوف نفس اللي بيشوفه في صفحة مش موجودة،
-  // ومفيش أي دعوة أو لينك ليها في الموقع.
-  if (!user || !hasRole(user, "admin")) notFound();
+  // أي حد مسجّل دخول بيشوف صفحة صريحة تقول إن تأكيد الرقم لسه مش مفعّل.
+  // مفيش 404 لصفحة موجودة، ومفيش دعوة عامة ليها: الزائر الغريب بيروح للدخول.
+  if (!user) redirect(`/login?next=${encodeURIComponent("/verify")}`);
 
   const state = reviewState(user.id);
   const pending = state.status === "pending" || state.status === "needs_info";
@@ -36,12 +36,12 @@ export default async function VerifyPage() {
           <ShieldCheck size={20} />
         </span>
         <span className="badge" style={{ background: "var(--bg-2)", color: "var(--muted)" }}>
-          {kashida("داخلي — غير مفعّل")}
+          {kashida("غير مفعّل حاليًا")}
         </span>
       </div>
 
       <h1 style={{ fontSize: "1.35rem" }}>{kashida("تأكيد بيانات الاتصال")}</h1>
-      <p className="xs muted" style={{ marginTop: 2 }}>{kashida("الصفحة دي للإدارة بس، والمستخدمين مش بيشوفوها.")}</p>
+      <p className="xs muted" style={{ marginTop: 2 }}>{kashida("التأكيد مش مفعّل لسه، ومش مطلوب منك أي خطوة.")}</p>
 
       <p className="small muted" style={{ marginTop: 8, lineHeight: 1.9 }}>
         {justify(
@@ -65,7 +65,8 @@ export default async function VerifyPage() {
       ) : null}
 
       <div className="row gap-8 wrap" style={{ marginTop: 20 }}>
-        <Link href="/app/admin" className="btn btn-outline btn-sm">{kashida("الرجوع إلى الإدارة")}</Link>
+        <Link href="/app" className="btn btn-outline btn-sm">{kashida("الرجوع لمساحتك")}</Link>
+        <Link href="/help" className="btn btn-outline btn-sm">{kashida("كلم الدعم")}</Link>
       </div>
     </div>
   );

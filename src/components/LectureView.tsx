@@ -56,7 +56,7 @@ export function LectureView(props: LectureViewProps) {
 
       <header className="lec-head">
         <div className="lec-head-main">
-          <span className="lec-kicker">المحاضرة {lectureNumber}</span>
+          <span className="lec-kicker">المحاضرة {ar(lectureNumber)}</span>
           <h1 className="lec-title">{lecture.title}</h1>
           <div className="lec-meta">
             <span className="lec-now">{item.title}</span>
