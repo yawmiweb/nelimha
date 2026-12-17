@@ -57,7 +57,7 @@ export default async function StudentHome() {
         <StatTile href="/app/student/points" label="نقاطي" value={ar(stats.points)} icon={<Flame size={17} />} hint="نقاط تحفيزية لا تغيّر درجاتك" />
       </div>
 
-      <div className="grid-2">
+      <div className="grid-2" style={{ alignItems: "start" }}>
         <div className="stack gap-16">
           {next ? (
             <div className="lecture-hero">
