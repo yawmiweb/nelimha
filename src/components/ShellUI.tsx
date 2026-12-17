@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { ar } from "@/lib/format";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu, X, LogOut, Bell, LifeBuoy, Home } from "lucide-react";
@@ -51,7 +52,7 @@ export function ShellUI({ groups, user, children, homeHref }: { groups: NavGroup
                 <Link key={it.href} href={it.href} className={`nav-item ${active ? "active" : ""}`} onClick={() => setOpen(false)}>
                   <Icon size={17} />
                   <span>{it.label}</span>
-                  {it.count ? <span className="count">{it.count}</span> : null}
+                  {it.count ? <span className="count">{ar(it.count)}</span> : null}
                 </Link>
               );
             })}

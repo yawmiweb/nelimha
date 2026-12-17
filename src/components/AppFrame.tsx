@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { ar } from "@/lib/format";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { TableCards } from "./TableCards";
@@ -75,7 +76,7 @@ export function AppFrame({
                 <Link key={it.href} href={it.href} className={`rail-item ${active ? "active" : ""}`} onClick={() => setOpen(false)}>
                   <Icon size={17} />
                   <span>{it.label}</span>
-                  {it.count ? <span className="count">{it.count}</span> : null}
+                  {it.count ? <span className="count">{ar(it.count)}</span> : null}
                 </Link>
               );
             })}

@@ -4,7 +4,7 @@ import { PageHead, StatusBadge, Empty } from "@/components/ui";
 import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
-import { ar, countN, fmtDateTime, fmtRelative, money } from "@/lib/format";
+import { ar, count, countN, fmtDateTime, fmtRelative, money } from "@/lib/format";
 
 export default async function TeacherHome() {
   const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], "/app/teacher");
@@ -88,7 +88,7 @@ export default async function TeacherHome() {
       ) : null}
 
       <div className="grid-kpi">
-        <StatTile href="/app/teacher/courses" label="كورساتي" value={courses.length} icon={<BookOpen size={17} />} hint={`${ar(published)} منشور${courses.length - published ? ` · ${ar(courses.length - published)} مسودة` : ""}`} />
+        <StatTile href="/app/teacher/courses" label="كورساتي" value={courses.length} icon={<BookOpen size={17} />} hint={`${count(published, { one: "كورس منشور", two: "كورسان منشوران", few: "كورسات منشورة", many: "كورسًا منشورًا" })}${courses.length - published ? ` · ${count(courses.length - published, { one: "مسودة", two: "مسودتان", few: "مسودات", many: "مسودة" })}` : ""}`} />
         <StatTile href="/app/teacher/students?seg=all" label="طلاب مشتركون" value={students} icon={<Users size={17} />} hint={`على ${countN(courses.length, "course")}`} trend={trendOf(newStudents7, newStudentsPrev)} />
         <StatTile href="/app/teacher/orders" label="طلبات تحتاج مراجعة" value={pendingOrders.length} icon={<Wallet size={17} />} hint="اشتراكات بانتظار التأكيد" />
         <StatTile href="/app/teacher/orders?status=confirmed" label="إجمالي المؤكد" value={money(revenue)} icon={<ClipboardCheck size={17} />} hint={`${money(revenue7)} منهم آخر ٧ أيام`} trend={trendOf(revenue7, revenuePrev)} />
@@ -103,7 +103,7 @@ export default async function TeacherHome() {
           <div className="card-body">
             {segs.map((s) => (
               <Link key={s.href} href={s.href} className="seg-row">
-                <span className="seg-count">{s.count}</span>
+                <span className="seg-count">{ar(s.count)}</span>
                 <span className="seg-txt">
                   <span className="seg-label">{s.label}</span>
                   <span className="seg-hint">{s.hint}</span>
