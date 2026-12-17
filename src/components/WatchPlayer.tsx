@@ -6,7 +6,7 @@ import { saveNodePositionAction } from "@/app/app/student/actions";
 import { createAdapter, sourceKey, type AdapterCaps, type PlayerAdapter, type PlayerSource } from "@/components/playerAdapters";
 
 function arDigits(s: string) {
-  return s.replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+  return s.replace(/[0-9]/g, (d) => "0123456789"[Number(d)]);
 }
 function clock(sec: number, withHours = false) {
   const s = Math.max(0, Math.floor(sec || 0));
@@ -159,8 +159,8 @@ export function WatchPlayer({
         ) : (
           <span className="wp-time wp-time-note">الفيديو ده بيتشغّل من عند المستضيف</span>
         )}
-        {caps.seek ? <button type="button" className="wp-btn" onClick={() => seekBy(-10)} aria-label="رجوع ١٠ ثواني"><RotateCcw size={15} aria-hidden /><span className="wp-skip-n" aria-hidden>١٠</span></button> : null}
-        {caps.seek ? <button type="button" className="wp-btn" onClick={() => seekBy(10)} aria-label="تقديم ١٠ ثواني"><RotateCw size={15} aria-hidden /><span className="wp-skip-n" aria-hidden>١٠</span></button> : null}
+        {caps.seek ? <button type="button" className="wp-btn" onClick={() => seekBy(-10)} aria-label="رجوع 10 ثواني"><RotateCcw size={15} aria-hidden /><span className="wp-skip-n" aria-hidden>10</span></button> : null}
+        {caps.seek ? <button type="button" className="wp-btn" onClick={() => seekBy(10)} aria-label="تقديم 10 ثواني"><RotateCw size={15} aria-hidden /><span className="wp-skip-n" aria-hidden>10</span></button> : null}
         <span className="wp-grow" />
         {caps.mute ? (
           <button type="button" className="wp-btn" onClick={toggleMute} aria-label={muted ? "إلغاء الكتم" : "كتم"}>

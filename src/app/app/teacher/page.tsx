@@ -43,10 +43,10 @@ export default async function TeacherHome() {
     ? get<any>(`SELECT COALESCE(SUM(amount_cents),0) s FROM subscription_orders WHERE course_id IN (${courseIds.map(() => "?").join(",")}) AND status='confirmed' AND updated_at >= ? AND updated_at < ?`, ...courseIds, twoWeeksAgo, weekAgo)?.s ?? 0
     : 0;
   const trendOf = (now: number, prev: number, unit = "") => {
-    if (now === prev) return { dir: "flat" as const, text: "ثابت آخر ٧ أيام" };
-    if (now === 0) return { dir: "flat" as const, text: "مفيش حركة آخر ٧ أيام" };
+    if (now === prev) return { dir: "flat" as const, text: "ثابت آخر 7 أيام" };
+    if (now === 0) return { dir: "flat" as const, text: "مفيش حركة آخر 7 أيام" };
     const diff = prev ? Math.round(((now - prev) / prev) * 100) : 100;
-    return { dir: now > prev ? ("up" as const) : ("down" as const), text: `${diff > 0 ? "+" : ""}${ar(diff)}% آخر ٧ أيام${unit}` };
+    return { dir: now > prev ? ("up" as const) : ("down" as const), text: `${diff > 0 ? "+" : ""}${ar(diff)}% آخر 7 أيام${unit}` };
   };
 
   const allStudents = courseIds.length
@@ -68,8 +68,8 @@ export default async function TeacherHome() {
 
   const published = courses.filter((c) => c.status === "published").length;
   const segs = [
-    { href: "/app/teacher/students?seg=top", label: "الأوائل", hint: "متوسط ٦٥٪ أو أعلى", count: segCounts.top, icon: <TrendingUp size={16} /> },
-    { href: "/app/teacher/students?seg=behind", label: "متأخرون", hint: "متوسط أقل من ٦٠٪", count: segCounts.behind, icon: <Clock size={16} /> },
+    { href: "/app/teacher/students?seg=top", label: "الأوائل", hint: "متوسط 65% أو أعلى", count: segCounts.top, icon: <TrendingUp size={16} /> },
+    { href: "/app/teacher/students?seg=behind", label: "متأخرون", hint: "متوسط أقل من 60%", count: segCounts.behind, icon: <Clock size={16} /> },
     { href: "/app/teacher/students?seg=never", label: "لم يدخلوا", hint: "مشترك ولم يفتح أي محتوى", count: segCounts.never, icon: <UserX size={16} /> },
     { href: "/app/teacher/students?seg=unpaid", label: "غير مدفوعين", hint: "اشتراك غير مؤكد", count: segCounts.unpaid, icon: <BadgeDollarSign size={16} /> },
   ];
@@ -93,7 +93,7 @@ export default async function TeacherHome() {
         <StatTile href="/app/teacher/courses" label="كورساتي" value={courses.length} icon={<BookOpen size={17} />} hint={`${count(published, { one: "كورس منشور", two: "كورسان منشوران", few: "كورسات منشورة", many: "كورسًا منشورًا" })}${courses.length - published ? ` · ${count(courses.length - published, { one: "مسودة", two: "مسودتان", few: "مسودات", many: "مسودة" })}` : ""}`} />
         <StatTile href="/app/teacher/students?seg=all" label="طلاب مشتركون" value={students} icon={<Users size={17} />} hint={`على ${countN(courses.length, "course")}`} />
         <StatTile href="/app/teacher/orders" label="طلبات تحتاج مراجعة" value={pendingOrders.length} icon={<Wallet size={17} />} hint="اشتراكات بانتظار التأكيد" />
-        <StatTile href="/app/teacher/orders?status=confirmed" label="إجمالي المؤكد" value={money(revenue)} icon={<ClipboardCheck size={17} />} hint={`${money(revenue7)} منهم آخر ٧ أيام`} />
+        <StatTile href="/app/teacher/orders?status=confirmed" label="إجمالي المؤكد" value={money(revenue)} icon={<ClipboardCheck size={17} />} hint={`${money(revenue7)} منهم آخر 7 أيام`} />
       </div>
 
       <div className="grid-2">

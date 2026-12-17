@@ -5,7 +5,7 @@ import { useState } from "react";
  * خانة رقم بتتعرض بالأرقام العربية الهندية، والقيمة اللي بتوصل للسيرفر
  * بتبقى أرقام لاتينية في حقل مخفي — عشان الحساب مايتغيّرش والشاشة تفضل عربي.
  */
-const AR = "٠١٢٣٤٥٦٧٨٩";
+const AR = "0123456789";
 export const toArabicDigits = (s: string) => s.replace(/[0-9]/g, (d) => AR[Number(d)]);
 export const toLatinDigits = (s: string) =>
   s.replace(/[٠-٩]/g, (d) => String(AR.indexOf(d))).replace(/[^0-9.]/g, "");

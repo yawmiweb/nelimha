@@ -109,7 +109,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
                       <span className="plan-price">
                         <span className="plan-price-old">{ar(pr.base)} جنيه</span>
                         <span className="plan-price-now">{ar(pr.final)} جنيه</span>
-                        <span className="plan-chip">خصم {ar(pr.pct)}٪</span>
+                        <span className="plan-chip">خصم {ar(pr.pct)}%</span>
                       </span>
                     );
                   }

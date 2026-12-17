@@ -25,7 +25,7 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
             <div style={{ fontSize: "2.4rem", fontWeight: 900, lineHeight: 1 }}>
               {showScore ? <span dir="ltr">{`${ar(Math.round(attempt.score))} / ${ar(Math.round(attempt.max_score))}`}</span> : "—"}
             </div>
-            <div className="small" style={{ opacity: .9 }}>{showScore ? `${ar(percent)}٪ · ${passed ? "ناجح" : "يحتاج مراجعة"}` : "الدرجة تظهر بعد التصحيح"}</div>
+            <div className="small" style={{ opacity: .9 }}>{showScore ? `${ar(percent)}% · ${passed ? "ناجح" : "يحتاج مراجعة"}` : "الدرجة تظهر بعد التصحيح"}</div>
           </div>
         </div>
         <div className="row gap-12 wrap small" style={{ marginTop: 14, opacity: .95 }}>

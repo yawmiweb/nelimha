@@ -30,7 +30,7 @@ export default async function TeacherProfile({ searchParams }: { searchParams: P
           <label className="field"><span className="label">المحافظة</span><input className="input" name="governorate" defaultValue={profile?.governorate ?? ""} /></label>
           <label className="field"><span className="label">سنوات الخبرة</span><input className="input" type="number" name="years" min={0} defaultValue={profile?.years_experience ?? 0} /></label>
           <label className="field"><span className="label">قناة YouTube</span><input className="input" name="youtube" dir="ltr" defaultValue={profile?.youtube_channel ?? ""} /></label>
-          <label className="field"><span className="label">فيديو تعريفي (حتى ٥ دقائق)</span><input className="input" name="sample" dir="ltr" defaultValue={profile?.sample_video_url ?? ""} /></label>
+          <label className="field"><span className="label">فيديو تعريفي (حتى 5 دقائق)</span><input className="input" name="sample" dir="ltr" defaultValue={profile?.sample_video_url ?? ""} /></label>
           <label className="field"><span className="label">قالب الصفحة</span>
             <StyledSelect className="select" name="theme" defaultValue={profile?.theme_key ?? "clean"}>
               <option value="clean">أبيض نظيف</option><option value="dark">داكن راقٍ</option><option value="fresh">أزرق تعليمي</option>

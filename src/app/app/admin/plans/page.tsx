@@ -15,9 +15,9 @@ function egp(cents: number) {
 }
 
 const DURATIONS = [
-  { v: "30", label: "٣٠ يوم" },
-  { v: "90", label: "٩٠ يوم" },
-  { v: "180", label: "١٨٠ يوم" },
+  { v: "30", label: "30 يوم" },
+  { v: "90", label: "90 يوم" },
+  { v: "180", label: "180 يوم" },
   { v: "365", label: "سنة" },
   { v: "forever", label: "دايم" },
 ];
@@ -29,10 +29,10 @@ function planForm(plan?: { id: string; name_ar: string; price_cents: number; dur
       <div className="grid-2">
         <label className="field"><span className="label">اسم الخطة</span><input className="input" name="name" defaultValue={plan?.name_ar ?? ""} required placeholder="مثال: برو" /></label>
         <label className="field"><span className="label">السعر (جنيه)</span><ArabicNumberInput name="price" defaultValue={plan ? String(Math.round(plan.price_cents / 100)) : "0"} /></label>
-        <label className="field"><span className="label">المدة (أيام — سيبها فاضية لدايم)</span><ArabicNumberInput name="days" defaultValue={plan?.duration_days ?? ""} placeholder="٣٠" /></label>
+        <label className="field"><span className="label">المدة (أيام — سيبها فاضية لدايم)</span><ArabicNumberInput name="days" defaultValue={plan?.duration_days ?? ""} placeholder="30" /></label>
         <label className="field"><span className="label">حد الكورسات (فاضي = بلا حد)</span><ArabicNumberInput name="courses" defaultValue={plan?.course_limit ?? ""} /></label>
         <label className="field"><span className="label">حد الطلاب (فاضي = بلا حد)</span><ArabicNumberInput name="students" defaultValue={plan?.student_limit ?? ""} /></label>
-        <label className="field"><span className="label">الخصم (٪ — من ٠ لـ ٩٩)</span>
+        <label className="field"><span className="label">الخصم (% — من 0 لـ 99)</span>
           <ArabicNumberInput name="discount" defaultValue={String(plan?.discount_pct ?? 0)} />
           <span className="xs muted">{plan ? (() => { const pr = planPrice(plan); return pr.hasDiscount ? `السعر المعروض: ${ar(pr.final)} جنيه بدل ${ar(pr.base)} جنيه` : "مفيش خصم"; })() : "السعر بيتحسب من النسبة، مش بيتكتب."}</span>
         </label>

@@ -59,7 +59,7 @@ export function DocumentDropzone({
       return;
     }
     if (f.size > MAX_BYTES) {
-      setErr("حجم المستند أكبر من ٥ ميجابايت. صوّره بجودة أقل أو اضغطه PDF أصغر.");
+      setErr("حجم المستند أكبر من 5 ميجابايت. صوّره بجودة أقل أو اضغطه PDF أصغر.");
       restore();
       return;
     }
@@ -129,7 +129,7 @@ export function DocumentDropzone({
         >
           <span className="dz-icon" aria-hidden><UploadCloud size={22} /></span>
           <span className="dz-title">{kashida("اسحب المستند هنا أو اضغط للاختيار")}</span>
-          <span className="dz-sub">{kashida("صورة واضحة أو PDF — حتى ٥ ميجابايت")}</span>
+          <span className="dz-sub">{kashida("صورة واضحة أو PDF — حتى 5 ميجابايت")}</span>
           <button
             type="button"
             className="btn btn-outline btn-sm dz-cam"

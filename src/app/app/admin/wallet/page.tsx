@@ -23,7 +23,7 @@ export default async function AdminWallet() {
 
       <div className="grid-kpi" style={{ marginBottom: 14 }}>
         <div className="stat-tile"><div className="st-label">طلبات شحن مستنية</div><div className="st-value">{ar(topups.length)}</div></div>
-        <div className="stat-tile"><div className="st-label">عمولة المنصة الافتراضية</div><div className="st-value">{ar(money.commission_default)}٪</div></div>
+        <div className="stat-tile"><div className="st-label">عمولة المنصة الافتراضية</div><div className="st-value">{ar(money.commission_default)}%</div></div>
         <div className="stat-tile"><div className="st-label">اشتراك المدرس المباشر</div><div className="st-value"><Money cents={money.direct_monthly_cents} /></div></div>
         <div className="stat-tile"><div className="st-label">اشتراكات مؤكدة</div><div className="st-value">{ar(subs.length)}</div></div>
       </div>
@@ -80,7 +80,7 @@ export default async function AdminWallet() {
 
       <SectionCard title="أرقام المنصة (قابلة للتعديل)">
         <form action={saveMoneySettingsAction} className="form-grid-2">
-          <label className="field"><span className="label">عمولة المنصة الافتراضية ٪</span><input className="input" name="commission_default" type="number" step="0.5" defaultValue={money.commission_default} /></label>
+          <label className="field"><span className="label">عمولة المنصة الافتراضية %</span><input className="input" name="commission_default" type="number" step="0.5" defaultValue={money.commission_default} /></label>
           <label className="field"><span className="label">اشتراك شهري للاستلام المباشر (جنيه)</span><input className="input" name="direct_monthly_cents" type="number" step="1" defaultValue={money.direct_monthly_cents / 100} /></label>
           <label className="field"><span className="label">الباقة المجانية — عدد كورسات</span><input className="input" name="plan_free_courses" type="number" defaultValue={money.plan_free_courses} /></label>
           <label className="field"><span className="label">الباقة المجانية — عدد طلاب</span><input className="input" name="plan_free_students" type="number" defaultValue={money.plan_free_students} /></label>
@@ -113,7 +113,7 @@ export default async function AdminWallet() {
               <div className="row gap-8" style={{ flexWrap: "wrap" }}>
                 <form action={saveTeacherMoneyAction} className="row gap-8" style={{ flexWrap: "wrap" }}>
                   <input type="hidden" name="userId" value={t.id} />
-                  <input className="input input-sm" name="commission_rate" type="number" step="0.5" defaultValue={t.rate} style={{ width: 84 }} title="نسبة العمولة ٪" />
+                  <input className="input input-sm" name="commission_rate" type="number" step="0.5" defaultValue={t.rate} style={{ width: 84 }} title="نسبة العمولة %" />
                   <StyledSelect className="input input-sm" name="plan" defaultValue={t.plan} style={{ width: 120 }}>
                     <option value="free">مجاني</option>
                     <option value="paid">Pro</option>

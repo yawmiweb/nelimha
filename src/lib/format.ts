@@ -1,7 +1,7 @@
-const dateFmt = new Intl.DateTimeFormat("ar-EG", {
+const dateFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
   day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Cairo",
 });
-const dateTimeFmt = new Intl.DateTimeFormat("ar-EG", {
+const dateTimeFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
   day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Cairo",
 });
 
@@ -43,11 +43,11 @@ export function fmtRelative(iso?: string | null) {
 }
 export function money(cents: number) {
   const egp = cents / 100;
-  return `${egp.toLocaleString("ar-EG", { maximumFractionDigits: 0 })} ج.م`;
+  return `${egp.toLocaleString("en-US", { maximumFractionDigits: 0 })} ج.م`;
 }
-/** أرقام عربية-هندية، عشان الأرقام تبان زي باقي النصوص */
+/** أرقام لاتينية (0123456789) — اسم الدالة قديم، وبترجّع الرقم زي ما هو. */
 export function ar(n: number | string) {
-  return String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+  return String(n);
 }
 
 export function pct(n: number) {
@@ -128,7 +128,7 @@ export function countN(n: number, noun: keyof typeof COUNTED) {
 /**
  * خصم بنسبة مئوية بس، والسعر بيتحسب. التقريب لتحت لعدد صحيح من الجنيهات
  * عشان الطالب ما يدفعش أكتر من النسبة، والمعروض هو اللي بيتحاسب عليه.
- * ٠٪ = مفيش خصم. النسبة محصورة لحد ٩٩ (١٠٠٪ = مجاني وله مساره).
+ * ٠% = مفيش خصم. النسبة محصورة لحد ٩٩ (١٠٠% = مجاني وله مساره).
  */
 export function discountedPrice(cents: number, pct?: number | null) {
   const base = Math.max(0, Math.round(Number(cents ?? 0) / 100));

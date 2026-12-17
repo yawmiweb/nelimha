@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
  * تاريخ اليوم في شريط الديسكتوب بس، بتوقيت القاهرة.
  * بيتحسب في المتصفح عشان مايتجمّدش على تاريخ البناء.
  */
-const FMT = new Intl.DateTimeFormat("ar-EG", {
+const FMT = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
   timeZone: "Africa/Cairo",
   weekday: "long",
   day: "numeric",

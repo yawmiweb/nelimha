@@ -26,7 +26,7 @@ const RECIPIENT_LABEL: Record<string, string> = Object.fromEntries(WA_RECIPIENTS
 
 function arabicTime(iso: string) {
   try {
-    return new Date(iso).toLocaleString("ar-EG", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    return new Date(iso).toLocaleString("ar-EG-u-nu-latn", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
   } catch { return iso; }
 }
 
@@ -107,7 +107,7 @@ export function WhatsAppStudio({
           <p className="small muted">
             دي الرسايل اللي مستحقة النهاردة من أتمتتك. اللي عنده واتساب بياخدها بضغطة منك، واللي مش موافق
             على واتساب أو الرسائل موقوفة بياخدها إشعار جوه التطبيق بدل ما تضيع.
-            {queueInfo.quiet ? " دلوقتي وقت هادي (٩ مساءً لـ ٨ صباحًا)، فالرسايل بتتجهز وتستنى الصبح." : ""}
+            {queueInfo.quiet ? " دلوقتي وقت هادي (9 مساءً لـ 8 صباحًا)، فالرسايل بتتجهز وتستنى الصبح." : ""}
           </p>
           <div className="wa-list">
             {queue.length === 0 ? <p className="small muted">مفيش رسايل مستحقة دلوقتي.</p> : null}
@@ -191,7 +191,7 @@ export function WhatsAppStudio({
               <div className="wa-phone-body">
                 <div className="wa-bubble">
                   {preview.split("\n").map((line, i) => <p key={i}>{line || "\u00a0"}</p>)}
-                  <span className="wa-time">١٠:١٥ ص ✓✓</span>
+                  <span className="wa-time">10:15 ص ✓✓</span>
                 </div>
               </div>
             </div>

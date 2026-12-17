@@ -5,7 +5,7 @@ export default function AppNotFound() {
   return (
     <div className="page">
       <div className="card card-pad stack gap-12" style={{ textAlign: "center", maxWidth: 560, margin: "24px auto" }}>
-        <div className="badge badge-brand" style={{ alignSelf: "center" }}>٤٠٤</div>
+        <div className="badge badge-brand" style={{ alignSelf: "center" }}>404</div>
         <h1 style={{ fontSize: "1.3rem", margin: 0 }}>الصفحة مش موجودة</h1>
         <p className="muted small" style={{ margin: 0 }}>
           الرابط اللي فتحته قديم أو اتغيّر. ارجع للرئيسية أو افتح كورساتك من الشريط.

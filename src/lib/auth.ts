@@ -111,7 +111,7 @@ export function requestOtp(phone: string) {
   const expires = new Date(Date.now() + 10 * 60_000).toISOString();
   const recent = get<any>(`SELECT created_at FROM otp_codes WHERE phone = ? ORDER BY created_at DESC LIMIT 1`, phone);
   if (recent && Date.now() - new Date(recent.created_at).getTime() < 30_000) {
-    return { ok: false as const, error: "تم إرسال رمز قبل قليل. انتظر ٣٠ ثانية قبل إعادة المحاولة." };
+    return { ok: false as const, error: "تم إرسال رمز قبل قليل. انتظر 30 ثانية قبل إعادة المحاولة." };
   }
   run(`INSERT INTO otp_codes (id, phone, code_hash, purpose, expires_at, created_at) VALUES (?,?,?,?,?,?)`,
     id("otp"), phone, sha256(code), "verify_phone", expires, nowIso());

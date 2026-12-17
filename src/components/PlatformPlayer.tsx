@@ -43,7 +43,7 @@ export function PlatformPlayer({
     return h ? `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}` : `${m}:${String(sec).padStart(2, "0")}`;
   };
 
-  // حفظ الموضع: كل ١٠ ثواني، وعلامة إكمال عند ٩٥٪.
+  // حفظ الموضع: كل ١٠ ثواني، وعلامة إكمال عند ٩٥%.
   const saveProgress = useCallback((sec: number, dur: number) => {
     if (!itemId || !dur) return;
     const now = Date.now();
@@ -194,7 +194,7 @@ export function PlatformPlayer({
           <button type="button" className="btn btn-outline btn-sm" onClick={() => { setFailed(false); videoRef.current?.load(); }}>جرّب تاني</button>
         </div>
       ) : null}
-      {jump ? <div className={`pp-jump ${jump.dir > 0 ? "pp-jump-fwd" : "pp-jump-back"}`}>{jump.dir > 0 ? "‎+١٠ ث" : "‎-١٠ ث"}</div> : null}
+      {jump ? <div className={`pp-jump ${jump.dir > 0 ? "pp-jump-fwd" : "pp-jump-back"}`}>{jump.dir > 0 ? "‎+10 ث" : "‎-10 ث"}</div> : null}
 
       <div className="pp-bar">
         <div className="pp-seek" role="slider" aria-label="موضع التشغيل" aria-valuemin={0} aria-valuemax={Math.round(duration)} aria-valuenow={Math.round(time)} tabIndex={0}>

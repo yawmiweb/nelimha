@@ -136,7 +136,7 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
       </div>
 
       <section className="card wac-block">
-        <h2 className="wac-h">١. مين هيوصله؟</h2>
+        <h2 className="wac-h">1. مين هيوصله؟</h2>
         <div className="wac-grid">
           <label className="field">
             <span>الكورس</span>
@@ -173,7 +173,7 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
       </section>
 
       <section className="card wac-block">
-        <h2 className="wac-h">٢. الرسالة</h2>
+        <h2 className="wac-h">2. الرسالة</h2>
         <textarea ref={bodyRef} className="wac-body" value={body} rows={6} onChange={(e) => setBody(e.target.value)} />
         <div className="wac-vars">
           {WA_VARIABLES.map((v) => (
@@ -196,7 +196,7 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
       </section>
 
       <section className="card wac-block">
-        <h2 className="wac-h"><Filter size={16} /> ٣. الفلتر</h2>
+        <h2 className="wac-h"><Filter size={16} /> 3. الفلتر</h2>
         <div className="wac-grid">
           <label className="field">
             <span>حالة الطالب</span>
@@ -214,21 +214,21 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
             </StyledSelect>
           </label>
           <label className="field">
-            <span>آخر امتحان من ٪</span>
-            <input type="number" min={0} max={100} value={minGrade} onChange={(e) => setMinGrade(e.target.value)} placeholder="٠" />
+            <span>آخر امتحان من %</span>
+            <input type="number" min={0} max={100} value={minGrade} onChange={(e) => setMinGrade(e.target.value)} placeholder="0" />
           </label>
           <label className="field">
             <span>فترة التقرير</span>
             <StyledSelect value={periodDays} onChange={(e) => setPeriodDays(e.target.value)}>
               <option value="all">من بداية الكورس</option>
               <option value="7">آخر أسبوع</option>
-              <option value="30">آخر ٣٠ يوم</option>
-              <option value="60">آخر ٦٠ يوم</option>
+              <option value="30">آخر 30 يوم</option>
+              <option value="60">آخر 60 يوم</option>
             </StyledSelect>
           </label>
           <label className="field">
-            <span>لـ ٪</span>
-            <input type="number" min={0} max={100} value={maxGrade} onChange={(e) => setMaxGrade(e.target.value)} placeholder="١٠٠" />
+            <span>لـ %</span>
+            <input type="number" min={0} max={100} value={maxGrade} onChange={(e) => setMaxGrade(e.target.value)} placeholder="100" />
           </label>
         </div>
         <div className="wac-checks">
@@ -236,7 +236,7 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
           <label className="check"><input type="checkbox" checked={isTop} onChange={(e) => setIsTop(e.target.checked)} /> أعلى الطلاب</label>
         </div>
         <div className="wac-save">
-          <input value={presetName} onChange={(e) => setPresetName(e.target.value)} placeholder="اسم الفلتر (مثال: متأخرين رياضيات ٣)" />
+          <input value={presetName} onChange={(e) => setPresetName(e.target.value)} placeholder="اسم الفلتر (مثال: متأخرين رياضيات 3)" />
           <button type="button" className="btn ghost" onClick={savePresetNow}><Save size={15} /> احفظ الفلتر</button>
         </div>
         {!!presets.length && (
@@ -253,7 +253,7 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
       </section>
 
       <section className="card wac-block" ref={listRef}>
-        <h2 className="wac-h">٤. القائمة</h2>
+        <h2 className="wac-h">4. القائمة</h2>
         {!rows.length && <p className="small muted">اختار الكورس واضغط «حدّث القائمة».</p>}
         <div className="wac-list">
           {rows.map((r, i) => (
@@ -264,7 +264,7 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
                 <span className="small muted">
                   {r.phone_ok ? r.target_phone : "رقم ناقص أو غلط"}
                   {r.behind_count > 0 ? ` · متأخر ${r.behind_count}` : " · ماشي في وقته"}
-                  {r.avg_percent !== null ? ` · ${r.avg_percent}٪` : ""}
+                  {r.avg_percent !== null ? ` · ${r.avg_percent}%` : ""}
                 </span>
                 <span className="small muted">{r.resolved_lecture_name ? `محاضرة: ${r.resolved_lecture_name}` : ""}</span>
               </div>

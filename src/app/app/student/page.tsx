@@ -32,7 +32,7 @@ export default async function StudentHome() {
           <StatusBadge value={profile.status} />
           <h3 style={{ marginTop: 12 }}>طلبك في قائمة المراجعة</h3>
           <p className="muted small" style={{ marginTop: 6, maxWidth: "60ch" }}>
-            نراجع البيانات في أقرب وقت (الهدف التشغيلي ٤٨ ساعة). تقدر تتصفح الكورسات وتشوف صفحة المدرسين الآن،
+            نراجع البيانات في أقرب وقت (الهدف التشغيلي 48 ساعة). تقدر تتصفح الكورسات وتشوف صفحة المدرسين الآن،
             والاشتراك يفتح بعد قبول الحساب.
           </p>
           <div className="row gap-8" style={{ marginTop: 14 }}>
@@ -54,7 +54,7 @@ export default async function StudentHome() {
 
       <div className="grid-kpi">
         <StatTile href="/app/student/courses" label="كورساتي" value={ar(stats.courses)} icon={<BookOpen size={17} />} hint="كل الكورسات المشترك فيها" />
-        <StatTile href="/app/student/results" label="متوسط الدرجات" value={`${ar(Math.round(stats.avg))}٪`} icon={<Award size={17} />} hint="متوسط كل التقييمات المسلّمة" />
+        <StatTile href="/app/student/results" label="متوسط الدرجات" value={`${ar(Math.round(stats.avg))}%`} icon={<Award size={17} />} hint="متوسط كل التقييمات المسلّمة" />
         <StatTile href="/app/student/results" label="تقييمات مسلّمة" value={ar(stats.done)} icon={<ClipboardList size={17} />} hint="اضغط تشوف كل محاولاتك" />
         <StatTile href="/app/student/points" label="نقاطي" value={ar(stats.points)} icon={<Flame size={17} />} hint="نقاط تحفيزية لا تغيّر درجاتك" />
       </div>
@@ -93,7 +93,7 @@ export default async function StudentHome() {
                       <h3 style={{ fontSize: ".95rem", lineHeight: 1.5 }}>{c.title}</h3>
                       <div className="cover-meta"><span>{c.teacher_name}</span></div>
                       <Progress value={p.percent} />
-                      <div className="row between"><span className="xs muted">{ar(p.percent)}٪ مكتمل</span><span className="st-go" style={{ marginTop: 0 }}>ادخل الكورس</span></div>
+                      <div className="row between"><span className="xs muted">{ar(p.percent)}% مكتمل</span><span className="st-go" style={{ marginTop: 0 }}>ادخل الكورس</span></div>
                     </div>
                   </Link>
                 );

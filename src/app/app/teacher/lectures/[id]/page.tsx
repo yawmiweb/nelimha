@@ -36,7 +36,7 @@ function TypeIcon({ type }: { type: string }) {
 /** حجم الملف بالعربي: ١٫٢ ميجا، ٣٤٠ كيلو */
 function fileSize(bytes?: number | null) {
   if (!bytes) return "";
-  if (bytes >= 1024 * 1024) return `${ar((bytes / (1024 * 1024)).toFixed(1)).replace(".", "٫")} ميجا`;
+  if (bytes >= 1024 * 1024) return `${ar((bytes / (1024 * 1024)).toFixed(1)).replace(".", ".")} ميجا`;
   return `${ar(Math.max(1, Math.round(bytes / 1024)))} كيلو`;
 }
 
@@ -69,7 +69,7 @@ function ruleSentence(rule: ReturnType<typeof getRule>) {
   if (!rule) return "";
   const parts = rule.conditions.map((c: any) => {
     if (c.type === "submission") return "بعد تسليم الواجب";
-    if (c.type === "score") return `بعد ${ar(Math.round(c.min_percent ?? 60))}٪ في التقييم`;
+    if (c.type === "score") return `بعد ${ar(Math.round(c.min_percent ?? 60))}% في التقييم`;
     if (c.type === "date") return `من ${fmtDate(c.at)}`;
     return "بشرط";
   });
@@ -229,7 +229,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
           <h3 style={{ fontSize: "1rem" }}>إضافة قسم</h3>
           <form action={addSectionAction} className="row gap-6" style={{ marginTop: 8 }}>
             <input type="hidden" name="lectureId" value={lecture.id} />
-            <input className="input" name="title" placeholder="مثال: ١. الشرح" />
+            <input className="input" name="title" placeholder="مثال: 1. الشرح" />
             <SubmitButton className="btn btn-outline btn-sm">إضافة قسم</SubmitButton>
           </form>
         </section>

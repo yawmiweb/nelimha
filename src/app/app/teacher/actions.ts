@@ -65,7 +65,7 @@ export async function updateCourseAction(formData: FormData) {
   assertCourseManager(user, course, "manage");
   { const ro = readOnlyBlock(course.teacher_user_id, course.id); if (ro) redirect(`/app/teacher/courses?error=${encodeURIComponent(ro)}`); }
   // الخصم نسبة مئوية بس (٠–٩٩)، والسعر النهائي بيتحسب مش بيتكتب.
-  const discountPct = Math.min(99, Math.max(0, Math.round(Number(String(formData.get("discount") ?? "0").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))) || 0)));
+  const discountPct = Math.min(99, Math.max(0, Math.round(Number(String(formData.get("discount") ?? "0").replace(/[٠-٩]/g, (d) => String("0123456789".indexOf(d)))) || 0)));
   run(`UPDATE courses SET title = ?, description = ?, pricing_type = ?, price_cents = ?, discount_pct = ?, theme_key = ?, subject_id = ?, grade_level_id = ?, branch_id = ? WHERE id = ?`,
     String(formData.get("title") ?? course.title), String(formData.get("description") ?? ""),
     String(formData.get("pricing_type") ?? course.pricing_type), Math.round(Number(formData.get("price") ?? 0) * 100), discountPct,
@@ -553,9 +553,9 @@ export async function saveProfileAction(formData: FormData) {
   const exists = get<any>(`SELECT user_id FROM teacher_profiles WHERE user_id = ?`, user.id);
   if (!exists) throw new AppError("ملف المدرس غير موجود", 404);
   const displayName = String(formData.get("displayName") ?? "").trim();
-  if (displayName.length < 3) redirect("/app/teacher/profile?error=" + encodeURIComponent("اكتب الاسم الظاهر — ٣ حروف على الأقل."));
+  if (displayName.length < 3) redirect("/app/teacher/profile?error=" + encodeURIComponent("اكتب الاسم الظاهر — 3 حروف على الأقل."));
   const years = Number(formData.get("years") ?? 0);
-  if (!Number.isFinite(years) || years < 0 || years > 60) redirect("/app/teacher/profile?error=" + encodeURIComponent("سنين الخبرة لازم تكون رقم بين ٠ و ٦٠."));
+  if (!Number.isFinite(years) || years < 0 || years > 60) redirect("/app/teacher/profile?error=" + encodeURIComponent("سنين الخبرة لازم تكون رقم بين 0 و 60."));
   run(`UPDATE teacher_profiles SET display_name = ?, headline = ?, bio = ?, governorate = ?, years_experience = ?, youtube_channel = ?, sample_video_url = ?, theme_key = ?, accent_color = ? WHERE user_id = ?`,
     String(formData.get("displayName") ?? ""), String(formData.get("headline") ?? ""), String(formData.get("bio") ?? ""),
     String(formData.get("governorate") ?? ""), Number(formData.get("years") ?? 0),

@@ -7,11 +7,11 @@ export function checkCourse(fd: FormData): FieldError[] {
   const errors: FieldError[] = [];
   const title = str(fd.get("title"));
   if (!title) errors.push({ field: "title", message: "اكتب اسم الكورس." });
-  else if (title.length < 3) errors.push({ field: "title", message: "اسم الكورس قصير — ٣ حروف على الأقل." });
-  else if (title.length > 120) errors.push({ field: "title", message: "اسم الكورس طويل — ١٢٠ حرف كحد أقصى." });
+  else if (title.length < 3) errors.push({ field: "title", message: "اسم الكورس قصير — 3 حروف على الأقل." });
+  else if (title.length > 120) errors.push({ field: "title", message: "اسم الكورس طويل — 120 حرف كحد أقصى." });
 
   const description = str(fd.get("description"));
-  if (description.length > 600) errors.push({ field: "description", message: "الوصف طويل — ٦٠٠ حرف كحد أقصى." });
+  if (description.length > 600) errors.push({ field: "description", message: "الوصف طويل — 600 حرف كحد أقصى." });
 
   const priceRaw = str(fd.get("price"));
   const price = Number(priceRaw || 0);
@@ -58,7 +58,7 @@ export function phoneError(raw: string): string | null {
   const v = normalizePhone(raw);
   if (!v) return "اكتب رقم الموبايل.";
   if (/[^0-9]/.test(v)) return "رقم الموبايل أرقام بس، من غير حروف.";
-  if (v.length !== 11) return "رقم الموبايل لازم يكون ١١ رقم.";
+  if (v.length !== 11) return "رقم الموبايل لازم يكون 11 رقم.";
   if (!v.startsWith("01")) return "رقم الموبايل لازم يبدأ بـ 01.";
   if (!"0125".includes(v[2])) return "بعد 01 لازم يكون 0 أو 1 أو 2 أو 5: 010 أو 011 أو 012 أو 015.";
   return null;
@@ -80,7 +80,7 @@ export function nameError(raw: string): string | null {
 export function passwordError(raw: string): string | null {
   const v = String(raw ?? "");
   if (!v) return "اكتب كلمة المرور.";
-  if (v.length < 8) return "كلمة المرور لازم تكون ٨ أحرف على الأقل.";
+  if (v.length < 8) return "كلمة المرور لازم تكون 8 أحرف على الأقل.";
   return null;
 }
 

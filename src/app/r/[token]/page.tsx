@@ -7,7 +7,7 @@ export const metadata = { title: "تقرير الطالب | نِلِمّها" };
 
 function fmt(d: string | null) {
   if (!d) return "—";
-  try { return new Date(d).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); }
+  try { return new Date(d).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" }); }
   catch { return String(d).slice(0, 10); }
 }
 
@@ -36,7 +36,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
             <span className="rpt-chip"><b>{data.watched}</b> من {data.total} محاضرات</span>
             <span className="rpt-chip"><b>{data.notPassed}</b> امتحان مش متعدّي</span>
             <span className="rpt-chip"><b>{data.missingHw}</b> واجب مش مسلَّم</span>
-            <span className="rpt-chip"><b>{data.avg !== null ? `${data.avg}٪` : "—"}</b> متوسط الدرجات</span>
+            <span className="rpt-chip"><b>{data.avg !== null ? `${data.avg}%` : "—"}</b> متوسط الدرجات</span>
           </div>
         </header>
       </article>

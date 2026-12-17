@@ -158,7 +158,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
                   </StyledSelect>
                 </label>
                 <label className="field"><span className="label">السعر (ج.م)</span><ArabicNumberInput name="price" defaultValue={Math.round(course.price_cents / 100)} /></label>
-                <label className="field"><span className="label">الخصم (٪ — من ٠ لـ ٩٩)</span>
+                <label className="field"><span className="label">الخصم (% — من 0 لـ 99)</span>
                   <ArabicNumberInput name="discount" defaultValue={course.discount_pct ?? 0} />
                   <span className="xs muted">{(() => { const pr = discountedPrice(course.price_cents, course.discount_pct); return pr.hasDiscount ? `الطالب بيدفع ${ar(pr.final)} جنيه بدل ${ar(pr.base)} جنيه` : "السعر النهائي بيتحسب من النسبة، مش بيتكتب."; })()}</span>
                 </label>
@@ -201,10 +201,10 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
             <form action={saveCourseSupportAction} className="form-grid-1" style={{ marginTop: 10 }}>
               <input type="hidden" name="courseId" value={course.id} />
               <label className="field"><span className="label">مواعيد الرد</span>
-                <input className="input" name="replyHours" defaultValue={support?.reply_hours ?? ""} placeholder="مثال: كل يوم من ٤ لـ ٩ مساءً" />
+                <input className="input" name="replyHours" defaultValue={support?.reply_hours ?? ""} placeholder="مثال: كل يوم من 4 لـ 9 مساءً" />
               </label>
               <label className="field"><span className="label">ملاحظة للطلاب</span>
-                <input className="input" name="replyNote" defaultValue={support?.reply_note ?? ""} placeholder="مثال: بنرد في خلال ٢٤ ساعة" />
+                <input className="input" name="replyNote" defaultValue={support?.reply_note ?? ""} placeholder="مثال: بنرد في خلال 24 ساعة" />
               </label>
               <label className="field"><span className="label">رقم واتساب للكورس (اختياري)</span>
                 <input className="input mono" name="whatsapp" defaultValue={support?.whatsapp ?? ""} placeholder="01xxxxxxxxx" />

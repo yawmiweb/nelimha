@@ -21,7 +21,7 @@ export default async function ResultsList() {
       <PageHead
         title="نتائجي"
         sub={rows.length
-          ? `${ar(graded.length)} محاولة مصححة · متوسط ${ar(avg)}٪`
+          ? `${ar(graded.length)} محاولة مصححة · متوسط ${ar(avg)}%`
           : "كل المحاولات والدرجات"}
       />
       {rows.length === 0 ? (

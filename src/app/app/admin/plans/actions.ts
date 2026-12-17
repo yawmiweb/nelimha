@@ -13,7 +13,7 @@ function back(msg: string, kind: "saved" | "error" = "saved"): never {
 function num(v: FormDataEntryValue | null): number | null {
   const s = String(v ?? "").trim();
   if (!s) return null;
-  const n = Number(s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))));
+  const n = Number(s.replace(/[٠-٩]/g, (d) => String("0123456789".indexOf(d))));
   return Number.isFinite(n) ? n : null;
 }
 
@@ -27,7 +27,7 @@ export async function savePlanAction(formData: FormData) {
   const courses = num(formData.get("courses"));
   const students = num(formData.get("students"));
   const isActive = formData.get("active") ? 1 : 0;
-  // الخصم نسبة مئوية بس، ومحصورة بين ٠ و٩٩ (١٠٠٪ معناها مجاني وله مسار تاني).
+  // الخصم نسبة مئوية بس، ومحصورة بين ٠ و٩٩ (١٠٠% معناها مجاني وله مسار تاني).
   const rawDiscount = num(formData.get("discount")) ?? 0;
   const discount = Math.min(99, Math.max(0, Math.round(rawDiscount)));
   const coverKey = String(formData.get("cover") ?? "none");

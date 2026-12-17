@@ -82,7 +82,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
             <p className="xs muted" style={{ marginTop: 4 }}>ارفع الصفحات صور أو PDF: كل صورة أو صفحة تتحول لسؤال مستقل بالترتيب، وبعدها تظبط الاختيارات والإجابة الصح.</p>
             <form action={uploadAssessmentPdfAction} className="row gap-8 wrap" style={{ marginTop: 10 }}>
               <input type="hidden" name="assessmentId" value={id} />
-              <FilePick name="file" accept="application/pdf" label="اختار ملف PDF" hint="PDF لحد ٦ ميجابايت" maxMb={6} required />
+              <FilePick name="file" accept="application/pdf" label="اختار ملف PDF" hint="PDF لحد 6 ميجابايت" maxMb={6} required />
               <SubmitButton className="btn btn-primary btn-sm" pendingText="جارٍ التحويل…">رفع PDF وتحويل الصفحات</SubmitButton>
             </form>
             <form action={uploadAssessmentImagesAction} className="stack gap-8" style={{ marginTop: 12 }}>

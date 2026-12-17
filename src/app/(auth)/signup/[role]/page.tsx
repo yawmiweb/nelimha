@@ -213,7 +213,7 @@ export default async function SignupRolePage({ params, searchParams }: { params:
             <PasswordField name="password" label="كلمة المرور" autoComplete="new-password" />
             <PasswordField name="password_confirm" label="تأكيد كلمة المرور" autoComplete="new-password" />
           </div>
-          <span className="field-hint">{kashida("٨ أحرف على الأقل.")}</span>
+          <span className="field-hint">{kashida("8 أحرف على الأقل.")}</span>
         </section>
 
         <SubmitButton className="btn btn-primary btn-lg btn-block" pendingText="بيتبعت…">{kashida("إرسال طلب إنشاء الحساب")}</SubmitButton>

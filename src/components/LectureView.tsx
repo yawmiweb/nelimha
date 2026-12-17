@@ -44,7 +44,7 @@ export function LectureView(props: LectureViewProps) {
   } = props;
   const href = (id: string) => (preview ? `/app/teacher/preview/lecture/${id}` : `/app/student/items/${id}`);
   const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
-  const ar = (n: number) => String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+  const ar = (n: number) => String(n).replace(/[0-9]/g, (d) => "0123456789"[Number(d)]);
 
   return (
     <div className="lec">

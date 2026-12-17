@@ -16,10 +16,26 @@ function isArabic(ch: string): boolean {
   return !!ch && ARABIC.test(ch);
 }
 
+/** اسم المنصة من غير تشكيل ولا مدّات — عشان يتقارن في أي كتابة. */
+const BRAND_CORE = "نلمها";
+function stripMarks(s: string): string {
+  return s.replace(/[\u064B-\u0652\u0670\u0640]/g, "");
+}
+
+/**
+ * اسم المنصة بيتقري غلط لو أخد مدّة («نِلِمّهـا» بتبان كلمة تانية)،
+ * فالكلمات اللي هي اسم المنصة بتخرج من الكشيدة زي ما هي. باقي النص زي ما هو.
+ */
+function isBrandWord(core: string): boolean {
+  const bare = stripMarks(core);
+  return bare.includes(BRAND_CORE) || bare.includes("نلمهما");
+}
+
 /** بيطوّل الكلمة الواحدة لو فيها زوج متصل. الكلمات القصيرة (حرفين) بتفضل زي ما هي. */
 export function kashidaWord(word: string): string {
   const chars = Array.from(word);
   if (chars.length < 3) return word;
+  if (isBrandWord(word)) return word;
   for (let i = chars.length - 2; i >= 0; i--) {
     if (isArabic(chars[i]) && isArabic(chars[i + 1]) && !NON_JOINING.has(chars[i])) {
       // أدوات التعريف: المدّة بعد لام «ال» قبل حرف مش متصل بتخلي الكلمة تبان مكسورة

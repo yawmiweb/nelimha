@@ -86,7 +86,7 @@ const ID_DOC_KINDS = ["pdf", "png", "jpg", "webp"];
 
 export function checkIdDocument(buf: Buffer) {
   if (buf.length === 0) throw new Error("الملف فاضي. اختار صورة المستند تاني.");
-  if (buf.length > ID_DOC_MAX_BYTES) throw new Error("حجم المستند أكبر من ٥ ميجابايت. صوّره بجودة أقل أو اضغطه PDF أصغر.");
+  if (buf.length > ID_DOC_MAX_BYTES) throw new Error("حجم المستند أكبر من 5 ميجابايت. صوّره بجودة أقل أو اضغطه PDF أصغر.");
   const kind = sniff(buf);
   if (!kind || !ID_DOC_KINDS.includes(kind)) {
     throw new Error("نوع المستند غير مدعوم. المسموح: صورة JPG أو PNG أو WebP، أو ملف PDF.");
@@ -96,7 +96,7 @@ export function checkIdDocument(buf: Buffer) {
 
 export async function readIdDocument(file: FormDataEntryValue | null): Promise<{ buf: Buffer; name: string } | null> {
   if (!file || typeof file === "string" || file.size === 0) return null;
-  if (file.size > ID_DOC_MAX_BYTES) throw new Error("حجم المستند أكبر من ٥ ميجابايت. صوّره بجودة أقل أو اضغطه PDF أصغر.");
+  if (file.size > ID_DOC_MAX_BYTES) throw new Error("حجم المستند أكبر من 5 ميجابايت. صوّره بجودة أقل أو اضغطه PDF أصغر.");
   const buf = Buffer.from(await file.arrayBuffer());
   checkIdDocument(buf);
   return { buf, name: file.name };

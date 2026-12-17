@@ -9,7 +9,7 @@ export function AvatarForm({ back, currentUrl }: { back: string; currentUrl?: st
       <span className="avatar-preview" aria-hidden={currentUrl ? undefined : true}>
         {currentUrl ? <img src={currentUrl} alt="" /> : <span className="xs muted">مفيش صورة</span>}
       </span>
-      <FilePick name="avatar" accept="image/png,image/jpeg,image/webp" label="اختار صورة" hint="PNG أو JPG أو WebP، لحد ٤ ميجا" maxMb={4} />
+      <FilePick name="avatar" accept="image/png,image/jpeg,image/webp" label="اختار صورة" hint="PNG أو JPG أو WebP، لحد 4 ميجا" maxMb={4} />
       <button className="btn btn-primary btn-sm" type="submit">حفظ الصورة</button>
     </form>
   );

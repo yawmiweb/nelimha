@@ -54,7 +54,7 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
                 <span className="plan-price">
                   <span className="plan-price-old">{ar(pr.base)} جنيه</span>
                   <span className="plan-price-now">{ar(pr.final)} جنيه</span>
-                  <span className="plan-chip">خصم {ar(pr.pct)}٪</span>
+                  <span className="plan-chip">خصم {ar(pr.pct)}%</span>
                 </span>
               );
             }
@@ -97,7 +97,7 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
                     <>
                       <span className="plan-price-old">{ar(price.base)} جنيه</span>
                       <span className="plan-price-now">{ar(price.final)} جنيه</span>
-                      <span className="plan-chip">خصم {ar(price.pct)}٪</span>
+                      <span className="plan-chip">خصم {ar(price.pct)}%</span>
                     </>
                   ) : (
                     <span className="plan-price-now">{price.base === 0 ? "مجانية" : `${ar(price.base)} جنيه`}</span>

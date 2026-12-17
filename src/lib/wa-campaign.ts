@@ -318,9 +318,9 @@ export function closingNote(d: { watched: number; total: number; behind: number;
   else if (d.behind > 0) parts.push(`متأخر في ${d.behind} محاضرة، ولو ظبط يومين في الأسبوع هيلحق بسهولة.`);
   else parts.push("ماشي مع المحاضرات في وقتها، وده أهم حاجة.");
   if (d.avg !== null) {
-    if (d.avg >= 85) parts.push(`ومستواه في الامتحانات عالي (${d.avg}٪)، فالمطلوب منه يحافظ على المستوى.`);
-    else if (d.avg >= 60) parts.push(`ومستواه في الامتحانات متوسط (${d.avg}٪)، فمحتاج مراجعة أكتر بعد كل محاضرة.`);
-    else parts.push(`ومستواه في الامتحانات ضعيف (${d.avg}٪)، فمحتاج متابعة قريبة وحل واجبات أكتر.`);
+    if (d.avg >= 85) parts.push(`ومستواه في الامتحانات عالي (${d.avg}%)، فالمطلوب منه يحافظ على المستوى.`);
+    else if (d.avg >= 60) parts.push(`ومستواه في الامتحانات متوسط (${d.avg}%)، فمحتاج مراجعة أكتر بعد كل محاضرة.`);
+    else parts.push(`ومستواه في الامتحانات ضعيف (${d.avg}%)، فمحتاج متابعة قريبة وحل واجبات أكتر.`);
   } else {
     parts.push("لسه مفيش امتحان متصحح يقيس مستواه.");
   }
@@ -371,11 +371,11 @@ export function buildCampaign(ownerId: string, kind: OwnerKind, cfg: CampaignCon
       student_name: String(s.full_name ?? "").split(" ")[0],
       course_name: course?.title ?? null,
       lecture_name: lec?.title ?? null,
-      lecture_date: lec?.date ? new Date(lec.date).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" }) : null,
+      lecture_date: lec?.date ? new Date(lec.date).toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }) : null,
       last_exam: prog.last_exam,
       behind_lectures: prog.behind_count ? `${prog.behind_count} محاضرات` : null,
       missing_homework: null,
-      progress_percent: `${Math.round((prog.watched / (lectures.length || 1)) * 100)}٪`,
+      progress_percent: `${Math.round((prog.watched / (lectures.length || 1)) * 100)}%`,
       report_link: `${process.env.APP_BASE_URL ?? "https://nelimha.onrender.com"}/r/${token}`,
       teacher_name: ownerName,
       platform_name: "نِلِمّها",

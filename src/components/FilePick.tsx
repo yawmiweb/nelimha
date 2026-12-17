@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 
 function arDigits(s: string) {
-  return s.replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+  return s.replace(/[0-9]/g, (d) => "0123456789"[Number(d)]);
 }
 
 /** اختيار ملف بواجهتنا: زرار عربي + اسم الملف، بدل الأزرار الإنجليزية الافتراضية للمتصفح. */

@@ -88,7 +88,7 @@ export function CourseCard({ course }: { course: any }) {
               <span className="plan-price">
                 <span className="plan-price-old">{ar(price.base)} جنيه</span>
                 <span className="plan-price-now">{ar(price.final)} جنيه</span>
-                <span className="plan-chip">خصم {ar(price.pct)}٪</span>
+                <span className="plan-chip">خصم {ar(price.pct)}%</span>
               </span>
             ) : <Money cents={course.price_cents} free={false} />}
           </span>

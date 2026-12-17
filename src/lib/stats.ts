@@ -10,9 +10,9 @@ import { ar } from "./format";
 export type PeriodKey = "7" | "30" | "90" | "all";
 
 export const PERIOD_OPTIONS: { key: PeriodKey; label: string }[] = [
-  { key: "7", label: "٧ أيام" },
-  { key: "30", label: "٣٠ يوم" },
-  { key: "90", label: "٩٠ يوم" },
+  { key: "7", label: "7 أيام" },
+  { key: "30", label: "30 يوم" },
+  { key: "90", label: "90 يوم" },
   { key: "all", label: "من البداية" },
 ];
 
@@ -21,7 +21,7 @@ export function parsePeriod(raw?: string): PeriodKey {
 }
 
 const DAY = 864e5;
-const AR_NUM: Record<PeriodKey, string> = { "7": "٧", "30": "٣٠", "90": "٩٠", all: "" };
+const AR_NUM: Record<PeriodKey, string> = { "7": "7", "30": "30", "90": "90", all: "" };
 
 export type Period = { key: PeriodKey; from: string | null; label: string; rangeLabel: string };
 
@@ -98,7 +98,7 @@ export type StatsPayload = {
 
 // أرقام عربية-هندية زي باقي المنصة (كانت مفروضة لاتينية بالـ-u-nu-latn)
 const num = (n: number) => ar(n);
-const score = (avg: number | null | undefined) => (avg == null ? "—" : `${ar(Math.round(Number(avg)))}٪`);
+const score = (avg: number | null | undefined) => (avg == null ? "—" : `${ar(Math.round(Number(avg)))}%`);
 
 /* ===== جوهر الحساب لأي نطاق ===== */
 
@@ -296,7 +296,7 @@ export function teacherStats(userId: string, key: PeriodKey): StatsPayload {
       { label: "طلبات مستنية", value: num(agg.pendingOrders), hint: "إثبات دفع محتاج مراجعة", href: "/app/teacher/orders", icon: "clock" },
       { label: "كورسات منشورة", value: `${num(published)} / ${num(courses.length)}`, hint: "منشور من الإجمالي", href: "/app/teacher/courses", icon: "course" },
       { label: "دروس اتشاهدت", value: num(agg.views), hint: `${p.label}`, icon: "play" },
-      { label: "طلاب محتاجين متابعة", value: num(atRisk), hint: "متوسطهم أقل من ٦٠٪", href: "/app/teacher/students?seg=behind", icon: "alert" },
+      { label: "طلاب محتاجين متابعة", value: num(atRisk), hint: "متوسطهم أقل من 60%", href: "/app/teacher/students?seg=behind", icon: "alert" },
     ],
     series: [
       { title: "واجبات مستلمة", unit: "تسليم", bars: toSeries(agg.attemptDays, key), total: agg.attempts },

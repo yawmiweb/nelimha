@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 // أرقام عربية-هندية زي باقي المنصة، والعلامة نفسها صغيرة وشفافة
-const arDigits = (v: string) => String(v).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+const arDigits = (v: string) => String(v).replace(/[0-9]/g, (d) => "0123456789"[Number(d)]);
 import { EyeOff, ShieldAlert } from "lucide-react";
 
 /**
