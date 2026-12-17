@@ -72,6 +72,29 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
 
   const lectureCount = tree.reduce((n: number, u: any) => n + u.lectures.length, 0);
 
+  // أول عنصر مفتوح لسه ما خلصش: عليه شارة «كمّل من هنا».
+  const firstOpenLeaf = (nodes: any[]): any => {
+    for (const n of nodes) {
+      if (n.locked) continue;
+      if (n.type === "section") {
+        const c = firstOpenLeaf(n.children ?? []);
+        if (c) return c;
+        continue;
+      }
+      if (!n.done) return n;
+    }
+    return null;
+  };
+  let nextItemId: string | null = null;
+  let nextLectureId: string | null = null;
+  for (const u of tree) {
+    for (const l of u.lectures) {
+      const leaf = firstOpenLeaf(lectureTree(l.id, user.id));
+      if (leaf) { nextItemId = leaf.content_item_id ?? null; nextLectureId = l.id; break; }
+    }
+    if (nextItemId) break;
+  }
+
   return (
     <div className="page crs">
       {sp.error ? <div style={{ marginBottom: 12 }}><Alert tone="warn">{sp.error}</Alert></div> : null}
@@ -121,7 +144,7 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
                   );
                 }
                 return (
-                  <details key={l.id} className="lec-acc">
+                  <details key={l.id} className="lec-acc" open={l.id === nextLectureId ? true : undefined}>
                     <summary className="lec-acc-head">
                       <span className="lec-acc-text">
                         <span className="lec-acc-title">{l.title}</span>
@@ -129,11 +152,12 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
                         {l.summary && !lecLock ? <LectureDesc text={l.summary} /> : null}
                       </span>
                       {lecLock ? <span className="lec-lock" title={lecLock}><Lock size={13} /> مقفولة</span> : null}
+                      {l.id === nextLectureId && !lecLock ? <span className="nrow-next lec-next">كمّل من هنا</span> : null}
                       <ChevronDown size={16} className="lec-acc-chev" />
                     </summary>
 
                     <div className="lec-acc-body">
-                      <NodeRows nodes={lectureTree(l.id, user.id)} />
+                      <NodeRows nodes={lectureTree(l.id, user.id)} nextId={nextItemId} />
                     </div>
                   </details>
                 );

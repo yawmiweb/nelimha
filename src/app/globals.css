@@ -3134,3 +3134,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .d-chips-scroll { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-inline-end: 18px; }
 .d-chips-scroll::-webkit-scrollbar { display: none; }
 .d-chips-scroll > * { flex: 0 0 auto; }
+/* v42 — شارة «كمّل من هنا» على أول عنصر مفتوح مش مخلص */
+.nrow-next { font-size: 10.5px; font-weight: 800; color: #fff; background: var(--primary); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.lec-next { margin-inline-start: 6px; }

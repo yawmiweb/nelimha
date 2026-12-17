@@ -46,7 +46,7 @@ function metaText(n: LNode, dur: string | null) {
   return bits.join(" · ");
 }
 
-export function NodeRows({ nodes, depth = 0, currentId }: { nodes: LNode[]; depth?: number; currentId?: string | null }) {
+export function NodeRows({ nodes, depth = 0, currentId, nextId }: { nodes: LNode[]; depth?: number; currentId?: string | null; nextId?: string | null }) {
   return (
     <div className={`nrows${depth > 0 ? " nrows-sub" : ""}`}>
       {nodes.map((n) => {
@@ -64,6 +64,7 @@ export function NodeRows({ nodes, depth = 0, currentId }: { nodes: LNode[]; dept
                 </span>
               </span>
               <span className="nrow-side">
+                {nextId && n.content_item_id === nextId ? <span className="nrow-next">كمّل من هنا</span> : null}
                 {currentId && n.content_item_id === currentId ? <span className="nrow-now">إنت هنا</span> : null}
                 {n.done ? <Check size={13} className="nrow-done" /> : null}
                 {isSection ? <ChevronDown size={14} className="nrow-chev" />
@@ -76,7 +77,7 @@ export function NodeRows({ nodes, depth = 0, currentId }: { nodes: LNode[]; dept
             </summary>
             <div className="nrow-body">
               {isSection ? (
-                n.children.length ? <NodeRows nodes={n.children} depth={depth + 1} currentId={currentId} />
+                n.children.length ? <NodeRows nodes={n.children} depth={depth + 1} currentId={currentId} nextId={nextId} />
                   : <p className="nrow-empty">القسم ده لسه فاضي.</p>
               ) : n.locked ? (
                 <p className="nrow-lockednote"><Lock size={12} /> {n.reason}</p>
