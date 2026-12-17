@@ -9,61 +9,82 @@ export type CoverVariant = "store" | "discover" | "home" | "wallet" | "support" 
 const ART: Record<CoverVariant, React.ReactNode> = {
   store: (
     <g>
-      <rect x="14" y="46" width="46" height="70" rx="8" fill="#fff" opacity=".92" />
-      <rect x="66" y="30" width="46" height="86" rx="8" fill="#F9E3D5" />
-      <rect x="118" y="58" width="46" height="58" rx="8" fill="#fff" opacity=".72" />
-      <rect x="24" y="58" width="26" height="4" rx="2" fill="#8859FF" opacity=".55" />
-      <rect x="76" y="44" width="26" height="4" rx="2" fill="#8859FF" opacity=".45" />
-      <rect x="128" y="70" width="26" height="4" rx="2" fill="#8859FF" opacity=".4" />
+      <ellipse cx="100" cy="127" rx="66" ry="9" fill="#241640" opacity=".22" />
+      <rect x="30" y="34" width="64" height="88" rx="10" fill="#fff" opacity=".16" transform="rotate(-9 62 78)" />
+      <rect x="112" y="30" width="60" height="92" rx="10" fill="#fff" opacity=".12" transform="rotate(8 142 76)" />
+      <rect x="46" y="26" width="70" height="96" rx="12" fill="#fff" opacity=".95" />
+      <rect x="58" y="40" width="46" height="6" rx="3" fill="#8859FF" opacity=".5" />
+      <rect x="58" y="54" width="34" height="6" rx="3" fill="#8859FF" opacity=".3" />
+      <rect x="58" y="76" width="46" height="30" rx="8" fill="#F9E3D5" />
+      <rect x="106" y="60" width="52" height="62" rx="11" fill="#fff" opacity=".9" />
+      <rect x="116" y="72" width="32" height="6" rx="3" fill="#8859FF" opacity=".45" />
+      <rect x="116" y="86" width="22" height="6" rx="3" fill="#8859FF" opacity=".28" />
+      <circle cx="132" cy="106" r="8" fill="#8859FF" opacity=".55" />
     </g>
   ),
   discover: (
     <g>
-      <circle cx="96" cy="80" r="44" fill="#fff" opacity=".18" />
-      <circle cx="86" cy="70" r="26" fill="none" stroke="#fff" strokeWidth="7" />
-      <rect x="106" y="90" width="26" height="9" rx="4.5" transform="rotate(45 106 90)" fill="#F9E3D5" />
-      <rect x="24" y="112" width="70" height="20" rx="10" fill="#fff" opacity=".85" />
-      <rect x="104" y="112" width="46" height="20" rx="10" fill="#fff" opacity=".55" />
+      <ellipse cx="100" cy="127" rx="62" ry="9" fill="#241640" opacity=".22" />
+      <circle cx="104" cy="66" r="52" fill="#fff" opacity=".12" />
+      <circle cx="86" cy="58" r="34" fill="none" stroke="#fff" strokeWidth="10" opacity=".95" />
+      <rect x="110" y="82" width="34" height="11" rx="5.5" transform="rotate(42 110 82)" fill="#F9E3D5" />
+      <rect x="30" y="96" width="74" height="24" rx="12" fill="#fff" opacity=".85" />
+      <rect x="112" y="96" width="50" height="24" rx="12" fill="#fff" opacity=".5" />
+      <circle cx="146" cy="38" r="12" fill="#F9E3D5" opacity=".7" />
     </g>
   ),
   home: (
     <g>
-      <rect x="88" y="18" width="26" height="26" rx="7" fill="#F9E3D5" />
-      <path d="M101 44 V62 M101 62 H58 M101 62 H146" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".85" />
-      <rect x="36" y="62" width="44" height="26" rx="7" fill="#fff" opacity=".9" />
-      <rect x="124" y="62" width="44" height="26" rx="7" fill="#fff" opacity=".9" />
-      <rect x="46" y="96" width="24" height="20" rx="6" fill="#fff" opacity=".6" />
-      <rect x="134" y="96" width="24" height="20" rx="6" fill="#fff" opacity=".6" />
+      <ellipse cx="100" cy="127" rx="64" ry="9" fill="#241640" opacity=".22" />
+      <rect x="70" y="10" width="60" height="34" rx="9" fill="#fff" opacity=".16" />
+      <path d="M100 44 V66 M100 66 H44 M100 66 H156" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity=".9" />
+      <rect x="24" y="60" width="46" height="34" rx="9" fill="#fff" opacity=".18" />
+      <rect x="130" y="60" width="46" height="34" rx="9" fill="#fff" opacity=".18" />
+      <rect x="70" y="8" width="60" height="34" rx="9" fill="#F9E3D5" />
+      <rect x="28" y="60" width="46" height="34" rx="9" fill="#fff" opacity=".92" />
+      <rect x="126" y="60" width="46" height="34" rx="9" fill="#fff" opacity=".92" />
+      <rect x="42" y="96" width="26" height="24" rx="7" fill="#fff" opacity=".7" />
+      <rect x="132" y="96" width="26" height="24" rx="7" fill="#fff" opacity=".7" />
+      <rect x="80" y="18" width="40" height="5" rx="2.5" fill="#8859FF" opacity=".45" />
     </g>
   ),
   wallet: (
     <g>
-      <rect x="26" y="44" width="128" height="76" rx="16" fill="#fff" opacity=".92" />
-      <rect x="26" y="62" width="128" height="14" fill="#8859FF" opacity=".22" />
-      <rect x="108" y="80" width="46" height="30" rx="10" fill="#F9E3D5" />
-      <circle cx="131" cy="95" r="7" fill="#8859FF" opacity=".7" />
-      <circle cx="72" cy="98" r="16" fill="#8859FF" opacity=".2" />
+      <ellipse cx="100" cy="127" rx="64" ry="9" fill="#241640" opacity=".22" />
+      <rect x="34" y="30" width="132" height="82" rx="16" fill="#fff" opacity=".14" transform="rotate(-5 100 71)" />
+      <rect x="26" y="40" width="140" height="80" rx="17" fill="#fff" opacity=".95" />
+      <rect x="26" y="58" width="140" height="15" fill="#8859FF" opacity=".22" />
+      <rect x="112" y="78" width="52" height="32" rx="11" fill="#F9E3D5" />
+      <circle cx="138" cy="94" r="8" fill="#8859FF" opacity=".7" />
+      <rect x="42" y="82" width="34" height="6" rx="3" fill="#8859FF" opacity=".3" />
+      <rect x="42" y="96" width="24" height="6" rx="3" fill="#8859FF" opacity=".2" />
+      <circle cx="70" cy="102" r="16" fill="#8859FF" opacity=".16" />
     </g>
   ),
   support: (
     <g>
-      <rect x="20" y="40" width="98" height="60" rx="18" fill="#fff" opacity=".94" />
-      <rect x="98" y="78" width="72" height="46" rx="16" fill="#F9E3D5" />
-      <circle cx="44" cy="70" r="4" fill="#8859FF" opacity=".6" />
-      <circle cx="60" cy="70" r="4" fill="#8859FF" opacity=".45" />
-      <circle cx="76" cy="70" r="4" fill="#8859FF" opacity=".3" />
-      <rect x="112" y="94" width="44" height="5" rx="2.5" fill="#8859FF" opacity=".35" />
-      <rect x="112" y="106" width="28" height="5" rx="2.5" fill="#8859FF" opacity=".25" />
+      <ellipse cx="100" cy="127" rx="62" ry="9" fill="#241640" opacity=".22" />
+      <rect x="34" y="20" width="86" height="56" rx="16" fill="#fff" opacity=".14" />
+      <rect x="24" y="34" width="104" height="62" rx="18" fill="#fff" opacity=".95" />
+      <rect x="88" y="82" width="76" height="46" rx="16" fill="#F9E3D5" />
+      <circle cx="50" cy="62" r="5" fill="#8859FF" opacity=".6" />
+      <circle cx="68" cy="62" r="5" fill="#8859FF" opacity=".45" />
+      <circle cx="86" cy="62" r="5" fill="#8859FF" opacity=".3" />
+      <rect x="102" y="98" width="46" height="6" rx="3" fill="#8859FF" opacity=".4" />
+      <rect x="102" y="110" width="30" height="6" rx="3" fill="#8859FF" opacity=".28" />
     </g>
   ),
   teacher: (
     <g>
-      <rect x="22" y="30" width="112" height="76" rx="12" fill="#fff" opacity=".94" />
-      <rect x="36" y="46" width="56" height="5" rx="2.5" fill="#8859FF" opacity=".45" />
-      <rect x="36" y="60" width="74" height="5" rx="2.5" fill="#8859FF" opacity=".3" />
-      <rect x="36" y="74" width="40" height="5" rx="2.5" fill="#8859FF" opacity=".2" />
-      <circle cx="132" cy="96" r="18" fill="#F9E3D5" />
-      <circle cx="158" cy="96" r="18" fill="#fff" opacity=".75" />
+      <ellipse cx="100" cy="127" rx="64" ry="9" fill="#241640" opacity=".22" />
+      <rect x="24" y="22" width="122" height="84" rx="13" fill="#fff" opacity=".14" transform="rotate(-4 85 64)" />
+      <rect x="18" y="26" width="124" height="84" rx="13" fill="#fff" opacity=".95" />
+      <rect x="34" y="44" width="60" height="6" rx="3" fill="#8859FF" opacity=".5" />
+      <rect x="34" y="60" width="80" height="6" rx="3" fill="#8859FF" opacity=".32" />
+      <rect x="34" y="76" width="44" height="6" rx="3" fill="#8859FF" opacity=".2" />
+      <circle cx="132" cy="94" r="22" fill="#F9E3D5" />
+      <circle cx="162" cy="94" r="22" fill="#fff" opacity=".8" />
+      <circle cx="132" cy="88" r="7" fill="#8859FF" opacity=".55" />
     </g>
   ),
 };

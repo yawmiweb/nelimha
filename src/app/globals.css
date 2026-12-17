@@ -2565,9 +2565,9 @@ button.tree-link:hover { background: #fff; }
 
 /* v53 — أغلفة المنصة: عائلة واحدة، رسمة لكل صفحة */
 .pcover {
-  position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 200px;
-  align-items: center; gap: 18px; padding: 26px 28px; border-radius: 24px;
-  background: linear-gradient(135deg, #6a3fd6 0%, #8859FF 58%, #a97bff 100%);
+  position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 32%);
+  align-items: center; gap: 26px; padding: 26px 28px; border-radius: 24px;
+  background: linear-gradient(112deg, #6338cf 0%, #8250fa 46%, #a97bff 100%);
   color: #fff; box-shadow: 0 18px 40px rgba(106, 63, 214, .22);
 }
 .pcover::after {
@@ -2583,11 +2583,16 @@ button.tree-link:hover { background: #fff; }
   padding: 9px 18px; border-radius: 999px; text-decoration: none; box-shadow: 0 6px 16px rgba(20,14,32,.16);
 }
 .pcover-cta:hover { background: #F9E3D5; color: #4a2bb0; }
-.pcover-art { width: 200px; height: 140px; justify-self: end; }
-.pcover.is-compact { padding: 18px 20px; grid-template-columns: minmax(0, 1fr) 140px; }
-.pcover.is-compact .pcover-art { width: 140px; height: 98px; }
+.pcover::before {
+  content: ""; position: absolute; inset-inline-end: -70px; top: 50%; transform: translateY(-50%);
+  width: 340px; height: 340px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,.26), rgba(255,255,255,0) 66%);
+}
+.pcover-art { width: 100%; max-width: 300px; height: auto; justify-self: center; filter: drop-shadow(0 12px 20px rgba(26,14,58,.26)); }
+.pcover.is-compact { padding: 18px 20px; grid-template-columns: minmax(0, 1fr) minmax(120px, 26%); }
+.pcover.is-compact .pcover-art { max-width: 170px; }
 @media (max-width: 640px) {
   .pcover { grid-template-columns: minmax(0, 1fr); padding: 20px; gap: 12px; border-radius: 20px; }
-  .pcover-art { width: 100%; height: 96px; justify-self: start; }
+  .pcover-art { width: min(78%, 260px); height: auto; justify-self: center; order: 2; }
   .pcover-title { font-size: 1.12rem; }
 }
