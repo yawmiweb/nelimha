@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Alert, Empty, PageHead, StatusBadge } from "@/components/ui";
+import { Alert, Empty, PageHead } from "@/components/ui";
 import { PlatformCover } from "@/components/PlatformCover";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireUser } from "@/lib/access";
@@ -39,13 +39,13 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
     <div className="page" style={{ maxWidth: 900 }}>
       <PageHead
         title="الدعم"
-        sub={totalUnread > 0 ? `${ar(totalUnread)} رسالة جديدة مستنياك` : "محادثاتك مع فريق نِلِمّها ومع مدرسينك"}
+        sub="عندك مشكلة؟ ابعتلنا"
       />
       <div style={{ marginBottom: 16 }}><PlatformCover variant="support" compact /></div>
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
 
       <section className="card">
-        <div className="card-head"><h3>محادثاتي</h3><span className="xs muted">{ar(tickets.length)}</span></div>
+        <div className="card-head"><h3>محادثاتي</h3>{totalUnread > 0 ? <span className="chat-unread">{ar(totalUnread)}</span> : null}</div>
         <div className="card-body stack gap-8">
           {tickets.length === 0 ? (
             <Empty title="مفيش محادثات لسه" hint="افتح محادثة لو عندك مشكلة أو سؤال." icon={<LifeBuoy size={20} />} />
@@ -67,7 +67,6 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
                 </span>
                 <span className="chat-row-end">
                   {n > 0 ? <span className="chat-unread">{ar(n)}</span> : null}
-                  <StatusBadge value={t.status} />
                 </span>
               </Link>
             );

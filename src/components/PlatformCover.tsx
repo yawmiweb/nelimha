@@ -151,7 +151,7 @@ const COPY: Record<CoverVariant, { title: string; line: string; cta: string; hre
   discover: { title: "اكتشف كورسات", line: "اختار كورسك وابدأ من أول درس", cta: "شوف الكورسات", href: "/courses" },
   home: { title: "كل محتواك في شجرة واحدة", line: "مجلدات وعناصر جوه بعضها، بترتيبك", cta: "افتح كورساتي", href: "/app/student/courses" },
   wallet: { title: "محفظتك", line: "اشحن، اشترك، وتابع كل جنيه", cta: "اشحن المحفظة", href: "/app/student/wallet" },
-  support: { title: "الدعم معاك", line: "ابعت تذكرتك ورد عليك في نفس المكان", cta: "افتح تذكرة", href: "/app/support" },
+  support: { title: "الدعم معاك", line: "ابعت رسالتك وهنرد عليك هنا", cta: "افتح تذكرة", href: "/app/support" },
   teacher: { title: "صفحتك كمدرس", line: "كورساتك، طلابك، وسمعتك", cta: "شوف صفحتك", href: "/app/teacher" },
   teachers: { title: "المدرسين", line: "اختار مدرسك وشوف كورساته", cta: "شوف المدرسين", href: "/teachers" },
   plans: { title: "الخطط", line: "خطة على مقاسك تفتح كورساتك", cta: "شوف الخطط", href: "/app/student/subscribe" },
