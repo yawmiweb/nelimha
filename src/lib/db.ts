@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 
 /**
  * قاعدة البيانات على Turso عبر HTTP، والقراءة والكتابة كلها بتروح للسحابة على طول.
@@ -47,16 +48,27 @@ function pipeline(statements: { sql: string; params: any[] }[]): RemoteResult[] 
       { type: "close" },
     ],
   });
-  const out = execFileSync(
-    "curl",
-    [
-      "-sS", "--max-time", "15", "-X", "POST", `${URL_BASE}/v2/pipeline`,
-      "-H", `Authorization: Bearer ${TOKEN}`,
-      "-H", "Content-Type: application/json",
-      "--data-binary", body,
-    ],
-    { maxBuffer: 64 * 1024 * 1024 }
-  ).toString();
+  // لينكس بيرفض أي وسيط سطر أوامر أكبر من ١٢٨ كيلوبايت، فتمرير جسم كبير
+  // كوسيط كان بيفشل من غير ما حد ياخد باله (وبالتالي أي ملف أكبر من ~٩٦ كيلو
+  // ما كانش بيتخزن في قاعدة البيانات أصلًا). بنكتب الجسم في ملف ونقراه من هناك.
+  const big = Buffer.byteLength(body) > 60000;
+  const tmp = big ? path.join(os.tmpdir(), `nelimha-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.json`) : null;
+  let out = "";
+  try {
+    if (tmp) fs.writeFileSync(tmp, body);
+    out = execFileSync(
+      "curl",
+      [
+        "-sS", "--max-time", big ? "90" : "15", "-X", "POST", `${URL_BASE}/v2/pipeline`,
+        "-H", `Authorization: Bearer ${TOKEN}`,
+        "-H", "Content-Type: application/json",
+        "--data-binary", tmp ? `@${tmp}` : body,
+      ],
+      { maxBuffer: 64 * 1024 * 1024 }
+    ).toString();
+  } finally {
+    if (tmp) { try { fs.unlinkSync(tmp); } catch {} }
+  }
   let parsed: any;
   try {
     parsed = JSON.parse(out);
