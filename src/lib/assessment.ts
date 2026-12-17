@@ -89,7 +89,7 @@ export function ingestPdfAsQuestions(versionId: string, assetId: string): { crea
   const skipped: number[] = [];
   const pages = allPages.filter((_, i) => {
     const ratio = ink[i];
-    if (ratio !== undefined && ratio < 0.0008) { skipped.push(i + 1); return false; }
+    if (ratio !== undefined && ratio < 0.004) { skipped.push(i + 1); return false; }
     return true;
   });
   const existing = questionsOf(versionId);
