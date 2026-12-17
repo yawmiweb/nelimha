@@ -97,7 +97,7 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
                   {t.reference ? ` · ${t.reference}` : ""}
                   <span className="xs muted" style={{ display: "block" }}>{fmtDate(String(t.created_at))}</span>
                 </span>
-                <span className="small strong" style={{ color: Number(t.amount_cents) >= 0 ? "#1F8A4C" : "#9B3A2A" }}>
+                <span className="small strong" style={{ color: Number(t.amount_cents) >= 0 ? "var(--pos)" : "var(--neg)" }}>
                   {Number(t.amount_cents) >= 0 ? "+" : "−"}{ar(Math.round(Math.abs(Number(t.amount_cents)) / 100))} ج.م
                 </span>
               </div>

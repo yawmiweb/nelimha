@@ -16,6 +16,8 @@
   --line: #e8ede8;
   --line-2: #d7e0d8;
   --primary: #1c6b50;
+  --pos: #1F8A4C;
+  --neg: #9B3A2A;
   --primary-600: #15583f;
   --primary-soft: #eaf4ee;
   --accent: #d8f27b;
@@ -2754,3 +2756,17 @@ html[data-theme="dark"] .ccard-price,
 html[data-theme="dark"] .ccard-price .money,
 html[data-theme="dark"] .ccard-price span { color: var(--primary); }
 html[data-theme="dark"] .st-trend.down { color: #ff9b95; }
+/* أخضر/أحمر الحالات على أسطح غامقة */
+html[data-theme="dark"] { --pos: #5fd39b; --neg: #ff9b95; }
+html[data-theme="dark"] .rpt-list li.ok svg,
+html[data-theme="dark"] .rpt-table td.ok,
+html[data-theme="dark"] .rpt-cell.ok .v,
+html[data-theme="dark"] .nrow-done { color: var(--pos); }
+html[data-theme="dark"] .rpt-table td.miss,
+html[data-theme="dark"] .rpt-cell.miss .v,
+html[data-theme="dark"] .rpt-items li.miss .rpt-pill,
+html[data-theme="dark"] .itm-lock,
+html[data-theme="dark"] .nrow-reason,
+html[data-theme="dark"] .nrow-lockednote,
+html[data-theme="dark"] .nrow-empty { color: var(--neg); }
+html[data-theme="dark"] .rpt-items li.ok .rpt-dot { background: var(--pos); }
