@@ -8,7 +8,7 @@ import { getSessionUser } from "@/lib/auth";
 import { get, all } from "@/lib/db";
 import { isEnrolled } from "@/lib/access";
 import { courseTree } from "@/lib/content";
-import { money } from "@/lib/format";
+import { money, discountedPrice, ar } from "@/lib/format";
 
 export default async function CoursePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -102,7 +102,19 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
             <div className="card card-pad">
               <div className="row between">
                 <span className="muted small">سعر الكورس</span>
-                <span style={{ fontSize: "1.4rem", fontWeight: 800 }}>{course.price_cents === 0 ? "مجاني" : money(course.price_cents)}</span>
+                {(() => {
+                  const pr = discountedPrice(Number(course.price_cents ?? 0), course.discount_pct);
+                  if (pr.hasDiscount) {
+                    return (
+                      <span className="plan-price">
+                        <span className="plan-price-old">{ar(pr.base)} جنيه</span>
+                        <span className="plan-price-now">{ar(pr.final)} جنيه</span>
+                        <span className="plan-chip">خصم {ar(pr.pct)}٪</span>
+                      </span>
+                    );
+                  }
+                  return <span style={{ fontSize: "1.4rem", fontWeight: 800 }}>{course.price_cents === 0 ? "مجاني" : money(course.price_cents)}</span>;
+                })()}
               </div>
               <div className="divider" />
               <Link href={cta.href} className="btn btn-primary btn-lg btn-block">{cta.label}</Link>

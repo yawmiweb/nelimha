@@ -25,6 +25,7 @@ export async function requireRoles(roles: Role[], next = "/app"): Promise<Sessio
 export interface CourseRow {
   id: string; title: string; teacher_user_id: string; academy_user_id: string | null;
   status: string; price_cents: number; pricing_type: string; subject_id: string | null;
+  discount_pct: number;
   grade_level_id: string | null; education_system_id: string | null; branch_id: string | null;
   academic_year_id: string | null; description: string; slug: string | null; theme_key: string;
   cover_svg: string | null; created_at: string; published_at: string | null;

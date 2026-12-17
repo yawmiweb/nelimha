@@ -10,7 +10,7 @@ import {
   addLectureAction, addUnitAction, createCourseAssessmentAction, deleteLectureAction, toggleCoursePublishAction,
   toggleLecturePublishAction, updateCourseAction, manualUnlockAction, saveCourseSupportAction,
 } from "../../actions";
-import { countN, fmtDateTime, fmtRelative, money } from "@/lib/format";
+import { ar, countN, discountedPrice, fmtDateTime, fmtRelative, money } from "@/lib/format";
 import { ExternalLink } from "lucide-react";
 import { StyledSelect } from "@/components/StyledSelect";
 import { planAllows, readOnlyBlock } from "@/lib/plans";
@@ -157,6 +157,10 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
                   </StyledSelect>
                 </label>
                 <label className="field"><span className="label">السعر (ج.م)</span><input className="input" name="price" type="number" min={0} defaultValue={Math.round(course.price_cents / 100)} /></label>
+                <label className="field"><span className="label">الخصم (٪ — من ٠ لـ ٩٩)</span>
+                  <input className="input" name="discount" type="number" min={0} max={99} defaultValue={course.discount_pct ?? 0} />
+                  <span className="xs muted">{(() => { const pr = discountedPrice(course.price_cents, course.discount_pct); return pr.hasDiscount ? `الطالب بيدفع ${ar(pr.final)} جنيه بدل ${ar(pr.base)} جنيه` : "السعر النهائي بيتحسب من النسبة، مش بيتكتب."; })()}</span>
+                </label>
                 {planAllows(course.teacher_user_id, "course_colors") ? (
                   <label className="field"><span className="label">قالب الصفحة</span>
                     <StyledSelect className="select" name="theme_key" defaultValue={course.theme_key}>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Money } from "./ui";
+import { ar, discountedPrice } from "@/lib/format";
 import { planAllows } from "@/lib/plans";
 
 const PALETTES = [
@@ -51,6 +52,7 @@ export function CourseCard({ course }: { course: any }) {
   const verified = course.teacher_user_id ? planAllows(String(course.teacher_user_id), "verified_badge") : false;
   const initials = String(teacher).split(" ").filter(Boolean).slice(0, 2).map((w: string) => w.charAt(0)).join("");
   const free = course.pricing_type === "free" || Number(course.price_cents ?? 0) === 0;
+  const price = discountedPrice(Number(course.price_cents ?? 0), course.discount_pct);
   const seed = hash(String(course.id));
   const index = hash(String(course.subject_id ?? course.title ?? "x")) % PALETTES.length;
   const cohort = course.year_label ?? "";
@@ -82,7 +84,13 @@ export function CourseCard({ course }: { course: any }) {
         </div>
         <div className="ccard-foot">
           <span className="ccard-price">
-            {free ? "مجاني" : <Money cents={course.price_cents} free={false} />}
+            {free ? "مجاني" : price.hasDiscount ? (
+              <span className="plan-price">
+                <span className="plan-price-old">{ar(price.base)} جنيه</span>
+                <span className="plan-price-now">{ar(price.final)} جنيه</span>
+                <span className="plan-chip">خصم {ar(price.pct)}٪</span>
+              </span>
+            ) : <Money cents={course.price_cents} free={false} />}
           </span>
           <span className="ccard-cta">تفاصيل الكورس</span>
         </div>

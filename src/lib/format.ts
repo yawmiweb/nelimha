@@ -112,3 +112,16 @@ export function count(n: number, forms: CountForms) {
 export function countN(n: number, noun: keyof typeof COUNTED) {
   return count(n, COUNTED[noun]);
 }
+
+/**
+ * خصم بنسبة مئوية بس، والسعر بيتحسب. التقريب لتحت لعدد صحيح من الجنيهات
+ * عشان الطالب ما يدفعش أكتر من النسبة، والمعروض هو اللي بيتحاسب عليه.
+ * ٠٪ = مفيش خصم. النسبة محصورة لحد ٩٩ (١٠٠٪ = مجاني وله مساره).
+ */
+export function discountedPrice(cents: number, pct?: number | null) {
+  const base = Math.max(0, Math.round(Number(cents ?? 0) / 100));
+  const p = Math.min(99, Math.max(0, Math.round(Number(pct ?? 0))));
+  if (!p || base === 0) return { base, final: base, pct: 0, hasDiscount: false };
+  const final = Math.max(0, Math.floor((base * (100 - p)) / 100));
+  return { base, final, pct: p, hasDiscount: final < base };
+}

@@ -64,9 +64,11 @@ export async function updateCourseAction(formData: FormData) {
   const course = courseOrThrow(courseId);
   assertCourseManager(user, course, "manage");
   { const ro = readOnlyBlock(course.teacher_user_id, course.id); if (ro) redirect(`/app/teacher/courses?error=${encodeURIComponent(ro)}`); }
-  run(`UPDATE courses SET title = ?, description = ?, pricing_type = ?, price_cents = ?, theme_key = ?, subject_id = ?, grade_level_id = ?, branch_id = ? WHERE id = ?`,
+  // الخصم نسبة مئوية بس (٠–٩٩)، والسعر النهائي بيتحسب مش بيتكتب.
+  const discountPct = Math.min(99, Math.max(0, Math.round(Number(String(formData.get("discount") ?? "0").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))) || 0)));
+  run(`UPDATE courses SET title = ?, description = ?, pricing_type = ?, price_cents = ?, discount_pct = ?, theme_key = ?, subject_id = ?, grade_level_id = ?, branch_id = ? WHERE id = ?`,
     String(formData.get("title") ?? course.title), String(formData.get("description") ?? ""),
-    String(formData.get("pricing_type") ?? course.pricing_type), Math.round(Number(formData.get("price") ?? 0) * 100),
+    String(formData.get("pricing_type") ?? course.pricing_type), Math.round(Number(formData.get("price") ?? 0) * 100), discountPct,
     String(formData.get("theme_key") ?? course.theme_key), String(formData.get("subject_id") ?? "") || null,
     String(formData.get("grade_id") ?? "") || null, String(formData.get("branch_id") ?? "") || null, courseId);
   audit(user.id, "course.update", "course", courseId, {});
