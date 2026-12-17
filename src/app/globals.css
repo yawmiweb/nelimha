@@ -2112,6 +2112,8 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
   .pp-btn { width: 44px; height: 44px; }
   .pp-pill { height: 34px; padding: 0 8px; }
   .pp-vol-btn { display: none; }
+  /* وضع عريض مالوش معنى على الموبايل — بنشيله علشان كل أزرار التحكم تفضل في صف واحد بـ44px */
+  .pp-wide-btn { display: none; }
   .pp-time { font-size: .72rem; }
   .pp-cover-btn { width: 58px; height: 58px; }
 }

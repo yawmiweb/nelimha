@@ -319,7 +319,7 @@ export function PlatformPlayer({
             ) : null}
           </div>
 
-          <button type="button" className="pp-btn" onClick={() => setWide((w) => !w)} aria-label={wide ? "وضع عادي" : "وضع عريض"}>
+          <button type="button" className="pp-btn pp-wide-btn" onClick={() => setWide((w) => !w)} aria-label={wide ? "وضع عادي" : "وضع عريض"}>
             <RectangleHorizontal size={18} />
           </button>
           <button type="button" className="pp-btn" onClick={() => void toggleFull()} aria-label={full ? "خروج من ملء الشاشة" : "ملء الشاشة"}>
