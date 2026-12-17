@@ -161,7 +161,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
         <div className="row between gap-8 wrap">
           <div>
             <div className="strong">{title}</div>
-            <div className="xs muted">السؤال {index + 1} من {questions.length} · أُجيب {answeredCount}</div>
+            <div className="xs muted">السؤال {index + 1} من {questions.length} · جاوبت {answeredCount}</div>
           </div>
           <div className="row gap-8">
             {timeText ? <span className={`badge ${left !== null && left < 120 ? "badge-danger" : "badge-warn"}`}><Timer size={12} /> {timeText}</span> : null}
@@ -215,7 +215,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
           <button type="button" className="btn btn-outline" onClick={() => go(index - 1)} disabled={index === 0}>
             <ChevronRight size={16} /> السابق
           </button>
-          <span className="xs muted">أُجيب {answeredCount} من {questions.length}</span>
+          <span className="xs muted">جاوبت {answeredCount} من {questions.length}</span>
           {index < questions.length - 1 ? (
             <button type="button" className="btn btn-primary" onClick={() => go(index + 1)}>
               التالي <ChevronLeft size={16} />
@@ -238,7 +238,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
             <button className="btn btn-ghost btn-sm" onClick={() => setConfirmOpen(false)}><X size={16} /></button>
           </div>
           <p className="small muted" style={{ marginTop: 6 }}>
-            أُجبت على {answeredCount} من {questions.length}. فيه {questions.length - answeredCount} سؤال بدون إجابة.
+            جاوبت {answeredCount} من {questions.length}. فيه {questions.length - answeredCount} سؤال بدون إجابة.
             بعد التسليم تُثبَّت المحاولة ولا يمكن تعديلها.
           </p>
           <div className="row gap-8" style={{ marginTop: 10 }}>

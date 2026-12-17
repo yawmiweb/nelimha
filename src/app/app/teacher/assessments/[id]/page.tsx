@@ -19,7 +19,7 @@ import { DateField } from "@/components/DateField";
 
 const KEYS = [["a", "أ"], ["b", "ب"], ["c", "ج"], ["d", "د"]];
 
-export default async function AssessmentEditor({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string; published?: string }> }) {
+export default async function AssessmentEditor({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string; published?: string; skipped?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
   const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], `/app/teacher/assessments/${id}`);
@@ -56,6 +56,13 @@ export default async function AssessmentEditor({ params, searchParams }: { param
       />
       {sp.published ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم نشر التقييم. الطلاب يمكنهم الحل الآن.</Alert></div> : null}
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ.</Alert></div> : null}
+      {sp.skipped ? (
+        <div style={{ marginBottom: 14 }}>
+          <Alert tone="warn">
+            الصفحات {sp.skipped.split(",").map((n) => `س${ar(Number(n))}`).join("، ")} طلعت فاضية ومش مقروءة عندنا، فاتخطّت ومسجّلناش أسئلة منها. جرّب تصدّر الملف من المتصفح أو الصق نصها.
+          </Alert>
+        </div>
+      ) : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
 
       <div className="grid-kpi" style={{ marginBottom: 14 }}>

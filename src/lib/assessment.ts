@@ -1,5 +1,5 @@
 import { all, get, id, nowIso, run, tx } from "./db";
-import { renderPdfPages } from "./media";
+import { pdfPageInk, renderPdfPages } from "./media";
 import { awardPoints, notify } from "./system";
 import { ar } from "./format";
 
@@ -78,11 +78,20 @@ export function createAssessment(opts: {
 }
 
 /** رفع PDF: كل صفحة تصبح سؤالًا مستقلًا مرتبطًا بصورتها */
-export function ingestPdfAsQuestions(versionId: string, assetId: string): number {
+export function ingestPdfAsQuestions(versionId: string, assetId: string): { created: number; skipped: number[] } {
   const asset = get<any>(`SELECT * FROM media_assets WHERE id = ?`, assetId);
   if (!asset) throw new Error("ملف PDF غير موجود.");
-  const pages = renderPdfPages(asset, "question");
-  if (pages.length === 0) throw new Error("لم يتم استخراج أي صفحة من الملف.");
+  const allPages = renderPdfPages(asset, "question");
+  if (allPages.length === 0) throw new Error("لم يتم استخراج أي صفحة من الملف.");
+  // الصفحة اللي مطلعش فيها أي حبر = الصفحة مش مقروءة عندنا (خط مش مدعوم غالبًا).
+  // مش بنسجّل سؤال بصورة بيضاء، وبنقول للمدرس أنهي صفحة اتخطت.
+  const ink = pdfPageInk(asset);
+  const skipped: number[] = [];
+  const pages = allPages.filter((_, i) => {
+    const ratio = ink[i];
+    if (ratio !== undefined && ratio < 0.0008) { skipped.push(i + 1); return false; }
+    return true;
+  });
   const existing = questionsOf(versionId);
   let position = existing.length;
   tx(() => {
@@ -96,7 +105,7 @@ export function ingestPdfAsQuestions(versionId: string, assetId: string): number
         id("qpg"), qid, page.id, idx + 1, 0);
     });
   });
-  return pages.length;
+  return { created: pages.length, skipped };
 }
 
 export function addBlankQuestion(versionId: string, opts: { assetId?: string | null; stem?: string; type?: string } = {}) {

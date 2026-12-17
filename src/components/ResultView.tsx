@@ -24,21 +24,25 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
 
   return (
     <div className="stack gap-16">
-      <div className="card card-pad" style={{ background: !showScore ? "linear-gradient(135deg,#4c4463,#6b6285)" : passed ? "linear-gradient(135deg,#6a3fd6,#8859FF)" : "linear-gradient(135deg,#7a3b12,#b06a25)", color: "#fff", border: 0 }}>
+      <div className="card card-pad res-hero" style={{ background: "var(--card)", border: "1px solid color-mix(in srgb, var(--role, var(--primary)) 34%, var(--line))", boxShadow: "0 8px 22px rgba(28,20,60,.06)" }}>
         <div className="row between wrap gap-12">
           <div>
-            <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>{assessment.kind === "exam" ? "امتحان" : assessment.kind === "homework" ? "واجب" : "تدريب"}</span>
-            <h2 style={{ color: "#fff", marginTop: 8 }}>{assessment.title}</h2>
-            <p className="small" style={{ opacity: .9, marginTop: 4 }}>{fmtDateTime(attempt.submitted_at ?? attempt.started_at)} · محاولة {ar(attempt.attempt_no)}</p>
+            <span className="badge" style={{ background: "color-mix(in srgb, var(--role, var(--primary)) 12%, transparent)", color: "var(--role, var(--primary))" }}>{assessment.kind === "exam" ? "امتحان" : assessment.kind === "homework" ? "واجب" : "تدريب"}</span>
+            <h2 style={{ marginTop: 8 }}>{assessment.title}</h2>
+            <p className="small muted" style={{ marginTop: 4 }}>{fmtDateTime(attempt.submitted_at ?? attempt.started_at)} · محاولة {ar(attempt.attempt_no)}</p>
           </div>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: "2.4rem", fontWeight: 900, lineHeight: 1 }}>
+            <div style={{ fontSize: "2.4rem", fontWeight: 900, lineHeight: 1, color: "var(--role, var(--primary))" }}>
               {showScore ? <span dir="ltr">{`${ar(Math.round(attempt.score))} / ${ar(Math.round(attempt.max_score))}`}</span> : "—"}
             </div>
-            <div className="small" style={{ opacity: .9 }}>{scoreHint}</div>
+            <div style={{ marginTop: 6 }}>
+              {showScore
+                ? <span className={`badge ${passed ? "badge-success" : "badge-warn"}`}>{pct(percent)} · {passed ? "ناجح" : "يحتاج مراجعة"}</span>
+                : <span className="small muted">{scoreHint}</span>}
+            </div>
           </div>
         </div>
-        <div className="row gap-12 wrap small" style={{ marginTop: 14, opacity: .95 }}>
+        <div className="row gap-12 wrap small muted" style={{ marginTop: 14 }}>
           {showAnalysis ? (
             <>
               <span className="row gap-6"><CheckCircle2 size={15} /> {ar(attempt.correct_count)} صحيحة</span>

@@ -466,10 +466,14 @@ export async function uploadAssessmentPdfAction(formData: FormData) {
   const asset = await saveUpload(formData.get("file") as File | null, { ownerId: user.id, policy: "course", courseId: assessment.course_id });
   if (!asset) redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("ارفع ملف PDF")}`);
   if (asset!.kind !== "pdf") redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("الملف لازم يكون PDF")}`);
-  const count = ingestPdfAsQuestions(assessment.current_version_id, asset!.id);
-  audit(user.id, "assessment.pdf_ingest", "assessment", assessmentId, { pages: count });
+  const res = ingestPdfAsQuestions(assessment.current_version_id, asset!.id);
+  audit(user.id, "assessment.pdf_ingest", "assessment", assessmentId, { pages: res.created, skipped: res.skipped });
   revalidatePath(`/app/teacher/assessments/${assessmentId}`);
-  redirect(`/app/teacher/assessments/${assessmentId}?saved=${count}`);
+  if (res.created === 0) {
+    redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("الملف ده مش بيتقرأ عندنا، جرّب تصدّره من المتصفح أو الصق النص.")}`);
+  }
+  const q = res.skipped.length ? `&skipped=${res.skipped.join(",")}` : "";
+  redirect(`/app/teacher/assessments/${assessmentId}?saved=${res.created}${q}`);
 }
 
 /** صور متعددة مرة واحدة: كل صورة تبقى سؤال في التقييم بالترتيب. */
@@ -486,7 +490,7 @@ export async function uploadAssessmentImagesAction(formData: FormData) {
     const isPdf = /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name);
     const asset = await saveUpload(f, { ownerId: user.id, policy: "course", courseId: assessment.course_id });
     if (!asset) continue;
-    if (isPdf) { made += ingestPdfAsQuestions(assessment.current_version_id, asset.id); continue; }
+    if (isPdf) { made += ingestPdfAsQuestions(assessment.current_version_id, asset.id).created; continue; }
     addBlankQuestion(assessment.current_version_id, { assetId: asset.id });
     made += 1;
   }

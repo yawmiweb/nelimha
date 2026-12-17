@@ -151,6 +151,48 @@ export function ensureLocalFile(asset: AssetRow): string {
 }
 
 /** يحول صفحات PDF إلى صور PNG ويحفظ كل صفحة كأصل مستقل */
+
+/** نسبة البكسلات الغامقة في صفحة PGM — بنستخدمها عشان نعرف الصفحة فاضية ولا فيها محتوى. */
+function pgmInkRatio(buf: Buffer): number {
+  let pos = 0;
+  const tokens: string[] = [];
+  const isSpace = (c: number) => c === 32 || c === 9 || c === 10 || c === 13;
+  while (tokens.length < 4 && pos < buf.length) {
+    while (pos < buf.length && isSpace(buf[pos])) pos++;
+    if (buf[pos] === 35) { while (pos < buf.length && buf[pos] !== 10) pos++; continue; }
+    let t = "";
+    while (pos < buf.length && !isSpace(buf[pos])) { t += String.fromCharCode(buf[pos]); pos++; }
+    if (t) tokens.push(t);
+  }
+  pos += 1;
+  const w = Number(tokens[1] ?? 0), h = Number(tokens[2] ?? 0);
+  const data = buf.subarray(pos, pos + w * h);
+  if (!data.length) return 0;
+  let dark = 0;
+  for (let i = 0; i < data.length; i++) if (data[i] < 245) dark += 1;
+  return dark / data.length;
+}
+
+/** بترجّع نسبة الحبر لكل صفحة في الملف (0 = صفحة بيضاء تمامًا). */
+export function pdfPageInk(asset: AssetRow): number[] {
+  const sourcePath = ensureLocalFile(asset);
+  const tmpDir = path.join(UPLOAD_DIR, "renders", `${asset.id}-ink`);
+  fs.mkdirSync(tmpDir, { recursive: true });
+  try {
+    execFileSync("pdftoppm", ["-gray", "-r", "50", "-f", "1", "-l", "60", sourcePath, path.join(tmpDir, "p")], { stdio: "ignore" });
+  } catch {
+    return [];
+  }
+  const files = fs.readdirSync(tmpDir).filter((f) => f.endsWith(".pgm")).sort((a, b) => {
+    const na = Number(a.match(/(\d+)/)?.[1] ?? 0);
+    const nb = Number(b.match(/(\d+)/)?.[1] ?? 0);
+    return na - nb;
+  });
+  const ratios = files.map((f) => pgmInkRatio(fs.readFileSync(path.join(tmpDir, f))));
+  try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
+  return ratios;
+}
+
 export function renderPdfPages(asset: AssetRow, policy = "question"): AssetRow[] {
   // بعد إعادة النشر الملف الأصلي مش على القرص، فبننزّله من التخزين الدائم الأول.
   const sourcePath = ensureLocalFile(asset);
