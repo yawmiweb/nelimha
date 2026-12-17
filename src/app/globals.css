@@ -3137,3 +3137,9 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 /* v42 — شارة «كمّل من هنا» على أول عنصر مفتوح مش مخلص */
 .nrow-next { font-size: 10.5px; font-weight: 800; color: #fff; background: var(--primary); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
 .lec-next { margin-inline-start: 6px; }
+/* v43 — السعر القديم المشطوب كان بيتسحق جوّه صندوق السعر (nowrap + overflow).
+   الصندوق بقى بيلف، والسعر القديم والجديد على سطر واحد. */
+.ccard-price { overflow: visible; text-overflow: clip; white-space: normal; }
+.ccard-price .plan-price { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 6px; height: auto; }
+.ccard-price .plan-price-old { font-size: .7rem; font-weight: 700; color: var(--muted); line-height: 1.5; }
+.ccard-price .plan-price-now { font-size: .85rem; font-weight: 900; }
