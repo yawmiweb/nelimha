@@ -509,11 +509,12 @@ function ensureLatinDigits() {
     ["freelancer_specialties", "name_ar"], ["freelancer_specialties", "group_ar"],
     ["wa_presets", "name"], ["wa_campaigns", "title"], ["wa_campaigns", "message_body"],
   ];
-  for (const [table, col] of targets) {
-    try {
-      run(`UPDATE ${table} SET ${col} = ${expr(col)} WHERE ${col} GLOB '*[٠-٩٪]*'`);
-    } catch {}
-  }
+  // كل التحديثات في رحلة واحدة لقاعدة البيانات (pipeline)، مش استعلام لكل عمود.
+  const stmts = targets.map(([table, col]) => ({
+    sql: `UPDATE ${table} SET ${col} = ${expr(col)} WHERE ${col} GLOB '*[\u0660-\u0669\u066A]*'`,
+    params: [],
+  }));
+  try { pipeline(stmts); } catch {}
   try {
     run(`INSERT INTO app_settings (key, value) VALUES ('digits.latin_v2', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, nowIso());
   } catch {}
