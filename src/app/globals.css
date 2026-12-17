@@ -3062,3 +3062,4 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .lec-acc-body .nrow.is-locked { background: var(--surface); }
 .lec-acc-empty .lec-acc-head { cursor: default; }
 .lec-acc-empty .lec-acc-hint { color: var(--muted); }
+@media (max-width: 640px) { .lec-acc-empty .lec-acc-hint { display: block; } }

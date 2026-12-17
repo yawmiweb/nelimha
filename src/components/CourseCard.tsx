@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Money } from "./ui";
-import { ar, discountedPrice } from "@/lib/format";
+import { ar, discountedPrice, shortGrade } from "@/lib/format";
 import { planAllows } from "@/lib/plans";
 
 const PALETTES = [
@@ -70,7 +70,7 @@ export function CourseCard({ course }: { course: any }) {
       <div className="ccard-body">
         <div className="ccard-top">
           {course.subject_name ? <span className="ccard-subject">{course.subject_name}</span> : null}
-          {course.grade_name ? <span className="ccard-grade">{course.grade_name}</span> : null}
+          {course.grade_name ? <span className="ccard-grade">{shortGrade(course.grade_name)}</span> : null}
         </div>
         <h3 className="ccard-title">
           {course.title}

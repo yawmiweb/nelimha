@@ -7,7 +7,7 @@ import { lectureTree } from "@/lib/nodes";
 import { PageHead, Progress, StatusBadge, pl } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { createTicketAction } from "@/app/app/student/actions";
-import { fmtRelative, pct } from "@/lib/format";
+import { fmtRelative, pct, shortGrade } from "@/lib/format";
 import { canAccessCourseContent, coursePermissions, getCourseRow, requireUser } from "@/lib/access";
 import { buildAccessContext, courseTree, evaluateRule, getRule } from "@/lib/content";
 import { courseProgress } from "@/lib/student";
@@ -76,7 +76,7 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
       <header className="crs-head">
         <div className="crs-head-main">
           <span className="crs-eyebrow">
-            {[meta?.subject_name, meta?.grade_name].filter(Boolean).join(" · ")}
+            {[meta?.subject_name, shortGrade(meta?.grade_name)].filter(Boolean).join(" · ")}
           </span>
           <h1 className="crs-title">{course.title}</h1>
           <div className="crs-meta">

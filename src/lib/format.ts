@@ -144,3 +144,17 @@ export function discountedPrice(cents: number, pct?: number | null) {
   const final = Math.max(0, Math.floor((base * (100 - p)) / 100));
   return { base, final, pct: p, hasDiscount: final < base };
 }
+
+/**
+ * الاسم القصير للصف — للرؤوس والكروت الضيقة بس.
+ * «الصف الثالث الثانوي (الثانوية العامة)» → «الثالث الثانوي».
+ * الاسم الكامل بيفضل في البروفايل والفلاتر وصفحات الإدارة.
+ */
+export function shortGrade(name?: string | null) {
+  if (!name) return "";
+  return String(name)
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/^\s*الصف\s+/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}

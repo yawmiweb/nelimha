@@ -3,7 +3,7 @@ import { BookOpen } from "lucide-react";
 import { PageHead, Progress, Empty } from "@/components/ui";
 import { requireUser } from "@/lib/access";
 import { courseProgress, enrolledCourses } from "@/lib/student";
-import { ar, fmtDate } from "@/lib/format";
+import { ar, fmtDate, shortGrade } from "@/lib/format";
 import { CourseCover } from "@/components/CourseCover";
 
 export default async function MyCourses() {
@@ -20,14 +20,14 @@ export default async function MyCourses() {
             const p = courseProgress(user.id, c.id);
             return (
               <Link key={c.id} href={`/app/student/courses/${c.id}`} className="crs-card">
-                <CourseCover subject={c.subject_name} title={c.title} grade={c.grade_name} />
+                <CourseCover subject={c.subject_name} title={c.title} grade={shortGrade(c.grade_name)} />
                 <div className="crs-card-body">
                 <div className="row between">
                   <span className="xs muted">{c.subject_name}</span>
                   {p.total > 0 ? <span className="crs-pct">{ar(p.percent)}%</span> : null}
                 </div>
                 <h3 style={{ fontSize: "1rem" }}>{c.title}</h3>
-                <p className="xs muted">{c.teacher_display} · {c.grade_name}</p>
+                <p className="xs muted">{c.teacher_display} · {shortGrade(c.grade_name)}</p>
                 <div className="stack gap-4" style={{ marginTop: 6 }}>
                   <div className="row between xs muted">
                     <span>التقدم</span>
