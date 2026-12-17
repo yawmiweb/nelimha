@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireUser } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { optinFor } from "@/lib/whatsapp-store";
+import { fmtDate } from "@/lib/format";
 import { saveMyPrefsAction } from "@/app/app/settings/actions";
 import { setOptinAction } from "@/app/app/whatsapp/actions";
 
@@ -79,7 +80,7 @@ export async function SettingsScreen({ saved, error }: { saved?: boolean; error?
             {profile?.grade_name ? (
               <div className="kv-row"><span className="small muted">النظام والصف</span><span className="small">{profile.system_name} · {profile.grade_name}</span></div>
             ) : null}
-            <div className="kv-row"><span className="small muted">تاريخ الانضمام</span><span className="small mono">{String(me?.created_at ?? "").slice(0, 10)}</span></div>
+            <div className="kv-row"><span className="small muted">تاريخ الانضمام</span><span className="small">{fmtDate(me?.created_at)}</span></div>
           </div>
           <p className="xs muted" style={{ marginTop: 12 }}>لتغيير رقم الهاتف أو البيانات الدراسية افتح تذكرة دعم — التعديل يحتاج تحققًا.</p>
         </div>
