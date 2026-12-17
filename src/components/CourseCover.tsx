@@ -13,14 +13,12 @@ const SUBJECT_TONE: { match: RegExp; from: string; to: string; ink: string }[] =
   { match: /تاريخ|جغراف|فلسف|اجتماع/, from: "#5A3A12", to: "#B98A3C", ink: "#FFFFFF" },
 ];
 
-export function CourseCover({ subject, title, grade, className = "" }: {
-  subject?: string | null; title: string; grade?: string | null; className?: string;
+export function CourseCover({ subject, grade, className = "" }: {
+  subject?: string | null; title?: string; grade?: string | null; className?: string;
 }) {
   const tone = SUBJECT_TONE.find((t) => t.match.test(String(subject ?? ""))) ?? { from: "#2B2320", to: "#6B3FE0", ink: "#FFFFFF" };
-  const mark = String(subject ?? title).trim().charAt(0) || "ن";
   return (
     <div className={`crs-cover ${className}`} style={{ background: `linear-gradient(135deg, ${tone.from}, ${tone.to})` }} aria-hidden="true">
-      <span className="crs-cover-mark">{mark}</span>
       <span className="crs-cover-subject">{kashida(String(subject ?? "كورس"))}</span>
       {grade ? <span className="crs-cover-grade">{grade}</span> : null}
     </div>

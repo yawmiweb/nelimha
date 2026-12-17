@@ -23,7 +23,7 @@ export default async function MyCourses() {
                 <CourseCover subject={c.subject_name} title={c.title} grade={c.grade_name} />
                 <div className="crs-card-body">
                 <div className="row between">
-                  <span className="badge badge-brand">{c.subject_name}</span>
+                  <span className="xs muted">{c.subject_name}</span>
                   {p.total > 0 ? <span className="crs-pct">{ar(p.percent)}٪</span> : null}
                 </div>
                 <h3 style={{ fontSize: "1rem" }}>{c.title}</h3>
