@@ -164,7 +164,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
             <div className="row between wrap gap-8">
               <h3 style={{ fontSize: "1rem" }}>إعدادات التقييم</h3>
               <span className="save-strip">
-                <span>آخر حفظ: {version?.settings_saved_at ? fmtRelative(version.settings_saved_at) : "لسه محصلش"}</span>
+                <span>{`آخر حفظ: ${version?.settings_saved_at ? fmtRelative(version.settings_saved_at) : "لسه محصلش"}`}</span>
               </span>
             </div>
             <p className="xs muted" style={{ marginTop: 4 }}>كل إعداد هنا بيغيّر اللي الطالب يشوفه في المحاولة الجاية على طول.</p>
@@ -172,7 +172,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
             <div className="soft-panel row between wrap gap-8" style={{ marginTop: 12 }}>
               <span className="row gap-8">
                 <StatusBadge value={assessment.status} />
-                <span className="small">{assessment.status === "published" ? "الطلاب المشتركين بيسيبوا يحلّوا دلوقتي." : "مسودة — مش ظاهر للطلاب."}</span>
+                <span className="small">{assessment.status === "published" ? "الطلاب بيحلوه دلوقتي." : "مسودة — مش ظاهر للطلاب."}</span>
               </span>
               <form action={assessment.status === "published" ? unpublishAssessmentAction : publishAssessmentAction}>
                 <input type="hidden" name="assessmentId" value={id} />
