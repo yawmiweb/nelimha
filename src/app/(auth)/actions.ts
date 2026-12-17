@@ -196,7 +196,11 @@ export async function signupAction(formData: FormData) {
   if (role === "academy") add("academy_name", requiredError(academyName, "اسم الأكاديمية"));
   if (Object.keys(errors).length) redirect(errsUrl(back, errors));
 
-  if (get<any>(`SELECT id FROM users WHERE phone = ? OR (email <> '' AND email = ?)`, phone, email)) {
+  // فحص التكرار على استعلامين صريحين بدل شرط OR واحد: الطالب اللي لسه بيتسجل
+  // مالوش بريد غالبًا، والشرط القديم كان بيرجّع تكرار وهمي ويمنع التسجيل.
+  const dupPhone = get<{ id: string }>(`SELECT id FROM users WHERE phone = ? LIMIT 1`, phone);
+  const dupEmail = email ? get<{ id: string }>(`SELECT id FROM users WHERE email = ? LIMIT 1`, email) : undefined;
+  if (dupPhone || dupEmail) {
     redirect(errsUrl(back, { phone: "يوجد حساب مسجل بنفس الرقم أو البريد." }));
   }
 
