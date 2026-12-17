@@ -64,6 +64,7 @@ CREATE TABLE IF NOT EXISTS media_assets (
   original_name TEXT,
   page_count INTEGER,
   parent_asset_id TEXT REFERENCES media_assets(id),
+  storage_key TEXT,                          -- مسار الملف في التخزين الدائم (B2)؛ NULL للملفات القديمة على القرص
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_assets_owner ON media_assets(owner_user_id);
