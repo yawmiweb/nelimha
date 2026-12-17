@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, FileText, Lock } from "lucide-react";
 import { Alert } from "@/components/ui";
 import { WatchPlayer } from "@/components/WatchPlayer";
+import { detectSource } from "@/components/playerAdapters";
 import { PdfViewer } from "@/components/PdfViewer";
 import { NodeRows } from "@/components/NodeRows";
 import { Protected } from "@/components/Protect";
@@ -78,12 +79,12 @@ export function LectureView(props: LectureViewProps) {
         <div className="lec-stage">
           {item.type === "video_youtube" ? (
             <Protected watermark={watermark} label="الفيديو محمي" note={false}>
-              <WatchPlayer youtubeId={payload.video_id} title="" start={completion?.position_sec ?? 0} courseId={course.id} nodeId={item.id} />
+              <WatchPlayer source={payload.video_id ? { kind: "youtube", videoId: String(payload.video_id) } : detectSource({ url: payload.url })} title="" start={completion?.position_sec ?? 0} courseId={course.id} nodeId={item.id} />
             </Protected>
           ) : null}
           {item.type === "video_file" ? (
             <Protected watermark={watermark} label="الفيديو محمي" note={false}>
-              <WatchPlayer src={`/api/files/${item.media_asset_id}`} title="" start={completion?.position_sec ?? 0} courseId={course.id} nodeId={item.id} />
+              <WatchPlayer source={{ kind: "file", src: `/api/files/${item.media_asset_id}` }} title="" start={completion?.position_sec ?? 0} courseId={course.id} nodeId={item.id} />
             </Protected>
           ) : null}
           {item.type === "pdf" || item.type === "analysis_file" ? (() => {

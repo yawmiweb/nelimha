@@ -3,10 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Maximize2, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from "lucide-react";
 import { saveNodePositionAction } from "@/app/app/student/actions";
-
-declare global {
-  interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void }
-}
+import { createAdapter, sourceKey, type AdapterCaps, type PlayerAdapter, type PlayerSource } from "@/components/playerAdapters";
 
 function arDigits(s: string) {
   return s.replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
@@ -20,13 +17,17 @@ function clock(sec: number) {
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
 
+/**
+ * مشغل واحد لكل صفحات المنصة. المصدر (يوتيوب / درايف / ملف عندنا) بيتحدد في
+ * playerAdapters، وكل حاجة هنا — الكنترولات، شريط التقدم، استكمال المكان،
+ * العنوان — شغالة فوق المحوّل من غير ما تعرف الفيديو مستضاف فين.
+ */
 export function WatchPlayer({
-  youtubeId, src, title, start, courseId, nodeId, autoplay = false,
-}: { youtubeId?: string | null; src?: string | null; title: string; start: number; courseId: string; nodeId: string; autoplay?: boolean }) {
+  source, title = "", start, courseId, nodeId, autoplay = false,
+}: { source: PlayerSource | null; title?: string; start: number; courseId: string; nodeId: string; autoplay?: boolean }) {
   const host = useRef<HTMLDivElement | null>(null);
-  const video = useRef<HTMLVideoElement | null>(null);
   const frame = useRef<HTMLDivElement | null>(null);
-  const player = useRef<any>(null);
+  const adapter = useRef<PlayerAdapter | null>(null);
   const last = useRef(0);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(start || 0);
@@ -34,6 +35,7 @@ export function WatchPlayer({
   const [muted, setMuted] = useState(autoplay);
   const [speed, setSpeed] = useState(1);
   const [ready, setReady] = useState(false);
+  const [caps, setCaps] = useState<AdapterCaps>({ time: true, rate: true, seek: true, mute: true });
 
   const save = useCallback((seconds: number) => {
     const s = Math.max(0, Math.floor(seconds));
@@ -42,90 +44,44 @@ export function WatchPlayer({
     try { void saveNodePositionAction(courseId, nodeId, s); } catch {}
   }, [courseId, nodeId]);
 
-  // يوتيوب: بنشيل كل كنترولاته وبنرسم بتاعتنا
-  useEffect(() => {
-    if (!youtubeId || !host.current) return;
-    let timer: any = null;
-    const boot = () => {
-      player.current = new window.YT.Player(host.current, {
-        videoId: youtubeId,
-        playerVars: {
-          controls: 0, modestbranding: 1, rel: 0, iv_load_policy: 3, disablekb: 1, fs: 0,
-          playsinline: 1, autoplay: autoplay ? 1 : 0, mute: autoplay ? 1 : 0,
-          start: Math.max(0, Math.floor(start)),
-        },
-        events: {
-          onReady: (e: any) => {
-            setReady(true);
-            setDur(e.target.getDuration?.() ?? 0);
-            if (start > 2) e.target.seekTo(start, true);
-          },
-          onStateChange: (e: any) => {
-            const s = e.target.getPlayerState?.();
-            setPlaying(s === 1);
-            if (s === 1) setDur(e.target.getDuration?.() ?? 0);
-            if (s === 0) save(e.target.getDuration?.() ?? 0);
-          },
-        },
-      });
-      timer = setInterval(() => {
-        const p = player.current;
-        if (!p?.getCurrentTime) return;
-        const t = p.getCurrentTime();
-        setTime(t);
-        if (p.getPlayerState?.() === 1) save(t);
-      }, 1000);
-    };
-    if (window.YT?.Player) boot();
-    else {
-      const prev = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => { prev?.(); boot(); };
-      if (!document.getElementById("yt-iframe-api")) {
-        const s = document.createElement("script");
-        s.id = "yt-iframe-api";
-        s.src = "https://www.youtube.com/iframe_api";
-        document.head.appendChild(s);
-      }
-    }
-    return () => { if (timer) clearInterval(timer); try { player.current?.destroy?.(); } catch {} player.current = null; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [youtubeId]);
+  const key = sourceKey(source);
 
-  // التعتيم لما الصفحة تتخفي: بنوقف التشغيل من الـ API بدل ما نغطي الـ iframe
   useEffect(() => {
-    const stop = () => {
-      try { player.current?.pauseVideo?.(); } catch {}
-      try { video.current?.pause(); } catch {}
-    };
+    if (!source || !host.current) return;
+    const a = createAdapter(source, host.current, { start, autoplay }, {
+      onReady: (d) => { setDur(d); setReady(true); },
+      onState: (p) => setPlaying(p),
+    });
+    adapter.current = a;
+    setCaps(a.caps);
+    setReady(false);
+    const timer = window.setInterval(() => {
+      const p = adapter.current;
+      if (!p?.caps.time) return;
+      const t = p.time();
+      setTime(t);
+      if (p.isPlaying()) save(t);
+    }, 1000);
+    return () => { window.clearInterval(timer); a.destroy(); adapter.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, start, autoplay]);
+
+  // التعتيم لما الصفحة تتخفي: بنوقف التشغيل من المحوّل بدل ما نغطي الإطار
+  useEffect(() => {
+    const stop = () => adapter.current?.pause();
     window.addEventListener("nelimha:pauseall", stop);
     return () => window.removeEventListener("nelimha:pauseall", stop);
   }, []);
 
   const toggle = () => {
-    const p = player.current;
-    if (p) { playing ? p.pauseVideo() : p.playVideo(); return; }
-    const v = video.current;
-    if (v) { v.paused ? void v.play() : v.pause(); }
+    const a = adapter.current;
+    if (!a) return;
+    a.isPlaying() ? a.pause() : a.play();
   };
-  const seekTo = (sec: number) => {
-    const p = player.current;
-    if (p?.seekTo) { p.seekTo(sec, true); setTime(sec); return; }
-    if (video.current) video.current.currentTime = sec;
-  };
+  const seekTo = (sec: number) => { adapter.current?.seek(sec); setTime(sec); };
   const seekBy = (d: number) => seekTo(Math.max(0, Math.min(dur || time + d, time + d)));
-  const toggleMute = () => {
-    const next = !muted;
-    setMuted(next);
-    const p = player.current;
-    if (p) { next ? p.mute?.() : p.unMute?.(); return; }
-    if (video.current) video.current.muted = next;
-  };
-  const changeSpeed = (s: number) => {
-    setSpeed(s);
-    const p = player.current;
-    if (p?.setPlaybackRate) { p.setPlaybackRate(s); return; }
-    if (video.current) video.current.playbackRate = s;
-  };
+  const toggleMute = () => { const next = !muted; setMuted(next); adapter.current?.setMuted(next); };
+  const changeSpeed = (s: number) => { setSpeed(s); adapter.current?.setRate(s); };
   const full = () => {
     const el = frame.current;
     if (!el) return;
@@ -138,59 +94,50 @@ export function WatchPlayer({
   const chrome = (
     <div className="wp-bar">
       <div className="wp-group">
-        <button type="button" className="wp-btn" onClick={() => seekBy(-10)} aria-label="رجوع ١٠ ثواني"><RotateCcw size={16} aria-hidden /></button>
+        {caps.seek ? <button type="button" className="wp-btn" onClick={() => seekBy(-10)} aria-label="رجوع ١٠ ثواني"><RotateCcw size={16} aria-hidden /></button> : null}
         <button type="button" className="wp-btn wp-play" onClick={toggle} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"}>
           {playing ? <Pause size={20} aria-hidden /> : <Play size={20} aria-hidden />}
         </button>
-        <button type="button" className="wp-btn" onClick={() => seekBy(10)} aria-label="تقديم ١٠ ثواني"><RotateCw size={16} aria-hidden /></button>
+        {caps.seek ? <button type="button" className="wp-btn" onClick={() => seekBy(10)} aria-label="تقديم ١٠ ثواني"><RotateCw size={16} aria-hidden /></button> : null}
       </div>
-      <input
-        className="wp-range" type="range" min={0} max={Math.max(1, Math.floor(dur))} value={Math.floor(time)}
-        onChange={(e) => seekTo(Number(e.target.value))} aria-label="شريط التقدم"
-        style={{ background: `linear-gradient(to left, var(--accent) ${progress}%, rgba(255,255,255,.28) ${progress}%)` }}
-      />
-      <span className="wp-time"><span className="wp-now">{clock(time)}</span> / {clock(dur)}</span>
-      <button type="button" className="wp-btn" onClick={toggleMute} aria-label={muted ? "إلغاء الكتم" : "كتم"}>
-        {muted ? <VolumeX size={16} aria-hidden /> : <Volume2 size={16} aria-hidden />}
-      </button>
-      <select className="wp-speed" value={speed} onChange={(e) => changeSpeed(Number(e.target.value))} aria-label="سرعة التشغيل">
-        {SPEEDS.map((s) => <option key={s} value={s}>{arDigits(String(s))}×</option>)}
-      </select>
+      {caps.time ? (
+        <>
+          <input
+            className="wp-range" type="range" min={0} max={Math.max(1, Math.floor(dur))} value={Math.floor(time)}
+            onChange={(e) => seekTo(Number(e.target.value))} aria-label="شريط التقدم"
+            style={{ background: `linear-gradient(to left, var(--accent) ${progress}%, rgba(255,255,255,.28) ${progress}%)` }}
+          />
+          <span className="wp-time"><span className="wp-now">{clock(time)}</span> / {clock(dur)}</span>
+        </>
+      ) : (
+        <span className="wp-time wp-time-note">الفيديو ده بيتشغّل من عند المستضيف</span>
+      )}
+      {caps.mute ? (
+        <button type="button" className="wp-btn" onClick={toggleMute} aria-label={muted ? "إلغاء الكتم" : "كتم"}>
+          {muted ? <VolumeX size={16} aria-hidden /> : <Volume2 size={16} aria-hidden />}
+        </button>
+      ) : null}
+      {caps.rate ? (
+        <select className="wp-speed" value={speed} onChange={(e) => changeSpeed(Number(e.target.value))} aria-label="سرعة التشغيل">
+          {SPEEDS.map((s) => <option key={s} value={s}>{arDigits(String(s))}×</option>)}
+        </select>
+      ) : null}
       <button type="button" className="wp-btn" onClick={full} aria-label="ملء الشاشة"><Maximize2 size={16} aria-hidden /></button>
     </div>
   );
 
-  if (youtubeId) {
-    return (
-      <div className="watch-outer">
-        {title ? <div className="wp-head"><h3 className="wp-title">{title}</h3></div> : null}
-        <div className="watch-frame" ref={frame}>
-          <div className="wp-stage" onClick={toggle} role="presentation">
-            <div ref={host} className="wp-yt" />
-            {!ready ? <div className="wp-loading">جارٍ التحميل…</div> : null}
-          </div>
-          {chrome}
-        </div>
-      </div>
-    );
-  }
-  if (src) {
-    return (
-      <div className="watch-outer">
-        {title ? <div className="wp-head"><h3 className="wp-title">{title}</h3></div> : null}
-        <div className="watch-frame" ref={frame}>
-        <div className="wp-stage">
-          <video
-            ref={video} playsInline className="wp-video" src={src}
-            onLoadedMetadata={() => { if (video.current) { if (start > 2) video.current.currentTime = start; setDur(video.current.duration || 0); } }}
-            onTimeUpdate={() => { if (video.current) { setTime(video.current.currentTime); save(video.current.currentTime); } }}
-            onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
-          />
+  if (!source) return <p className="small muted">الفيديو لسه ما اترفعش.</p>;
+
+  return (
+    <div className="watch-outer">
+      {title ? <div className="wp-head"><h3 className="wp-title">{title}</h3></div> : null}
+      <div className="watch-frame" ref={frame}>
+        <div className="wp-stage" onClick={toggle} role="presentation">
+          <div ref={host} className="wp-yt" />
+          {!ready ? <div className="wp-loading">جارٍ التحميل…</div> : null}
         </div>
         {chrome}
-        </div>
       </div>
-    );
-  }
-  return <p className="small muted">الفيديو لسه ما اترفعش.</p>;
+    </div>
+  );
 }
