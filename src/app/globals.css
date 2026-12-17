@@ -2849,3 +2849,8 @@ html[data-theme="dark"] .alert-danger { background: var(--danger-soft); border-c
   .watch-frame:fullscreen .wp-caption, .watch-frame.is-full .wp-caption { bottom: 8px; font-size: .78rem; }
   .wp-bigplay { width: 54px; height: 54px; }
 }
+
+/* غلاف المشغّل قبل أول تشغيل: صورة الفيديو نفسها، مفيش إطار مستضيف مركّب خالص */
+.wp-cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.62) saturate(1.05); }
+.wp-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,7,16,.55), rgba(10,7,16,.15) 55%, rgba(10,7,16,.35)); pointer-events: none; }
+.wp-cover-play, .wp-cover-note, .wp-cover-mark { z-index: 2; }

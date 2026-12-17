@@ -61,16 +61,19 @@ export function WatchPlayer({
 
   // لو المصدر ما جهزش في ١٥ ثانية، بنقول للطالب إن فيه مشكلة بدل تحميل أبدي.
   useEffect(() => {
-    if (ready || failed) return;
+    if (!started || ready || failed) return;
     const t = window.setTimeout(() => {
       setFailed((f) => f ?? "الفيديو مأخدش وقت التحميل. جرّب تحدّث الصفحة، ولو المشكلة فضلت كلّم الدعم.");
     }, 15000);
     return () => window.clearTimeout(t);
-  }, [ready, failed, key]);
+  }, [started, ready, failed, key]);
 
   useEffect(() => {
-    if (!source || !host.current) return;
-    const a = createAdapter(source, host.current, { start, autoplay }, {
+    // المشغّل نفسه (وإطار يوتيوب) ما بيتركّبش غير لما الطالب يضغط تشغيل:
+    // أول حاجة بيشوفها بتبقى غلاف نضيف بصورة الفيديو، من غير أي شريط عنوان من المستضيف.
+    if (!source || !host.current || !started) return;
+    // أول تركيب للمشغّل بيحصل بعد ضغطة الطالب، فبيبدأ التشغيل على طول
+    const a = createAdapter(source, host.current, { start, autoplay: true }, {
       onReady: (d) => { setDur(d); setReady(true); setFailed(null); },
       onState: (p) => setPlaying(p),
       onError: (reason) => { setFailed(reason); setReady(false); },
@@ -88,7 +91,7 @@ export function WatchPlayer({
     }, 1000);
     return () => { window.clearInterval(timer); a.destroy(); adapter.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, start, autoplay]);
+  }, [key, start, autoplay, started]);
 
   useEffect(() => {
     const onFs = () => setBig(Boolean(document.fullscreenElement) && document.fullscreenElement === frame.current);
@@ -121,6 +124,8 @@ export function WatchPlayer({
   };
 
   const progress = dur ? Math.min(100, (time / dur) * 100) : 0;
+  // غلاف من عند المستضيف نفسه: صورة الفيديو بتاعته، مش إطار المشغّل
+  const coverArt = source?.kind === "youtube" ? `https://i.ytimg.com/vi/${source.videoId}/hqdefault.jpg` : null;
 
   const longForm = dur >= 3600;
   // الشريط زي المرجع: شريط كامل بعرض الفيديو في أخره، خط التقدم فوق والكنترولات
@@ -195,7 +200,7 @@ export function WatchPlayer({
           ) : null}
           {!started && !failed ? (
             <div className="wp-cover">
-              <span className="wp-cover-art" aria-hidden="true" />
+              {coverArt ? <img className="wp-cover-img" src={coverArt} alt="" aria-hidden /> : <span className="wp-cover-art" aria-hidden="true" />}
               <span className="wp-cover-mark" aria-hidden="true">نلمها</span>
               <button type="button" className="wp-cover-play" onClick={(e) => { e.stopPropagation(); toggle(); }} aria-label="تشغيل الفيديو">
                 <Play size={26} aria-hidden />
