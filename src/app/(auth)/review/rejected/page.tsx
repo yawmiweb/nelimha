@@ -8,11 +8,7 @@ import { kashida, justify } from "@/lib/kashida";
 
 export const metadata = { title: "حالة الطلب | نِلِمّها" };
 
-const FMT = new Intl.DateTimeFormat("ar-EG", {
-  timeZone: "Africa/Cairo",
-  dateStyle: "long",
-  timeStyle: "short",
-});
+
 
 export default async function ReviewRejectedPage() {
   const user = await getSessionUser();
@@ -35,7 +31,7 @@ export default async function ReviewRejectedPage() {
       </div>
       {state.decidedAt ? (
         <p className="xs muted" style={{ marginTop: 16 }}>
-          {kashida("تاريخ القرار")}: {FMT.format(new Date(state.decidedAt))}
+          {kashida("تاريخ القرار")}: {fmtDateTime(state.decidedAt)}
         </p>
       ) : null}
       <div className="row gap-8 wrap" style={{ marginTop: 20 }}>

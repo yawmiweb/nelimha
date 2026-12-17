@@ -6,14 +6,11 @@ import { logoutAction } from "../../actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { kashida, justify } from "@/lib/kashida";
 import { get } from "@/lib/db";
+import { fmtDateTime } from "@/lib/format";
 
 export const metadata = { title: "طلبك قيد المراجعة | نِلِمّها" };
 
-const FMT = new Intl.DateTimeFormat("ar-EG", {
-  timeZone: "Africa/Cairo",
-  dateStyle: "long",
-  timeStyle: "short",
-});
+
 
 export default async function ReviewPendingPage() {
   const user = await getSessionUser();
@@ -54,7 +51,7 @@ export default async function ReviewPendingPage() {
       ) : null}
       {state.createdAt ? (
         <p className="xs muted" style={{ marginTop: 16 }}>
-          {kashida("تاريخ الإرسال")}: {FMT.format(new Date(state.createdAt))}
+          {kashida("تاريخ الإرسال")}: {fmtDateTime(state.createdAt)}
         </p>
       ) : null}
       <div className="row gap-8 wrap" style={{ marginTop: 20 }}>

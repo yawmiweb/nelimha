@@ -5,17 +5,29 @@ const dateTimeFmt = new Intl.DateTimeFormat("ar-EG", {
   day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Cairo",
 });
 
+/**
+ * تنضيف مخرجات Intl: مسافة واحدة بين كل كلمة، ومسافة بين الشهر والسنة
+ * وبين الرقم والكلمة (ar-EG أحيانًا بيلزقهم). أي تاريخ في المنصة بيمر من هنا.
+ */
+export function tidyDate(v: string) {
+  return v
+    .replace(/[\u200e\u200f\u202a-\u202e]/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/([\u0621-\u064A])([\u0660-\u0669\u06F0-\u06F9\d])/g, "$1 $2")
+    .replace(/([\u0660-\u0669\u06F0-\u06F9\d])([\u0621-\u064A])/g, "$1 $2")
+    .trim();
+}
 export function fmtDate(iso?: string | null) {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
-  return dateFmt.format(d);
+  return tidyDate(dateFmt.format(d));
 }
 export function fmtDateTime(iso?: string | null) {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
-  return dateTimeFmt.format(d);
+  return tidyDate(dateTimeFmt.format(d));
 }
 export function fmtRelative(iso?: string | null) {
   if (!iso) return "—";

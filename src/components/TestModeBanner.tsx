@@ -1,10 +1,13 @@
 import { TriangleAlert } from "lucide-react";
+import { DEMO_BANNER_ENABLED } from "@/lib/flags";
 
 /**
  * شريط تحذير ظاهر في الموقع العام وصفحة الدخول: ده نموذج تجريبي عام
  * ببيانات وهمية، وممنوع إدخال أي بيانات حقيقية فيه.
  */
 export function TestModeBanner({ compact = false, slim = false }: { compact?: boolean; slim?: boolean }) {
+  // مفتاح واحد بيطفي الشريط من الموقع كله وقت الإطلاق.
+  if (!DEMO_BANNER_ENABLED) return null;
   return (
     <div
       role="alert"
