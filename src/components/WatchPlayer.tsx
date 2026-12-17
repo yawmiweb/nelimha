@@ -8,8 +8,8 @@ declare global {
 }
 
 export function WatchPlayer({
-  youtubeId, src, title, start, courseId, nodeId,
-}: { youtubeId?: string | null; src?: string | null; title: string; start: number; courseId: string; nodeId: string }) {
+  youtubeId, src, title, start, courseId, nodeId, autoplay = false,
+}: { youtubeId?: string | null; src?: string | null; title: string; start: number; courseId: string; nodeId: string; autoplay?: boolean }) {
   const host = useRef<HTMLDivElement | null>(null);
   const video = useRef<HTMLVideoElement | null>(null);
   const last = useRef(0);
@@ -28,7 +28,7 @@ export function WatchPlayer({
     const boot = () => {
       player = new window.YT.Player(host.current, {
         videoId: youtubeId,
-        playerVars: { start: Math.max(0, Math.floor(start)), rel: 0, modestbranding: 1, playsinline: 1 },
+        playerVars: { start: Math.max(0, Math.floor(start)), rel: 0, modestbranding: 1, playsinline: 1, autoplay: autoplay ? 1 : 0, mute: autoplay ? 1 : 0 },
         events: {
           onReady: () => {
             if (start > 2) player.seekTo(start, true);
@@ -51,7 +51,7 @@ export function WatchPlayer({
       }
     }
     return () => { if (timer) clearInterval(timer); try { player?.destroy?.(); } catch {} };
-  }, [youtubeId, start]);
+  }, [youtubeId, start, autoplay]);
 
   if (youtubeId) {
     return (
@@ -72,6 +72,8 @@ export function WatchPlayer({
           className="watch-video"
           src={src}
           onLoadedMetadata={() => { if (start > 2 && video.current) video.current.currentTime = start; }}
+          autoPlay={autoplay}
+          muted={autoplay}
           onTimeUpdate={() => { if (video.current) save(video.current.currentTime); }}
         />
       </div>
