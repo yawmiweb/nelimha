@@ -13,7 +13,7 @@ import {
 import { countN, fmtDateTime, fmtRelative, money } from "@/lib/format";
 import { ExternalLink } from "lucide-react";
 import { StyledSelect } from "@/components/StyledSelect";
-import { planAllows } from "@/lib/plans";
+import { planAllows, readOnlyBlock } from "@/lib/plans";
 
 export default async function CourseBuilder({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
   const { id } = await params;
@@ -22,6 +22,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
   const course = getCourseRow(id);
   if (!course) notFound();
   const perms = coursePermissions(user, course);
+  const readOnlyNote = readOnlyBlock(course.teacher_user_id, course.id);
   if (!perms.canManage) redirect("/app/teacher/courses");
   const tree = courseTree(course.id);
   const students = all<any>(
@@ -37,6 +38,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
 
   return (
     <div className="page">
+      {readOnlyNote ? <div style={{ marginBottom: 14 }}><Alert tone="warn">{readOnlyNote}</Alert></div> : null}
       <PageHead
         title={course.title}
         sub={`${course.status === "published" ? "منشور" : "مسودة"} · ${money(course.price_cents)} · ${countN(students.length, "student")}`}
