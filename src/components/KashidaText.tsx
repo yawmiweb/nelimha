@@ -33,7 +33,7 @@ function toArabicDigits(v: string): string {
   if (PHONE_LIKE.test(v.trim())) return v;
   return v.replace(/[0-9]/g, (d) => TO_AR[Number(d)]);
 }
-const HEADING = "h1,h2,h3,h4,h5,h6,button,a.btn,.btn,.badge,.label,.pill-soft,.pill-ok,.pill-warn,.page-title,.card-head h3,summary,.tab,.nav-item,.rail-item,.crumb";
+const HEADING = "h1,h2,h3,h4,h5,h6,button,a.btn,.btn,.label,.pill-soft,.pill-ok,.pill-warn,.page-title,.card-head h3,summary,.tab,.nav-item,.rail-item,.crumb";
 
 export function KashidaText() {
   const pathname = usePathname();

@@ -129,7 +129,7 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
                 <tbody>
                   {grouped.map((g) => (
                     <tr key={g.id}>
-                      <td className="strong">{g.full_name}</td>
+                      <td className="strong"><Link href={`/app/teacher/students/${g.id}`}>{g.full_name}</Link></td>
                       <td><AccountId id={idOf(g)} /></td>
                       <td className="mono small">{g.phone}</td>
                       <td>{ar(g.courses)}</td>
@@ -153,7 +153,7 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
                     const p = courseProgress(r.id, r.course_id);
                     return (
                       <tr key={`${r.id}-${r.course_id}`}>
-                        <td className="strong">{r.full_name}</td>
+                        <td className="strong"><Link href={`/app/teacher/students/${r.id}`}>{r.full_name}</Link></td>
                         <td><AccountId id={idOf(r)} /></td>
                         <td className="mono small">{r.phone}</td>
                         <td className="small muted">{r.course_title}</td>
