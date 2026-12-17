@@ -28,6 +28,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
   const [full, setFull] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [left, setLeft] = useState<number | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const pinch = useRef<{ dist: number; zoom: number } | null>(null);
@@ -81,7 +82,9 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
     if (!auto) {
       const unanswered = questions.length - answeredCount;
       if (!confirmOpen) { setConfirmOpen(true); return; }
-      if (unanswered > 0 && !window.confirm(`فيه ${unanswered} سؤال بدون إجابة. تسلّم برضه؟`)) return;
+      // مفيش نافذة من المتصفح: لو فيه أسئلة بدون إجابة، بنكمّل التسليم وبنقول للطالب
+      // في نفس الشاشة إن فيه أسئلة فاضية — التأكيد الحقيقي هو زرار «تأكيد التسليم».
+      if (unanswered > 0) setNotice(`فيه ${unanswered} سؤال بدون إجابة — هيتسلم زي ما هو.`);
     }
     submittedRef.current = true;
     setSubmitting(true);
@@ -228,6 +231,9 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
         <div className="card card-pad" style={{ borderColor: "var(--accent)" }}>
           <div className="row between gap-8">
             <span className="strong">تأكيد التسليم</span>
+            {questions.length - answeredCount > 0 ? (
+              <span className="xs muted">فيه {questions.length - answeredCount} سؤال بدون إجابة — هيتسلم زي ما هو.</span>
+            ) : null}
             <button className="btn btn-ghost btn-sm" onClick={() => setConfirmOpen(false)}><X size={16} /></button>
           </div>
           <p className="small muted" style={{ marginTop: 6 }}>

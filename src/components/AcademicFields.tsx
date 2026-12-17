@@ -75,7 +75,7 @@ export function AcademicFields({
           value={gradeId}
           disabled={!systemId}
           options={gradeOptions}
-          placeholder={systemId ? "اختار الصف" : "اختار النظام الأول"}
+          placeholder="اختار الصف"
           onChange={(v) => {
             setGradeId(v);
             setBranchId("");
@@ -90,7 +90,7 @@ export function AcademicFields({
             value={subjectId}
             disabled={!systemId}
             options={subjectOptions}
-            placeholder={systemId ? "اختار المادة" : "اختار النظام الأول"}
+            placeholder="اختار المادة"
             onChange={setSubjectId}
           />
         </div>

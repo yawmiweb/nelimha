@@ -2958,3 +2958,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   background: transparent; border: 0; padding: 2px; cursor: pointer; color: var(--muted); border-radius: 5px;
 }
 .acct-id-copy:hover { color: var(--accent); background: var(--card); }
+
+/* v45 — مودال التأكيد بتاعنا بدل نافذة المتصفح */
+.confirm-sheet { max-width: 440px; }
+@media (min-width: 720px) { .confirm-sheet { border-radius: 18px; } }

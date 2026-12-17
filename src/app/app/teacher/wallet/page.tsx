@@ -21,9 +21,9 @@ export default async function TeacherWallet() {
       <PageHead title="فلوسي" sub="مبيعاتك، عمولة المنصة، والمستحق ليك — وطرق الدفع اللي بتستلم عليها." />
 
       <div className="grid-kpi" style={{ marginBottom: 14 }}>
-        <div className="stat-tile"><div className="st-label">مبيعات المحفظة</div><div className="st-value">{Math.round(led.credit / 100)} ج</div></div>
-        <div className="stat-tile"><div className="st-label">عليك للمنصة (دفع مباشر)</div><div className="st-value">{Math.round(led.owedToPlatform / 100)} ج</div></div>
-        <div className="stat-tile"><div className="st-label">الصافي المستحق ليك</div><div className="st-value">{Math.round(Math.max(0, led.net) / 100)} ج</div></div>
+        <div className="stat-tile"><div className="st-label">مبيعات المحفظة</div><div className="st-value">{Math.round(led.credit / 100)} ج.م</div></div>
+        <div className="stat-tile"><div className="st-label">عليك للمنصة (دفع مباشر)</div><div className="st-value">{Math.round(led.owedToPlatform / 100)} ج.م</div></div>
+        <div className="stat-tile"><div className="st-label">الصافي المستحق ليك</div><div className="st-value">{Math.round(Math.max(0, led.net) / 100)} ج.م</div></div>
         <div className="stat-tile"><div className="st-label">الباقة</div><div className="st-value">{s.plan === "paid" ? "مدفوع" : s.plan === "academy" ? "فريق مدرس" : "مجاني"}</div></div>
       </div>
 
@@ -78,7 +78,7 @@ export default async function TeacherWallet() {
             {led.payouts.map((p: any) => (
               <div key={p.id} className="soft-panel" style={{ padding: 12, display: "grid", gap: 6 }}>
                 <div className="row between" style={{ flexWrap: "wrap" }}>
-                  <span className="small strong">{Math.round(Number(p.net_cents || p.amount_cents) / 100)} ج</span>
+                  <span className="small strong">{Math.round(Number(p.net_cents || p.amount_cents) / 100)} ج.م</span>
                   <span className="xs muted">{String(p.created_at).slice(0, 10)}{p.method_label ? ` · ${p.method_label}` : ""}{p.reference ? ` · ${p.reference}` : ""}</span>
                 </div>
                 <div className="xs muted">

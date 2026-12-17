@@ -6,7 +6,9 @@ import { ar } from "@/lib/format";
 export default async function PreviewProfile() {
   const user = await requireRoles(["teacher", "teacher_team", "academy", "admin"], "/app/teacher/preview/profile");
   const profile = get<any>(`SELECT tp.*, u.full_name, u.phone FROM teacher_profiles tp JOIN users u ON u.id = tp.user_id WHERE tp.user_id = ?`, user.id);
-  const courses = all<any>(`SELECT * FROM courses WHERE teacher_user_id = ? AND status = 'published'`, user.id);
+  const courses = all<any>(
+    `SELECT c.*, sub.name_ar AS subject_name FROM courses c LEFT JOIN subjects sub ON sub.id = c.subject_id
+     WHERE c.teacher_user_id = ? AND c.status = 'published'`, user.id);
   const name = profile?.display_name ?? user.full_name;
   return (
     <>
@@ -16,7 +18,7 @@ export default async function PreviewProfile() {
           <span className="avatar" style={{ width: 72, height: 72, fontSize: "1.4rem" }}>{name.slice(0, 1)}</span>
           <div className="grow">
             <h1 style={{ fontSize: "1.5rem" }}>{name}</h1>
-            <p className="small muted">{profile?.specialty ?? "مدرس"} · {profile?.governorate ?? "مصر"} · خبرة {profile?.years ?? 0} سنة</p>
+            <p className="small muted">{profile?.specialty ?? "مدرس"} · {profile?.governorate ?? "مصر"} · خبرة {profile?.years_experience ?? 0} سنة</p>
             <p className="small" style={{ marginTop: 6 }}>{profile?.bio ?? "لا يوجد وصف بعد — اكتب نبذة من صفحة «صفحتي العامة»."}</p>
           </div>
         </div>
@@ -25,7 +27,7 @@ export default async function PreviewProfile() {
           <div className="card-body grid-3">
             {courses.map((c) => (
               <div key={c.id} className="cover-card">
-                <div className="cover cover-fallback">{c.title}</div>
+                <div className="cover cover-fallback">{c.subject_name ?? "كورس"}</div>
                 <div className="cover-body"><h3 style={{ fontSize: ".95rem" }}>{c.title}</h3></div>
               </div>
             ))}
