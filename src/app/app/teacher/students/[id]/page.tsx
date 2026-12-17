@@ -80,7 +80,7 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
     { label: "الشعبة", value: student.branch_name ?? "—" },
     { label: "المحافظة", value: student.governorate ?? "—" },
     { label: "موبايل ولي الأمر", value: student.guardian_phone ?? "—" },
-    { label: "السنة الدراسية", value: student.year_label ?? "—" },
+    { label: "السنة الدراسية", value: student.year_label ? `\u2066${student.year_label}\u2069` : "—" },
     { label: "ملف الطالب", value: student.file_status ? labelOfFile(String(student.file_status)) : "—" },
   ];
 
@@ -135,7 +135,7 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
                     <span className="prog-inline" style={{ flex: 1, minWidth: 140 }}>
                       <Progress value={c.progress.percent} />
                     </span>
-                    <span className="xs muted">{pct(c.progress.percent)} · {ar(Number(c.attempts ?? 0))} تقييم · متوسط {pct(Number(c.avg_score ?? 0))}</span>
+                    <span className="xs muted">التقدم {pct(c.progress.percent)} · {ar(Number(c.attempts ?? 0))} تقييم · متوسط الدرجات {pct(Number(c.avg_score ?? 0))}</span>
                   </div>
                   <div className="xs muted" style={{ marginTop: 6 }}>
                     الاشتراك لحد {c.expires_at ? fmtDate(c.expires_at) : "—"}
