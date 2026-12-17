@@ -9,18 +9,27 @@ import {
 
 const P = "/app/admin/wallet";
 
+/** صفحة «فلوس مستنية» بتستخدم نفس الأكشن، فبترجع لنفسها بدل ما تودّي المستخدم لمحفظة الأدمن. */
+function backTo(formData: FormData) {
+  return String(formData.get("returnTo") ?? "") === "/app/admin/money" ? "/app/admin/money" : P;
+}
+
 export async function approveTopupAction(formData: FormData) {
   const user = await requireUser(P);
   approveTopup(String(formData.get("topupId") ?? ""), user.id);
+  const to = backTo(formData);
   revalidatePath(P);
-  redirect(P);
+  revalidatePath(to);
+  redirect(to);
 }
 
 export async function rejectTopupAction(formData: FormData) {
   const user = await requireUser(P);
   rejectTopup(String(formData.get("topupId") ?? ""), user.id, String(formData.get("reason") ?? ""));
+  const to = backTo(formData);
   revalidatePath(P);
-  redirect(P);
+  revalidatePath(to);
+  redirect(to);
 }
 
 export async function saveMethodAction(formData: FormData) {

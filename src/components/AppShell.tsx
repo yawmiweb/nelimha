@@ -92,6 +92,10 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
   const queue = get<any>(`SELECT COUNT(*) c FROM verification_requests WHERE status = 'pending'`)?.c ?? 0;
   const tickets = get<any>(`SELECT COUNT(*) c FROM support_tickets WHERE scope = 'platform' AND status IN ('new','in_review')`)?.c ?? 0;
   const planReqs = get<any>(`SELECT COUNT(*) c FROM plan_requests WHERE status = 'open'`)?.c ?? 0;
+  // فلوس مستنية = طلبات شحن محفظة + طلبات اشتراك وصل إثباتها. البادچ بيختفي لما يبقى صفر.
+  const topupsPending = get<any>(`SELECT COUNT(*) c FROM wallet_topups WHERE status = 'pending'`)?.c ?? 0;
+  const ordersPending = get<any>(`SELECT COUNT(*) c FROM subscription_orders WHERE status IN ('proof_uploaded','under_review')`)?.c ?? 0;
+  const moneyPending = Number(topupsPending) + Number(ordersPending);
   return {
     home: "/app/admin",
     groups: [
@@ -112,6 +116,9 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { href: "/app/admin/audit", label: "سجل التدقيق", icon: "audit" },
         { href: "/app/settings", label: "الإعدادات", icon: "settings" },
         { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
+      ]},
+      { label: "المالية", items: [
+        { href: "/app/admin/money", label: "فلوس مستنية", icon: "payments", count: moneyPending },
       ]},
     ],
   };

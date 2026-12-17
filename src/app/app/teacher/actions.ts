@@ -474,6 +474,8 @@ export async function manualGradeAction(formData: FormData) {
 /* ---------- الاشتراكات ---------- */
 export async function reviewOrderAction(formData: FormData) {
   const user = await teacherUser();
+  // نفس الأكشن بيتنادى من صفحة «فلوس مستنية» عند الأدمن.
+  const back = String(formData.get("returnTo") ?? "") === "/app/admin/money" ? "/app/admin/money" : "/app/teacher/orders";
   const orderId = String(formData.get("orderId") ?? "");
   const decision = String(formData.get("decision") ?? "confirm");
   const order = get<any>(`SELECT * FROM subscription_orders WHERE id = ?`, orderId);
@@ -482,7 +484,7 @@ export async function reviewOrderAction(formData: FormData) {
   assertCourseManager(user, course, "payments");
   if (decision === "confirm") {
     const block = studentLimitBlock(course.teacher_user_id, order.student_user_id);
-    if (block) redirect(`/app/teacher/orders?error=${encodeURIComponent(block)}`);
+    if (block) redirect(`${back}?error=${encodeURIComponent(block)}`);
     tx(() => {
       run(`UPDATE subscription_orders SET status = 'confirmed', reviewed_by = ?, reviewed_at = ?, updated_at = ? WHERE id = ?`, user.id, nowIso(), nowIso(), orderId);
       const subId = id("sub");
@@ -503,7 +505,8 @@ export async function reviewOrderAction(formData: FormData) {
     audit(user.id, "order.reject", "order", orderId, {});
   }
   revalidatePath("/app/teacher/orders");
-  redirect("/app/teacher/orders?saved=1");
+  revalidatePath(back);
+  redirect(`${back}?saved=1`);
 }
 
 /* ---------- طرق الدفع والفريق والملف ---------- */
