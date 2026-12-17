@@ -107,6 +107,18 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
                   s.items.forEach((it: any) => { grouped[groupOf(String(s.title ?? ""), it)].push({ ...it, section: s }); });
                 });
                 const itemCount = Object.values(grouped).reduce((n, arr) => n + arr.length, 0);
+                if (itemCount === 0) {
+                  return (
+                    <div key={l.id} className="lec-acc lec-acc-empty">
+                      <div className="lec-acc-head">
+                        <span className="lec-acc-text">
+                          <span className="lec-acc-title">{l.title}</span>
+                          <span className="lec-acc-hint">مفيش عناصر في المحاضرة لسه</span>
+                        </span>
+                      </div>
+                    </div>
+                  );
+                }
                 return (
                   <details key={l.id} className="lec-acc">
                     <summary className="lec-acc-head">

@@ -25,6 +25,32 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
   // تشخيص للقراءة بس: الأصول اللي اترفعت قبل التخزين الدائم (من غير storage_key)
   const assetsTotal = Number(get<any>(`SELECT COUNT(*) c FROM media_assets`)?.c ?? 0);
   const assetsKeyed = Number(get<any>(`SELECT COUNT(*) c FROM media_assets WHERE storage_key IS NOT NULL`)?.c ?? 0);
+  // تشخيص قراءة بس: الصفوف والكورسات والحسابات اللي اسمها يوسف
+  const gradeRows = all<any>(
+    `SELECT g.id, g.name_ar, g.sort, s.name_ar AS system_name,
+            (SELECT COUNT(*) FROM courses c WHERE c.grade_level_id = g.id) AS courses,
+            (SELECT COUNT(*) FROM student_profiles p WHERE p.grade_level_id = g.id) AS students
+       FROM grade_levels g JOIN education_systems s ON s.id = g.system_id
+      ORDER BY s.sort, g.sort`
+  );
+  const courseRows = all<any>(
+    `SELECT c.id, c.title, c.status, g.name_ar AS grade_name,
+            (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id) AS enrolled
+       FROM courses c LEFT JOIN grade_levels g ON g.id = c.grade_level_id
+      ORDER BY c.created_at DESC LIMIT 60`
+  );
+  const youssefRows = all<any>(
+    `SELECT u.id, u.full_name, u.phone,
+            (SELECT group_concat(r.role, '/') FROM user_roles r WHERE r.user_id = u.id) AS roles,
+            g.name_ar AS grade_name, p.status AS pstatus, b.name_ar AS branch_name
+       FROM users u
+       LEFT JOIN student_profiles p ON p.user_id = u.id
+       LEFT JOIN grade_levels g ON g.id = p.grade_level_id
+       LEFT JOIN branches b ON b.id = p.branch_id
+      WHERE u.full_name LIKE ? OR u.phone = ?`,
+    "%يوسف%", "01000000001"
+  );
+
   const legacy = all<any>(
     `SELECT a.id, a.kind, a.original_name, a.byte_size, a.created_at, u.phone,
             (SELECT ci.title FROM content_items ci WHERE ci.media_asset_id = a.id LIMIT 1) AS item_title,
@@ -194,6 +220,60 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
             </table>
           ) : <p className="small muted">كل الأصول ليها نسخة في التخزين الدائم.</p>}
         </div>
+      </SectionCard>
+
+      <SectionCard title="الصفوف في الداتا (تشخيص قراءة بس)">
+        <table className="tbl">
+          <thead><tr><th>الصف</th><th>النظام</th><th>الترتيب</th><th>كورسات</th><th>طلبة</th><th>المعرّف</th></tr></thead>
+          <tbody>
+            {gradeRows.map((g) => (
+              <tr key={g.id}>
+                <td>{g.name_ar}</td>
+                <td>{g.system_name}</td>
+                <td>{ar(Number(g.sort ?? 0))}</td>
+                <td>{ar(Number(g.courses ?? 0))}</td>
+                <td>{ar(Number(g.students ?? 0))}</td>
+                <td className="xs">{g.id}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </SectionCard>
+
+      <SectionCard title="الكورسات وصفّها (تشخيص قراءة بس)">
+        <table className="tbl">
+          <thead><tr><th>الكورس</th><th>الحالة</th><th>الصف المسجّل</th><th>مشتركين</th><th>المعرّف</th></tr></thead>
+          <tbody>
+            {courseRows.map((c) => (
+              <tr key={c.id}>
+                <td>{c.title}</td>
+                <td>{c.status}</td>
+                <td>{c.grade_name ?? "—"}</td>
+                <td>{ar(Number(c.enrolled ?? 0))}</td>
+                <td className="xs">{c.id}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </SectionCard>
+
+      <SectionCard title="حسابات اسمها يوسف (تشخيص قراءة بس)">
+        <table className="tbl">
+          <thead><tr><th>الاسم</th><th>الموبايل</th><th>الأدوار</th><th>الصف</th><th>الشعبة</th><th>حالة الملف</th><th>المعرّف</th></tr></thead>
+          <tbody>
+            {youssefRows.map((u) => (
+              <tr key={u.id}>
+                <td>{u.full_name}</td>
+                <td>{u.phone}</td>
+                <td>{u.roles ?? "—"}</td>
+                <td>{u.grade_name ?? "—"}</td>
+                <td>{u.branch_name ?? "—"}</td>
+                <td>{u.pstatus ?? "—"}</td>
+                <td className="xs">{u.id}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </SectionCard>
     </div>
   );

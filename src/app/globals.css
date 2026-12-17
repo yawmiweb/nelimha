@@ -3054,3 +3054,11 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   .chips { padding-inline: 4px 22px; scroll-padding-inline: 4px; }
   .chips { mask-image: linear-gradient(to left, #000 86%, transparent); -webkit-mask-image: linear-gradient(to left, #000 86%, transparent); }
 }
+
+/* v32 — المحاضرة المفتوحة: العناصر جوه صندوق واضح، والمحاضرة الفاضية مش زرار */
+.lec-acc[open] { box-shadow: 0 6px 18px rgba(60,40,90,.06); }
+.lec-acc-body { background: var(--surface-2); border-top: 1px solid var(--line); padding: 10px; gap: 8px; }
+.lec-acc-body .nrow { background: var(--card); border: 1px solid var(--line); }
+.lec-acc-body .nrow.is-locked { background: var(--surface); }
+.lec-acc-empty .lec-acc-head { cursor: default; }
+.lec-acc-empty .lec-acc-hint { color: var(--muted); }
