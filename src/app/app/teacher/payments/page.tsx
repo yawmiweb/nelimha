@@ -4,6 +4,7 @@ import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { addPaymentMethodAction, togglePaymentMethodAction } from "../actions";
 import { StyledSelect } from "@/components/StyledSelect";
+import { Copyable } from "@/components/Copyable";
 
 const KINDS: [string, string][] = [
   ["instapay", "إنستاباي"], ["vodafone_cash", "فودافون كاش"], ["bank", "تحويل بنكي"],
@@ -28,7 +29,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                 <span>
                   <div className="small strong">{m.label}</div>
                   <div className="xs muted">{m.instructions}</div>
-                  {m.account_value ? <div className="xs mono" style={{ color: "var(--primary)" }}>{m.account_value}</div> : null}
+                  {m.account_value ? <div style={{ marginTop: 4 }}><Copyable value={m.account_value} /></div> : null}
                 </span>
                 <span className="row gap-6">
                   <StatusBadge value={m.is_active ? "active" : "closed"} text={m.is_active ? "مفعّلة" : "موقوفة"} />

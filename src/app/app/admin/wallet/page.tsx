@@ -12,6 +12,7 @@ import {
 } from "./actions";
 import { StyledSelect } from "@/components/StyledSelect";
 import { ar } from "@/lib/format";
+import { Copyable } from "@/components/Copyable";
 
 export const metadata = { title: "الفلوس | نِلِمّها" };
 
@@ -64,7 +65,7 @@ export default async function AdminWallet() {
               <div key={m.id} className="row between soft-panel" style={{ padding: "8px 10px" }}>
                 <span className="small">
                   <strong>{m.label}</strong>
-                  <span className="xs muted" style={{ display: "block" }}>{m.owner_kind === "platform" ? "المنصة" : "مدرس"} · {m.account_value || "بدون بيانات"}</span>
+                  <span className="xs muted" style={{ display: "block" }}>{m.owner_kind === "platform" ? "المنصة" : "مدرس"} · {m.account_value ? <Copyable value={m.account_value} /> : "بدون بيانات"}</span>
                 </span>
                 <form action={deleteMethodAction}><input type="hidden" name="methodId" value={m.id} /><SubmitButton className="btn btn-outline btn-sm">حذف</SubmitButton></form>
               </div>

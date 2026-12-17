@@ -7,6 +7,7 @@ import { all } from "@/lib/db";
 import { balanceOf } from "@/lib/wallet";
 import { buyWithWalletAction } from "../../wallet/actions";
 import { createOrderAction } from "../../actions";
+import { Copyable } from "@/components/Copyable";
 
 export default async function SubscribePage({ params, searchParams }: { params: Promise<{ courseId: string }>; searchParams: Promise<{ error?: string }> }) {
   const { courseId } = await params;
@@ -60,7 +61,7 @@ export default async function SubscribePage({ params, searchParams }: { params: 
                   <span>
                     <span className="small strong">{m.label}</span>
                     <span className="xs muted" style={{ display: "block" }}>{m.instructions}</span>
-                    {m.account_value ? <span className="xs mono" style={{ display: "block", color: "var(--primary)" }}>{m.account_value}</span> : null}
+                    {m.account_value ? <span style={{ display: "block", marginTop: 4 }}><Copyable value={m.account_value} /></span> : null}
                   </span>
                 </label>
               ))}

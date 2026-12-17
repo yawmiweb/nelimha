@@ -9,6 +9,7 @@ import { balanceOf, visibleMethods, walletHistory, myTopups } from "@/lib/wallet
 import { ar, fmtDate } from "@/lib/format";
 import { History, Receipt, Wallet } from "lucide-react";
 import { topupRequestAction } from "./actions";
+import { Copyable } from "@/components/Copyable";
 
 export const metadata = { title: "المحفظة | نِلِمّها" };
 
@@ -69,7 +70,7 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
                     <span className="pay-opt-body">
                       <span className="small strong">{m.label}</span>
                       {m.instructions ? <span className="xs muted" style={{ display: "block" }}>{m.instructions}</span> : null}
-                      {m.account_value ? <span className="xs mono" style={{ display: "block", color: "var(--primary)" }}>{m.account_value}</span> : null}
+                      {m.account_value ? <span style={{ display: "block", marginTop: 4 }}><Copyable value={m.account_value} /></span> : null}
                     </span>
                   </label>
                 ))}

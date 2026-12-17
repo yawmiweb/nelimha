@@ -5,6 +5,7 @@ import { all } from "@/lib/db";
 import { pendingTopups, METHOD_KINDS, ownerStatement, teacherMoneySettings } from "@/lib/wallet";
 import { saveTeacherMethodAction, deleteTeacherMethodAction, teacherApproveTopupAction, teacherRejectTopupAction, confirmPayoutAction } from "./actions";
 import { StyledSelect } from "@/components/StyledSelect";
+import { Copyable } from "@/components/Copyable";
 
 export const metadata = { title: "فلوسي | نِلِمّها" };
 
@@ -52,7 +53,7 @@ export default async function TeacherWallet() {
           <div className="stack gap-8" style={{ marginBottom: 12 }}>
             {methods.map((m) => (
               <div key={m.id} className="row between soft-panel" style={{ padding: "8px 10px" }}>
-                <span className="small"><strong>{m.label}</strong><span className="xs muted" style={{ display: "block" }}>{m.account_value}</span></span>
+                <span className="small"><strong>{m.label}</strong><span style={{ display: "block", marginTop: 2 }}><Copyable value={m.account_value} /></span></span>
                 <form action={deleteTeacherMethodAction}><input type="hidden" name="methodId" value={m.id} /><SubmitButton className="btn btn-outline btn-sm">حذف</SubmitButton></form>
               </div>
             ))}

@@ -7,6 +7,7 @@ import { getCourseRow, requireUser } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { uploadProofAction } from "../../actions";
 import { fmtDateTime, money, label } from "@/lib/format";
+import { Copyable } from "@/components/Copyable";
 
 const STEPS = ["awaiting_payment", "proof_uploaded", "under_review", "confirmed"];
 
@@ -32,12 +33,12 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
 
       <div className="card card-pad stack gap-12">
         <div className="row between wrap gap-8">
-          <span className="strong">رقم الطلب: <span className="mono">{order.reference}</span></span>
+          <span className="strong">رقم الطلب: <Copyable value={order.reference} /></span>
           <StatusBadge value={order.status} />
         </div>
         <div className="row between small"><span className="muted">المبلغ</span><span className="strong">{money(order.amount_cents)}</span></div>
         <div className="row between small"><span className="muted">طريقة الدفع</span><span className="strong">{order.method_label ?? "—"}</span></div>
-        {order.account_value ? <div className="row between small"><span className="muted">بيانات التحويل</span><span className="mono strong">{order.account_value}</span></div> : null}
+        {order.account_value ? <div className="row between small"><span className="muted">بيانات التحويل</span><Copyable value={order.account_value} /></div> : null}
         <p className="xs muted">{order.instructions}</p>
         <div className="divider" />
         <div className="row gap-6 wrap small">
