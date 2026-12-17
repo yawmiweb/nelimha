@@ -9,6 +9,7 @@ import { createCourseAction } from "../actions";
 import { ar, countN, money } from "@/lib/format";
 import { BookOpen, ChevronLeft, Plus } from "lucide-react";
 import { StyledSelect } from "@/components/StyledSelect";
+import { AcademicFields } from "@/components/AcademicFields";
 import { planLimits, readOnlyCourseIds } from "@/lib/plans";
 
 export default async function TeacherCourses({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string; field?: string }> }) {
@@ -81,32 +82,12 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
 
             <section className="form-section">
               <h2 className="form-section-title">التصنيف</h2>
-              <div className="form-grid cols-2">
-                <label className="field"><span className="label">النظام</span>
-                  <StyledSelect className="select" name="system_id" defaultValue="">
-                    <option value="">بدون تحديد</option>
-                    {systems().map((s) => <option key={s.id} value={s.id}>{s.name_ar}</option>)}
-                  </StyledSelect>
-                </label>
-                <label className="field"><span className="label">الصف</span>
-                  <StyledSelect className="select" name="grade_id" defaultValue="">
-                    <option value="">بدون تحديد</option>
-                    {grades().map((g) => <option key={g.id} value={g.id}>{g.system_name} — {g.name_ar}</option>)}
-                  </StyledSelect>
-                </label>
-                <label className="field"><span className="label">الشعبة</span>
-                  <StyledSelect className="select" name="branch_id" defaultValue="">
-                    <option value="">بدون تحديد</option>
-                    {branches().map((b) => <option key={b.id} value={b.id}>{b.system_name} — {b.grade_name} — {b.name_ar}</option>)}
-                  </StyledSelect>
-                </label>
-                <label className="field"><span className="label">المادة</span>
-                  <StyledSelect className="select" name="subject_id" defaultValue="">
-                    <option value="">بدون تحديد</option>
-                    {subjects().map((s) => <option key={s.id} value={s.id}>{s.name_ar} ({s.system_name})</option>)}
-                  </StyledSelect>
-                </label>
-              </div>
+              <AcademicFields
+                systems={systems().map((s) => ({ id: s.id, name_ar: s.name_ar }))}
+                grades={grades().map((g) => ({ id: g.id, system_id: g.system_id, name_ar: g.name_ar }))}
+                branches={branches().map((b) => ({ id: b.id, grade_level_id: b.grade_level_id, name_ar: b.name_ar }))}
+                subjects={subjects().map((x) => ({ id: x.id, system_id: x.system_id, name_ar: x.name_ar }))}
+              />
             </section>
 
             <section className="form-section">

@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { assertCourseManager, coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { courseTree } from "@/lib/content";
-import { branches, grades, subjects } from "@/lib/catalog";
+import { branches, grades, subjects, systems } from "@/lib/catalog";
 import {
   addLectureAction, addUnitAction, createCourseAssessmentAction, deleteLectureAction, toggleCoursePublishAction,
   toggleLecturePublishAction, updateCourseAction, manualUnlockAction, saveCourseSupportAction,
@@ -14,6 +14,7 @@ import {
 import { ar, countN, discountedPrice, fmtDateTime, fmtRelative, money } from "@/lib/format";
 import { ExternalLink } from "lucide-react";
 import { StyledSelect } from "@/components/StyledSelect";
+import { AcademicFields } from "@/components/AcademicFields";
 import { planAllows, readOnlyBlock } from "@/lib/plans";
 
 export default async function CourseBuilder({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
@@ -132,25 +133,19 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
               <input type="hidden" name="courseId" value={course.id} />
               <label className="field"><span className="label">الاسم</span><input className="input" name="title" defaultValue={course.title} /></label>
               <label className="field"><span className="label">الوصف</span><textarea className="textarea" name="description" defaultValue={course.description} /></label>
+              <AcademicFields
+                systems={systems().map((x) => ({ id: x.id, name_ar: x.name_ar }))}
+                grades={grades().map((g) => ({ id: g.id, system_id: g.system_id, name_ar: g.name_ar }))}
+                branches={branches().map((b) => ({ id: b.id, grade_level_id: b.grade_level_id, name_ar: b.name_ar }))}
+                subjects={subjects().map((x) => ({ id: x.id, system_id: x.system_id, name_ar: x.name_ar }))}
+                defaults={{
+                  systemId: course.education_system_id ?? null,
+                  gradeId: course.grade_level_id ?? null,
+                  branchId: course.branch_id ?? null,
+                  subjectId: course.subject_id ?? null,
+                }}
+              />
               <div className="form-grid">
-                <label className="field"><span className="label">الصف</span>
-                  <StyledSelect className="select" name="grade_id" defaultValue={course.grade_level_id ?? ""}>
-                    <option value="">بدون</option>
-                    {grades().map((g) => <option key={g.id} value={g.id}>{g.system_name} — {g.name_ar}</option>)}
-                  </StyledSelect>
-                </label>
-                <label className="field"><span className="label">الشعبة</span>
-                  <StyledSelect className="select" name="branch_id" defaultValue={course.branch_id ?? ""}>
-                    <option value="">بدون</option>
-                    {branches().map((b) => <option key={b.id} value={b.id}>{b.name_ar} — {b.grade_name}</option>)}
-                  </StyledSelect>
-                </label>
-                <label className="field"><span className="label">المادة</span>
-                  <StyledSelect className="select" name="subject_id" defaultValue={course.subject_id ?? ""}>
-                    <option value="">بدون</option>
-                    {subjects().map((s) => <option key={s.id} value={s.id}>{s.name_ar}</option>)}
-                  </StyledSelect>
-                </label>
                 <label className="field"><span className="label">نوع السعر</span>
                   <StyledSelect className="select" name="pricing_type" defaultValue={course.pricing_type}>
                     <option value="free">مجاني</option><option value="one_time">دفعة واحدة</option>
