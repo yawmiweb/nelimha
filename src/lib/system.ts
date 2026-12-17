@@ -1,4 +1,5 @@
 import { get, id, nowIso, run } from "./db";
+import { getPointsSettings } from "./points-settings";
 
 export function notify(userId: string, type: string, title: string, body = "", link?: string) {
   if (!userId) return;
@@ -18,8 +19,11 @@ export function audit(actorUserId: string | null, action: string, entityType: st
 /** يسجل النقاط مع منع التكرار عبر (source_type, source_id, user_id) */
 export function awardPoints(userId: string, courseId: string | null, points: number, reasonKey: string, sourceType: string, sourceId: string, note = "") {
   try {
+    // معامل النقاط من إعدادات لوحة الشرف — بيطبّق وقت المنح، والحركة بتتسجل بالقيمة النهائية
+    const rate = getPointsSettings().rate;
+    const awarded = Math.max(1, Math.round(points * rate));
     run(`INSERT INTO points_ledger (id, user_id, course_id, points, reason_key, source_type, source_id, note, created_at) VALUES (?,?,?,?,?,?,?,?,?)`,
-      id("pts"), userId, courseId, points, reasonKey, sourceType, sourceId, note, nowIso());
+      id("pts"), userId, courseId, awarded, reasonKey, sourceType, sourceId, note, nowIso());
     return true;
   } catch {
     return false; // نقطة مكررة أو خطأ قيد

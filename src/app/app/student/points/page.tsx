@@ -3,6 +3,7 @@ import { StatTile } from "@/components/StatTile";
 import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
 import { courseLeaderboardRows, enrolledCourses, maskName, studentStats } from "@/lib/student";
+import { getPointsSettings, periodStart } from "@/lib/points-settings";
 import { ar, countN, fmtDate } from "@/lib/format";
 import { Award, Flame, Trophy } from "lucide-react";
 
@@ -13,10 +14,12 @@ export default async function PointsPage() {
   const ledger = all<any>(`SELECT * FROM points_ledger WHERE user_id = ? ORDER BY created_at DESC LIMIT 20`, user.id);
   const achievements = all<any>(`SELECT a.*, b.name_ar, b.description FROM achievements a JOIN badges b ON b.key = a.badge_key WHERE a.user_id = ?`, user.id);
 
-  const boards = courses.flatMap((c) => {
+  const ps = getPointsSettings();
+  const since = ps.enabled ? periodStart(ps.period) : null;
+  const boards = !ps.enabled ? [] : courses.flatMap((c) => {
     const settings = all<any>(`SELECT * FROM leaderboard_settings WHERE course_id = ?`, c.id)[0];
     if (settings && settings.is_visible === 0) return [];
-    return [{ course: c, settings, rows: courseLeaderboardRows(c.id, 8) }];
+    return [{ course: c, settings, rows: courseLeaderboardRows(c.id, 8, since) }];
   });
   const active = boards.filter((b) => b.rows.length > 0);
   const quiet = boards.filter((b) => b.rows.length === 0);
@@ -57,7 +60,9 @@ export default async function PointsPage() {
 
       <div className="row between" style={{ marginBottom: 12, alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
         <h2 style={{ fontSize: "1.05rem" }}>الأوائل في كورساتك</h2>
-        <span className="xs muted">ترتيب النقاط جوّه كل كورس مشترك فيه</span>
+        <span className="xs muted">{ps.enabled
+          ? `ترتيب النقاط ${ps.period === "week" ? "من بداية الأسبوع" : ps.period === "month" ? "من بداية الشهر" : "في آخر ١٨٠ يوم"}`
+          : "لوحة الأوائل مقفولة من إعدادات المنصة"}</span>
       </div>
 
       {active.length > 0 ? (
@@ -73,7 +78,10 @@ export default async function PointsPage() {
                   <div key={r.id} className="row between gap-8" style={{ padding: "6px 0", borderBottom: i < b.rows.length - 1 ? "1px solid var(--line)" : "none" }}>
                     <span className="row gap-8">
                       <span className={`badge ${i === 0 ? "badge-warn" : ""}`}>{ar(i + 1)}</span>
-                      <span className="small strong">{r.id === user.id ? "أنت" : (b.settings?.display_mode === "full" ? r.full_name : maskName(r.full_name))}</span>
+                      <span className="small strong">{r.id === user.id ? "أنت"
+                        : ps.display === "hidden" ? "طالب"
+                        : (ps.display === "full" || b.settings?.display_mode === "full") ? r.full_name
+                        : maskName(r.full_name)}</span>
                     </span>
                     <span className="small strong">{countN(r.total, "point")}</span>
                   </div>
@@ -84,7 +92,7 @@ export default async function PointsPage() {
         </div>
       ) : null}
 
-      {quiet.length > 0 ? (
+      {ps.enabled && quiet.length > 0 ? (
         <section className="card">
           <div className="card-head"><h3>كورسات لسه مفيش فيها نقاط</h3><Trophy size={16} color="var(--accent)" /></div>
           <div className="card-body stack gap-8">
@@ -99,7 +107,9 @@ export default async function PointsPage() {
         </section>
       ) : null}
 
-      {boards.length === 0 ? <div className="card"><Empty title="مفيش كورسات لسه" hint="اشترك في كورس عشان تدخل لوحة الأوائل." icon={<Trophy size={20} />} /></div> : null}
+      {!ps.enabled ? (
+        <div className="card"><Empty title="لوحة الأوائل مقفولة" hint="الإدارة قافلة الترتيب العام دلوقتي. نقاطك وسجلّك لسه بيتسجلوا عادي." icon={<Trophy size={20} />} /></div>
+      ) : boards.length === 0 ? <div className="card"><Empty title="مفيش كورسات لسه" hint="اشترك في كورس عشان تدخل لوحة الأوائل." icon={<Trophy size={20} />} /></div> : null}
     </div>
   );
 }

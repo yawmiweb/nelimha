@@ -1,4 +1,5 @@
 import { all, get } from "./db";
+import { hiddenFromBoard } from "@/lib/points-settings";
 
 export function enrolledCourses(userId: string) {
   return all<any>(
@@ -77,12 +78,16 @@ export function studentStats(userId: string) {
   return { avg, points, courses, done };
 }
 
-export function courseLeaderboardRows(courseId: string, limit = 10) {
-  return all<any>(
+export function courseLeaderboardRows(courseId: string, limit = 10, since?: string | null) {
+  const rows = all<any>(
     `SELECT u.id, u.full_name, COALESCE(SUM(p.points),0) AS total
      FROM points_ledger p JOIN users u ON u.id = p.user_id
-     WHERE p.course_id = ? GROUP BY u.id ORDER BY total DESC LIMIT ?`, courseId, limit
+     WHERE p.course_id = ? AND (? IS NULL OR p.created_at >= ?)
+     GROUP BY u.id ORDER BY total DESC LIMIT ?`, courseId, since ?? null, since ?? null, limit
   );
+  // اللي قافل ظهور نقاطه من إعدادات الخصوصية بيتشال من اللوحة
+  const hidden = hiddenFromBoard();
+  return rows.filter((r) => !hidden.has(r.id));
 }
 
 export function maskName(fullName: string) {

@@ -114,6 +114,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
           { href: "/app/admin/whatsapp", label: "واتساب المنصة", icon: "tickets" },
           { href: "/app/admin/whatsapp/send", label: "حملة إرسال", icon: "tickets" },
         { href: "/app/admin/audit", label: "سجل التدقيق", icon: "audit" },
+        { href: "/app/admin/settings/points", label: "إعدادات النقاط", icon: "points" },
         { href: "/app/settings", label: "الإعدادات", icon: "settings" },
         { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
       ]},
