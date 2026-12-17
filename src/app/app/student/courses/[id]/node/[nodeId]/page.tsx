@@ -100,6 +100,7 @@ export default async function StudentNodePage({ params, searchParams }: {
                       startAt={startAt}
                       courseId={course.id}
                       nodeId={node.id}
+                      durationHint={0}
                     />
                   </Protected>
                 );

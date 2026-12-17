@@ -94,6 +94,7 @@ export function LectureView(props: LectureViewProps) {
                 chapters={chapters.map((c: any) => ({ title: String(c.title), startSec: Number(c.start_sec) }))}
                 courseId={course.id}
                 nodeId={item.id}
+                durationHint={Number(item.duration_sec ?? 0) || 0}
               />
             </Protected>
           ) : null}
@@ -106,6 +107,7 @@ export function LectureView(props: LectureViewProps) {
                 chapters={chapters.map((c: any) => ({ title: String(c.title), startSec: Number(c.start_sec) }))}
                 courseId={course.id}
                 nodeId={item.id}
+                durationHint={Number(item.duration_sec ?? 0) || 0}
               />
             </Protected>
           ) : null}

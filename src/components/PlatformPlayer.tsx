@@ -20,7 +20,7 @@ const QUALITY_LABEL: Record<string, string> = {
  * والمصدر بيتغيّر من المحوّل من غير ما الواجهة تعرف.
  */
 export function PlatformPlayer({
-  source, poster, title = "", startAt = 0, chapters = [], courseId, nodeId,
+  source, poster, title = "", startAt = 0, chapters = [], courseId, nodeId, durationHint = 0,
 }: {
   source: PlayerSource | null;
   poster?: string;
@@ -29,6 +29,7 @@ export function PlatformPlayer({
   chapters?: Chapter[];
   courseId?: string;
   nodeId?: string;
+  durationHint?: number;
 }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -41,7 +42,7 @@ export function PlatformPlayer({
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(startAt);
-  const [duration, setDuration] = useState(0);
+  const [duration, setDuration] = useState(durationHint || 0);
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
   const [rate, setRate] = useState(1);
@@ -199,100 +200,80 @@ export function PlatformPlayer({
   const pct = duration ? Math.min(100, (time / duration) * 100) : 0;
   const shown = sorted.length ? Math.round((sorted.filter((c) => c.startSec <= time + 0.4).length / sorted.length) * 100) : 0;
 
+  const totalDur = duration || durationHint || 0;
+
   return (
     <div
       ref={wrapRef}
       className={`pp${visible || !playing ? " is-awake" : ""}${full ? " is-full" : ""}${wide ? " is-wide" : ""}`}
       dir="rtl"
-      onMouseMove={hideSoon}
-      onMouseLeave={() => { if (playing) setVisible(false); }}
     >
-      {started ? <div ref={hostRef} className="pp-host" /> : (
-        <button type="button" className="pp-cover" onClick={begin} aria-label="شغّل الفيديو">
-          {poster ? <img src={poster} alt="" className="pp-cover-img" /> : <span className="pp-cover-plain" />}
-          <span className="pp-cover-btn"><Play size={26} /></span>
-          {title ? <span className="pp-cover-title">{title}</span> : null}
-        </button>
-      )}
-
-      <div className="pp-surface" onClick={onSurfaceClick} onDoubleClick={onSurfaceDouble} aria-hidden="true" />
-
-      {failed ? <div className="pp-error"><p>{failed}</p></div> : null}
-
-      {flash ? (
-        <div key={flash.id} className={`pp-flash pp-flash-${flash.dir > 0 ? "fwd" : "back"}`}>
-          {flash.dir > 0 ? <RotateCw size={18} /> : <RotateCcw size={18} />}
-          <span>{flash.dir > 0 ? "+10 ثانية" : "−10 ثانية"}</span>
-        </div>
-      ) : null}
+      <div className="pp-stage">
+        {started ? <div ref={hostRef} className="pp-host" /> : (
+          <button type="button" className="pp-cover" onClick={begin} aria-label="شغّل الفيديو">
+            {poster ? <img src={poster} alt="" className="pp-cover-img" /> : <span className="pp-cover-plain" />}
+            <span className="pp-cover-btn"><Play size={26} /></span>
+            {title ? <span className="pp-cover-title">{title}</span> : null}
+          </button>
+        )}
+        <div className="pp-surface" onClick={onSurfaceClick} onDoubleClick={onSurfaceDouble} aria-hidden="true" />
+        {failed ? <div className="pp-error"><p>{failed}</p></div> : null}
+        {flash ? (
+          <div key={flash.id} className={`pp-flash pp-flash-${flash.dir > 0 ? "fwd" : "back"}`}>
+            {flash.dir > 0 ? <RotateCw size={18} /> : <RotateCcw size={18} />}
+            <span>{flash.dir > 0 ? "+10 ثانية" : "−10 ثانية"}</span>
+          </div>
+        ) : null}
+      </div>
 
       <div className="pp-bar">
-        <div className="pp-line">
-          <span className="pp-buf" style={{ width: `${pct}%` }} />
-          <span className="pp-fill" style={{ width: `${pct}%` }} />
-          {sorted.map((c) => (
-            <button
-              key={`${c.title}-${c.startSec}`}
-              type="button"
-              className="pp-dot"
-              style={{ insetInlineStart: `${duration ? (c.startSec / duration) * 100 : 0}%` }}
-              title={`${c.title} · ${fmt(c.startSec)}`}
-              aria-label={`${c.title} — ${fmt(c.startSec)}`}
-              onClick={(e) => { e.stopPropagation(); seekTo(c.startSec); }}
+        <div className="pp-chapter-line">
+          <span className="pp-chapter">{current ? `${current.title} · ${fmt(current.startSec)}` : (sorted.length ? "قبل أول جزء" : "")}</span>
+          {scrubbing ? <span className="pp-tip">{current ? `${current.title} · ${fmt(time)}` : fmt(time)}</span> : null}
+        </div>
+
+        <div className="pp-track-row">
+          <div className="pp-line">
+            <span className="pp-buf" style={{ width: `${pct}%` }} />
+            <span className="pp-fill" style={{ width: `${pct}%` }} />
+            {sorted.map((c) => (
+              <button
+                key={`${c.title}-${c.startSec}`}
+                type="button"
+                className="pp-dot"
+                style={{ insetInlineStart: `${totalDur ? (c.startSec / totalDur) * 100 : 0}%` }}
+                title={`${c.title} · ${fmt(c.startSec)}`}
+                aria-label={`${c.title} — ${fmt(c.startSec)}`}
+                onClick={(e) => { e.stopPropagation(); seekTo(c.startSec); }}
+              />
+            ))}
+            <input
+              className="pp-range"
+              type="range"
+              min={0}
+              max={Math.max(1, Math.floor(totalDur))}
+              value={Math.floor(time)}
+              onInput={(e) => { setScrubbing(true); seekTo(Number((e.target as HTMLInputElement).value)); }}
+              onMouseDown={() => setScrubbing(true)}
+              onMouseUp={() => setScrubbing(false)}
+              onTouchEnd={() => setScrubbing(false)}
+              aria-label="موضع التشغيل"
             />
-          ))}
-          <input
-            className="pp-range"
-            type="range"
-            min={0}
-            max={Math.max(1, Math.floor(duration))}
-            value={Math.floor(time)}
-            onInput={(e) => { setScrubbing(true); seekTo(Number((e.target as HTMLInputElement).value)); }}
-            onMouseDown={() => setScrubbing(true)}
-            onMouseUp={() => setScrubbing(false)}
-            onTouchEnd={() => setScrubbing(false)}
-            aria-label="موضع التشغيل"
-          />
-          {scrubbing ? (
-            <span className="pp-tip" style={{ insetInlineStart: `${pct}%` }}>
-              {current ? `${current.title} · ${fmt(time)}` : fmt(time)}
-            </span>
-          ) : null}
+          </div>
         </div>
 
         <div className="pp-controls">
           <button type="button" className="pp-btn" onClick={started ? play : begin} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"}>
-            {playing ? <Pause size={20} /> : <Play size={20} />}
+            {playing ? <Pause size={19} /> : <Play size={19} />}
           </button>
 
-          {current ? <span className="pp-chapter">{current.title} · {fmt(current.startSec)}</span> : null}
+          <span className="pp-time">{fmt(time)}<span className="pp-slash">/</span>{fmt(totalDur)}</span>
 
-          <button
-            type="button" className="pp-btn" aria-label={muted ? "إلغاء الكتم" : "كتم الصوت"}
-            onClick={() => {
-              const a = adapterRef.current; if (!a) return;
-              const next = !muted; a.setMuted(next); setMuted(next);
-            }}
-          >
-            {muted || volume === 0 ? <VolumeX size={19} /> : volume < 0.5 ? <Volume1 size={19} /> : <Volume2 size={19} />}
-          </button>
-          <input
-            className="pp-vol" type="range" min={0} max={1} step={0.05} value={muted ? 0 : volume}
-            onInput={(e) => {
-              const a = adapterRef.current; if (!a) return;
-              const n = Number((e.target as HTMLInputElement).value);
-              a.setVolume?.(n); a.setMuted(n === 0);
-              setVolume(n); setMuted(n === 0);
-            }}
-            aria-label="مستوى الصوت"
-          />
-
-          <span className="pp-time">{fmt(time)}<span className="pp-slash">/</span>{fmt(duration)}</span>
           <span className="pp-grow" />
 
           <div className="pp-menu-wrap">
             <button type="button" className="pp-pill" onClick={() => setMenu(menu === "speed" ? null : "speed")} aria-label="سرعة التشغيل">
-              <Gauge size={16} /><span>{rate}×</span>
+              <Gauge size={15} /><span>{rate}×</span>
             </button>
             {menu === "speed" ? (
               <div className="pp-menu" role="menu">
@@ -308,7 +289,7 @@ export function PlatformPlayer({
 
           <div className="pp-menu-wrap">
             <button type="button" className="pp-pill" onClick={() => setMenu(menu === "quality" ? null : "quality")} aria-label="الجودة">
-              <MonitorPlay size={16} /><span>{quality ? (QUALITY_LABEL[quality] ?? quality) : "HD"}</span>
+              <MonitorPlay size={15} /><span>{quality ? (QUALITY_LABEL[quality] ?? quality) : "HD"}</span>
             </button>
             {menu === "quality" ? (
               <div className="pp-menu" role="menu">
@@ -343,6 +324,16 @@ export function PlatformPlayer({
           </button>
           <button type="button" className="pp-btn" onClick={() => void toggleFull()} aria-label={full ? "خروج من ملء الشاشة" : "ملء الشاشة"}>
             {full ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+          </button>
+
+          <button
+            type="button" className="pp-btn pp-vol-btn" aria-label={muted ? "إلغاء الكتم" : "كتم الصوت"}
+            onClick={() => {
+              const a = adapterRef.current; if (!a) return;
+              const next = !muted; a.setMuted(next); setMuted(next);
+            }}
+          >
+            {muted || volume === 0 ? <VolumeX size={18} /> : volume < 0.5 ? <Volume1 size={18} /> : <Volume2 size={18} />}
           </button>
         </div>
       </div>
