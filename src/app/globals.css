@@ -2520,7 +2520,7 @@ button.tree-link:hover { background: #fff; }
 /* v50 — شيت إضافة العنصر: النوع الأول وبعدين الفورم */
 .tree-add { display: flex; }
 .sheet-scrim { position: fixed; inset: 0; background: rgba(20,14,32,.42); z-index: 80; display: flex; align-items: flex-end; justify-content: center; padding: 0; }
-.sheet { width: 100%; max-width: 560px; background: #fff; border-radius: 22px 22px 0 0; padding: 18px 18px 24px; max-height: 88vh; overflow-y: auto; box-shadow: 0 -20px 60px rgba(20,14,32,.24); }
+.sheet { width: 100%; max-width: 560px; background: #fff; border-radius: 22px 22px 0 0; padding: 22px 18px 24px; max-height: 85vh; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 -20px 60px rgba(20,14,32,.24); }
 .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
 .sheet-title { font-weight: 800; font-size: 1.02rem; }
 .sheet-sub { font-size: .8rem; color: var(--muted); margin-top: 3px; }
@@ -2528,7 +2528,7 @@ button.tree-link:hover { background: #fff; }
 .kind-grid { display: grid; gap: 8px; }
 .kind-card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; cursor: pointer; font: inherit; }
 .kind-card:hover { border-color: var(--accent); background: var(--surface-2); }
-.kind-ico { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--primary-soft, #efe8ff); color: var(--accent); flex: 0 0 auto; }
+.kind-ico { width: 34px; height: 34px; min-width: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--primary-soft, #efe8ff); color: var(--accent); flex: 0 0 auto; }
 .kind-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .kind-name { font-weight: 700; font-size: .92rem; }
 .kind-hint { font-size: .76rem; color: var(--muted); }
@@ -2536,7 +2536,8 @@ button.tree-link:hover { background: #fff; }
 .tree-menu-gate { border-top: 1px solid var(--line); padding-top: 6px; margin-top: 2px; }
 @media (min-width: 720px) {
   .sheet-scrim { align-items: center; }
-  .sheet { border-radius: 22px; max-height: 82vh; }
+  .sheet { border-radius: 22px; max-height: 85vh; }
+  .sheet-scrim { align-items: center; }
 }
 
 /* v51 — الشل: القائمة بتغطي الشاشة كلها، والمحتوى بياخد الباقي */
@@ -2548,3 +2549,12 @@ button.tree-link:hover { background: #fff; }
   }
   .app-body { margin-inline-start: 258px; min-height: 100vh; }
 }
+
+/* v52 — شيت الإضافة: مقبض على الموبايل، وسقف ارتفاع دايماً */
+.sheet::before {
+  content: ""; display: block; width: 42px; height: 4px; border-radius: 999px;
+  background: var(--line-2, #e3ddd2); margin: -8px auto 12px;
+}
+@media (min-width: 720px) { .sheet::before { display: none; } }
+.kind-card { min-height: 62px; }
+.kind-ico svg { width: 16px; height: 16px; }
