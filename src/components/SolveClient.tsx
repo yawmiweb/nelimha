@@ -25,7 +25,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
     return init;
   });
   const [saving, setSaving] = useState<"idle" | "saving" | "saved">("idle");
-  const [zoom, setZoom] = useState(1.5);
+  const [zoom, setZoom] = useState(1);
   const [full, setFull] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -185,6 +185,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
         <div className="row between gap-8" style={{ padding: "8px 12px", borderBottom: "1px solid var(--line)" }}>
           <span className="row gap-6 xs muted"><span className="badge">سؤال {q?.position}</span> {q?.points} درجة</span>
           <span className="row gap-6">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setZoom(1)} aria-label="ملء العرض">ملء العرض</button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setZoom((z) => Math.max(0.75, z - 0.25))} aria-label="تصغير"><Minus size={16} /></button>
             <span className="xs mono"><Pct value={zoom * 100} /></span>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setZoom((z) => Math.min(4, z + 0.25))} aria-label="تكبير"><Plus size={16} /></button>
