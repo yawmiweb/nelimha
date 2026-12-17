@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { execFileSync } from "node:child_process";
 import { Worker } from "node:worker_threads";
 import fs from "node:fs";
@@ -525,23 +526,46 @@ function cacheSet(k: string, v: any) {
 }
 export function cacheClear() { readCache.clear(); }
 
+/* ===== تسجيل الاستعلامات: بنشغّل حساب الصفحة مرة بدون شبكة (بنسجّل كل استعلام)،
+   بعدها بنجيبهم كلهم في طلب واحد ونحطّهم في الكاش، وبعدها الحساب الحقيقي بيلاقيهم جاهزين. ===== */
+const queryLog = new AsyncLocalStorage<{ sql: string; params: any[] }[]>();
+
+export function prefetchPage<T>(fn: () => T): T {
+  if (!REMOTE) return fn();
+  const log: { sql: string; params: any[] }[] = [];
+  queryLog.run(log, () => { try { fn(); } catch { /* مرحلة التسجيل مش لازم تنجح */ } });
+  if (log.length) {
+    try {
+      ready();
+      const res = pipeline(log.map((q) => ({ sql: q.sql, params: q.params })));
+      log.forEach((q, i) => cacheSet(cacheKey(q.sql, q.params), toObjects(res[i])));
+    } catch { /* لو الدفعة فشلت، الاستعلامات هتتنفّذ عادي واحد واحد */ }
+  }
+  return fn();
+}
+
 export function all<T = any>(sql: string, ...params: any[]): T[] {
+  const log = queryLog.getStore();
+  if (log) { log.push({ sql, params }); return []; }
   if (!REMOTE) return localDb().prepare(sql).all(...params) as T[];
   ready();
   const k = cacheKey(sql, params);
-  const hit = cacheGet<T[]>(k);
-  if (hit) return hit;
+  const hit = cacheGet<T[] | T>(k);
+  if (Array.isArray(hit)) return hit;
+  if (hit) return [hit];
   const rows = toObjects(pipeline([{ sql, params }])[0]) as T[];
   cacheSet(k, rows);
   return rows;
 }
 
 export function get<T = any>(sql: string, ...params: any[]): T | undefined {
+  const log = queryLog.getStore();
+  if (log) { log.push({ sql, params }); return undefined; }
   if (!REMOTE) return localDb().prepare(sql).get(...params) as T | undefined;
   ready();
   const k = cacheKey(sql, params);
-  const hit = cacheGet<T | undefined>(k);
-  if (hit !== undefined) return hit;
+  const hit = cacheGet<T | T[] | undefined>(k);
+  if (hit !== undefined) return Array.isArray(hit) ? (hit[0] as T | undefined) : hit;
   const row = (toObjects(pipeline([{ sql, params }])[0])[0] ?? undefined) as T | undefined;
   cacheSet(k, row);
   return row;
