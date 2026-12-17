@@ -1,11 +1,7 @@
 import { Alert, Empty, Money, PageHead, SectionCard } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireUser } from "@/lib/access";
-import { all } from "@/lib/db";
-import {
-  pendingTopups, allMethods, METHOD_KINDS, moneySetting, MONEY_DEFAULTS,
-  teacherMoneySettings, ownerStatement, subscriptionRecords, payoutDay, settlementList,
-} from "@/lib/wallet";
+import { METHOD_KINDS, adminWalletData } from "@/lib/wallet";
 import {
   approveTopupAction, rejectTopupAction, saveMethodAction, deleteMethodAction,
   saveMoneySettingsAction, saveTeacherMoneyAction, payoutAction, savePayoutDayAction,
@@ -18,10 +14,8 @@ export const metadata = { title: "الفلوس | نِلِمّها" };
 
 export default async function AdminWallet() {
   await requireUser("/app/admin/wallet");
-  const topups = pendingTopups({ kind: "admin" });
-  const methods = allMethods();
-  const subs = subscriptionRecords(60);
-  const settlement = settlementList().map((t: any) => ({ ...t, rate: teacherMoneySettings(t.id).commission_rate, plan: teacherMoneySettings(t.id).plan }));
+  // كل أرقام الصفحة في رحلتين لقاعدة البيانات بدل رحلة لكل استعلام
+  const { topups, methods, subs, settlement, money, payoutDay: payDay } = adminWalletData();
 
   return (
     <div className="page">
@@ -29,8 +23,8 @@ export default async function AdminWallet() {
 
       <div className="grid-kpi" style={{ marginBottom: 14 }}>
         <div className="stat-tile"><div className="st-label">طلبات شحن مستنية</div><div className="st-value">{ar(topups.length)}</div></div>
-        <div className="stat-tile"><div className="st-label">عمولة المنصة الافتراضية</div><div className="st-value">{ar(moneySetting("commission_default"))}٪</div></div>
-        <div className="stat-tile"><div className="st-label">اشتراك المدرس المباشر</div><div className="st-value"><Money cents={moneySetting("direct_monthly_cents")} /></div></div>
+        <div className="stat-tile"><div className="st-label">عمولة المنصة الافتراضية</div><div className="st-value">{ar(money.commission_default)}٪</div></div>
+        <div className="stat-tile"><div className="st-label">اشتراك المدرس المباشر</div><div className="st-value"><Money cents={money.direct_monthly_cents} /></div></div>
         <div className="stat-tile"><div className="st-label">اشتراكات مؤكدة</div><div className="st-value">{ar(subs.length)}</div></div>
       </div>
 
@@ -86,21 +80,21 @@ export default async function AdminWallet() {
 
       <SectionCard title="أرقام المنصة (قابلة للتعديل)">
         <form action={saveMoneySettingsAction} className="form-grid-2">
-          <label className="field"><span className="label">عمولة المنصة الافتراضية ٪</span><input className="input" name="commission_default" type="number" step="0.5" defaultValue={moneySetting("commission_default")} /></label>
-          <label className="field"><span className="label">اشتراك شهري للاستلام المباشر (جنيه)</span><input className="input" name="direct_monthly_cents" type="number" step="1" defaultValue={moneySetting("direct_monthly_cents") / 100} /></label>
-          <label className="field"><span className="label">الباقة المجانية — عدد كورسات</span><input className="input" name="plan_free_courses" type="number" defaultValue={moneySetting("plan_free_courses")} /></label>
-          <label className="field"><span className="label">الباقة المجانية — عدد طلاب</span><input className="input" name="plan_free_students" type="number" defaultValue={moneySetting("plan_free_students")} /></label>
-          <label className="field"><span className="label">سعر الباقة المدفوعة (جنيه)</span><input className="input" name="plan_paid_price_cents" type="number" defaultValue={moneySetting("plan_paid_price_cents") / 100} /></label>
-          <label className="field"><span className="label">سعر باقة الأكاديمية (جنيه)</span><input className="input" name="plan_academy_price_cents" type="number" defaultValue={moneySetting("plan_academy_price_cents") / 100} /></label>
+          <label className="field"><span className="label">عمولة المنصة الافتراضية ٪</span><input className="input" name="commission_default" type="number" step="0.5" defaultValue={money.commission_default} /></label>
+          <label className="field"><span className="label">اشتراك شهري للاستلام المباشر (جنيه)</span><input className="input" name="direct_monthly_cents" type="number" step="1" defaultValue={money.direct_monthly_cents / 100} /></label>
+          <label className="field"><span className="label">الباقة المجانية — عدد كورسات</span><input className="input" name="plan_free_courses" type="number" defaultValue={money.plan_free_courses} /></label>
+          <label className="field"><span className="label">الباقة المجانية — عدد طلاب</span><input className="input" name="plan_free_students" type="number" defaultValue={money.plan_free_students} /></label>
+          <label className="field"><span className="label">سعر الباقة المدفوعة (جنيه)</span><input className="input" name="plan_paid_price_cents" type="number" defaultValue={money.plan_paid_price_cents / 100} /></label>
+          <label className="field"><span className="label">سعر باقة الأكاديمية (جنيه)</span><input className="input" name="plan_academy_price_cents" type="number" defaultValue={money.plan_academy_price_cents / 100} /></label>
           <SubmitButton className="btn btn-primary">احفظ الأرقام</SubmitButton>
         </form>
       </SectionCard>
 
-      <SectionCard title={`التسوية والمستحقات · يوم الصرف ${ar(payoutDay())}`}>
+      <SectionCard title={`التسوية والمستحقات · يوم الصرف ${ar(payDay)}`}>
         <form action={savePayoutDayAction} className="row gap-8" style={{ marginBottom: 14, flexWrap: "wrap" }}>
           <label className="field" style={{ maxWidth: 180 }}>
             <span className="label">يوم الصرف في الشهر</span>
-            <input className="input" name="payout_day" type="number" min={1} max={28} defaultValue={payoutDay()} />
+            <input className="input" name="payout_day" type="number" min={1} max={28} defaultValue={payDay} />
           </label>
           <SubmitButton className="btn btn-outline btn-sm">احفظ اليوم</SubmitButton>
         </form>

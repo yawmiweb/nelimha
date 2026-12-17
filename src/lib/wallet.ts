@@ -339,19 +339,27 @@ export function setPayoutDay(day: number) {
 }
 
 /** كل المدرسين بكشف واحد للصرف */
-export function settlementList() {
-  // كل الأرقام في أربع استعلامات متجمّعة بدل استعلامين لكل مدرس (كان N+1).
-  const teachers = all<any>(`SELECT u.id, u.full_name FROM users u JOIN user_roles r ON r.user_id = u.id AND r.role = 'teacher' ORDER BY u.full_name LIMIT 100`);
-  if (!teachers.length) return [];
-  const ids = teachers.map((t) => t.id);
-  const ph = ids.map(() => "?").join(",");
-  const [sales, payouts] = batch<any>([
-    { sql: `SELECT * FROM sales WHERE owner_user_id IN (${ph}) ORDER BY created_at DESC`, params: ids },
-    { sql: `SELECT * FROM payouts WHERE owner_user_id IN (${ph}) ORDER BY created_at DESC`, params: ids },
-  ]);
-  // نفس حدود ownerStatement القديمة: آخر ٣٠٠ عملية بيع وآخر ٥٠ صرف لكل مدرس
-  const byOwner = <T extends { owner_user_id: string }>(rows: T[], id: string, cap: number) =>
-    rows.filter((r) => r.owner_user_id === id).slice(0, cap);
+const TEACHERS_SQL = `SELECT u.id, u.full_name FROM users u JOIN user_roles r ON r.user_id = u.id AND r.role = 'teacher' ORDER BY u.full_name LIMIT 100`;
+const ADMIN_TOPUPS_SQL = `SELECT t.*, u.full_name AS student_name, u.phone AS student_phone
+       FROM wallet_topups t JOIN users u ON u.id = t.user_id
+      WHERE t.status = 'pending' ORDER BY t.created_at LIMIT 100`;
+const ALL_METHODS_SQL = `SELECT * FROM wallet_methods ORDER BY owner_kind = 'platform' DESC, sort, created_at`;
+const SUBS_SQL = `SELECT o.id, o.amount_cents, o.status, o.reference, o.created_at,
+            u.full_name AS student_name, u.phone AS student_phone,
+            c.title AS course_title, t.full_name AS teacher_name,
+            (SELECT t2.kind FROM wallet_txns t2 WHERE t2.order_id = o.id LIMIT 1) AS method_key
+       FROM subscription_orders o
+       JOIN users u ON u.id = o.student_user_id
+       JOIN courses c ON c.id = o.course_id
+       JOIN users t ON t.id = c.teacher_user_id
+      WHERE o.status = 'confirmed'
+      ORDER BY o.created_at DESC LIMIT ?`;
+
+/** حساب مستحقات المدرسين من صفوف مقروءة جاهزة — نفس أرقام ownerStatement بالحرف. */
+function settleTeachers(teachers: any[], sales: any[], payouts: any[], moneyRows: any[], defaults: Record<string, number>) {
+  // نفس حدود ownerStatement: آخر ٣٠٠ عملية بيع وآخر ٥٠ صرف لكل مدرس
+  const byOwner = (rows: any[], id: string, cap: number) => rows.filter((r) => r.owner_user_id === id).slice(0, cap);
+  const moneyById = new Map<string, any>(moneyRows.map((r) => [r.user_id, r]));
   return teachers.map((t) => {
     const s = byOwner(sales, t.id, 300);
     const p = byOwner(payouts, t.id, 50);
@@ -364,9 +372,78 @@ export function settlementList() {
     const credit = walletGross - walletCommission;
     const owedToTeacher = credit - paidNet;
     const owedToPlatform = Math.max(0, directDebt - deducted);
+    const ms = moneyById.get(t.id);
     return {
       ...t, rows: s, payouts: p, walletGross, walletCommission, directGross, directDebt,
       credit, paidNet, deducted, owedToTeacher, owedToPlatform, net: owedToTeacher - owedToPlatform,
+      rate: ms?.commission_rate ?? defaults.commission_default,
+      plan: ms?.plan ?? "free",
     };
   });
+}
+
+/** كل أرقام صفحة فلوس الإدارة في رحلتين لقاعدة البيانات بدل رحلة لكل استعلام. */
+export function adminWalletData() {
+  const [teachers, topups, methods, subs, settings] = batch<any>([
+    { sql: TEACHERS_SQL },
+    { sql: ADMIN_TOPUPS_SQL },
+    { sql: ALL_METHODS_SQL },
+    { sql: SUBS_SQL, params: [60] },
+    { sql: `SELECT key, value FROM app_settings` },
+  ]);
+  const map: Record<string, string> = {};
+  for (const r of settings) map[r.key] = r.value;
+  const num = (k: keyof typeof MONEY_DEFAULTS) => {
+    const n = Number(map[`money.${k}`]);
+    return Number.isFinite(n) ? n : MONEY_DEFAULTS[k];
+  };
+  const dayRaw = Number(map["money.payout_day"]);
+  const payoutDayValue = Number.isFinite(dayRaw) && dayRaw >= 1 && dayRaw <= 28 ? dayRaw : 1;
+
+  const ids = teachers.map((t: any) => t.id);
+  let sales: any[] = [], payouts: any[] = [], moneyRows: any[] = [];
+  if (ids.length) {
+    const ph = ids.map(() => "?").join(",");
+    [sales, payouts, moneyRows] = batch<any>([
+      { sql: `SELECT * FROM sales WHERE owner_user_id IN (${ph}) ORDER BY created_at DESC`, params: ids },
+      { sql: `SELECT * FROM payouts WHERE owner_user_id IN (${ph}) ORDER BY created_at DESC`, params: ids },
+      { sql: `SELECT * FROM money_settings WHERE user_id IN (${ph})`, params: ids },
+    ]);
+  }
+  const defaults: Record<string, number> = { commission_default: num("commission_default"), direct_monthly_cents: num("direct_monthly_cents") };
+  return {
+    topups,
+    methods,
+    subs,
+    settlement: settleTeachers(teachers, sales, payouts, moneyRows, defaults),
+    money: {
+      commission_default: num("commission_default"),
+      direct_monthly_cents: num("direct_monthly_cents"),
+      plan_free_courses: num("plan_free_courses"),
+      plan_free_students: num("plan_free_students"),
+      plan_paid_price_cents: num("plan_paid_price_cents"),
+      plan_academy_price_cents: num("plan_academy_price_cents"),
+    },
+    payoutDay: payoutDayValue,
+  };
+}
+
+export function settlementList() {
+  const [teachers] = batch<any>([{ sql: TEACHERS_SQL }]);
+  if (!teachers.length) return [];
+  const ids = teachers.map((t: any) => t.id);
+  const ph = ids.map(() => "?").join(",");
+  const [sales, payouts, moneyRows, settings] = batch<any>([
+    { sql: `SELECT * FROM sales WHERE owner_user_id IN (${ph}) ORDER BY created_at DESC`, params: ids },
+    { sql: `SELECT * FROM payouts WHERE owner_user_id IN (${ph}) ORDER BY created_at DESC`, params: ids },
+    { sql: `SELECT * FROM money_settings WHERE user_id IN (${ph})`, params: ids },
+    { sql: `SELECT key, value FROM app_settings` },
+  ]);
+  const map: Record<string, string> = {};
+  for (const r of settings) map[r.key] = r.value;
+  const defaults: Record<string, number> = {
+    commission_default: Number.isFinite(Number(map["money.commission_default"])) ? Number(map["money.commission_default"]) : MONEY_DEFAULTS.commission_default,
+    direct_monthly_cents: Number.isFinite(Number(map["money.direct_monthly_cents"])) ? Number(map["money.direct_monthly_cents"]) : MONEY_DEFAULTS.direct_monthly_cents,
+  };
+  return settleTeachers(teachers, sales, payouts, moneyRows, defaults);
 }
