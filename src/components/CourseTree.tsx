@@ -145,6 +145,9 @@ export function CourseTree({
           {canManage && n.lock_on ? (
             <span className="tree-cond">{n.lock_on === "completed" ? "بعد الإخلاص" : "بعد التسليم"}</span>
           ) : null}
+          {canManage && isLocked && !n.lock_on ? (
+            <span className="tree-cond is-inherited">مقفول بالشرط اللي قبله</span>
+          ) : null}
           {canManage ? (
             <details className="tree-menu">
               <summary className="tree-more" aria-label="خيارات"><MoreHorizontal size={16} aria-hidden /></summary>
@@ -209,7 +212,7 @@ export function CourseTree({
   const roots = kidsOf(null);
 
   return (
-    <div className="stack gap-12">
+    <div className={`stack gap-12 tree-root${canManage ? " is-teacher" : ""}`}>
       <div className="tree-head">
         <h3 className="row gap-8" style={{ alignItems: "center" }}>
           <FolderOpen size={17} color="var(--accent)" aria-hidden /> محتوى الكورس

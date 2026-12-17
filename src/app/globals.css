@@ -2383,7 +2383,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 .tree-close:hover { color: var(--ink); }
 .tree-go { transition: transform .16s ease; }
 .tree-go.is-open { transform: rotate(180deg); }
-.tree-lock-ico { color: #9a6b1f; flex: 0 0 auto; }
+.tree-lock-ico { color: var(--accent); flex: 0 0 auto; }
 button.tree-link { font: inherit; color: inherit; text-align: right; background: transparent; border: 0; cursor: pointer; }
 button.tree-link:hover { background: #fff; }
 .tree-item.is-locked > .tree-row { background: #f7f5f1; }
@@ -2457,4 +2457,22 @@ button.tree-link:hover { background: #fff; }
 .tree-item.is-dragging { opacity: .5; }
 @media (max-width: 640px) {
   .tree-menu-body { position: fixed; inset-inline: 12px; top: auto; bottom: 84px; min-width: 0; }
+}
+
+/* v47 — سطر المدرس: من غير تظليل، وشريحة الشرط الموروث، وسطر واحد على الموبايل */
+.tree-root.is-teacher .tree-item.is-locked > .tree-row { background: #fff; }
+.tree-root.is-teacher .tree-item.is-locked > .tree-row .tree-title { color: var(--ink); }
+.tree-root.is-teacher .tree-item.is-locked > .tree-row .tree-ico { opacity: 1; }
+.tree-cond.is-inherited { color: var(--muted); background: var(--surface-2); }
+@media (max-width: 640px) {
+  .tree-row { flex-wrap: nowrap; gap: 6px; }
+  .tree-ico { width: 28px; height: 28px; border-radius: 9px; }
+  .tree-main { gap: 1px; }
+  .tree-title { font-size: .88rem; }
+  .tree-meta { flex-wrap: nowrap; overflow: hidden; }
+  .tree-type { display: none; }
+  .tree-dot { display: none; }
+  .tree-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; min-width: 0; }
+  .tree-cond { order: 0; flex: 0 0 auto; font-size: .66rem; padding: 3px 8px; }
+  .tree-menu, .tree-go { flex: 0 0 auto; }
 }
