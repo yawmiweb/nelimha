@@ -7,6 +7,7 @@ import { all, get, id, nowIso, run, tx } from "@/lib/db";
 import { audit, notify } from "@/lib/system";
 import { checkCourse, firstError } from "@/lib/validate";
 import { saveUpload, saveBuffer } from "@/lib/media";
+import { courseNodes } from "@/lib/contentTree";
 import { createNode, deleteNode, moveNode } from "@/lib/contentTree";
 import {
   createAssessment, ingestPdfAsQuestions, addBlankQuestion, deleteQuestion, mergeQuestions,
@@ -633,4 +634,37 @@ export async function setNodeLockAction(formData: FormData) {
   audit(user.id, "content.node.lock", "course", courseId, { nodeId, lockOn: on, lockRef });
   revalidatePath(`/app/teacher/courses/${courseId}/content`);
   redirect(`/app/teacher/courses/${courseId}/content?saved=1${folderId ? `&open=${folderId}` : ""}`);
+}
+
+/** نشر أو إخفاء عقدة عن الطالب. */
+export async function togglePublishAction(formData: FormData) {
+  const user = await teacherUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "content");
+  const nodeId = String(formData.get("nodeId") ?? "");
+  const next = String(formData.get("next") ?? "0") === "1" ? 1 : 0;
+  run(`UPDATE content_nodes SET is_published = ? WHERE id = ? AND course_id = ?`, next, nodeId, courseId);
+  audit(user.id, "content.node.publish", "course", courseId, { nodeId, published: next });
+  revalidatePath(`/app/teacher/courses/${courseId}/content`);
+  revalidatePath(`/app/student/courses/${courseId}/content`);
+}
+
+/** ترتيب بالسحب: العقدة تتحط قبل عقدة تانية بنفس المجلد. */
+export async function moveNodeToAction(courseId: string, nodeId: string, beforeNodeId: string | null) {
+  const user = await teacherUser();
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "content");
+  const nodes = courseNodes(courseId);
+  const node = nodes.find((n) => n.id === nodeId);
+  if (!node || nodeId === beforeNodeId) return;
+  const sibs = nodes
+    .filter((n) => (n.parent_id ?? null) === (node.parent_id ?? null))
+    .sort((a, b) => a.position - b.position);
+  const rest = sibs.filter((s) => s.id !== nodeId);
+  const at = beforeNodeId ? rest.findIndex((s) => s.id === beforeNodeId) : rest.length;
+  rest.splice(at < 0 ? rest.length : at, 0, node);
+  rest.forEach((s, i) => run(`UPDATE content_nodes SET position = ? WHERE id = ?`, i + 1, s.id));
+  audit(user.id, "content.node.reorder", "course", courseId, { nodeId, beforeNodeId });
+  revalidatePath(`/app/teacher/courses/${courseId}/content`);
 }

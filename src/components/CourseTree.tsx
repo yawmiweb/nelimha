@@ -7,10 +7,10 @@ import { StyledSelect } from "@/components/StyledSelect";
 import { FilePick } from "@/components/FilePick";
 import { countN } from "@/lib/format";
 import { KIND_LABEL, LEAF_ACTION, NODE_KINDS, leafHref, type TreeNode } from "@/lib/contentTreeShared";
-import { addNodeAction, deleteNodeAction, moveNodeAction, setNodeLockAction } from "@/app/app/teacher/actions";
+import { addNodeAction, deleteNodeAction, moveNodeToAction, setNodeLockAction, togglePublishAction } from "@/app/app/teacher/actions";
 import {
   Folder, FolderOpen, Play, FileText, ClipboardCheck, PenLine, AlignRight,
-  ChevronLeft, ChevronDown, ChevronUp, Trash2, Plus, Lock, CheckCircle2, X,
+  ChevronDown, Plus, Lock, CheckCircle2, X, MoreHorizontal, Eye, EyeOff, Trash2,
 } from "lucide-react";
 
 function KindIcon({ kind, big }: { kind: string; big?: boolean }) {
@@ -62,6 +62,7 @@ export function CourseTree({
   initialOpen?: string[];
 }) {
   const [open, setOpen] = useState<string[]>(initialOpen);
+  const [dragId, setDragId] = useState<string | null>(null);
   const lockedSet = new Set(locked);
   const doneSet = new Set(done);
   const isOpen = (id: string) => open.includes(id);
@@ -114,7 +115,21 @@ export function CourseTree({
     );
 
     return (
-      <div key={n.id} className={`tree-item${isLocked ? " is-locked" : ""}`}>
+      <div
+        key={n.id}
+        className={`tree-item${isLocked ? " is-locked" : ""}${dragId === n.id ? " is-dragging" : ""}`}
+        draggable={canManage}
+        onDragStart={() => setDragId(n.id)}
+        onDragEnd={() => setDragId(null)}
+        onDragOver={(e) => { if (canManage) e.preventDefault(); }}
+        onDrop={(e) => {
+          if (!canManage) return;
+          e.preventDefault();
+          const from = dragId;
+          setDragId(null);
+          if (from && from !== n.id) void moveNodeToAction(courseId, from, n.id);
+        }}
+      >
         <div className={`tree-row${isFolder ? " is-folder" : ""}`}>
           {isFolder ? (
             <button type="button" className="tree-link" onClick={() => toggle(n.id)} aria-expanded={isOpen(n.id)}>
@@ -127,14 +142,15 @@ export function CourseTree({
             <Link href={leafHref(n, courseId)} className="tree-link">{body}</Link>
           )}
 
+          {canManage && n.lock_on ? (
+            <span className="tree-cond">{n.lock_on === "completed" ? "بعد الإخلاص" : "بعد التسليم"}</span>
+          ) : null}
           {canManage ? (
-            <span className="tree-actions">
-              <details className="tree-lock">
-                <summary className="lock-chip" title="شرط الفتح"><Lock size={12} aria-hidden /> شرط الفتح</summary>
-                <form action={setNodeLockAction} className="tree-lock-form">
-                  <input type="hidden" name="courseId" value={courseId} />
-                  <input type="hidden" name="nodeId" value={n.id} />
-                  <input type="hidden" name="folderId" value="" />
+            <details className="tree-menu">
+              <summary className="tree-more" aria-label="خيارات"><MoreHorizontal size={16} aria-hidden /></summary>
+              <div className="tree-menu-body">
+                <form action={setNodeLockAction} className="tree-menu-lock">
+                  <span className="tree-menu-label">شرط الفتح</span>
                   <StyledSelect className="select select-sm" name="lockOn" defaultValue={n.lock_on ?? ""}>
                     <option value="">مفتوح</option>
                     <option value="submitted">بعد التسليم</option>
@@ -144,30 +160,29 @@ export function CourseTree({
                     <option value="">اختار الواجب/الامتحان</option>
                     {conditions.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
                   </StyledSelect>
-                  <SubmitButton className="btn btn-outline btn-sm">حفظ</SubmitButton>
+                  <input type="hidden" name="courseId" value={courseId} />
+                  <input type="hidden" name="nodeId" value={n.id} />
+                  <input type="hidden" name="folderId" value="" />
+                  <SubmitButton className="btn btn-outline btn-sm">حفظ الشرط</SubmitButton>
                 </form>
-              </details>
-              <form action={moveNodeAction}>
-                <input type="hidden" name="courseId" value={courseId} />
-                <input type="hidden" name="nodeId" value={n.id} />
-                <input type="hidden" name="folderId" value={n.parent_id ?? ""} />
-                <input type="hidden" name="dir" value={-1} />
-                {index === 0 ? <span className="icon-btn is-off" aria-hidden /> : <SubmitButton className="icon-btn" aria-label="لأعلى"><ChevronUp size={14} aria-hidden /></SubmitButton>}
-              </form>
-              <form action={moveNodeAction}>
-                <input type="hidden" name="courseId" value={courseId} />
-                <input type="hidden" name="nodeId" value={n.id} />
-                <input type="hidden" name="folderId" value={n.parent_id ?? ""} />
-                <input type="hidden" name="dir" value={1} />
-                {index === siblings.length - 1 ? <span className="icon-btn is-off" aria-hidden /> : <SubmitButton className="icon-btn" aria-label="لتحت"><ChevronDown size={14} aria-hidden /></SubmitButton>}
-              </form>
-              <form action={deleteNodeAction}>
-                <input type="hidden" name="courseId" value={courseId} />
-                <input type="hidden" name="nodeId" value={n.id} />
-                <input type="hidden" name="folderId" value={n.parent_id ?? ""} />
-                <SubmitButton className="icon-btn danger" confirm={isFolder ? "حذف المجلد وكل اللي جواه؟" : "حذف العنصر؟"} aria-label="حذف"><Trash2 size={14} aria-hidden /></SubmitButton>
-              </form>
-            </span>
+                <form action={togglePublishAction}>
+                  <input type="hidden" name="courseId" value={courseId} />
+                  <input type="hidden" name="nodeId" value={n.id} />
+                  <input type="hidden" name="next" value={n.is_published ? "0" : "1"} />
+                  <SubmitButton className="tree-menu-item">
+                    {n.is_published ? <><EyeOff size={14} aria-hidden /> إخفاء عن الطلاب</> : <><Eye size={14} aria-hidden /> نشر للطلاب</>}
+                  </SubmitButton>
+                </form>
+                <form action={deleteNodeAction}>
+                  <input type="hidden" name="courseId" value={courseId} />
+                  <input type="hidden" name="nodeId" value={n.id} />
+                  <input type="hidden" name="folderId" value={n.parent_id ?? ""} />
+                  <SubmitButton className="tree-menu-item danger" confirm={isFolder ? "حذف المجلد وكل اللي جواه؟" : "حذف العنصر؟"}>
+                    <Trash2 size={14} aria-hidden /> حذف
+                  </SubmitButton>
+                </form>
+              </div>
+            </details>
           ) : (
             <span className="tree-verb-wrap">
               {isFolder || isLocked ? null : <Link href={leafHref(n, courseId)} className="tree-verb">{verb ?? "افتح"}</Link>}

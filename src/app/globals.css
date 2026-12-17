@@ -2430,3 +2430,27 @@ button.tree-link:hover { background: #fff; }
 .watch-next { align-self: flex-start; }
 .watch-embed { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
 .watch-embed-inner, .watch-embed iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+/* v46 — سطر المدرس: كل التحكم في «⋯» واحد، والقفل للأيقونة بس */
+.tree-cond { flex: 0 0 auto; font-size: .7rem; font-weight: 700; color: var(--accent); background: var(--primary-soft, #efe8ff); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+.tree-menu { position: relative; flex: 0 0 auto; }
+.tree-more { list-style: none; cursor: pointer; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--muted); }
+.tree-more::-webkit-details-marker { display: none; }
+.tree-more:hover { background: var(--surface-2); color: var(--ink); }
+.tree-menu-body {
+  position: absolute; inset-inline-end: 0; top: 34px; z-index: 30; min-width: 220px;
+  background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px;
+  box-shadow: 0 16px 40px rgba(24,16,40,.14); display: flex; flex-direction: column; gap: 6px;
+}
+.tree-menu-lock { display: flex; flex-direction: column; gap: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.tree-menu-label { font-size: .72rem; font-weight: 700; color: var(--muted); }
+.tree-menu-item {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: start; font: inherit; font-size: .84rem;
+  background: transparent; border: 0; border-radius: 10px; padding: 8px 10px; cursor: pointer; color: var(--ink);
+}
+.tree-menu-item:hover { background: var(--surface-2); }
+.tree-menu-item.danger { color: #a02a2a; }
+.tree-item.is-dragging { opacity: .5; }
+@media (max-width: 640px) {
+  .tree-menu-body { position: fixed; inset-inline: 12px; top: auto; bottom: 84px; min-width: 0; }
+}
