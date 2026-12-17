@@ -40,15 +40,6 @@ export function WatchPlayer({
   // غلاف بتاعنا فوق الفيديو لحد أول تشغيل: بيغطي شريط عنوان يوتيوب اللي بيظهر قبل التشغيل،
   // وبيخلّي المشغّل يبان مشغّلنا من أول لحظة.
   const [started, setStarted] = useState(autoplay);
-  // لو المصدر ما جهزش في ١٥ ثانية، بنقول للطالب إن فيه مشكلة بدل تحميل أبدي.
-  useEffect(() => {
-    if (ready || failed) return;
-    const t = window.setTimeout(() => {
-      setFailed((f) => f ?? "الفيديو مأخدش وقت التحميل. جرّب تحدّث الصفحة، ولو المشكلة فضلت كلّم الدعم.");
-    }, 15000);
-    return () => window.clearTimeout(t);
-  }, [ready, failed, key]);
-
   // العلامة المائية جوّه مستطيل المشغّل بالظبط: أفقية، في الهوامش والأركان،
   // عمرها ما تعدّي على زرار التشغيل ولا على نص القايمة تحت.
   const [markSpot, setMarkSpot] = useState<{ top?: string; bottom?: string; left?: string; right?: string; on: boolean }>({ top: "12%", left: "4%", on: true });
@@ -62,11 +53,19 @@ export function WatchPlayer({
 
   const key = sourceKey(source);
 
+  // لو المصدر ما جهزش في ١٥ ثانية، بنقول للطالب إن فيه مشكلة بدل تحميل أبدي.
+  useEffect(() => {
+    if (ready || failed) return;
+    const t = window.setTimeout(() => {
+      setFailed((f) => f ?? "الفيديو مأخدش وقت التحميل. جرّب تحدّث الصفحة، ولو المشكلة فضلت كلّم الدعم.");
+    }, 15000);
+    return () => window.clearTimeout(t);
+  }, [ready, failed, key]);
+
   useEffect(() => {
     if (!source || !host.current) return;
     const a = createAdapter(source, host.current, { start, autoplay }, {
       onReady: (d) => { setDur(d); setReady(true); setFailed(null); },
-      onError: (reason: string) => { setFailed(reason); },
       onState: (p) => setPlaying(p),
       onError: (reason) => { setFailed(reason); setReady(false); },
     });
