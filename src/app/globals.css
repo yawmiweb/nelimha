@@ -2104,3 +2104,8 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 .lec-nav-kicker { font-size: .66rem; color: var(--muted); }
 .lec-nav-title { font-size: .8rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 640px) { .lec-nav-btn { max-width: 49%; } .lec-map-progress { gap: 4px; } .lec-meter { width: 56px; } }
+
+/* صفوف مهام اليوم: العنوان بيقصّر بدل ما يلتف، واسم الكورس سطر واحد على الشمال */
+.task-main { min-width: 0; flex: 1 1 auto; }
+.task-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-course { flex: 0 0 auto; max-width: 42%; font-size: .72rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

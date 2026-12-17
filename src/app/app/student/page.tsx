@@ -107,11 +107,11 @@ export default async function StudentHome() {
             <div className="card-body stack gap-8">
               {tasks.length === 0 ? <Empty title="مفيش مهام مفتوحة دلوقتي" hint="لما المدرس ينزّل واجب أو امتحان هتلاقيه هنا." icon={<ClipboardList size={20} />} /> : tasks.map((t) => (
                 <Link key={t.id} href={`/app/student/assessments/${t.id}`} className="soft-panel row between gap-8 hoverable">
-                  <span className="row gap-8">
+                  <span className="row gap-8 task-main">
                     <span className="badge badge-warn">{label(t.kind)}</span>
-                    <span className="small strong">{t.title}</span>
+                    <span className="small strong task-title">{t.title}</span>
                   </span>
-                  <span className="xs muted">{t.course_title}</span>
+                  <span className="task-course">{t.course_title}</span>
                 </Link>
               ))}
             </div>
