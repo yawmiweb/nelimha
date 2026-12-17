@@ -3,7 +3,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { ar } from "@/lib/format";
-import { resetUnlockGatesAction, fixCatalogAction } from "./actions";
+import { resetUnlockGatesAction, fixCatalogAction, seedDemoConversationAction, removeTestSubjectAction } from "./actions";
 import { catalogFixPreview, REQUIRED_SUBJECTS } from "@/lib/catalog-fix";
 
 export const metadata = { title: "تعديل بيانات لمرة واحدة | نِلِمّها" };
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 const P = "/app/admin/oneoff";
 
-export default async function OneOff({ searchParams }: { searchParams: Promise<{ done?: string; changed?: string; total?: string; gates?: string; assess?: string; media?: string; catalog?: string; added?: string; merged?: string; removed?: string; specs?: string; demo?: string; catalogErr?: string }> }) {
+export default async function OneOff({ searchParams }: { searchParams: Promise<{ done?: string; changed?: string; total?: string; gates?: string; assess?: string; media?: string; catalog?: string; added?: string; merged?: string; removed?: string; specs?: string; demo?: string; catalogErr?: string; test?: string; n?: string; backup?: string }> }) {
   await requireRoles(["admin"], P);
   const sp = await searchParams;
 
@@ -40,6 +40,17 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
         <div style={{ marginBottom: 14 }}>
           <Alert tone="success">
             اتغيّر {ar(Number(sp.changed ?? 0))} صف. قبل التعديل: {ar(Number(sp.gates ?? 0))} مفعّل ({ar(Number(sp.assess ?? 0))} واجب/امتحان، {ar(Number(sp.media ?? 0))} فيديو/ملف) من إجمالي {ar(Number(sp.total ?? 0))} عقدة. والنسخة الاحتياطية اتحفظت في إعدادات التطبيق.
+          </Alert>
+        </div>
+      ) : null}
+
+      {sp.test ? (
+        <div style={{ marginBottom: 14 }}>
+          <Alert tone={sp.test === "removed" ? "success" : "warn"}>
+            {sp.test === "removed" ? `المادة التجريبية اتشالت، والنسخة الاحتياطية محفوظة في إعدادات التطبيق باسم ${sp.backup ?? ""}.` :
+             sp.test === "gone" ? "المادة التجريبية مش موجودة — يمكن اتشالت قبل كده." :
+             sp.test === "multi" ? `فيه ${ar(Number(sp.n ?? 0))} صف بنفس الاسم. مش هحذف غير بعد ما تحدد أنهي واحد.` :
+             sp.test === "used" ? `المادة مربوطة بـ${ar(Number(sp.n ?? 0))} كورس، فمش هتتشال.` : "حصل خطأ."}
           </Alert>
         </div>
       ) : null}
@@ -80,6 +91,11 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
             وبتشيل المادة التجريبية لو مش مربوطة بكورس، وبتوحّد تخصص المدرس لمادة واحدة وترتبه أبجديًا. مفيش كتابة وانت بتفتح الصفحة،
             والنسخة الاحتياطية بتتحفظ قبل أي حذف. الإجراء آمن لو اتكرر.
           </p>
+          <form action={removeTestSubjectAction}>
+            <SubmitButton className="btn btn-outline btn-sm" confirm="هيتم حذف مادة «اختبار البقاء ١٠» مع نسخة احتياطية، وتحويل أي طالب مختارها.">
+              امسح مادة «اختبار البقاء ١٠»
+            </SubmitButton>
+          </form>
           <form action={fixCatalogAction}>
             <SubmitButton className="btn btn-primary" confirm="متأكد؟ هيتم إصلاح كتالوج المواد والتخصصات مع حفظ نسخة احتياطية.">
               صلّح كتالوج المواد والتخصصات
@@ -103,6 +119,23 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
             <SubmitButton className="btn btn-primary" confirm="متأكد؟ هيتم قفل البوابات على كل العُقد بعد حفظ نسخة من القيم القديمة.">
               اقفل بوابات التقييمات القديمة (مع نسخة احتياطية)
             </SubmitButton>
+          </form>
+        </div>
+      </SectionCard>
+
+      {sp.demo ? (
+        <div style={{ marginBottom: 14 }}>
+          <Alert tone={sp.demo === "done" ? "success" : "warn"}>
+            {sp.demo === "done" ? "المحادثة التجريبية اتعملت — بتظهر في الدعم المركزي." : sp.demo === "exists" ? "المحادثة التجريبية موجودة بالفعل." : "مش لاقي حساب الطالب التجريبي."}
+          </Alert>
+        </div>
+      ) : null}
+
+      <SectionCard title="محادثة دعم تجريبية">
+        <div className="stack gap-10">
+          <p className="small muted">محادثة جاهزة بين الطالب التجريبي وفريق الدعم، عشان الشكل يبان من غير بيانات حد حقيقي. بتتشال مع قايمة التنضيف.</p>
+          <form action={seedDemoConversationAction}>
+            <SubmitButton className="btn btn-outline btn-sm">اعمل المحادثة التجريبية</SubmitButton>
           </form>
         </div>
       </SectionCard>

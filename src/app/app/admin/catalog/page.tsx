@@ -5,6 +5,7 @@ import { all } from "@/lib/db";
 import { branches, grades, subjects, systems } from "@/lib/catalog";
 import { addSubjectAction } from "../actions";
 import { StyledSelect } from "@/components/StyledSelect";
+import { ar } from "@/lib/format";
 
 export default async function CatalogPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
@@ -28,7 +29,14 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
                 <div className="row between"><span className="small strong">{s.name_ar}</span><span className="xs muted mono">{s.key}</span></div>
                 <div className="xs muted">العام الدراسي: {years.filter((y) => y.system_id === s.id).map((y) => y.label).join(", ")}</div>
                 <div className="xs muted">الصفوف: {grd.filter((g) => g.system_id === s.id).map((g) => g.name_ar).join(" · ")}</div>
-                <div className="xs muted">المواد: {subs.filter((x) => x.system_id === s.id).map((x) => x.name_ar).join(" · ")}</div>
+                <div className="stack gap-6">
+                  <span className="xs muted">المواد ({ar(subs.filter((x) => x.system_id === s.id).length)})</span>
+                  <div className="chips" style={{ flexWrap: "wrap", rowGap: 6 }}>
+                    {subs.filter((x) => x.system_id === s.id).map((x) => (
+                      <span key={x.id} className="chip">{x.name_ar}</span>
+                    ))}
+                  </div>
+                </div>
               </div>
             ))}
           </div>

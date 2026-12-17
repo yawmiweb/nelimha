@@ -95,3 +95,28 @@ export async function seedDemoConversationAction() {
   revalidatePath(P);
   redirect(`${P}?demo=done`);
 }
+
+/**
+ * حذف المادة التجريبية «اختبار البقاء ١٠» — بأمر المالك.
+ * الحماية: نسخة احتياطية كاملة في إعدادات التطبيق، تحويل اختيارات الطلاب،
+ * والحذف بالمُعرّف بالظبط. لو لقى أكتر من صف بنفس الاسم بيقف ويسيب القرار للمالك.
+ */
+export async function removeTestSubjectAction() {
+  const user = await requireRoles(["admin"], P);
+  const names = ["اختبار البقاء ١٠", "اختبار البقاء 10"];
+  const rows = all<any>(`SELECT * FROM subjects WHERE name_ar IN (?,?)`, ...names);
+  if (rows.length === 0) redirect(`${P}?test=gone`);
+  if (rows.length > 1) redirect(`${P}?test=multi&n=${rows.length}`);
+  const row = rows[0];
+  const courses = all<any>(`SELECT id, title FROM courses WHERE subject_id = ?`, row.id);
+  if (courses.length > 0) redirect(`${P}?test=used&n=${courses.length}`);
+  const students = all<any>(`SELECT student_user_id FROM student_subjects WHERE subject_id = ?`, row.id);
+  const backupKey = `backup_test_subject_${nowIso()}`;
+  run(`INSERT INTO app_settings (key, value) VALUES (?,?)`, backupKey,
+    JSON.stringify({ at: nowIso(), subject: row, students, courses }));
+  run(`DELETE FROM student_subjects WHERE subject_id = ?`, row.id);
+  run(`DELETE FROM subjects WHERE id = ?`, row.id);
+  audit(user.id, "oneoff.remove_test_subject", "subjects", row.id, { name: row.name_ar, students: students.length, backupKey });
+  revalidatePath("/app/admin/catalog");
+  redirect(`${P}?test=removed&backup=${encodeURIComponent(backupKey)}`);
+}
