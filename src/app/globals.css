@@ -2432,7 +2432,11 @@ button.tree-link:hover { background: #fff; }
 .watch-embed-inner, .watch-embed iframe { width: 100%; height: 100%; border: 0; display: block; }
 
 /* v46 — سطر المدرس: كل التحكم في «⋯» واحد، والقفل للأيقونة بس */
-.tree-cond { flex: 0 0 auto; font-size: .7rem; font-weight: 700; color: var(--accent); background: var(--primary-soft, #efe8ff); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+.tree-cond { flex: 0 0 auto; font-size: .7rem; font-weight: 700; color: var(--accent); background: var(--primary-soft, #efe8ff); border-radius: 999px; padding: 3px 9px; white-space: nowrap; max-width: none; }
+@media (max-width: 640px) {
+  .tree-cond { order: 4; margin-inline-start: auto; }
+  .tree-row { row-gap: 6px; }
+}
 .tree-menu { position: relative; flex: 0 0 auto; }
 .tree-more { list-style: none; cursor: pointer; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--muted); }
 .tree-more::-webkit-details-marker { display: none; }
