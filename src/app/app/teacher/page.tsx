@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { BookOpen, ClipboardCheck, Users, Wallet, TrendingUp, UserX, Clock, BadgeDollarSign } from "lucide-react";
+import { BookOpen, ClipboardCheck, Users, Wallet, TrendingUp, UserX, Clock, BadgeDollarSign, ChevronLeft } from "lucide-react";
 import { PageHead, StatusBadge, Empty } from "@/components/ui";
 import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
-import { fmtDateTime, fmtRelative, money } from "@/lib/format";
+import { ar, fmtDateTime, fmtRelative, money } from "@/lib/format";
 
 export default async function TeacherHome() {
   const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], "/app/teacher");
@@ -65,56 +65,97 @@ export default async function TeacherHome() {
     unpaid: allStudents.filter((r) => r.paid === 0).length,
   };
 
+  const published = courses.filter((c) => c.status === "published").length;
+  const segs = [
+    { href: "/app/teacher/students?seg=top", label: "الأوائل", hint: "متوسط ٦٥٪ أو أعلى", count: segCounts.top, icon: <TrendingUp size={16} /> },
+    { href: "/app/teacher/students?seg=behind", label: "متأخرون", hint: "متوسط أقل من ٦٠٪", count: segCounts.behind, icon: <Clock size={16} /> },
+    { href: "/app/teacher/students?seg=never", label: "لم يدخلوا", hint: "مشترك ولم يفتح أي محتوى", count: segCounts.never, icon: <UserX size={16} /> },
+    { href: "/app/teacher/students?seg=unpaid", label: "غير مدفوعين", hint: "اشتراك غير مؤكد", count: segCounts.unpaid, icon: <BadgeDollarSign size={16} /> },
+  ];
+
   return (
-    <div className="page">
+    <div className="page stack gap-16">
       <PageHead
         title={`أهلًا ${profile?.display_name ?? user.full_name}`}
         sub={profile?.status === "approved" ? "حساب معتمد — يمكنك نشر الكورسات" : "حسابك غير معتمد بعد — لا يمكن نشر كورسات"}
         actions={<><Link href="/app/teacher/stats" className="btn btn-ghost btn-sm">الإحصائيات</Link><Link href="/app/teacher/courses" className="btn btn-primary btn-sm">إدارة الكورسات</Link></>}
       />
       {profile && profile.status !== "approved" ? (
-        <div className="alert alert-warn" style={{ marginBottom: 14 }}>
+        <div className="alert alert-warn">
           حالة الاعتماد: {profile.status === "pending" ? "قيد المراجعة" : profile.status === "needs_info" ? "يحتاج استكمال" : profile.status}
           {profile.decision_note ? ` — ${profile.decision_note}` : ""}. تقدر تجهز الكورسات كمسودة، والنشر بعد الاعتماد.
         </div>
       ) : null}
-      <div className="grid-kpi" style={{ marginBottom: 16 }}>
-        <StatTile href="/app/teacher/courses" label="كورساتي" value={courses.length} icon={<BookOpen size={17} />} hint={`${courses.filter((c) => c.status === "published").length} منشور · اضغط للتفاصيل`} go="الكورسات" />
-        <StatTile href="/app/teacher/students?seg=all" label="طلاب مشتركون" value={students} icon={<Users size={17} />} hint="اضغط تشوف بيانات الطلاب وتفلتر" go="الطلاب" trend={trendOf(newStudents7, newStudentsPrev)} />
-        <StatTile href="/app/teacher/orders" label="طلبات تحتاج مراجعة" value={pendingOrders.length} icon={<Wallet size={17} />} hint="اشتراكات بانتظار التأكيد" go="الطلبات" />
-        <StatTile href="/app/teacher/orders?status=confirmed" label="إجمالي المؤكد" value={money(revenue)} icon={<ClipboardCheck size={17} />} hint={`${money(revenue7)} منهم آخر ٧ أيام`} go="المدفوعات" trend={trendOf(revenue7, revenuePrev)} />
-        <StatTile href="/app/teacher/students?seg=top" label="الأوائل" value={segCounts.top} icon={<TrendingUp size={17} />} hint="متوسط ٦٥٪ أو أعلى" go="اعرض" />
-        <StatTile href="/app/teacher/students?seg=behind" label="متأخرون" value={segCounts.behind} icon={<Clock size={17} />} hint="متوسط أقل من ٦٠٪" go="اعرض" />
-        <StatTile href="/app/teacher/students?seg=never" label="لم يدخلوا" value={segCounts.never} icon={<UserX size={17} />} hint="مشترك ولم يفتح أي محتوى" go="اعرض" />
-        <StatTile href="/app/teacher/students?seg=unpaid" label="غير مدفوعين" value={segCounts.unpaid} icon={<BadgeDollarSign size={17} />} hint="اشتراك غير مؤكد" go="اعرض" />
+
+      <div className="grid-kpi">
+        <StatTile href="/app/teacher/courses" label="كورساتي" value={courses.length} icon={<BookOpen size={17} />} hint={`${published} منشور${courses.length - published ? ` · ${courses.length - published} مسودة` : ""}`} />
+        <StatTile href="/app/teacher/students?seg=all" label="طلاب مشتركون" value={students} icon={<Users size={17} />} hint={`على ${courses.length} كورس`} trend={trendOf(newStudents7, newStudentsPrev)} />
+        <StatTile href="/app/teacher/orders" label="طلبات تحتاج مراجعة" value={pendingOrders.length} icon={<Wallet size={17} />} hint="اشتراكات بانتظار التأكيد" />
+        <StatTile href="/app/teacher/orders?status=confirmed" label="إجمالي المؤكد" value={money(revenue)} icon={<ClipboardCheck size={17} />} hint={`${money(revenue7)} منهم آخر ٧ أيام`} trend={trendOf(revenue7, revenuePrev)} />
       </div>
+
       <div className="grid-2">
         <section className="card">
-          <div className="card-head"><h3>طلبات اشتراك تحتاج مراجعة</h3><Link href="/app/teacher/orders" className="small">الكل</Link></div>
-          <div className="card-body stack gap-8">
-            {pendingOrders.length === 0 ? <Empty title="لا طلبات معلقة" /> : pendingOrders.map((o) => (
-              <div key={o.id} className="soft-panel row between gap-8">
-                <span>
-                  <div className="small strong">{o.full_name} — {o.title}</div>
-                  <div className="xs muted">{o.reference} · {fmtRelative(o.created_at)}</div>
+          <div className="card-head">
+            <h3 className="row gap-8" style={{ alignItems: "center" }}><Users size={16} color="var(--accent)" />شرائح الطلاب</h3>
+            <Link href="/app/teacher/students" className="small">كل الطلاب</Link>
+          </div>
+          <div className="card-body">
+            {segs.map((s) => (
+              <Link key={s.href} href={s.href} className="seg-row">
+                <span className="seg-count">{s.count}</span>
+                <span className="seg-txt">
+                  <span className="seg-label">{s.label}</span>
+                  <span className="seg-hint">{s.hint}</span>
                 </span>
-                <StatusBadge value={o.status} />
-              </div>
+                <ChevronLeft size={16} className="seg-go" />
+              </Link>
             ))}
           </div>
         </section>
+
         <section className="card">
-          <div className="card-head"><h3>آخر التسليمات</h3></div>
-          <div className="card-body stack gap-8">
-            {attempts.length === 0 ? <Empty title="لا تسليمات بعد" /> : attempts.map((a) => (
-              <div key={a.id} className="row between gap-8 small">
-                <span>{a.full_name} — {a.title}</span>
-                <span className="row gap-8"><span className="xs muted">{fmtDateTime(a.submitted_at)}</span><span className="badge badge-success" dir="ltr">{Math.round(a.score ?? 0)} / {Math.round(a.max_score ?? 0)}</span></span>
-              </div>
+          <div className="card-head">
+            <h3 className="row gap-8" style={{ alignItems: "center" }}><Wallet size={16} color="var(--accent)" />طلبات اشتراك تحتاج مراجعة</h3>
+            <Link href="/app/teacher/orders" className="small">الكل</Link>
+          </div>
+          <div className="card-body">
+            {pendingOrders.length === 0 ? <Empty title="لا طلبات معلقة" /> : pendingOrders.map((o) => (
+              <Link key={o.id} href="/app/teacher/orders" className="sub-row">
+                <span className="sub-main">
+                  <span className="sub-name">{o.full_name}</span>
+                  <span className="sub-title">{o.title}</span>
+                </span>
+                <span className="sub-side">
+                  <StatusBadge value={o.status} />
+                  <span className="sub-date">{o.reference} · {fmtRelative(o.created_at)}</span>
+                </span>
+              </Link>
             ))}
           </div>
         </section>
       </div>
+
+      <section className="card">
+        <div className="card-head">
+          <h3 className="row gap-8" style={{ alignItems: "center" }}><ClipboardCheck size={16} color="var(--accent)" />آخر التسليمات</h3>
+          <Link href="/app/teacher/students" className="small">الطلاب</Link>
+        </div>
+        <div className="card-body">
+          {attempts.length === 0 ? <Empty title="لا تسليمات بعد" /> : attempts.map((a) => (
+            <div key={a.id} className="sub-row">
+              <span className="sub-main">
+                <span className="sub-name">{a.full_name}</span>
+                <span className="sub-title">{a.title}</span>
+              </span>
+              <span className="sub-side">
+                <span className="badge badge-success" dir="ltr">{ar(Math.round(a.score ?? 0))} / {ar(Math.round(a.max_score ?? 0))}</span>
+                <span className="sub-date">{fmtDateTime(a.submitted_at)}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
