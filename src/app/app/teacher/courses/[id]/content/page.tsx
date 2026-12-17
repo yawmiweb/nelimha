@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Alert, PageHead } from "@/components/ui";
 import { CourseTree } from "@/components/CourseTree";
+import { storageReady } from "@/lib/storage";
 import { coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
 import { courseNodes, lockCtxFor, lockedIds } from "@/lib/contentTree";
 
@@ -35,7 +36,7 @@ export default async function CourseContentPage({ params, searchParams }: {
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ.</Alert></div> : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       <section className="card card-pad">
-        <CourseTree courseId={course.id} nodes={nodes} canManage locked={locked} done={[...ctx.completed]} initialOpen={initialOpen} />
+        <CourseTree courseId={course.id} nodes={nodes} canManage locked={locked} done={[...ctx.completed]} initialOpen={initialOpen} directUpload={storageReady()} />
       </section>
     </div>
   );

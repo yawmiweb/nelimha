@@ -5,6 +5,7 @@ import Link from "next/link";
 import { SubmitButton } from "@/components/SubmitButton";
 import { StyledSelect } from "@/components/StyledSelect";
 import { FilePick } from "@/components/FilePick";
+import { DirectUpload } from "@/components/DirectUpload";
 import { countN } from "@/lib/format";
 import { KIND_HINT, KIND_LABEL, LEAF_ACTION, NODE_KINDS, leafHref, type TreeNode } from "@/lib/contentTreeShared";
 import { addNodeAction, deleteNodeAction, moveNodeToAction, setNodeLockAction, toggleGateAction, togglePublishAction } from "@/app/app/teacher/actions";
@@ -52,9 +53,10 @@ function nodeLine(n: TreeNode) {
 }
 
 export function CourseTree({
-  courseId, nodes, canManage, locked = [], done = [], initialOpen = [],
+  courseId, nodes, canManage, locked = [], done = [], initialOpen = [], directUpload = false,
 }: {
   courseId: string;
+  directUpload?: boolean;
   nodes: TreeNode[];
   canManage: boolean;
   locked?: string[];
@@ -109,7 +111,14 @@ export function CourseTree({
         </button>
         <label className="field"><span className="label">الاسم</span><input className="input" name="title" required placeholder={kind === "folder" ? "اسم المجلد" : "اسم العنصر"} /></label>
         <label className="field"><span className="label">الوصف (اختياري)</span><input className="input" name="description" placeholder="سطر بيظهر تحت الاسم" /></label>
-        {kind === "video" ? (
+        {kind === "video" && directUpload ? (
+          <label className="field">
+            <span className="label">الفيديو</span>
+            <DirectUpload name="url" label="ارفع فيديو المحاضرة" accept="video/mp4,video/webm" />
+            <span className="xs muted">الملف بيترفع على التخزين الخاص بينا، والطالب بيشوفه من مشغلن. مفيش حد للحجم.</span>
+          </label>
+        ) : null}
+        {kind === "video" && !directUpload ? (
           <>
             <label className="field">
               <span className="label">رابط الفيديو (يوتيوب أو جوجل درايف)</span>
@@ -123,7 +132,14 @@ export function CourseTree({
             </label>
           </>
         ) : null}
-        {kind === "file" ? (
+        {kind === "file" && directUpload ? (
+          <label className="field">
+            <span className="label">الملف</span>
+            <DirectUpload name="url" label="ارفع الملف" accept="application/pdf,image/*" />
+            <span className="xs muted">PDF أو صورة — بيترفع على التخزين الخاص بينا، مفيش حد للحجم.</span>
+          </label>
+        ) : null}
+        {kind === "file" && !directUpload ? (
           <label className="field">
             <span className="label">الملف (PDF أو صورة)</span>
             <FilePick name="file" accept=".pdf,image/*" label="اختار ملف" hint="PDF أو صورة، لحد ٦ ميجابايت" maxMb={6} />
