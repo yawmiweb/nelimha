@@ -2665,3 +2665,64 @@ html::-webkit-scrollbar { width: 10px; height: 10px; }
 html::-webkit-scrollbar-track { background: transparent; }
 html::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 999px; }
 html[data-theme="dark"] .field-invalid .input, html[data-theme="dark"] .field-invalid .textarea, html[data-theme="dark"] .field-invalid .select { background: var(--danger-soft); }
+
+/* ============================================================
+   v7 — تنظيف الغامق: النصوص والأسطر اللي كانت مكتوبة بنّي دافي ثابت
+   (زي #2F2A24 و #8A8175) بتبقى على التوكنز، وكمان الشرائح والـ CTA.
+   ============================================================ */
+html[data-theme="dark"] .rpt-h2,
+html[data-theme="dark"] .nrow-title,
+html[data-theme="dark"] .mock-title,
+html[data-theme="dark"] .mock-txt b,
+html[data-theme="dark"] .plain-list li b,
+html[data-theme="dark"] .auth-demo-head h2,
+html[data-theme="dark"] .auth-demo-role,
+html[data-theme="dark"] .hero-copy h1 { color: var(--ink); }
+
+html[data-theme="dark"] .rpt-foot,
+html[data-theme="dark"] .rpt-is,
+html[data-theme="dark"] .empty-icon,
+html[data-theme="dark"] .itm-sub,
+html[data-theme="dark"] .itm.is-locked .itm-title,
+html[data-theme="dark"] .nrow-desc,
+html[data-theme="dark"] .nrow-empty,
+html[data-theme="dark"] .lec-desc,
+html[data-theme="dark"] .nrow-meta,
+html[data-theme="dark"] .grid-kpi .stat-tile > .xs,
+html[data-theme="dark"] .mock-meta,
+html[data-theme="dark"] .mock-txt i,
+html[data-theme="dark"] .auth-demo-name,
+html[data-theme="dark"] .seg-hint,
+html[data-theme="dark"] .sub-title,
+html[data-theme="dark"] .sub-date,
+html[data-theme="dark"] .course-meta,
+html[data-theme="dark"] .hero-copy .hero-lead { color: var(--muted); }
+
+html[data-theme="dark"] .wac-row,
+html[data-theme="dark"] .rpt-sheet,
+html[data-theme="dark"] .rpt-foot,
+html[data-theme="dark"] .rpt-group,
+html[data-theme="dark"] .itm,
+html[data-theme="dark"] .nrow,
+html[data-theme="dark"] .nrows-sub,
+html[data-theme="dark"] .mock-row,
+html[data-theme="dark"] .auth-demo-row,
+html[data-theme="dark"] .hero-art { border-color: var(--line); }
+
+html[data-theme="dark"] .wac-body,
+html[data-theme="dark"] .wac-vars .chip,
+html[data-theme="dark"] .wac-preview,
+html[data-theme="dark"] .rpt-periods .chip { border-color: var(--line-2); }
+
+html[data-theme="dark"] .auth-demo-row:hover { background: var(--surface-2); border-color: var(--line-2); }
+
+/* الشرائح: كل لون كان غامق على خلفية غامقة */
+html[data-theme="dark"] .badge-warn { background: #3a2f18; color: #f0c14b; }
+html[data-theme="dark"] .badge-success,
+html[data-theme="dark"] .badge-info { background: var(--primary-soft); color: #c3aaff; }
+html[data-theme="dark"] .badge-danger { background: var(--danger-soft); color: #ff9b95; }
+html[data-theme="dark"] .pill.warn { background: var(--danger-soft); color: #ffb0a8; }
+
+/* زر الغلاف على البانر البنفسجي: أبيض بحبر بنفسجي غامق زي الفاتح */
+html[data-theme="dark"] .pcover-cta { background: #fff; color: #4a2bb0; }
+html[data-theme="dark"] .pcover-cta:hover { background: #f3ecff; color: #3d1f96; }
