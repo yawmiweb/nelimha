@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, IdCard, Image as ImageIcon, MessageCircle, Compass } from "lucide-react";
+import { Bell, IdCard, Image as ImageIcon, MessageCircle, Compass, Palette } from "lucide-react";
 import { AvatarForm } from "@/components/AvatarForm";
 import { Alert, PageHead } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -7,7 +7,7 @@ import { requireUser } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { optinFor } from "@/lib/whatsapp-store";
 import { fmtDate } from "@/lib/format";
-import { saveMyPrefsAction } from "@/app/app/settings/actions";
+import { saveMyPrefsAction, setThemeAction } from "@/app/app/settings/actions";
 import { setOptinAction } from "@/app/app/whatsapp/actions";
 
 const TYPES: [string, string][] = [
@@ -45,7 +45,7 @@ const ROLE_SHORTCUTS: Record<string, { href: string; label: string; hint: string
   ],
 };
 
-export async function SettingsScreen({ saved, error }: { saved?: boolean; error?: string }) {
+export async function SettingsScreen({ saved, error, theme = "light" }: { saved?: boolean; error?: string; theme?: string }) {
   const user = await requireUser("/app/settings");
   const prefs = all<any>(`SELECT * FROM notification_preferences WHERE user_id = ? AND channel = 'in_app'`, user.id);
   const me = get<any>(`SELECT full_name, phone, email, avatar_asset_id, created_at FROM users WHERE id = ?`, user.id);
@@ -108,6 +108,19 @@ export async function SettingsScreen({ saved, error }: { saved?: boolean; error?
           </div>
         </div>
       ) : null}
+
+      <div className="card">
+        <div className="card-head"><h3>الوضع</h3><Palette size={16} color="var(--accent)" /></div>
+        <div className="card-body stack gap-8">
+          <p className="small muted">الوضع بيفضل زي ما تختاره على كل أجهزتك، والافتراضي فاتح.</p>
+          <form action={setThemeAction} className="stack gap-8">
+            <label className="pref-row"><span className="small">فاتح</span><input type="radio" name="theme" value="light" defaultChecked={theme !== "dark" && theme !== "system"} /></label>
+            <label className="pref-row"><span className="small">غامق</span><input type="radio" name="theme" value="dark" defaultChecked={theme === "dark"} /></label>
+            <label className="pref-row"><span className="small">يتبع النظام</span><input type="radio" name="theme" value="system" defaultChecked={theme === "system"} /></label>
+            <div style={{ marginTop: 6 }}><SubmitButton className="btn btn-primary btn-sm">حفظ الوضع</SubmitButton></div>
+          </form>
+        </div>
+      </div>
 
       <div className="card">
         <div className="card-head"><h3>الإشعارات داخل التطبيق</h3><Bell size={16} color="var(--accent)" /></div>

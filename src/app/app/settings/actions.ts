@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/access";
 import { run } from "@/lib/db";
 import { audit } from "@/lib/system";
+import { cookies } from "next/headers";
 
 const TYPES = ["result", "order", "ticket", "appeal", "reminder"];
 
@@ -20,6 +21,16 @@ export async function saveMyPrefsAction(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   if (email) run(`UPDATE users SET email = ? WHERE id = ?`, email, user.id);
   audit(user.id, "settings.update", "user", user.id, {});
+  revalidatePath("/app/settings");
+  redirect("/app/settings?saved=1");
+}
+
+/** اختيار الوضع (فاتح / غامق / يتبع النظام) — بيتحفظ في كوكي وبيتقرا قبل أول رسم. */
+export async function setThemeAction(formData: FormData) {
+  const theme = String(formData.get("theme") ?? "light");
+  const value = ["light", "dark", "system"].includes(theme) ? theme : "light";
+  const jar = await cookies();
+  jar.set("nelimha_theme", value, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   revalidatePath("/app/settings");
   redirect("/app/settings?saved=1");
 }
