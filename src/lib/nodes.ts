@@ -240,6 +240,14 @@ export function lectureTree(lectureId: string, studentId: string | null): LNode[
           views: r.content_item_id ? views.get(r.content_item_id) ?? 0 : 0,
         },
       };
+      // القسم المقفول بيقفل كل اللي جواه — القفل بينزل للمستوى اللي تحته.
+      if (node.locked && children.length) {
+        const seal = (kids: LNode[]) => kids.forEach((k) => {
+          if (!k.locked) { k.locked = true; k.reason = k.reason ?? node.reason; }
+          seal(k.children);
+        });
+        seal(children);
+      }
       // القاعدة: كل عنصر مقفول لحد ما اللي قبله يخلص — مش البوابات بس.
       if (!done) prevIncomplete = node;
       return node;
