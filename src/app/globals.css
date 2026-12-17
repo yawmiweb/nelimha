@@ -3121,3 +3121,5 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .ccard-teacher, .ccard-teacher span { white-space: normal; overflow-wrap: break-word; word-break: normal; }
 .ccard-teacher { display: flex; align-items: center; gap: 6px; }
 .ccard-teacher .ccard-teacher-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* v39 — سبب القفل جوه الهيدر نفسه، ظاهر والمحاضرة مطوية وعلى الموبايل */
+.lec-lock-line { display: flex; align-items: center; gap: 5px; font-size: .74rem; color: var(--danger-ink); margin-top: 3px; white-space: normal; overflow-wrap: anywhere; }

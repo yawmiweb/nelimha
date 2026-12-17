@@ -125,12 +125,13 @@ export default async function CoursePlayer({ params }: { params: Promise<{ id: s
                     <summary className="lec-acc-head">
                       <span className="lec-acc-text">
                         <span className="lec-acc-title">{l.title}</span>
-                        {l.summary ? <LectureDesc text={l.summary} /> : null}
+                        {lecLock ? <span className="lec-lock-line"><Lock size={12} /> {lecLock}</span> : null}
+                        {l.summary && !lecLock ? <LectureDesc text={l.summary} /> : null}
                       </span>
                       {lecLock ? <span className="lec-lock" title={lecLock}><Lock size={13} /> مقفولة</span> : null}
                       <ChevronDown size={16} className="lec-acc-chev" />
                     </summary>
-                    {lecLock ? <div className="lec-lock-reason"><Lock size={12} /> {lecLock}</div> : null}
+
                     <div className="lec-acc-body">
                       <NodeRows nodes={lectureTree(l.id, user.id)} />
                     </div>
