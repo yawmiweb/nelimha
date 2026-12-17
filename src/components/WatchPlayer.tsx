@@ -159,7 +159,7 @@ export function WatchPlayer({
               aria-hidden
               style={{ top: markSpot.top, bottom: markSpot.bottom, left: markSpot.left, right: markSpot.right, opacity: markSpot.on ? 0.6 : 0 }}
             >
-              {mark}
+              {arDigits(String(mark).replace(/\u0640/g, ""))}
             </span>
           ) : null}
           {!started && !failed ? (
