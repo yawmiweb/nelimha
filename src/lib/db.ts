@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { Worker } from "node:worker_threads";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -40,23 +41,90 @@ function valueOf(cell: Cell | undefined): any {
 
 type RemoteResult = { cols: { name: string }[]; rows: Cell[][]; affected_row_count?: number; last_insert_rowid?: string | null };
 
-function pipeline(statements: { sql: string; params: any[] }[]): RemoteResult[] {
-  if (!REMOTE) throw new Error("TURSO_DATABASE_URL / TURSO_AUTH_TOKEN غير مضبوطين");
-  const body = JSON.stringify({
-    requests: [
-      ...statements.map((s) => ({ type: "execute", stmt: { sql: s.sql, args: s.params.map(argOf) } })),
-      { type: "close" },
-    ],
-  });
-  // لينكس بيرفض أي وسيط سطر أوامر أكبر من ١٢٨ كيلوبايت، فتمرير جسم كبير
-  // كوسيط كان بيفشل من غير ما حد ياخد باله (وبالتالي أي ملف أكبر من ~٩٦ كيلو
-  // ما كانش بيتخزن في قاعدة البيانات أصلًا). بنكتب الجسم في ملف ونقراه من هناك.
-  const big = Buffer.byteLength(body) > 60000;
+/* ===== الاتصال: عملية واحدة دائمة بدل عملية curl لكل استعلام ===== */
+/**
+ * قبل كده كان كل استعلام بيفتح عملية curl جديدة، وده معناه اتصال TCP
+ * ومصافحة TLS كاملة مع Turso لكل استعلام على حدة. صفحة الإدارة فيها عشرات
+ * الاستعلامات، فالثمن كان بيتجمع لثواني.
+ * دلوقتي: worker واحد بيفضل عايش وبيفتح اتصال دائم (keep-alive)، والـmain
+ * بيكلّمه بشكل متزامن عن طريق SharedArrayBuffer + Atomics، فالواجهة
+ * (all/get/run) فضلت زي ما هي بالحرف.
+ * أي حالة مش متوقعة (رد أكبر من البافر، خطأ شبكة، مهلة) بترجع لمسار curl
+ * القديم، فالسلوك ما بيتغيرش أبدًا.
+ */
+const RESP_CAP = 8 * 1024 * 1024;
+const WORKER_SRC = `
+const { parentPort, workerData } = require("node:worker_threads");
+const ctrl = new Int32Array(workerData.sab, 0, 4);
+const buf = new Uint8Array(workerData.sab, 16, workerData.cap);
+const enc = new TextEncoder();
+parentPort.on("message", async (m) => {
+  try {
+    const res = await fetch(m.url, { method: "POST", headers: m.headers, body: m.body });
+    const txt = await res.text();
+    const bytes = enc.encode(txt);
+    if (bytes.length > buf.length) { Atomics.store(ctrl, 0, 3); Atomics.notify(ctrl, 0); return; }
+    buf.set(bytes);
+    Atomics.store(ctrl, 1, bytes.length);
+    Atomics.store(ctrl, 0, 1);
+    Atomics.notify(ctrl, 0);
+  } catch (e) {
+    Atomics.store(ctrl, 0, 2);
+    Atomics.notify(ctrl, 0);
+  }
+});
+`;
+let dbWorker: Worker | null = null;
+let dbCtrl: Int32Array | null = null;
+let dbBuf: Uint8Array | null = null;
+
+function ensureWorker() {
+  if (dbWorker) return true;
+  try {
+    const sab = new SharedArrayBuffer(16 + RESP_CAP);
+    dbCtrl = new Int32Array(sab, 0, 4);
+    dbBuf = new Uint8Array(sab, 16, RESP_CAP);
+    dbWorker = new Worker(WORKER_SRC, { eval: true, workerData: { sab, cap: RESP_CAP } });
+    dbWorker.unref();
+    dbWorker.on("error", () => { dbWorker = null; });
+    return true;
+  } catch {
+    dbWorker = null;
+    return false;
+  }
+}
+
+/** بينفّذ الطلب على العملية الدائمة. بيرجع النص، أو null لو لازم نرجع لـcurl. */
+function fetchViaWorker(body: string, timeoutMs: number): string | null {
+  if (!ensureWorker() || !dbCtrl || !dbBuf || !dbWorker) return null;
+  const ctrl = dbCtrl;
+  const buf = dbBuf;
+  Atomics.store(ctrl, 0, 0);
+  Atomics.store(ctrl, 1, 0);
+  try {
+    dbWorker.postMessage({
+      url: `${URL_BASE}/v2/pipeline`,
+      headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
+      body,
+    });
+  } catch {
+    dbWorker = null;
+    return null;
+  }
+  const waited = Atomics.wait(ctrl, 0, 0, timeoutMs);
+  if (waited !== "ok") return null;
+  const state = Atomics.load(ctrl, 0);
+  if (state !== 1) return null;
+  const len = Atomics.load(ctrl, 1);
+  return Buffer.from(buf.subarray(0, len)).toString("utf8");
+}
+
+/** المسار القديم (curl): بيفضل كخطة بديلة مضمونة. */
+function fetchViaCurl(body: string, big: boolean): string {
   const tmp = big ? path.join(os.tmpdir(), `nelimha-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.json`) : null;
-  let out = "";
   try {
     if (tmp) fs.writeFileSync(tmp, body);
-    out = execFileSync(
+    return execFileSync(
       "curl",
       [
         "-sS", "--max-time", big ? "90" : "15", "-X", "POST", `${URL_BASE}/v2/pipeline`,
@@ -69,6 +137,18 @@ function pipeline(statements: { sql: string; params: any[] }[]): RemoteResult[] 
   } finally {
     if (tmp) { try { fs.unlinkSync(tmp); } catch {} }
   }
+}
+
+function pipeline(statements: { sql: string; params: any[] }[]): RemoteResult[] {
+  if (!REMOTE) throw new Error("TURSO_DATABASE_URL / TURSO_AUTH_TOKEN غير مضبوطين");
+  const body = JSON.stringify({
+    requests: [
+      ...statements.map((s) => ({ type: "execute", stmt: { sql: s.sql, args: s.params.map(argOf) } })),
+      { type: "close" },
+    ],
+  });
+  const big = Buffer.byteLength(body) > 60000;
+  const out = fetchViaWorker(body, big ? 90000 : 15000) ?? fetchViaCurl(body, big);
   let parsed: any;
   try {
     parsed = JSON.parse(out);
