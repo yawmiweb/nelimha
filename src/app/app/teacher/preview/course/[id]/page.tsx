@@ -24,7 +24,7 @@ export default async function PreviewCourse({ params }: { params: Promise<{ id: 
       <PreviewBar label={`معاينة: ${course.title}`} exitHref={`/app/teacher/courses/${course.id}`} />
       <div className="page stack gap-16">
         <div className="cover-card">
-          <div className="cover cover-fallback" style={{ aspectRatio: "21 / 9" }}>{course.title}</div>
+          <div className="cover cover-fallback" style={{ aspectRatio: "16 / 9" }}>{course.title}</div>
           <div className="cover-body">
             <div className="row gap-6 wrap">
               <span className="badge badge-brand">{course.status === "published" ? "منشور" : "مسودة"}</span>

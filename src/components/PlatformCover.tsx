@@ -112,6 +112,18 @@ const COPY: Record<CoverVariant, { title: string; line: string; cta: string; hre
   teacher: { title: "صفحتك كمدرس", line: "كورساتك، طلابك، وسمعتك", cta: "شوف صفحتك", href: "/app/teacher" },
 };
 
+/** slot الرسم: مربع 16:9 جوه الإطار البنفسجي.
+ *  لما ييجي رسم AI، بيتحط ملف في /public/covers/<variant>.webp
+ *  ويتغيّر الـ svg هنا لـ <img src={`/covers/${variant}.webp`} alt="" />
+ *  والقياسات ما تتغيّرش لأن الـ slot هو اللي ماسك النسبة. */
+export function CoverArt({ variant }: { variant: CoverVariant }) {
+  return (
+    <svg className="pcover-art" viewBox="0 0 200 140" role="img" aria-hidden="true" focusable="false">
+      {ART[variant]}
+    </svg>
+  );
+}
+
 export function PlatformCover({ variant, compact = false }: { variant: CoverVariant; compact?: boolean }) {
   const c = COPY[variant];
   return (
@@ -121,9 +133,9 @@ export function PlatformCover({ variant, compact = false }: { variant: CoverVari
         <p className="pcover-line">{c.line}</p>
         <Link href={c.href} className="pcover-cta">{c.cta}</Link>
       </div>
-      <svg className="pcover-art" viewBox="0 0 200 140" role="img" aria-hidden="true" focusable="false">
-        {ART[variant]}
-      </svg>
+      <div className="pcover-art-slot">
+        <CoverArt variant={variant} />
+      </div>
     </section>
   );
 }
