@@ -3,7 +3,7 @@ import { PageHead, StatusBadge, Empty } from "@/components/ui";
 import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
 import { parseSettings } from "@/lib/assessment";
-import { fmtDateTime, label } from "@/lib/format";
+import { ar, fmtDateTime, label } from "@/lib/format";
 import { AlertTriangle, CheckCircle2, ClipboardList, Clock, PlayCircle } from "lucide-react";
 
 const FILTERS = [
@@ -57,7 +57,7 @@ export default async function StudentTasks({ searchParams }: { searchParams: Pro
     <div className="page">
       <PageHead
         title="مركز المهام"
-        sub={`${todo.length} مهمة مطلوبة منك · ${done.length} تم تسليمها`}
+        sub={`${ar(todo.length)} مهمة مطلوبة منك · ${ar(done.length)} تم تسليمها`}
         actions={
           <div className="row gap-6 wrap">
             {FILTERS.map((f) => (
@@ -93,12 +93,14 @@ export default async function StudentTasks({ searchParams }: { searchParams: Pro
                     {t.course_title}
                     {t.closes ? <> · آخر موعد {fmtDateTime(new Date(t.closes).toISOString())}</> : null}
                     {!t.open ? <> · يفتح لاحقًا</> : null}
+                    {t.settings?.attempts_allowed > 1 ? <> · المحاولة {ar(Math.min((t.tries ?? 0) + (t.done ? 0 : 1), t.settings.attempts_allowed))} من {ar(t.settings.attempts_allowed)}</> : null}
+                    {t.settings?.time_limit_min ? <> · المدة {ar(t.settings.time_limit_min)} دقيقة</> : null}
                   </div>
                 </div>
                 <div className="row gap-10 wrap" style={{ alignItems: "center" }}>
                   {t.attempt_status === "graded" ? (
-                    <span className="strong" dir="ltr" style={{ fontSize: "1.1rem" }}>
-                      {Math.round(t.score ?? 0)} / {Math.round(t.max_score ?? 0)}
+                    <span className="strong" style={{ fontSize: "1.1rem", fontVariantNumeric: "tabular-nums" }}>
+                      {ar(Math.round(t.score ?? 0))} من {ar(Math.round(t.max_score ?? 0))}
                     </span>
                   ) : null}
                   {t.attempt_status === "in_progress" ? (
