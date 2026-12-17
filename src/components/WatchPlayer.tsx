@@ -167,7 +167,6 @@ export function WatchPlayer({
 
   return (
     <div className="watch-outer">
-      {title ? <div className="wp-head"><h3 className="wp-title">{title}</h3></div> : null}
       <div className="watch-frame" ref={frame}>
         <div className="wp-stage" onClick={toggle} role="presentation">
           <div ref={host} className="wp-yt" />
