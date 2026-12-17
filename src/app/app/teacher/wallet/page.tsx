@@ -24,7 +24,7 @@ export default async function TeacherWallet() {
         <div className="stat-tile"><div className="st-label">مبيعات المحفظة</div><div className="st-value">{Math.round(led.credit / 100)} ج</div></div>
         <div className="stat-tile"><div className="st-label">عليك للمنصة (دفع مباشر)</div><div className="st-value">{Math.round(led.owedToPlatform / 100)} ج</div></div>
         <div className="stat-tile"><div className="st-label">الصافي المستحق ليك</div><div className="st-value">{Math.round(Math.max(0, led.net) / 100)} ج</div></div>
-        <div className="stat-tile"><div className="st-label">الباقة</div><div className="st-value">{s.plan === "paid" ? "مدفوع" : s.plan === "academy" ? "أكاديمية" : "مجاني"}</div></div>
+        <div className="stat-tile"><div className="st-label">الباقة</div><div className="st-value">{s.plan === "paid" ? "مدفوع" : s.plan === "academy" ? "فريق مدرس" : "مجاني"}</div></div>
       </div>
 
       <SectionCard title="طلبات شحن طلابك">

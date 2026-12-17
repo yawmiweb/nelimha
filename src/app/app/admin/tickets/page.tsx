@@ -18,7 +18,7 @@ export default async function AdminTickets({ searchParams }: { searchParams: Pro
   );
   return (
     <div className="page">
-      <PageHead title="الدعم المركزي" sub="تذاكر نِلِمّها فقط — دعم المدرس والأكاديمية منفصل" />
+      <PageHead title="الدعم المركزي" sub="تذاكر نِلِمّها فقط — دعم المدرس والفريلانسر منفصل" />
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم تحديث الحالة.</Alert></div> : null}
       {tickets.length === 0 ? <div className="card"><Empty title="لا تذاكر" icon={<MessageSquare size={20} />} /></div> : (
         <div className="stack gap-8">

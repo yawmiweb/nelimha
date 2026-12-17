@@ -89,7 +89,7 @@ export async function toggleCoursePublishAction(formData: FormData) {
     const teacherProfile = get<any>(`SELECT status FROM teacher_profiles WHERE user_id = ?`, course.teacher_user_id);
     const academyProfile = course.academy_user_id ? get<any>(`SELECT status FROM academy_profiles WHERE user_id = ?`, course.academy_user_id) : null;
     const approved = teacherProfile?.status === "approved" || academyProfile?.status === "approved" || user.primary_role === "admin";
-    if (!approved) redirect(`/app/teacher/courses/${courseId}?error=${encodeURIComponent("لا يمكن نشر الكورس قبل اعتماد حساب المدرس أو الأكاديمية.")}`);
+    if (!approved) redirect(`/app/teacher/courses/${courseId}?error=${encodeURIComponent("لا يمكن نشر الكورس قبل اعتماد حساب المدرس أو الفريلانسر.")}`);
     const lectures = get<any>(`SELECT COUNT(*) c FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE u.course_id = ? AND l.is_published = 1`, courseId)?.c ?? 0;
     if (lectures === 0) redirect(`/app/teacher/courses/${courseId}?error=${encodeURIComponent("أضف محاضرة منشورة واحدة على الأقل قبل النشر.")}`);
     run(`UPDATE courses SET status = 'published', published_at = ? WHERE id = ?`, nowIso(), courseId);

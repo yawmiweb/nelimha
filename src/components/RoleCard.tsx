@@ -8,7 +8,7 @@ const ROLE_AR: Record<string, string> = {
   parent: "ولي الأمر",
   teacher: "المدرس",
   teacher_team: "فريق المدرس",
-  academy: "الأكاديمية",
+  academy: "فريلانسر",
   admin: "الإدارة",
   support: "الدعم",
 };

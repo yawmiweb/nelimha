@@ -85,7 +85,7 @@ export default async function AdminWallet() {
           <label className="field"><span className="label">الباقة المجانية — عدد كورسات</span><input className="input" name="plan_free_courses" type="number" defaultValue={money.plan_free_courses} /></label>
           <label className="field"><span className="label">الباقة المجانية — عدد طلاب</span><input className="input" name="plan_free_students" type="number" defaultValue={money.plan_free_students} /></label>
           <label className="field"><span className="label">سعر الباقة المدفوعة (جنيه)</span><input className="input" name="plan_paid_price_cents" type="number" defaultValue={money.plan_paid_price_cents / 100} /></label>
-          <label className="field"><span className="label">سعر باقة الأكاديمية (جنيه)</span><input className="input" name="plan_academy_price_cents" type="number" defaultValue={money.plan_academy_price_cents / 100} /></label>
+          <label className="field"><span className="label">سعر باقة فريق المدرس (جنيه)</span><input className="input" name="plan_academy_price_cents" type="number" defaultValue={money.plan_academy_price_cents / 100} /></label>
           <SubmitButton className="btn btn-primary">احفظ الأرقام</SubmitButton>
         </form>
       </SectionCard>

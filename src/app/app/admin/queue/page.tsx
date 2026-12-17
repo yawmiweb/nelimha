@@ -24,7 +24,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
         {pending.length === 0 ? <div className="card"><Empty title="لا طلبات معلقة" /></div> : pending.map((r) => (
           <div key={r.id} className="card card-pad stack gap-8">
             <div className="row between wrap gap-8">
-              <span className="strong">{r.full_name} — {r.kind === "student" ? "طلب طالب" : r.kind === "teacher" ? "طلب مدرس" : r.kind === "freelancer" ? "طلب فريلانسر" : "طلب أكاديمية"}</span>
+              <span className="strong">{r.full_name} — {r.kind === "student" ? "طلب طالب" : r.kind === "teacher" ? "طلب مدرس" : r.kind === "freelancer" ? "طلب فريلانسر" : "طلب فريلانسر"}</span>
               <span className="row gap-6"><StatusBadge value={r.status} /><span className="xs muted">{fmtDateTime(r.created_at)}</span></span>
             </div>
             <div className="row gap-12 wrap small muted">

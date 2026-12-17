@@ -43,7 +43,7 @@ export const FREQ_OPTIONS: { key: FreqMode; label: string }[] = [
 export const ROLE_KEYS: { key: string; label: string }[] = [
   { key: "student", label: "الطلاب" },
   { key: "teacher", label: "المدرسون" },
-  { key: "academy", label: "الأكاديميات" },
+  { key: "academy", label: "الفريلانسر" },
   { key: "parent", label: "أولياء الأمور" },
 ];
 

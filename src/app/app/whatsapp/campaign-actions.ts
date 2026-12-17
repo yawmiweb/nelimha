@@ -14,7 +14,7 @@ function ownerKind(user: any): "admin" | "academy" | "teacher" | null {
 export async function loadListAction(cfg: CampaignConfig) {
   const user = await requireUser("/app");
   const kind = ownerKind(user);
-  if (!kind) return { rows: [], error: "الحساب ده مش مدرس ولا أكاديمية ولا إدارة." };
+  if (!kind) return { rows: [], error: "الحساب ده مش مدرس ولا فريلانسر ولا إدارة." };
   if (!cfg?.course_id) return { rows: [], error: "اختار الكورس الأول." };
   const rows = buildCampaign(user.id, kind, cfg);
   return { rows, error: null };

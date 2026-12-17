@@ -64,7 +64,7 @@ export const STATUS_LABELS: Record<string, string> = {
   one_time: "دفعة واحدة", monthly: "شهري", term: "بالترم", yearly: "سنوي",
   homework: "واجب", exam: "امتحان", practice: "تدريب", single: "اختيار واحد",
   multi: "اختيار متعدد", truefalse: "صح/خطأ", manual: "مقالي", platform: "دعم نِلِمّها",
-  teacher: "دعم المدرس", academy: "دعم الأكاديمية", student: "طالب", parent: "ولي أمر",
+  teacher: "دعم المدرس", academy: "دعم الفريلانسر", student: "طالب", parent: "ولي أمر",
   admin: "إدارة", support: "دعم", teacher_team: "فريق المدرس", global: "عام",
 };
 export function label(key?: string | null) {

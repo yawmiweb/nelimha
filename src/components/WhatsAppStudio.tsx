@@ -326,7 +326,7 @@ export function WhatsAppStudio({
         <section className="card">
           <div className="card-head"><h2>مفتاح الإيقاف</h2><span className={`wa-pill ${kill ? "" : "is-on"}`}>{kill ? "موقوف" : "شغال"}</span></div>
           <div className="card-body">
-            <p className="small muted">بيوقف كل رسائل واتساب على المنصة، لكل المدرسين والأكاديميات، من غير ما حد يفقد إعداداته.</p>
+            <p className="small muted">بيوقف كل رسائل واتساب على المنصة، لكل المدرسين وأصحاب الحسابات، من غير ما حد يفقد إعداداته.</p>
             <form action={killSwitchAction}>
               <input type="hidden" name="on" value={kill ? "0" : "1"} />
               <SubmitButton className={`btn btn-sm ${kill ? "btn-primary" : "btn-outline"}`}>{kill ? "شغّل الرسائل تاني" : "أوقف كل الرسائل"}</SubmitButton>

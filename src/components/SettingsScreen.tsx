@@ -31,7 +31,7 @@ const ROLE_SHORTCUTS: Record<string, { href: string; label: string; hint: string
     { href: "/app/teacher/preview/profile", label: "معاينة صفحتي", hint: "شوف صفحتك زي ما الطالب بيشوفها" },
   ],
   academy: [
-    { href: "/app/teacher/courses", label: "كورسات الأكاديمية", hint: "الكورسات المنشورة والمسودات" },
+    { href: "/app/teacher/courses", label: "كورساتي", hint: "الكورسات المنشورة والمسودات" },
     { href: "/app/teacher/team", label: "الفريق والصلاحيات", hint: "مين يقدر يعدل في المحتوى" },
   ],
   admin: [

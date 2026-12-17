@@ -27,7 +27,7 @@ const KINDS: Record<string, string> = {
   user: "حساب", course: "كورس", order: "طلب", ticket: "تذكرة", attempt: "محاولة", payment: "دفعة",
 };
 const ROLE_NAMES: Record<string, string> = {
-  admin: "إدارة", support: "دعم", teacher: "مدرس", student: "طالب", parent: "ولي أمر", academy: "أكاديمية", freelancer: "مستقل", teacher_team: "فريق مدرس",
+  admin: "إدارة", support: "دعم", teacher: "مدرس", student: "طالب", parent: "ولي أمر", academy: "فريلانسر", freelancer: "فريلانسر", teacher_team: "فريق مدرس",
 };
 
 function readableMeta(json: string | null | undefined) {

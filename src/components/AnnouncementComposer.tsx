@@ -66,7 +66,7 @@ export function AnnouncementComposer({
                 <div className="ann-chips">
                   <label className="ann-chip"><input type="checkbox" name="audience" value="student" /><span>الطلاب</span></label>
                   <label className="ann-chip"><input type="checkbox" name="audience" value="teacher" /><span>المدرسون</span></label>
-                  <label className="ann-chip"><input type="checkbox" name="audience" value="academy" /><span>الأكاديميات</span></label>
+                  <label className="ann-chip"><input type="checkbox" name="audience" value="academy" /><span>الفريلانسر</span></label>
                   <label className="ann-chip"><input type="checkbox" name="audience" value="parent" /><span>أولياء الأمور</span></label>
                 </div>
                 <p className="xs muted">سيبها فاضية = الكل.</p>
