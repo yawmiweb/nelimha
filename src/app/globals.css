@@ -2573,6 +2573,7 @@ button.tree-link:hover { background: var(--card); }
   padding: 9px 18px; border-radius: 999px; text-decoration: none; box-shadow: 0 6px 16px rgba(20,14,32,.16);
 }
 .pcover-cta:hover { background: var(--peach); color: var(--accent-ink); }
+.pcover-cta.is-off { opacity: .72; cursor: default; box-shadow: none; }
 .pcover::before {
   content: ""; position: absolute; inset-inline-end: -70px; top: 50%; transform: translateY(-50%);
   width: 340px; height: 340px; border-radius: 50%; pointer-events: none;

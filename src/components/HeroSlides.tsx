@@ -15,40 +15,35 @@ export type HeroSlide = {
   cta: string;
   href: string;
   art: CoverVariant;
+  /* CTA مش بيتفعّل غير لما الصفحة اللي بيسمّيها تبقى موجودة فعلاً */
+  ctaOff?: boolean;
 };
 
 export const HERO_SLIDES: HeroSlide[] = [
   {
-    id: "all-here",
-    title: "كل اللي بتدور عليه هتلاقيه هنا، ومع أفضل المدرسين.",
-    line: "محاضرات، واجبات، وامتحانات، ومتابعة لشغلك.",
+    id: "one-place",
+    title: "كل اللي بتدور عليها، لمّها لمّها ليك في منصة واحدة.",
+    line: "كورسات، محاضرات، واجبات، وامتحانات، ومتابعة لشغلك.",
     cta: "افتح كورساتي",
     href: "/app/student/courses",
     art: "home",
   },
   {
-    id: "teachers",
-    title: "مدرسك اللي تختاره، وكورسه كامل عندك.",
-    line: "كل محاضرة بملفاتها، وكل واجب بيتصحح، وكل امتحان بنتيجته.",
-    cta: "شوف المدرسين",
-    href: "/teachers",
+    id: "pick-course",
+    title: "اختار كورسك واستمتع بتجربة جديدة وفريدة.",
+    line: "كل مدرس بكورسه، وكل محاضرة بملفاتها، وكل واجب بيتصحح.",
+    cta: "شوف الكورسات",
+    href: "/courses",
     art: "teachers",
   },
   {
-    id: "plans",
-    title: "خطتك بتفتح كورساتك، على قد اللي انت عايزه.",
-    line: "اختار الخطة اللي على مقاسك، وافتح كورساتك على طول.",
-    cta: "شوف الخطط",
-    href: "/app/student/subscribe",
+    id: "subscribe-book",
+    title: "اشترك في كورساتك واطلب كتابك بضغطة زر.",
+    line: "اشتراكك بيفتح الكورس على طول، وكتابك بيتطلب من هنا.",
+    cta: "اشترك واطلب كتابك",
+    href: "/store",
     art: "plans",
-  },
-  {
-    id: "progress",
-    title: "شوف انت واقف فين، من غير ما تحسب حاجة.",
-    line: "نسبة تقدمك في كل كورس، ودرجاتك، ونقاطك، كله محسوب لوحده.",
-    cta: "شوف تقدمي",
-    href: "/app/student/results",
-    art: "progress",
+    ctaOff: true,
   },
 ];
 
@@ -84,9 +79,13 @@ export function HeroSlides({ slides = HERO_SLIDES }: { slides?: HeroSlide[] }) {
               <div className="pcover-text">
                 <h2 className="pcover-title">{s.title}</h2>
                 <p className="pcover-line">{s.line}</p>
-                <Link href={s.href} className="pcover-cta" tabIndex={k === idx ? 0 : -1}>
-                  {s.cta}
-                </Link>
+                {s.ctaOff ? (
+                  <span className="pcover-cta is-off" aria-disabled="true">{s.cta}</span>
+                ) : (
+                  <Link href={s.href} className="pcover-cta" tabIndex={k === idx ? 0 : -1}>
+                    {s.cta}
+                  </Link>
+                )}
               </div>
               <div className="pcover-art-slot">
                 <CoverArt variant={s.art} />
