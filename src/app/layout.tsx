@@ -18,7 +18,7 @@ export const viewport: Viewport = {
 };
 
 // بيحدد الوضع قبل أول رسم عشان ما يحصلش وميض بين الفاتح والغامق.
-const THEME_SCRIPT = `(function(){try{var m=document.cookie.match(/(?:^|; )nelimha_theme=([^;]+)/);var t=m?decodeURIComponent(m[1]):"system";var sys=(t==="system");var mq=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;if(sys){t=(mq&&mq.matches)?"dark":"light";}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");if(sys&&mq){var f=function(e){document.documentElement.setAttribute("data-theme",e.matches?"dark":"light");};try{mq.addEventListener("change",f);}catch(e){mq.addListener(f);}}}catch(e){}})();`;
+const THEME_SCRIPT = `(function(){try{var m=document.cookie.match(/(?:^|; )nelimha_theme=([^;]+)/);var t=m?decodeURIComponent(m[1]):"light";var sys=(t==="system");var mq=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;if(sys){t=(mq&&mq.matches)?"dark":"light";}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");if(sys&&mq){var f=function(e){document.documentElement.setAttribute("data-theme",e.matches?"dark":"light");};try{mq.addEventListener("change",f);}catch(e){mq.addListener(f);}}}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

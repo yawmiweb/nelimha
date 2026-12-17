@@ -65,7 +65,7 @@ export function HeroSlides({ slides = HERO_SLIDES }: { slides?: HeroSlide[] }) {
           else if (dx > 40) go(idx - 1);
         }}
       >
-        <div className="hero-track" style={{ transform: `translateX(${idx * 100}%)` }}>
+        <div className="hero-track" style={{ transform: `translateX(${-idx * 100}%)` }}>
           {slides.map((s, k) => (
             <section
               key={s.id}
