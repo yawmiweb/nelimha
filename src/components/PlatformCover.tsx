@@ -35,17 +35,26 @@ const ART: Record<CoverVariant, React.ReactNode> = {
   ),
   home: (
     <g>
-      <ellipse cx="100" cy="127" rx="64" ry="9" fill="#241640" opacity=".22" />
-      <rect x="70" y="10" width="60" height="34" rx="9" fill="#fff" opacity=".16" />
-      <path d="M100 44 V66 M100 66 H44 M100 66 H156" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity=".9" />
-      <rect x="24" y="60" width="46" height="34" rx="9" fill="#fff" opacity=".18" />
-      <rect x="130" y="60" width="46" height="34" rx="9" fill="#fff" opacity=".18" />
-      <rect x="70" y="8" width="60" height="34" rx="9" fill="#F9E3D5" />
-      <rect x="28" y="60" width="46" height="34" rx="9" fill="#fff" opacity=".92" />
-      <rect x="126" y="60" width="46" height="34" rx="9" fill="#fff" opacity=".92" />
-      <rect x="42" y="96" width="26" height="24" rx="7" fill="#fff" opacity=".7" />
-      <rect x="132" y="96" width="26" height="24" rx="7" fill="#fff" opacity=".7" />
-      <rect x="80" y="18" width="40" height="5" rx="2.5" fill="#8859FF" opacity=".45" />
+      {/* ظل واحد، اتجاه إضاءة واحد من فوق يمين */}
+      <ellipse cx="94" cy="120" rx="62" ry="8" fill="#241640" opacity=".22" />
+      {/* الكتاب السفلي */}
+      <path d="M44 88 L100 71 L156 88 L100 105 Z" fill="#fff" opacity=".95" />
+      <path d="M44 88 L100 105 L100 117 L44 100 Z" fill="#fff" opacity=".55" />
+      <path d="M100 105 L156 88 L156 100 L100 117 Z" fill="#F9E3D5" />
+      <path d="M100 108 L156 91 M100 111 L156 94 M100 114 L156 97" stroke="#E8C9B4" strokeWidth="1" opacity=".8" />
+      <path d="M52 92 L96 104 M52 96 L96 108" stroke="#fff" strokeWidth="1.5" opacity=".35" />
+      {/* الكتاب الأوسط */}
+      <path d="M54 72 L100 58 L146 72 L100 86 Z" fill="#fff" opacity=".95" />
+      <path d="M54 72 L100 86 L100 96 L54 82 Z" fill="#fff" opacity=".5" />
+      <path d="M100 86 L146 72 L146 82 L100 96 Z" fill="#F9E3D5" />
+      <path d="M100 89 L146 75 M100 92 L146 78" stroke="#E8C9B4" strokeWidth="1" opacity=".8" />
+      {/* الكتاب العلوي */}
+      <path d="M62 56 L102 43 L142 56 L102 69 Z" fill="#fff" />
+      <path d="M62 56 L102 69 L102 78 L62 65 Z" fill="#fff" opacity=".6" />
+      <path d="M102 69 L142 56 L142 65 L102 78 Z" fill="#F9E3D5" />
+      <path d="M102 72 L142 59 M102 75 L142 62" stroke="#E8C9B4" strokeWidth="1" opacity=".8" />
+      {/* علامة واحدة، من الكتاب العلوي */}
+      <path d="M124 46 L132 43 L132 62 L128 57 L124 63 Z" fill="#8859FF" opacity=".9" />
     </g>
   ),
   wallet: (
