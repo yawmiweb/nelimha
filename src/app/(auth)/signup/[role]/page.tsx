@@ -63,12 +63,12 @@ export default async function SignupRolePage({ params, searchParams }: { params:
             </label>
             <label className="field">
               <span className="label">{kashida(isStudent ? "رقم هاتف الطالب" : "رقم الهاتف")}</span>
-              <input className="input mono" name="phone" required placeholder="01xxxxxxxxx" inputMode="tel" autoComplete="tel" />
+              <input className="input mono" name="phone" required placeholder="رقم الموبايل" inputMode="tel" autoComplete="tel" />
             </label>
             {isStudent && (
               <label className="field">
                 <span className="label">{kashida("رقم هاتف ولي الأمر")}</span>
-                <input className="input mono" name="guardian_phone" required placeholder="01xxxxxxxxx" inputMode="tel" />
+                <input className="input mono" name="guardian_phone" required placeholder="رقم الموبايل" inputMode="tel" />
               </label>
             )}
           </div>

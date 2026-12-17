@@ -41,7 +41,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
           <h3 style={{ fontSize: "1rem" }}>إضافة عضو</h3>
           <p className="xs muted" style={{ marginTop: 4 }}>العضو لازم يكون له حساب في نِلِمّها بنفس الرقم.</p>
           <form noValidate action={addTeamMemberAction} className="form-grid-1" style={{ marginTop: 10 }}>
-            <label className="field"><span className="label">رقم هاتف العضو</span><input className="input mono" name="phone" required placeholder="01xxxxxxxxx" /></label>
+            <label className="field"><span className="label">رقم هاتف العضو</span><input className="input mono" name="phone" required placeholder="رقم الموبايل" /></label>
             <label className="field"><span className="label">الدور</span><input className="input" name="roleTitle" placeholder="مثال: مصحح" /></label>
             <fieldset className="field">
               <span className="label">الصلاحيات</span>

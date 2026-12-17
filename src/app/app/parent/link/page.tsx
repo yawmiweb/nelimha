@@ -21,7 +21,7 @@ export default async function ParentLink({ searchParams }: { searchParams: Promi
         <form action={requestLinkAction} className="row gap-8 wrap">
           <label className="field" style={{ flex: 1, minWidth: 220 }}>
             <span className="label">رقم هاتف الطالب</span>
-            <input className="input mono" name="phone" required placeholder="01xxxxxxxxx" />
+            <input className="input mono" name="phone" required placeholder="رقم الموبايل" />
           </label>
           <div className="field" style={{ justifyContent: "end" }}><SubmitButton className="btn btn-primary">إرسال طلب ربط</SubmitButton></div>
         </form>

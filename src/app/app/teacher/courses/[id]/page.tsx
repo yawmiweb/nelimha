@@ -207,7 +207,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
                 <input className="input" name="replyNote" defaultValue={support?.reply_note ?? ""} placeholder="مثال: بنرد في خلال 24 ساعة" />
               </label>
               <label className="field"><span className="label">رقم واتساب للكورس (اختياري)</span>
-                <input className="input mono" name="whatsapp" defaultValue={support?.whatsapp ?? ""} placeholder="01xxxxxxxxx" />
+                <input className="input mono" name="whatsapp" defaultValue={support?.whatsapp ?? ""} placeholder="رقم الموبايل" />
               </label>
               <label className="row gap-8 small" style={{ alignItems: "center" }}>
                 <input type="checkbox" name="enabled" defaultChecked={support ? support.is_enabled === 1 : true} />
@@ -232,7 +232,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
             <h3 style={{ fontSize: "1rem" }}>فتح يدوي لطالب</h3> {readOnlyNote ? null : (
             <form action={manualUnlockAction} className="form-grid-1" style={{ marginTop: 8 }}>
               <input type="hidden" name="courseId" value={course.id} />
-              <label className="field"><span className="label">رقم هاتف الطالب</span><input className="input mono" name="phone" placeholder="01xxxxxxxxx" required /></label>
+              <label className="field"><span className="label">رقم هاتف الطالب</span><input className="input mono" name="phone" placeholder="رقم الموبايل" required /></label>
               <label className="field"><span className="label">نوع العنصر</span>
                 <StyledSelect className="select" name="scopeType" defaultValue="section">
                   <option value="section">قسم محاضرة</option><option value="item">عنصر محتوى</option>

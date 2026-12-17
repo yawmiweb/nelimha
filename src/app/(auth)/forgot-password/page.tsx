@@ -43,7 +43,7 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
             <FieldValidation initialErrors={errs} />
             <label className="field">
               <span className="label">{kashida("رقم الهاتف أو البريد الإلكتروني")}</span>
-              <input className="input" name="identifier" placeholder="01xxxxxxxxx" required autoComplete="username" />
+              <input className="input" name="identifier" placeholder="رقم الموبايل أو البريد" required autoComplete="username" />
               <span className="field-hint">{kashida("نفس الرقم أو البريد اللي بتدخل بيه.")}</span>
             </label>
             <SubmitButton className="btn btn-primary btn-lg btn-block" pendingText="بيتبعت…">{kashida("إرسال طلب الاستعادة")}</SubmitButton>

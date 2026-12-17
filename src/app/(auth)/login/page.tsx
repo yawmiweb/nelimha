@@ -32,7 +32,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <input
               className="input"
               name="identifier"
-              placeholder="01xxxxxxxxx"
+              placeholder="رقم الموبايل"
               defaultValue={sp.id ?? ""}
               required
               autoComplete="username"

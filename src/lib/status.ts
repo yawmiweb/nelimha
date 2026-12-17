@@ -7,7 +7,7 @@ export type StatusKey = "done" | "doing" | "todo" | "cancelled";
 export type StatusItem = { n: number; title: string; state: StatusKey; note?: string };
 export type StatusGroup = { title: string; items: StatusItem[] };
 
-export const STATUS_UPDATED_AT = "2026-12-17T18:26:00+02:00";
+export const STATUS_UPDATED_AT = "2026-12-17T18:30:00+02:00";
 
 export const STATUS_GROUPS: StatusGroup[] = [
   {
@@ -34,7 +34,7 @@ export const STATUS_GROUPS: StatusGroup[] = [
       { n: 14, title: "اختيار النظام يفلتر الصفوف، والصف يفلتر الشعبة تلقائي", state: "done", note: "اختيار النظام والصف بيتفلتر لوحده." },
       { n: 15, title: "رقم غلط أو حقل ناقص يظهر خطأ أحمر تحته", state: "done", note: "الأخطاء بتظهر بالأحمر تحت الحقل." },
       { n: 16, title: "زرار «لدي حساب» بالبنفسجي و«تغير نوع الحساب» تحته خط", state: "done", note: "أزرار التسجيل والدخول في مكانها." },
-      { n: 17, title: "تسجيل ولي الأمر: رقم الطالب ورقم ولي الأمر بس", state: "done", note: "تسجيل ولي الأمر بسيط برقمين." },
+      { n: 17, title: "تسجيل ولي الأمر: رقم الطالب ورقم ولي الأمر بس", state: "done", note: "طلبك: التسجيل برقم الطالب ورقم ولي الأمر بس. الوضع الحالي: ولي الأمر بيسجّل باسمه ورقمه، وبعدها بيربط ابنه برقم الطالب من صفحة حسابه." },
       { n: 18, title: "استعادة كلمة المرور عن طريق الدعم أو البريد", state: "done", note: "استعادة كلمة المرور شغالة." },
       { n: 19, title: "الحسابات التجريبية تتشال وقت الإطلاق", state: "todo", note: "الحسابات التجريبية لسه ظاهرة، هتتشال قبل الإطلاق." },
       { n: 20, title: "شيل الأكاديمية خالص، مش محتاجينها", state: "cancelled", note: "الأكاديمية مش جزء من المنصة، ومفيش أي حاجة متعلقة بيها." },
