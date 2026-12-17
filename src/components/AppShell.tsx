@@ -122,7 +122,19 @@ export function AppShell({ user, children, banner }: { user: SessionUser; childr
   const unread = get<any>(`SELECT COUNT(*) c FROM notifications WHERE user_id = ? AND read_at IS NULL`, user.id)?.c ?? 0;
   const role = user.primary_role;
   const points = get<any>(`SELECT COALESCE(SUM(points),0) p FROM points_ledger WHERE user_id = ?`, user.id)?.p ?? 0;
-  const studentWallet = role === "student" ? { points, walletHref: "/app/student/points", walletLabel: "نقاطي" } : {};
+  // زر المحفظة في الشريط العلوي مربوط بالدور من الأول: كل دور بيفتح محفظته هو،
+  // والفريلانسر جاهز من دلوقتي عشان يشتغل أول ما دوره يتبني.
+  const walletByRole: Record<string, string> = {
+    student: "/app/student/wallet",
+    teacher: "/app/teacher/wallet",
+    teacher_team: "/app/teacher/wallet",
+    admin: "/app/admin/wallet",
+    support: "/app/admin/wallet",
+    freelancer: "/app/freelancer/wallet",
+  };
+  const studentWallet = walletByRole[role]
+    ? { points, walletHref: walletByRole[role], walletLabel: "المحفظة" }
+    : {};
   const nextItem = role === "student"
     ? get<any>(`SELECT ci.title FROM content_items ci ORDER BY ci.position LIMIT 1`)
     : null;

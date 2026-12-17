@@ -117,12 +117,6 @@ export function AppFrame({
             <div className="appbar-zone appbar-end">
             {/* تبديل فاتح/غامق مباشر في الهيدر — طلب المالك، ويحفظ الاختيار */}
             <ThemeToggle />
-            {/* على الموبايل الشريط الجانبي مدفون في القائمة، فزرار الخروج لازم يبقى ظاهر في الهيدر */}
-            <form action="/api/auth/logout" method="post" className="appbar-logout">
-              <button type="submit" className="appbar-icon-btn" aria-label="تسجيل الخروج" title="تسجيل الخروج">
-                <LogOut size={16} aria-hidden />
-              </button>
-            </form>
             <Link href={user.notificationsHref} className="appbar-alert" aria-label="الإشعارات">
               <span className="alert-ico">
                 <Bell size={16} />
@@ -133,8 +127,8 @@ export function AppFrame({
               </span>
             </Link>
             {user.walletHref ? (
-              <Link href={user.walletHref} className="appbar-chip hide-mobile" title={user.walletLabel ?? "المحفظة"}>
-                <Wallet size={15} /> {ar(user.points ?? 0)}
+              <Link href={user.walletHref} className="appbar-icon-btn appbar-wallet" title={user.walletLabel ?? "المحفظة"} aria-label={user.walletLabel ?? "المحفظة"}>
+                <Wallet size={16} aria-hidden />
               </Link>
             ) : null}
             <Link href={homeHref} className="avatar-ring" aria-label={user.name} title={user.name}>

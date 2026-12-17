@@ -2862,3 +2862,7 @@ html[data-theme="dark"] .alert-danger { background: var(--danger-soft); border-c
 /* الهيدر العام في الوضع الغامق: خلفية غامقة زي باقي الصفحة، فالنصوص الفاتحة تبقى مقروءة */
 html[data-theme="dark"] .public-header { background: rgba(20,17,29,.92); border-bottom-color: var(--line); }
 html[data-theme="dark"] .public-header .brand-mark-lg { box-shadow: 0 8px 18px rgba(136,89,255,.45); }
+
+/* زر المحفظة في الشريط العلوي بنفس شكل باقي الأزرار، ومن غير رقم جنبه */
+.appbar-wallet { flex: 0 0 auto; color: var(--ink-2); }
+.appbar-wallet:hover { color: var(--role, var(--primary)); border-color: var(--role, var(--primary)); }
