@@ -23,6 +23,8 @@ export function Protected({
 
   const pauseAll = useCallback(() => {
     document.querySelectorAll<HTMLMediaElement>("video,audio").forEach((m) => { try { m.pause(); } catch {} });
+    // المشغل بتاعنا بيسمع الحدث ده ويوقف نفسه من الـ API بتاع المضيف
+    try { window.dispatchEvent(new Event("nelimha:pauseall")); } catch {}
   }, []);
 
   // العلامة المائية المتحركة

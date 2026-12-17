@@ -91,6 +91,16 @@ export function WatchPlayer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [youtubeId]);
 
+  // التعتيم لما الصفحة تتخفي: بنوقف التشغيل من الـ API بدل ما نغطي الـ iframe
+  useEffect(() => {
+    const stop = () => {
+      try { player.current?.pauseVideo?.(); } catch {}
+      try { video.current?.pause(); } catch {}
+    };
+    window.addEventListener("nelimha:pauseall", stop);
+    return () => window.removeEventListener("nelimha:pauseall", stop);
+  }, []);
+
   const toggle = () => {
     const p = player.current;
     if (p) { playing ? p.pauseVideo() : p.playVideo(); return; }

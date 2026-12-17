@@ -2481,7 +2481,7 @@ button.tree-link:hover { background: #fff; }
 
 /* v48 — مشغل نلمها: كنترولات بتاعتنا فوق يوتيوب */
 .watch-frame { position: relative; background: #17121f; border-radius: 20px; padding: 0; overflow: hidden; box-shadow: var(--shadow-sm); }
-.watch-outer { display: block; }
+.watch-outer { display: block; position: relative; z-index: 30; }
 .wp-head { display: flex; align-items: center; padding: 0 2px 8px; }
 .wp-chip { background: rgba(136,89,255,.12); color: var(--ink); font-size: .74rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; }
 .wp-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
