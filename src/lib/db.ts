@@ -358,6 +358,28 @@ function ensureDemoTree() {
   } catch {}
 }
 
+/**
+ * طالب ديمو فاضي (مش مشترك في أي كورس) عشان حالة «حد الطلاب» تبقى قابلة للاختبار:
+ * المدرس على حد طلاب معيّن، والطالب ده مش من طلابه، فتأكيد اشتراكه لازم يتقفل.
+ * بيانات ديمو صريحة (is_demo = 1) وبتتشال مع باقي الديمو قبل الإطلاق.
+ */
+function ensureDemoLimitStudent() {
+  try {
+    const have = toObjects(pipeline([{ sql: "SELECT 1 AS ok FROM users WHERE id = 'usr_demo_limit'", params: [] }])[0])[0] as any;
+    if (have?.ok) return;
+    const now = new Date().toISOString();
+    pipeline([
+      {
+        sql: `INSERT OR IGNORE INTO users (id, phone, email, password_hash, full_name, status, created_at, is_demo)
+              SELECT 'usr_demo_limit', '01000000077', 'limit.demo@demo.nelimha.app', password_hash, 'طالب ديمو — حد الخطة', 'active', ?, 1
+              FROM users WHERE id = 'usr_student'`,
+        params: [now],
+      },
+      { sql: `INSERT OR IGNORE INTO user_roles (user_id, role) VALUES ('usr_demo_limit', 'student')`, params: [] },
+    ]);
+  } catch {}
+}
+
 function ready() {
   if (global.__nelimha_ready) return;
   if (REMOTE) {
@@ -366,6 +388,7 @@ function ready() {
     ensureContentTree();
     ensureDemoTree();
     ensureDemoIsolation();
+    ensureDemoLimitStudent();
   }
   global.__nelimha_ready = true;
 }

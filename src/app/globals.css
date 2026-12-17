@@ -35,6 +35,49 @@
   --r-xl: 22px;
 }
 
+
+/* ===== الوضع الغامق =====
+   نفس التوكنز بقيمة غامقة، والهيراركية زي الفاتح: أرضية أغمق، سطح أفتح شوية،
+   حدود ظاهرة، ونص أساسي عالي التباين مع نص ثانوي أقل درجة (مش كله رمادي واحد). */
+[data-theme="dark"] {
+  --bg: #12111a;
+  --bg-2: #171623;
+  --surface: #1b1a26;
+  --surface-2: #211f2e;
+  --ink: #f2f0f7;
+  --ink-2: #d7d3e3;
+  --muted: #a39fb4;
+  --line: #2e2c3d;
+  --line-2: #3b3850;
+  --primary: #a78bfa;
+  --primary-600: #8b6df0;
+  --primary-soft: #262238;
+  --accent: #d8f27b;
+  --accent-soft: #2a2b1d;
+  --info: #8ab4f8;
+  --info-soft: #1e2436;
+  --danger: #f08a84;
+  --danger-soft: #33201f;
+  --success: #6ee7b7;
+  --success-soft: #16302a;
+  --shadow-sm: 0 3px 12px rgba(0, 0, 0, .45);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, .5);
+  --shadow-lg: 0 20px 46px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+/* لو المستخدم مختارش بنفسه، بنمشي ورا النظام */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12111a; --bg-2: #171623; --surface: #1b1a26; --surface-2: #211f2e;
+    --ink: #f2f0f7; --ink-2: #d7d3e3; --muted: #a39fb4; --line: #2e2c3d; --line-2: #3b3850;
+    --primary: #a78bfa; --primary-600: #8b6df0; --primary-soft: #262238;
+    --accent-soft: #2a2b1d; --info: #8ab4f8; --info-soft: #1e2436;
+    --danger: #f08a84; --danger-soft: #33201f; --success: #6ee7b7; --success-soft: #16302a;
+    --shadow-sm: 0 3px 12px rgba(0,0,0,.45); --shadow-md: 0 12px 30px rgba(0,0,0,.5); --shadow-lg: 0 20px 46px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+}
+
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {

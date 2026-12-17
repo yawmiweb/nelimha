@@ -10,46 +10,64 @@ export const PLAN_COVERS = [
   { key: "none", label: "بدون كوفر" },
 ] as const;
 
-export function PlanCover({ coverKey, accent = "#8859ff", height = 120 }: { coverKey?: string | null; accent?: string; height?: number }) {
+const ACCENT_BY_KEY: Record<string, string> = {
+  layers: "#6d4bd8",   // برو: طبقات — بنفسجي أغمق
+  columns: "#1f7a63",  // بريميوم: أعمدة — أخضر
+  crown: "#b08422",    // تاج — ذهبي
+  none: "#8b8a96",     // المجانية: محايد صريح
+};
+
+export function PlanCover({ coverKey, accent, height = 120 }: { coverKey?: string | null; accent?: string; height?: number }) {
   const key = coverKey ?? "none";
-  const bg = `linear-gradient(112deg, ${accent} 0%, ${accent}cc 55%, ${accent}99 100%)`;
+  const color = accent ?? ACCENT_BY_KEY[key] ?? "#8b8a96";
+  const bg = `linear-gradient(112deg, ${color} 0%, ${color}d9 60%, ${color}b3 100%)`;
   return (
     <div className="plan-cover" style={{ background: bg, height }}>
       <svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice" aria-hidden focusable="false">
         <defs>
-          <radialGradient id="plan-glow" cx="0.25" cy="0.2" r="0.8">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.35" />
+          <radialGradient id="plan-glow" cx="0.22" cy="0.15" r="0.85">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.28" />
             <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
           </radialGradient>
         </defs>
         <rect width="320" height="120" fill="url(#plan-glow)" />
         {key === "layers" ? (
+          /* برو: تلات طبقات واضحة بوجه وسماكة */
           <g>
-            <ellipse cx="160" cy="98" rx="74" ry="9" fill="#000" opacity=".18" />
-            <rect x="96" y="72" width="128" height="16" rx="8" fill="#fff" opacity=".55" />
-            <rect x="104" y="52" width="112" height="16" rx="8" fill="#fff" opacity=".72" />
-            <rect x="112" y="32" width="96" height="16" rx="8" fill="#fff" opacity=".92" />
+            <ellipse cx="160" cy="101" rx="78" ry="7" fill="#000" opacity=".22" />
+            <path d="M96 84 L160 66 L224 84 L160 102 Z" fill="#fff" opacity=".55" />
+            <path d="M96 84 L96 92 L160 110 L224 92 L224 84 L160 102 Z" fill="#000" opacity=".16" />
+            <path d="M108 68 L160 54 L212 68 L160 82 Z" fill="#fff" opacity=".78" />
+            <path d="M108 68 L108 74 L160 88 L212 74 L212 68 L160 82 Z" fill="#000" opacity=".12" />
+            <path d="M120 52 L160 41 L200 52 L160 63 Z" fill="#fff" opacity="1" />
           </g>
         ) : null}
         {key === "columns" ? (
+          /* بريميوم: أعمدة بأطوال مختلفة على قاعدة */
           <g>
-            <ellipse cx="160" cy="100" rx="76" ry="8" fill="#000" opacity=".18" />
-            <rect x="104" y="44" width="30" height="52" rx="8" fill="#fff" opacity=".9" />
-            <rect x="145" y="30" width="30" height="66" rx="8" fill="#fff" opacity=".72" />
-            <rect x="186" y="52" width="30" height="44" rx="8" fill="#fff" opacity=".55" />
+            <ellipse cx="160" cy="102" rx="82" ry="7" fill="#000" opacity=".22" />
+            <rect x="92" y="52" width="34" height="48" rx="6" fill="#fff" opacity=".62" />
+            <rect x="143" y="30" width="34" height="70" rx="6" fill="#fff" opacity=".92" />
+            <rect x="194" y="64" width="34" height="36" rx="6" fill="#fff" opacity=".78" />
+            <rect x="84" y="100" width="152" height="6" rx="3" fill="#fff" opacity=".45" />
           </g>
         ) : null}
         {key === "crown" ? (
+          /* تاج واضح بنقط و قاعدة */
           <g>
-            <ellipse cx="160" cy="98" rx="70" ry="8" fill="#000" opacity=".18" />
-            <path d="M120 82 L134 52 L152 70 L160 44 L168 70 L186 52 L200 82 Z" fill="#fff" opacity=".9" />
-            <rect x="120" y="86" width="80" height="10" rx="5" fill="#fff" opacity=".6" />
+            <ellipse cx="160" cy="100" rx="72" ry="7" fill="#000" opacity=".22" />
+            <path d="M108 88 L108 56 L132 72 L160 44 L188 72 L212 56 L212 88 Z" fill="#fff" opacity=".95" />
+            <rect x="108" y="90" width="104" height="12" rx="5" fill="#fff" opacity=".7" />
+            <circle cx="108" cy="52" r="6" fill="#fff" />
+            <circle cx="160" cy="40" r="7" fill="#fff" />
+            <circle cx="212" cy="52" r="6" fill="#fff" />
           </g>
         ) : null}
         {key === "none" ? (
+          /* المجانية: سطح فاضي بخط أفقي واحد، مفيش بلوب */
           <g>
-            <ellipse cx="160" cy="98" rx="64" ry="8" fill="#000" opacity=".14" />
-            <rect x="116" y="46" width="88" height="48" rx="12" fill="#fff" opacity=".28" />
+            <rect x="88" y="74" width="144" height="3" rx="1.5" fill="#fff" opacity=".45" />
+            <rect x="112" y="86" width="96" height="3" rx="1.5" fill="#fff" opacity=".25" />
           </g>
         ) : null}
       </svg>
