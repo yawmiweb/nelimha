@@ -1,0 +1,101 @@
+import { Alert, PageHead } from "@/components/ui";
+import { SubmitButton } from "@/components/SubmitButton";
+import { requireRoles } from "@/lib/access";
+import { get } from "@/lib/db";
+import { FEATURES, FEATURE_LABEL, listPlans, teacherPlan, seedPlans } from "@/lib/plans";
+import { ar } from "@/lib/format";
+import { requestPlanAction } from "./actions";
+
+function egp(cents: number) {
+  const pounds = Math.round(cents / 100);
+  return pounds === 0 ? "مجانية" : `${ar(pounds)} جنيه`;
+}
+function dateAr(iso: string | null) {
+  if (!iso) return null;
+  return iso.slice(0, 10).split("-").reverse().map((p) => ar(Number(p))).join("/");
+}
+
+export default async function TeacherPlanPage({ searchParams }: { searchParams: Promise<{ sent?: string; error?: string }> }) {
+  const sp = await searchParams;
+  const user = await requireRoles(["teacher"], "/app/teacher/plan");
+  seedPlans();
+  const current = teacherPlan(user.id);
+  const plans = listPlans().filter((p) => p.price_cents > 0);
+  const openRequest = get<{ id: string; plan_id: string }>(
+    `SELECT id, plan_id FROM plan_requests WHERE teacher_user_id = ? AND status = 'open' ORDER BY created_at DESC LIMIT 1`, user.id
+  );
+  const currentFeatures = FEATURES.filter((f) => current.plan?.features?.[f.key] === true);
+  const endsAt = dateAr(current.ends_at);
+
+  return (
+    <div className="page">
+      <PageHead title="خطتي" sub="الخطة اللي إنت عليها، واللي متضمّنة، وتاريخ الانتهاء" />
+      {sp.sent ? <div style={{ marginBottom: 14 }}><Alert tone="success">طلبك وصل للإدارة. هنفعّل الخطة بعد المراجعة.</Alert></div> : null}
+      {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
+
+      <section className="card card-pad stack gap-12" style={{ marginBottom: 18 }}>
+        <div className="row between wrap">
+          <div>
+            <span className="xs muted">خطتك الحالية</span>
+            <h2 style={{ fontSize: "1.15rem", margin: "4px 0" }}>{current.plan?.name_ar ?? "المجانية"}</h2>
+            <span className="small muted">
+              {current.source === "granted"
+                ? (endsAt ? `سارية لحد ${endsAt}` : "سارية دايم")
+                : current.source === "expired"
+                  ? `انتهت في ${endsAt ?? "—"} ورجعت لحدود المجانية`
+                  : "مفيش خطة مدفوعة — إنت على حدود المجانية"}
+            </span>
+          </div>
+          <span className="badge">{egp(current.plan?.price_cents ?? 0)}</span>
+        </div>
+        {current.source === "expired" ? (
+          <Alert tone="warn">كورساتك وطلابك زي ما هما ومش هيتشالوا. اللي فوق حدود المجانية بقى للقراءة بس — اطلب خطة عشان تكمل تضيف.</Alert>
+        ) : null}
+        <div className="grid-2">
+          <div className="soft-panel stack gap-4">
+            <span className="label">الحدود</span>
+            <span className="small">الكورسات: {current.plan?.course_limit ? ar(current.plan.course_limit) : "بلا حد"}</span>
+            <span className="small">الطلاب: {current.plan?.student_limit ? ar(current.plan.student_limit) : "بلا حد"}</span>
+          </div>
+          <div className="soft-panel stack gap-4">
+            <span className="label">الميزات المفتوحة</span>
+            {currentFeatures.length === 0 ? <span className="small muted">مفيش ميزات إضافية في خطتك.</span> : null}
+            {currentFeatures.map((f) => <span key={f.key} className="small">· {f.label}</span>)}
+          </div>
+        </div>
+      </section>
+
+      <h3 style={{ fontSize: "1rem", marginBottom: 10 }}>خطط تانية</h3>
+      <p className="small muted" style={{ marginBottom: 12 }}>الطلب بيروح لإدارة نلمها، ومفيش دفع أونلاين — الإدارة بتفعّل الخطة بإيدها.</p>
+      <div className="grid-2">
+        {plans.map((p) => {
+          const isCurrent = current.plan?.id === p.id && current.source === "granted";
+          return (
+            <section key={p.id} className="card card-pad stack gap-8">
+              <div className="row between">
+                <h3 style={{ fontSize: "1rem" }}>{p.name_ar}</h3>
+                <span className="badge">{egp(p.price_cents)}{p.duration_days ? ` / ${ar(p.duration_days)} يوم` : " · دايم"}</span>
+              </div>
+              <div className="small muted">
+                الكورسات: {p.course_limit ? ar(p.course_limit) : "بلا حد"} · الطلاب: {p.student_limit ? ar(p.student_limit) : "بلا حد"}
+              </div>
+              <div className="stack gap-4">
+                {FEATURES.filter((f) => p.features[f.key]).map((f) => <span key={f.key} className="small">· {FEATURE_LABEL[f.key]}</span>)}
+              </div>
+              {isCurrent ? (
+                <span className="badge badge-success">خطتك الحالية</span>
+              ) : openRequest ? (
+                <span className="xs muted">عندك طلب مفتوح للإدارة.</span>
+              ) : (
+                <form action={requestPlanAction}>
+                  <input type="hidden" name="planId" value={p.id} />
+                  <SubmitButton className="btn btn-outline btn-sm">اطلب الاشتراك</SubmitButton>
+                </form>
+              )}
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

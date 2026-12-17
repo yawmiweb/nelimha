@@ -7,6 +7,8 @@ import { all, get, id, nowIso, run, tx } from "@/lib/db";
 import { audit, notify } from "@/lib/system";
 import { checkCourse, firstError } from "@/lib/validate";
 import { saveUpload, saveBuffer, trySaveUpload } from "@/lib/media";
+import { planLimits } from "@/lib/plans";
+import { ar } from "@/lib/format";
 import { courseNodes } from "@/lib/contentTree";
 import { createNode, deleteNode, moveNode } from "@/lib/contentTree";
 import {
@@ -32,6 +34,14 @@ export async function createCourseAction(formData: FormData) {
   if (problems.length) {
     const { error, field } = firstError(problems);
     redirect(`/app/teacher/courses?error=${encodeURIComponent(error!)}&field=${encodeURIComponent(field!)}`);
+  }
+  // حد الكورسات من خطة المدرس: بيتقري في كل طلب، فتغيير الخطة بيسري على طول.
+  const limits = planLimits(user.id);
+  if (limits.courses !== null) {
+    const owned = get<{ c: number }>(`SELECT COUNT(*) AS c FROM courses WHERE teacher_user_id = ? AND status != 'archived'`, user.id);
+    if (Number(owned?.c ?? 0) >= limits.courses) {
+      redirect(`/app/teacher/courses?error=${encodeURIComponent(`خطتك «${limits.planName}» بتسمح بـ ${ar(limits.courses)} كورسات. شيل كورس أو اطلب خطة أكبر من «خطتي».`)}`);
+    }
   }
   const title = String(formData.get("title") ?? "").trim();
   const courseId = id("crs");

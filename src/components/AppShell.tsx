@@ -82,6 +82,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { label: "الحساب", items: [
           { href: "/app/teacher/profile", label: "صفحتي العامة", icon: "user" },
           { href: "/app/teacher/preview/profile", label: "معاينة صفحتي", icon: "eye" },
+          { href: "/app/teacher/plan", label: "خطتي", icon: "payments" },
           { href: "/app/settings", label: "الإعدادات", icon: "settings" },
         ]},
       ],
@@ -89,6 +90,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
   }
   const queue = get<any>(`SELECT COUNT(*) c FROM verification_requests WHERE status = 'pending'`)?.c ?? 0;
   const tickets = get<any>(`SELECT COUNT(*) c FROM support_tickets WHERE scope = 'platform' AND status IN ('new','in_review')`)?.c ?? 0;
+  const planReqs = get<any>(`SELECT COUNT(*) c FROM plan_requests WHERE status = 'open'`)?.c ?? 0;
   return {
     home: "/app/admin",
     groups: [
@@ -103,6 +105,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { href: "/app/admin/tickets", label: "الدعم المركزي", icon: "tickets", count: tickets },
         { href: "/app/admin/announcements", label: "الإعلانات", icon: "notifications" },
         { href: "/app/admin/wallet", label: "الفلوس", icon: "payments" },
+        { href: "/app/admin/plans", label: "خطط المدرسين", icon: "catalog", count: planReqs },
           { href: "/app/admin/whatsapp", label: "واتساب المنصة", icon: "tickets" },
           { href: "/app/admin/whatsapp/send", label: "حملة إرسال", icon: "tickets" },
         { href: "/app/admin/audit", label: "سجل التدقيق", icon: "audit" },
