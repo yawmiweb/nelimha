@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import "./fonts.css";
 import "./globals.css";
 import { CopyLock } from "@/components/CopyLock";
+import { KashidaText } from "@/components/KashidaText";
 
 export const metadata: Metadata = {
   title: `${BRAND.nameAr} | ${BRAND.tagline}`,
@@ -24,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head>
-      <body><CopyLock />{children}</body>
+      <body><CopyLock /><KashidaText />{children}</body>
     </html>
   );
 }

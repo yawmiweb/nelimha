@@ -47,11 +47,14 @@ export function KashidaText() {
         const nodes: Text[] = [];
         while (walker.nextNode()) nodes.push(walker.currentNode as Text);
         for (const node of nodes) {
-          const raw = (node.nodeValue || "").replace(TATWEEL, "");
-          const isHeading = !!node.parentElement?.closest(HEADING);
-          const base = isHeading ? kashida(raw) : justify(raw).replace(BRAND_MARKED, "نلمها");
-          const next = base.replace(AR_DIGITS, (d) => String(d.charCodeAt(0) - 0x0660));
-          if (next !== node.nodeValue) node.nodeValue = next;
+          // عقدة واحدة مش متوقعة ما توقفش الصفحة كلها
+          try {
+            const raw = (node.nodeValue || "").replace(TATWEEL, "");
+            const isHeading = !!node.parentElement?.closest(HEADING);
+            const base = isHeading ? kashida(raw) : justify(raw).replace(BRAND_MARKED, "نلمها");
+            const next = base.replace(AR_DIGITS, (d) => String(d.charCodeAt(0) - 0x0660));
+            if (next !== node.nodeValue) node.nodeValue = next;
+          } catch {}
         }
       } finally {
         running = false;
