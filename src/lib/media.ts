@@ -3,13 +3,14 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { get, id, nowIso, run } from "./db";
 import type { AssetRow } from "./access";
+import { s3Enabled, putFileSync, getFileSync, storageKeyFor } from "./s3";
 
 export const UPLOAD_DIR = process.env.UPLOAD_DIR ?? path.join(process.cwd(), "data", "uploads");
 const MAX_BYTES = 40 * 1024 * 1024;
-// المستندات والصور (إثبات تحويل، مستند هوية، صورة بروفايل) بتتخزن في قاعدة البيانات
-// بالحجم الكامل، عشان تعيش بعد أي إعادة نشر. الفيديو والصوت لسه على القرص بس
-// لحد ما نقرر نشيلهم قاعدة البيانات كمان (حجمهم كبير وبياكل من حدود الخطة).
-const BLOB_MAX_BYTES = MAX_BYTES;
+// كل الملفات بقت بتترفع على التخزين الدائم (B2) فبتعيش بعد أي إعادة نشر.
+// نسخة قاعدة البيانات بقت للملفات الصغيرة بس (صور بروفايل وإثباتات تحويل)
+// عشان الداتابيز تفضل خفيفة.
+const BLOB_MAX_BYTES = s3Enabled ? 3 * 1024 * 1024 : MAX_BYTES;
 const BLOB_KINDS = ["pdf", "png", "jpg", "webp"];
 
 const KIND_BY_EXT: Record<string, { mime: string; kind: string }> = {
@@ -49,11 +50,15 @@ export function saveBuffer(buf: Buffer, opts: SaveOptions): AssetRow {
   const storagePath = path.join(dir, `${assetId}.${sniffed}`);
   fs.writeFileSync(storagePath, buf);
   const pageCount = sniffed === "pdf" ? countPdfPages(storagePath) : null;
+  // الرفع على التخزين الدائم قبل تسجيل الصف: لو الرفع فشل، العملية كلها تفشل
+  // برسالة واضحة بدل ما نسجل ملف مش موجود.
+  const storageKey = s3Enabled ? storageKeyFor(assetId, sniffed) : null;
+  if (storageKey) putFileSync(storagePath, storageKey, meta.mime);
   run(
-    `INSERT INTO media_assets (id, owner_user_id, kind, access_policy, course_id, storage_path, mime, byte_size, original_name, page_count, created_at)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+    `INSERT INTO media_assets (id, owner_user_id, kind, access_policy, course_id, storage_path, mime, byte_size, original_name, page_count, storage_key, created_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
     assetId, opts.ownerId, meta.kind, opts.policy ?? "private", opts.courseId ?? null,
-    storagePath, meta.mime, buf.length, opts.originalName ?? null, pageCount, nowIso()
+    storagePath, meta.mime, buf.length, opts.originalName ?? null, pageCount, storageKey, nowIso()
   );
   // الملفات الصغيرة بتتخزن جوه قاعدة البيانات كمان، فبتفضل بعد إعادة النشر
   // (القرص على الاستضافة المجانية مؤقت). الملفات الكبيرة بتفضل على القرص بس.
@@ -124,13 +129,29 @@ export function assetPath(asset: AssetRow): string {
   return asset.storage_path;
 }
 
+/**
+ * بيرجّع مسار الملف محليًا، ولو مش موجود (إعادة نشر / قرص جديد) بينزّله
+ * من التخزين الدائم. بيرجّع المسار زي ما هو لو مفيش نسخة سحابية.
+ */
+export function ensureLocalFile(asset: AssetRow): string {
+  if (fs.existsSync(asset.storage_path)) return asset.storage_path;
+  const key = asset.storage_key ?? null;
+  if (key && s3Enabled) {
+    fs.mkdirSync(path.dirname(asset.storage_path), { recursive: true });
+    if (getFileSync(key, asset.storage_path)) return asset.storage_path;
+  }
+  return asset.storage_path;
+}
+
 /** يحول صفحات PDF إلى صور PNG ويحفظ كل صفحة كأصل مستقل */
 export function renderPdfPages(asset: AssetRow, policy = "question"): AssetRow[] {
+  // بعد إعادة النشر الملف الأصلي مش على القرص، فبننزّله من التخزين الدائم الأول.
+  const sourcePath = ensureLocalFile(asset);
   const outDir = path.join(UPLOAD_DIR, "renders", asset.id);
   fs.mkdirSync(outDir, { recursive: true });
   const prefix = path.join(outDir, "page");
   try {
-    execFileSync("pdftoppm", ["-png", "-r", "140", "-f", "1", "-l", "60", asset.storage_path, prefix], { stdio: "ignore" });
+    execFileSync("pdftoppm", ["-png", "-r", "140", "-f", "1", "-l", "60", sourcePath, prefix], { stdio: "ignore" });
   } catch {
     throw new Error("تعذر تحويل صفحات PDF إلى صور. تأكد أن الملف PDF سليم.");
   }
@@ -146,11 +167,13 @@ export function renderPdfPages(asset: AssetRow, policy = "question"): AssetRow[]
     const pageAssetId = id("ast");
     const storagePath = path.join(outDir, `${pageAssetId}.png`);
     fs.writeFileSync(storagePath, buf);
+    const pageKey = s3Enabled ? storageKeyFor(pageAssetId, "png") : null;
+    if (pageKey) putFileSync(storagePath, pageKey, "image/png");
     run(
-      `INSERT INTO media_assets (id, owner_user_id, kind, access_policy, course_id, storage_path, mime, byte_size, original_name, page_count, parent_asset_id, created_at)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+      `INSERT INTO media_assets (id, owner_user_id, kind, access_policy, course_id, storage_path, mime, byte_size, original_name, page_count, parent_asset_id, storage_key, created_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       pageAssetId, asset.owner_user_id, "image", policy, asset.course_id, storagePath, "image/png", buf.length,
-      `صفحة ${idx + 1}`, null, asset.id, nowIso()
+      `صفحة ${idx + 1}`, null, asset.id, pageKey, nowIso()
     );
     assets.push(get<AssetRow>(`SELECT * FROM media_assets WHERE id = ?`, pageAssetId)!);
   });

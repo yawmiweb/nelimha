@@ -119,6 +119,8 @@ export interface AssetRow {
   id: string; owner_user_id: string | null; kind: string; access_policy: string;
   course_id: string | null; storage_path: string; mime: string; byte_size: number;
   original_name: string | null; page_count: number | null; parent_asset_id: string | null; created_at: string;
+  /** مسار الملف في التخزين الدائم (B2). بيبقى null للملفات القديمة اللي كانت على القرص بس. */
+  storage_key?: string | null;
 }
 
 export function getAsset(assetId: string): AssetRow | undefined {
