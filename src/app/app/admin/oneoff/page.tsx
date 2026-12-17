@@ -20,6 +20,16 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
   const media = gating - assess;
   const lastBackup = get<any>(`SELECT key, value FROM app_settings WHERE key LIKE 'backup_unlock_gates_%' ORDER BY key DESC LIMIT 1`);
 
+  // تشخيص للقراءة بس: الأصول اللي اترفعت قبل التخزين الدائم (من غير storage_key)
+  const assetsTotal = Number(get<any>(`SELECT COUNT(*) c FROM media_assets`)?.c ?? 0);
+  const assetsKeyed = Number(get<any>(`SELECT COUNT(*) c FROM media_assets WHERE storage_key IS NOT NULL`)?.c ?? 0);
+  const legacy = all<any>(
+    `SELECT a.id, a.kind, a.original_name, a.byte_size, a.created_at, u.phone,
+            (SELECT ci.title FROM content_items ci WHERE ci.media_asset_id = a.id LIMIT 1) AS item_title,
+            (SELECT COUNT(*) FROM wallet_topups t WHERE t.proof_asset_id = a.id) AS in_topup
+       FROM media_assets a LEFT JOIN users u ON u.id = a.owner_user_id
+      WHERE a.storage_key IS NULL ORDER BY a.created_at`);
+
   return (
     <div className="page">
       <PageHead title="تعديل بيانات لمرة واحدة" sub="صفحة مؤقتة — بتتشال بعد ما تتأكد من النتيجة." />
@@ -48,6 +58,32 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
               اقفل بوابات التقييمات القديمة (مع نسخة احتياطية)
             </SubmitButton>
           </form>
+        </div>
+      </SectionCard>
+
+      <SectionCard title="الأصول من غير تخزين دائم (تشخيص قراءة بس)">
+        <div className="stack gap-10">
+          <div className="row between"><span className="small muted">إجمالي الأصول</span><strong>{ar(assetsTotal)}</strong></div>
+          <div className="row between"><span className="small muted">عليها storage_key (مرفوعة على B2)</span><strong>{ar(assetsKeyed)}</strong></div>
+          <div className="row between"><span className="small muted">من غير storage_key</span><strong>{ar(legacy.length)}</strong></div>
+          {legacy.length ? (
+            <table className="tbl">
+              <thead><tr><th>الأصل</th><th>النوع</th><th>الاسم</th><th>الحجم</th><th>صاحبه</th><th>مستخدم في</th><th>تاريخ</th></tr></thead>
+              <tbody>
+                {legacy.map((a) => (
+                  <tr key={a.id}>
+                    <td className="xs">{a.id}</td>
+                    <td>{a.kind}</td>
+                    <td>{a.original_name ?? "—"}</td>
+                    <td>{ar(Number(a.byte_size ?? 0))}</td>
+                    <td>{a.phone ?? "—"}</td>
+                    <td>{a.item_title ?? (Number(a.in_topup ?? 0) > 0 ? "إثبات تحويل" : "—")}</td>
+                    <td className="xs">{(a.created_at ?? "").slice(0, 16)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : <p className="small muted">كل الأصول ليها نسخة في التخزين الدائم.</p>}
         </div>
       </SectionCard>
     </div>
