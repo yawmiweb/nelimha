@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CheckCircle2, XCircle, MinusCircle } from "lucide-react";
-import { fmtDateTime, ar } from "@/lib/format";
+import { fmtDateTime, ar, pct } from "@/lib/format";
 import { StatusBadge } from "./ui";
 
 const AR_LETTER: Record<string, string> = { a: "أ", b: "ب", c: "ج", d: "د", e: "هـ" };
@@ -17,7 +17,7 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
     || scheduledReady;
   const showAnalysis = settings.show_answers !== false && showScore;
   const scoreHint = showScore
-    ? `${ar(percent)}% · ${passed ? "ناجح" : "يحتاج مراجعة"}`
+    ? `${pct(percent)} · ${passed ? "ناجح" : "يحتاج مراجعة"}`
     : scoreMode === "scheduled" && resultAt
       ? `النتيجة هتظهر ${fmtDateTime(resultAt.toISOString())}`
       : "النتيجة قيد التصحيح";

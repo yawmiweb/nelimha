@@ -12,7 +12,7 @@ import {
   addChapterAction, deleteChapterAction, moveChapterAction,
   renameSectionAction, moveSectionAction, deleteSectionAction,
 } from "../../actions";
-import { ar, countN, fmtDate, fmtDateTime, fmtRelative } from "@/lib/format";
+import { ar, countN, fmtDate, fmtDateTime, fmtRelative, pct } from "@/lib/format";
 import { StyledSelect } from "@/components/StyledSelect";
 import { SettingsSheet } from "@/components/SettingsSheet";
 import {
@@ -72,7 +72,7 @@ function ruleSentence(rule: ReturnType<typeof getRule>) {
   if (!rule) return "";
   const parts = rule.conditions.map((c: any) => {
     if (c.type === "submission") return "بعد تسليم الواجب";
-    if (c.type === "score") return `بعد ${ar(Math.round(c.min_percent ?? 60))}% في التقييم`;
+    if (c.type === "score") return `بعد ${pct(c.min_percent ?? 60)} في التقييم`;
     if (c.type === "date") return `من ${fmtDate(c.at)}`;
     return "بشرط";
   });

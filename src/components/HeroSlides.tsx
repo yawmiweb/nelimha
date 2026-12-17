@@ -57,15 +57,26 @@ export function HeroSlides({ slides = HERO_SLIDES }: { slides?: HeroSlide[] }) {
         onTouchStart={(e) => {
           startX.current = e.touches[0].clientX;
         }}
+        onPointerDown={(e) => {
+          if (e.pointerType === "mouse") startX.current = e.clientX;
+        }}
+        onPointerUp={(e) => {
+          if (e.pointerType !== "mouse" || startX.current === null) return;
+          const dx = e.clientX - startX.current;
+          startX.current = null;
+          if (dx > 60) go(idx + 1);
+          else if (dx < -60) go(idx - 1);
+        }}
         onTouchEnd={(e) => {
           if (startX.current === null) return;
           const dx = e.changedTouches[0].clientX - startX.current;
           startX.current = null;
-          if (dx < -40) go(idx + 1);
-          else if (dx > 40) go(idx - 1);
+          // في RTL السحب ناحية اليمين معناها «اللي بعدها»
+          if (dx > 40) go(idx + 1);
+          else if (dx < -40) go(idx - 1);
         }}
       >
-        <div className="hero-track" style={{ transform: `translateX(${-idx * 100}%)` }}>
+        <div className="hero-track" style={{ transform: `translateX(${idx * 100}%)` }}>
           {slides.map((s, k) => (
             <section
               key={s.id}

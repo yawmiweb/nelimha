@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PageHead, Empty, StatusBadge } from "@/components/ui";
 import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
-import { ar, fmtDateTime, label } from "@/lib/format";
+import { ar, fmtDateTime, label, pct } from "@/lib/format";
 import { ClipboardList } from "lucide-react";
 
 export default async function ResultsList() {
@@ -21,7 +21,7 @@ export default async function ResultsList() {
       <PageHead
         title="نتائجي"
         sub={rows.length
-          ? `${ar(graded.length)} محاولة مصححة · متوسط ${ar(avg)}%`
+          ? `${ar(graded.length)} محاولة مصححة · متوسط ${pct(avg)}`
           : "كل المحاولات والدرجات"}
       />
       {rows.length === 0 ? (

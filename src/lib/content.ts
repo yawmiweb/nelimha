@@ -1,3 +1,4 @@
+import { pct } from "@/lib/format";
 import { all, get } from "./db";
 import { isEnrolled } from "./access";
 
@@ -65,7 +66,7 @@ function conditionMet(c: UnlockCondition, ctx: AccessContext, scopeType: string,
     case "score": {
       const a = c.assessment_id ? ctx.attempts[c.assessment_id] : undefined;
       const min = c.min_percent ?? 50;
-      return { met: !!a && a.best_percent >= min, reason: c.label ?? `احصل على ${min}% على الأقل في التقييم المطلوب` };
+      return { met: !!a && a.best_percent >= min, reason: c.label ?? `احصل على ${pct(min)} على الأقل في التقييم المطلوب` };
     }
     case "date": {
       const met = !!c.at && Date.now() >= new Date(c.at).getTime();

@@ -1,4 +1,5 @@
 "use client";
+import { pct } from "@/lib/format";
 import { StyledSelect } from "@/components/StyledSelect";
 import { useMemo, useRef, useState } from "react";
 import { MessageCircle, AlertTriangle, Check, Link2, Send, Filter, Save, Laptop } from "lucide-react";
@@ -264,7 +265,7 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
                 <span className="small muted">
                   {r.phone_ok ? r.target_phone : "رقم ناقص أو غلط"}
                   {r.behind_count > 0 ? ` · متأخر ${r.behind_count}` : " · ماشي في وقته"}
-                  {r.avg_percent !== null ? ` · ${r.avg_percent}%` : ""}
+                  {r.avg_percent !== null ? ` · ${pct(r.avg_percent)}` : ""}
                 </span>
                 <span className="small muted">{r.resolved_lecture_name ? `محاضرة: ${r.resolved_lecture_name}` : ""}</span>
               </div>

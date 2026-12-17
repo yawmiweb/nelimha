@@ -1,3 +1,4 @@
+import { pct } from "@/lib/format";
 import { notFound } from "next/navigation";
 import { get } from "@/lib/db";
 import { reportData } from "@/lib/wa-campaign";
@@ -36,7 +37,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
             <span className="rpt-chip"><b>{data.watched}</b> من {data.total} محاضرات</span>
             <span className="rpt-chip"><b>{data.notPassed}</b> امتحان مش متعدّي</span>
             <span className="rpt-chip"><b>{data.missingHw}</b> واجب مش مسلَّم</span>
-            <span className="rpt-chip"><b>{data.avg !== null ? `${data.avg}%` : "—"}</b> متوسط الدرجات</span>
+            <span className="rpt-chip"><b>{data.avg !== null ? `${pct(data.avg)}` : "—"}</b> متوسط الدرجات</span>
           </div>
         </header>
       </article>

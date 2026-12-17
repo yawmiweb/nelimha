@@ -5,7 +5,7 @@ import { PlatformCover } from "@/components/PlatformCover";
 import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
-import { ar, count, countN, fmtDateTime, fmtRelative, money } from "@/lib/format";
+import { ar, count, countN, fmtDateTime, fmtRelative, money, pct } from "@/lib/format";
 
 export default async function TeacherHome() {
   const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], "/app/teacher");
@@ -46,7 +46,7 @@ export default async function TeacherHome() {
     if (now === prev) return { dir: "flat" as const, text: "ثابت آخر 7 أيام" };
     if (now === 0) return { dir: "flat" as const, text: "مفيش حركة آخر 7 أيام" };
     const diff = prev ? Math.round(((now - prev) / prev) * 100) : 100;
-    return { dir: now > prev ? ("up" as const) : ("down" as const), text: `${diff > 0 ? "+" : ""}${ar(diff)}% آخر 7 أيام${unit}` };
+    return { dir: now > prev ? ("up" as const) : ("down" as const), text: `${diff > 0 ? "+" : ""}${pct(diff)} آخر ٧ أيام${unit}` };
   };
 
   const allStudents = courseIds.length
