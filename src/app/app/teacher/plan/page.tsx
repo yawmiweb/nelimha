@@ -47,7 +47,19 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
                   : "مفيش خطة مدفوعة — إنت على حدود المجانية"}
             </span>
           </div>
-          <span className="badge">{egp(current.plan?.price_cents ?? 0)}</span>
+          {(() => {
+            const pr = planPrice({ price_cents: current.plan?.price_cents ?? 0, discount_pct: current.plan?.discount_pct ?? 0 });
+            if (pr.hasDiscount) {
+              return (
+                <span className="plan-price">
+                  <span className="plan-price-old">{ar(pr.base)} جنيه</span>
+                  <span className="plan-price-now">{ar(pr.final)} جنيه</span>
+                  <span className="plan-chip">خصم {ar(pr.pct)}٪</span>
+                </span>
+              );
+            }
+            return <span className="badge">{pr.base === 0 ? "مجانية" : `${ar(pr.base)} جنيه`}</span>;
+          })()}
         </div>
         {current.source === "expired" ? (
           <Alert tone="warn">كورساتك وطلابك زي ما هما ومش هيتشالوا. اللي فوق حدود المجانية بقى للقراءة بس — اطلب خطة عشان تكمل تضيف.</Alert>
