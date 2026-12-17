@@ -6,7 +6,7 @@ import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { branches, grades, subjects, systems } from "@/lib/catalog";
 import { createCourseAction } from "../actions";
-import { ar, countN, money } from "@/lib/format";
+import { ar, countN, money, shortGrade } from "@/lib/format";
 import { BookOpen, ChevronLeft, Plus } from "lucide-react";
 import { StyledSelect } from "@/components/StyledSelect";
 import { AcademicFields } from "@/components/AcademicFields";
@@ -49,7 +49,7 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
               <span className="course-main">
                 <span className="course-title">{c.title}</span>
                 <span className="course-meta">
-                  {[c.grade_name ?? c.subject_name, money(c.price_cents), countN(c.students, "student")].filter(Boolean).join(" · ")}
+                  {[shortGrade(c.grade_name) || c.subject_name, money(c.price_cents), countN(c.students, "student")].filter(Boolean).join(" · ")}
                 </span>
               </span>
               <span className="course-side">
