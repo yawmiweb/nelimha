@@ -2813,17 +2813,19 @@ html[data-theme="dark"] .alert-danger { background: var(--danger-soft); border-c
 .appbar-theme { flex: 0 0 auto; }
 @media (max-width: 860px) { .appbar-logout { display: inline-flex; } }
 
-/* v22 — المشغّل حالتين: المدمج زي ما هو (الشريط تحت الفيديو)، والمكبّر (ملء الشاشة)
-   بياخد الشكل المرجعي: الشريط فوق الفيديو في أخره، رفيع وكامل العرض، خط التقدم فوقه،
-   صف أيقونات هادي تحته، والعنوان في نص الصورة تحت. الترتيب معكوس للعربي. */
+/* v23 — المشغّل حالتين: المدمج زي ما هو (الشريط تحت الفيديو)، والمكبّر (ملء الشاشة)
+   بياخد الشكل المرجعي: شريط رفيع كامل العرض له مكانه الخاص تحت الفيديو بخلفية مصمتة،
+   خط التقدم فوقه، صف أيقونات هادي تحته. الفيديو بيتحجّم فوقه، فمفيش أي حاجة من الصورة
+   (ولا الترجمة المحروقة فيها) تعدّي تحت أي أيقونة. */
 .watch-frame:fullscreen, .watch-frame.is-full {
   width: 100vw; height: 100vh; padding: 0; border-radius: 0; box-shadow: none;
-  background: #000; display: grid; grid-template-rows: 1fr; overflow: hidden;
+  background: #0b0812; display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden;
 }
-.watch-frame:fullscreen .wp-stage, .watch-frame.is-full .wp-stage { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; aspect-ratio: auto; }
+.watch-frame:fullscreen .wp-stage, .watch-frame.is-full .wp-stage {
+  position: relative; inset: auto; width: 100%; height: 100%; max-height: none; aspect-ratio: auto;
+}
 .watch-frame:fullscreen .wp-bar, .watch-frame.is-full .wp-bar {
-  position: absolute; inset-inline: 0; bottom: 0; z-index: 4; background: none; padding: 0;
-  background-image: linear-gradient(to top, rgba(6,4,12,.92), rgba(6,4,12,.6) 55%, rgba(6,4,12,0));
+  position: relative; inset: auto; z-index: 4; background: #0b0812; padding: 0;
 }
 .watch-frame:fullscreen .wp-line, .watch-frame.is-full .wp-line { padding-top: 0; }
 .watch-frame:fullscreen .wp-range, .watch-frame.is-full .wp-range { height: 16px; padding: 6px 0; border-radius: 0; background-clip: content-box; }
@@ -2831,15 +2833,19 @@ html[data-theme="dark"] .alert-danger { background: var(--danger-soft); border-c
 .watch-frame:fullscreen .wp-btn, .watch-frame.is-full .wp-btn { width: 30px; height: 30px; color: rgba(255,255,255,.68); }
 .watch-frame:fullscreen .wp-btn:hover, .watch-frame.is-full .wp-btn:hover { color: #fff; background: rgba(255,255,255,.1); }
 .watch-frame:fullscreen .wp-time, .watch-frame.is-full .wp-time { font-size: .72rem; color: rgba(255,255,255,.66); }
-.watch-frame:fullscreen .wp-caption, .watch-frame.is-full .wp-caption { bottom: 56px; font-size: .9rem; font-weight: 700; }
+.watch-frame:fullscreen .wp-caption, .watch-frame.is-full .wp-caption { bottom: 12px; font-size: .9rem; font-weight: 700; }
 .wp-bigplay {
   position: absolute; inset: 0; margin: auto; z-index: 3; width: 64px; height: 64px; border-radius: 999px;
   border: 0; display: grid; place-items: center; cursor: pointer; color: #fff;
-  background: rgba(255,255,255,.16); backdrop-filter: blur(3px); transition: background .15s ease, transform .15s ease;
+  background: rgba(20,14,32,.42); border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(4px);
+  transition: background .15s ease, transform .15s ease;
 }
-.wp-bigplay:hover { background: rgba(255,255,255,.26); transform: scale(1.04); }
+.wp-bigplay:hover { background: rgba(20,14,32,.62); transform: scale(1.04); }
 @media (max-width: 560px) {
-  .watch-frame:fullscreen .wp-row, .watch-frame.is-full .wp-row { padding: 2px 10px 6px; }
-  .watch-frame:fullscreen .wp-caption, .watch-frame.is-full .wp-caption { bottom: 50px; font-size: .8rem; }
+  .watch-frame:fullscreen .wp-row, .watch-frame.is-full .wp-row { padding: 2px 8px 6px; gap: 2px; }
+  .watch-frame:fullscreen .wp-btn, .watch-frame.is-full .wp-btn { width: 26px; height: 26px; }
+  .watch-frame:fullscreen .wp-time, .watch-frame.is-full .wp-time { font-size: .64rem; min-width: 0; gap: 2px; }
+  .watch-frame:fullscreen .wp-speed, .watch-frame.is-full .wp-speed { padding: 4px 5px; font-size: .66rem; }
+  .watch-frame:fullscreen .wp-caption, .watch-frame.is-full .wp-caption { bottom: 8px; font-size: .78rem; }
   .wp-bigplay { width: 54px; height: 54px; }
 }

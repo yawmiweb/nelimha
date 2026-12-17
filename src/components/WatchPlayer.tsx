@@ -188,7 +188,7 @@ export function WatchPlayer({
             </span>
           ) : null}
           {title ? <span className="wp-caption" aria-hidden>{title}</span> : null}
-          {big && started && !playing && !failed ? (
+          {started && !playing && !failed ? (
             <button type="button" className="wp-bigplay" onClick={(e) => { e.stopPropagation(); toggle(); }} aria-label="تشغيل الفيديو">
               <Play size={26} aria-hidden />
             </button>
