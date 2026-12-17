@@ -151,21 +151,23 @@ export function WatchPlayer({
 
   if (youtubeId) {
     return (
-      <div className="watch-frame" ref={frame}>
-        <div className="wp-top"><span className="wp-chip">{title}</span></div>
-        <div className="wp-stage" onClick={toggle} role="presentation">
-          <div ref={host} className="wp-yt" />
-          <div className="wp-shade-top" aria-hidden />
-          {!ready ? <div className="wp-loading">جارٍ التحميل…</div> : null}
+      <div className="watch-outer">
+        <div className="wp-head"><span className="wp-chip">{title}</span></div>
+        <div className="watch-frame" ref={frame}>
+          <div className="wp-stage" onClick={toggle} role="presentation">
+            <div ref={host} className="wp-yt" />
+            {!ready ? <div className="wp-loading">جارٍ التحميل…</div> : null}
+          </div>
+          {chrome}
         </div>
-        {chrome}
       </div>
     );
   }
   if (src) {
     return (
-      <div className="watch-frame" ref={frame}>
-        <div className="wp-top"><span className="wp-chip">{title}</span></div>
+      <div className="watch-outer">
+        <div className="wp-head"><span className="wp-chip">{title}</span></div>
+        <div className="watch-frame" ref={frame}>
         <div className="wp-stage">
           <video
             ref={video} playsInline className="wp-video" src={src}
@@ -175,6 +177,7 @@ export function WatchPlayer({
           />
         </div>
         {chrome}
+        </div>
       </div>
     );
   }
