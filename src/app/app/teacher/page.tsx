@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookOpen, ClipboardCheck, Users, Wallet, TrendingUp, UserX, Clock, BadgeDollarSign, ChevronLeft } from "lucide-react";
 import { PageHead, StatusBadge, Empty } from "@/components/ui";
+import { PlatformCover } from "@/components/PlatformCover";
 import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
@@ -75,6 +76,7 @@ export default async function TeacherHome() {
 
   return (
     <div className="page stack gap-16">
+      <PlatformCover variant="teacher" />
       <PageHead
         title={`أهلًا ${profile?.display_name ?? user.full_name}`}
         sub={profile?.status === "approved" ? "حساب معتمد — يمكنك نشر الكورسات" : "حسابك غير معتمد بعد — لا يمكن نشر كورسات"}

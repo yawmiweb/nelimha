@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Award, Bell, BookOpen, CheckCircle2, ClipboardList, Flame, PlayCircle, Sparkles, Timer } from "lucide-react";
 import { Empty, PageHead, Progress, StatusBadge } from "@/components/ui";
+import { PlatformCover } from "@/components/PlatformCover";
 import { StatTile } from "@/components/StatTile";
 import { requireUser } from "@/lib/access";
 import { get, all } from "@/lib/db";
@@ -45,6 +46,7 @@ export default async function StudentHome() {
 
   return (
     <div className="page stack gap-16">
+      <PlatformCover variant="home" />
       <PageHead
         title={`أهلًا ${user.full_name.split(" ")[0]} 👋`}
         sub={profile?.grade_name ? `${profile.system_name} · ${profile.grade_name}${profile.branch_name ? ` · ${profile.branch_name}` : ""}` : "جاهز لمذاكرة النهارده؟"}
