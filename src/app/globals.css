@@ -2932,3 +2932,14 @@ html[data-theme="dark"] .public-header .brand-mark-lg { box-shadow: 0 8px 18px r
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+/* v43 — صندوق «إعدادات إضافية» في شاشات الإعدادات (أكورديون جوه الكارت) */
+.adv-box { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; background: var(--surface-2); }
+.adv-box > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px;
+  font-size: .86rem; font-weight: 700; color: var(--ink);
+}
+.adv-box > summary::-webkit-details-marker { display: none; }
+.adv-box > summary::after { content: "▾"; margin-inline-start: auto; color: var(--muted); font-size: .9rem; }
+.adv-box[open] > summary::after { content: "▴"; }
+.adv-box .soft-panel { background: var(--card); }

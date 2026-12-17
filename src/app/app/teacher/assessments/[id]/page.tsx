@@ -10,10 +10,10 @@ import {
 } from "@/lib/assessment";
 import {
   addQuestionAction, deleteQuestionAction, mergeQuestionsAction, moveQuestionAction, newVersionAction,
-  publishAssessmentAction, saveAnswerKeyAction, saveAssessmentSettingsAction, splitQuestionAction, uploadAssessmentPdfAction,
+  publishAssessmentAction, unpublishAssessmentAction, saveAnswerKeyAction, saveAssessmentSettingsAction, splitQuestionAction, uploadAssessmentPdfAction,
   uploadAssessmentImagesAction,
 } from "../../actions";
-import { ar, countN, fmtDateTime } from "@/lib/format";
+import { ar, countN, fmtDateTime, fmtRelative } from "@/lib/format";
 import { StyledSelect } from "@/components/StyledSelect";
 
 const KEYS = [["a", "أ"], ["b", "ب"], ["c", "ج"], ["d", "د"]];
@@ -161,27 +161,59 @@ export default async function AssessmentEditor({ params, searchParams }: { param
 
         <div className="stack gap-16">
           <section className="card card-pad">
-            <h3 style={{ fontSize: "1rem" }}>إعدادات التقييم</h3>
-            <form action={saveAssessmentSettingsAction} className="form-grid-1" style={{ marginTop: 10 }}>
+            <div className="row between wrap gap-8">
+              <h3 style={{ fontSize: "1rem" }}>إعدادات التقييم</h3>
+              <span className="save-strip">
+                <span>آخر حفظ: {version?.settings_saved_at ? fmtRelative(version.settings_saved_at) : "لسه محصلش"}</span>
+              </span>
+            </div>
+            <p className="xs muted" style={{ marginTop: 4 }}>كل إعداد هنا بيغيّر اللي الطالب يشوفه في المحاولة الجاية على طول.</p>
+
+            <div className="soft-panel row between wrap gap-8" style={{ marginTop: 12 }}>
+              <span className="row gap-8">
+                <StatusBadge value={assessment.status} />
+                <span className="small">{assessment.status === "published" ? "الطلاب المشتركين بيسيبوا يحلّوا دلوقتي." : "مسودة — مش ظاهر للطلاب."}</span>
+              </span>
+              <form action={assessment.status === "published" ? unpublishAssessmentAction : publishAssessmentAction}>
+                <input type="hidden" name="assessmentId" value={id} />
+                <SubmitButton className="btn btn-outline btn-sm">
+                  {assessment.status === "published" ? "إرجاعه مسودة" : "نشر التقييم"}
+                </SubmitButton>
+              </form>
+            </div>
+
+            <form action={saveAssessmentSettingsAction} className="form-grid-1" style={{ marginTop: 12 }}>
               <input type="hidden" name="assessmentId" value={id} />
               <div className="form-grid">
                 <label className="field"><span className="label">عدد المحاولات</span><input className="input" type="number" name="attempts" min={1} max={10} defaultValue={settings.attempts_allowed} /></label>
-                <label className="field"><span className="label">الوقت بالدقائق (فاضي = بلا حد)</span><input className="input" type="number" name="timeLimit" min={1} defaultValue={settings.time_limit_min ?? ""} /></label>
-                <label className="field"><span className="label">درجة النجاح %</span><input className="input" type="number" name="passPercent" min={0} max={100} defaultValue={settings.pass_percent} /></label>
-                <label className="field"><span className="label">إظهار الدرجة</span>
+                <label className="field"><span className="label">مدة المحاولة بالدقائق (فاضي = بلا حد)</span><input className="input" type="number" name="timeLimit" min={1} defaultValue={settings.time_limit_min ?? ""} /></label>
+                <label className="field"><span className="label">توقيت ظهور النتيجة</span>
                   <StyledSelect className="select" name="showScore" defaultValue={settings.show_score}>
-                    <option value="immediate">فورًا بعد التسليم</option><option value="after_grading">بعد التصحيح</option><option value="hidden">مخفية</option>
-                  </StyledSelect>
-                </label>
-                <label className="field"><span className="label">ترتيب الأسئلة</span>
-                  <StyledSelect className="select" name="orderMode" defaultValue={settings.order_mode}>
-                    <option value="original">أصلي</option><option value="random">عشوائي</option>
+                    <option value="immediate">فور التسليم</option>
+                    <option value="after_grading">بعد تصحيح المدرس</option>
+                    <option value="hidden">مخفية عن الطالب</option>
                   </StyledSelect>
                 </label>
               </div>
-              <label className="row gap-8 soft-panel"><input className="checkbox" type="checkbox" name="showAnswers" defaultChecked={settings.show_answers} /><span className="small">إظهار الإجابات الصحيحة في التحليل</span></label>
-              <label className="row gap-8 soft-panel"><input className="checkbox" type="checkbox" name="allowLate" defaultChecked={settings.allow_late} /><span className="small">السماح بالتسليم المتأخر</span></label>
-              <label className="row gap-8 soft-panel"><input className="checkbox" type="checkbox" name="notifyParent" defaultChecked={settings.notify_parent} /><span className="small">إشعار ولي الأمر بالنتيجة</span></label>
+              <label className="row gap-8 soft-panel"><input className="checkbox" type="checkbox" name="showAnswers" defaultChecked={settings.show_answers} /><span className="small">إظهار التحليل للطالب (الإجابات الصحيحة والأخطاء بعد التسليم)</span></label>
+
+              <details className="adv-box">
+                <summary>إعدادات إضافية</summary>
+                <div className="stack gap-10" style={{ marginTop: 10 }}>
+                  <div className="form-grid">
+                    <label className="field"><span className="label">درجة النجاح %</span><input className="input" type="number" name="passPercent" min={0} max={100} defaultValue={settings.pass_percent} /></label>
+                    <label className="field"><span className="label">ترتيب الأسئلة</span>
+                      <StyledSelect className="select" name="orderMode" defaultValue={settings.order_mode}>
+                        <option value="original">زي ما رتّبتها</option>
+                        <option value="random">عشوائي لكل طالب</option>
+                      </StyledSelect>
+                    </label>
+                  </div>
+                  <label className="row gap-8 soft-panel"><input className="checkbox" type="checkbox" name="allowLate" defaultChecked={settings.allow_late} /><span className="small">السماح بالتسليم بعد انتهاء المدة</span></label>
+                  <label className="row gap-8 soft-panel"><input className="checkbox" type="checkbox" name="notifyParent" defaultChecked={settings.notify_parent} /><span className="small">إشعار ولي الأمر بالنتيجة</span></label>
+                </div>
+              </details>
+
               <SubmitButton className="btn btn-primary">حفظ الإعدادات</SubmitButton>
             </form>
           </section>

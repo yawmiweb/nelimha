@@ -9,8 +9,12 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
   const { attempt, assessment, settings, questions } = detail;
   const percent = attempt.max_score ? Math.round((attempt.score / attempt.max_score) * 100) : 0;
   const passed = percent >= settings.pass_percent;
-  const showScore = settings.show_score === "immediate" || attempt.status === "graded";
-  const showAnswers = settings.show_answers;
+  const scoreMode = settings.show_score ?? "immediate";
+  const showScore = scoreMode === "immediate" || (scoreMode === "after_grading" && attempt.status === "graded");
+  const showAnalysis = settings.show_answers !== false;
+  const scoreHint = scoreMode === "hidden"
+    ? "الدرجة مخفية حسب إعداد المدرس"
+    : showScore ? `${ar(percent)}% · ${passed ? "ناجح" : "يحتاج مراجعة"}` : "الدرجة تظهر بعد التصحيح";
 
   return (
     <div className="stack gap-16">
@@ -25,30 +29,40 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
             <div style={{ fontSize: "2.4rem", fontWeight: 900, lineHeight: 1 }}>
               {showScore ? <span dir="ltr">{`${ar(Math.round(attempt.score))} / ${ar(Math.round(attempt.max_score))}`}</span> : "—"}
             </div>
-            <div className="small" style={{ opacity: .9 }}>{showScore ? `${ar(percent)}% · ${passed ? "ناجح" : "يحتاج مراجعة"}` : "الدرجة تظهر بعد التصحيح"}</div>
+            <div className="small" style={{ opacity: .9 }}>{scoreHint}</div>
           </div>
         </div>
         <div className="row gap-12 wrap small" style={{ marginTop: 14, opacity: .95 }}>
-          <span className="row gap-6"><CheckCircle2 size={15} /> {ar(attempt.correct_count)} صحيحة</span>
-          <span className="row gap-6"><XCircle size={15} /> {ar(attempt.wrong_count)} خطأ</span>
-          <span className="row gap-6"><MinusCircle size={15} /> {ar(attempt.unanswered_count)} بدون إجابة</span>
+          {showAnalysis ? (
+            <>
+              <span className="row gap-6"><CheckCircle2 size={15} /> {ar(attempt.correct_count)} صحيحة</span>
+              <span className="row gap-6"><XCircle size={15} /> {ar(attempt.wrong_count)} خطأ</span>
+              <span className="row gap-6"><MinusCircle size={15} /> {ar(attempt.unanswered_count)} بدون إجابة</span>
+            </>
+          ) : null}
           {attempt.is_late ? <span className="badge badge-warn">تسليم متأخر</span> : null}
         </div>
       </div>
 
       <div className="row between wrap gap-8">
-        <h3>تحليل الأسئلة</h3>
+        <h3>{showAnalysis ? "تحليل الأسئلة" : "النتيجة"}</h3>
         <StatusBadge value={attempt.status} />
       </div>
 
-      {questions.map((q: any, i: number) => {
+      {!showAnalysis ? (
+        <div className="card card-pad">
+          <p className="small muted">تحليل الأسئلة مش ظاهر للطالب حسب إعداد المدرس. لو محتاج تراجعه، كلّم المدرس.</p>
+        </div>
+      ) : null}
+
+      {showAnalysis ? questions.map((q: any, i: number) => {
         const correct = q.is_correct === 1;
         const unanswered = q.selected.length === 0;
         return (
           <div key={q.id} className="card">
             <div className="card-head">
               <span className="row gap-8">
-                <span className="badge">سؤال {q.position}</span>
+                <span className="badge">سؤال {q.shown_no ?? q.position}</span>
                 {unanswered ? <span className="badge badge-warn">بدون إجابة</span> : correct ? <span className="badge badge-success">صحيحة</span> : <span className="badge badge-danger">خطأ</span>}
               </span>
               <span className="xs muted">{ar(q.awarded_points ?? 0)} / {ar(q.points)} درجة</span>
@@ -56,7 +70,7 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
             <div className="card-body stack gap-12">
               {q.pages?.length ? (
                 <div style={{ maxWidth: 520, border: "1px solid var(--line)", borderRadius: 12, overflow: "hidden" }}>
-                  <img src={`/api/files/${q.pages[0].asset_id}`} alt={`سؤال ${ar(q.position)}`} style={{ width: "100%", display: "block" }} />
+                  <img src={`/api/files/${q.pages[0].asset_id}`} alt={`سؤال ${ar(q.shown_no ?? q.position)}`} style={{ width: "100%", display: "block" }} />
                 </div>
               ) : <p className="strong">{q.stem_text}</p>}
               <div className="row gap-8 wrap">
@@ -64,19 +78,19 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
                 {q.selected.length ? q.selected.map((s: string) => (
                   <span key={s} className={`badge ${correct ? "badge-success" : "badge-danger"}`}>{AR_LETTER[s.toLowerCase()] ?? s.toUpperCase()}</span>
                 )) : <span className="badge">لم تُجب</span>}
-                {showAnswers ? (
+                {true ? (
                   <>
                     <span className="small muted" style={{ marginInlineStart: 12 }}>الصحيحة:</span>
                     <span className="badge badge-success">{q.correct_key ? (AR_LETTER[String(q.correct_key).toLowerCase()] ?? String(q.correct_key).toUpperCase()) : "—"}</span>
                   </>
                 ) : <span className="xs muted">(الإجابة الصحيحة مخفية حسب إعداد المدرس)</span>}
               </div>
-              {showAnswers && q.explanation ? <p className="small muted">شرح المدرس: {q.explanation}</p> : null}
+              {q.explanation ? <p className="small muted">شرح المدرس: {q.explanation}</p> : null}
               {viewer === "student" && appealForm ? <div>{appealForm(q.id)}</div> : null}
             </div>
           </div>
         );
-      })}
+      }) : null}
 
       <div className="card card-pad">
         <div className="row between wrap gap-8">

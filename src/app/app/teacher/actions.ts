@@ -608,6 +608,18 @@ export async function publishAssessmentAction(formData: FormData) {
   redirect(`/app/teacher/assessments/${assessmentId}?published=1`);
 }
 
+/** إرجاع التقييم لمسودة: بيختفي من الطلاب الجداد، والمحاولات القديمة بتفضل زي ما هي. */
+export async function unpublishAssessmentAction(formData: FormData) {
+  const user = await teacherUser();
+  const assessmentId = String(formData.get("assessmentId") ?? "");
+  const assessment = getAssessment(assessmentId);
+  assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
+  run(`UPDATE assessments SET status = 'draft' WHERE id = ?`, assessmentId);
+  audit(user.id, "assessment.unpublish", "assessment", assessmentId, {});
+  revalidatePath(`/app/teacher/assessments/${assessmentId}`);
+  redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
+}
+
 export async function newVersionAction(formData: FormData) {
   const user = await teacherUser();
   const assessmentId = String(formData.get("assessmentId") ?? "");

@@ -175,6 +175,7 @@ export function updateSettings(versionId: string, settings: Partial<AssessmentSe
   const v = getVersion(versionId);
   const merged = { ...parseSettings(v?.settings_json), ...settings };
   run(`UPDATE assessment_versions SET settings_json = ? WHERE id = ?`, JSON.stringify(merged), versionId);
+  try { run(`UPDATE assessment_versions SET settings_saved_at = ? WHERE id = ?`, nowIso(), versionId); } catch {}
   return merged;
 }
 
@@ -337,6 +338,17 @@ export function submitAttempt(attemptId: string, studentId: string) {
   return result;
 }
 
+/** ترتيب الأسئلة كما هيظهر للطالب في المحاولة. عشوائي = خلطة ثابتة مربوطة بالمحاولة نفسها. */
+export function questionsForAttempt<T extends { id: string; position: number }>(qs: T[], orderMode: string, attemptId: string): T[] {
+  if (orderMode !== "random") return qs;
+  const seedOf = (v: string) => {
+    let h = 2166136261;
+    for (let i = 0; i < v.length; i++) { h ^= v.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  };
+  return [...qs].sort((a, b) => seedOf(attemptId + a.id) - seedOf(attemptId + b.id));
+}
+
 export function attemptDetail(attemptId: string) {
   const attempt = get<any>(`SELECT * FROM assessment_attempts WHERE id = ?`, attemptId);
   if (!attempt) return null;
@@ -345,11 +357,12 @@ export function attemptDetail(attemptId: string) {
   const settings = parseSettings(version.settings_json);
   const qs = questionsOf(attempt.version_id);
   const answers = all<any>(`SELECT * FROM student_answers WHERE attempt_id = ?`, attemptId);
-  const questions = qs.map((q) => {
+  const ordered = questionsForAttempt(qs, settings.order_mode, attemptId);
+  const questions = ordered.map((q, idx) => {
     const ans = answers.find((a) => a.question_id === q.id);
     let selected: string[] = [];
     try { selected = JSON.parse(ans?.selected_json ?? "[]"); } catch { selected = []; }
-    return { ...q, pages: questionPages(q.id), selected, is_correct: ans?.is_correct ?? null, awarded_points: ans?.awarded_points ?? null };
+    return { ...q, shown_no: idx + 1, pages: questionPages(q.id), selected, is_correct: ans?.is_correct ?? null, awarded_points: ans?.awarded_points ?? null };
   });
   return { attempt, assessment, version, settings, questions };
 }
