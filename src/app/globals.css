@@ -2732,3 +2732,8 @@ html[data-theme="dark"] .rail-item:hover { background: var(--surface-2); color: 
 html[data-theme="dark"] .rail-item.active { background: linear-gradient(160deg, #a98bff, #8859ff); color: #fff; }
 html[data-theme="dark"] .rail > div:last-child .rail-item { color: var(--ink-2); }
 html[data-theme="dark"] .rail-group { color: var(--muted); }
+/* الشريط السفلي والشريط العلوي: أسطح فاتحة ونص غامق على غامق */
+html[data-theme="dark"] .bottom-nav { background: var(--surface) !important; border-top-color: var(--line); box-shadow: 0 -6px 18px rgba(0,0,0,.45); }
+html[data-theme="dark"] .bottom-nav a { color: var(--muted); }
+html[data-theme="dark"] .bottom-nav a.active { color: var(--primary); }
+html[data-theme="dark"] .appbar-ticker { background: var(--primary-soft); color: #c3aaff; }
