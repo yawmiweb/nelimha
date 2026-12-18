@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
  * صورة بتحترم غياب الملف: لو الصورة مش موجودة على السيرفر بنعرض سطر بديل
  * بدل أيقونة الصورة المكسورة.
  */
-export function SafeImage({ src, alt, note = "الصورة مش متاحة دلوقتي", className, style }: {
-  src: string; alt: string; note?: string; className?: string; style?: React.CSSProperties;
+export function SafeImage({ src, alt, note = "الصورة مش متاحة دلوقتي", fallback, className, style }: {
+  src: string; alt: string; note?: string; fallback?: React.ReactNode; className?: string; style?: React.CSSProperties;
 }) {
   const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLImageElement | null>(null);
@@ -16,6 +16,7 @@ export function SafeImage({ src, alt, note = "الصورة مش متاحة دل�
     if (el && el.complete && el.naturalWidth === 0) setFailed(true);
   }, [src]);
   if (failed) {
+    if (fallback) return <>{fallback}</>;
     return (
       <div className="safe-img-missing" style={style}>
         <span>{note}</span>
