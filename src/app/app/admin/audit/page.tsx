@@ -53,7 +53,7 @@ export default async function AuditPage() {
      ${staff.is_demo ? "WHERE u.is_demo = 1" : ""} ORDER BY a.created_at DESC LIMIT 200`
   );
   // أسماء أصحاب العناصر اللي اتأثرت بالعملية، عشان عمود «المعرف» يبقى اسم مش id
-  const ids = Array.from(new Set(rows.map((r) => r.entity_id).filter((v: string) => typeof v === "string" && v.startsWith("usr_"))));
+  const ids = Array.from(new Set(rows.map((r) => r.entity_id).filter((v: string) => typeof v === "string" && v.length > 3)));
   const owners = new Map<string, string>();
   for (const id of ids) {
     const u = all<{ full_name: string }>(`SELECT full_name FROM users WHERE id = ?`, id)[0];
