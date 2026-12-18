@@ -3,10 +3,16 @@
    (2) كل شارة عدد مركز نصها بعيد عن مركز دايرتها بأكتر من 0.5px أو مش دايرة */
 (() => {
   const rows = [];
-  const candidates = [...document.querySelectorAll("form, .row, .form-grid, .card, section")];
+  const candidates = [...document.querySelectorAll("form, .row, .form-grid")];
+  const isCtrl = (el) => el.matches("button, a.btn, .btn, input, select, textarea");
   for (const r of candidates) {
-    const ctrls = [...r.children].filter((el) =>
-      el.matches("button, a.btn, .btn, input, select, textarea, .field, label.field, .input"));
+    // عناصر التحكم الحقيقية بس — الأغلفة (.field) بتطول بسطر المساعدة وده مش عيب.
+    const ctrls = [...r.querySelectorAll("button, a.btn, .btn, input, select, textarea")]
+      .filter((el) => !el.matches("input[type=hidden]") && el.getBoundingClientRect().height > 0)
+      .filter((el) => {
+        const owner = el.closest("form, .row, .form-grid");
+        return owner === r;
+      });
     if (ctrls.length < 2) continue;
     const hs = ctrls.map((el) => Math.round(el.getBoundingClientRect().height));
     const max = Math.max(...hs), min = Math.min(...hs);
