@@ -1,4 +1,4 @@
-import { Alert, PageHead } from "@/components/ui";
+import { Alert, PageHead, Pct } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { ar, fmtDate, poundsText } from "@/lib/format";
@@ -43,7 +43,7 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
             <div className={`meter${pct >= 90 ? " is-high" : ""}`} style={{ marginTop: 8 }}>
               <span style={{ width: `${pct}%` }} />
             </div>
-            <div className="xs muted" style={{ marginTop: 6 }}>{ar(pct)}٪ مستخدم</div>
+            <div className="xs muted" style={{ marginTop: 6 }}><Pct value={pct} /> مستخدم</div>
           </>
         ) : (
           <>

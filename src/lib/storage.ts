@@ -219,8 +219,8 @@ export function runStorageTick(nowMs = Date.now()) {
       const pct = quota ? (used / quota) * 100 : 0;
       const period = new Date(nowMs).toISOString().slice(0, 7); // الشهر
       const alerts: { kind: string; title: string; body: string }[] = [];
-      if (pct >= 95) alerts.push({ kind: "space95", title: "مساحتك على وشك تخلص", body: `استخدمت ${Math.round(pct)}٪ من مساحتك.` });
-      else if (pct >= 80) alerts.push({ kind: "space80", title: "مساحتك قربت تخلص", body: `استخدمت ${Math.round(pct)}٪ من مساحتك.` });
+      if (pct >= 95) alerts.push({ kind: "space95", title: "مساحتك على وشك تخلص", body: `استخدمت ${Math.round(pct)} من 100 من مساحتك.` });
+      else if (pct >= 80) alerts.push({ kind: "space80", title: "مساحتك قربت تخلص", body: `استخدمت ${Math.round(pct)} من 100 من مساحتك.` });
       if (row.ends_at) {
         const days = Math.ceil((new Date(row.ends_at).getTime() - nowMs) / 864e5);
         if (days <= 0) alerts.push({ kind: "expired", title: "اشتراك التخزين انتهى", body: "جدّد الاشتراك عشان تقدر ترفع ملفات جديدة." });
