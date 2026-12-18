@@ -10,7 +10,7 @@
   for (const r of candidates) {
     // عناصر التحكم الحقيقية بس — الأغلفة (.field) بتطول بسطر المساعدة وده مش عيب.
     const ctrls = [...r.querySelectorAll("button, a.btn, .btn, input, select, textarea")]
-      .filter((el) => !el.matches("input[type=hidden]") && el.getBoundingClientRect().height > 0)
+      .filter((el) => !el.matches("input[type=hidden]") && el.getBoundingClientRect().height > 4)
       .filter((el) => {
         const owner = el.closest("form, .row, .form-grid");
         return owner === r;
