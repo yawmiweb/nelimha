@@ -72,11 +72,12 @@ export default async function AuditPage() {
   );
   // قرارات المحتوى: تغيير مفتاح الإجابة وإعادة التصحيح — قرارات لازم تبان.
   const keyChanges = all<any>(
-    `SELECT h.*, u.full_name AS actor_name, q.assessment_id, asm.title AS assessment_title
+    `SELECT h.*, u.full_name AS actor_name, asm.title AS assessment_title
        FROM answer_key_history h
        LEFT JOIN users u ON u.id = h.actor_id
-       LEFT JOIN questions q ON q.id = h.question_id
-       LEFT JOIN assessments asm ON asm.id = q.assessment_id
+       LEFT JOIN assessment_questions q ON q.id = h.question_id
+       LEFT JOIN assessment_versions v ON v.id = q.version_id
+       LEFT JOIN assessments asm ON asm.id = v.assessment_id
       ORDER BY h.created_at DESC LIMIT 100`
   );
   const regrades = all<any>(
