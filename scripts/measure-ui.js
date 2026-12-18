@@ -3,7 +3,9 @@
    (2) كل شارة عدد مركز نصها بعيد عن مركز دايرتها بأكتر من 0.5px أو مش دايرة */
 (() => {
   const rows = [];
-  const candidates = [...document.querySelectorAll("form, .row, .form-grid")];
+  // شرائط البحث في الشريط العلوي مش صفوف نماذج — عناصرها جوه كبسولة واحدة.
+  const candidates = [...document.querySelectorAll("form, .row, .form-grid")]
+    .filter((r) => !/appbar/.test(r.className || ""));
   const isCtrl = (el) => el.matches("button, a.btn, .btn, input, select, textarea");
   for (const r of candidates) {
     // عناصر التحكم الحقيقية بس — الأغلفة (.field) بتطول بسطر المساعدة وده مش عيب.
