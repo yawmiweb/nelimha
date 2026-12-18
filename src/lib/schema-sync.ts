@@ -4,7 +4,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { pipeline, toObjects } from "./db";
+import { all, pipeline, toObjects } from "./db";
 
 /* ===== المخطط ===== */
 function applySchema() {
@@ -32,27 +32,60 @@ function applySchema() {
 }
 
 
+/**
+ * كل ALTER بيتنفّذ لوحده، والفشل بيتسجّل مش بيتبلع.
+ * قبل كده كان `catch {}` فاضي، فالسكريبت كان بيقول «اتطبّقت» والداتابيز ناقصة
+ * (حصل فعلًا: `no such column: open_all` على قاعدة جديدة).
+ */
+const columnProblems: string[] = [];
+const expectedColumns: [string, string][] = [];
+
+/** بيحاول يضيف العمود، ويسجّله للتحقق النهائي (مش بيفشل هنا). */
+function addColumn(table: string, column: string, type: string) {
+  expectedColumns.push([table, column]);
+  try {
+    const cols = all<any>(`SELECT name FROM pragma_table_info(?)`, table).map((r: any) => String(r.name));
+    if (cols.includes(column)) return; // موجود بالفعل
+    pipeline([{ sql: `ALTER TABLE ${table} ADD COLUMN ${column} ${type}`, params: [] }]);
+  } catch { /* بيتحقق في الآخر */ }
+}
+
+/** تحقق نهائي بعد ما كل الأوامر تخلص: أي عمود لسه ناقص = فشل صريح. */
+function verifyColumns() {
+  for (const [table, column] of expectedColumns) {
+    let ok = false;
+    for (let attempt = 0; attempt < 3 && !ok; attempt++) {
+      try {
+        const cols = all<any>(`SELECT name FROM pragma_table_info(?)`, table).map((r: any) => String(r.name));
+        ok = cols.includes(column);
+      } catch { ok = false; }
+      if (!ok) { const until = Date.now() + 300; while (Date.now() < until) { /* استنى الأوامر تخلص */ } }
+    }
+    if (!ok) columnProblems.push(`${table}.${column}`);
+  }
+}
+
 function ensureColumns() {
-  try { pipeline([{ sql: "ALTER TABLE student_profiles ADD COLUMN governorate TEXT", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE freelancer_specialties ADD COLUMN group_ar TEXT NOT NULL DEFAULT ''", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE users ADD COLUMN avatar_asset_id TEXT", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE wa_report_tokens ADD COLUMN period_days INTEGER", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE payouts ADD COLUMN deduction_cents INTEGER NOT NULL DEFAULT 0", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE plans ADD COLUMN discount_pct INTEGER NOT NULL DEFAULT 0", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE plans ADD COLUMN cover_key TEXT", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE courses ADD COLUMN discount_pct INTEGER NOT NULL DEFAULT 0", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE payouts ADD COLUMN net_cents INTEGER NOT NULL DEFAULT 0", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE payouts ADD COLUMN confirmed_at TEXT", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE money_settings ADD COLUMN payout_day INTEGER", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE lecture_nodes ADD COLUMN unlocks_next INTEGER NOT NULL DEFAULT 1", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE lectures ADD COLUMN open_all INTEGER NOT NULL DEFAULT 0", params: [] }]); } catch {}
+  addColumn("student_profiles", "governorate", "TEXT");
+  addColumn("freelancer_specialties", "group_ar", "TEXT NOT NULL DEFAULT ''");
+  addColumn("users", "avatar_asset_id", "TEXT");
+  addColumn("wa_report_tokens", "period_days", "INTEGER");
+  addColumn("payouts", "deduction_cents", "INTEGER NOT NULL DEFAULT 0");
+  addColumn("plans", "discount_pct", "INTEGER NOT NULL DEFAULT 0");
+  addColumn("plans", "cover_key", "TEXT");
+  addColumn("courses", "discount_pct", "INTEGER NOT NULL DEFAULT 0");
+  addColumn("payouts", "net_cents", "INTEGER NOT NULL DEFAULT 0");
+  addColumn("payouts", "confirmed_at", "TEXT");
+  addColumn("money_settings", "payout_day", "INTEGER");
+  addColumn("lecture_nodes", "unlocks_next", "INTEGER NOT NULL DEFAULT 1");
+  addColumn("lectures", "open_all", "INTEGER NOT NULL DEFAULT 0");
   // آخر مرة اتعدّلت فيها إعدادات نسخة التقييم — بيظهر للمدرس كحالة حفظ.
-  try { pipeline([{ sql: "ALTER TABLE assessment_versions ADD COLUMN settings_saved_at TEXT", params: [] }]); } catch {}
+  addColumn("assessment_versions", "settings_saved_at", "TEXT");
   // آخر مرة اتعدّل فيها محتوى المحاضرة — بيظهر للمدرس كحالة حفظ.
-  try { pipeline([{ sql: "ALTER TABLE lectures ADD COLUMN updated_at TEXT", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE verification_requests ADD COLUMN document_asset_id TEXT", params: [] }]); } catch {}
+  addColumn("lectures", "updated_at", "TEXT");
+  addColumn("verification_requests", "document_asset_id", "TEXT");
   // مسار الملف في التخزين الدائم (B2). NULL للملفات القديمة اللي كانت على القرص بس.
-  try { pipeline([{ sql: "ALTER TABLE media_assets ADD COLUMN storage_key TEXT", params: [] }]); } catch {}
+  addColumn("media_assets", "storage_key", "TEXT");
   // جدول نزول المحاضرات + موعد شامل + تعديل فردي + مناسبات الإدارة.
   try {
     pipeline([
@@ -71,6 +104,31 @@ function ensureColumns() {
           id TEXT PRIMARY KEY, lecture_id TEXT NOT NULL, user_id TEXT NOT NULL,
           created_at TEXT NOT NULL, UNIQUE (lecture_id, user_id))`, params: [] },
       { sql: `CREATE INDEX IF NOT EXISTS idx_relnotif_user ON release_notifications(user_id, created_at)`, params: [] },
+      // اشتراك التخزين: خصائص الخطة (مساحة، دومين، اسم، رسايل واتساب) — كلها من لوحة الإدارة
+      { sql: `ALTER TABLE plans ADD COLUMN storage_gb INTEGER NOT NULL DEFAULT 0`, params: [] },
+      { sql: `ALTER TABLE plans ADD COLUMN months INTEGER NOT NULL DEFAULT 0`, params: [] },
+      { sql: `ALTER TABLE plans ADD COLUMN domain_included INTEGER NOT NULL DEFAULT 0`, params: [] },
+      { sql: `ALTER TABLE plans ADD COLUMN name_included INTEGER NOT NULL DEFAULT 0`, params: [] },
+      { sql: `ALTER TABLE plans ADD COLUMN whatsapp_messages INTEGER NOT NULL DEFAULT 0`, params: [] },
+      { sql: `ALTER TABLE plans ADD COLUMN plan_kind TEXT NOT NULL DEFAULT 'storage'`, params: [] },
+      { sql: `CREATE TABLE IF NOT EXISTS teacher_storage (
+          id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, plan_id TEXT,
+          starts_at TEXT NOT NULL, ends_at TEXT, status TEXT NOT NULL DEFAULT 'active',
+          quota_bytes INTEGER NOT NULL DEFAULT 0, used_bytes INTEGER NOT NULL DEFAULT 0,
+          granted_by TEXT, note TEXT, created_at TEXT NOT NULL)`, params: [] },
+      { sql: `CREATE INDEX IF NOT EXISTS idx_tstorage_user ON teacher_storage(teacher_user_id, created_at)`, params: [] },
+      { sql: `CREATE TABLE IF NOT EXISTS storage_requests (
+          id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, plan_id TEXT NOT NULL,
+          kind TEXT NOT NULL DEFAULT 'new', status TEXT NOT NULL DEFAULT 'pending',
+          amount_cents INTEGER NOT NULL DEFAULT 0, note TEXT, proof_asset_id TEXT,
+          decided_by TEXT, decided_at TEXT, decision_note TEXT, created_at TEXT NOT NULL)`, params: [] },
+      { sql: `CREATE INDEX IF NOT EXISTS idx_sreq_status ON storage_requests(status, created_at)`, params: [] },
+      { sql: `CREATE TABLE IF NOT EXISTS teacher_charges (
+          id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'storage',
+          title TEXT NOT NULL, amount_cents INTEGER NOT NULL DEFAULT 0,
+          status TEXT NOT NULL DEFAULT 'unpaid', ref_id TEXT, note TEXT,
+          created_at TEXT NOT NULL, paid_at TEXT)`, params: [] },
+      { sql: `CREATE INDEX IF NOT EXISTS idx_tcharges_user ON teacher_charges(teacher_user_id, status)`, params: [] },
     ]);
   } catch {}
   // كورسات الطالب المفضّلة.
@@ -78,7 +136,7 @@ function ensureColumns() {
       user_id TEXT NOT NULL, course_id TEXT NOT NULL, created_at TEXT NOT NULL,
       PRIMARY KEY (user_id, course_id))`, params: [] }]); } catch {}
   // صورة إجابة السؤال المقالي: الملف في التخزين والسطر في student_answers.
-  try { pipeline([{ sql: "ALTER TABLE student_answers ADD COLUMN answer_asset_id TEXT", params: [] }]); } catch {}
+  addColumn("student_answers", "answer_asset_id", "TEXT");
   try { pipeline([{ sql: "CREATE TABLE IF NOT EXISTS password_reset_requests (id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id) ON DELETE CASCADE, identifier TEXT NOT NULL, channel TEXT NOT NULL DEFAULT 'support', status TEXT NOT NULL DEFAULT 'open', handled_by TEXT REFERENCES users(id), handled_at TEXT, note TEXT, created_at TEXT NOT NULL)", params: [] }]); } catch {}
   try { pipeline([{ sql: "CREATE TABLE IF NOT EXISTS media_blobs (asset_id TEXT PRIMARY KEY, data BLOB NOT NULL)", params: [] }]); } catch {}
   try { pipeline([{ sql: `CREATE TABLE IF NOT EXISTS content_nodes (
@@ -186,10 +244,15 @@ export function runSchemaSync() {
   applySchema();
   report.push("المخطط الأساسي (schema.sql): اتطبّق");
   ensureColumns();
+  verifyColumns();
   report.push("الأعمدة والجداول الإضافية: اتطبّقت");
   report.push(...stripAcademyRefs());
   migrateContentTree();
   report.push("ترحيل المحتوى القديم: تم");
+  if (columnProblems.length) {
+    console.error("  ⚠ أعمدة مااتضافتش: " + columnProblems.join(", "));
+    throw new Error("المخطط ناقص أعمدة: " + columnProblems.join(", "));
+  }
   for (const line of report) console.log("  " + line);
   return report;
 }
