@@ -226,6 +226,23 @@ export class SchemaOutOfSyncError extends Error {
   }
 }
 
+/** فرق المخطط: نقي وبلا قاعدة — بيتختبر لوحده. */
+export function diffSchema(
+  tables: string[],
+  cols: { t: string; c: string }[],
+  requiredTables: string[] = REQUIRED_TABLES,
+  requiredColumns: [string, string][] = REQUIRED_COLUMNS,
+): string[] {
+  const tableSet = new Set(tables.map((t) => String(t).toLowerCase()));
+  const colSet = new Set(cols.map((r) => `${String(r.t).toLowerCase()}.${String(r.c).toLowerCase()}`));
+  const missingTables = requiredTables.filter((t) => !tableSet.has(t));
+  const missingCols = requiredColumns.filter(([t, c]) => !colSet.has(`${t}.${c}`));
+  return [
+    ...missingTables.map((t) => `جدول ${t}`),
+    ...missingCols.map(([t, c]) => `${t}.${c}`),
+  ];
+}
+
 export function verifySchema() {
   let tables: string[] = [];
   let cols: any[] = [];
@@ -239,14 +256,7 @@ export function verifySchema() {
   try {
     cols = toObjects(pipeline([{ sql: "SELECT m.name AS t, p.name AS c FROM sqlite_master m JOIN pragma_table_info(m.name) p WHERE m.type = 'table'", params: [] }])[0]);
   } catch { cols = []; }
-  const tableSet = new Set(tables);
-  const colSet = new Set(cols.map((r: any) => `${String(r.t).toLowerCase()}.${String(r.c).toLowerCase()}`));
-  const missingTables = REQUIRED_TABLES.filter((t) => !tableSet.has(t));
-  const missingCols = REQUIRED_COLUMNS.filter(([t, c]) => !colSet.has(`${t}.${c}`));
-  const missing = [
-    ...missingTables.map((t) => `جدول ${t}`),
-    ...missingCols.map(([t, c]) => `${t}.${c}`),
-  ];
+  const missing = diffSchema(tables, cols);
   if (missing.length) {
     console.error("[schema] قاعدة البيانات ناقصة — شغّل npm run db:schema:", missing.join(", "));
     throw new SchemaOutOfSyncError(missing);

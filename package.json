@@ -13,9 +13,9 @@
     "test:e2e": "playwright test",
     "boot": "node scripts/boot.mjs",
     "check:percent": "node scripts/check-percent.mjs",
-    "prebuild": "node scripts/check-percent.mjs && node scripts/check-labels.mjs && node scripts/check-arabic.mjs && node scripts/check-links.mjs && node scripts/test-parent-link.mjs && node scripts/check-access.mjs",
+    "prebuild": "node scripts/check-percent.mjs && node scripts/check-labels.mjs && node scripts/check-arabic.mjs && node scripts/check-links.mjs && node scripts/test-parent-link.mjs && node scripts/check-access.mjs && npx tsx scripts/test-schema-check.ts",
     "check:arabic": "node scripts/check-arabic.mjs",
-    "check:access": "node scripts/check-access.mjs"
+    "check:access": "node scripts/check-access.mjs && npx tsx scripts/test-schema-check.ts"
   },
   "dependencies": {
     "better-sqlite3": "^12.4.1",
