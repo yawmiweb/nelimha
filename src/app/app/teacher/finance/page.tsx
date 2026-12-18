@@ -17,9 +17,22 @@ export default async function TeacherFinance() {
   const cashDue = f.unpaid;
   const afterOffset = platformHoldsMoney ? cashDue - Math.max(0, f.revenue) : cashDue;
 
+  const nothingYet = f.revenue === 0 && f.commission === 0 && f.expenses === 0 && f.orders.length === 0;
+
   return (
     <div className="page">
       <PageHead title="أرباحي ومصروفاتي" sub="كل رقم هنا من مبيعاتك واشتراكاتك — ومفيش رقم من غير تفسير" />
+
+      {nothingYet ? (
+        <div className="card card-pad">
+          <span className="strong">لسه مفيش حسابات</span>
+          <p className="small muted" style={{ marginTop: 6 }}>
+            مفيش مبيعات ولا مصروفات على حسابك لحد الآن. أول ما طالب يشتري كورس من كورساتك، هتلاقي هنا الإيراد وعمولة المنصة وصافي اللي بتستلمه — كل رقم بمصدره.
+          </p>
+          <a className="btn btn-primary btn-sm" href="/app/teacher/courses" style={{ marginTop: 10 }}>روح لكورساتي</a>
+        </div>
+      ) : (
+      <>
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
@@ -71,6 +84,8 @@ export default async function TeacherFinance() {
         )}
         {f.pendingCount > 0 ? <p className="xs muted" style={{ marginTop: 8 }}>{ar(f.pendingCount)} طلب لسه مش متأكد بمبلغ <Price cents={f.pendingAmount} /> — مش داخل في الأرباح.</p> : null}
       </div>
+      </>
+      )}
     </div>
   );
 }
