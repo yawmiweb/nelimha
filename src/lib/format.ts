@@ -121,29 +121,29 @@ export function badgeClass(key?: string | null) {
 export type CountForms = { one: string; two: string; few: string; many: string; unitOne?: string; unitTwo?: string };
 
 export const COUNTED = {
-  course: { one: "كورس", two: "كورسان", few: "كورسات", many: "كورسًا" },
-  student: { one: "طالب", two: "طالبان", few: "طلاب", many: "طالبًا" },
-  teacher: { one: "مدرس", two: "مدرسان", few: "مدرسين", many: "مدرسًا" },
-  lecture: { one: "محاضرة", two: "محاضرتان", few: "محاضرات", many: "محاضرة" },
-  lesson: { one: "درس", two: "درسان", few: "دروس", many: "درسًا" },
+  course: { one: "كورس", two: "كورسان", few: "كورسات", many: "كورسًا", unitOne: "كورس واحد" },
+  student: { one: "طالب", two: "طالبان", few: "طلاب", many: "طالبًا", unitOne: "طالب واحد" },
+  teacher: { one: "مدرس", two: "مدرسان", few: "مدرسين", many: "مدرسًا", unitOne: "مدرس واحد" },
+  lecture: { one: "محاضرة", two: "محاضرتان", few: "محاضرات", many: "محاضرة", unitOne: "محاضرة واحدة" },
+  lesson: { one: "درس", two: "درسان", few: "دروس", many: "درسًا", unitOne: "درس واحد" },
   question: { one: "سؤال", two: "سؤالان", few: "أسئلة", many: "سؤالًا", unitOne: "سؤال واحد", unitTwo: "سؤالان" },
   assessment: { one: "تقييم", two: "تقييمان", few: "تقييمات", many: "تقييمًا", unitOne: "تقييم واحد", unitTwo: "تقييمان" },
-  degree: { one: "درجة", two: "درجتان", few: "درجات", many: "درجة" },
-  point: { one: "نقطة", two: "نقطتان", few: "نقاط", many: "نقطة" },
-  book: { one: "كتاب", two: "كتابان", few: "كتب", many: "كتابًا" },
+  degree: { one: "درجة", two: "درجتان", few: "درجات", many: "درجة", unitOne: "درجة واحدة" },
+  point: { one: "نقطة", two: "نقطتان", few: "نقاط", many: "نقطة", unitOne: "نقطة واحدة" },
+  book: { one: "كتاب", two: "كتابان", few: "كتب", many: "كتابًا", unitOne: "كتاب واحد" },
   order: { one: "طلب", two: "طلبان", few: "طلبات", many: "طلبًا", unitOne: "طلب واحد", unitTwo: "طلبان" },
-  file: { one: "ملف", two: "ملفان", few: "ملفات", many: "ملفًا" },
+  file: { one: "ملف", two: "ملفان", few: "ملفات", many: "ملفًا", unitOne: "ملف واحد" },
   message: { one: "رسالة", two: "رسالتان", few: "رسائل", many: "رسالة", unitOne: "رسالة واحدة", unitTwo: "رسالتان" },
-  day: { one: "يوم", two: "يومان", few: "أيام", many: "يومًا" },
-  minute: { one: "دقيقة", two: "دقيقتان", few: "دقائق", many: "دقيقة" },
-  hour: { one: "ساعة", two: "ساعتان", few: "ساعات", many: "ساعة" },
+  day: { one: "يوم", two: "يومان", few: "أيام", many: "يومًا", unitOne: "يوم واحد" },
+  minute: { one: "دقيقة", two: "دقيقتان", few: "دقائق", many: "دقيقة", unitOne: "دقيقة واحدة" },
+  hour: { one: "ساعة", two: "ساعتان", few: "ساعات", many: "ساعة", unitOne: "ساعة واحدة" },
   attempt: { one: "محاولة", two: "محاولتان", few: "محاولات", many: "محاولة", unitOne: "محاولة واحدة", unitTwo: "محاولتان" },
   task: { one: "مهمة", two: "مهمتان", few: "مهام", many: "مهمة", unitOne: "مهمة واحدة", unitTwo: "مهمتان" },
-  section: { one: "قسم", two: "قسمان", few: "أقسام", many: "قسمًا" },
-  element: { one: "عنصر", two: "عنصران", few: "عناصر", many: "عنصرًا" },
-  notice: { one: "إشعار", two: "إشعاران", few: "إشعارات", many: "إشعارًا" },
-  page: { one: "صفحة", two: "صفحتان", few: "صفحات", many: "صفحة" },
-  user: { one: "مستخدم", two: "مستخدمان", few: "مستخدمين", many: "مستخدمًا" },
+  section: { one: "قسم", two: "قسمان", few: "أقسام", many: "قسمًا", unitOne: "قسم واحد" },
+  element: { one: "عنصر", two: "عنصران", few: "عناصر", many: "عنصرًا", unitOne: "عنصر واحد" },
+  notice: { one: "إشعار", two: "إشعاران", few: "إشعارات", many: "إشعارًا", unitOne: "إشعار واحد" },
+  page: { one: "صفحة", two: "صفحتان", few: "صفحات", many: "صفحة", unitOne: "صفحة واحدة" },
+  user: { one: "مستخدم", two: "مستخدمان", few: "مستخدمين", many: "مستخدمًا", unitOne: "مستخدم واحد" },
   subscription: { one: "اشتراك", two: "اشتراكان", few: "اشتراكات", many: "اشتراكًا", unitOne: "اشتراك واحد", unitTwo: "اشتراكان" },
   link: { one: "طلب ربط", two: "طلبا ربط", few: "طلبات ربط", many: "طلب ربط", unitOne: "طلب ربط واحد", unitTwo: "طلبا ربط" },
 } as const satisfies Record<string, CountForms>;
@@ -161,6 +161,8 @@ export function count(n: number, forms: CountForms) {
   const r = Math.abs(n) % 100;
   // المثنى بييجي من غير رقم: «سؤالان»، مش «2 سؤالان».
   if (r === 2) return forms.two;
+  // والواحد كمان: «طلب واحد»، مش «1 طلب». مفيش رقم ملزوق باسم مفرد.
+  if (r === 1 && forms.unitOne) return forms.unitOne;
   const form = r === 1 || r === 0 ? forms.one
     : r <= 10 ? forms.few
     : forms.many;
@@ -217,6 +219,14 @@ export function discountedPrice(cents: number, pct?: number | null) {
  * «الصف الثالث الثانوي (الثانوية العامة)» → «الثالث الثانوي».
  * الاسم الكامل بيفضل في البروفايل والفلاتر وصفحات الإدارة.
  */
+/**
+ * اسم الصف من غير التكرار بين القوسين: «الصف الثالث الثانوي (الثانوية العامة)»
+ * → «الصف الثالث الثانوي». القوسين بيكرروا نفس المعنى في سطر واحد.
+ */
+export function plainGrade(name?: string | null) {
+  return String(name ?? "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+}
+
 export function shortGrade(name?: string | null) {
   if (!name) return "";
   return String(name)

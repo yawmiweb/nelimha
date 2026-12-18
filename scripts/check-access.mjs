@@ -46,6 +46,18 @@ if (!/export async function respondParentLinkAction/.test(studentActions) || !/r
   fail.push("src/app/app/student/actions.ts: مفيش تأكيد من الطالب لطلب ربط ولي الأمر");
 }
 
+// كل صيغة عدّ في COUNTED لازم يكون معاها unitOne، عشان مفيش «1 كورس» في أي مكان.
+const formatSrc = read("src/lib/format.ts");
+const counted = formatSrc.slice(formatSrc.indexOf("export const COUNTED"), formatSrc.indexOf("} as const satisfies"));
+for (const line of counted.split("\n")) {
+  if (!/^\s{2}\w+: \{/.test(line)) continue;
+  if (!/unitOne:/.test(line)) fail.push(`src/lib/format.ts: صيغة عدّ من غير unitOne → ${line.trim().slice(0, 60)}`);
+}
+// الفريلانسر مايدخلش منطقة الطالب ولا أي لوحة تانية بالغلط.
+if (!/r\.role === "freelancer"\)+ redirect\("\/app\/retired"\)/.test(access)) {
+  fail.push("src/lib/access.ts: الفريلانسر مش بيتوجه لصفحة «الدور متوقف»");
+}
+
 if (fail.length) {
   console.error("حارس الصلاحيات لاقى مشاكل:");
   for (const f of fail) console.error(" - " + f);

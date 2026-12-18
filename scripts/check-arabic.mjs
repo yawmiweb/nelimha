@@ -19,6 +19,10 @@ const SHORT_EGP = /\$\{[^{}]*\}\s*ج(?=[\s·(])/;
 const ONE_SINGULAR = /(?<![\w$])1\s+(?:طلب|رسالة|كورس|اشتراك|مستخدم|طالب|مدرس|سؤال|ملف|يوم|ساعة|دقيقة|عنصر|تذكرة|درس|محاضرة|نقطة|درجة|حساب)\b/;
 // 5) ممنوع لابل كارت فيه اسم معدود بصيغة ثابتة: «2 تذاكر دعم مفتوحة».
 //    اللابل بيمر من agree() عشان المثنى والجمع يظبطوا مع العدد: «تذكرتان»، «تذاكر».
+// 6) أي صيغة عدّ لازم معاها unitOne: الواحد بييجي «طلب واحد» مش «1 طلب».
+//    count() بيرجّع unitOne لو موجود، فمن غيرها بيرجع رقم ملزوق باسم مفرد.
+const COUNT_LINE = /count\([^;]*\bone:\s*"/;
+const UNIT_ONE = /unitOne:\s*"/;
 const BARE_PLURAL_LABEL = /label=\{?"(?:تذاكر|كورسات|طلاب|واجبات|رسائل|طلبات|مستخدمون|مستخدمين|دروس|اشتراكات|محاضرات|تقييمات|شارات|نقاط)(?=["\s])/;
 
 function walk(dir, out = []) {
@@ -41,6 +45,7 @@ for (const file of walk(ROOT)) {
     if (!ALLOW.has(rel) && SHORT_EGP.test(line)) problems.push(`${rel}:${i + 1} عملة مختصرة «ج»: استخدم poundsText()`);
     if (!ALLOW.has(rel) && ONE_SINGULAR.test(line)) problems.push(`${rel}:${i + 1} «1» قبل اسم مفرد: استخدم countPhrase()`);
     if (!ALLOW.has(rel) && BARE_PLURAL_LABEL.test(line)) problems.push(`${rel}:${i + 1} لابل جمع ثابت: استخدم agree()`);
+    if (COUNT_LINE.test(line) && !UNIT_ONE.test(line)) problems.push(`${rel}:${i + 1} عدّ من غير صيغة الواحد (unitOne): «1 طلب» مش «طلب واحد»`);
   });
 }
 

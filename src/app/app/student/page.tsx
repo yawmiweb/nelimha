@@ -9,7 +9,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { respondParentLinkAction } from "./actions";
 import { get, all } from "@/lib/db";
 import { courseProgress, enrolledCourses, nextUp, pendingTasks, recentResults, studentStats } from "@/lib/student";
-import { agree, ar, fmtDateTime, label, money, pct } from "@/lib/format";
+import { agree, ar, fmtDateTime, label, money, pct, plainGrade } from "@/lib/format";
 
 export default async function StudentHome() {
   const user = await requireUser("/app/student");
@@ -57,7 +57,7 @@ export default async function StudentHome() {
       <HeroSlides />
       <PageHead
         title={`أهلًا ${user.full_name.split(" ")[0]} 👋`}
-        sub={`${profile?.grade_name ? `${profile.system_name} · ${profile.grade_name}${profile.branch_name ? ` · ${profile.branch_name}` : ""}\n` : ""}جاهز لمذاكرة النهارده؟`}
+        sub={`${profile?.grade_name ? `${profile.system_name} · ${plainGrade(profile.grade_name)}${profile.branch_name ? ` · ${profile.branch_name}` : ""}\n` : ""}جاهز لمذاكرة النهارده؟`}
       />
 
       {parentRequests.length > 0 ? (

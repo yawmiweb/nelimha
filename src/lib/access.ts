@@ -30,7 +30,12 @@ export async function requireRoles(roles: Role[], next = "/app"): Promise<Sessio
   // حساب من غير أي دور مالوش أي مساحة في المنصة: بيتبعت لصفحة صلاحيات واضحة،
   // مش تحويلة صامتة ولا شاشة بيضا.
   if (u.roles.length === 0) redirect("/no-access");
-  if (!roles.some((r) => hasRole(u, r))) redirect("/app?denied=1");
+  if (!roles.some((r) => hasRole(u, r))) {
+    // الفريلانسر لسه من غير منطقة: بيتوجه لصفحة «الدور متوقف» برسالة مفهومة،
+    // مش تحويلة صامتة ولا لوحة طالب.
+    if (u.roles.some((r) => r.role === "freelancer")) redirect("/app/retired");
+    redirect("/app?denied=1");
+  }
   return u;
 }
 
