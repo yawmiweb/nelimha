@@ -652,6 +652,9 @@ export async function saveAssessmentSettingsAction(formData: FormData) {
     allow_late: !!formData.get("allowLate"),
     notify_parent: !!formData.get("notifyParent"),
     order_mode: String(formData.get("orderMode") ?? "original") as any,
+    // مواعيد الفتح والإغلاق: بيظهر منها التقويم للطالب.
+    opens_at: formData.get("opensAt") ? new Date(String(formData.get("opensAt"))).toISOString() : null,
+    closes_at: formData.get("closesAt") ? new Date(String(formData.get("closesAt"))).toISOString() : null,
   });
   revalidatePath(`/app/teacher/assessments/${assessmentId}`);
   redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);

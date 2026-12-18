@@ -237,6 +237,14 @@ export default async function AssessmentEditor({ params, searchParams }: { param
                 <label className="field"><span className="label">يوم ظهور النتيجة (لو اخترت «في يوم محدد»)</span>
                   <DateField name="resultDate" placeholder="اختار يوم" defaultValue={settings.result_at ?? undefined} />
                 </label>
+                <label className="field"><span className="label">يفتح في (اختياري)</span>
+                  <DateField name="opensAt" placeholder="يوم الفتح" defaultValue={settings.opens_at ?? undefined} />
+                  <span className="xs muted">من غير تاريخ = مفتوح على طول</span>
+                </label>
+                <label className="field"><span className="label">آخر موعد للتسليم (اختياري)</span>
+                  <DateField name="closesAt" placeholder="آخر يوم" defaultValue={settings.closes_at ?? undefined} />
+                  <span className="xs muted">بيظهر في تقويم الطالب كآخر موعد</span>
+                </label>
               </div>
               <label className="row gap-8 soft-panel"><input className="checkbox" type="checkbox" name="showAnswers" defaultChecked={settings.show_answers} /><span className="small">إظهار التحليل للطالب (الإجابات الصحيحة والأخطاء بعد التسليم)</span></label>
 
