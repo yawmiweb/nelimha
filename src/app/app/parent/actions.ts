@@ -13,7 +13,7 @@ export async function requestLinkAction(formData: FormData) {
   if (existing) redirect(`/app/parent/link?error=${encodeURIComponent("يوجد طلب أو ربط قائم بالفعل")}`);
   run(`INSERT INTO parent_student_links (id, parent_user_id, student_user_id, status, requested_by, created_at) VALUES (?,?,?,?,?,?)`,
     id("pl"), user.id, student!.id, "pending", "parent", nowIso());
-  notify(student!.id, "link", "طلب ربط ولي أمر", `${user.full_name} يطلب ربط حسابه بحسابك.`, "/app/parent/link");
+  notify(student!.id, "link", "طلب ربط ولي أمر", `${user.full_name} يطلب ربط حسابه بحسابك.`, "/app/student");
   redirect("/app/parent/link?saved=1");
 }
 
@@ -23,6 +23,11 @@ export async function respondLinkAction(formData: FormData) {
   const decision = String(formData.get("decision") ?? "accept");
   const link = get<any>(`SELECT * FROM parent_student_links WHERE id = ? AND parent_user_id = ?`, linkId, user.id);
   if (!link) redirect("/app/parent/link");
+  // التأكيد من صاحب الحساب نفسه: ولي الأمر مايأكدش الطلب اللي هو طلبه،
+  // وإلا كان أي حد يشوف درجات أي طالب بمجرد ما يعرف رقمه.
+  if (link.status !== "pending" || link.requested_by !== "student") {
+    redirect(`/app/parent/link?error=${encodeURIComponent("الطلب ده مستني تأكيد الطالب نفسه من حسابه.")}`);
+  }
   run(`UPDATE parent_student_links SET status = ?, decided_at = ? WHERE id = ?`, decision === "accept" ? "active" : "rejected", nowIso(), linkId);
   redirect("/app/parent/link?saved=1");
 }

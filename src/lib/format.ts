@@ -21,13 +21,13 @@ export function fmtDate(iso?: string | null) {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
-  return tidyDate(dateFmt.format(d));
+  return keep(tidyDate(dateFmt.format(d)));
 }
 export function fmtDateTime(iso?: string | null) {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
-  return tidyDate(dateTimeFmt.format(d));
+  return keep(tidyDate(dateTimeFmt.format(d)));
 }
 export function fmtRelative(iso?: string | null) {
   if (!iso) return "—";
@@ -145,6 +145,7 @@ export const COUNTED = {
   page: { one: "صفحة", two: "صفحتان", few: "صفحات", many: "صفحة" },
   user: { one: "مستخدم", two: "مستخدمان", few: "مستخدمين", many: "مستخدمًا" },
   subscription: { one: "اشتراك", two: "اشتراكان", few: "اشتراكات", many: "اشتراكًا", unitOne: "اشتراك واحد", unitTwo: "اشتراكان" },
+  link: { one: "طلب ربط", two: "طلبا ربط", few: "طلبات ربط", many: "طلب ربط", unitOne: "طلب ربط واحد", unitTwo: "طلبا ربط" },
 } as const satisfies Record<string, CountForms>;
 
 /**

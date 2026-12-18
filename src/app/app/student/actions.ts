@@ -25,6 +25,27 @@ export async function startAttemptAction(formData: FormData) {
   redirect(`/app/student/attempts/${attemptId}`);
 }
 
+/**
+ * تأكيد الطالب لطلب ربط ولي أمر. التأكيد من صاحب الحساب نفسه — ولي الأمر
+ * اللي طلب مايقدرش يأكد طلبه، وإلا كان أي حد يشوف درجات أي طالب برقمه.
+ */
+export async function respondParentLinkAction(formData: FormData) {
+  const user = await requireUser("/app/student");
+  const linkId = String(formData.get("linkId") ?? "");
+  const decision = String(formData.get("decision") ?? "accept");
+  const link = get<any>(
+    `SELECT * FROM parent_student_links WHERE id = ? AND student_user_id = ? AND status = 'pending' AND requested_by = 'parent'`,
+    linkId, user.id
+  );
+  if (!link) redirect("/app/student");
+  run(`UPDATE parent_student_links SET status = ?, decided_at = ? WHERE id = ?`,
+    decision === "accept" ? "active" : "rejected", nowIso(), linkId);
+  notify(link.parent_user_id, "link",
+    decision === "accept" ? "تم تأكيد ربط ولي الأمر" : "الطالب رفض طلب الربط",
+    `${user.full_name} ${decision === "accept" ? "أكّد" : "رفض"} طلب ربط حسابه بحسابك.`, "/app/parent/link");
+  redirect("/app/student?saved=1");
+}
+
 export async function submitAppealAction(formData: FormData) {
   const user = await requireUser("/app/student");
   const attemptId = String(formData.get("attemptId") ?? "");

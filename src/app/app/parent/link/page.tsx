@@ -30,18 +30,20 @@ export default async function ParentLink({ searchParams }: { searchParams: Promi
         <div className="card-head"><h3>الطلبات والروابط</h3><span className="xs muted">{ar(links.length)}</span></div>
         <div className="card-body stack gap-8">
           {links.length === 0 ? <Empty title="لا روابط" /> : links.map((l) => (
-            <div key={l.id} className="soft-panel row between gap-8">
-              <span>
+            <div key={l.id} className="soft-panel row between gap-8" style={{ flexWrap: "wrap" }}>
+              <span style={{ minWidth: 0 }}>
                 <div className="small strong">{l.full_name}</div>
                 <div className="xs muted mono">{l.phone} · {fmtDateTime(l.created_at)}</div>
               </span>
-              <span className="row gap-6">
+              <span className="row gap-6" style={{ flexWrap: "wrap", marginInlineStart: "auto" }}>
                 <StatusBadge value={l.status} />
-                {l.status === "pending" ? (
+                {l.status === "pending" && l.requested_by === "student" ? (
                   <>
                     <form action={respondLinkAction}><input type="hidden" name="linkId" value={l.id} /><input type="hidden" name="decision" value="accept" /><SubmitButton className="btn btn-ghost btn-sm">تأكيد</SubmitButton></form>
                     <form action={respondLinkAction}><input type="hidden" name="linkId" value={l.id} /><input type="hidden" name="decision" value="reject" /><SubmitButton className="btn btn-ghost btn-sm">إلغاء</SubmitButton></form>
                   </>
+                ) : l.status === "pending" ? (
+                  <span className="xs muted">بانتظار تأكيد الطالب</span>
                 ) : null}
               </span>
             </div>

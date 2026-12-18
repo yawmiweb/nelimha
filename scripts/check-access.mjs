@@ -35,6 +35,17 @@ if (!/NOT EXISTS \(SELECT 1 FROM user_roles WHERE user_id = 'usr_demo_limit' AND
   fail.push("src/lib/db.ts: صف دور الطالب الديمو مش مضمون لو المستخدم موجود");
 }
 
+// ربط ولي الأمر: التأكيد من الطالب نفسه، مش من اللي طلب.
+const parentActions = read("src/app/app/parent/actions.ts");
+const respond = parentActions.slice(parentActions.indexOf("export async function respondLinkAction"));
+if (!/requested_by !== "student"/.test(respond.slice(0, 900))) {
+  fail.push("src/app/app/parent/actions.ts: ولي الأمر يقدر يأكد طلب الربط اللي هو طلبه");
+}
+const studentActions = read("src/app/app/student/actions.ts");
+if (!/export async function respondParentLinkAction/.test(studentActions) || !/requested_by = 'parent'/.test(studentActions)) {
+  fail.push("src/app/app/student/actions.ts: مفيش تأكيد من الطالب لطلب ربط ولي الأمر");
+}
+
 if (fail.length) {
   console.error("حارس الصلاحيات لاقى مشاكل:");
   for (const f of fail) console.error(" - " + f);

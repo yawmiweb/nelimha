@@ -5,6 +5,8 @@ import { HeroSlides } from "@/components/HeroSlides";
 import { CourseArt, courseArt } from "@/components/CourseCard";
 import { StatTile } from "@/components/StatTile";
 import { requireUser } from "@/lib/access";
+import { SubmitButton } from "@/components/SubmitButton";
+import { respondParentLinkAction } from "./actions";
 import { get, all } from "@/lib/db";
 import { courseProgress, enrolledCourses, nextUp, pendingTasks, recentResults, studentStats } from "@/lib/student";
 import { agree, ar, fmtDateTime, label, money, pct } from "@/lib/format";
@@ -21,6 +23,11 @@ export default async function StudentHome() {
   const tasks = pendingTasks(user.id).slice(0, 4);
   const results = recentResults(user.id, 3);
   const notifications = all<any>(`SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 3`, user.id);
+  // طلبات ربط ولي الأمر المستنية تأكيد الطالب نفسه
+  const parentRequests = all<any>(
+    `SELECT l.id, l.created_at, u.full_name, u.phone FROM parent_student_links l JOIN users u ON u.id = l.parent_user_id
+     WHERE l.student_user_id = ? AND l.status = 'pending' AND l.requested_by = 'parent' ORDER BY l.created_at DESC`, user.id
+  );
   const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString();
   const done7 = get<any>(`SELECT COUNT(*) c FROM assessment_attempts WHERE student_user_id = ? AND status <> 'in_progress' AND submitted_at >= ?`, user.id, weekAgo)?.c ?? 0;
   const donePrev = get<any>(`SELECT COUNT(*) c FROM assessment_attempts WHERE student_user_id = ? AND status <> 'in_progress' AND submitted_at >= ? AND submitted_at < ?`, user.id, new Date(Date.now() - 14 * 864e5).toISOString(), weekAgo)?.c ?? 0;
@@ -52,6 +59,27 @@ export default async function StudentHome() {
         title={`أهلًا ${user.full_name.split(" ")[0]} 👋`}
         sub={`${profile?.grade_name ? `${profile.system_name} · ${profile.grade_name}${profile.branch_name ? ` · ${profile.branch_name}` : ""}\n` : ""}جاهز لمذاكرة النهارده؟`}
       />
+
+      {parentRequests.length > 0 ? (
+        <section className="card">
+          <div className="card-head"><h3>طلبات ربط ولي أمر</h3><span className="badge">{ar(parentRequests.length)}</span></div>
+          <div className="card-body stack gap-8">
+            <p className="small muted" style={{ margin: 0 }}>ولي الأمر بيشوف درجاتك وتقدمك بس لما انت تأكد الطلب من حسابك.</p>
+            {parentRequests.map((r) => (
+              <div key={r.id} className="soft-panel row between gap-8" style={{ flexWrap: "wrap" }}>
+                <span style={{ minWidth: 0 }}>
+                  <div className="small strong">{r.full_name}</div>
+                  <div className="xs muted mono">{r.phone} · {fmtDateTime(r.created_at)}</div>
+                </span>
+                <span className="row gap-6" style={{ flexWrap: "wrap", marginInlineStart: "auto" }}>
+                  <form action={respondParentLinkAction}><input type="hidden" name="linkId" value={r.id} /><input type="hidden" name="decision" value="accept" /><SubmitButton className="btn btn-primary btn-sm">تأكيد الربط</SubmitButton></form>
+                  <form action={respondParentLinkAction}><input type="hidden" name="linkId" value={r.id} /><input type="hidden" name="decision" value="reject" /><SubmitButton className="btn btn-ghost btn-sm">رفض</SubmitButton></form>
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <div className="grid-kpi">
         <StatTile href="/app/student/courses" label="كورساتي" value={ar(stats.courses)} icon={<BookOpen size={17} />} hint="كل الكورسات المشترك فيها" />
