@@ -1,5 +1,5 @@
 /** اختبار ذهاب وعودة لتوقيت مصر: تخزين ← قراءة ← عرض ← حساب النزول. */
-import { cairoToIso, hhmmInCairo, cairoDayKey } from "../src/lib/tz";
+import { cairoToIso, hhmmInCairo, cairoDayKey, allDayKey } from "../src/lib/tz";
 import { formatTime } from "../src/lib/format";
 import { parseWhen, whenDeadline } from "../src/lib/when";
 
@@ -27,5 +27,10 @@ const w = parseWhen("2026-12-25");
 eq("تاريخ بس", w?.dateOnly, true);
 eq("آخر لحظة في اليوم", whenDeadline("2026-12-25"), Date.parse(cairoToIso("2026-12-25")) + 86400000 - 1);
 
+// يوم كامل: تاريخ صافي زي ما هو، وأي لحظة قديمة بتتحول لتاريخ مصر من غير ساعة
+eq("يوم كامل نص", allDayKey("2026-12-25"), "2026-12-25");
+eq("يوم كامل من لحظة UTC", allDayKey("2026-12-25T00:00:00.000Z"), "2026-12-25");
+eq("يوم كامل من لحظة مصر", allDayKey("2026-12-24T22:00:00.000Z"), "2026-12-25");
+
 if (failed) { console.error(`\n${failed} اختبار توقيت فشل`); process.exit(1); }
-console.log("تمام: توقيت مصر ذهاب وعودة على 10 حالات (شتاء وصيف).");
+console.log("تمام: توقيت مصر ذهاب وعودة على 13 حالة (شتاء وصيف).");
