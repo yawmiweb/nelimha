@@ -87,57 +87,11 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
         </div>
       ) : null}
 
-      <div className="card card-pad" style={{ marginBottom: 14 }}>
-        <div className="row between wrap gap-8">
-          <span className="strong">أولوية الظهور في البحث</span>
-          <span className={`badge ${search?.status === "active" ? "badge-success" : ""}`}>
-            {search?.status === "active" ? "مفعّلة" : search?.status === "pending" ? "مستنية موافقة الإدارة" : search?.status === "rejected" ? "مرفوضة" : "مش مفعّلة"}
-          </span>
-        </div>
-        <p className="small muted" style={{ marginTop: 6 }}>
-          اختار اسم مستخدم إنجليزي وكلمات بحث عربي. المشترك بيظهر الأول في البحث، وباسمه لوحده يوصل ليه الطالب مباشرة.
-        </p>
-        {search?.status === "active" ? (
-          <div className="form-grid" style={{ marginTop: 8, gridTemplateColumns: "repeat(2, minmax(0,1fr))" }}>
-            <div className="soft-panel"><div className="xs muted">اسم المستخدم</div><div className="strong" dir="ltr">{search.username}</div></div>
-            <div className="soft-panel"><div className="xs muted">كلمات البحث</div><div className="strong">{search.keywords}</div></div>
-          </div>
-        ) : (
-          <form action={requestSearchPriorityAction} className="stack gap-8" style={{ marginTop: 8 }}>
-            <div className="form-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0,1fr))" }}>
-              <label className="field"><span className="label">اسم المستخدم (إنجليزي)</span>
-                <input className="input" name="username" dir="ltr" defaultValue={search?.username ?? ""} placeholder="ahmed-math" required />
-              </label>
-              <label className="field"><span className="label">كلمات البحث (عربي، مفصولة بفاصلة)</span>
-                <input className="input" name="keywords" defaultValue={search?.keywords ?? ""} placeholder="محمود الشريف، تفاضل" required />
-              </label>
-            </div>
-            <SubmitButton className="btn btn-primary">{search?.status === "pending" ? "حدّث الطلب" : "اطلب أولوية الظهور"}</SubmitButton>
-          </form>
-        )}
-      </div>
-
-      <div className="card card-pad" style={{ marginBottom: 14 }}>
-        <span className="strong">رصيد الرسايل</span>
-        <div className="stack gap-6" style={{ marginTop: 8 }}>
-          {credits.filter((c) => c.sum).length === 0 ? (
-            <p className="small muted" style={{ margin: 0 }}>مفيش رصيد رسايل عندك. اشترك في باقة رسايل من تحت.</p>
-          ) : credits.filter((c) => c.sum).map(({ ch, sum }) => (
-            <div key={ch} className="row between wrap gap-8 soft-panel" style={{ padding: "8px 12px" }}>
-              <span className="small strong">{CHANNEL_LABELS[ch]}</span>
-              <span className="small">متبقي {ar(sum!.remaining)} من {ar(sum!.total)}</span>
-              <span className="xs muted">{sum!.expires_at ? `بينتهي ${fmtDate(sum!.expires_at)}` : "بدون تاريخ انتهاء"}</span>
-              <span className={`badge ${sum!.statusText === "الرصيد شغال" ? "badge-success" : "badge-warn"}`}>{sum!.statusText}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
       <div className="row between wrap gap-8" style={{ marginBottom: 6 }}><span className="strong">خطط التشغيل</span></div>
       <div className="grid-2" style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
         {plans.length === 0 ? (
           <div className="card card-pad"><p className="small muted">الإدارة لسه ماضافتش خطط تخزين.</p></div>
-        ) : plans.filter((p) => p.plan_kind !== "feature").map((p) => (
+        ) : plans.filter((p) => p.plan_kind === "storage").map((p) => (
           <div key={p.id} className="card card-pad" style={{ display: "flex", flexDirection: "column", gap: 10, height: "100%" }}>
             <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
               <span className="row gap-8" style={{ alignItems: "center" }}>
@@ -175,6 +129,25 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
                 </div>
                 <span className="xs muted">{FEATURE_HINTS[p.feature_key ?? ""] ?? "ميزة إضافية على حسابك"}</span>
                 {unitsSummary(p) ? <span className="small nowrap">{unitsSummary(p)}</span> : null}
+                {p.feature_key === "domain" ? (
+                  <div className="stack gap-6" style={{ marginTop: 4 }}>
+                    <div className="row between wrap gap-8">
+                      <span className="xs muted">حالة أولوية الظهور</span>
+                      <span className={`badge ${search?.status === "active" ? "badge-success" : ""}`}>
+                        {search?.status === "active" ? "مفعّلة" : search?.status === "pending" ? "مستنية موافقة الإدارة" : search?.status === "rejected" ? "مرفوضة" : "مش مفعّلة"}
+                      </span>
+                    </div>
+                    {search?.status === "active" ? (
+                      <div className="xs muted" dir="ltr">{search.username} · {search.keywords}</div>
+                    ) : (
+                      <form action={requestSearchPriorityAction} className="stack gap-6">
+                        <input className="input input-sm" name="username" dir="ltr" defaultValue={search?.username ?? ""} placeholder="اسم المستخدم بالإنجليزي" required />
+                        <input className="input input-sm" name="keywords" defaultValue={search?.keywords ?? ""} placeholder="كلمات البحث بالعربي، مفصولة بفاصلة" required />
+                        <SubmitButton className="btn btn-outline btn-sm">{search?.status === "pending" ? "حدّث الطلب" : "اطلب أولوية الظهور"}</SubmitButton>
+                      </form>
+                    )}
+                  </div>
+                ) : null}
                 <form action={requestStorageAction} style={{ marginTop: "auto" }}>
                   <input type="hidden" name="planId" value={p.id} />
                   <input type="hidden" name="kind" value="new" />

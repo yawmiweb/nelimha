@@ -19,7 +19,7 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
   const user = await requireRoles(["teacher"], "/app/teacher/plan");
   seedPlans();
   const current = teacherPlan(user.id);
-  const plans = listPlans().filter((p) => p.price_cents > 0);
+  const plans = listPlans().filter((p: any) => p.price_cents > 0 && p.plan_kind === "teacher");
   const openRequest = get<{ id: string; plan_id: string }>(
     `SELECT id, plan_id FROM plan_requests WHERE teacher_user_id = ? AND status = 'open' ORDER BY created_at DESC LIMIT 1`, user.id
   );
@@ -88,7 +88,7 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
               <div className="plan-body">
                 <div className="row between" style={{ alignItems: "baseline" }}>
                   <span className="plan-name">{p.name_ar}</span>
-                  <span className="xs muted">{p.duration_days ? `${ar(p.duration_days)} يوم` : "دايم"}</span>
+                  <span className="xs muted">{p.duration_days ? (Number(p.duration_days) % 30 === 0 ? `${ar(Number(p.duration_days) / 30)} شهر` : `${ar(p.duration_days)} يوم`) : "دايم"}</span>
                 </div>
                 <div className="plan-price">
                   {price.hasDiscount ? (

@@ -113,7 +113,6 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { href: "/app/admin/password-resets", label: "استعادة كلمة المرور", icon: "key" },
         { href: "/app/admin/catalog", label: "الكتالوج التعليمي", icon: "catalog" },
         { href: "/app/admin/courses", label: "الكورسات", icon: "courses" },
-        { href: "/app/admin/tickets", label: "الدعم المركزي", icon: "tickets", count: tickets },
         { href: "/app/admin/announcements", label: "الإعلانات", icon: "notifications" },
         { href: "/app/admin/wallet", label: "الفلوس", icon: "payments" },
         { href: "/app/admin/plans", label: "خطط المدرسين", icon: "catalog", count: planReqs },

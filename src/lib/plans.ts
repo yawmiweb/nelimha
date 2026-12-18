@@ -144,21 +144,44 @@ export function listPlanRequests(status = "open") {
   );
 }
 
-/** الخطط الافتراضية: نقطة بداية بيديرها الأدمن ويقدر يغيّرها أو يمسحها. */
+/**
+ * الخطط الافتراضية: 10 خطط بأسعار السوق المصري، كلها من نفس القالب وبيعدّلها الأدمن.
+ * INSERT OR IGNORE عشان أي تعديل عمله الأدمن ما يتمسحش لو الفانكشن اتنادت تاني.
+ */
 export function seedPlans() {
-  const have = get<{ c: number }>(`SELECT COUNT(*) AS c FROM plans`);
-  if (Number(have?.c ?? 0) > 0) return;
   const now = nowIso();
-  const seed: { id: string; name: string; price: number; days: number | null; courses: number | null; students: number | null; feats: FeatureKey[] }[] = [
-    { id: "plan_free", name: "المجانية", price: 0, days: null, courses: 2, students: 50, feats: [] },
-    { id: "plan_pro", name: "برو", price: 19900, days: 30, courses: 10, students: 400,
-      feats: ["verified_badge", "course_colors"] },
-    { id: "plan_premium", name: "بريميوم", price: 49900, days: 30, courses: null, students: null,
-      feats: FEATURES.map((f) => f.key) },
+  const seed: {
+    id: string; name: string; price: number; months: number | null; courses: number | null;
+    students: number | null; storage: number | null; wa: number | null; search: boolean;
+    note: string; feats: FeatureKey[];
+  }[] = [
+    { id: "plan_free", name: "المجانية", price: 0, months: null, courses: 2, students: 50, storage: 1, wa: null, search: false,
+      note: "تجرب المنصة من غير ما تدفع: كورسين و50 طالب و1 جيجا تخزين.", feats: [] },
+    { id: "plan_start", name: "البداية", price: 99, months: 1, courses: 5, students: 150, storage: 5, wa: null, search: false,
+      note: "للمدرس اللي لسه بيبدأ: 5 كورسات و150 طالب و5 جيجا.", feats: ["course_colors"] },
+    { id: "plan_grow", name: "النمو", price: 199, months: 1, courses: 10, students: 300, storage: 15, wa: null, search: false,
+      note: "لما الكورسات تزيد: 10 كورسات و300 طالب و15 جيجا.", feats: ["course_colors", "verified_badge"] },
+    { id: "plan_pro", name: "المحترف", price: 299, months: 1, courses: 20, students: 600, storage: 30, wa: null, search: false,
+      note: "علامة التوثيق وألوان الكورسات، مع 20 كورس و600 طالب.", feats: ["verified_badge", "course_colors"] },
+    { id: "plan_plus", name: "بلس", price: 399, months: 1, courses: 30, students: 1000, storage: 50, wa: 500, search: false,
+      note: "بتفتح حملات واتساب و500 رسالة، مع 30 كورس و1000 طالب.", feats: ["verified_badge", "course_colors", "wa_campaigns"] },
+    { id: "plan_premium", name: "بريميوم", price: 599, months: 1, courses: null, students: 2000, storage: 100, wa: 1500, search: false,
+      note: "كورسات بلا حد و2000 طالب و100 جيجا، وكل ميزات المنصة.", feats: ["verified_badge", "course_colors", "wa_campaigns"] },
+    { id: "plan_academy", name: "الأكاديمية", price: 899, months: 1, courses: null, students: null, storage: 200, wa: 3000, search: true,
+      note: "للأكاديميات: بلا حد كورسات ولا طلاب، 200 جيجا، وأولوية ظهور في البحث باسمك فوق نتايج البحث.", feats: ["verified_badge", "course_colors", "wa_campaigns"] },
+    { id: "plan_year_basic", name: "السنوي الأساسي", price: 999, months: 12, courses: 10, students: 300, storage: 20, wa: null, search: false,
+      note: "سنة كاملة بسعر أقل من 12 شهر: 10 كورسات و300 طالب و20 جيجا.", feats: ["course_colors", "verified_badge"] },
+    { id: "plan_year_pro", name: "السنوي المحترف", price: 2499, months: 12, courses: null, students: 1000, storage: 100, wa: 2000, search: true,
+      note: "سنة كاملة: كورسات بلا حد و1000 طالب و100 جيجا وأولوية ظهور في البحث.", feats: ["verified_badge", "course_colors", "wa_campaigns"] },
+    { id: "plan_year_academy", name: "الأكاديمية السنوي", price: 4999, months: 12, courses: null, students: null, storage: 300, wa: 5000, search: true,
+      note: "أرخص سعر للطالب على السنة: بلا حد كورسات ولا طلاب، 300 جيجا، وأولوية ظهور في البحث.", feats: ["verified_badge", "course_colors", "wa_campaigns"] },
   ];
   seed.forEach((p, i) => {
-    run(`INSERT INTO plans (id, name_ar, price_cents, duration_days, course_limit, student_limit, is_active, position, created_at, updated_at)
-         VALUES (?,?,?,?,?,?,1,?,?,?)`, p.id, p.name, p.price, p.days, p.courses, p.students, i, now, now);
+    run(`INSERT OR IGNORE INTO plans (id, name_ar, price_cents, duration_days, course_limit, student_limit, storage_gb,
+           whatsapp_messages, domain_included, note, is_active, position, plan_kind, created_at, updated_at)
+         VALUES (?,?,?,?,?,?,?,?,?,?,1,?,'teacher',?,?)`,
+      p.id, p.name, p.price * 100, p.months === null ? null : p.months * 30, p.courses, p.students, p.storage ?? 0,
+      p.wa ?? 0, p.search ? 1 : 0, p.note, i, now, now);
     for (const f of FEATURES) {
       run(`INSERT OR REPLACE INTO plan_features (plan_id, feature_key, is_on) VALUES (?,?,?)`, p.id, f.key, p.feats.includes(f.key) ? 1 : 0);
     }

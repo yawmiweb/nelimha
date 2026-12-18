@@ -16,7 +16,7 @@ function egp(cents: number) {
 export default async function AdminSubscriptions({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
   await requireRoles(["admin"], "/app/admin/subscriptions");
-  const plans = listStoragePlans(false);
+  const plans = listStoragePlans(false).filter((p) => p.plan_kind !== "teacher");
   const requests = pendingStorageRequests();
   const teachers = teachersStorageOverview();
   const pool = poolStats();

@@ -23,11 +23,15 @@ export async function savePlanAction(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   if (!name) back("اسم الخطة مطلوب", "error");
   const price = num(formData.get("price")) ?? 0;
-  const days = num(formData.get("days"));
+  const monthsRaw = String(formData.get("months") ?? "forever");
+  const days = monthsRaw === "forever" ? null : (num(monthsRaw) ?? 1) * 30;
   const courses = num(formData.get("courses"));
   const students = num(formData.get("students"));
+  const storage = num(formData.get("storage"));
+  const waMessages = num(formData.get("waMessages"));
+  const note = String(formData.get("note") ?? "").trim() || null;
   const isActive = formData.get("active") ? 1 : 0;
-  // الخصم نسبة مئوية بس، ومحصورة بين 0 و99 (100% معناها مجاني وله مسار تاني).
+  const searchPriority = formData.get("searchPriority") ? 1 : 0;
   const rawDiscount = num(formData.get("discount")) ?? 0;
   const discount = Math.min(99, Math.max(0, Math.round(rawDiscount)));
   const coverKey = String(formData.get("cover") ?? "none");
@@ -35,13 +39,19 @@ export async function savePlanAction(formData: FormData) {
   let targetId = planId;
   let wrote = 1;
   if (planId) {
-    wrote = run(`UPDATE plans SET name_ar = ?, price_cents = ?, duration_days = ?, course_limit = ?, student_limit = ?, is_active = ?, discount_pct = ?, cover_key = ?, updated_at = ? WHERE id = ?`,
-      name, Math.round(price * 100), days, courses, students, isActive, discount, coverKey, now, planId).changes;
+    wrote = run(`UPDATE plans SET name_ar = ?, price_cents = ?, duration_days = ?, course_limit = ?, student_limit = ?,
+                    storage_gb = ?, whatsapp_messages = ?, domain_included = ?, note = ?, is_active = ?, discount_pct = ?,
+                    cover_key = ?, updated_at = ? WHERE id = ?`,
+      name, Math.round(price * 100), days, courses, students, storage ?? 0, waMessages ?? 0, searchPriority, note,
+      isActive, discount, coverKey, now, planId).changes;
   } else {
     targetId = id("plan");
     const pos = Number(get<{ p: number }>(`SELECT COALESCE(MAX(position), 0) + 1 AS p FROM plans`)?.p ?? 1);
-    run(`INSERT INTO plans (id, name_ar, price_cents, duration_days, course_limit, student_limit, is_active, discount_pct, cover_key, position, created_at, updated_at)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`, targetId, name, Math.round(price * 100), days, courses, students, isActive, discount, coverKey, pos, now, now);
+    run(`INSERT INTO plans (id, name_ar, price_cents, duration_days, course_limit, student_limit, storage_gb,
+             whatsapp_messages, domain_included, note, is_active, discount_pct, cover_key, position, plan_kind, created_at, updated_at)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,'teacher',?,?)`,
+      targetId, name, Math.round(price * 100), days, courses, students, storage ?? 0, waMessages ?? 0, searchPriority, note,
+      isActive, discount, coverKey, pos, now, now);
   }
   for (const f of FEATURES) {
     const on = formData.get(`feat_${f.key}`) ? 1 : 0;
