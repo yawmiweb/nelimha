@@ -98,9 +98,8 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
           </div>
 
           {view === "day" ? (
-            <div className="card">
+            <div className="card card-pad">
               <div className="row between wrap gap-8" style={{ marginBottom: 10 }}>
-                <span className="strong">{title}</span>
                 <span className="xs muted">{ar((byDay.get(cairoDayKey(anchor)) ?? []).length)} بند</span>
               </div>
               {(byDay.get(cairoDayKey(anchor)) ?? []).length === 0 ? (

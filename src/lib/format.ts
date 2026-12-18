@@ -24,7 +24,26 @@ const timeFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
   hour: "2-digit", minute: "2-digit", timeZone: "Africa/Cairo",
 });
 /** الساعة بس، بتوقيت مصر — عشان الرقم يبقى واحد في كل الصفحات. */
-export function fmtTime(iso?: string | null) {
+const clockFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
+  hour: "2-digit", minute: "2-digit", timeZone: "UTC",
+});
+/**
+ * الدالة الوحيدة لعرض الوقت في المنصة: بتاخد إما موعد كامل (ISO)
+ * وإما وقت مخزّن "HH:MM" من الجدول، وترجّع «06:00 م» — مفيش 24 ساعة في الواجهة.
+ */
+export function formatTime(value?: string | null) {
+  if (!value) return "—";
+  const hhmm = /^(\d{2}):(\d{2})$/.exec(value.trim());
+  if (hhmm) {
+    const d = new Date(Date.UTC(2026, 0, 1, Number(hhmm[1]), Number(hhmm[2])));
+    return keep(tidyDate(clockFmt.format(d)));
+  }
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "—";
+  return keep(tidyDate(timeFmt.format(d)));
+}
+export const fmtTime = formatTime;
+export function fmtTimeIso(iso?: string | null) {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";

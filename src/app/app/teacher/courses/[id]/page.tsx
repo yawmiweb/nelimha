@@ -15,7 +15,7 @@ import { branches, grades, subjects, systems } from "@/lib/catalog";
 import {
   addLectureAction, addUnitAction, createCourseAssessmentAction, deleteLectureAction, toggleCoursePublishAction,
   toggleLecturePublishAction, updateCourseAction, manualUnlockAction, saveCourseSupportAction, saveCourseCoverAction, addScheduleSlotAction, removeScheduleSlotAction, saveReleaseAllAction, setLectureReleaseAction, resetLectureReleaseAction } from "../../actions";
-import { ar, countN, discountedPrice, fmtDateTime, fmtRelative, money } from "@/lib/format";
+import { ar, countN, discountedPrice, fmtDateTime, fmtRelative, formatTime, money } from "@/lib/format";
 import { ExternalLink } from "lucide-react";
 import { StyledSelect } from "@/components/StyledSelect";
 import { AcademicFields } from "@/components/AcademicFields";
@@ -150,7 +150,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
                     <form key={slot.id} action={removeScheduleSlotAction} className="row between gap-8 soft-panel">
                       <input type="hidden" name="courseId" value={course.id} />
                       <input type="hidden" name="slotId" value={slot.id} />
-                      <span className="small">{WEEKDAYS[slot.weekday]} — {slot.time_hhmm}</span>
+                      <span className="small">{WEEKDAYS[slot.weekday]} — {formatTime(slot.time_hhmm)}</span>
                       <SubmitButton className="btn btn-ghost btn-sm">حذف</SubmitButton>
                     </form>
                   ))}
