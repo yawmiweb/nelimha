@@ -37,7 +37,8 @@ function readableMeta(json: string | null | undefined) {
     for (const [k, v] of Object.entries(obj)) {
       if (k === "_action") continue;
       if (v == null || v === "") continue;
-      if (k === "role") parts.push(`الدور: ${ROLE_NAMES[String(v)] ?? String(v)}`);
+      if (k === "title") parts.push(String(v));
+      else if (k === "role") parts.push(`الدور: ${ROLE_NAMES[String(v)] ?? String(v)}`);
       else if (k === "status") parts.push(`الحالة: ${String(v)}`);
       else if (k === "amount") parts.push(`المبلغ: ${String(v)}`);
       else continue;
