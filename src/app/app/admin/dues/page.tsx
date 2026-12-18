@@ -1,6 +1,6 @@
 import { Alert, PageHead } from "@/components/ui";
 import { requireRoles } from "@/lib/access";
-import { ar, fmtDate, poundsText } from "@/lib/format";
+import { ar, countN, fmtDate, poundsText } from "@/lib/format";
 import { BLOCK_AFTER_WARN_DAYS, WARN_AFTER_DAYS, duesOverview, paidChargesTotal } from "@/lib/dues";
 import { duesAction } from "./actions";
 
@@ -74,8 +74,8 @@ export default async function AdminDues({ searchParams }: { searchParams: Promis
                     <option value="30">حظر شهر</option>
                     <option value="0">حظر مفتوح</option>
                   </select>
-                  <button className="btn btn-danger btn-sm" name="action" value="block" disabled={!r.block_allowed && !r.block_suggested} title={r.block_allowed || r.block_suggested ? "" : "الحظر بعد 30 يوم + تحذير مبعوت + 3 أيام"}>
-                    {r.block_suggested ? "تأكيد الحظر" : "حظر"}
+                  <button className="btn btn-danger btn-sm" name="action" value="block" disabled={!r.block_allowed && !r.block_suggested} title={r.block_allowed || r.block_suggested ? "" : `الحظر بعد ${countN(WARN_AFTER_DAYS, "day")} + تحذير مبعوت + ${countN(BLOCK_AFTER_WARN_DAYS, "day")}`}>
+                    حظر
                   </button>
                   {r.blocked_until ? <button className="btn btn-outline btn-sm" name="action" value="unblock">فك الحظر</button> : null}
                 </div>
@@ -83,6 +83,13 @@ export default async function AdminDues({ searchParams }: { searchParams: Promis
                   <input className="input input-sm" name="reason" placeholder="سبب الحظر المبكر (اختياري)" style={{ maxWidth: 240 }} />
                   <label className="row gap-6 xs muted" style={{ alignItems: "center" }}><input className="switch" type="checkbox" name="force" value="1" />حظر مبكر</label>
                 </div>
+                {r.blocked_until || r.block_allowed || r.block_suggested ? null : (
+                  <p className="xs muted" style={{ margin: 0 }}>
+                    {!r.warn_allowed
+                      ? `التحذير متاح بعد ${countN(WARN_AFTER_DAYS, "day")} من التأخر، والحظر بعده بـ${countN(BLOCK_AFTER_WARN_DAYS, "day")} — التأخر الحالي ${countN(r.days_late, "day")}`
+                      : `الحظر متاح بعد ${countN(BLOCK_AFTER_WARN_DAYS, "day")} من التحذير`}
+                  </p>
+                )}
               </form>
             </div>
           ))}

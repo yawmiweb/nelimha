@@ -32,18 +32,18 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
       {sp.error ? <Alert tone="warn">{sp.error}</Alert> : null}
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
-        <div className="row between wrap gap-8">
-          <span className="strong">رصيد مساحة المنصة</span>
-          <a href="/app/admin/usage" className="btn btn-outline btn-sm">إحصائيات الاستهلاك</a>
-        </div>
+        <span className="strong">رصيد مساحة المنصة</span>
         <div className="row between wrap gap-8" style={{ marginTop: 6 }}>
           <span className="small">المشترى {gbText(pool.totalBytes)} · المخصص {gbText(pool.allocated)} · المستخدم {gbText(pool.used)} · الفاضي {gbText(pool.free)}</span>
         </div>
-        <form action={savePoolAction} className="row gap-8 wrap" style={{ marginTop: 10 }}>
+        <form action={savePoolAction} className="stack gap-10" style={{ marginTop: 10 }}>
           <label className="field" style={{ maxWidth: 220 }}><span className="label">إجمالي المساحة المشتراة (جيجا)</span>
             <ArabicNumberInput name="poolGb" defaultValue={String(Math.round(pool.totalBytes / (1024 * 1024 * 1024)))} />
           </label>
-          <div className="row" style={{ alignItems: "flex-end" }}><SubmitButton className="btn btn-outline">حفظ الرصيد</SubmitButton></div>
+          <div className="row gap-8 wrap" style={{ justifyContent: "flex-start", alignItems: "center" }}>
+            <SubmitButton className="btn btn-outline btn-sm">حفظ الرصيد</SubmitButton>
+            <a href="/app/admin/usage" className="btn btn-outline btn-sm">إحصائيات الاستهلاك</a>
+          </div>
         </form>
       </div>
 
@@ -70,142 +70,6 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
             <a className="btn btn-ghost btn-sm" href="/app/student/payments">صفحة الدفع عند الطالب</a>
             <a className="btn btn-ghost btn-sm" href="/app/teacher/payments">وسائل دفع المدرس</a>
             <a className="btn btn-ghost btn-sm" href="/app/admin/money">حسابات المنصة</a>
-          </div>
-        </form>
-      </div>
-
-      <div className="card card-pad" style={{ marginBottom: 14 }}>
-        <div className="row between wrap gap-8">
-          <span className="strong">لينكات المزودين</span>
-          <span className="xs muted">للأدمن بس — بتفتح في تاب جديد</span>
-        </div>
-        <form action={saveProviderLinksAction} className="stack gap-10" style={{ marginTop: 10 }}>
-          <div className="form-grid" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
-            {links.map((l) => (
-              <label key={l.key} className="field">
-                <span className="label">{l.label}</span>
-                <input className="input" name={l.key} defaultValue={l.url} dir="ltr" placeholder="حط لينك الصفحة هنا" aria-label={l.label} />
-                {l.url ? <a className="xs" href={l.url} target="_blank" rel="noopener noreferrer" style={{ marginTop: 4, display: "inline-block" }}>افتح الصفحة ↗</a> : <span className="xs muted">مفيش لينك محفوظ</span>}
-              </label>
-            ))}
-          </div>
-          <div><SubmitButton className="btn btn-outline">حفظ اللينكات</SubmitButton></div>
-        </form>
-      </div>
-
-      <div className="card card-pad" style={{ marginBottom: 14 }}>
-        <div className="row between wrap gap-8">
-          <span className="strong">أسعار المزودين (أساس التكلفة)</span>
-          <span className="xs muted">مفيش أي تغيير تلقائي للسعر — التطبيق بزرارك</span>
-        </div>
-        <div className="stack gap-6" style={{ marginTop: 10 }}>
-          {checks.map(({ k, last, fb, url }) => (
-            <div key={k} className="provider-row">
-              <span className="small strong">{PROVIDER_LABELS[k]}</span>
-              <span className="small">
-                {url
-                  ? <a className="link-quiet" href={url} target="_blank" rel="noopener noreferrer">صفحة أسعار {PROVIDER_LABELS[k]} ↗</a>
-                  : <span className="xs muted">مفيش لينك محفوظ</span>}
-              </span>
-              <span className="small provider-status">
-                {last ? (
-                  <>
-                    <span className="nowrap">آخر قراءة {fmtDate(last.read_at)}</span>
-                    {priceText(last) ? <span className="nowrap">{priceText(last)}{k === "sms" ? " (لمصر)" : ""}</span> : null}
-                    {Number(last.diff_cents ?? 0) !== 0 ? <span className="badge badge-warn nowrap">فرق {Math.abs(Number(last.diff_cents)) / 100} {last.currency === "USD" ? "دولار" : last.currency === "EUR" ? "يورو" : "ج.م"}</span> : null}
-                    {last.status !== "ok" ? <span className="badge badge-warn nowrap">{last.status === "failed" ? "الفحص فشل" : last.status === "no_url" ? "مفيش لينك" : last.status === "currency_mismatch" ? "عملة مختلفة" : last.status === "country_unknown" ? "مسار غير معروف" : "مفيش سعر في الصفحة"}</span> : null}
-                    {last.status !== "ok" && last.error ? <span className="xs muted">{last.error}</span> : null}
-                    {fb.cents > 0 ? <span className="xs muted nowrap">سعر بديل {egp(fb.cents)}{fb.at ? ` · اتسجل ${fmtDate(fb.at)}` : ""}{fb.by ? " بواسطة الإدارة" : ""}</span> : null}
-                  </>
-                ) : <span className="xs muted">لسه مفيش فحص</span>}
-              </span>
-              <span className="provider-actions">
-                <form action={checkProviderNowAction}>
-                  <input type="hidden" name="provider" value={k} />
-                  <SubmitButton className="btn btn-outline btn-sm">اقرأ السعر دلوقتي</SubmitButton>
-                </form>
-                <form action={setProviderFallbackAction} className="row gap-6" style={{ alignItems: "center" }}>
-                  <input type="hidden" name="provider" value={k} />
-                  <input className="input input-sm" name="fallback" placeholder="سعر بديل (ج.م)" style={{ maxWidth: 150 }} />
-                  <SubmitButton className="btn btn-outline btn-sm">احفظ البديل</SubmitButton>
-                </form>
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="card card-pad" style={{ marginBottom: 14 }}>
-        <span className="strong">سعر الأساس لكل خطة</span>
-        <div className="stack gap-6" style={{ marginTop: 10 }}>
-          {baseRows.map((b) => (
-            <div key={b.id} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>
-              <span className="small strong">{b.name_ar}</span>
-              <span className="small">أساس التكلفة: {Number(b.base_price_cents ?? 0) > 0 ? egp(Number(b.base_price_cents)) : "لسه متحددش"}</span>
-              <span className="xs muted">{b.base_updated_at ? `آخر تحديث ${fmtDate(b.base_updated_at)}` : "مفيش تاريخ"}</span>
-              <form action={applyBasePriceAction} className="row gap-6" style={{ alignItems: "center" }}>
-                <input type="hidden" name="planId" value={b.id} />
-                <input className="input" name="base" placeholder="سعر الأساس (ج.م)" style={{ maxWidth: 180 }} defaultValue={Number(b.base_price_cents ?? 0) ? String(Number(b.base_price_cents) / 100) : ""} />
-                <SubmitButton className="btn btn-outline">طبّق السعر</SubmitButton>
-              </form>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="card card-pad" style={{ marginBottom: 14 }}>
-        <span className="strong">خطة جديدة</span>
-        <form action={saveStoragePlanAction} className="stack gap-12" style={{ marginTop: 10 }}>
-          <div className="form-grid" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
-            <label className="field"><span className="label">النوع</span>
-              <select className="input" name="kind" defaultValue="storage">
-                <option value="storage">خطة تشغيل (مساحة + مدة)</option>
-                <option value="feature">ميزة إضافية</option>
-              </select>
-            </label>
-            <label className="field"><span className="label">اسم الخطة</span><input className="input" name="name" required placeholder="مثال: تخزين أساسي" /></label>
-            <label className="field"><span className="label">المدة (شهور)</span><ArabicNumberInput name="months" defaultValue="3" /></label>
-          </div>
-          <div className="form-grid" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
-            <label className="field"><span className="label">المساحة (جيجا)</span><ArabicNumberInput name="gb" defaultValue="100" /></label>
-            <label className="field"><span className="label">سعر التكلفة (ج.م)</span><ArabicNumberInput name="cost" defaultValue="0" /></label>
-            <label className="field"><span className="label">هامش الربح (ج.م)</span><ArabicNumberInput name="margin" defaultValue="0" /></label>
-          </div>
-          <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
-            <label className="field"><span className="label">رسايل واتساب</span><ArabicNumberInput name="messages" defaultValue="0" /></label>
-            <label className="field"><span className="label">الميزة</span>
-              <select className="input" name="featureKey" defaultValue="">
-                <option value="">—</option>
-                {FEATURE_KEYS.map((k) => <option key={k} value={k}>{FEATURE_LABELS[k]}</option>)}
-              </select>
-            </label>
-            <label className="field"><span className="label">الأيقونة</span>
-              <select className="input" name="iconKey" defaultValue="storage">
-                {ICON_KEYS.map((k) => <option key={k} value={k}>{ICON_LABELS[k]}</option>)}
-              </select>
-            </label>
-            <label className="field"><span className="label">اللون</span>
-              <select className="input" name="colorKey" defaultValue="primary">
-                {COLOR_KEYS.map((k) => <option key={k} value={k}>{COLOR_LABELS[k]}</option>)}
-              </select>
-            </label>
-          </div>
-          <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
-            <label className="field"><span className="label">تكلفة الوحدة (ج.م)</span><ArabicNumberInput name="unitCost" defaultValue="0" /></label>
-            <label className="field"><span className="label">هامش الوحدة (ج.م)</span><ArabicNumberInput name="unitMargin" defaultValue="0" /></label>
-            <label className="field"><span className="label">عدد الوحدات</span><ArabicNumberInput name="units" defaultValue="0" /></label>
-            <label className="field"><span className="label">صلاحية الرصيد (أيام)</span><ArabicNumberInput name="validityDays" defaultValue="0" /></label>
-          </div>
-          <p className="xs muted" style={{ margin: 0 }}>تكلفة الفتح والهامش فوق بيخصوا الباقة نفسها؛ وتكلفة الوحدة وهامشها وعدد الوحدات بيخصوا الرسايل (واتساب أو SMS).</p>
-          <div className="form-grid" style={{ gridTemplateColumns: "1fr auto", alignItems: "end" }}>
-            <div className="field">
-              <span className="label">إضافات</span>
-              <div className="row gap-12 wrap" style={{ minHeight: "var(--ctl-md)", alignItems: "center" }}>
-                <label className="row gap-8"><input className="checkbox" type="checkbox" name="domain" /><span className="small">أولوية الظهور في البحث</span></label>
-                <label className="row gap-8"><input className="checkbox" type="checkbox" name="nameinc" /><span className="small">اسم مستخدم وكلمات بحث</span></label>
-              </div>
-            </div>
-            <SubmitButton className="btn btn-primary">إضافة الخطة</SubmitButton>
           </div>
         </form>
       </div>
@@ -293,6 +157,148 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                   <SubmitButton className="btn btn-ghost btn-sm" confirm={`إيقاف خطة «${p.name_ar}»؟`}>إيقاف</SubmitButton>
                 </form>
               </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <div className="row between wrap gap-8">
+          <span className="strong">إضافة باقة جديدة</span>
+          <span className="xs muted">الحقول الفاضية معناها صفر — سيب اللي مش محتاجه فاضي</span>
+        </div>
+        <form action={saveStoragePlanAction} className="stack gap-12" style={{ marginTop: 10 }}>
+          <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
+            <label className="field"><span className="label">النوع</span>
+              <select className="input" name="kind" defaultValue="storage">
+                <option value="storage">خطة تشغيل (مساحة + مدة)</option>
+                <option value="feature">ميزة إضافية</option>
+              </select>
+            </label>
+            <label className="field"><span className="label">اسم الباقة</span><input className="input" name="name" required placeholder="مثال: تخزين أساسي" /></label>
+            <label className="field"><span className="label">المدة (شهور)</span><ArabicNumberInput name="months" defaultValue="3" /></label>
+            <label className="field"><span className="label">المساحة (جيجا)</span><ArabicNumberInput name="gb" defaultValue="100" /></label>
+          </div>
+          <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
+            <label className="field"><span className="label">سعر التكلفة (ج.م)</span><ArabicNumberInput name="cost" /></label>
+            <label className="field"><span className="label">هامش الربح (ج.م)</span><ArabicNumberInput name="margin" /></label>
+            <label className="field"><span className="label">الميزة</span>
+              <select className="input" name="featureKey" defaultValue="">
+                <option value="">مفيش (باقة تشغيل)</option>
+                {FEATURE_KEYS.map((k) => <option key={k} value={k}>{FEATURE_LABELS[k]}</option>)}
+              </select>
+            </label>
+            <label className="field"><span className="label">الأيقونة</span>
+              <select className="input" name="iconKey" defaultValue="storage">
+                {ICON_KEYS.map((k) => <option key={k} value={k}>{ICON_LABELS[k]}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="form-grid" style={{ gridTemplateColumns: "repeat(6, minmax(0,1fr))" }}>
+            <label className="field"><span className="label">اللون</span>
+              <select className="input" name="colorKey" defaultValue="primary">
+                {COLOR_KEYS.map((k) => <option key={k} value={k}>{COLOR_LABELS[k]}</option>)}
+              </select>
+            </label>
+            <label className="field"><span className="label">رسايل واتساب</span><ArabicNumberInput name="messages" /></label>
+            <label className="field"><span className="label">تكلفة الرسالة (ج.م)</span><ArabicNumberInput name="unitCost" /></label>
+            <label className="field"><span className="label">هامش الرسالة (ج.م)</span><ArabicNumberInput name="unitMargin" /></label>
+            <label className="field"><span className="label">عدد الرسايل</span><ArabicNumberInput name="units" /></label>
+            <label className="field"><span className="label">صلاحية الرصيد (أيام)</span><ArabicNumberInput name="validityDays" /></label>
+          </div>
+          <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
+            <div className="row gap-12 wrap">
+              <label className="row gap-8"><input className="checkbox" type="checkbox" name="domain" /><span className="small">أولوية الظهور في البحث</span></label>
+              <label className="row gap-8"><input className="checkbox" type="checkbox" name="nameinc" /><span className="small">اسم مستخدم وكلمات بحث</span></label>
+            </div>
+            <SubmitButton className="btn btn-primary">إضافة الباقة</SubmitButton>
+          </div>
+        </form>
+      </div>
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <div className="row between wrap gap-8">
+          <span className="strong">لينكات المزودين</span>
+          <span className="xs muted">للأدمن بس — بتفتح في تاب جديد</span>
+        </div>
+        <form action={saveProviderLinksAction} className="stack gap-10" style={{ marginTop: 10 }}>
+          <div className="form-grid" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
+            {links.map((l) => (
+              <label key={l.key} className="field">
+                <span className="label">{l.label}</span>
+                {l.url ? (
+                  <>
+                    <a className="btn btn-outline btn-sm" href={l.url} target="_blank" rel="noopener noreferrer">افتح صفحة {l.label} ↗</a>
+                    <details style={{ marginTop: 6 }}>
+                      <summary className="xs muted" style={{ cursor: "pointer" }}>تغيير اللينك</summary>
+                      <input className="input input-sm" name={l.key} defaultValue={l.url} dir="ltr" placeholder="حط لينك الصفحة هنا" aria-label={l.label} style={{ marginTop: 6 }} />
+                    </details>
+                  </>
+                ) : (
+                  <input className="input" name={l.key} dir="ltr" placeholder="حط لينك الصفحة هنا" aria-label={l.label} />
+                )}
+              </label>
+            ))}
+          </div>
+          <div><SubmitButton className="btn btn-outline">حفظ اللينكات</SubmitButton></div>
+        </form>
+      </div>
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <div className="row between wrap gap-8">
+          <span className="strong">أسعار المزودين (أساس التكلفة)</span>
+          <span className="xs muted">مفيش أي تغيير تلقائي للسعر — التطبيق بزرارك</span>
+        </div>
+        <div className="stack gap-6" style={{ marginTop: 10 }}>
+          {checks.map(({ k, last, fb, url }) => (
+            <div key={k} className="provider-row">
+              <span className="small strong">{PROVIDER_LABELS[k]}</span>
+              <span className="small">
+                {url
+                  ? <a className="link-quiet" href={url} target="_blank" rel="noopener noreferrer">صفحة أسعار {PROVIDER_LABELS[k]} ↗</a>
+                  : <span className="xs muted">مفيش لينك محفوظ</span>}
+              </span>
+              <span className="small provider-status">
+                {last ? (
+                  <>
+                    <span className="nowrap">آخر قراءة {fmtDate(last.read_at)}</span>
+                    {priceText(last) ? <span className="nowrap">{priceText(last)}{k === "sms" ? " (لمصر)" : ""}</span> : null}
+                    {Number(last.diff_cents ?? 0) !== 0 ? <span className="badge badge-warn nowrap">فرق {Math.abs(Number(last.diff_cents)) / 100} {last.currency === "USD" ? "دولار" : last.currency === "EUR" ? "يورو" : "ج.م"}</span> : null}
+                    {last.status !== "ok" ? <span className="badge badge-warn nowrap">{last.status === "failed" ? "الفحص فشل" : last.status === "no_url" ? "مفيش لينك" : last.status === "currency_mismatch" ? "عملة مختلفة" : last.status === "country_unknown" ? "مسار غير معروف" : "مفيش سعر في الصفحة"}</span> : null}
+                    {last.status !== "ok" && last.error ? <span className="xs muted">{last.error}</span> : null}
+                    {fb.cents > 0 ? <span className="xs muted nowrap">سعر بديل {egp(fb.cents)}{fb.at ? ` · اتسجل ${fmtDate(fb.at)}` : ""}{fb.by ? " بواسطة الإدارة" : ""}</span> : null}
+                  </>
+                ) : <span className="xs muted">لسه مفيش فحص</span>}
+              </span>
+              <span className="provider-actions">
+                <form action={checkProviderNowAction}>
+                  <input type="hidden" name="provider" value={k} />
+                  <SubmitButton className="btn btn-outline btn-sm">اقرأ السعر دلوقتي</SubmitButton>
+                </form>
+                <form action={setProviderFallbackAction} className="row gap-6" style={{ alignItems: "center" }}>
+                  <input type="hidden" name="provider" value={k} />
+                  <input className="input input-sm" name="fallback" placeholder="سعر بديل (ج.م)" style={{ maxWidth: 150 }} />
+                  <SubmitButton className="btn btn-outline btn-sm">احفظ البديل</SubmitButton>
+                </form>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <span className="strong">سعر الأساس لكل خطة</span>
+        <div className="stack gap-6" style={{ marginTop: 10 }}>
+          {baseRows.map((b) => (
+            <div key={b.id} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>
+              <span className="small strong">{b.name_ar}</span>
+              <span className="small">أساس التكلفة: {Number(b.base_price_cents ?? 0) > 0 ? egp(Number(b.base_price_cents)) : "لسه متحددش"}</span>
+              <span className="xs muted">{b.base_updated_at ? `آخر تحديث ${fmtDate(b.base_updated_at)}` : "مفيش تاريخ"}</span>
+              <form action={applyBasePriceAction} className="row gap-6" style={{ alignItems: "center" }}>
+                <input type="hidden" name="planId" value={b.id} />
+                <input className="input" name="base" placeholder="سعر الأساس (ج.م)" style={{ maxWidth: 180 }} defaultValue={Number(b.base_price_cents ?? 0) ? String(Number(b.base_price_cents) / 100) : ""} />
+                <SubmitButton className="btn btn-outline">طبّق السعر</SubmitButton>
+              </form>
             </div>
           ))}
         </div>
