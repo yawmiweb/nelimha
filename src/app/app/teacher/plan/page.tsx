@@ -87,10 +87,6 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
             <section key={p.id} className="plan-card">
               <PlanCover coverKey={p.cover_key} label={p.name_ar} tone={idx} height={64} />
               <div className="plan-body">
-                <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
-                  <span className="plan-chip">{p.duration_days ? (Number(p.duration_days) % 30 === 0 ? `${ar(Number(p.duration_days) / 30)} شهر` : `${ar(p.duration_days)} يوم`) : "دايم"}</span>
-                  {Number((p as any).storage_gb ?? 0) > 0 ? <span className="xs muted">{ar(Number((p as any).storage_gb))} جيجا تخزين</span> : null}
-                </div>
                 <div className="plan-price">
                   {price.hasDiscount ? (
                     <>
@@ -101,6 +97,10 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
                   ) : (
                     <span className="plan-price-now">{price.base === 0 ? "مجانية" : <Price cents={price.base * 100} />}</span>
                   )}
+                </div>
+                <div className="row between wrap gap-8" style={{ alignItems: "center", marginTop: 2 }}>
+                  <span className="plan-chip">{p.duration_days ? (Number(p.duration_days) % 30 === 0 ? `${ar(Number(p.duration_days) / 30)} شهر` : `${ar(p.duration_days)} يوم`) : "دايم"}</span>
+                  {Number((p as any).storage_gb ?? 0) > 0 ? <span className="xs muted">{ar(Number((p as any).storage_gb))} جيجا تخزين</span> : null}
                 </div>
                 <div className="plan-limits">
                   <span>الكورسات: {p.course_limit ? ar(p.course_limit) : "بلا حد"}</span>

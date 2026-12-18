@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Award, Bell, BookOpen, CheckCircle2, ClipboardList, Flame, PlayCircle, Sparkles, Timer } from "lucide-react";
 import { Empty, PageHead, Progress, StatusBadge, Pct } from "@/components/ui";
-import { HeroSlides } from "@/components/HeroSlides";
 import { CourseCoverBox, CourseArt, courseArt } from "@/components/CourseCard";
 import { StatTile } from "@/components/StatTile";
 import { requireUser } from "@/lib/access";
@@ -23,6 +22,14 @@ export default async function StudentHome() {
   const tasks = pendingTasks(user.id).slice(0, 4);
   const results = recentResults(user.id, 3);
   const notifications = all<any>(`SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 3`, user.id);
+  // الاستكشاف: كورسات منشورة الطالب مش مشترك فيها — قسم منفصل تمامًا عن كورساته.
+  const discover = all<any>(
+    `SELECT c.*, tp.display_name AS teacher_display
+       FROM courses c LEFT JOIN teacher_profiles tp ON tp.user_id = c.teacher_user_id
+      WHERE c.status = 'published'
+        AND c.id NOT IN (SELECT course_id FROM enrollments WHERE student_user_id = ? AND status = 'active')
+      ORDER BY c.created_at DESC LIMIT 3`, user.id
+  );
   // طلبات ربط ولي الأمر المستنية تأكيد الطالب نفسه
   const parentRequests = all<any>(
     `SELECT l.id, l.created_at, u.full_name, u.phone FROM parent_student_links l JOIN users u ON u.id = l.parent_user_id
@@ -56,7 +63,6 @@ export default async function StudentHome() {
 
   return (
     <div className="page stack gap-16">
-      <HeroSlides />
       <PageHead
         title={`أهلًا ${user.full_name.split(" ")[0]} 👋`}
         sub={`${profile?.grade_name ? `${profile.system_name} · ${plainGrade(profile.grade_name)}${profile.branch_name ? ` · ${profile.branch_name}` : ""}\n` : ""}جاهز لمذاكرة النهارده؟`}
@@ -109,7 +115,7 @@ export default async function StudentHome() {
       )}
 
           <section className="card">
-            <div className="card-head"><h3>كورساتي</h3><div className="row gap-8"><Link href="/courses" className="btn btn-ghost btn-sm"><Sparkles size={14} /> اكتشف كورسات</Link><Link href="/app/student/courses" className="small strong" style={{ color: "var(--role)" }}>كل الكورسات</Link></div></div>
+            <div className="card-head"><h3>كورساتي المشترك فيها</h3><div className="row gap-8"><Link href="/courses" className="btn btn-ghost btn-sm"><Sparkles size={14} /> اكتشف كورسات</Link><Link href="/app/student/courses" className="small strong" style={{ color: "var(--role)" }}>كل الكورسات</Link></div></div>
             <div className="card-body grid-2">
               {courses.length === 0 ? (
                 <div style={{ gridColumn: "1 / -1" }}>
@@ -186,6 +192,30 @@ export default async function StudentHome() {
           </section>
         </div>
       </div>
+
+      <section className="card" style={{ marginTop: 18 }}>
+        <div className="card-head">
+          <h3>اكتشف كورسات ومدرسين تانيين</h3>
+          <div className="row gap-8">
+            <Link href="/teachers" className="btn btn-outline btn-sm">المدرسين</Link>
+            <Link href="/courses" className="btn btn-primary btn-sm">كل الكورسات</Link>
+          </div>
+        </div>
+        <div className="card-body stack gap-8">
+          <p className="small muted">ده حاجة برّه كورساتك — كورسات تانية تقدر تشترك فيها لو حبيت.</p>
+          {discover.length === 0 ? (
+            <Empty title="مفيش كورسات جديدة دلوقتي" hint="أول ما ينزل كورس جديد هتلاقيه هنا." icon={<Sparkles size={20} />} />
+          ) : discover.map((c) => (
+            <Link key={c.id} href={`/courses/${c.id}`} className="soft-panel row between gap-8 hoverable">
+              <span>
+                <span className="small strong">{c.title}</span>
+                <span className="xs muted" style={{ display: "block" }}>{c.teacher_display ?? "مدرس"}</span>
+              </span>
+              <span className="st-go" style={{ marginTop: 0 }}>اعرف أكتر</span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
