@@ -60,7 +60,9 @@ export function AppFrame({
   };
   const rest = section && pathname.startsWith(section.href + "/") ? pathname.slice(section.href.length + 1).split("/") : [];
   const deepLabel = rest.length ? SEG_LABEL[rest[0]] : null;
-  const here = deepLabel ?? section?.label ?? "الرئيسية";
+  // عنوان الصفحة في المسار — بيسبق اسم القسم لما الاتنين ما يتطابقوش
+  const PAGE_LABEL: Record<string, string> = { "/app/teacher/students": "طلابي" };
+  const here = PAGE_LABEL[pathname] ?? deepLabel ?? section?.label ?? "الرئيسية";
 
   function submitSearch(e: React.FormEvent) {
     e.preventDefault();

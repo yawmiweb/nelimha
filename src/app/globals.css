@@ -3383,3 +3383,25 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 /* أي كنترول جوه شبكة النموذج بيملا خانته */
 .form-grid select, .form-grid .select, .form-grid .input, .form-grid input[type="number"], .form-grid input[type="text"] { width: 100%; }
+
+/* v49 — كارت الرقم: الأيقونة جنب الرقم على جهة البداية، والكارت على قد محتواه */
+.stat-tile .st-body { display: flex; align-items: flex-start; gap: 10px; }
+.stat-tile .st-text { min-width: 0; flex: 1 1 auto; }
+.stat-tile .st-text .st-val { margin-top: 0; }
+.stat-tile .st-hint { margin-top: 5px; line-height: 1.5; }
+.grid-kpi .stat-tile { display: block; padding: 14px 15px; }
+.grid-kpi .stat-tile > .xs { min-height: 0; -webkit-line-clamp: unset; }
+
+/* v50 — تنفيس الكلمات في النصوص الصغيرة */
+.xs, small, .muted, .page-sub, .st-label, .st-hint, .course-meta, .crs-meta, .lec-meta,
+.el-meta, .tree-meta, .cover-meta, .meta-line, .chat-meta, .nrow-meta, .dz-meta, .mock-meta,
+.field-hint, .table .small, .small { word-spacing: .09em; }
+.field-hint { display: block; margin-top: 5px; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+
+/* v51 — صف الفلاتر في صندوق واحد، والنسبة قبل الشريط في عمود التقدم */
+.filter-panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 14px; }
+.filter-panel .fp-row { padding: 0; }
+.filter-panel .fp-row + .fp-row { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line-2); }
+.prog-inline > .xs { flex: 0 0 auto; min-width: 38px; text-align: start; }
+.prog-inline > .progress { flex: 1 1 auto; }
+.prog-inline .progress { background: var(--line-2); box-shadow: inset 0 0 0 1px rgba(31,27,22,.06); }

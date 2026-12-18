@@ -93,7 +93,7 @@ export default async function TeacherHome() {
         <StatTile href="/app/teacher/courses" label="كورساتي" value={courses.length} icon={<BookOpen size={17} />} hint={`${count(published, { one: "كورس منشور", two: "كورسان منشوران", few: "كورسات منشورة", many: "كورسًا منشورًا", unitOne: "كورس واحد منشور" })}${courses.length - published ? ` · ${count(courses.length - published, { one: "مسودة", two: "مسودتان", few: "مسودات", many: "مسودة", unitOne: "مسودة واحدة" })}` : ""}`} />
         <StatTile href="/app/teacher/students?seg=all" label={agree(students, { one: "طالب مشترك", two: "طالبان مشتركان", few: "طلاب مشتركون", many: "طالبًا مشتركًا" })} value={students} icon={<Users size={17} />} hint={`على ${countN(courses.length, "course")}`} />
         <StatTile href="/app/teacher/orders" label={agree(pendingOrders.length, { one: "طلب يحتاج مراجعة", two: "طلبان يحتاجان مراجعة", few: "طلبات تحتاج مراجعة", many: "طلبًا يحتاج مراجعة" })} value={pendingOrders.length} icon={<Wallet size={17} />} hint="اشتراكات بانتظار التأكيد" />
-        <StatTile href="/app/teacher/orders?status=confirmed" label="إجمالي المؤكد" value={money(revenue)} icon={<ClipboardCheck size={17} />} hint={`${money(revenue7)} منهم آخر 7 أيام`} />
+        <StatTile href="/app/teacher/orders?status=confirmed" label="إجمالي المؤكد" value={money(revenue)} icon={<ClipboardCheck size={17} />} hint={`${money(revenue7)} في آخر 7 أيام`} />
       </div>
 
       <div className="grid-2" style={{ alignItems: "start" }}>

@@ -28,7 +28,7 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
   const readOnly = new Set(readOnlyCourseIds(user.id));
   return (
     <div className="page stack gap-16">
-      <PageHead title="كورساتي" sub="أنشئ كورسات، نظّم وحدات ومحاضرات، وانشرها بعد الاعتماد" />
+      <PageHead title="كورساتي" sub="أنشئ كورسات، نظم وحدات ومحاضرات، وانشرها بعد الاعتماد" />
       {sp.error ? <Alert tone="danger">{sp.error}</Alert> : null}
       {sp.saved ? <Alert tone="success">تم الحفظ.</Alert> : null}
       {readOnly.size > 0 ? (
@@ -101,7 +101,7 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
                     <option value="monthly">شهري</option><option value="term">بالترم</option><option value="yearly">سنوي</option>
                   </StyledSelect>
                 </label>
-                <label className="field"><span className="label">السعر (ج.م)</span><ArabicNumberInput name="price" defaultValue={0} /></label>
+                <label className="field"><span className="label">السعر (ج.م)</span><ArabicNumberInput name="price" defaultValue="" placeholder="0" /><span className="field-hint">سيبها 0 لو الكورس مجاني</span></label>
                 <label className="field"><span className="label">قالب الصفحة</span>
                   <StyledSelect className="select" name="theme_key" defaultValue="clean">
                     <option value="clean">أبيض نظيف</option><option value="dark">داكن راقٍ</option><option value="fresh">أزرق تعليمي</option>

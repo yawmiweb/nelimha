@@ -99,8 +99,9 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
         title="طلابي"
         sub={courseFilter === "all" ? (SEGS.find((s) => s.key === seg)?.hint ?? "الطلاب المشتركون في كورساتك فقط") : `${SEGS.find((s) => s.key === seg)?.hint ?? ""} — ${myCourses.find((c) => c.id === courseFilter)?.title ?? ""}`}
       />
-      {myCourses.length > 1 ? (
-        <div className="chips chips-wrap" style={{ marginBottom: 10 }}>
+      <div className="filter-panel">
+        {myCourses.length > 1 ? (
+          <div className="chips chips-wrap fp-row">
           <Link href={qs({ course: "all" })} className={`chip ${courseFilter === "all" ? "active" : ""}`}>
             كل الكورسات <span className="xs">({ar(groupedAll.length)})</span>
           </Link>
@@ -111,12 +112,13 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
           ))}
         </div>
       ) : null}
-      <div className="chips chips-wrap" style={{ marginBottom: 14 }}>
+      <div className="chips chips-wrap fp-row">
         {SEGS.map((s) => (
           <Link key={s.key} href={qs({ seg: s.key })} className={`chip ${seg === s.key ? "active" : ""}`}>
             {s.label} <span className="xs">({ar(counts[s.key] ?? 0)})</span>
           </Link>
         ))}
+      </div>
       </div>
       {filtered.length === 0 ? (
         <div className="card"><Empty title="لا طلاب في هذا الفلتر" hint="جرّب فلتر تاني أو استنى أول اشتراك مؤكد." icon={<Users size={20} />} /></div>
@@ -137,8 +139,8 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
                       <td className="strong">{pct(g.avg_score)}</td>
                       <td>
                         <span className="prog-inline">
-                          <Progress value={g.percent} />
                           <span className="xs muted">{pct(g.percent)}</span>
+                          <Progress value={g.percent} />
                         </span>
                       </td>
                     </tr>
@@ -162,8 +164,8 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
                         <td className="strong">{pct(r.avg_score)}</td>
                         <td>
                           <span className="prog-inline">
-                            <Progress value={p.percent} />
                             <span className="xs muted">{pct(p.percent)}</span>
+                            <Progress value={p.percent} />
                           </span>
                         </td>
                       </tr>
