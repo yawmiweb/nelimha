@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import { Empty, PageHead } from "@/components/ui";
 import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
+import { kindLabel } from "@/lib/kinds";
 
 /** تطبيع عربي للبحث: أ/إ/آ→ا، ى→ي، ة→ه، وتشكيل وتطويل بيتشالوا. */
 function norm(s: string): string {
@@ -16,10 +17,7 @@ function norm(s: string): string {
     .toLowerCase();
 }
 
-const KIND_LABEL: Record<string, string> = {
-  folder: "مجلد", video: "فيديو", file: "ملف", text: "نص",
-  assignment: "واجب", exam: "امتحان",
-};
+type Hit = { key: string; title: string; label: string; courseTitle: string; href: string };
 
 export default async function StudentSearch({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const sp = await searchParams;
@@ -27,41 +25,40 @@ export default async function StudentSearch({ searchParams }: { searchParams: Pr
   const q = String(sp.q ?? "").trim();
   const needle = norm(q);
 
-  let hits: { id: string; title: string; kind: string; courseTitle: string; href: string; inCourse: boolean }[] = [];
+  let hits: Hit[] = [];
   if (needle.length >= 2) {
     const rows = all<any>(
-      `SELECT n.id, n.title, n.kind, n.course_id, n.assessment_id, c.title AS course_title
-         FROM content_nodes n
-         JOIN courses c ON c.id = n.course_id
+      `SELECT 'lecture' AS type, l.id, l.title, c.title AS course_title, NULL AS assessment_id, NULL AS assessment_kind
+         FROM lectures l JOIN courses c ON c.id = l.course_id
          JOIN enrollments e ON e.course_id = c.id AND e.student_user_id = ? AND e.status = 'active'
-        WHERE n.is_published = 1 AND (e.expires_at IS NULL OR e.expires_at > ?)
-        ORDER BY c.title, n.position`, user.id, new Date().toISOString()
+        WHERE l.is_published = 1
+       UNION ALL
+       SELECT 'section', s.id, s.title, c.title, NULL, NULL
+         FROM lecture_sections s JOIN lectures l ON l.id = s.lecture_id JOIN courses c ON c.id = l.course_id
+         JOIN enrollments e ON e.course_id = c.id AND e.student_user_id = ? AND e.status = 'active'
+        WHERE l.is_published = 1
+       UNION ALL
+       SELECT ci.type, ci.id, ci.title, c.title, ci.assessment_id, a.kind
+         FROM content_items ci
+         JOIN lecture_sections s ON s.id = ci.section_id
+         JOIN lectures l ON l.id = s.lecture_id
+         JOIN courses c ON c.id = l.course_id
+         JOIN enrollments e ON e.course_id = c.id AND e.student_user_id = ? AND e.status = 'active'
+         LEFT JOIN assessments a ON a.id = ci.assessment_id
+        WHERE ci.is_visible = 1 AND l.is_published = 1`,
+      user.id, user.id, user.id
     );
     const seen = new Set<string>();
     for (const r of rows) {
-      const hay = norm(r.title);
-      if (!hay.includes(needle)) continue;
-      const href = r.assessment_id
-        ? `/app/student/assessments/${r.assessment_id}`
-        : `/app/student/courses/${r.course_id}`;
+      if (!norm(r.title).includes(needle)) continue;
+      let href: string;
+      if (r.type === "lecture" || r.type === "section") href = `/app/student/lectures/${r.id}`;
+      else if (r.type === "assessment" && r.assessment_id) href = `/app/student/assessments/${r.assessment_id}`;
+      else href = `/app/student/items/${r.id}`;
       const key = `${r.title}|${href}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      hits.push({ id: r.id, title: r.title, kind: r.kind, courseTitle: r.course_title, href, inCourse: r.kind === "folder" });
-    }
-    // أسماء الامتحانات اللي مش مربوطة بعنصر شجرة
-    const exams = all<any>(
-      `SELECT a.id, a.title, a.kind, c.title AS course_title
-         FROM assessments a JOIN courses c ON c.id = a.course_id
-         JOIN enrollments e ON e.course_id = c.id AND e.student_user_id = ? AND e.status = 'active'
-        WHERE a.status = 'published'`, user.id
-    );
-    for (const a of exams) {
-      if (!norm(a.title).includes(needle)) continue;
-      const key = `${a.title}|/app/student/assessments/${a.id}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      hits.push({ id: a.id, title: a.title, kind: a.kind === "exam" ? "exam" : a.kind === "homework" ? "assignment" : "text", courseTitle: a.course_title, href: `/app/student/assessments/${a.id}`, inCourse: false });
+      hits.push({ key, title: r.title, label: kindLabel(r.type, r.assessment_kind), courseTitle: r.course_title, href });
     }
     hits = hits.slice(0, 60);
   }
@@ -84,12 +81,12 @@ export default async function StudentSearch({ searchParams }: { searchParams: Pr
         <div className="stack gap-8">
           <p className="xs muted">{hits.length} نتيجة</p>
           {hits.map((h) => (
-            <Link key={`${h.id}-${h.href}`} href={h.href} className="soft-panel row between gap-8 hoverable">
+            <Link key={h.key} href={h.href} className="soft-panel row between gap-8 hoverable">
               <span className="stack gap-4">
                 <span className="small strong">{h.title}</span>
                 <span className="xs muted">{h.courseTitle}</span>
               </span>
-              <span className="badge">{KIND_LABEL[h.kind] ?? "عنصر"}</span>
+              <span className="badge">{h.label}</span>
             </Link>
           ))}
         </div>
