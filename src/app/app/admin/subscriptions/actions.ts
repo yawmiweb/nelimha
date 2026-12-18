@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireRoles } from "@/lib/access";
 import { get, id, nowIso, run } from "@/lib/db";
-import { approveStorage } from "@/lib/storage";
+import { approveStorage, setSettingNumber } from "@/lib/storage";
 import { audit, notify } from "@/lib/system";
 
 /** حفظ خطة (جديدة أو تعديل) — كل الأسعار والمدد والمساحات من هنا، مفيش رقم في الكود. */
@@ -11,7 +11,9 @@ export async function saveStoragePlanAction(formData: FormData) {
   const user = await requireRoles(["admin"], "/app/admin/subscriptions");
   const planId = String(formData.get("planId") ?? "");
   const name = String(formData.get("name") ?? "").trim();
-  const price = Math.round(Number(formData.get("price") ?? 0)) * 100;
+  const cost = Math.round(Number(formData.get("cost") ?? 0)) * 100;
+  const margin = Math.round(Number(formData.get("margin") ?? 0)) * 100;
+  const price = cost + margin; // سعر البيع بيتحسب، مش مكتوب
   const months = Number(formData.get("months") ?? 0);
   const gb = Number(formData.get("gb") ?? 0);
   const messages = Number(formData.get("messages") ?? 0);
@@ -19,14 +21,14 @@ export async function saveStoragePlanAction(formData: FormData) {
   const customName = formData.get("nameinc") ? 1 : 0;
   if (!name || !months || !gb) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("اكتب اسم الخطة والمدة والمساحة"));
   if (planId) {
-    run(`UPDATE plans SET name_ar = ?, price_cents = ?, months = ?, storage_gb = ?, whatsapp_messages = ?, domain_included = ?, name_included = ? WHERE id = ?`,
-      name, price, months, gb, messages, domain, customName, planId);
+    run(`UPDATE plans SET name_ar = ?, price_cents = ?, cost_cents = ?, margin_cents = ?, months = ?, storage_gb = ?, whatsapp_messages = ?, domain_included = ?, name_included = ? WHERE id = ?`,
+      name, price, cost, margin, months, gb, messages, domain, customName, planId);
     audit(user.id, "storage_plan.update", "plan", planId, { name });
   } else {
     const newId = id("pln");
-    run(`INSERT INTO plans (id, name_ar, price_cents, duration_days, course_limit, student_limit, is_active, position, note, discount_pct, plan_kind, months, storage_gb, whatsapp_messages, domain_included, name_included)
-         VALUES (?,?,?,?,NULL,NULL,1,0,NULL,0,'storage',?,?,?,?,?)`,
-      newId, name, price, months * 30, months, gb, messages, domain, customName);
+    run(`INSERT INTO plans (id, name_ar, price_cents, cost_cents, margin_cents, duration_days, course_limit, student_limit, is_active, position, note, discount_pct, plan_kind, months, storage_gb, whatsapp_messages, domain_included, name_included)
+         VALUES (?,?,?,?,?,?,NULL,NULL,1,0,NULL,0,'storage',?,?,?,?,?)`,
+      newId, name, price, cost, margin, months * 30, months, gb, messages, domain, customName);
     audit(user.id, "storage_plan.create", "plan", newId, { name });
   }
   revalidatePath("/app/admin/subscriptions");
@@ -51,6 +53,17 @@ export async function decideStorageAction(formData: FormData) {
     notify(req.teacher_user_id, "approval", "طلب التخزين اترفض", note || "تواصل مع الدعم لو محتاج تفاصيل.", "/app/teacher/storage");
   }
   revalidatePath("/app/admin/subscriptions");
+  redirect("/app/admin/subscriptions?saved=1");
+}
+
+/** رصيد مساحة المنصة (اللي اشتريناها مقدمًا) — من لوحة الإدارة. */
+export async function savePoolAction(formData: FormData) {
+  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const gb = Number(formData.get("poolGb") ?? 0);
+  setSettingNumber("storage_pool_gb", gb);
+  audit(user.id, "storage_pool.update", "setting", "storage_pool_gb", { gb });
+  revalidatePath("/app/admin/subscriptions");
+  revalidatePath("/app/admin/storage-stats");
   redirect("/app/admin/subscriptions?saved=1");
 }
 

@@ -6,14 +6,43 @@ import { all, get, id, nowIso, run } from "./db";
 
 export type StoragePlan = {
   id: string; name_ar: string; price_cents: number; months: number;
+  cost_cents: number; margin_cents: number;
   storage_gb: number; domain_included: number; name_included: number;
   whatsapp_messages: number; plan_kind: string; is_active: number; note: string | null;
 };
 
+/** سعر البيع = التكلفة + الهامش. مفيش سعر مكتوب في الكود ولا رقم ثابت. */
+export function planPriceCents(plan: { cost_cents?: number; margin_cents?: number; price_cents?: number }): number {
+  if (plan.cost_cents !== undefined && plan.margin_cents !== undefined) {
+    return Number(plan.cost_cents ?? 0) + Number(plan.margin_cents ?? 0);
+  }
+  return Number(plan.price_cents ?? 0);
+}
+
+/** رصيد المنصة: المساحة المشتراة، المخصص للمدرسين، المستخدم فعليًا، والفاضي. */
+export function poolStats() {
+  const totalGb = settingNumber("storage_pool_gb", 0);
+  const totalBytes = totalGb * 1024 * 1024 * 1024;
+  let allocated = 0;
+  let used = 0;
+  try {
+    const row = get<any>(`SELECT COALESCE(SUM(quota_bytes),0) AS q FROM teacher_storage WHERE status = 'active'`);
+    allocated = Number(row?.q ?? 0);
+  } catch { /* لسه مفيش اشتراكات */ }
+  try {
+    const row = get<any>(
+      `SELECT COALESCE(SUM(m.byte_size),0) AS b FROM media_assets m
+         JOIN user_roles r ON r.user_id = m.owner_user_id AND r.role = 'teacher'`
+    );
+    used = Number(row?.b ?? 0);
+  } catch { /* لا شيء */ }
+  return { totalBytes, allocated, used, free: Math.max(0, totalBytes - allocated) };
+}
+
 export function listStoragePlans(onlyActive = true): StoragePlan[] {
   try {
     return all<StoragePlan>(
-      `SELECT id, name_ar, price_cents, months, storage_gb, domain_included, name_included,
+      `SELECT id, name_ar, price_cents, cost_cents, margin_cents, months, storage_gb, domain_included, name_included,
               whatsapp_messages, plan_kind, is_active, note
          FROM plans ${onlyActive ? "WHERE is_active = 1" : ""}
         ORDER BY position, price_cents`

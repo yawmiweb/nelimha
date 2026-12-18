@@ -3,8 +3,8 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { requireRoles } from "@/lib/access";
 import { ar, fmtDate, poundsText } from "@/lib/format";
-import { gbText, listStoragePlans, pendingStorageRequests, teachersStorageOverview } from "@/lib/storage";
-import { decideStorageAction, deleteStoragePlanAction, saveStoragePlanAction } from "./actions";
+import { gbText, listStoragePlans, pendingStorageRequests, poolStats, teachersStorageOverview } from "@/lib/storage";
+import { decideStorageAction, deleteStoragePlanAction, savePoolAction, saveStoragePlanAction } from "./actions";
 
 function egp(cents: number) {
   const pounds = Math.round((cents ?? 0) / 100);
@@ -17,6 +17,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
   const plans = listStoragePlans(false);
   const requests = pendingStorageRequests();
   const teachers = teachersStorageOverview();
+  const pool = poolStats();
 
   return (
     <div className="page">
@@ -25,11 +26,28 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
       {sp.error ? <Alert tone="warn">{sp.error}</Alert> : null}
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <div className="row between wrap gap-8">
+          <span className="strong">رصيد مساحة المنصة</span>
+          <a href="/app/admin/usage" className="btn btn-outline btn-sm">إحصائيات الاستهلاك</a>
+        </div>
+        <div className="row between wrap gap-8" style={{ marginTop: 6 }}>
+          <span className="small">المشترى {gbText(pool.totalBytes)} · المخصص {gbText(pool.allocated)} · المستخدم {gbText(pool.used)} · الفاضي {gbText(pool.free)}</span>
+        </div>
+        <form action={savePoolAction} className="row gap-8 wrap" style={{ marginTop: 10 }}>
+          <label className="field" style={{ maxWidth: 220 }}><span className="label">إجمالي المساحة المشتراة (جيجا)</span>
+            <ArabicNumberInput name="poolGb" defaultValue={String(Math.round(pool.totalBytes / (1024 * 1024 * 1024)))} />
+          </label>
+          <div className="row" style={{ alignItems: "flex-end" }}><SubmitButton className="btn btn-outline">حفظ الرصيد</SubmitButton></div>
+        </form>
+      </div>
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
         <span className="strong">خطة جديدة</span>
         <form action={saveStoragePlanAction} className="stack gap-12" style={{ marginTop: 10 }}>
           <div className="form-grid">
             <label className="field"><span className="label">اسم الخطة</span><input className="input" name="name" required placeholder="مثال: تخزين أساسي" /></label>
-            <label className="field"><span className="label">السعر (ج.م)</span><ArabicNumberInput name="price" defaultValue="0" /></label>
+            <label className="field"><span className="label">سعر التكلفة (ج.م)</span><ArabicNumberInput name="cost" defaultValue="0" /></label>
+            <label className="field"><span className="label">هامش الربح (ج.م)</span><ArabicNumberInput name="margin" defaultValue="0" /></label>
             <label className="field"><span className="label">المدة (شهور)</span><ArabicNumberInput name="months" defaultValue="3" /></label>
           </div>
           <div className="form-grid">
@@ -72,7 +90,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
           {plans.length === 0 ? <p className="small muted">مفيش خطط لسه.</p> : plans.map((p) => (
             <div key={p.id} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>
               <span className="small">
-                <span className="strong">{p.name_ar}</span> · {ar(p.storage_gb)} جيجا · {ar(p.months)} شهر · {egp(p.price_cents)}
+                <span className="strong">{p.name_ar}</span> · {ar(p.storage_gb)} جيجا · {ar(p.months)} شهر · التكلفة {egp(p.cost_cents ?? 0)} + الهامش {egp(p.margin_cents ?? 0)} = <span className="strong">{egp((p.cost_cents ?? 0) + (p.margin_cents ?? 0))}</span>
                 {p.domain_included ? " · دومين" : ""}{p.name_included ? " · اسم" : ""}{p.whatsapp_messages ? ` · ${ar(p.whatsapp_messages)} رسالة` : ""}
                 {p.is_active ? "" : " · موقوفة"}
               </span>

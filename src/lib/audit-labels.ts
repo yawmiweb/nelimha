@@ -51,6 +51,7 @@ export const ACTION_LABELS: Record<string, string> = {
   "storage_plan.update": "تعديل خطة تخزين",
   "storage_plan.disable": "إيقاف خطة تخزين",
   "storage.approve": "اعتماد اشتراك تخزين",
+  "storage_pool.update": "تعديل رصيد مساحة المنصة",
   "storage.reject": "رفض اشتراك تخزين",
   "review.reject": "رفض حساب",
   "ticket.reply": "رد على تذكرة",

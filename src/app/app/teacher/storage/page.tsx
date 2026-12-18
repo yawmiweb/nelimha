@@ -21,7 +21,7 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
 
   return (
     <div className="page">
-      <PageHead title="مساحة التخزين" sub="خطة المساحة بتاعتك — كل الأسعار والمدد بتحددها الإدارة" />
+      <PageHead title="مساحة التخزين" sub="خطة المساحة بتاعتك — كل الأسعار والمدد بتحددها الإدارة · التحقق من الطلب خلال 24 ساعة" />
       {sp.saved ? <Alert tone="success">طلبك اتبعت، وهيظهر هنا أول ما الإدارة تعتمده.</Alert> : null}
       {sp.error ? <Alert tone="warn">{sp.error}</Alert> : null}
 

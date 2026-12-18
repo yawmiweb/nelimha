@@ -94,6 +94,9 @@ function ensureColumns() {
   addColumn("plans", "name_included", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "whatsapp_messages", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "plan_kind", "TEXT NOT NULL DEFAULT 'storage'");
+  // تسعير الخطة: تكلفة (اللي بنشتريه بيه) + هامش ربح — سعر البيع بيتحسب منهم
+  addColumn("plans", "cost_cents", "INTEGER NOT NULL DEFAULT 0");
+  addColumn("plans", "margin_cents", "INTEGER NOT NULL DEFAULT 0");
   addColumn("student_profiles", "governorate", "TEXT");
   addColumn("freelancer_specialties", "group_ar", "TEXT NOT NULL DEFAULT ''");
   addColumn("users", "avatar_asset_id", "TEXT");
