@@ -199,16 +199,17 @@ export async function deleteSectionAction(formData: FormData) {
   if (items.length > 0 && !force) {
     redirect(`/app/teacher/lectures/${row.lecture_id}?error=${encodeURIComponent("القسم فيه عناصر — أكّد الحذف من إعدادات القسم")}`);
   }
+  let wrote = 0;
   tx(() => {
     for (const it of items) {
       run(`DELETE FROM lecture_nodes WHERE lecture_id = ? AND content_item_id = ?`, row.lecture_id, it.id);
       run(`DELETE FROM content_items WHERE id = ?`, it.id);
     }
-    run(`DELETE FROM lecture_sections WHERE id = ?`, sectionId);
+    wrote = run(`DELETE FROM lecture_sections WHERE id = ?`, sectionId).changes;
   });
   touchLecture(row.lecture_id);
   revalidatePath(`/app/teacher/lectures/${row.lecture_id}`);
-  redirect(`/app/teacher/lectures/${row.lecture_id}?saved=1`);
+  redirect(`/app/teacher/lectures/${row.lecture_id}?${savedParam(wrote)}`);
 }
 
 export async function toggleLecturePublishAction(formData: FormData) {
@@ -408,10 +409,10 @@ export async function deleteItemAction(formData: FormData) {
   if (!item) return;
   assertCourseManager(user, courseOrThrow(item.course_id), "content");
   run(`DELETE FROM lecture_nodes WHERE lecture_id = ? AND content_item_id = ?`, item.lecture_id, itemId);
-  run(`DELETE FROM content_items WHERE id = ?`, itemId);
+  const wrote = run(`DELETE FROM content_items WHERE id = ?`, itemId).changes;
   touchLecture(item.lecture_id);
   revalidatePath(`/app/teacher/lectures/${item.lecture_id}`);
-  redirect(`/app/teacher/lectures/${item.lecture_id}?saved=1`);
+  redirect(`/app/teacher/lectures/${item.lecture_id}?${savedParam(wrote)}`);
 }
 
 export async function setUnlockRuleAction(formData: FormData) {
