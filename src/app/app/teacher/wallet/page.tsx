@@ -18,7 +18,14 @@ export default async function TeacherWallet() {
 
   return (
     <div className="page">
-      <PageHead title="فلوسي" sub="مبيعاتك، عمولة المنصة، والمستحق ليك — وطرق الدفع اللي بتستلم عليها." />
+      <PageHead title="فلوسي" sub="فلوس المحفظة اللي عدّت من المنصة: مبيعات، تحويلات، والمستحق — أما الأرباح والمصروفات بالتفصيل ففي صفحة «أرباحي»." />
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <div className="row between wrap gap-8">
+          <span className="small muted">الصفحة دي بتعرض حركة المحفظة فقط. الحساب الكامل (إيراد المبيعات − العمولة − الاشتراكات والباقات) في صفحة «أرباحي».</span>
+          <a className="btn btn-outline btn-sm" href="/app/teacher/finance">افتح أرباحي</a>
+        </div>
+      </div>
 
       <div className="grid-kpi" style={{ marginBottom: 14 }}>
         <div className="stat-tile"><div className="st-label">مبيعات المحفظة</div><div className="st-value"><Price cents={led.credit} /></div></div>
