@@ -65,13 +65,17 @@ export default async function AttemptsPage({ params, searchParams }: { params: P
                 <div className="row between"><span className="small strong">{a.full_name}</span><span className="xs muted">المحاولة {ar(a.attempt_no ?? 0)}</span></div>
                 {manualQuestions.map((q) => {
                   const ans = get<any>(`SELECT * FROM student_answers WHERE attempt_id = ? AND question_id = ?`, a.id, q.id);
+                  const extra = get<any>(`SELECT COUNT(*) AS c FROM student_answer_images WHERE attempt_id = ? AND question_id = ?`, a.id, q.id)?.c ?? 0;
                   return (
                     <form key={q.id} action={manualGradeAction} className="row gap-6 wrap" style={{ alignItems: "end" }}>
                       <input type="hidden" name="attemptId" value={a.id} />
                       <input type="hidden" name="questionId" value={q.id} />
                       <span className="small strong">سؤال {ar(q.position)}</span>
                       {ans?.answer_asset_id ? (
-                        <ImagePreview src={`/api/files/${ans.answer_asset_id}`} />
+                        <span className="row gap-6" style={{ alignItems: "center" }}>
+                          <ImagePreview src={`/api/files/${ans.answer_asset_id}`} />
+                          {Number(extra) > 1 ? <a className="xs link-quiet" href={`/app/teacher/assessments/${id}/attempts/${a.id}`}>+{ar(Number(extra) - 1)} صورة</a> : null}
+                        </span>
                       ) : (
                         <span className="xs muted">الطالب مرفعش صورة</span>
                       )}

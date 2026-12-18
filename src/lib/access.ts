@@ -178,7 +178,13 @@ export function canAccessAsset(user: SessionUser | null, asset: AssetRow | undef
       `SELECT a.course_id FROM student_answers sa
          JOIN assessment_attempts at ON at.id = sa.attempt_id
          JOIN assessments a ON a.id = at.assessment_id
-        WHERE sa.answer_asset_id = ? LIMIT 1`, asset.id
+        WHERE sa.answer_asset_id = ?
+        UNION
+       SELECT a.course_id FROM student_answer_images si
+         JOIN assessment_attempts at ON at.id = si.attempt_id
+         JOIN assessments a ON a.id = at.assessment_id
+        WHERE si.asset_id = ?
+        LIMIT 1`, asset.id, asset.id
     );
     if (ans?.course_id) {
       const c = getCourseRow(ans.course_id);

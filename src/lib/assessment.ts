@@ -271,6 +271,15 @@ export function startAttempt(studentId: string, assessmentId: string) {
 }
 
 /** رفع صورة إجابة سؤال مقالي: الملف في التخزين، والسطر في student_answers. */
+/** كل صور إجابة سؤال، بترتيب الرفع. */
+export function answerImagesOf(attemptId: string, questionId: string) {
+  try {
+    return all<any>(
+      `SELECT asset_id, position FROM student_answer_images
+        WHERE attempt_id = ? AND question_id = ? ORDER BY position`, attemptId, questionId);
+  } catch { return []; }
+}
+
 export function saveAnswerImage(attemptId: string, studentId: string, questionId: string, buf: Buffer, originalName?: string) {
   const attempt = get<any>(`SELECT * FROM assessment_attempts WHERE id = ? AND student_user_id = ?`, attemptId, studentId);
   if (!attempt) throw new Error("المحاولة غير موجودة.");
@@ -283,14 +292,20 @@ export function saveAnswerImage(attemptId: string, studentId: string, questionId
   const courseId = get<any>(`SELECT a.course_id FROM assessments a JOIN assessment_attempts at ON at.assessment_id = a.id WHERE at.id = ?`, attemptId)?.course_id ?? null;
   const asset = saveBuffer(buf, { ownerId: studentId, policy: "course", courseId, originalName });
   if (asset.kind !== "image") throw new Error("الملف لازم يكون صورة.");
-  const existing = get<any>(`SELECT id FROM student_answers WHERE attempt_id = ? AND question_id = ?`, attemptId, questionId);
+  // مفيش حد لعدد الصور: كل صورة بتتسجل بترتيبها، وأول صورة بتتحفظ كمان في
+  // answer_asset_id عشان التصحيح والوصول القديم يفضلوا شغالين.
+  const last = get<any>(`SELECT COALESCE(MAX(position), 0) AS p FROM student_answer_images WHERE attempt_id = ? AND question_id = ?`, attemptId, questionId);
+  const position = Number(last?.p ?? 0) + 1;
+  run(`INSERT INTO student_answer_images (id, attempt_id, question_id, asset_id, position, created_at) VALUES (?,?,?,?,?,?)`,
+    id("simg"), attemptId, questionId, asset.id, position, nowIso());
+  const existing = get<any>(`SELECT id, answer_asset_id FROM student_answers WHERE attempt_id = ? AND question_id = ?`, attemptId, questionId);
   if (existing) {
-    run(`UPDATE student_answers SET answer_asset_id = ?, updated_at = ? WHERE id = ?`, asset.id, nowIso(), existing.id);
+    run(`UPDATE student_answers SET answer_asset_id = COALESCE(answer_asset_id, ?), updated_at = ? WHERE id = ?`, asset.id, nowIso(), existing.id);
   } else {
     run(`INSERT INTO student_answers (id, attempt_id, question_id, selected_json, answer_asset_id, updated_at) VALUES (?,?,?,?,?,?)`,
       id("ans"), attemptId, questionId, "[]", asset.id, nowIso());
   }
-  return { ok: true as const, assetId: asset.id };
+  return { ok: true as const, assetId: asset.id, position };
 }
 
 export function saveAnswer(attemptId: string, studentId: string, questionId: string, selected: string[]) {
@@ -413,7 +428,7 @@ export function attemptDetail(attemptId: string) {
     const ans = answers.find((a) => a.question_id === q.id);
     let selected: string[] = [];
     try { selected = JSON.parse(ans?.selected_json ?? "[]"); } catch { selected = []; }
-    return { ...q, shown_no: idx + 1, pages: questionPages(q.id), selected, is_correct: ans?.is_correct ?? null, awarded_points: ans?.awarded_points ?? null, answer_asset_id: ans?.answer_asset_id ?? null };
+    return { ...q, shown_no: idx + 1, pages: questionPages(q.id), selected, is_correct: ans?.is_correct ?? null, awarded_points: ans?.awarded_points ?? null, answer_asset_id: ans?.answer_asset_id ?? null, answer_images: answerImagesOf(attemptId, q.id) };
   });
   // درجات التصحيح اليدوي لكل سؤال — بتتعرض في صفحة النتيجة جوه نفس الصفحة.
   const manualGrades = all<any>(

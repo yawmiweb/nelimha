@@ -1,0 +1,15 @@
+import { chromium } from "playwright";
+const base = "http://127.0.0.1:3999";
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
+const p = await ctx.newPage();
+await p.goto(base + "/login", { waitUntil: "load" });
+await p.fill("input[name=identifier]", "01000000002");
+await p.fill("input[name=password]", "Nelimha!2026");
+await p.locator("button[type=submit]").first().click();
+await p.waitForTimeout(3500);
+const resp = await p.goto(base + "/app/student/attempts/att_multi_test", { waitUntil: "load" });
+console.log("status", resp.status(), "url", p.url());
+const txt = await p.evaluate(() => document.body.innerText.replace(/\n{2,}/g, "\n").slice(0, 700));
+console.log(txt);
+await b.close();

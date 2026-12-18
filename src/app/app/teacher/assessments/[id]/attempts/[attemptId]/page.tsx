@@ -45,9 +45,19 @@ export default async function TeacherAttempt({ params }: { params: Promise<{ id:
               </div>
               <p className="small" style={{ margin: 0 }}>{q.stem}</p>
               <div className="xs muted">إجابة الطالب: <span className="strong">{picked}</span></div>
-              {ans?.answer_asset_id ? (
-                <a href={`/api/files/${ans.answer_asset_id}`} target="_blank" rel="noopener" className="btn btn-outline btn-sm" style={{ alignSelf: "flex-start" }}>عرض صورة الإجابة</a>
-              ) : null}
+              {(() => {
+                const imgs = (q as any).answer_images?.length ? (q as any).answer_images : (ans?.answer_asset_id ? [{ asset_id: ans.answer_asset_id, position: 1 }] : []);
+                if (!imgs.length) return null;
+                return (
+                  <div className="row gap-6 wrap" style={{ alignSelf: "flex-start" }}>
+                    {imgs.map((im: any) => (
+                      <a key={im.asset_id} href={`/api/files/${im.asset_id}`} target="_blank" rel="noopener" className="btn btn-outline btn-sm">
+                        صورة {ar(im.position)}
+                      </a>
+                    ))}
+                  </div>
+                );
+              })()}
               {q.correct_key ? <div className="xs muted">الإجابة الصحيحة: <span className="strong">{keyAr(String(q.correct_key))}</span></div> : null}
             </div>
           );

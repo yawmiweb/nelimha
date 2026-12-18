@@ -190,6 +190,12 @@ function ensureColumns() {
       PRIMARY KEY (user_id, course_id))`, params: [] }]); } catch {}
   // صورة إجابة السؤال المقالي: الملف في التخزين والسطر في student_answers.
   addColumn("student_answers", "answer_asset_id", "TEXT");
+  // صور إجابة متعددة للسؤال المقالي: صف لكل صورة بترتيب الرفع (position).
+  // answer_asset_id بيفضل موجود كأول صورة، للتوافق مع التصحيح القديم.
+  try { runSql(`CREATE TABLE IF NOT EXISTS student_answer_images (
+      id TEXT PRIMARY KEY, attempt_id TEXT NOT NULL, question_id TEXT NOT NULL,
+      asset_id TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL)`); } catch {}
+  try { runSql(`CREATE INDEX IF NOT EXISTS idx_saimages_q ON student_answer_images(attempt_id, question_id, position)`); } catch {}
   try { pipeline([{ sql: "CREATE TABLE IF NOT EXISTS password_reset_requests (id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id) ON DELETE CASCADE, identifier TEXT NOT NULL, channel TEXT NOT NULL DEFAULT 'support', status TEXT NOT NULL DEFAULT 'open', handled_by TEXT REFERENCES users(id), handled_at TEXT, note TEXT, created_at TEXT NOT NULL)", params: [] }]); } catch {}
   try { pipeline([{ sql: "CREATE TABLE IF NOT EXISTS media_blobs (asset_id TEXT PRIMARY KEY, data BLOB NOT NULL)", params: [] }]); } catch {}
   try { pipeline([{ sql: `CREATE TABLE IF NOT EXISTS content_nodes (
