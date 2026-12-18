@@ -159,7 +159,8 @@ export function applyBasePrice(planId: string, cents: number, adminId: string) {
 export function basePriceRows() {
   try {
     return all<any>(
-      `SELECT id, name_ar, feature_key, base_price_cents, base_updated_at, cost_cents, base_fallback_cents FROM plans ORDER BY plan_kind, name_ar`
+      `SELECT id, name_ar, feature_key, base_price_cents, base_updated_at, cost_cents, base_fallback_cents
+         FROM plans WHERE plan_kind <> 'teacher' ORDER BY plan_kind, name_ar`
     );
   } catch { return []; }
 }
