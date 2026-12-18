@@ -1,3 +1,4 @@
+import { canReachTeacher } from "@/lib/support";
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -152,6 +153,10 @@ export async function createTicketAction(formData: FormData) {
     scopeId = String(formData.get("scopeId") ?? "") || null;
   }
   if (scope !== "platform" && !scopeId) redirect(`/app/support?error=${encodeURIComponent("التذكرة محتاجة كورس أو مدرس محدد")}`);
+  // مفيش تذكرة لمدرس مش مرتبط بيك (طالب مشترك أو ولي أمر طالب مشترك).
+  if (scope === "teacher" && scopeId && !canReachTeacher(user.id, scopeId)) {
+    redirect(`/app/support?error=${encodeURIComponent("المدرس ده مش مرتبط بحسابك")}`);
+  }
   const category = String(formData.get("category") ?? "عام");
   const subject = String(formData.get("subject") ?? "").trim();
   const body = String(formData.get("body") ?? "").trim();

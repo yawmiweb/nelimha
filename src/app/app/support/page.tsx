@@ -8,7 +8,7 @@ import { createTicketAction } from "@/app/app/student/actions";
 import { fmtRelative, ar } from "@/lib/format";
 import { LifeBuoy, Paperclip } from "lucide-react";
 import { StyledSelect } from "@/components/StyledSelect";
-import { unreadMap } from "@/lib/support";
+import { relatedTeachers, unreadMap } from "@/lib/support";
 
 export const dynamic = "force-dynamic";
 
@@ -28,11 +28,8 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
       ORDER BY COALESCE(last_at, t.updated_at) DESC`, user.id
   );
   const unread = unreadMap(user.id);
-  const teacherScopes = all<any>(
-    `SELECT c.teacher_user_id, tp.display_name FROM enrollments e
-     JOIN courses c ON c.id = e.course_id JOIN teacher_profiles tp ON tp.user_id = c.teacher_user_id
-     WHERE e.student_user_id = ? AND e.status = 'active' GROUP BY c.teacher_user_id`, user.id
-  );
+  // المدرسون المتاحين: كورسات الطالب نفسه، وكورسات أبنائه لو هو ولي أمر.
+  const teacherScopes = relatedTeachers(user.id);
   // العدّاد يعدّ اللي ظاهر في القائمة بس — تذكرة مقفولة مش بتظهر ومش بتتحسب.
   const totalUnread = tickets.reduce((a: number, t: any) => a + (unread[t.id] ?? 0), 0);
 

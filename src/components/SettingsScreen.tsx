@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireUser } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { optinFor } from "@/lib/whatsapp-store";
-import { fmtDate } from "@/lib/format";
+import { fmtDate, plainGrade } from "@/lib/format";
 import { saveMyPrefsAction, setThemeAction, saveProfileAction, savePrivacyAction, endSessionAction } from "@/app/app/settings/actions";
 import { currentSessionInfo, deviceLabel } from "@/lib/session-info";
 import { setOptinAction } from "@/app/app/whatsapp/actions";
@@ -101,7 +101,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
                   <span className="label">الصف</span>
                   <select className="input" name="grade_level_id" defaultValue={profile?.grade_level_id ?? ""}>
                     <option value="">اختار الصف</option>
-                    {grades.map((g) => <option key={g.id} value={g.id}>{g.name_ar}</option>)}
+                    {grades.map((g) => <option key={g.id} value={g.id}>{plainGrade(g.name_ar)}</option>)}
                   </select>
                   <span className="hint">لازم الصف يكون تابع للنظام المختار، والنظام مش بيتغيّر من غير تحقق.</span>
                 </label>

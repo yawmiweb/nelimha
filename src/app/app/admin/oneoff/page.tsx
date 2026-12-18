@@ -2,7 +2,7 @@ import { PageHead, SectionCard, Alert } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
-import { ar } from "@/lib/format";
+import { ar, plainGrade } from "@/lib/format";
 import { resetUnlockGatesAction, fixCatalogAction, seedDemoConversationAction, removeTestSubjectAction, deleteDemoConversationsAction, fixStagesAction, fixGradeMapAction, addStudentProfileColumnsAction, addTeacherProfileExtrasAction } from "./actions";
 import { catalogFixPreview, REQUIRED_SUBJECTS } from "@/lib/catalog-fix";
 
@@ -299,7 +299,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
               <tr key={c.id}>
                 <td>{c.title}</td>
                 <td>{c.status}</td>
-                <td>{c.grade_name ?? "—"}</td>
+                <td>{plainGrade(c.grade_name) || "—"}</td>
                 <td>{ar(Number(c.enrolled ?? 0))}</td>
                 <td className="xs">{c.id}</td>
               </tr>
@@ -317,7 +317,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
                 <td>{u.full_name}</td>
                 <td>{u.phone}</td>
                 <td>{u.roles ?? "—"}</td>
-                <td>{u.grade_name ?? "—"}</td>
+                <td>{plainGrade(u.grade_name) || "—"}</td>
                 <td>{u.branch_name ?? "—"}</td>
                 <td>{u.pstatus ?? "—"}</td>
                 <td className="xs">{u.id}</td>

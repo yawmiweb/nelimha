@@ -5,7 +5,7 @@ import { all } from "@/lib/db";
 import { branches, grades, subjects, systems } from "@/lib/catalog";
 import { addSubjectAction } from "../actions";
 import { StyledSelect } from "@/components/StyledSelect";
-import { ar } from "@/lib/format";
+import { ar, plainGrade } from "@/lib/format";
 
 export default async function CatalogPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
@@ -57,7 +57,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
             <div className="card-body stack gap-4">
               {brn.map((b) => (
                 <div key={b.id} className="row between small">
-                  <span>{b.system_name} — {b.grade_name}</span>
+                  <span>{b.system_name} — {plainGrade(b.grade_name)}</span>
                   <span className="badge">{b.name_ar}</span>
                 </div>
               ))}

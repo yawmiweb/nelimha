@@ -120,3 +120,27 @@ export function unreadMap(userId: string): Record<string, number> {
   for (const r of rows) out[String(r.ticket_id)] = Number(r.c ?? 0);
   return out;
 }
+
+/**
+ * المدرسون اللي يحق للمستخدم يفتح معاهم محادثة دعم: الطالب اللي مشترك في كورساتهم،
+ * أو ولي الأمر المرتبط بطالب مشترك. مفيش مدرس تاني.
+ */
+export function relatedTeachers(userId: string): { teacher_user_id: string; display_name: string }[] {
+  return all<any>(
+    `SELECT c.teacher_user_id, tp.display_name FROM enrollments e
+       JOIN courses c ON c.id = e.course_id JOIN teacher_profiles tp ON tp.user_id = c.teacher_user_id
+      WHERE e.student_user_id = ? AND e.status = 'active'
+      GROUP BY c.teacher_user_id
+     UNION
+     SELECT c.teacher_user_id, tp.display_name FROM parent_student_links l
+       JOIN enrollments e ON e.student_user_id = l.student_user_id AND e.status = 'active'
+       JOIN courses c ON c.id = e.course_id JOIN teacher_profiles tp ON tp.user_id = c.teacher_user_id
+      WHERE l.parent_user_id = ? AND l.status = 'active'
+      GROUP BY c.teacher_user_id`,
+    userId, userId
+  );
+}
+
+export function canReachTeacher(userId: string, teacherUserId: string): boolean {
+  return relatedTeachers(userId).some((t) => t.teacher_user_id === teacherUserId);
+}

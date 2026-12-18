@@ -26,6 +26,11 @@ const UNIT_ONE = /unitOne:\s*"/;
 // 7) ممنوع رقم من متغير ملزوق باسم مفرد عربي جوه JSX: «{n} طالب»، «{n}</b> امتحان».
 //    دي اللي عدّت من كل الحروسات قبل كده لأنها مش بتمر من count() أصلاً.
 const JSX_NUM_SINGULAR = /\{[a-zA-Z_][a-zA-Z0-9_.\[\]]*\}(?:<\/b>)?[ \u00A0]{0,2}(?:طلب|رسالة|كورس|محاضرة|امتحان|واجب|درس|طالب|مدرس|سؤال|يوم|دقيقة|ساعة|كتاب|ملف|درجة|نقطة|قسم|عنصر|إشعار|صفحة|مستخدم|كلمة|رابط)(?![\u0621-\u064A])/;
+// 8) ممنوع عرض اسم الصف الخام — «الصف الثالث الثانوي (الثانوية العامة)».
+//    الاسم بيتعرض عبر plainGrade() (أو shortGrade() في الكروت) عشان القوس ما يتكررش.
+const RAW_GRADE_JSX = /\{[^{}]*\b(?:grade_name|gradeName)\b[^{}]*\}/;
+const GRADE_OPTION = /\{[a-zA-Z_][a-zA-Z0-9_.]*\.name_ar\}/;
+const GRADE_PAREN = /\((?:الثانوية العامة|الثانوية الأزهرية)\)/;
 const BARE_PLURAL_LABEL = /label=\{?"(?:تذاكر|كورسات|طلاب|واجبات|رسائل|طلبات|مستخدمون|مستخدمين|دروس|اشتراكات|محاضرات|تقييمات|شارات|نقاط)(?=["\s])/;
 
 function walk(dir, out = []) {
@@ -49,6 +54,8 @@ for (const file of walk(ROOT)) {
     if (!ALLOW.has(rel) && ONE_SINGULAR.test(line)) problems.push(`${rel}:${i + 1} «1» قبل اسم مفرد: استخدم countPhrase()`);
     if (!ALLOW.has(rel) && BARE_PLURAL_LABEL.test(line)) problems.push(`${rel}:${i + 1} لابل جمع ثابت: استخدم agree()`);
     if (!ALLOW.has(rel) && JSX_NUM_SINGULAR.test(line)) problems.push(`${rel}:${i + 1} رقم ملزوق باسم مفرد: استخدم countN()`);
+    if (!ALLOW.has(rel) && !/plainGrade|shortGrade/.test(line) && RAW_GRADE_JSX.test(line)) problems.push(`${rel}:${i + 1} اسم صف خام: استخدم plainGrade()`);
+    if (!ALLOW.has(rel) && /\b(grades|gradeList|gradeOptions|gradeRows)\b/.test(line) && !/plainGrade|shortGrade/.test(line) && GRADE_OPTION.test(line)) problems.push(`${rel}:${i + 1} اسم صف خام في قائمة: استخدم plainGrade()`);
     if (COUNT_LINE.test(line) && !UNIT_ONE.test(line)) problems.push(`${rel}:${i + 1} عدّ من غير صيغة الواحد (unitOne): «1 طلب» مش «طلب واحد»`);
   });
 }
@@ -69,6 +76,20 @@ const CASES7 = [
 for (const [sample, shouldMatch, name] of CASES7) {
   if (JSX_NUM_SINGULAR.test(sample) !== shouldMatch) {
     console.error(`اختبار الحارس فشل (7): ${name} — ${sample}`);
+    process.exit(1);
+  }
+}
+const CASES8 = [
+  ['<span>{b.system_name} — {b.grade_name}</span>', true, "صف خام في JSX"],
+  ['<td>{plainGrade(c.grade_name) || "—"}</td>', false, "plainGrade آمن"],
+  ['{grades.map((g) => <option key={g.id} value={g.id}>{g.name_ar}</option>)}', true, "صف خام في قائمة"],
+  ['{subjects.map((s) => <option key={s.id}>{s.name_ar}</option>)}', false, "مادة مش صف"],
+];
+for (const [sample, shouldMatch, name] of CASES8) {
+  const hit = (!/plainGrade|shortGrade/.test(sample) && RAW_GRADE_JSX.test(sample)) ||
+              (/\b(grades|gradeList|gradeOptions|gradeRows)\b/.test(sample) && !/plainGrade|shortGrade/.test(sample) && GRADE_OPTION.test(sample));
+  if (hit !== shouldMatch) {
+    console.error(`اختبار الحارس فشل (8): ${name} — ${sample}`);
     process.exit(1);
   }
 }

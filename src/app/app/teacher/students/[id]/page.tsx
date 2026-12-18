@@ -4,7 +4,7 @@ import { Empty, PageHead, Pct, Progress, SectionCard, StatusBadge } from "@/comp
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { courseProgress } from "@/lib/student";
-import { ar, fmtDate, fmtDateTime, money, pct } from "@/lib/format";
+import { ar, fmtDate, fmtDateTime, money, pct, plainGrade } from "@/lib/format";
 import { AccountId } from "@/components/AccountId";
 import { idOf } from "@/lib/account-id";
 import { UserRound } from "lucide-react";
@@ -80,7 +80,7 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
   const facts: { label: string; value: string }[] = [
     { label: "الموبايل", value: canContact ? (student.phone ?? "—") : hiddenPhone },
     { label: "النظام", value: student.system_name ?? "—" },
-    { label: "الصف", value: student.grade_name ?? "—" },
+    { label: "الصف", value: plainGrade(student.grade_name) || "—" },
     { label: "الشعبة", value: student.branch_name ?? "—" },
     { label: "المحافظة", value: student.governorate ?? "—" },
     { label: "موبايل ولي الأمر", value: canContact ? (student.guardian_phone ?? "—") : hiddenPhone },

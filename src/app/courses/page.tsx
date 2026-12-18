@@ -5,7 +5,7 @@ import { publishedCourses, systems, grades, subjects } from "@/lib/catalog";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { PlatformCover } from "@/components/PlatformCover";
-import { countN } from "@/lib/format";
+import { countN , plainGrade } from "@/lib/format";
 
 export const metadata = { title: "الكورسات | نِلِمّها" };
 
@@ -52,7 +52,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
           <span className="d-chip-sep" aria-hidden />
           <Link className={`chip ${!sp.grade ? "chip-on" : ""}`} href={href({ grade: undefined })}>كل الصفوف</Link>
           {gradeList.map((g: any) => (
-            <Link key={g.id} className={`chip ${sp.grade === g.id ? "chip-on" : ""}`} href={href({ grade: g.id })}>{g.name_ar}</Link>
+            <Link key={g.id} className={`chip ${sp.grade === g.id ? "chip-on" : ""}`} href={href({ grade: g.id })}>{plainGrade(g.name_ar)}</Link>
           ))}
           <span className="d-chip-sep" aria-hidden />
           <Link className={`chip ${!sp.subject ? "chip-on" : ""}`} href={href({ subject: undefined })}>كل المواد</Link>

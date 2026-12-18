@@ -1,6 +1,7 @@
 import { ANNOUNCEMENT_STYLES, FREQ_OPTIONS, ROLE_KEYS } from "@/lib/announcements";
 import { createAnnouncementAction, toggleAnnouncementAction, deleteAnnouncementAction } from "@/app/app/announcements/actions";
 import { SubmitButton } from "@/components/SubmitButton";
+import { plainGrade } from "@/lib/format";
 
 export interface ComposerCourse { id: string; title: string }
 
@@ -80,7 +81,7 @@ export function AnnouncementComposer({
                 </div>
                 <div className="ann-chips">
                   {grades.slice(0, 9).map((g) => (
-                    <label key={g.id} className="ann-chip"><input type="checkbox" name="grade" value={g.id} /><span>{g.name_ar}</span></label>
+                    <label key={g.id} className="ann-chip"><input type="checkbox" name="grade" value={g.id} /><span>{plainGrade(g.name_ar)}</span></label>
                   ))}
                 </div>
               </div>

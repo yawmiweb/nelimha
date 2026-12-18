@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { Select } from "./Select";
 import { kashida } from "@/lib/kashida";
+import { plainGrade } from "@/lib/format";
 
 export type SystemRow = { id: string; name_ar: string };
 export type GradeRow = { id: string; system_id: string; name_ar: string };
@@ -34,7 +35,7 @@ export function AcademicFields({
   const [subjectId, setSubjectId] = useState(defaults?.subjectId ?? "");
 
   const gradeOptions = useMemo(
-    () => grades.filter((g) => g.system_id === systemId).map((g) => ({ value: g.id, label: g.name_ar })),
+    () => grades.filter((g) => g.system_id === systemId).map((g) => ({ value: g.id, label: plainGrade(g.name_ar) })),
     [grades, systemId]
   );
   const branchOptions = useMemo(
