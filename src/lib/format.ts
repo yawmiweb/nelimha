@@ -255,6 +255,7 @@ const KEY_LETTERS = ["a", "b", "c", "d", "e", "f"];
 const KEY_ARABIC = ["أ", "ب", "ج", "د", "هـ", "و"];
 export function keyAr(key: string | null | undefined): string {
   const k = String(key ?? "").trim().toLowerCase();
+  if (k === "manual") return "تصحيح يدوي";
   const i = KEY_LETTERS.indexOf(k);
   if (i >= 0) return KEY_ARABIC[i];
   // مفتاح ممكن يكون حرف كبير أو رقم
