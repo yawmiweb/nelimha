@@ -3405,3 +3405,8 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .prog-inline > .xs { flex: 0 0 auto; min-width: 38px; text-align: start; }
 .prog-inline > .progress { flex: 1 1 auto; }
 .prog-inline .progress { background: var(--line-2); box-shadow: inset 0 0 0 1px rgba(31,27,22,.06); }
+
+/* v52 — شارة العدد في القائمة الجانبية جنب النص، مش على الطرف التاني */
+.rail-item .count { margin-inline-start: 8px; margin-inline-end: 0; }
+/* v53 — لابل كارت الرقم أوضح: التاء في «كورساتي» كانت بتتلم في المقاس الصغير */
+.stat-tile .st-label { font-size: 15px; font-weight: 800; line-height: 1.5; color: var(--ink-2); }

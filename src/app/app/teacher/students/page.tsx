@@ -127,7 +127,7 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
           <table className="table">
             {courseFilter === "all" ? (
               <>
-                <thead><tr><th>الطالب</th><th>الـID</th><th>الهاتف</th><th>الكورسات</th><th>التقييمات</th><th>المتوسط</th><th>التقدم</th></tr></thead>
+                <thead><tr><th>الطالب</th><th>كود الطالب</th><th>الهاتف</th><th>الكورسات</th><th>التقييمات</th><th>المتوسط</th><th>التقدم</th></tr></thead>
                 <tbody>
                   {grouped.map((g) => (
                     <tr key={g.id}>
@@ -149,7 +149,7 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
               </>
             ) : (
               <>
-                <thead><tr><th>الطالب</th><th>الـID</th><th>الهاتف</th><th>الاشتراك في</th><th>الاشتراك</th><th>التقييمات</th><th>المتوسط</th><th>التقدم</th></tr></thead>
+                <thead><tr><th>الطالب</th><th>كود الطالب</th><th>الهاتف</th><th>الاشتراك في</th><th>الاشتراك</th><th>التقييمات</th><th>المتوسط</th><th>التقدم</th></tr></thead>
                 <tbody>
                   {filtered.map((r) => {
                     const p = courseProgress(r.id, r.course_id);

@@ -80,7 +80,7 @@ export default async function TeacherHome() {
       <PageHead
         title={`أهلًا ${profile?.display_name ?? user.full_name}`}
         sub={profile?.status === "approved" ? "حساب معتمد — يمكنك نشر الكورسات" : "حسابك غير معتمد بعد — لا يمكن نشر كورسات"}
-        actions={<><Link href="/app/teacher/stats" className="btn btn-ghost btn-sm">الإحصائيات</Link><Link href="/app/teacher/courses" className="btn btn-primary btn-sm">إدارة الكورسات</Link></>}
+        actions={<><Link href="/app/teacher/stats" className="btn btn-outline btn-sm">الإحصائيات</Link><Link href="/app/teacher/courses" className="btn btn-outline btn-sm">إدارة الكورسات</Link></>}
       />
       {profile && profile.status !== "approved" ? (
         <div className="alert alert-warn">
@@ -91,7 +91,7 @@ export default async function TeacherHome() {
 
       <div className="grid-kpi">
         <StatTile href="/app/teacher/courses" label="كورساتي" value={courses.length} icon={<BookOpen size={17} />} hint={`${count(published, { one: "كورس منشور", two: "كورسان منشوران", few: "كورسات منشورة", many: "كورسًا منشورًا", unitOne: "كورس واحد منشور" })}${courses.length - published ? ` · ${count(courses.length - published, { one: "مسودة", two: "مسودتان", few: "مسودات", many: "مسودة", unitOne: "مسودة واحدة" })}` : ""}`} />
-        <StatTile href="/app/teacher/students?seg=all" label={agree(students, { one: "طالب مشترك", two: "طالبان مشتركان", few: "طلاب مشتركون", many: "طالبًا مشتركًا" })} value={students} icon={<Users size={17} />} hint={`على ${countN(courses.length, "course")}`} />
+        <StatTile href="/app/teacher/students?seg=all" label={agree(students, { one: "طالب مشترك", two: "طالبان مشتركان", few: "طلاب مشتركون", many: "طالبًا مشتركًا" })} value={students} icon={<Users size={17} />} hint={courses.length === 2 ? "على كورسين" : `على ${countN(courses.length, "course")}`} />
         <StatTile href="/app/teacher/orders" label={agree(pendingOrders.length, { one: "طلب يحتاج مراجعة", two: "طلبان يحتاجان مراجعة", few: "طلبات تحتاج مراجعة", many: "طلبًا يحتاج مراجعة" })} value={pendingOrders.length} icon={<Wallet size={17} />} hint="اشتراكات بانتظار التأكيد" />
         <StatTile href="/app/teacher/orders?status=confirmed" label="إجمالي المؤكد" value={money(revenue)} icon={<ClipboardCheck size={17} />} hint={`${money(revenue7)} في آخر 7 أيام`} />
       </div>
