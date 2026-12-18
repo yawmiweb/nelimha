@@ -283,6 +283,16 @@ export async function signupAction(formData: FormData) {
         if (gp && gp !== phone) {
           const existingParent = get<any>(`SELECT id FROM users WHERE phone = ?`, gp);
           const parentId = existingParent?.id ?? id("usr");
+          if (existingParent) {
+            // الرقم موجود بالفعل: بنتأكد إنه عليه دور ولي أمر — ممكن يكون حساب
+            // قديم أو حساب دور تاني، ومينفعش نربط حد كولي أمر من غير الدور.
+            const hasRole = get<any>(`SELECT 1 AS x FROM user_roles WHERE user_id = ? AND role = 'parent'`, parentId);
+            if (!hasRole) {
+              run(`INSERT INTO user_roles (user_id, role, scope_type, scope_id, granted_at) VALUES (?,?, 'global', NULL, ?)`,
+                parentId, "parent", nowIso());
+              run(`INSERT INTO parent_profiles (user_id, relation) VALUES (?,?) ON CONFLICT(user_id) DO NOTHING`, parentId, "ولي أمر");
+            }
+          }
           if (!existingParent) {
             run(`INSERT INTO users (id, phone, full_name, password_hash, status, created_at) VALUES (?,?,?,?,?,?)`,
               parentId, gp, `ولي أمر ${fullName}`,
