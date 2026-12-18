@@ -3,7 +3,8 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { ar, fmtDate, poundsText } from "@/lib/format";
 import { FEATURE_HINTS, FEATURE_LABELS, currentStorage, freeAllowance, gbText, listStoragePlans, storagePercent, teacherDues, usageByCourse } from "@/lib/storage";
-import { requestStorageAction } from "./actions";
+import { requestSearchPriorityAction, requestStorageAction } from "./actions";
+import { teacherKeywords } from "@/lib/search-visibility";
 
 function egp(cents: number) {
   const pounds = Math.round((cents ?? 0) / 100);
@@ -19,6 +20,7 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
   const usage = usageByCourse(user.id);
   const usedNow = usage.reduce((a: number, u: any) => a + Number(u.bytes ?? 0), 0);
   const freeBytes = freeAllowance().gb * 1024 * 1024 * 1024;
+  const search = teacherKeywords(user.id);
   const pct = current ? storagePercent(current.quota_bytes, current.used_bytes) : 0;
 
   return (
@@ -74,6 +76,36 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
         </div>
       ) : null}
 
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <div className="row between wrap gap-8">
+          <span className="strong">أولوية الظهور في البحث</span>
+          <span className={`badge ${search?.status === "active" ? "badge-success" : ""}`}>
+            {search?.status === "active" ? "مفعّلة" : search?.status === "pending" ? "مستنية موافقة الإدارة" : search?.status === "rejected" ? "مرفوضة" : "مش مفعّلة"}
+          </span>
+        </div>
+        <p className="small muted" style={{ marginTop: 6 }}>
+          اختار اسم مستخدم إنجليزي وكلمات بحث عربي. المشترك بيظهر الأول في البحث، وباسمه لوحده يوصل ليه الطالب مباشرة.
+        </p>
+        {search?.status === "active" ? (
+          <div className="form-grid" style={{ marginTop: 8, gridTemplateColumns: "repeat(2, minmax(0,1fr))" }}>
+            <div className="soft-panel"><div className="xs muted">اسم المستخدم</div><div className="strong" dir="ltr">{search.username}</div></div>
+            <div className="soft-panel"><div className="xs muted">كلمات البحث</div><div className="strong">{search.keywords}</div></div>
+          </div>
+        ) : (
+          <form action={requestSearchPriorityAction} className="stack gap-8" style={{ marginTop: 8 }}>
+            <div className="form-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0,1fr))" }}>
+              <label className="field"><span className="label">اسم المستخدم (إنجليزي)</span>
+                <input className="input" name="username" dir="ltr" defaultValue={search?.username ?? ""} placeholder="ahmed-math" required />
+              </label>
+              <label className="field"><span className="label">كلمات البحث (عربي، مفصولة بفاصلة)</span>
+                <input className="input" name="keywords" defaultValue={search?.keywords ?? ""} placeholder="محمود الشريف، تفاضل" required />
+              </label>
+            </div>
+            <SubmitButton className="btn btn-primary">{search?.status === "pending" ? "حدّث الطلب" : "اطلب أولوية الظهور"}</SubmitButton>
+          </form>
+        )}
+      </div>
+
       <div className="row between wrap gap-8" style={{ marginBottom: 6 }}><span className="strong">خطط التشغيل</span></div>
       <div className="grid-2" style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
         {plans.length === 0 ? (
@@ -87,7 +119,7 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
             <ul className="small" style={{ margin: 0, paddingInlineStart: 18, lineHeight: 1.9 }}>
               <li>{ar(p.storage_gb)} جيجا مساحة</li>
               <li>{ar(p.months)} شهور</li>
-              {p.domain_included ? <li>دومين خاص</li> : null}
+              {p.domain_included ? <li>أولوية الظهور في البحث</li> : null}
               {p.name_included ? <li>اسم مخصص يظهر في البحث</li> : null}
               {p.whatsapp_messages ? <li>{ar(p.whatsapp_messages)} رسالة واتساب</li> : null}
             </ul>

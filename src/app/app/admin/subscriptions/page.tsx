@@ -82,7 +82,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
             <div className="field">
               <span className="label">إضافات</span>
               <div className="row gap-12 wrap" style={{ minHeight: "var(--ctl-md)", alignItems: "center" }}>
-                <label className="row gap-8"><input className="checkbox" type="checkbox" name="domain" /><span className="small">دومين خاص</span></label>
+                <label className="row gap-8"><input className="checkbox" type="checkbox" name="domain" /><span className="small">أولوية الظهور في البحث</span></label>
                 <label className="row gap-8"><input className="checkbox" type="checkbox" name="nameinc" /><span className="small">اسم مخصص يظهر في البحث</span></label>
               </div>
             </div>
@@ -118,7 +118,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
               <span className="small">
                 <span className="badge">{p.plan_kind === "feature" ? "ميزة إضافية" : "خطة تشغيل"}</span>{" "}
                 <span className="strong">{p.name_ar}</span> · {ar(p.storage_gb)} جيجا · {ar(p.months)} شهر · التكلفة {egp(p.cost_cents ?? 0)} + الهامش {egp(p.margin_cents ?? 0)} = <span className="strong">{egp((p.cost_cents ?? 0) + (p.margin_cents ?? 0))}</span>
-                {p.domain_included ? " · دومين" : ""}{p.name_included ? " · اسم" : ""}{p.whatsapp_messages ? ` · ${ar(p.whatsapp_messages)} رسالة` : ""}
+                {p.domain_included ? " · أولوية بحث" : ""}{p.name_included ? " · اسم" : ""}{p.whatsapp_messages ? ` · ${ar(p.whatsapp_messages)} رسالة` : ""}
                 {p.is_active ? "" : " · موقوفة"}
               </span>
               <form action={deleteStoragePlanAction}>

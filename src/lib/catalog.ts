@@ -31,8 +31,18 @@ export function publishedCourses(filters: { system?: string; grade?: string; sub
     where.push(`(c.title LIKE ? OR c.description LIKE ? OR u.full_name LIKE ? OR tp.display_name LIKE ?)`);
     params.push(`%${filters.q}%`, `%${filters.q}%`, `%${filters.q}%`, `%${filters.q}%`);
   }
-  return all<any>(
-    `SELECT c.*, u.full_name AS teacher_name, tp.display_name AS teacher_display, tp.theme_key AS teacher_theme,
+  // أولوية الظهور: المدرس المشترك في ميزة «أولوية الظهور في البحث» بيطلع قبل غيره.
+  const prioritySql = `EXISTS (SELECT 1 FROM teacher_search_keywords k WHERE k.teacher_user_id = c.teacher_user_id AND k.status = 'active')`;
+  // البحث باسم مدرس أو بكلمة بحث: المشتركين بس هما اللي يظهروا.
+  if (filters.q) {
+    const like = `%${filters.q}%`;
+    try {
+      const nameHit = get<any>(`SELECT 1 AS x FROM users u JOIN user_roles r ON r.user_id = u.id AND r.role = 'teacher' WHERE u.full_name LIKE ? LIMIT 1`, like);
+      const kwHit = get<any>(`SELECT 1 AS x FROM teacher_search_keywords k WHERE k.status = 'active' AND (k.keywords LIKE ? OR k.username LIKE ?) LIMIT 1`, like, like);
+      if (nameHit || kwHit) where.push(prioritySql);
+    } catch {}
+  }
+  const sql = (order: string) => `SELECT c.*, u.full_name AS teacher_name, tp.display_name AS teacher_display, tp.theme_key AS teacher_theme,
             sub.name_ar AS subject_name, g.name_ar AS grade_name, s.name_ar AS system_name,
             ay.label AS year_label,
             (SELECT COUNT(*) FROM lectures l JOIN course_units cu ON cu.id = l.unit_id
@@ -46,8 +56,9 @@ export function publishedCourses(filters: { system?: string; grade?: string; sub
      LEFT JOIN education_systems s ON s.id = c.education_system_id
      LEFT JOIN academic_years ay ON ay.id = c.academic_year_id
      WHERE ${where.join(" AND ")}
-     ORDER BY c.published_at DESC`, ...params
-  );
+     ORDER BY ${order}, c.published_at DESC`;
+  try { return all<any>(sql(prioritySql + " DESC"), ...params); }
+  catch { return all<any>(sql("c.published_at"), ...params); }
 }
 
 

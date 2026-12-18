@@ -48,13 +48,13 @@ export const COLOR_KEYS = ["primary", "accent", "info", "warn", "danger"] as con
 export const FEATURE_KEYS = ["verify", "domain", "name", "theme", "whatsapp"] as const;
 export const FEATURE_HINTS: Record<string, string> = {
   verify: "علامة توثيق تظهر على صفحتك للطلاب",
-  domain: "دومين باسمك بدل لينك المنصة",
+  domain: "تظهر الأول في نتائج البحث بكلماتك",
   name: "اسمك يظهر في نتائج البحث",
   theme: "سمات تصميم إضافية لصفحة كورسك",
   whatsapp: "رسايل واتساب لطلابك من المنصة",
 };
 export const FEATURE_LABELS: Record<string, string> = {
-  verify: "توثيق الحساب", domain: "دومين خاص", name: "اسم مخصص يظهر في البحث",
+  verify: "توثيق الحساب", domain: "أولوية الظهور في البحث", name: "اسم مخصص يظهر في البحث",
   theme: "سمات التصميم", whatsapp: "رسايل واتساب",
 };
 

@@ -92,11 +92,16 @@ function ensureColumns() {
   addColumn("teacher_charges", "warned_at", "TEXT");
   addColumn("teacher_charges", "blocked_at", "TEXT");
   addColumn("teacher_charges", "block_until", "TEXT");
+  // كلمات البحث للمدرس: الأدمن يحددها، والمدرس يطلبها، والميزة فعّالة بعد الاعتماد
+  try { runSql(`CREATE TABLE IF NOT EXISTS teacher_search_keywords (
+      teacher_user_id TEXT PRIMARY KEY, keywords TEXT NOT NULL DEFAULT '',
+      username TEXT, status TEXT NOT NULL DEFAULT 'pending',
+      requested_at TEXT, decided_at TEXT, decided_by TEXT, note TEXT)`); } catch {}
   try { runSql(`CREATE TABLE IF NOT EXISTS storage_alerts (
       id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, kind TEXT NOT NULL,
       period_key TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE (teacher_user_id, kind, period_key))`); } catch {}
 
-  // اشتراك التخزين: خصائص الخطة (مساحة، مدة، دومين، اسم، رسايل واتساب) — كلها من لوحة الإدارة
+  // اشتراك التخزين: خصائص الخطة (مساحة، مدة، أولوية ظهور في البحث، اسم، رسايل واتساب) — كلها من لوحة الإدارة
   addColumn("plans", "storage_gb", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "months", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "domain_included", "INTEGER NOT NULL DEFAULT 0");

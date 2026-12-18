@@ -55,6 +55,8 @@ export const ACTION_LABELS: Record<string, string> = {
   "dues.warn": "تحذير مدرس بمستحقات",
   "dues.block": "حظر مدرس لمستحقات",
   "dues.block_early": "حظر مبكر بسبب مكتوب",
+  "search_priority.approve": "اعتماد أولوية الظهور",
+  "search_priority.reject": "رفض أولوية الظهور",
   "dues.unblock": "فك حظر مدرس",
   "storage.reject": "رفض اشتراك تخزين",
   "review.reject": "رفض حساب",

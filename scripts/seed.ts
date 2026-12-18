@@ -329,6 +329,18 @@ run(`INSERT INTO courses (id, teacher_user_id, academy_user_id, title, slug, des
   course2, uTeacher, null, "الفيزياء — مراجعة ليلة الامتحان", "physics-revision",
   "مراجعة سريعة لأهم قوانين الفيزياء للثالث الثانوي، مجانية بالكامل.",
   sec.sid, sec.yid, g3, brSci, subPhysics, "free", 0, "published", "fresh", at(-20), at(-18));
+/* ---------- أولوية الظهور في البحث: مشترك مفعّل + طلب مستني ---------- */
+const course3 = id("crs");
+run(`INSERT INTO courses (id, teacher_user_id, academy_user_id, title, slug, description, education_system_id, academic_year_id, grade_level_id, branch_id, subject_id, pricing_type, price_cents, status, theme_key, created_at, published_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+  course3, uTeacher2, null, "الفيزياء — أساسيات الحركة", "physics-motion-basics",
+  "كورس تمهيدي في الحركة والقوى للثالث الثانوي، شرح مبسط مع أمثلة محلولة.",
+  sec.sid, sec.yid, g3, brSci, subPhysics, "one_time", 20000, "published", "clean", at(-15), at(-12));
+run(`INSERT INTO teacher_search_keywords (teacher_user_id, keywords, username, status, requested_at, decided_at) VALUES (?,?,?,?,?,?)`,
+  uTeacher, "محمود الشريف، تفاضل، رياضيات", "mahmoud-math", "active", at(-10), at(-9));
+run(`INSERT INTO teacher_search_keywords (teacher_user_id, keywords, username, status, requested_at) VALUES (?,?,?,?,?)`,
+  uTeacher2, "هدى منصور، فيزياء", "huda-physics", "pending", at(-2));
+
 const u2 = id("unt");
 run(`INSERT INTO course_units (id, course_id, title, position) VALUES (?,?,?,1)`, u2, course2, "المراجعة النهائية");
 const lecF = lecture(u2, "مراجعة القوانين الأساسية", 1, true);
