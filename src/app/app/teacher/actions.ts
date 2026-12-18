@@ -173,6 +173,7 @@ export async function renameSectionAction(formData: FormData) {
 
 /** ترتيب الأقسام: فوق/تحت. */
 export async function moveSectionAction(formData: FormData) {
+  let moved = 0;
   const sectionId = String(formData.get("sectionId") ?? "");
   const dir = String(formData.get("dir") ?? "up") === "down" ? 1 : -1;
   const row = await sectionForEdit(sectionId);
@@ -181,13 +182,13 @@ export async function moveSectionAction(formData: FormData) {
   const swapWith = list[idx + dir];
   if (swapWith) {
     tx(() => {
-      run(`UPDATE lecture_sections SET position = ? WHERE id = ?`, Number(swapWith.position), row.id);
-      run(`UPDATE lecture_sections SET position = ? WHERE id = ?`, Number(row.position), swapWith.id);
+      moved = run(`UPDATE lecture_sections SET position = ? WHERE id = ?`, Number(swapWith.position), row.id).changes;
+      moved += run(`UPDATE lecture_sections SET position = ? WHERE id = ?`, Number(row.position), swapWith.id).changes;
     });
     touchLecture(row.lecture_id);
   }
   revalidatePath(`/app/teacher/lectures/${row.lecture_id}`);
-  redirect(`/app/teacher/lectures/${row.lecture_id}?saved=1`);
+  redirect(`/app/teacher/lectures/${row.lecture_id}?${savedParam(moved)}`);
 }
 
 /** حذف قسم. لو فيه عناصر لازم يتأكد بالحقل force، والعناصر بتتحذف معاه. */
@@ -382,6 +383,7 @@ export async function deleteChapterAction(formData: FormData) {
 }
 
 export async function moveChapterAction(formData: FormData) {
+  let moved = 0;
   const chapterId = String(formData.get("chapterId") ?? "");
   const dir = String(formData.get("dir") ?? "up") === "down" ? 1 : -1;
   const row = get<any>(`SELECT * FROM video_chapters WHERE id = ?`, chapterId);
@@ -392,8 +394,8 @@ export async function moveChapterAction(formData: FormData) {
   const swapWith = list[idx + dir];
   if (swapWith) {
     tx(() => {
-      run(`UPDATE video_chapters SET position = ? WHERE id = ?`, Number(swapWith.position), row.id);
-      run(`UPDATE video_chapters SET position = ? WHERE id = ?`, Number(row.position), swapWith.id);
+      moved = run(`UPDATE video_chapters SET position = ? WHERE id = ?`, Number(swapWith.position), row.id).changes;
+      moved += run(`UPDATE video_chapters SET position = ? WHERE id = ?`, Number(row.position), swapWith.id).changes;
     });
     touchLecture(lecture.id);
   }
@@ -657,10 +659,10 @@ export async function unpublishAssessmentAction(formData: FormData) {
   const assessmentId = String(formData.get("assessmentId") ?? "");
   const assessment = getAssessment(assessmentId);
   assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
-  run(`UPDATE assessments SET status = 'draft' WHERE id = ?`, assessmentId);
+  const wrote = run(`UPDATE assessments SET status = 'draft' WHERE id = ?`, assessmentId).changes;
   audit(user.id, "assessment.unpublish", "assessment", assessmentId, {});
   revalidatePath(`/app/teacher/assessments/${assessmentId}`);
-  redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
+  redirect(`/app/teacher/assessments/${assessmentId}?${savedParam(wrote)}`);
 }
 
 export async function newVersionAction(formData: FormData) {
@@ -757,7 +759,7 @@ export async function togglePaymentMethodAction(formData: FormData) {
   const pmId = String(formData.get("pmId") ?? "");
   const pm = get<any>(`SELECT * FROM teacher_payment_methods WHERE id = ? AND teacher_user_id = ?`, pmId, user.id);
   if (!pm) throw new AppError("طريقة الدفع غير موجودة", 404);
-  run(`UPDATE teacher_payment_methods SET is_active = ? WHERE id = ?`, pm.is_active ? 0 : 1, pmId);
+  const wrote = run(`UPDATE teacher_payment_methods SET is_active = ? WHERE id = ?`, pm.is_active ? 0 : 1, pmId).changes;
   revalidatePath("/app/teacher/payments");
   redirect("/app/teacher/payments?saved=1");
 }
