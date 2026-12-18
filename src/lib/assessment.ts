@@ -380,7 +380,14 @@ export function attemptDetail(attemptId: string) {
     try { selected = JSON.parse(ans?.selected_json ?? "[]"); } catch { selected = []; }
     return { ...q, shown_no: idx + 1, pages: questionPages(q.id), selected, is_correct: ans?.is_correct ?? null, awarded_points: ans?.awarded_points ?? null };
   });
-  return { attempt, assessment, version, settings, questions };
+  // درجات التصحيح اليدوي لكل سؤال — بتتعرض في صفحة النتيجة جوه نفس الصفحة.
+  const manualGrades = all<any>(
+    `SELECT g.id, g.awarded_points, g.note, g.created_at, q.position, q.points
+       FROM grading_records g LEFT JOIN assessment_questions q ON q.id = g.question_id
+      WHERE g.attempt_id = ? AND g.kind = 'manual'
+      ORDER BY q.position`, attemptId
+  );
+  return { attempt, assessment, version, settings, questions, manualGrades };
 }
 
 export function regradeVersion(assessmentId: string, versionId: string, actorId: string, reason: string) {

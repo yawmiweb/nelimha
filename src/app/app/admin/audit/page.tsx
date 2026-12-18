@@ -83,6 +83,11 @@ const ROLE_NAMES: Record<string, string> = {
   admin: "إدارة", support: "دعم", teacher: "مدرس", student: "طالب", parent: "ولي أمر", academy: "فريلانسر", freelancer: "فريلانسر", teacher_team: "فريق مدرس",
 };
 
+function metaOf(json: string | null | undefined): any {
+  if (!json) return {};
+  try { const o = JSON.parse(json); return o && typeof o === "object" ? o : {}; } catch { return {}; }
+}
+
 function readableMeta(json: string | null | undefined) {
   if (!json) return "";
   try {
@@ -90,6 +95,7 @@ function readableMeta(json: string | null | undefined) {
     if (!obj || typeof obj !== "object") return "";
     const parts: string[] = [];
     for (const [k, v] of Object.entries(obj)) {
+      if (k === "_action") continue;
       if (v == null || v === "") continue;
       if (k === "role") parts.push(`الدور: ${ROLE_NAMES[String(v)] ?? String(v)}`);
       else if (k === "status") parts.push(`الحالة: ${String(v)}`);
@@ -160,7 +166,7 @@ export default async function AuditPage() {
                 <tr key={r.id}>
                   <td className="xs muted" style={{ whiteSpace: "nowrap" }}>{fmtDateTime(r.created_at)}</td>
                   <td className="small" style={{ whiteSpace: "nowrap" }}>{r.full_name ?? "النظام"}</td>
-                  <td className="small" style={{ whiteSpace: "nowrap" }}>{actionLabel(r.action, r.entity_type)}</td>
+                  <td className="small" style={{ whiteSpace: "nowrap" }}>{actionLabel(r.action || metaOf(r.meta_json)._action, r.entity_type)}</td>
                   <td className="small muted">{KINDS[r.entity_type] ?? "—"}</td>
                   <td className="small" style={{ whiteSpace: "nowrap" }}>{who || "—"}</td>
                   <td className="xs muted">{meta || "—"}</td>
@@ -180,7 +186,7 @@ export default async function AuditPage() {
               {approvals.map((a) => (
                 <tr key={a.id}>
                   <td className="xs muted" style={{ whiteSpace: "nowrap" }}>{fmtDateTime(a.created_at)}</td>
-                  <td className="small">{DECISION[a.action] ?? a.action}</td>
+                  <td className="small">{DECISION[a.action] ?? DECISION[a.request_status] ?? (a.action || a.request_status || "—")}</td>
                   <td className="small" style={{ whiteSpace: "nowrap" }}>{a.target_name ?? "—"}</td>
                   <td className="small muted">{KIND[a.kind] ?? "—"}</td>
                   <td className="small" style={{ whiteSpace: "nowrap" }}>{a.actor_name ?? "النظام"}</td>

@@ -6,7 +6,7 @@ import { StatusBadge } from "./ui";
 const AR_LETTER: Record<string, string> = { a: "أ", b: "ب", c: "ج", d: "د", e: "هـ" };
 
 export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer: "student" | "parent"; appealForm?: (qid: string) => React.ReactNode }) {
-  const { attempt, assessment, settings, questions } = detail;
+  const { attempt, assessment, settings, questions, manualGrades } = detail;
   const percent = attempt.max_score ? Math.round((attempt.score / attempt.max_score) * 100) : 0;
   const passed = percent >= settings.pass_percent;
   const scoreMode = settings.show_score ?? "immediate";
@@ -105,6 +105,24 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
           </div>
         );
       }) : null}
+
+
+      {manualGrades && manualGrades.length > 0 ? (
+        <div className="card card-pad">
+          <h3 style={{ margin: "0 0 10px", fontSize: "1rem" }}>درجات التصحيح اليدوي</h3>
+          <div className="stack gap-8">
+            {manualGrades.map((g: any) => (
+              <div key={g.id} className="row between gap-8" style={{ borderBottom: "1px solid var(--line)", paddingBottom: 6 }}>
+                <span className="small">
+                  سؤال {ar(g.position ?? 0)}
+                  {g.note ? <span className="xs muted" style={{ display: "block" }}>{g.note}</span> : null}
+                </span>
+                <span className="small strong">{ar(Number(g.awarded_points ?? 0))} من {ar(Number(g.points ?? 0))}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <div className="card card-pad">
         <div className="row between wrap gap-8">

@@ -12,8 +12,10 @@ export function notify(userId: string, type: string, title: string, body = "", l
 }
 
 export function audit(actorUserId: string | null, action: string, entityType: string, entityId: string, meta: Record<string, unknown> = {}, ip?: string | null) {
+  // النوع بيتكتب في عمود action، وبيتحفظ كمان جوه meta_json عشان ما يضيعش
+  // لو العمود ماوصلش القيمة لأي سبب — السجل مايقولش «عمل إيه» أبدًا.
   run(`INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, meta_json, ip, created_at) VALUES (?,?,?,?,?,?,?,?)`,
-    id("aud"), actorUserId, action, entityType, entityId, JSON.stringify(meta), ip ?? null, nowIso());
+    id("aud"), actorUserId, action, entityType, entityId, JSON.stringify({ ...meta, _action: action }), ip ?? null, nowIso());
 }
 
 /** يسجل النقاط مع منع التكرار عبر (source_type, source_id, user_id) */
