@@ -182,56 +182,63 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
       </div>
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
-        <div className="row between wrap gap-8">
-          <span className="strong">إضافة باقة جديدة</span>
-          <span className="xs muted">الحقول الفاضية معناها صفر — سيب اللي مش محتاجه فاضي</span>
-        </div>
-        <form action={saveStoragePlanAction} className="stack gap-12" style={{ marginTop: 10 }}>
-          <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
-            <label className="field"><span className="label">النوع</span>
-              <select className="input" name="kind" defaultValue="storage">
-                <option value="storage">خطة تشغيل (مساحة + مدة)</option>
-                <option value="feature">ميزة إضافية</option>
-              </select>
-            </label>
-            <label className="field"><span className="label">اسم الباقة</span><input className="input" name="name" required placeholder="مثال: تخزين أساسي" /></label>
-            <label className="field"><span className="label">المدة (شهور)</span><ArabicNumberInput name="months" defaultValue="3" /></label>
-            <label className="field"><span className="label">المساحة (جيجا)</span><ArabicNumberInput name="gb" defaultValue="100" /></label>
-          </div>
-          <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
-            <label className="field"><span className="label">سعر التكلفة (ج.م)</span><ArabicNumberInput name="cost" /></label>
-            <label className="field"><span className="label">هامش الربح (ج.م)</span><ArabicNumberInput name="margin" /></label>
-            <label className="field"><span className="label">الميزة</span>
-              <select className="input" name="featureKey" defaultValue="">
-                <option value="">مفيش (باقة تشغيل)</option>
-                {FEATURE_KEYS.map((k) => <option key={k} value={k}>{FEATURE_LABELS[k]}</option>)}
-              </select>
-            </label>
-            <label className="field"><span className="label">الأيقونة</span>
-              <select className="input" name="iconKey" defaultValue="storage">
-                {ICON_KEYS.map((k) => <option key={k} value={k}>{ICON_LABELS[k]}</option>)}
-              </select>
-            </label>
-          </div>
-          <div className="form-grid" style={{ gridTemplateColumns: "repeat(6, minmax(0,1fr))" }}>
-            <label className="field"><span className="label">اللون</span>
-              <select className="input" name="colorKey" defaultValue="primary">
-                {COLOR_KEYS.map((k) => <option key={k} value={k}>{COLOR_LABELS[k]}</option>)}
-              </select>
-            </label>
-            <label className="field"><span className="label">رسايل واتساب</span><ArabicNumberInput name="messages" /></label>
-            <label className="field"><span className="label">تكلفة الرسالة (ج.م)</span><ArabicNumberInput name="unitCost" /></label>
-            <label className="field"><span className="label">هامش الرسالة (ج.م)</span><ArabicNumberInput name="unitMargin" /></label>
-            <label className="field"><span className="label">عدد الرسايل</span><ArabicNumberInput name="units" /></label>
-            <label className="field"><span className="label">صلاحية الرصيد (أيام)</span><ArabicNumberInput name="validityDays" /></label>
-          </div>
-          <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
-            <div className="row gap-12 wrap">
-              <label className="row gap-8"><input className="checkbox" type="checkbox" name="domain" /><span className="small">أولوية الظهور في البحث</span></label>
-              <label className="row gap-8"><input className="checkbox" type="checkbox" name="nameinc" /><span className="small">اسم مستخدم وكلمات بحث</span></label>
+        <span className="strong">إضافة باقة جديدة</span>
+        <form action={saveStoragePlanAction} className="stack gap-14" style={{ marginTop: 10 }}>
+          <div>
+            <div className="xs muted" style={{ marginBottom: 6 }}>الباقة</div>
+            <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
+              <label className="field"><span className="label">النوع</span>
+                <select className="input" name="kind" defaultValue="storage">
+                  <option value="storage">خطة تشغيل (مساحة + مدة)</option>
+                  <option value="feature">ميزة إضافية</option>
+                </select>
+              </label>
+              <label className="field"><span className="label">اسم الباقة</span><input className="input" name="name" required placeholder="مثال: تخزين أساسي" /></label>
+              <label className="field"><span className="label">المدة (شهور)</span><ArabicNumberInput name="months" defaultValue="3" /></label>
+              <label className="field"><span className="label">السعة (جيجا)</span><ArabicNumberInput name="gb" defaultValue="100" /></label>
             </div>
-            <SubmitButton className="btn btn-primary">إضافة الباقة</SubmitButton>
           </div>
+          <div>
+            <div className="xs muted" style={{ marginBottom: 6 }}>السعر والشكل</div>
+            <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
+              <label className="field"><span className="label">سعر التكلفة (ج.م)</span><ArabicNumberInput name="cost" /></label>
+              <label className="field"><span className="label">هامش الربح (ج.م)</span><ArabicNumberInput name="margin" /></label>
+              <label className="field"><span className="label">الأيقونة</span>
+                <select className="input" name="iconKey" defaultValue="storage">
+                  {ICON_KEYS.map((k) => <option key={k} value={k}>{ICON_LABELS[k]}</option>)}
+                </select>
+              </label>
+              <label className="field"><span className="label">اللون</span>
+                <select className="input" name="colorKey" defaultValue="primary">
+                  {COLOR_KEYS.map((k) => <option key={k} value={k}>{COLOR_LABELS[k]}</option>)}
+                </select>
+              </label>
+            </div>
+          </div>
+          <details>
+            <summary className="small" style={{ cursor: "pointer" }}>مميزات إضافية (اختياري) — رسايل، أولوية بحث، اسم مستخدم</summary>
+            <div className="stack gap-12" style={{ marginTop: 10 }}>
+              <div className="form-grid" style={{ gridTemplateColumns: "repeat(5, minmax(0,1fr))" }}>
+                <label className="field"><span className="label">الميزة</span>
+                  <select className="input" name="featureKey" defaultValue="">
+                    <option value="">مفيش (باقة تشغيل)</option>
+                    {FEATURE_KEYS.map((k) => <option key={k} value={k}>{FEATURE_LABELS[k]}</option>)}
+                  </select>
+                </label>
+                <label className="field"><span className="label">رسايل واتساب</span><ArabicNumberInput name="messages" /></label>
+                <label className="field"><span className="label">تكلفة الرسالة (ج.م)</span><ArabicNumberInput name="unitCost" /></label>
+                <label className="field"><span className="label">هامش الرسالة (ج.م)</span><ArabicNumberInput name="unitMargin" /></label>
+                <label className="field"><span className="label">عدد الرسايل</span><ArabicNumberInput name="units" /></label>
+              </div>
+              <div className="row gap-12 wrap" style={{ alignItems: "center" }}>
+                <label className="field" style={{ maxWidth: 180 }}><span className="label">صلاحية الرصيد (أيام)</span><ArabicNumberInput name="validityDays" /></label>
+                <label className="row gap-8"><input className="checkbox" type="checkbox" name="domain" /><span className="small">أولوية الظهور في البحث</span></label>
+                <label className="row gap-8"><input className="checkbox" type="checkbox" name="nameinc" /><span className="small">اسم مستخدم وكلمات بحث</span></label>
+                <span className="xs muted">الحقول الفاضية معناها صفر — سيب اللي مش محتاجه فاضي</span>
+              </div>
+            </div>
+          </details>
+          <div className="row" style={{ justifyContent: "flex-start" }}><SubmitButton className="btn btn-primary">إضافة الباقة</SubmitButton></div>
         </form>
       </div>
 
