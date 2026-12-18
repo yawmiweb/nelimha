@@ -19,7 +19,15 @@ const KEY_AR = ["أ", "ب", "ج", "د", "هـ", "و"];
 
 export function SolveClient({ attemptId, title, template, questions, startedAt, timeLimitMin }: SolveProps) {
   const router = useRouter();
-  const [index, setIndex] = useState(0);
+  // آخر سؤال وقف عنده: بنحفظه في المتصفح عشان لو قفل ورجع يكمّل من نفس السؤال.
+  const [index, setIndex] = useState(() => {
+    if (typeof window === "undefined") return 0;
+    const saved = Number(window.localStorage.getItem(`solve:${attemptId}`) ?? 0);
+    return Number.isFinite(saved) && saved >= 0 && saved < questions.length ? saved : 0;
+  });
+  useEffect(() => {
+    if (typeof window !== "undefined") window.localStorage.setItem(`solve:${attemptId}`, String(index));
+  }, [attemptId, index]);
   const [answers, setAnswers] = useState<Record<string, string[]>>(() => {
     const init: Record<string, string[]> = {};
     questions.forEach((q) => { init[q.id] = q.selected ?? []; });

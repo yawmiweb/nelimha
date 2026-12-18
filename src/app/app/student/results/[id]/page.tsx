@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { Alert, PageHead } from "@/components/ui";
+import { BackLink } from "@/components/BackLink";
 import { requireUser } from "@/lib/access";
 import { attemptDetail } from "@/lib/assessment";
 import { ResultView } from "@/components/ResultView";
@@ -31,7 +32,7 @@ export default async function StudentResult({ params, searchParams }: { params: 
 
   return (
     <div className="page" style={{ maxWidth: 900 }}>
-      <PageHead title="النتيجة والتحليل" sub={detail.assessment.title} />
+      <PageHead title="النتيجة والتحليل" sub={detail.assessment.title} actions={<BackLink fallback="/app/student/results" />} />
       {sp.appeal ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم إرسال الاعتراض إلى المدرس.</Alert></div> : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       {existingAppeal ? (

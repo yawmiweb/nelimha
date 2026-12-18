@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ShareButton } from "@/components/ShareButton";
 import { notFound } from "next/navigation";
 import { CheckCircle2, FileText, Lock, PlayCircle, Users } from "lucide-react";
 import { PublicFooter, PublicHeader } from "@/components/PublicChrome";
@@ -49,6 +50,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
               <span className="row gap-6"><Users size={15} /> {countN(studentsCount, "student")} في الكورس</span>
               <span className="row gap-6"><PlayCircle size={15} /> {countN(lectures.length, "lecture")}</span>
               <span className="row gap-6"><FileText size={15} /> {countN(chapters, "element")} في المحتوى</span>
+              <ShareButton title={course.title} className="btn btn-outline btn-sm" />
             </div>
           </div>
         </div>

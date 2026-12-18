@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SaveBanner } from "@/components/SaveBanner";
 import { Alert, PageHead, StatusBadge } from "@/components/ui";
+import { BackLink } from "@/components/BackLink";
 import { SubmitButton } from "@/components/SubmitButton";
 import { coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
@@ -44,6 +45,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
         sub={`${course.title} · نسخة ${version?.version_no ?? 1} · ${countN(questions.length, "question")} · ${countN(totalPoints, "degree")}`}
         actions={
           <>
+            <BackLink fallback={`/app/teacher/courses/${course.id}`} />
             <Link href={`/app/teacher/courses/${course.id}`} className="btn btn-outline btn-sm">الكورس</Link>
             <Link href={`/app/teacher/assessments/${id}/attempts`} className="btn btn-outline btn-sm">المحاولات ({attemptsCount})</Link>
             <form action={publishAssessmentAction}>
