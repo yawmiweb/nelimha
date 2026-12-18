@@ -44,6 +44,12 @@ export async function saveProfileAction(formData: FormData) {
   if (name.length < 3) redirect("/app/settings?error=" + encodeURIComponent("الاسم لازم 3 حروف على الأقل"));
   if (name.length > 60) redirect("/app/settings?error=" + encodeURIComponent("الاسم طويل جدًا"));
   run(`UPDATE users SET full_name = ? WHERE id = ?`, name, user.id);
+  // صلة القرابة لولي الأمر — الجدول كان بيتكتب عند التسجيل ومحدش بيقراه.
+  const relation = String(formData.get("relation") ?? "").trim();
+  const ALLOWED_RELATIONS = ["ولي أمر", "أب", "أم", "أخ", "أخت", "جد", "جدة", "عم", "خال", "أخرى"];
+  if (relation && ALLOWED_RELATIONS.includes(relation)) {
+    run(`INSERT INTO parent_profiles (user_id, relation) VALUES (?,?) ON CONFLICT(user_id) DO UPDATE SET relation = excluded.relation`, user.id, relation);
+  }
 
   const isStudent = Boolean(get(`SELECT 1 AS x FROM user_roles WHERE user_id = ? AND role = 'student'`, user.id));
   if (isStudent) {

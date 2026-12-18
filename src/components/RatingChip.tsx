@@ -11,7 +11,7 @@ export function RatingChip({ avg, count, className = "" }: { avg: number; count:
   if (!count) return null;
   return (
     <span className={`rating-chip ${className}`}>
-      <Star size={12} /> {ar(Math.round(avg * 10) / 10)} ({ratingCountText(count)})
+      <Star size={12} /> {ar(Math.round(avg * 10) / 10)} · {ratingCountText(count)}
     </span>
   );
 }

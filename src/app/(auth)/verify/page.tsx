@@ -4,7 +4,7 @@ import { ShieldCheck } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
 import { reviewState } from "@/lib/review";
 import { kashida, justify } from "@/lib/kashida";
-import { CONTACT_VERIFICATION_READY, CONTACT_VERIFICATION_PAGE_ENABLED } from "@/lib/flags";
+import { CONTACT_VERIFICATION_PAGE_ENABLED } from "@/lib/flags";
 
 export const metadata = { title: "تأكيد بيانات الاتصال | نِلِمّها" };
 
@@ -58,12 +58,6 @@ export default async function VerifyPage() {
             {justify("طلب حسابك قيد المراجعة، والمراجعة بتتم خلال 48 ساعة من تاريخ إنشاء الحساب. ده منفصل تمامًا عن تأكيد رقم الهاتف.")}
           </p>
         </div>
-      ) : null}
-
-      {CONTACT_VERIFICATION_READY ? (
-        <p className="xs muted" style={{ marginTop: 14 }}>
-          {kashida("الميزة مجهّزة للتفعيل، وبانتظار ربط مزوّد إرسال حقيقي.")}
-        </p>
       ) : null}
 
       <div className="row gap-8 wrap" style={{ marginTop: 20 }}>

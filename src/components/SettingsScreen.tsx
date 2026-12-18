@@ -55,6 +55,8 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
     LEFT JOIN grade_levels g ON g.id = sp.grade_level_id LEFT JOIN education_systems s ON s.id = sp.education_system_id
     WHERE sp.user_id = ?`, user.id);
   const isStudent = Boolean(get(`SELECT 1 AS x FROM user_roles WHERE user_id = ? AND role = 'student'`, user.id));
+  const isParent = Boolean(get(`SELECT 1 AS x FROM user_roles WHERE user_id = ? AND role = 'parent'`, user.id));
+  const parentProfile = isParent ? get<any>(`SELECT relation FROM parent_profiles WHERE user_id = ?`, user.id) : null;
   const systems = isStudent ? all<any>(`SELECT id, name_ar FROM education_systems ORDER BY sort, name_ar`) : [];
   const grades = isStudent ? all<any>(`SELECT id, name_ar, system_id FROM grade_levels ORDER BY sort, name_ar`) : [];
   const privacyRows = all<any>(`SELECT key, value FROM user_privacy WHERE user_id = ?`, user.id);
@@ -108,6 +110,15 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
                   <span className="hint">لازم الصف يكون تابع للنظام المختار، والنظام مش بيتغيّر من غير تحقق.</span>
                 </label>
               </>
+            ) : null}
+            {isParent ? (
+              <label className="field">
+                <span className="label">صلة القرابة بالطالب</span>
+                <select className="input" name="relation" defaultValue={parentProfile?.relation ?? "ولي أمر"}>
+                  {["ولي أمر", "أب", "أم", "أخ", "أخت", "جد", "جدة", "عم", "خال", "أخرى"].map((r) => <option key={r} value={r}>{r}</option>)}
+                </select>
+                <span className="hint">بتظهر في ملفك عند المدرس وإدارة المنصة.</span>
+              </label>
             ) : null}
             <div className="kv-row"><span className="small muted">الهاتف</span><span className="small mono">{me?.phone ?? "—"}</span></div>
             <div className="kv-row"><span className="small muted">تاريخ الانضمام</span><span className="small">{fmtDate(me?.created_at)}</span></div>

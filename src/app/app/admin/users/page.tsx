@@ -6,6 +6,7 @@ import { addRoleAction } from "../actions";
 import { StyledSelect } from "@/components/StyledSelect";
 import { AccountId } from "@/components/AccountId";
 import { idOf, looksLikeId, usersMatchingId } from "@/lib/account-id";
+import { fmtDate } from "@/lib/format";
 
 const ROLES = [["student", "طالب"], ["parent", "ولي أمر"], ["teacher", "مدرس"], ["teacher_team", "فريق مدرس"], ["freelancer", "فريلانسر"], ["support", "دعم"], ["admin", "إدارة"]];
 
@@ -22,7 +23,10 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
   const idQuery = q && looksLikeId(q);
   if (q && !idQuery) { where.push("(u.full_name LIKE ? OR u.phone LIKE ?)"); params.push(`%${q}%`, `%${q}%`); }
   let users = all<any>(
-    `SELECT u.*, GROUP_CONCAT(r.role) AS roles FROM users u LEFT JOIN user_roles r ON r.user_id = u.id
+    `SELECT u.*, GROUP_CONCAT(r.role) AS roles,
+            (SELECT s.ends_at FROM subscriptions s WHERE s.student_user_id = u.id AND s.status = 'active'
+              ORDER BY s.created_at DESC LIMIT 1) AS sub_ends
+       FROM users u LEFT JOIN user_roles r ON r.user_id = u.id
      ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
      GROUP BY u.id ORDER BY u.created_at DESC LIMIT 100`,
     ...params
@@ -42,7 +46,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
       </form>
       <div className="table-wrap">
         <table className="table">
-          <thead><tr><th>الاسم</th><th>الـID</th><th>الهاتف</th><th>الأدوار</th><th>الحالة</th><th>منح دور</th></tr></thead>
+          <thead><tr><th>الاسم</th><th>الـID</th><th>الهاتف</th><th>الأدوار</th><th>الحالة</th><th>الاشتراك</th><th>منح دور</th></tr></thead>
           <tbody>
             {users.map((u) => (
               <tr key={u.id}>
@@ -51,6 +55,9 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
                 <td className="mono small">{u.phone}</td>
                 <td className="small">{(u.roles ?? "").split(",").filter(Boolean).map((r: string) => ROLE_AR[r] ?? r).join(" · ")}</td>
                 <td><StatusBadge value={u.status} /></td>
+                <td className="xs muted" style={{ whiteSpace: "nowrap" }}>
+                  {u.sub_ends ? `اشتراك نشط حتى ${fmtDate(u.sub_ends)}` : "مفيش اشتراك"}
+                </td>
                 <td>
                   <form action={addRoleAction} className="row gap-4">
                     <input type="hidden" name="userId" value={u.id} />
