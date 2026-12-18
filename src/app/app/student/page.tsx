@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Award, Bell, BookOpen, CheckCircle2, ClipboardList, Flame, PlayCircle, Sparkles, Timer } from "lucide-react";
 import { Empty, PageHead, Progress, StatusBadge, Pct } from "@/components/ui";
 import { HeroSlides } from "@/components/HeroSlides";
+import { CourseArt, courseArt } from "@/components/CourseCard";
 import { StatTile } from "@/components/StatTile";
 import { requireUser } from "@/lib/access";
 import { get, all } from "@/lib/db";
@@ -88,7 +89,7 @@ export default async function StudentHome() {
                 const p = courseProgress(user.id, c.id);
                 return (
                   <Link key={c.id} href={`/app/student/courses/${c.id}`} className="cover-card">
-                    <div className="cover cover-fallback">{c.title}</div>
+                    <div className="cover"><CourseArt {...courseArt(c)} /></div>
                     <div className="cover-body">
                       <h3 style={{ fontSize: ".95rem", lineHeight: 1.5 }}>{c.title}</h3>
                       <div className="cover-meta"><span>{c.teacher_name}</span></div>

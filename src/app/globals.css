@@ -3188,3 +3188,15 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .verified-ico-dark { background: #fff; color: var(--primary); border-radius: 50%; display: inline-grid; place-items: center; padding: 2px; box-shadow: 0 1px 4px rgba(20,12,40,.18); }
 .price { white-space: nowrap; }
 .price-strike { text-decoration: line-through; }
+
+/* v51 — كروت الطالب: غلاف الكارت الموحّد، وصف النتيجة ككارت مش جدول */
+.crs-card-cover { position: relative; aspect-ratio: 16 / 7; overflow: hidden; }
+.crs-card-cover svg { width: 100%; height: 100%; display: block; }
+.cover { position: relative; overflow: hidden; border-radius: var(--r) var(--r) 0 0; aspect-ratio: 16 / 7; }
+.cover svg { width: 100%; height: 100%; display: block; }
+.res-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 14px 16px; }
+.res-score { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 74px; }
+.res-score-num { font-weight: 900; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.res-score-max { font-size: .85rem; color: var(--muted); font-weight: 700; }
+.res-main { min-width: 0; }
+@media (max-width: 640px) { .res-row { grid-template-columns: auto 1fr; grid-template-areas: "score main" "btn btn"; } .res-row .btn { grid-area: btn; width: 100%; } .res-score { grid-area: score; } .res-main { grid-area: main; } }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHead, Empty, StatusBadge } from "@/components/ui";
+import { PageHead, Empty, StatusBadge, Pct } from "@/components/ui";
 import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
 import { ar, fmtDateTime, label, pct } from "@/lib/format";
@@ -27,25 +27,34 @@ export default async function ResultsList() {
       {rows.length === 0 ? (
         <div className="card"><Empty title="لا توجد نتائج بعد" hint="حل أول واجب من كورساتك." icon={<ClipboardList size={20} />} action={<Link href="/app/student/courses" className="btn btn-primary btn-sm">كورساتي</Link>} /></div>
       ) : (
-        <div className="table-wrap">
-          <table className="table">
-            <thead><tr><th>التقييم</th><th>الكورس</th><th>النوع</th><th>التاريخ</th><th>الدرجة</th><th>الحالة</th><th></th></tr></thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td className="strong">{r.title}</td>
-                  <td className="small muted">{r.course_title}</td>
-                  <td><span className="badge">{label(r.kind)}</span></td>
-                  <td className="small muted">{fmtDateTime(r.submitted_at ?? r.started_at)}</td>
-                  <td className="strong" style={{ fontVariantNumeric: "tabular-nums" }}>{r.status === "in_progress" ? "—" : `${ar(Math.round(r.score ?? 0))} من ${ar(Math.round(r.max_score ?? 0))}`}</td>
-                  <td><StatusBadge value={r.status} /></td>
-                  <td>{r.status === "in_progress"
-                    ? <Link href={`/app/student/attempts/${r.id}`} className="btn btn-ghost btn-sm">متابعة</Link>
-                    : <Link href={`/app/student/results/${r.id}`} className="btn btn-ghost btn-sm">التحليل</Link>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="stack gap-10">
+          {rows.map((r) => {
+            const pctv = r.max_score ? Math.round((Number(r.score ?? 0) / Number(r.max_score)) * 100) : 0;
+            const open = r.status === "in_progress";
+            return (
+              <div key={r.id} className="res-row card">
+                <div className="res-score">
+                  {open ? <span className="badge badge-warn">مفتوح</span> : (
+                    <>
+                      <span className="res-score-num">{ar(Math.round(r.score ?? 0))}<span className="res-score-max">/{ar(Math.round(r.max_score ?? 0))}</span></span>
+                      <span className={`badge ${pctv >= 50 ? "badge-success" : "badge-warn"}`}><Pct value={pctv} /></span>
+                    </>
+                  )}
+                </div>
+                <div className="res-main">
+                  <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
+                    <span className="strong">{r.title}</span>
+                    <span className="badge">{label(r.kind)}</span>
+                    {open ? null : <StatusBadge value={r.status} />}
+                  </div>
+                  <div className="xs muted" style={{ marginTop: 4 }}>{r.course_title} · {fmtDateTime(r.submitted_at ?? r.started_at)}</div>
+                </div>
+                <Link href={open ? `/app/student/attempts/${r.id}` : `/app/student/results/${r.id}`} className={`btn btn-sm ${open ? "btn-primary" : "btn-outline"}`}>
+                  {open ? "كمّل الحل" : "التحليل"}
+                </Link>
+              </div>
+            );
+          })}
         </div>
       )}
     </div>
