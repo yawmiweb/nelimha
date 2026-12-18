@@ -80,7 +80,7 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
 
       <h3 style={{ fontSize: "1rem", marginBottom: 10 }}>خطط تانية</h3>
       <p className="small muted" style={{ marginBottom: 12 }}>اختار الخطة اللي تناسبك وابعت طلب — الإدارة هي اللي بتفعّلها، ومفيش دفع أونلاين.</p>
-      <div className="grid-2 plan-grid-compact">
+      <div className="plan-grid-3 plan-grid-compact">
         {[...plans].sort((a, b) => a.price_cents - b.price_cents).map((p, idx) => {
           const isCurrent = current.plan?.id === p.id && current.source === "granted";
           const price = planPrice(p);

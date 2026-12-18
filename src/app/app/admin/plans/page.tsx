@@ -131,7 +131,7 @@ export default async function AdminPlansPage({ searchParams }: { searchParams: P
               <input type="hidden" name="teacherId" value={r.teacher_user_id} />
               <div className="stack gap-2">
                 <span className="small strong">{r.full_name}{r.keywords ? ` · ${r.keywords}` : ""}</span>
-                {r.username ? <span className="xs muted" dir="ltr">{r.username}</span> : null}
+                {r.username ? <span className="xs muted" dir="ltr" style={{ alignSelf: "flex-start" }}>{r.username}</span> : null}
               </div>
               <label className="field"><span className="label">كلمات البحث (عربي، مفصولة بفاصلة)</span>
                 <input className="input input-sm" name="keywords" defaultValue={r.keywords ?? ""} placeholder="محمود الشريف، تفاضل" />

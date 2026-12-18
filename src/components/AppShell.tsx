@@ -114,7 +114,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { href: "/app/admin/events", label: "مناسبات الإدارة", icon: "clipboard" },
       ]},
       { label: "الكتالوج التعليمي", items: [
-        { href: "/app/admin/catalog", label: "الكتالوج", icon: "catalog" },
+        { href: "/app/admin/catalog", label: "صفحة الكتالوج", icon: "catalog" },
         { href: "/app/admin/courses", label: "الكورسات", icon: "courses" },
         { href: "/app/admin/announcements", label: "الإعلانات", icon: "notifications" },
       ]},
