@@ -3492,3 +3492,10 @@ h1, .page-title, .hero-title, .big-title { font-family: var(--font-display); }
 @media (max-width: 640px) { .msg-when { grid-template-columns: minmax(0, 1fr); } }
 .msg-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
 .msg-actions > * { height: 44px; display: inline-flex; align-items: center; justify-content: center; min-width: 170px; }
+
+/* v67 — تبويبات الرسايل بتتوزع على العرض، وبلوك «إزاي تجيب البيانات» */
+.wa-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+.wa-tabs a { justify-content: center; }
+.wa-how { border: 1px dashed var(--line-2); border-radius: 12px; padding: 10px 14px; }
+.wa-how summary { cursor: pointer; font-weight: 700; font-size: 13.5px; color: var(--ink-2); }
+.wa-how ol { margin: 8px 0 0; padding-inline-start: 20px; list-style: decimal; font-size: 13px; color: var(--ink-2); display: grid; gap: 4px; }

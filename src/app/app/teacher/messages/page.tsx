@@ -54,7 +54,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
 
   return (
     <div className="page stack gap-16">
-      <PageHead title="الرسايل" sub="تختار مين يوصله، تكتب الرسالة مرة، وتبعت لكل طالب على واتساب — والرصيد بينقص واحد لكل رسالة." />
+      <PageHead title="الرسايل" sub="تختار مين يوصله، تكتب الرسالة مرة، وتبعتها لكل طالب أو ولي أمر على واتساب." />
       <div className="wa-tabs">
         <a href="/app/teacher/messages?tab=send" className={tab === "send" ? "is-on" : ""}>إرسال</a>
         <a href="/app/teacher/messages?tab=templates" className={tab === "templates" ? "is-on" : ""}>القوالب</a>
@@ -68,19 +68,6 @@ export default async function TeacherMessagesPage({ searchParams }: {
       {sp.error ? <Alert tone="warn">{sp.error}</Alert> : null}
 
       {tab === "send" ? (<>
-      <div className="card card-pad">
-        <div className="row between wrap gap-8">
-          <span className="strong">رصيدك</span>
-          <span className="small">
-            {credits ? <>فاضل <span className="strong">{ar(credits.remaining)}</span> من {ar(credits.total)} رسالة · {credits.statusText}</> : "مفيش رصيد واتساب — اطلب باقة من صفحة المساحة والرسائل."}
-          </span>
-        </div>
-        <p className="xs muted" style={{ margin: "8px 0 0" }}>
-          {mode === "manual"
-            ? "الإرسال دلوقتي بضغطة من واتسابك: بتفتح الرسالة جاهزة وتبعت. أول ما رقم المنصة يتوفر، نفس الصفحة هتبعت من المنصة على طول."
-            : "الإرسال من رقم المنصة."}
-        </p>
-      </div>
 
       <form className="card card-pad stack gap-12" method="get">
         <div className="form-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0,1fr))" }}>
@@ -190,10 +177,12 @@ export default async function TeacherMessagesPage({ searchParams }: {
         </div>
       ) : null}
       </>) : tab === "number" ? (
-        <div className="card card-pad stack gap-12">
-          <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
-            <span className="strong">رقم واتساب بتاعك</span>
-            <span className={`badge ${creds ? "badge-success" : ""}`}>{creds ? "مربوط" : "مش مربوط"}</span>
+        <div className="card card-pad stack gap-8">
+          <div className="row between gap-8" style={{ alignItems: "center" }}>
+            <span className="row gap-8" style={{ alignItems: "center" }}>
+              <span className="strong">رقم واتساب بتاعك</span>
+              <span className={`badge ${creds ? "badge-success" : ""}`}>{creds ? "مربوط" : "مش مربوط"}</span>
+            </span>
           </div>
           <p className="small muted" style={{ margin: 0 }}>
             رسوم الرسايل بتتحسب على حسابك انت عند ميتا، مش على نلمها.
@@ -201,18 +190,18 @@ export default async function TeacherMessagesPage({ searchParams }: {
           {creds ? (
             <div className="soft-panel stack gap-6" style={{ padding: "12px 14px" }}>
               <span className="small">رقم الهاتف: <span className="strong mono">{creds.phoneNumberId}</span></span>
-              <span className="small">التوكن: <span className="mono">••••{tokenTail ?? ""}</span></span>
+              <span className="small">كود الوصول: <span className="mono">••••{tokenTail ?? ""}</span></span>
             </div>
           ) : null}
           <form action={saveWhatsAppNumberAction} className="stack gap-10">
             <label className="field">
-              <span className="label">Phone Number ID</span>
-              <input className="input" name="phoneNumberId" dir="ltr" defaultValue={creds?.phoneNumberId ?? ""} placeholder="من لوحة ميتا" />
-              <span className="hint">الرقم اللي ميتا بتديه لك لحساب واتساب بزنس.</span>
+              <span className="label">معرّف رقم الواتساب</span>
+              <input className="input" name="phoneNumberId" dir="ltr" defaultValue={creds?.phoneNumberId ?? ""} placeholder="مثال: 123456789012345" />
+              <span className="hint">الرقم اللي بيديك ميتا جنب رقم الواتساب في لوحة تطبيقك.</span>
             </label>
             <label className="field">
-              <span className="label">Access Token</span>
-              <input className="input" name="accessToken" type="password" dir="ltr" autoComplete="off" placeholder={creds ? "اكتب توكن جديد لو عايز تغيّره" : "التوكن الدائم من ميتا"} />
+              <span className="label">كود الوصول الدائم</span>
+              <input className="input" name="accessToken" type="password" dir="ltr" autoComplete="off" placeholder={creds ? "اكتب كود جديد لو عايز تغيّره" : "الكود الطويل اللي بيبدأ بحروف إنجليزي وأرقام"} />
               <span className="hint">بيتخزن مشفّر، ومش بيظهر تاني بعد الحفظ — بنعرض آخر 4 حروف بس.</span>
             </label>
             <div className="msg-actions">
@@ -220,6 +209,15 @@ export default async function TeacherMessagesPage({ searchParams }: {
               <button className="btn btn-outline" type="submit" formAction={testWhatsAppNumberAction}>اختبر الاتصال</button>
             </div>
           </form>
+          <details className="wa-how">
+            <summary>إزاي تجيب البيانات دي من ميتا</summary>
+            <ol>
+              <li>افتح موقع مطوّري فيسبوك <span className="mono" dir="ltr">developers.facebook.com</span> واعمل تطبيق جديد من نوع «بزنس».</li>
+              <li>من صفحة التطبيق اختار «إضافة منتج» وبعدين واتساب.</li>
+              <li>هتلاقي «معرّف رقم الواتساب» جوه إعدادات المنتج، انسخه هنا.</li>
+              <li>من إعدادات المستخدم اعمل «كود وصول دائم» وانسخه هنا.</li>
+            </ol>
+          </details>
           {creds ? (
             <form action={clearWhatsAppNumberAction}>
               <SubmitButton className="btn btn-ghost btn-sm" confirm="تشيل رقمك وتوكنك من المنصة؟">افصل الرقم</SubmitButton>
