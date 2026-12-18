@@ -16,6 +16,9 @@ import {
   addLectureAction, addUnitAction, createCourseAssessmentAction, deleteLectureAction, toggleCoursePublishAction,
   toggleLecturePublishAction, updateCourseAction, manualUnlockAction, saveCourseSupportAction, saveCourseCoverAction, addScheduleSlotAction, removeScheduleSlotAction, saveReleaseAllAction, setLectureReleaseAction, resetLectureReleaseAction } from "../../actions";
 import { ar, countN, discountedPrice, fmtDateTime, fmtRelative, formatTime, money } from "@/lib/format";
+
+// أوقات الجدول كل نص ساعة، بصيغة واحدة مع باقي المنصة (12 ساعة).
+const HALF_HOURS = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
 import { ExternalLink } from "lucide-react";
 import { StyledSelect } from "@/components/StyledSelect";
 import { AcademicFields } from "@/components/AcademicFields";
@@ -164,7 +167,11 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
                   </StyledSelect>
                 </label>
                 <label className="field"><span className="label">الوقت</span>
-                  <input className="input" type="time" name="time" defaultValue="18:00" />
+                  <select className="input" name="time" defaultValue="18:00" aria-label="وقت النزول">
+                    {HALF_HOURS.map((hhmm) => (
+                      <option key={hhmm} value={hhmm}>{formatTime(hhmm)}</option>
+                    ))}
+                  </select>
                 </label>
                 <SubmitButton className="btn btn-outline btn-sm">إضافة للجدول</SubmitButton>
               </form>
