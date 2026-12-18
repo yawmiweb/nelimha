@@ -3,6 +3,7 @@
  * ويطلع أحداث (يفتح / آخر موعد) — من غير أي مكتبة خارجية.
  */
 import { all } from "./db";
+import { cairoToIso } from "./tz";
 import { parseSettings } from "./assessment";
 
 export type ReleaseEvent = {
@@ -75,18 +76,12 @@ export function dayKey(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
-const cairoDayFmt = new Intl.DateTimeFormat("en-CA", {
-  year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Africa/Cairo",
-});
-/** مفتاح اليوم بتوقيت مصر — أي موعد بيتحسب على اليوم اللي الناس شايفينه. */
-export function cairoDayKey(d: Date): string {
-  return cairoDayFmt.format(d);
-}
+export { cairoDayKey } from "./tz";
 
 export function startOfWeek(d: Date): Date {
-  // الأسبوع بيبدأ السبت في مصر
-  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const diff = (x.getDay() + 1) % 7;
-  x.setDate(x.getDate() - diff);
+  // الأسبوع بيبدأ السبت في مصر — الحساب على تقويم UTC واليوم مقروء بتوقيت مصر
+  const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  const diff = (x.getUTCDay() + 1) % 7;
+  x.setUTCDate(x.getUTCDate() - diff);
   return x;
 }

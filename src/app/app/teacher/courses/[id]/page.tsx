@@ -15,10 +15,8 @@ import { branches, grades, subjects, systems } from "@/lib/catalog";
 import {
   addLectureAction, addUnitAction, createCourseAssessmentAction, deleteLectureAction, toggleCoursePublishAction,
   toggleLecturePublishAction, updateCourseAction, manualUnlockAction, saveCourseSupportAction, saveCourseCoverAction, addScheduleSlotAction, removeScheduleSlotAction, saveReleaseAllAction, setLectureReleaseAction, resetLectureReleaseAction } from "../../actions";
-import { ar, countN, discountedPrice, fmtDateTime, fmtRelative, formatTime, money } from "@/lib/format";
+import { ar, countN, discountedPrice, fmtDateTime, fmtRelative, formatTime, HALF_HOURS, money } from "@/lib/format";
 
-// أوقات الجدول كل نص ساعة، بصيغة واحدة مع باقي المنصة (12 ساعة).
-const HALF_HOURS = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
 import { ExternalLink } from "lucide-react";
 import { StyledSelect } from "@/components/StyledSelect";
 import { AcademicFields } from "@/components/AcademicFields";

@@ -3,6 +3,7 @@
  * التاريخ بس بيتفسّر في التوقيت المحلي، وآخر اليوم لو كان آخر موعد — مش نص ليل UTC.
  */
 import { fmtDate, fmtDateTime } from "./format";
+import { cairoToIso } from "./tz";
 
 export type When = { at: number; dateOnly: boolean };
 
@@ -12,7 +13,8 @@ export function parseWhen(v?: string | null): When | null {
   // تاريخ مخزّن لوحده، أو ISO نص الليل UTC (قيم قديمة اتخزنت قبل ما نفصل التاريخ عن الساعة).
   const midnightUtc = /T00:00(:00)?(\.000)?Z$/.test(s);
   const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(s) || midnightUtc;
-  const d = dateOnly ? new Date(`${s.slice(0, 10)}T00:00:00`) : new Date(s);
+  // التاريخ بس بيتفسّر نص ليل بتوقيت مصر، مش نص ليل UTC.
+  const d = dateOnly ? new Date(cairoToIso(s.slice(0, 10))) : new Date(s);
   if (Number.isNaN(d.getTime())) return null;
   return { at: d.getTime(), dateOnly };
 }

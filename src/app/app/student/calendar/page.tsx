@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Empty, PageHead } from "@/components/ui";
 import { requireUser } from "@/lib/access";
-import { studentCalendar, studentReleases, dayKey, cairoDayKey, startOfWeek, type CalEvent } from "@/lib/calendar";
+import { studentCalendar, studentReleases, cairoDayKey, startOfWeek, type CalEvent } from "@/lib/calendar";
 import { ar, fmtTime } from "@/lib/format";
 
 const DAY_NAMES = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
@@ -32,7 +32,7 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
   const sp = await searchParams;
   const user = await requireUser("/app/student/calendar");
   const view = sp.view === "day" || sp.view === "week" ? sp.view : "month";
-  const anchor = sp.d && /^\d{4}-\d{2}-\d{2}$/.test(sp.d) ? new Date(`${sp.d}T00:00:00`) : new Date();
+  const anchor = sp.d && /^\d{4}-\d{2}-\d{2}$/.test(sp.d) ? new Date(`${sp.d}T00:00:00Z`) : new Date(cairoDayKey(new Date()) + "T00:00:00Z");
   const events = studentCalendar(user.id);
   const releases = studentReleases(user.id);
   const byDay = eventsByDay(events, releases);
@@ -40,26 +40,26 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
 
   const shift = (n: number) => {
     const d = new Date(anchor);
-    if (view === "day") d.setDate(d.getDate() + n);
-    else if (view === "week") d.setDate(d.getDate() + n * 7);
-    else d.setMonth(d.getMonth() + n);
-    return `/app/student/calendar?view=${view}&d=${dayKey(d)}`;
+    if (view === "day") d.setUTCDate(d.getUTCDate() + n);
+    else if (view === "week") d.setUTCDate(d.getUTCDate() + n * 7);
+    else d.setUTCMonth(d.getUTCMonth() + n);
+    return `/app/student/calendar?view=${view}&d=${cairoDayKey(d)}`;
   };
 
   const weekStart = startOfWeek(anchor);
   const days: Date[] = [];
   if (view === "month") {
-    const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+    const first = new Date(Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth(), 1));
     const gridStart = startOfWeek(first);
     for (let i = 0; i < 42; i++) {
       const d = new Date(gridStart);
-      d.setDate(gridStart.getDate() + i);
+      d.setUTCDate(gridStart.getUTCDate() + i);
       days.push(d);
     }
   } else if (view === "week") {
     for (let i = 0; i < 7; i++) {
       const d = new Date(weekStart);
-      d.setDate(weekStart.getDate() + i);
+      d.setUTCDate(weekStart.getUTCDate() + i);
       days.push(d);
     }
   } else {
@@ -68,10 +68,10 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
 
   const title =
     view === "day"
-      ? `${DAY_NAMES[(anchor.getDay() + 1) % 7]} ${ar(anchor.getDate())} ${MONTHS[anchor.getMonth()]}`
+      ? `${DAY_NAMES[(anchor.getUTCDay() + 1) % 7]} ${ar(anchor.getUTCDate())} ${MONTHS[anchor.getUTCMonth()]}`
       : view === "week"
-        ? `أسبوع ${ar(weekStart.getDate())} ${MONTHS[weekStart.getMonth()]}`
-        : `${MONTHS[anchor.getMonth()]} ${ar(anchor.getFullYear())}`;
+        ? `أسبوع ${ar(weekStart.getUTCDate())} ${MONTHS[weekStart.getUTCMonth()]}`
+        : `${MONTHS[anchor.getUTCMonth()]} ${ar(anchor.getUTCFullYear())}`;
 
   return (
     <div className="page">
@@ -80,9 +80,9 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
         sub="مواعيد فتح الواجبات والامتحانات وآخر موعد لكل واحد"
         actions={
           <div className="row gap-6 wrap">
-            <Link href={`/app/student/calendar?view=day&d=${dayKey(anchor)}`} className={`btn btn-sm ${view === "day" ? "btn-primary" : "btn-outline"}`}>يومي</Link>
-            <Link href={`/app/student/calendar?view=week&d=${dayKey(anchor)}`} className={`btn btn-sm ${view === "week" ? "btn-primary" : "btn-outline"}`}>أسبوعي</Link>
-            <Link href={`/app/student/calendar?view=month&d=${dayKey(anchor)}`} className={`btn btn-sm ${view === "month" ? "btn-primary" : "btn-outline"}`}>شهري</Link>
+            <Link href={`/app/student/calendar?view=day&d=${cairoDayKey(anchor)}`} className={`btn btn-sm ${view === "day" ? "btn-primary" : "btn-outline"}`}>يومي</Link>
+            <Link href={`/app/student/calendar?view=week&d=${cairoDayKey(anchor)}`} className={`btn btn-sm ${view === "week" ? "btn-primary" : "btn-outline"}`}>أسبوعي</Link>
+            <Link href={`/app/student/calendar?view=month&d=${cairoDayKey(anchor)}`} className={`btn btn-sm ${view === "month" ? "btn-primary" : "btn-outline"}`}>شهري</Link>
           </div>
         }
       />
@@ -133,11 +133,11 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
             {days.map((d) => {
               const key = cairoDayKey(d);
               const list = byDay.get(key) ?? [];
-              const outside = view === "month" && d.getMonth() !== anchor.getMonth();
+              const outside = view === "month" && d.getUTCMonth() !== anchor.getUTCMonth();
               return (
                 <div key={key} className="soft-panel" style={{ padding: 8, minHeight: 92, opacity: outside ? .45 : 1, border: key === todayKey ? "1px solid var(--primary)" : undefined }}>
                   <div className="xs muted row between">
-                    <Link href={`/app/student/calendar?view=day&d=${key}`} aria-label={`يوم ${ar(d.getDate())}`} style={{ color: "inherit" }}>{ar(d.getDate())}</Link>
+                    <Link href={`/app/student/calendar?view=day&d=${key}`} aria-label={`يوم ${ar(d.getDate())}`} style={{ color: "inherit" }}>{ar(d.getUTCDate())}</Link>
                     {key === todayKey ? <span className="badge" style={{ fontSize: ".6rem" }}>النهارده</span> : null}
                   </div>
                   <div className="stack gap-4" style={{ marginTop: 4 }}>

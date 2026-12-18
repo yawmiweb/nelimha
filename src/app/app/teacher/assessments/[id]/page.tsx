@@ -16,7 +16,8 @@ import {
   pasteQuestionsAction, publishAssessmentAction, replaceQuestionImageAction, unpublishAssessmentAction, saveAnswerKeyAction, saveAssessmentSettingsAction, splitQuestionAction, uploadAssessmentPdfAction,
   uploadAssessmentImagesAction,
 } from "../../actions";
-import { ar, countN, fmtDateTime, fmtRelative } from "@/lib/format";
+import { ar, countN, fmtDateTime, fmtRelative, formatTime, HALF_HOURS } from "@/lib/format";
+import { hhmmInCairo } from "@/lib/tz";
 import { StyledSelect } from "@/components/StyledSelect";
 import { DateField } from "@/components/DateField";
 
@@ -239,12 +240,18 @@ export default async function AssessmentEditor({ params, searchParams }: { param
                 </label>
                 <label className="field"><span className="label">يفتح في (اختياري)</span>
                   <DateField name="opensAt" placeholder="يوم الفتح" defaultValue={settings.opens_at ?? undefined} />
-                  <input className="input" type="time" name="opensTime" defaultValue={settings.opens_at ? new Date(settings.opens_at).toISOString().slice(11, 16) : ""} aria-label="ساعة الفتح (اختياري)" />
+                  <select className="input" name="opensTime" defaultValue={settings.opens_at ? hhmmInCairo(settings.opens_at) : ""} aria-label="ساعة الفتح (اختياري)">
+                    <option value="">من غير ساعة</option>
+                    {HALF_HOURS.map((hhmm) => <option key={hhmm} value={hhmm}>{formatTime(hhmm)}</option>)}
+                  </select>
                   <span className="xs muted">من غير تاريخ = مفتوح على طول</span>
                 </label>
                 <label className="field"><span className="label">آخر موعد للتسليم (اختياري)</span>
                   <DateField name="closesAt" placeholder="آخر يوم" defaultValue={settings.closes_at ?? undefined} />
-                  <input className="input" type="time" name="closesTime" defaultValue={settings.closes_at ? new Date(settings.closes_at).toISOString().slice(11, 16) : ""} aria-label="ساعة آخر موعد (اختياري)" />
+                  <select className="input" name="closesTime" defaultValue={settings.closes_at ? hhmmInCairo(settings.closes_at) : ""} aria-label="ساعة آخر موعد (اختياري)">
+                    <option value="">من غير ساعة</option>
+                    {HALF_HOURS.map((hhmm) => <option key={hhmm} value={hhmm}>{formatTime(hhmm)}</option>)}
+                  </select>
                   <span className="xs muted">بيظهر في تقويم الطالب كآخر موعد</span>
                 </label>
               </div>

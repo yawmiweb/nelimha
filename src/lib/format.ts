@@ -43,6 +43,9 @@ export function formatTime(value?: string | null) {
   return keep(tidyDate(timeFmt.format(d)));
 }
 export const fmtTime = formatTime;
+
+/** أوقات الاختيار في المنصة كلها: كل نص ساعة من 00:00 لـ 23:30. */
+export const HALF_HOURS = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
 export function fmtTimeIso(iso?: string | null) {
   if (!iso) return "—";
   const d = new Date(iso);

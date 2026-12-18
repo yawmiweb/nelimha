@@ -7,6 +7,7 @@ import { AppError, assertCourseManager, getCourseRow, requireRoles } from "@/lib
 import { all, get, id, nowIso, run, tx } from "@/lib/db";
 import { audit, notify } from "@/lib/system";
 import { checkCourse, firstError } from "@/lib/validate";
+import { cairoToIso } from "@/lib/tz";
 import { saveUpload, saveBuffer, trySaveUpload } from "@/lib/media";
 import { planLimits, studentLimitBlock, readOnlyBlock } from "@/lib/plans";
 import { ar } from "@/lib/format";
@@ -717,8 +718,8 @@ function combineDayTime(day: FormDataEntryValue | null, time: FormDataEntryValue
   const t = String(time ?? "").trim();
   // من غير ساعة: بنخزّن التاريخ نفسه (مش نص ليل UTC اللي بيطلع 2 ص محليًا).
   if (!t || !/^\d{2}:\d{2}$/.test(t)) return d;
-  const dt = new Date(`${d}T${t}:00`);
-  return Number.isNaN(dt.getTime()) ? d : dt.toISOString();
+  // الساعة اللي المدرس كتبها بتوقيت مصر — مش UTC.
+  return cairoToIso(d, t);
 }
 
 export async function saveAssessmentSettingsAction(formData: FormData) {

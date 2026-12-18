@@ -4,6 +4,7 @@
  */
 import { all, get } from "./db";
 import { parseWhen } from "./when";
+import { cairoDayKey, cairoToIso } from "./tz";
 
 export type Slot = { id: string; weekday: number; time_hhmm: string };
 
@@ -32,12 +33,12 @@ export function overrideOf(lectureId: string): { set: boolean; at: string | null
 
 /** أول موعد بعد بداية الكورس للخانة رقم n في الجدول. */
 function slotOccurrence(startIso: string, weekday: number, hhmm: string, n: number): string {
-  const start = new Date(startIso);
-  const [hh, mm] = hhmm.split(":").map(Number);
-  const d = new Date(start.getFullYear(), start.getMonth(), start.getDate(), hh || 0, mm || 0, 0, 0);
-  while (d.getDay() !== weekday) d.setDate(d.getDate() + 1);
-  d.setDate(d.getDate() + 7 * Math.max(0, n));
-  return d.toISOString();
+  // بنمشي على تقويم مصر (يوم الأسبوع اللي المدرس شايفه)، والساعة بتتفسر بتوقيت مصر.
+  const start = cairoDayKey(new Date(startIso));
+  const d = new Date(`${start}T00:00:00Z`);
+  while (d.getUTCDay() !== weekday) d.setUTCDate(d.getUTCDate() + 1);
+  d.setUTCDate(d.getUTCDate() + 7 * Math.max(0, n));
+  return cairoToIso(d.toISOString().slice(0, 10), hhmm);
 }
 
 /**
