@@ -4,6 +4,8 @@ import { all } from "@/lib/db";
 import { reviewVerificationAction } from "../actions";
 import { fmtDateTime } from "@/lib/format";
 
+const REQ_KIND: Record<string, string> = { teacher: "مدرس", student: "طالب", parent: "ولي أمر", verification: "توثيق حساب", freelancer: "فريلانسر" };
+
 export default async function QueuePage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const sp = await searchParams;
   const admin = await requireRoles(["admin"], "/app/admin/queue");
@@ -64,7 +66,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
                 {decided.map((r) => (
                   <tr key={r.id}>
                     <td>{r.full_name}</td>
-                    <td className="small muted">{r.kind}</td>
+                    <td className="small muted">{REQ_KIND[r.kind] ?? "طلب"}</td>
                     <td>{r.document_asset_id ? <a className="small" href={`/api/files/${r.document_asset_id}`} target="_blank" rel="noopener">عرض</a> : <span className="xs muted">—</span>}</td>
                     <td><StatusBadge value={r.status} /></td>
                     <td className="small muted">{r.decision_note ?? "—"}</td>

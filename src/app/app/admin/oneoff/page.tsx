@@ -11,6 +11,9 @@ export const dynamic = "force-dynamic";
 
 const P = "/app/admin/oneoff";
 
+const LEGACY_KIND: Record<string, string> = { image: "صورة", video: "فيديو", audio: "صوت", file: "ملف", document: "مستند", pdf: "PDF" };
+const COURSE_STATE: Record<string, string> = { published: "منشور", draft: "مسودة", archived: "مؤرشف", pending: "قيد المراجعة" };
+
 export default async function OneOff({ searchParams }: { searchParams: Promise<{ done?: string; changed?: string; total?: string; gates?: string; assess?: string; media?: string; catalog?: string; added?: string; merged?: string; removed?: string; specs?: string; demo?: string; catalogErr?: string; test?: string; n?: string; backup?: string; demo_del?: string; msgs?: string; stages?: string; grades?: string; grade_multi?: string; cols_added?: string; cols_skipped?: string; cols?: string; ng?: string; ns?: string; g3?: string; ys?: string; tpe?: string; tables_added?: string; tables_skipped?: string }> }) {
   await requireRoles(["admin"], P);
   const sp = await searchParams;
@@ -259,7 +262,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
                 {legacy.map((a) => (
                   <tr key={a.id}>
                     <td className="xs">{a.id}</td>
-                    <td>{a.kind}</td>
+                    <td>{LEGACY_KIND[a.kind] ?? "ملف"}</td>
                     <td>{a.original_name ?? "—"}</td>
                     <td>{ar(Number(a.byte_size ?? 0))}</td>
                     <td>{a.phone ?? "—"}</td>
@@ -298,7 +301,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
             {courseRows.map((c) => (
               <tr key={c.id}>
                 <td>{c.title}</td>
-                <td>{c.status}</td>
+                <td>{COURSE_STATE[c.status] ?? "غير محدّد"}</td>
                 <td>{plainGrade(c.grade_name) || "—"}</td>
                 <td>{ar(Number(c.enrolled ?? 0))}</td>
                 <td className="xs">{c.id}</td>
