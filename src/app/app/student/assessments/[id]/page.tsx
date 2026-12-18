@@ -36,10 +36,19 @@ export default async function AssessmentIntro({ params, searchParams }: { params
         <div className="card card-pad stack gap-12">
           <p className="muted small">{assessment.description}</p>
           <div className="grid-kpi">
-            <div className="soft-panel"><div className="xs muted">عدد الأسئلة</div><div className="strong">{ar(questions.length)}</div></div>
-            <div className="soft-panel"><div className="xs muted">الدرجة</div><div className="strong">{questions.reduce((n, q) => n + q.points, 0)}</div></div>
-            <div className="soft-panel"><div className="xs muted">المحاولات</div><div className="strong">{attempts.length} من {settings.attempts_allowed}</div></div>
-            <div className="soft-panel"><div className="xs muted">النجاح</div><div className="strong">{pct(settings.pass_percent)}</div></div>
+            {([
+              ["عدد الأسئلة", ar(questions.length), "عدد أسئلة التقييم في النسخة المنشورة."],
+              ["الدرجة الكاملة", ar(questions.reduce((n, q) => n + q.points, 0)), "مجموع درجات كل الأسئلة."],
+              ["المحاولات", `${ar(attempts.length)} من ${ar(settings.attempts_allowed)}`, "المحاولات اللي استخدمتها من المسموح."],
+              ["النجاح", pct(settings.pass_percent), "النسبة اللي لازم توصلها عشان التقييم يتحسب ناجح."],
+              ["الوقت", settings.time_limit_min ? countN(settings.time_limit_min, "minute") : "بدون حد", "المدة المتاحة للحل من لحظة البدء."],
+              ["ظهور النتيجة", settings.show_score === "immediate" ? "فورًا" : settings.show_score === "scheduled" && settings.result_at ? fmtDateTime(settings.result_at) : "بعد التصحيح", "إمتى هتقدر تشوف درجتك."],
+            ] as [string, string, string][]).map(([labelText, value, hint]) => (
+              <div className="soft-panel" key={labelText} title={hint}>
+                <div className="xs muted row gap-6">{labelText} <span aria-hidden="true" className="badge" style={{ fontSize: ".65rem", padding: "0 4px" }}>؟</span></div>
+                <div className="strong">{value}</div>
+              </div>
+            ))}
           </div>
           <div className="stack gap-6 small muted">
             <span className="row gap-6"><Clock size={14} /> {settings.time_limit_min ? countN(settings.time_limit_min, "minute") : "بدون حد زمني"}</span>
@@ -61,7 +70,16 @@ export default async function AssessmentIntro({ params, searchParams }: { params
                 <SubmitButton className="btn btn-primary btn-lg" pendingText="جارٍ التجهيز…">ابدأ الآن</SubmitButton>
               </form>
             ) : (
-              <span className="badge badge-warn"><AlertTriangle size={12} /> لا توجد محاولات متاحة</span>
+              <span className="stack gap-6">
+                <button type="button" className="btn btn-primary btn-lg" disabled aria-describedby="start-blocked">ابدأ الآن</button>
+                <span id="start-blocked" className="xs muted">
+                  {assessment.status !== "published"
+                    ? "التقييم مش منشور — مش متاح للحل دلوقتي."
+                    : attempts.length >= settings.attempts_allowed
+                      ? `استهلكت عدد المحاولات المسموح (${ar(settings.attempts_allowed)}).`
+                      : "مش متاح للحل دلوقتي."}
+                </span>
+              </span>
             )}
             {graded.length > 0 ? (
               <Link href={`/app/student/results/${graded[graded.length - 1].id}`} className="btn btn-outline btn-lg">
