@@ -38,12 +38,12 @@ export default async function TeacherFinance() {
         <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
           <div className="soft-panel"><div className="xs muted">إيراد المبيعات</div><div className="strong"><Price cents={f.revenue} /></div></div>
           <div className="soft-panel"><div className="xs muted">عمولة المنصة</div><div className="strong"><Price cents={f.commission} /></div></div>
-          <div className="soft-panel"><div className="xs muted">مصروفات الاشتراكات والباقات</div><div className="strong"><Price cents={f.expenses} /></div></div>
+          <div className="soft-panel"><div className="xs muted">اشتراكاتك وباقاتك</div><div className="strong"><Price cents={f.expenses} /></div></div>
           <div className="soft-panel"><div className="xs muted">الصافي</div><div className="strong"><Price cents={f.net} /></div></div>
         </div>
         <div className="stack gap-4" style={{ marginTop: 8 }}>
           <p className="xs muted" style={{ margin: 0 }}>
-            الصافي = إيراد المبيعات − عمولة المنصة − مصروفات الاشتراكات والباقات.
+            الصافي = إيراد المبيعات − عمولة المنصة − اشتراكاتك وباقاتك.
           </p>
           <p className="xs muted" style={{ margin: 0 }}>
             المستحق للمنصة = عمولة <Price cents={f.commission} /> + اشتراكات وباقات <Price cents={f.expenses} /> = <Price cents={cashDue} />.
@@ -51,7 +51,7 @@ export default async function TeacherFinance() {
           <p className="xs muted" style={{ margin: 0 }}>
             {platformHoldsMoney
               ? <>الطالب بيدفع للمنصة في الوضع الحالي، فالمنصة ماسكة <Price cents={f.revenue} /> من مبيعاتك، والمستحق بيتخصم منها — الصافي اللي تستلمه أو عليه: <Price cents={afterOffset} />.</>
-              : <>الطالب بيدفع لك مباشرة، ففلوس المبيعات معاك، والمستحق للمنصة <Price cents={cashDue} /> بتدفعه أنت.</>}
+              : <>الطالب بيدفع لك مباشرة، فلوسك معاك.</>}
           </p>
         </div>
       </div>

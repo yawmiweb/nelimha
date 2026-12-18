@@ -46,7 +46,7 @@ export function teacherFinance(teacherUserId: string) {
     lines: [
       { label: "إيراد المبيعات المؤكدة", amount: revenue, why: `${countN(confirmed.length, "order")} متأكد على كورساتك` },
       { label: "عمولة المنصة على المبيعات", amount: -commission, why: `${countN(commissionRows.length, "charge")} عمولة اتسجلت وقت البيع` },
-      { label: "مصروفات الاشتراكات والباقات", amount: -expenses, why: `${countN(expenseRows.length, "charge")} اشتراك تخزين أو باقة رسايل` },
+      { label: "اشتراكاتك وباقاتك", amount: -expenses, why: `${countN(expenseRows.length, "charge")} اشتراك تخزين أو باقة رسايل` },
     ],
     commissionRows, expenseRows, orders,
   };
@@ -79,7 +79,7 @@ export function platformFinance() {
     unpaidTotal: sum(charges.filter((c) => c.status === "unpaid")),
     lines: [
       { label: "عمولات المنصة", amount: commission, why: `${countN(charges.filter((c) => c.kind === "commission").length, "charge")} عمولة` },
-      { label: "اشتراكات وباقات المدرسين", amount: subscriptions, why: `${countN(charges.filter((c) => c.kind !== "commission").length, "charge")} اشتراك` },
+      { label: "اشتراكات وباقات كل المدرسين", amount: subscriptions, why: `${countN(charges.filter((c) => c.kind !== "commission").length, "charge")} اشتراك على مستوى المنصة` },
       { label: "تكلفة الخطط المشتراة", amount: -planCost, why: `${countN(subs.length, "subscription")} معتمد، بتكلفة الخطة المحفوظة` },
       { label: "تكلفة وحدات الرسايل المستهلكة", amount: -unitsCost, why: `${countN(credits.length, "order")} رصيد، بالوحدات المستخدمة` },
       { label: "مصروفات مسجّلة من الفواتير", amount: -manualCost, why: manualExpenses.length ? `${countN(manualExpenses.length, "charge")} مصروف اتسجل بتاريخه` : "مفيش مصروفات مسجلة لسه" },

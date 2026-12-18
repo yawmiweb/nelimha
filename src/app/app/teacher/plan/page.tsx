@@ -104,10 +104,12 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
                   <div className="plan-row"><span>الطلاب</span><span className="strong">{p.student_limit ? ar(p.student_limit) : "بلا حد"}</span></div>
                   <div className="plan-row"><span>التخزين</span><span className="strong">{Number((p as any).storage_gb ?? 0) > 0 ? `${ar(Number((p as any).storage_gb))} جيجا` : "حسب الباقة"}</span></div>
                   <div className="plan-row"><span>المدة</span><span className="strong">{p.duration_days ? (Number(p.duration_days) % 30 === 0 ? `${ar(Number(p.duration_days) / 30)} شهر` : `${ar(p.duration_days)} يوم`) : "دايم"}</span></div>
+                  <div className="plan-row"><span>رسائل واتساب</span><span className="strong">{Number((p as any).whatsapp_messages ?? 0) > 0 ? `${ar(Number((p as any).whatsapp_messages))} رسالة` : "مفيش"}</span></div>
                 </div>
                 <div className="plan-feats">
                   {FEATURES.filter((f) => p.features[f.key]).map((f) => <span key={f.key}>· {FEATURE_LABEL[f.key]}</span>)}
-                  {FEATURES.every((f) => !p.features[f.key]) ? <span className="xs muted">مفيش ميزات إضافية</span> : null}
+                  {Number((p as any).domain_included ?? 0) === 1 ? <span>· أولوية ظهور في البحث</span> : null}
+                  {FEATURES.every((f) => !p.features[f.key]) && Number((p as any).domain_included ?? 0) !== 1 ? <span className="xs muted">مفيش ميزات إضافية</span> : null}
                 </div>
                 <div className="plan-actions">
                   {isCurrent ? (

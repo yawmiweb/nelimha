@@ -54,7 +54,7 @@ export default async function AdminFinance({ searchParams }: { searchParams: Pro
             </label>
           </div>
           <label className="field"><span className="label">رقم الفاتورة أو أي تفصيل (اختياري)</span><input className="input" name="note" placeholder="مثال: فاتورة 1234" /></label>
-          <div><SubmitButton className="btn btn-primary">سجّل المصروف</SubmitButton></div>
+          <div className="row"><SubmitButton className="btn btn-primary">سجّل المصروف</SubmitButton></div>
         </form>
         {f.manualExpenses.length ? (
           <div className="stack gap-6" style={{ marginTop: 12 }}>
