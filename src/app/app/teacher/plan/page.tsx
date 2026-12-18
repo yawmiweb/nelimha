@@ -1,4 +1,4 @@
-import { Alert, PageHead, Pct } from "@/components/ui";
+import { Alert, PageHead, Pct, Price } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { get } from "@/lib/db";
@@ -7,10 +7,6 @@ import { PlanCover } from "@/components/PlanCover";
 import { ar, fmtDate } from "@/lib/format";
 import { requestPlanAction } from "./actions";
 
-function egp(cents: number) {
-  const pounds = Math.round(cents / 100);
-  return pounds === 0 ? "مجانية" : `${ar(pounds)} جنيه`;
-}
 // تاريخ الانتهاء بنفس صيغة باقي المنصة: «16 يناير 2027».
 function dateAr(iso: string | null) {
   if (!iso) return null;
@@ -54,13 +50,13 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
             if (pr.hasDiscount) {
               return (
                 <span className="plan-price">
-                  <span className="plan-price-old">{ar(pr.base)} جنيه</span>
-                  <span className="plan-price-now">{ar(pr.final)} جنيه</span>
+                  <Price cents={pr.base * 100} className="plan-price-old" />
+                  <Price cents={pr.final * 100} className="plan-price-now" />
                   <span className="plan-chip">خصم <Pct value={pr.pct} /></span>
                 </span>
               );
             }
-            return <span className="badge">{pr.base === 0 ? "مجانية" : `${ar(pr.base)} جنيه`}</span>;
+            return <span className="badge">{pr.base === 0 ? "مجانية" : <Price cents={pr.base * 100} />}</span>;
           })()}
         </div>
         {current.source === "expired" ? (
@@ -97,12 +93,12 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
                 <div className="plan-price">
                   {price.hasDiscount ? (
                     <>
-                      <span className="plan-price-old">{ar(price.base)} جنيه</span>
-                      <span className="plan-price-now">{ar(price.final)} جنيه</span>
+                      <Price cents={price.base * 100} className="plan-price-old" />
+                      <Price cents={price.final * 100} className="plan-price-now" />
                       <span className="plan-chip">خصم <Pct value={price.pct} /></span>
                     </>
                   ) : (
-                    <span className="plan-price-now">{price.base === 0 ? "مجانية" : `${ar(price.base)} جنيه`}</span>
+                    <span className="plan-price-now">{price.base === 0 ? "مجانية" : <Price cents={price.base * 100} />}</span>
                   )}
                 </div>
                 <div className="plan-limits">

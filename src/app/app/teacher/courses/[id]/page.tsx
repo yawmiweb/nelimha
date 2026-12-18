@@ -1,7 +1,7 @@
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Alert, PageHead, StatusBadge, pl } from "@/components/ui";
+import { Alert, PageHead, Price, StatusBadge, pl } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { assertCourseManager, coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
@@ -157,7 +157,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
                 <label className="field"><span className="label">السعر (ج.م)</span><ArabicNumberInput name="price" defaultValue={Math.round(course.price_cents / 100)} /></label>
                 <label className="field"><span className="label">الخصم (من 0 لـ 99)</span>
                   <ArabicNumberInput name="discount" defaultValue={course.discount_pct ?? 0} />
-                  <span className="xs muted">{(() => { const pr = discountedPrice(course.price_cents, course.discount_pct); return pr.hasDiscount ? `الطالب بيدفع ${ar(pr.final)} جنيه بدل ${ar(pr.base)} جنيه` : "السعر النهائي بيتحسب من النسبة، مش بيتكتب."; })()}</span>
+                  <span className="xs muted">{(() => { const pr = discountedPrice(course.price_cents, course.discount_pct); return pr.hasDiscount ? <>الطالب بيدفع <Price cents={pr.final * 100} /> بدل <Price cents={pr.base * 100} /></> : "السعر النهائي بيتحسب من النسبة، مش بيتكتب."; })()}</span>
                 </label>
                 {planAllows(course.teacher_user_id, "course_colors") ? (
                   <label className="field"><span className="label">قالب الصفحة</span>
