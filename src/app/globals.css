@@ -3289,3 +3289,24 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .lightbox { position: fixed; inset: 0; background: rgba(12,8,30,.72); display: flex; align-items: center; justify-content: center; z-index: 80; padding: 20px; }
 .lightbox-inner { background: var(--card); border-radius: 14px; padding: 12px; max-width: min(92vw, 900px); max-height: 92vh; overflow: auto; }
 .lightbox-inner img { max-width: 100%; max-height: 74vh; display: block; border-radius: 8px; }
+
+/* جريد صور إجابة الطالب: مصغرات بتتقسم على صفوف، مش سطور نص. */
+.answer-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.answer-thumb { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.answer-thumb img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+.answer-thumb-bar { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px; gap: 4px; }
+
+/* placeholder الغلاف: نفس مقاس الغلاف بدل الفراغ الأبيض. */
+.cover-placeholder {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  height: var(--ctl-md); padding: 0 8px; border-radius: 10px; white-space: nowrap;
+  border: 1px dashed var(--line-strong, var(--line)); color: var(--muted); background: var(--surface-2, var(--surface));
+}
+/* سطر مواصفات/تكلفة: المجموعات بتلف بين بعضها، ومجموعة الرقم+الوحدة مابتتكسرش. */
+.spec-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; line-height: 1.9; }
+.spec-line .sep { opacity: .5; }
+/* جدول المدرسين: عناوين وصفوف بنفس الأعمدة. */
+.teacher-head, .teacher-row { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,.8fr) minmax(0,.7fr) minmax(0,1.6fr); gap: 10px; align-items: center; }
+.teacher-head { border-bottom: 1px solid var(--line); }
+
+.reason-cell { display: flex; flex-direction: column; gap: 2px; }

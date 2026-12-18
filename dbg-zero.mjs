@@ -1,0 +1,14 @@
+import { chromium } from "playwright";
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
+const p = await ctx.newPage();
+await p.goto("http://127.0.0.1:3999/login", { waitUntil: "load" });
+await p.fill("input[name=identifier]", "01000000099");
+await p.fill("input[name=password]", "Nelimha!2026");
+await p.locator("button[type=submit]").first().click();
+await p.waitForTimeout(3500);
+await p.goto("http://127.0.0.1:3999/app/admin/subscriptions", { waitUntil: "load" });
+await p.waitForTimeout(1200);
+const hits = await p.evaluate(() => [...document.querySelectorAll('.soft-panel,.teacher-row')].map(e => e.innerText.replace(/\s+/g," ")).filter(t => /0 جيجا/.test(t)));
+console.log(JSON.stringify(hits, null, 1));
+await b.close();

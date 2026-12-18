@@ -1,0 +1,16 @@
+import { chromium } from "playwright";
+const base = "http://127.0.0.1:3999";
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+const p = await ctx.newPage();
+await p.goto(base + "/login", { waitUntil: "load" });
+await p.fill("input[name=identifier]", "01000000099");
+await p.fill("input[name=password]", "Nelimha!2026");
+await p.locator("button[type=submit]").first().click();
+await p.waitForTimeout(3500);
+await p.goto(base + "/app/admin/subscriptions", { waitUntil: "load" });
+await p.waitForTimeout(1500);
+await (await p.locator('.soft-panel').filter({ hasText: "اختار صورة" }).first()).screenshot({ path: "/downloads/ui-after/admin-plan-row-final2.png" });
+await (await p.locator('.card').filter({ hasText: "المدرسين والمساحة والمستحقات" }).first()).screenshot({ path: "/downloads/ui-after/admin-teachers-table2.png" });
+await p.screenshot({ path: "/downloads/ui-after/admin-subs-final2.png", fullPage: true });
+await b.close();

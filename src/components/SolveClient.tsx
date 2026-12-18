@@ -10,7 +10,7 @@ import { countN, ar } from "@/lib/format";
 export interface SolveQuestion {
   id: string; position: number; type: string; options: string[];
   pages: { assetId: string }[]; stem: string | null; points: number; selected: string[];
-  manual?: boolean; answerAssetId?: string | null; answerImages?: string[];
+  manual?: boolean; answerAssetId?: string | null; answerImages?: string[]; shownNo?: number;
 }
 export interface SolveProps {
   attemptId: string; title: string; template: string; questions: SolveQuestion[];
@@ -59,7 +59,9 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
   const submittedRef = useRef(false);
 
   const q = questions[index];
-  const answeredCount = useMemo(() => Object.values(answers).filter((a) => a.length > 0).length, [answers]);
+  // السؤال بيتحسب متجاوب لو الطالب اختار إجابة أو رفع صورة إجابة (أو أكتر).
+  const isAnswered = useCallback((qid: string) => (answers[qid]?.length ?? 0) > 0 || (answerImages[qid]?.length ?? 0) > 0, [answers, answerImages]);
+  const answeredCount = useMemo(() => questions.filter((q) => isAnswered(q.id)).length, [questions, isAnswered]);
 
   useEffect(() => {
     if (!timeLimitMin) return;
@@ -194,7 +196,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
         <div className="q-strip" style={{ marginTop: 10 }}>
           {questions.map((qq, i) => (
             <button key={qq.id} type="button"
-              className={`q-chip ${i === index ? "current" : ""} ${answers[qq.id]?.length ? "answered" : ""}`}
+              className={`q-chip ${i === index ? "current" : ""} ${isAnswered(qq.id) ? "answered" : ""}`}
               onClick={() => go(i)} aria-label={`سؤال ${i + 1}`}>
               {i + 1}
             </button>
@@ -206,7 +208,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
 
       <div className="q-frame">
         <div className="row between gap-8" style={{ padding: "8px 12px", borderBottom: "1px solid var(--line)" }}>
-          <span className="row gap-6 xs muted"><span className="badge">سؤال {q?.position}</span> {q?.points} درجة</span>
+          <span className="row gap-6 xs muted"><span className="badge">سؤال {q?.shownNo ?? index + 1}</span> {q?.points} درجة</span>
           <span className="row gap-6">
             <button type="button" onClick={() => setZoom(1)} aria-label="ملء العرض" aria-pressed={zoom === 1} className={`btn btn-sm ${zoom === 1 ? "btn-primary" : "btn-ghost"}`}>ملء العرض</button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setZoom((z) => Math.max(1, z - 0.25))} aria-label="تصغير"><Minus size={16} /></button>
@@ -219,13 +221,31 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
         <div className="card-body stack gap-8">
           {q?.manual ? (
             <div className="stack gap-8">
-              <p className="small muted">ارفع صورة إجابتك على السؤال ده (صورة واضحة، أقل من 8 ميجا).</p>
+              <p className="small muted">ارفع صور إجابتك على السؤال ده — تقدر ترفع كذا صورة، وبأي حجم مسموح لمساحتك.</p>
               {(answerImages[q.id] ?? []).length ? (
-                <div className="stack gap-4">
+                <div className="answer-thumbs">
                   {(answerImages[q.id] ?? []).map((assetId, i) => (
-                    <a key={assetId} href={`/api/files/${assetId}`} target="_blank" rel="noopener" className="small link-quiet">
-                      صورة {ar(i + 1)} — عرض
-                    </a>
+                    <div key={assetId} className="answer-thumb">
+                      <a href={`/api/files/${assetId}`} target="_blank" rel="noopener" title={`صورة ${ar(i + 1)}`}>
+                        <img src={`/api/files/${assetId}`} alt={`صورة ${ar(i + 1)} من الإجابة`} loading="lazy" />
+                      </a>
+                      <div className="answer-thumb-bar">
+                        <span className="xs muted">{ar(i + 1)}</span>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          onClick={async () => {
+                            const res = await fetch(`/api/attempts/${attemptId}/answer-image?questionId=${encodeURIComponent(q.id)}&assetId=${encodeURIComponent(assetId)}`, { method: "DELETE" });
+                            const data = await res.json().catch(() => ({}));
+                            if (!res.ok) { setError(data.error ?? "مش قادر أحذف الصورة"); return; }
+                            setAnswerImages((m) => ({ ...m, [q.id]: (m[q.id] ?? []).filter((a) => a !== assetId) }));
+                            setNotice("اتحذفت الصورة");
+                          }}
+                        >
+                          حذف
+                        </button>
+                      </div>
+                    </div>
                   ))}
                 </div>
               ) : null}

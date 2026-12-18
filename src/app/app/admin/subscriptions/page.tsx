@@ -1,4 +1,5 @@
 import { Alert, PageHead } from "@/components/ui";
+import { Image as ImageIcon } from "lucide-react";
 import { SubmitButton } from "@/components/SubmitButton";
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { requireRoles } from "@/lib/access";
@@ -164,19 +165,31 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
           {plans.length === 0 ? <p className="small muted">مفيش خطط لسه.</p> : plans.map((p) => (
             <div key={p.id} className="soft-panel" style={{ padding: "10px 12px", display: "flex", flexDirection: "column", gap: 6 }}>
               <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
-                {p.cover_key ? <img src={`/api/files/${p.cover_key}`} alt={`غلاف ${p.name_ar}`} style={{ width: "var(--ctl-md)", height: "var(--ctl-md)", borderRadius: 10, objectFit: "cover" }} /> : null}
+                {p.cover_key ? (
+                  <img src={`/api/files/${p.cover_key}`} alt={`غلاف ${p.name_ar}`} style={{ width: "var(--ctl-md)", height: "var(--ctl-md)", borderRadius: 10, objectFit: "cover" }} />
+                ) : (
+                  <span className="cover-placeholder" title="مفيش غلاف">
+                    <ImageIcon size={18} />
+                    <span className="xs">مفيش غلاف</span>
+                  </span>
+                )}
                 <span className="badge">{p.plan_kind === "feature" ? "ميزة إضافية" : "خطة تشغيل"}</span>
                 <span className="strong">{p.name_ar}</span>
                 {p.is_active ? null : <span className="badge">موقوفة</span>}
               </div>
-              <div className="small" style={{ lineHeight: 1.9 }}>
-                <span className="nowrap">{ar(p.storage_gb)} جيجا</span> · <span className="nowrap">{ar(p.months)} شهر</span>
-                {p.domain_included ? <> · أولوية الظهور في البحث</> : null}
-                {p.name_included ? <> · اسم مستخدم وكلمات بحث</> : null}
-                {p.whatsapp_messages ? <> · <span className="nowrap">{ar(p.whatsapp_messages)} رسالة واتساب</span></> : null}
+              <div className="small spec-line">
+                {Number(p.storage_gb ?? 0) > 0 ? <span className="nowrap">{ar(p.storage_gb)} جيجا</span> : <span className="nowrap">ميزة إضافية</span>}
+                {Number(p.months ?? 0) > 0 ? <><span className="sep">·</span><span className="nowrap">{ar(p.months)} شهر</span></> : null}
+                {p.domain_included ? <><span className="sep">·</span><span className="nowrap">أولوية الظهور في البحث</span></> : null}
+                {p.name_included ? <><span className="sep">·</span><span className="nowrap">اسم مستخدم وكلمات بحث</span></> : null}
+                {p.whatsapp_messages ? <><span className="sep">·</span><span className="nowrap">{ar(p.whatsapp_messages)} رسالة واتساب</span></> : null}
               </div>
-              <div className="xs muted">
-                التكلفة <span className="nowrap">{egp(p.cost_cents ?? 0)}</span> + الهامش <span className="nowrap">{egp(p.margin_cents ?? 0)}</span> = <span className="strong nowrap">{egp((p.cost_cents ?? 0) + (p.margin_cents ?? 0))}</span>
+              <div className="xs muted spec-line">
+                <span className="nowrap">التكلفة {egp(p.cost_cents ?? 0)}</span>
+                <span className="sep">+</span>
+                <span className="nowrap">الهامش {egp(p.margin_cents ?? 0)}</span>
+                <span className="sep">=</span>
+                <span className="strong nowrap">{egp((p.cost_cents ?? 0) + (p.margin_cents ?? 0))}</span>
                 {(() => {
                   const link = p.feature_key === "whatsapp" ? links[0].url : "";
                   return link ? <> · <a href={link} target="_blank" rel="noopener noreferrer">صفحة السعر ↗</a></> : null;
@@ -210,15 +223,33 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
 
       <div className="card card-pad">
         <span className="strong">المدرسين والمساحة والمستحقات</span>
-        <div className="stack gap-6" style={{ marginTop: 10 }}>
+        <div className="teacher-head" style={{ marginTop: 10, padding: "6px 12px" }}>
+          <span className="xs muted">المدرس</span>
+          <span className="xs muted">الخطة</span>
+          <span className="xs muted">المساحة</span>
+          <span className="xs muted">بينتهي</span>
+          <span className="xs muted">المستحق</span>
+          <span className="xs muted">السبب</span>
+        </div>
+        <div className="stack gap-6" style={{ marginTop: 6 }}>
           {teachers.length === 0 ? <p className="small muted">مفيش مدرسين.</p> : teachers.map((t: any) => (
-            <div key={t.id} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>
-              <span className="small"><span className="strong">{t.full_name}</span> · {t.plan_name ?? "بدون خطة"} · {gbText(Number(t.used_bytes ?? 0))}{t.quota_bytes ? ` من ${gbText(Number(t.quota_bytes))}` : ""}</span>
-              <span className="xs muted">{t.ends_at ? `بينتهي ${fmtDate(t.ends_at)}` : "—"}</span>
-              <span className="small">
-                {Number(t.due_cents ?? 0) > 0
-                  ? `مستحق ${egp(Number(t.due_cents))} — ${t.due_title ?? "بند مستحق"} · مستحق من ${t.due_at ? fmtDate(t.due_at) : "—"}${Number(t.due_count ?? 0) > 1 ? ` · +${ar(Number(t.due_count) - 1)} بند` : ""}`
-                  : "مفيش مستحقات"}
+            <div key={t.id} className="teacher-row" style={{ padding: "10px 12px" }}>
+              <span className="small strong">{t.full_name}</span>
+              <span className="small">{t.plan_name ?? "مفيش خطة فعّالة"}</span>
+              <span className="small nowrap">
+                {Number(t.used_bytes ?? 0) > 0 ? gbText(Number(t.used_bytes ?? 0)) : "مفيش ملفات"}
+                {t.quota_bytes ? ` من ${gbText(Number(t.quota_bytes))}` : ""}
+              </span>
+              <span className="small">{t.ends_at ? fmtDate(t.ends_at) : "مفيش"}</span>
+              <span className="small nowrap">{Number(t.due_cents ?? 0) > 0 ? egp(Number(t.due_cents)) : "مفيش"}</span>
+              <span className="small reason-cell">
+                {Number(t.due_cents ?? 0) > 0 ? (
+                  <>
+                    <span className="nowrap">{t.due_title ?? "بند مستحق"}</span>
+                    <span className="nowrap muted">مستحق من {t.due_at ? fmtDate(t.due_at) : "—"}</span>
+                    {Number(t.due_count ?? 0) > 1 ? <span className="nowrap muted">+{ar(Number(t.due_count) - 1)} بند كمان</span> : null}
+                  </>
+                ) : "مفيش"}
               </span>
             </div>
           ))}

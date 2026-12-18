@@ -271,6 +271,18 @@ export function startAttempt(studentId: string, assessmentId: string) {
 }
 
 /** رفع صورة إجابة سؤال مقالي: الملف في التخزين، والسطر في student_answers. */
+/** حذف صورة من إجابة الطالب: بيشيل الصف ويرجّع باقي الصور بترتيبها. */
+export function deleteAnswerImage(attemptId: string, studentId: string, questionId: string, assetId: string) {
+  const attempt = get<any>(`SELECT * FROM assessment_attempts WHERE id = ? AND student_user_id = ?`, attemptId, studentId);
+  if (!attempt) throw new Error("المحاولة غير موجودة.");
+  if (attempt.status !== "in_progress") throw new Error("تم تسليم هذه المحاولة ولا يمكن تعديلها.");
+  run(`DELETE FROM student_answer_images WHERE attempt_id = ? AND question_id = ? AND asset_id = ?`, attemptId, questionId, assetId);
+  const rest = answerImagesOf(attemptId, questionId);
+  const first = rest[0]?.asset_id ?? null;
+  run(`UPDATE student_answers SET answer_asset_id = ?, updated_at = ? WHERE attempt_id = ? AND question_id = ?`, first, nowIso(), attemptId, questionId);
+  return { ok: true as const, remaining: rest };
+}
+
 /** كل صور إجابة سؤال، بترتيب الرفع. */
 export function answerImagesOf(attemptId: string, questionId: string) {
   try {
@@ -287,7 +299,6 @@ export function saveAnswerImage(attemptId: string, studentId: string, questionId
   const q = get<QuestionRow>(`SELECT * FROM assessment_questions WHERE id = ? AND version_id = ?`, questionId, attempt.version_id);
   if (!q) throw new Error("السؤال لا يخص هذه المحاولة.");
   if (!q.requires_manual) throw new Error("السؤال ده مش مقالي.");
-  if (buf.length > 8 * 1024 * 1024) throw new Error("حجم الصورة أكبر من 8 ميجابايت.");
   // سياسة course: المدرس اللي بيدير الكورس يقدر يفتح صورة الإجابة للتصحيح.
   const courseId = get<any>(`SELECT a.course_id FROM assessments a JOIN assessment_attempts at ON at.assessment_id = a.id WHERE at.id = ?`, attemptId)?.course_id ?? null;
   const asset = saveBuffer(buf, { ownerId: studentId, policy: "course", courseId, originalName });

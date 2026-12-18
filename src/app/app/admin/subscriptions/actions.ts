@@ -24,7 +24,12 @@ export async function saveStoragePlanAction(formData: FormData) {
   const featureKey = String(formData.get("featureKey") ?? "") || null;
   const iconKey = String(formData.get("iconKey") ?? "") || null;
   const colorKey = String(formData.get("colorKey") ?? "") || null;
-  if (!name || !months || !gb) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("اكتب اسم الخطة والمدة والمساحة"));
+  // خطة من غير اسم أو من غير مساحة (وخطة تشغيل من غير مدة) مابتنحفظش.
+  // الميزة الإضافية مساحتها صفر بطبيعتها، فشرطها إن ليها ميزة محددة أو وحدات رسايل.
+  if (!name.trim()) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("اكتب اسم الخطة"));
+  if (kind === "storage" && (!gb || !months)) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("خطة التشغيل لازم مساحة أكبر من صفر ومدة بالشهور"));
+  if (kind === "feature" && !featureKey && !messages) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("الميزة الإضافية لازم يكون لها ميزة محددة أو عدد وحدات"));
+  if (kind === "storage" && gb <= 0) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("المساحة لازم أكبر من صفر"));
   if (planId) {
     run(`UPDATE plans SET name_ar = ?, price_cents = ?, cost_cents = ?, margin_cents = ?, months = ?, storage_gb = ?, whatsapp_messages = ?, domain_included = ?, name_included = ?, plan_kind = ?, feature_key = ?, icon_key = ?, color_key = ? WHERE id = ?`,
       name, price, cost, margin, months, gb, messages, domain, customName, kind, featureKey, iconKey, colorKey, planId);
