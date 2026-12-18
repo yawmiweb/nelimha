@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { canAccessCourseContent, coursePermissions, getAsset, getCourseRow, requireUser } from "@/lib/access";
 import { buildAccessContext, evaluateRule, getRule } from "@/lib/content";
 import { all, get } from "@/lib/db";
@@ -57,6 +58,7 @@ export default async function StudentItemPage({ params }: { params: Promise<{ id
 
   return (
     <div className="page">
+      <Breadcrumb items={[{ label: "كورساتي", href: "/app/student/courses" }, { label: course.title, href: `/app/student/courses/${course.id}` }, { label: item.title ?? "المحاضرة" }]} />
       <LectureView
         item={item}
         course={course}
