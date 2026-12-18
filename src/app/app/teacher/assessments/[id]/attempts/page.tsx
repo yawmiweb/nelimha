@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ImagePreview } from "@/components/ImagePreview";
 import { notFound, redirect } from "next/navigation";
 import { Alert, Empty, PageHead, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -70,7 +71,7 @@ export default async function AttemptsPage({ params, searchParams }: { params: P
                       <input type="hidden" name="questionId" value={q.id} />
                       <span className="small strong">سؤال {ar(q.position)}</span>
                       {ans?.answer_asset_id ? (
-                        <a href={`/api/files/${ans.answer_asset_id}`} target="_blank" rel="noopener" className="btn btn-outline btn-sm">عرض صورة الإجابة</a>
+                        <ImagePreview src={`/api/files/${ans.answer_asset_id}`} />
                       ) : (
                         <span className="xs muted">الطالب مرفعش صورة</span>
                       )}

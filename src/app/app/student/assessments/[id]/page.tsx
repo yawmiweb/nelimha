@@ -9,7 +9,8 @@ import { all } from "@/lib/db";
 import { startAttemptAction } from "../../actions";
 import { fmtDateTime, label, pct, countN } from "@/lib/format";
 import { ar } from "@/lib/format";
-import { whenLabel, whenPassed } from "@/lib/when";
+import { whenLabel } from "@/lib/when";
+import { attemptGate } from "@/lib/attempt-gate";
 
 export default async function AssessmentIntro({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
   const { id } = await params;
@@ -25,9 +26,9 @@ export default async function AssessmentIntro({ params, searchParams }: { params
   const attempts = all<any>(`SELECT * FROM assessment_attempts WHERE assessment_id = ? AND student_user_id = ? ORDER BY attempt_no`, id, user.id);
   const inProgress = attempts.find((a) => a.status === "in_progress");
   const graded = attempts.filter((a) => a.status !== "in_progress");
-  const pastClose = whenPassed(settings.closes_at);
-  const closedForMe = pastClose && !settings.allow_late;
-  const canStart = assessment.status === "published" && attempts.length < settings.attempts_allowed && !closedForMe;
+  // نفس القرار اللي السيرفر بياخده — الزرار مبيبقاش شغال لحاجة هتُرفض.
+  const gate = attemptGate(settings, attempts.length, assessment.status);
+  const canStart = gate.canStart;
 
   return (
     <div className="page">
@@ -76,13 +77,7 @@ export default async function AssessmentIntro({ params, searchParams }: { params
               <span className="stack gap-6">
                 <button type="button" className="btn btn-primary btn-lg" disabled aria-describedby="start-blocked">ابدأ الآن</button>
                 <span id="start-blocked" className="xs muted">
-                  {assessment.status !== "published"
-                    ? "التقييم مش منشور — مش متاح للحل دلوقتي."
-                    : closedForMe
-                      ? "انتهى موعد التقييم — التسليم المتأخر مش مسموح."
-                      : attempts.length >= settings.attempts_allowed
-                      ? `استهلكت عدد المحاولات المسموح (${ar(settings.attempts_allowed)}).`
-                      : "مش متاح للحل دلوقتي."}
+                  {gate.reason ?? "مش متاح للحل دلوقتي."}
                 </span>
               </span>
             )}

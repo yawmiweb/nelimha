@@ -13,7 +13,7 @@
     "test:e2e": "playwright test",
     "boot": "node scripts/boot.mjs",
     "check:percent": "node scripts/check-percent.mjs",
-    "prebuild": "node scripts/check-percent.mjs && node scripts/check-kind-labels.mjs && node scripts/check-labels.mjs && node scripts/check-arabic.mjs && node scripts/check-routes.mjs && node scripts/check-links.mjs && node scripts/test-parent-link.mjs && node scripts/check-access.mjs && node scripts/check-writes.mjs && npx tsx scripts/test-schema-check.ts && npx tsx scripts/check-audit-labels.ts",
+    "prebuild": "node scripts/check-percent.mjs && node scripts/check-kind-labels.mjs && node scripts/check-labels.mjs && node scripts/check-arabic.mjs && node scripts/check-routes.mjs && node scripts/check-links.mjs && node scripts/test-parent-link.mjs && node scripts/check-access.mjs && node scripts/check-writes.mjs && npx tsx scripts/test-schema-check.ts && npx tsx scripts/test-attempt-gate.ts && npx tsx scripts/check-audit-labels.ts",
     "check:arabic": "node scripts/check-arabic.mjs",
     "check:access": "node scripts/check-access.mjs && npx tsx scripts/test-schema-check.ts && npx tsx scripts/check-audit-labels.ts"
   },
