@@ -15,7 +15,9 @@ export default async function MistakesPage() {
   const user = await requireUser("/app/student/mistakes");
   const rows = all<any>(
     `SELECT sa.*, q.position, q.correct_key, q.stem_text, v.settings_json, a.title, a.id AS assessment_id,
-            (SELECT asset_id FROM assessment_question_pages qp WHERE qp.question_id = q.id LIMIT 1) AS page_asset
+            (SELECT qp.asset_id FROM assessment_question_pages qp
+               JOIN media_assets ma ON ma.id = qp.asset_id
+              WHERE qp.question_id = q.id LIMIT 1) AS page_asset
      FROM student_answers sa
      JOIN assessment_attempts at ON at.id = sa.attempt_id AND at.student_user_id = ?
      JOIN assessment_questions q ON q.id = sa.question_id
