@@ -34,7 +34,8 @@ export async function respondParentLinkAction(formData: FormData) {
   const linkId = String(formData.get("linkId") ?? "");
   const decision = String(formData.get("decision") ?? "accept");
   const link = get<any>(
-    `SELECT * FROM parent_student_links WHERE id = ? AND student_user_id = ? AND status = 'pending' AND requested_by = 'parent'`,
+    `SELECT * FROM parent_student_links WHERE id = ? AND student_user_id = ? AND requested_by = 'parent'
+       AND (status = 'pending' OR (status = 'active' AND decided_at IS NULL))`,
     linkId, user.id
   );
   if (!link) redirect("/app/student");

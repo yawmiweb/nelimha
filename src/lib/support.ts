@@ -135,7 +135,7 @@ export function relatedTeachers(userId: string): { teacher_user_id: string; disp
      SELECT c.teacher_user_id, tp.display_name FROM parent_student_links l
        JOIN enrollments e ON e.student_user_id = l.student_user_id AND e.status = 'active'
        JOIN courses c ON c.id = e.course_id JOIN teacher_profiles tp ON tp.user_id = c.teacher_user_id
-      WHERE l.parent_user_id = ? AND l.status = 'active'
+      WHERE l.parent_user_id = ? AND l.status = 'active' AND l.decided_at IS NOT NULL
       GROUP BY c.teacher_user_id`,
     userId, userId
   );

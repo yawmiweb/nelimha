@@ -37,6 +37,15 @@ export default async function ParentLink({ searchParams }: { searchParams: Promi
               </span>
               <span className="row gap-6" style={{ flexWrap: "wrap", marginInlineStart: "auto" }}>
                 <StatusBadge value={l.status} />
+                {l.status === "active" && !l.decided_at ? (
+                  <>
+                    <span className="xs muted">محتاج تأكيد تاني من الطالب</span>
+                    <form action={requestLinkAction}>
+                      <input type="hidden" name="phone" value={l.phone ?? ""} />
+                      <SubmitButton className="btn btn-ghost btn-sm">إعادة إرسال الطلب</SubmitButton>
+                    </form>
+                  </>
+                ) : null}
                 {l.status === "pending" && l.requested_by === "student" ? (
                   <>
                     <form action={respondLinkAction}><input type="hidden" name="linkId" value={l.id} /><input type="hidden" name="decision" value="accept" /><SubmitButton className="btn btn-ghost btn-sm">تأكيد</SubmitButton></form>

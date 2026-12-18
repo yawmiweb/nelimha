@@ -4,19 +4,25 @@ import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { courseProgress, enrolledCourses, sharesProgress, studentStats } from "@/lib/student";
+import { childrenOf } from "@/lib/parent-links";
 import { agree, countPhrase, fmtDateTime } from "@/lib/format";
 import { BookOpen, ClipboardList, Flame, Percent, Users } from "lucide-react";
 
 export default async function ParentHome() {
   const user = await requireRoles(["parent"], "/app/parent");
-  const links = all<any>(
-    `SELECT l.*, u.full_name, u.phone FROM parent_student_links l JOIN users u ON u.id = l.student_user_id
-     WHERE l.parent_user_id = ?`, user.id
-  );
-  const active = links.filter((l) => l.status === "active");
+  // الوصول بيتفتح بس لرابط فيه موافقة مسجّلة. الروابط القديمة اللي مفيهاش
+  // سجل موافقة بتظهر كارت «محتاج تأكيد» بدل ما تمنح وصول بالسكوت.
+  const { all: links, granted: active, unconfirmed } = childrenOf(user.id);
   return (
     <div className="page">
       <PageHead title="متابعة الأبناء" sub="متابعة الأبناء المرتبطين فقط" actions={<Link href="/app/parent/link" className="btn btn-primary btn-sm">ربط طالب</Link>} />
+      {unconfirmed.length > 0 ? (
+        <div style={{ marginBottom: 14 }}>
+          <Alert tone="warn">
+            فيه {countPhrase(unconfirmed.length, "link")} مربوط بحسابك من غير سجل موافقة من الطالب، فمش بيمنحك وصول لحد ما يتأكد تاني. افتح «ربط طالب» وابعت الطلب من جديد.
+          </Alert>
+        </div>
+      ) : null}
       {links.some((l) => l.status === "pending") ? (
         <div style={{ marginBottom: 14 }}><Alert tone="warn">فيه {countPhrase(links.filter((l) => l.status === "pending").length, "link")} بانتظار التأكيد.</Alert></div>
       ) : null}

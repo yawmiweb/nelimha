@@ -26,7 +26,9 @@ export default async function StudentHome() {
   // طلبات ربط ولي الأمر المستنية تأكيد الطالب نفسه
   const parentRequests = all<any>(
     `SELECT l.id, l.created_at, u.full_name, u.phone FROM parent_student_links l JOIN users u ON u.id = l.parent_user_id
-     WHERE l.student_user_id = ? AND l.status = 'pending' AND l.requested_by = 'parent' ORDER BY l.created_at DESC`, user.id
+     WHERE l.student_user_id = ? AND l.requested_by = 'parent'
+       AND (l.status = 'pending' OR (l.status = 'active' AND l.decided_at IS NULL))
+     ORDER BY l.created_at DESC`, user.id
   );
   const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString();
   const done7 = get<any>(`SELECT COUNT(*) c FROM assessment_attempts WHERE student_user_id = ? AND status <> 'in_progress' AND submitted_at >= ?`, user.id, weekAgo)?.c ?? 0;

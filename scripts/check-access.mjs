@@ -78,3 +78,28 @@ if (fail.length) {
   process.exit(1);
 }
 console.log("تمام: بوابة /app وصفحة /no-access ودور الطالب ومنطقة الطالب كلهم محروسين.");
+
+// قاعدة: أي قراءة من parent_student_links لازم تتأكد من سجل الموافقة (decided_at).
+// صف active من غير decided_at = ربط قديم من غير دليل موافقة، وممنوع يمنح وصول.
+{
+  const { readdirSync, readFileSync, statSync } = await import("node:fs");
+  const { join, relative } = await import("node:path");
+  const SRC = new URL("../src", import.meta.url).pathname;
+  const walk = (d, out = []) => { for (const n of readdirSync(d)) { const f = join(d, n); if (statSync(f).isDirectory()) walk(f, out); else if (/\.(ts|tsx)$/.test(n)) out.push(f); } return out; };
+  const bad = [];
+  for (const f of walk(SRC)) {
+    const r = relative(SRC, f);
+    if (r === "lib/parent-links.ts") continue;
+    readFileSync(f, "utf8").split("\n").forEach((line, i) => {
+      if (!/parent_student_links/.test(line)) return;
+      if (!/status\s*=\s*'active'/.test(line)) return;
+      if (/decided_at/.test(line)) return;
+      bad.push(`${r}:${i + 1}`);
+    });
+  }
+  if (bad.length) {
+    console.error("قراءة ربط ولي أمر من غير تحقق من الموافقة (decided_at):");
+    for (const b of bad) console.error(" - " + b);
+    process.exit(1);
+  }
+}

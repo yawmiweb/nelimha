@@ -6,14 +6,14 @@ import { attemptDetail } from "@/lib/assessment";
 import { get } from "@/lib/db";
 import { ResultView } from "@/components/ResultView";
 import { sharesProgress } from "@/lib/student";
+import { parentCanSee } from "@/lib/parent-links";
 
 export default async function ParentResult({ params }: { params: Promise<{ attemptId: string }> }) {
   const { attemptId } = await params;
   const user = await requireRoles(["parent"], `/app/parent/results/${attemptId}`);
   const detail = attemptDetail(attemptId);
   if (!detail) notFound();
-  const link = get<any>(`SELECT 1 AS ok FROM parent_student_links WHERE parent_user_id = ? AND student_user_id = ? AND status = 'active'`, user.id, detail.attempt.student_user_id);
-  if (!link) notFound();
+  if (!parentCanSee(user.id, detail.attempt.student_user_id)) notFound();
   if (!sharesProgress(detail.attempt.student_user_id)) {
     return (
       <div className="page" style={{ maxWidth: 900 }}>

@@ -118,9 +118,9 @@ export function studentsForCourse(courseId: string) {
     `SELECT u.id, u.full_name, u.phone, u.created_at,
             sp.guardian_phone,
             (SELECT u2.full_name FROM parent_student_links pl JOIN users u2 ON u2.id = pl.parent_user_id
-              WHERE pl.student_user_id = u.id AND pl.status = 'active' LIMIT 1) AS guardian_name,
+              WHERE pl.student_user_id = u.id AND pl.status = 'active' AND pl.decided_at IS NOT NULL LIMIT 1) AS guardian_name,
             (SELECT u2.phone FROM parent_student_links pl JOIN users u2 ON u2.id = pl.parent_user_id
-              WHERE pl.student_user_id = u.id AND pl.status = 'active' LIMIT 1) AS guardian_phone
+              WHERE pl.student_user_id = u.id AND pl.status = 'active' AND pl.decided_at IS NOT NULL LIMIT 1) AS guardian_phone
        FROM enrollments e JOIN users u ON u.id = e.student_user_id
        LEFT JOIN student_profiles sp ON sp.user_id = u.id
       WHERE e.course_id = ? AND e.status = 'active'
@@ -291,7 +291,7 @@ export function reportData(studentId: string, courseId: string, periodDays: numb
 
   const guardian = get<any>(
     `SELECT u.full_name, u.phone FROM parent_student_links pl JOIN users u ON u.id = pl.parent_user_id
-      WHERE pl.student_user_id = ? AND pl.status = 'active' LIMIT 1`, studentId);
+      WHERE pl.student_user_id = ? AND pl.status = 'active' AND pl.decided_at IS NOT NULL LIMIT 1`, studentId);
 
   const watched = lectureRows.filter((l) => l.watched).length;
   const behind = lectureRows.filter((l) => !l.watched).length;

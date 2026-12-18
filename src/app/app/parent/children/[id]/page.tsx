@@ -5,6 +5,7 @@ import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { courseProgress, enrolledCourses, sharesProgress, studentStats } from "@/lib/student";
+import { parentCanSee } from "@/lib/parent-links";
 import { agree, fmtDateTime, label, plainGrade } from "@/lib/format";
 import { BookOpen, ClipboardList, Percent, ShieldCheck } from "lucide-react";
 import { ar } from "@/lib/format";
@@ -12,8 +13,8 @@ import { ar } from "@/lib/format";
 export default async function ChildPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await requireRoles(["parent"], `/app/parent/children/${id}`);
-  const link = get<any>(`SELECT * FROM parent_student_links WHERE parent_user_id = ? AND student_user_id = ? AND status = 'active'`, user.id, id);
-  if (!link) notFound();
+  // رابط من غير سجل موافقة مابيفتحش الملف ده.
+  if (!parentCanSee(user.id, id)) notFound();
   const child = get<any>(`SELECT u.full_name, u.phone, sp.status, g.name_ar AS grade_name, s.name_ar AS system_name FROM users u
     LEFT JOIN student_profiles sp ON sp.user_id = u.id LEFT JOIN grade_levels g ON g.id = sp.grade_level_id
     LEFT JOIN education_systems s ON s.id = sp.education_system_id WHERE u.id = ?`, id);

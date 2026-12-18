@@ -1,4 +1,6 @@
 import { all, get, id, nowIso, run, tx } from "./db";
+import { verifiedParentsOf } from "./parent-links";
+import { sharesProgress } from "./student";
 import { pdfPageInk, renderPdfPages } from "./media";
 import { awardPoints, notify } from "./system";
 import { ar } from "./format";
@@ -338,7 +340,10 @@ export function submitAttempt(attemptId: string, studentId: string) {
   notify(studentId, "result", `نتيجتك في «${assessment.title}»`,
     `${ar(result.correct)} إجابة صحيحة من ${ar(result.max)}.`, `/app/student/results/${attemptId}`);
   if (settings.notify_parent) {
-    const parents = all<any>(`SELECT parent_user_id FROM parent_student_links WHERE student_user_id = ? AND status = 'active'`, studentId);
+    // الإشعار بيتحوّل لولي الأمر المؤكَّد بس، ولو الطالب قافل مشاركة تقدّمه مفيش إشعار.
+    const parents = sharesProgress(studentId)
+      ? verifiedParentsOf(studentId).map((pid: string) => ({ parent_user_id: pid }))
+      : [];
     const student = get<any>(`SELECT full_name FROM users WHERE id = ?`, studentId);
     for (const p of parents) {
       notify(p.parent_user_id, "result", `نتيجة جديدة لـ ${student?.full_name ?? "ابنك"}`,
