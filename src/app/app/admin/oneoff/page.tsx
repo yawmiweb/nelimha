@@ -209,7 +209,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
         <div className="stack gap-10">
           <p className="small muted">بتضيف 3 أعمدة نصية لـstudent_profiles لو مش موجودة. إضافة بس — مفيش تعديل ولا حذف لأي بيانات. التسجيل بيكتب فيهم بعد كده، ولو الأعمدة لسه مش موجودة التسجيل مش بيتأثر.</p>
           <form action={addStudentProfileColumnsAction}>
-            <SubmitButton className="btn btn-outline btn-sm" confirm="هيتضافوا 3 أعمدة لملف الطالب. متأكد؟">ضيف أعمدة ملف الطالب</SubmitButton>
+            <SubmitButton className="btn btn-outline btn-sm" confirm="هيتضافوا 3 أعمدة لملف الطالب. متأكد؟">أضف أعمدة ملف الطالب</SubmitButton>
           </form>
         </div>
       </SectionCard>
@@ -218,7 +218,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
         <div className="stack gap-10">
           <p className="small muted">بتضيف عمودين لـteacher_profiles (`qualification` و`qualification_year`) وجدولين جديدين: `teacher_ratings` (تقييم واحد لكل طالب لكل كورس، مش بيتعدل) و`teacher_follows`. إضافة بس — مفيش تعديل ولا حذف لأي حقل أو صف موجود.</p>
           <form action={addTeacherProfileExtrasAction}>
-            <SubmitButton className="btn btn-outline btn-sm" confirm="هيتضافوا عمودين وجدولين جداد. متأكد؟">ضيف إضافات بروفايل المدرس</SubmitButton>
+            <SubmitButton className="btn btn-outline btn-sm" confirm="هيتضافوا عمودين وجدولين جداد. متأكد؟">أضف إضافات بروفايل المدرس</SubmitButton>
           </form>
         </div>
       </SectionCard>

@@ -53,7 +53,7 @@ export default async function TeacherSupport({ searchParams }: { searchParams: P
       <section className="card card-pad" style={{ marginTop: 16 }}>
         <h3 style={{ fontSize: "1rem" }}>وسائل دعمك الظاهرة للطلاب</h3>
         <div className="stack gap-8" style={{ marginTop: 8 }}>
-          {channels.length === 0 ? <p className="small muted">مفيش وسائل مضافة. ضيفها من صفحتك العامة عشان الطلاب يوصلوك برة المنصة كمان.</p> : channels.map((c) => (
+          {channels.length === 0 ? <p className="small muted">مفيش وسائل مضافة. أضفها من صفحتك العامة عشان الطلاب يوصلوك برة المنصة كمان.</p> : channels.map((c) => (
             <div key={c.id} className="soft-panel">
               <div className="xs muted">{c.label}</div>
               <div className="small" style={{ wordBreak: "break-word" }}>{latinDigits(c.value)}</div>

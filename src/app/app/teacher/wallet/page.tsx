@@ -74,7 +74,7 @@ export default async function TeacherWallet() {
       </SectionCard> : null}
 
       <SectionCard title="طرق استلامي">
-        {methods.length === 0 ? <Alert tone="warn">ضيف رقم فودافون كاش أو حساب إنستاباي، واللي تضيفه بس هو اللي بيظهر للطالب.</Alert> : (
+        {methods.length === 0 ? <Alert tone="warn">أضف رقم فودافون كاش أو حساب إنستاباي، واللي تضيفه بس هو اللي بيظهر للطلاب.</Alert> : (
           <div className="stack gap-8" style={{ marginBottom: 12 }}>
             {methods.map((m) => (
               <div key={m.id} className="row between soft-panel" style={{ padding: "8px 10px" }}>

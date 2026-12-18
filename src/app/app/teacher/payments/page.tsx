@@ -51,7 +51,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
             <label className="field"><span className="label">اسم صاحب الحساب</span><input className="input" name="label" required placeholder="مثال: أ. محمود الشريف — فودافون كاش" /></label>
             <label className="field"><span className="label">رقم الاستقبال</span><input className="input" name="account" placeholder="رقم المحفظة أو حساب إنستاباي أو رقم الحساب البنكي" /></label>
             <label className="field"><span className="label">تعليمات للطالب</span><textarea className="textarea" name="instructions" placeholder="كيف يحوّل وماذا يرفع" /></label>
-            <SubmitButton className="btn btn-primary">إضافة</SubmitButton>
+            <SubmitButton className="btn btn-primary">أضف الطريقة</SubmitButton>
           </form>
           <p className="xs muted" style={{ marginTop: 8 }}>لا تُخزَّن بيانات بطاقات دفع. الطالب يرفع إثبات التحويل وتراجعه أنت.</p>
         </section>

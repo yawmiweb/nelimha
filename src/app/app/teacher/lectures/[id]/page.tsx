@@ -374,7 +374,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                       <input type="hidden" name="type" value="video_file" />
                       <label className="field"><span className="label">العنوان</span><input className="input" name="title" placeholder="اسم الفيديو" /></label>
                       <label className="field"><span className="label">ملف الفيديو</span><FilePick name="file" accept="video/mp4,video/webm" label="اختار فيديو" /></label>
-                      <SubmitButton className="btn btn-primary btn-sm">ضيف الفيديو</SubmitButton>
+                      <SubmitButton className="btn btn-primary btn-sm">أضف الفيديو</SubmitButton>
                     </form>
                   ) : null}
 
@@ -407,7 +407,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                       <label className="field"><span className="label">العنوان</span><input className="input" name="title" placeholder="اسم الملف" /></label>
                       <label className="field"><span className="label">الرابط (لو اخترت رابط خارجي)</span><input className="input" name="url" placeholder="https://..." /></label>
                       <label className="field"><span className="label">أو ارفع ملف</span><FilePick name="file" accept=".pdf,image/*" label="اختار ملف" /></label>
-                      <SubmitButton className="btn btn-primary btn-sm">ضيف الملف</SubmitButton>
+                      <SubmitButton className="btn btn-primary btn-sm">أضف الملف</SubmitButton>
                     </form>
                   ) : null}
                 </div>
