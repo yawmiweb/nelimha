@@ -38,8 +38,11 @@ export async function saveStoragePlanAction(formData: FormData) {
   if (kind === "feature" && !featureKey && !messages) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("الميزة الإضافية لازم يكون لها ميزة محددة أو عدد وحدات"));
   if (kind === "storage" && gb <= 0) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("المساحة لازم أكبر من صفر"));
   if (planId) {
-    run(`UPDATE plans SET name_ar = ?, price_cents = ?, cost_cents = ?, margin_cents = ?, months = ?, storage_gb = ?, whatsapp_messages = ?, domain_included = ?, name_included = ?, plan_kind = ?, feature_key = ?, icon_key = ?, color_key = ?, unit_cost_cents = ?, unit_margin_cents = ?, units_included = ?, validity_days = ? WHERE id = ?`,
-      name, price, cost, margin, months, gb, messages, domain, customName, kind, featureKey, iconKey, colorKey, unitCost, unitMargin, units, validityDays, planId);
+    // من صفحة التعديل بس بنغيّر الإظهار؛ فورم الإضافة الجديدة بيسيبها ظاهرة.
+    const editMode = formData.get("editMode") ? 1 : 0;
+    const active = editMode ? (formData.get("active") ? 1 : 0) : 1;
+    run(`UPDATE plans SET name_ar = ?, price_cents = ?, cost_cents = ?, margin_cents = ?, months = ?, storage_gb = ?, whatsapp_messages = ?, domain_included = ?, name_included = ?, plan_kind = ?, feature_key = ?, icon_key = ?, color_key = ?, unit_cost_cents = ?, unit_margin_cents = ?, units_included = ?, validity_days = ?, is_active = ? WHERE id = ?`,
+      name, price, cost, margin, months, gb, messages, domain, customName, kind, featureKey, iconKey, colorKey, unitCost, unitMargin, units, validityDays, active, planId);
     audit(user.id, "storage_plan.update", "plan", planId, { name });
   } else {
     const newId = id("pln");
@@ -50,6 +53,7 @@ export async function saveStoragePlanAction(formData: FormData) {
   }
   revalidatePath("/app/admin/subscriptions");
   revalidatePath("/app/teacher/storage");
+  if (planId && formData.get("editMode")) redirect(`/app/admin/subscriptions/plans/${planId}?saved=1`);
   redirect("/app/admin/subscriptions?saved=1");
 }
 

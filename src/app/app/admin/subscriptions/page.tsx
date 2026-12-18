@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Alert, PageHead } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
@@ -129,41 +130,38 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
         <span className="strong">خطط التشغيل والمميزات</span>
         <div className="stack gap-6" style={{ marginTop: 10 }}>
           {plans.length === 0 ? <p className="small muted">مفيش خطط لسه.</p> : plans.map((p) => (
-            <div key={p.id} className="soft-panel" style={{ padding: "10px 12px", display: "flex", flexDirection: "column", gap: 6 }}>
-              <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
-                <span className="row gap-8 wrap" style={{ alignItems: "center" }}>
+            <div key={p.id} className="soft-panel" style={{ padding: "10px 12px", display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 12, alignItems: "center" }}>
+              <div style={{ minWidth: 0 }}>
+                <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
                   <span className="badge">{p.plan_kind === "feature" ? "ميزة إضافية" : "خطة تشغيل"}</span>
                   <span className="strong">{(p.name_ar ?? "").replace(/رسايل/g, "رسائل")}</span>
                   {p.is_active ? null : <span className="badge">موقوفة</span>}
-                </span>
+                </div>
+                <div className="xs muted spec-line" style={{ marginTop: 4 }}>
+                  {Number(p.storage_gb ?? 0) > 0 ? <span className="nowrap">{ar(p.storage_gb)} جيجا</span> : null}
+                  {Number(p.months ?? 0) > 0 ? <><span className="sep">·</span><span className="nowrap">{ar(p.months)} شهر</span></> : null}
+                  {p.domain_included ? <><span className="sep">·</span><span className="nowrap">أولوية الظهور في البحث</span></> : null}
+                  {p.name_included ? <><span className="sep">·</span><span className="nowrap">اسم مستخدم وكلمات بحث</span></> : null}
+                  {p.whatsapp_messages ? <><span className="sep">·</span><span className="nowrap">{ar(p.whatsapp_messages)} رسالة واتساب</span></> : null}
+                  {unitsSummary(p) ? <><span className="sep">·</span><span className="nowrap">{unitsSummary(p)}</span></> : null}
+                </div>
+                <div className="xs muted spec-line">
+                  <span className="nowrap">التكلفة {egp(p.cost_cents ?? 0)}</span>
+                  <span className="sep">+</span>
+                  <span className="nowrap">الهامش {egp(p.margin_cents ?? 0)}</span>
+                  {Number(p.units_included ?? 0) > 0 ? (
+                    <>
+                      <span className="sep">+</span>
+                      <span className="nowrap">{ar(Number(p.units_included))} وحدة × {egp((p.unit_cost_cents ?? 0) + (p.unit_margin_cents ?? 0))}</span>
+                    </>
+                  ) : null}
+                  <span className="sep">=</span>
+                  <span className="strong nowrap">سعر البيع {egp(p.price_cents ?? 0)}</span>
+                </div>
+              </div>
+              <div className="row gap-6 wrap" style={{ alignItems: "center", justifyContent: "flex-end" }}>
                 <span className="badge badge-brand">{egp(p.price_cents ?? 0)}</span>
-              </div>
-              <div className="small spec-line">
-                {Number(p.storage_gb ?? 0) > 0 ? <span className="nowrap">{ar(p.storage_gb)} جيجا</span> : null}
-                {Number(p.months ?? 0) > 0 ? <><span className="sep">·</span><span className="nowrap">{ar(p.months)} شهر</span></> : null}
-                {p.domain_included ? <><span className="sep">·</span><span className="nowrap">أولوية الظهور في البحث</span></> : null}
-                {p.name_included ? <><span className="sep">·</span><span className="nowrap">اسم مستخدم وكلمات بحث</span></> : null}
-                {p.whatsapp_messages ? <><span className="sep">·</span><span className="nowrap">{ar(p.whatsapp_messages)} رسالة واتساب</span></> : null}
-                {unitsSummary(p) ? <><span className="sep">·</span><span className="nowrap">{unitsSummary(p)}</span></> : null}
-              </div>
-              <div className="xs muted spec-line">
-                <span className="nowrap">التكلفة {egp(p.cost_cents ?? 0)}</span>
-                <span className="sep">+</span>
-                <span className="nowrap">الهامش {egp(p.margin_cents ?? 0)}</span>
-                {Number(p.units_included ?? 0) > 0 ? (
-                  <>
-                    <span className="sep">+</span>
-                    <span className="nowrap">{ar(Number(p.units_included))} وحدة × {egp((p.unit_cost_cents ?? 0) + (p.unit_margin_cents ?? 0))}</span>
-                  </>
-                ) : null}
-                <span className="sep">=</span>
-                <span className="strong nowrap">سعر البيع {egp(p.price_cents ?? 0)}</span>
-                {(() => {
-                  const link = p.feature_key === "whatsapp" ? links[0].url : "";
-                  return link ? <> · <a href={link} target="_blank" rel="noopener noreferrer">صفحة السعر ↗</a></> : null;
-                })()}
-              </div>
-              <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
+                <Link href={`/app/admin/subscriptions/plans/${p.id}`} className="btn btn-outline btn-sm">تعديل</Link>
                 <form action={deleteStoragePlanAction}>
                   <input type="hidden" name="planId" value={p.id} />
                   <SubmitButton className="btn btn-ghost btn-sm" confirm={`إيقاف خطة «${p.name_ar}»؟`}>إيقاف</SubmitButton>

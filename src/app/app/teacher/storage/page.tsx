@@ -55,6 +55,9 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
               <span style={{ width: `${pct}%` }} />
             </div>
             <div className="xs muted" style={{ marginTop: 6 }}><Pct value={pct} /> مستخدم</div>
+            {Number(current.quota_bytes ?? 0) === 0 ? (
+              <p className="small muted" style={{ margin: "8px 0 0" }}>مفيش باقة تخزين — المساحة دي ملفاتك اللي على المنصة. اشترك في باقة تخزين عشان ترفع أكتر.</p>
+            ) : null}
           </>
         ) : (
           <>

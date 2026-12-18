@@ -88,6 +88,18 @@ export function listStoragePlans(onlyActive = true): StoragePlan[] {
   } catch { return []; }
 }
 
+/** باقة تخزين واحدة بالمعرّف — لصفحة التعديل. */
+export function storagePlanById(planId: string) {
+  try {
+    return get<any>(
+      `SELECT id, name_ar, price_cents, cost_cents, margin_cents, months, storage_gb, domain_included, name_included,
+              whatsapp_messages, plan_kind, feature_key, icon_key, color_key, is_active, note,
+              unit_cost_cents, unit_margin_cents, units_included, validity_days
+         FROM plans WHERE id = ?`, planId
+    );
+  } catch { return null; }
+}
+
 /** المساحة المستخدمة = مجموع ملفات المدرس (كل كورساته). */
 export function usedBytes(teacherUserId: string): number {
   try {
