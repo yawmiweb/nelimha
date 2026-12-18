@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { justify, kashida } from "@/lib/kashida";
+import { displayKashida } from "@/lib/kashida";
 
 /**
  * الكشيدة على مستوى المنصة كلها: بتمشي على نصوص الصفحة بعد ما تترسم،
@@ -32,7 +32,8 @@ function toArabicDigits(v: string): string {
   if (PHONE_LIKE.test(v.trim())) return v;
   return v.replace(/[0-9]/g, (d) => TO_AR[Number(d)]);
 }
-const HEADING = "h1,h2,h3,h4,h5,h6,button,a.btn,.btn,.label,.pill-soft,.pill-ok,.pill-warn,.page-title,.card-head h3,summary,.tab,.nav-item,.rail-item,.crumb";
+// قرار المالك: التطويل في العناوين الكبيرة بس (عنوان الصفحة وعناوين العرض).
+const HEADING = ".page-title,h1.page-title,.display-title,.hero-title,.wordmark";
 
 export function KashidaText() {
   const pathname = usePathname();
@@ -62,7 +63,7 @@ export function KashidaText() {
           try {
             const raw = (node.nodeValue || "").replace(TATWEEL, "");
             const isHeading = !!node.parentElement?.closest(HEADING);
-            const base = isHeading ? kashida(raw) : justify(raw).replace(BRAND_MARKED, "نلمها");
+            const base = isHeading ? displayKashida(raw) : raw.replace(BRAND_MARKED, "نلمها");
             // الأرقام بتتساب زي ما الكود كتبها — التحويل ليه مصدر واحد (ar في format).
             const next = base;
             if (next !== node.nodeValue) node.nodeValue = next;

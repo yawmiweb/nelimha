@@ -61,7 +61,7 @@ function splitWord(token: string): { head: string; core: string; tail: string } 
 }
 
 /** كل كلمة في النص بتاخد مدّة واحدة (لو ينفع). للعناوين والأزرار واللافتات. */
-export function kashida(text: string): string {
+function kashidaRaw(text: string): string {
   return text
     .split(" ")
     .map((token) => {
@@ -76,7 +76,7 @@ export function kashida(text: string): string {
  * نص الجسم: مدّة على كلمة ورا كلمة، زي ما التسوية العربية بتعمل —
  * نص الكلمات تقريبًا، مش كلها. بتتخطى الكلمات القصيرة.
  */
-export function justify(text: string): string {
+function justifyRaw(text: string): string {
   let eligible = 0;
   return text
     .split(" ")
@@ -98,7 +98,7 @@ export function justify(text: string): string {
  * عنوان كارت: الكلمات من 4 حروف وطالع بتاخد مدّة، والقصير بيسب فضل للمدّة
  * اللي جنبه فالسطر مايبقاش مزحوم. لو مفيش ولا كلمة طويلة، بنطوّل أطول واحدة.
  */
-export function kashidaTitle(text: string): string {
+function kashidaTitleRaw(text: string): string {
   const tokens = text.split(" ");
   let stretched = 0;
   const out = tokens.map((token) => {
@@ -110,5 +110,52 @@ export function kashidaTitle(text: string): string {
     return head + next + tail;
   });
   if (stretched > 0) return out.join(" ");
-  return kashida(text);
+  return kashidaRaw(text);
+}
+
+
+/**
+ * قرار المالك (18 ديسمبر): التطويل اتشال من كل نص الجسم واللابلز والأزرار والبادجات
+ * والجداول والميتا. بيفضل بس في العناوين الكبيرة (عنوان الصفحة وعناوين الهوم) واسم المنصة.
+ * السبب: التطويل بيخلّي «بيبان» تتقري «يبيان» و«مفعّلة» تتقري «مقفلة» على 390.
+ * الدوال القديمة (kashida/justify/kashidaTitle) اتسابت كأسماء بترجّع النص زي ما هو،
+ * فأي مكان بينادي عليها بقى نظيف من غير ما يتغيّر كود الصفحات.
+ */
+export function kashida(text: string): string {
+  void kashidaRaw;
+  return text;
+}
+export function justify(text: string): string {
+  void justifyRaw;
+  return text;
+}
+export function kashidaTitle(text: string): string {
+  void kashidaTitleRaw;
+  return text;
+}
+
+export function displayKashida(text: string): string {
+  return text
+    .split(" ")
+    .map((token) => {
+      if (!token) return token;
+      const { head, core, tail } = splitWord(token);
+      return head + kashidaWord(core) + tail;
+    })
+    .join(" ");
+}
+
+export function displayTitle(text: string): string {
+  const tokens = text.split(" ");
+  let stretched = 0;
+  const out = tokens.map((token) => {
+    if (!token) return token;
+    const { head, core, tail } = splitWord(token);
+    if (Array.from(core).length < 4) return token;
+    const next = kashidaWord(core);
+    if (next !== core) stretched += 1;
+    return head + next + tail;
+  });
+  if (stretched > 0) return out.join(" ");
+  return displayKashida(text);
 }
