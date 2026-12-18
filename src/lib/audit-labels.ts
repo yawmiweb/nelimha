@@ -21,6 +21,7 @@ export const ACTION_LABELS: Record<string, string> = {
   "course.publish": "نشر كورس",
   "course.unpublish": "إلغاء نشر كورس",
   "course.support.update": "تعديل بيانات دعم الكورس",
+  "course.cover": "تغيير غلاف الكورس",
   "content.add": "إضافة عنصر محتوى",
   "content.node.add": "إضافة عنصر في الشجرة",
   "content.node.delete": "حذف عنصر من الشجرة",

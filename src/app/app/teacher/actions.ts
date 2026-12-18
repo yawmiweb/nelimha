@@ -66,6 +66,21 @@ export async function createCourseAction(formData: FormData) {
   redirect(`/app/teacher/courses/${courseId}`);
 }
 
+export async function saveCourseCoverAction(formData: FormData) {
+  const user = await teacherUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "manage");
+  const { coverByKey } = await import("@/lib/covers");
+  const preset = coverByKey(String(formData.get("cover") ?? ""));
+  if (!preset) redirect(`/app/teacher/courses/${courseId}?error=` + encodeURIComponent("اختار غلاف من المعروض"));
+  const wrote = run(`UPDATE courses SET cover_svg = ? WHERE id = ?`, preset.svg, courseId).changes;
+  audit(user.id, "course.cover", "course", courseId, { title: course.title, cover: preset.key });
+  revalidatePath(`/app/teacher/courses/${courseId}`);
+  revalidatePath("/courses");
+  redirect(`/app/teacher/courses/${courseId}?${savedParam(wrote)}`);
+}
+
 export async function updateCourseAction(formData: FormData) {
   const user = await teacherUser();
   const courseId = String(formData.get("courseId") ?? "");

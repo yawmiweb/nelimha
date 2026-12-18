@@ -1,4 +1,5 @@
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
+import { COVER_PRESETS, coverKeyOf } from "@/lib/covers";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SaveBanner } from "@/components/SaveBanner";
@@ -10,8 +11,7 @@ import { courseTree } from "@/lib/content";
 import { branches, grades, subjects, systems } from "@/lib/catalog";
 import {
   addLectureAction, addUnitAction, createCourseAssessmentAction, deleteLectureAction, toggleCoursePublishAction,
-  toggleLecturePublishAction, updateCourseAction, manualUnlockAction, saveCourseSupportAction,
-} from "../../actions";
+  toggleLecturePublishAction, updateCourseAction, manualUnlockAction, saveCourseSupportAction, saveCourseCoverAction } from "../../actions";
 import { ar, countN, discountedPrice, fmtDateTime, fmtRelative, money } from "@/lib/format";
 import { ExternalLink } from "lucide-react";
 import { StyledSelect } from "@/components/StyledSelect";
