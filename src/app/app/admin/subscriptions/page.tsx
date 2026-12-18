@@ -1,0 +1,102 @@
+import { Alert, PageHead } from "@/components/ui";
+import { SubmitButton } from "@/components/SubmitButton";
+import { ArabicNumberInput } from "@/components/ArabicNumberInput";
+import { requireRoles } from "@/lib/access";
+import { ar, fmtDate, poundsText } from "@/lib/format";
+import { gbText, listStoragePlans, pendingStorageRequests, teachersStorageOverview } from "@/lib/storage";
+import { decideStorageAction, deleteStoragePlanAction, saveStoragePlanAction } from "./actions";
+
+function egp(cents: number) {
+  const pounds = Math.round((cents ?? 0) / 100);
+  return pounds === 0 ? "مجاني" : poundsText(pounds);
+}
+
+export default async function AdminSubscriptions({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
+  const sp = await searchParams;
+  await requireRoles(["admin"], "/app/admin/subscriptions");
+  const plans = listStoragePlans(false);
+  const requests = pendingStorageRequests();
+  const teachers = teachersStorageOverview();
+
+  return (
+    <div className="page">
+      <PageHead title="اشتراكات التخزين" sub="الخطط والأسعار من هنا — والاشتراك بيتفعّل بقرارك" />
+      {sp.saved ? <Alert tone="success">اتحفظ.</Alert> : null}
+      {sp.error ? <Alert tone="warn">{sp.error}</Alert> : null}
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <span className="strong">خطة جديدة</span>
+        <form action={saveStoragePlanAction} className="stack gap-12" style={{ marginTop: 10 }}>
+          <div className="form-grid">
+            <label className="field"><span className="label">اسم الخطة</span><input className="input" name="name" required placeholder="مثال: تخزين أساسي" /></label>
+            <label className="field"><span className="label">السعر (ج.م)</span><ArabicNumberInput name="price" defaultValue="0" /></label>
+            <label className="field"><span className="label">المدة (شهور)</span><ArabicNumberInput name="months" defaultValue="3" /></label>
+          </div>
+          <div className="form-grid">
+            <label className="field"><span className="label">المساحة (جيجا)</span><ArabicNumberInput name="gb" defaultValue="100" /></label>
+            <label className="field"><span className="label">رسايل واتساب</span><ArabicNumberInput name="messages" defaultValue="0" /></label>
+            <div className="field">
+              <span className="label">إضافات</span>
+              <div className="row gap-12 wrap" style={{ minHeight: "var(--ctl-md)", alignItems: "center" }}>
+                <label className="row gap-8"><input className="checkbox" type="checkbox" name="domain" /><span className="small">دومين خاص</span></label>
+                <label className="row gap-8"><input className="checkbox" type="checkbox" name="nameinc" /><span className="small">اسم مخصص يظهر في البحث</span></label>
+              </div>
+            </div>
+          </div>
+          <div className="row"><SubmitButton className="btn btn-primary">إضافة الخطة</SubmitButton></div>
+        </form>
+      </div>
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <span className="strong">طلبات مستنية</span>
+        {requests.length === 0 ? <p className="small muted" style={{ marginTop: 8 }}>مفيش طلبات.</p> : (
+          <div className="stack gap-8" style={{ marginTop: 10 }}>
+            {requests.map((r: any) => (
+              <form key={r.id} action={decideStorageAction} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>
+                <input type="hidden" name="requestId" value={r.id} />
+                <span className="small"><span className="strong">{r.full_name}</span> · {r.plan_name} · {egp(r.amount_cents)}</span>
+                <input className="input input-sm" name="note" placeholder="ملاحظة (اختياري)" style={{ maxWidth: 220 }} />
+                <span className="row gap-6">
+                  <button className="btn btn-primary btn-sm" name="decision" value="approve">اعتماد</button>
+                  <button className="btn btn-ghost btn-sm" name="decision" value="reject">رفض</button>
+                </span>
+              </form>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <span className="strong">الخطط المسجّلة</span>
+        <div className="stack gap-6" style={{ marginTop: 10 }}>
+          {plans.length === 0 ? <p className="small muted">مفيش خطط لسه.</p> : plans.map((p) => (
+            <div key={p.id} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>
+              <span className="small">
+                <span className="strong">{p.name_ar}</span> · {ar(p.storage_gb)} جيجا · {ar(p.months)} شهر · {egp(p.price_cents)}
+                {p.domain_included ? " · دومين" : ""}{p.name_included ? " · اسم" : ""}{p.whatsapp_messages ? ` · ${ar(p.whatsapp_messages)} رسالة` : ""}
+                {p.is_active ? "" : " · موقوفة"}
+              </span>
+              <form action={deleteStoragePlanAction}>
+                <input type="hidden" name="planId" value={p.id} />
+                <SubmitButton className="btn btn-ghost btn-sm" confirm={`إيقاف خطة «${p.name_ar}»؟`}>إيقاف</SubmitButton>
+              </form>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="card card-pad">
+        <span className="strong">المدرسين والمساحة والمستحقات</span>
+        <div className="stack gap-6" style={{ marginTop: 10 }}>
+          {teachers.length === 0 ? <p className="small muted">مفيش مدرسين.</p> : teachers.map((t: any) => (
+            <div key={t.id} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>
+              <span className="small"><span className="strong">{t.full_name}</span> · {t.plan_name ?? "بدون خطة"} · {gbText(Number(t.used_bytes ?? 0))}{t.quota_bytes ? ` من ${gbText(Number(t.quota_bytes))}` : ""}</span>
+              <span className="xs muted">{t.ends_at ? `بينتهي ${fmtDate(t.ends_at)}` : "—"}</span>
+              <span className="small">{Number(t.due_cents ?? 0) > 0 ? `مستحق ${egp(Number(t.due_cents))}` : "مفيش مستحق"}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -4,7 +4,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { all, pipeline, toObjects } from "./db";
+import { all, pipeline, run as runSql, toObjects } from "./db";
 
 /* ===== المخطط ===== */
 function applySchema() {
@@ -46,7 +46,8 @@ function addColumn(table: string, column: string, type: string) {
   try {
     const cols = all<any>(`SELECT name FROM pragma_table_info(?)`, table).map((r: any) => String(r.name));
     if (cols.includes(column)) return; // موجود بالفعل
-    pipeline([{ sql: `ALTER TABLE ${table} ADD COLUMN ${column} ${type}`, params: [] }]);
+    // DDL بيتنفّذ أمر واحد مباشر — الـpipeline بيفشل بصمت على ALTER.
+    runSql(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
   } catch { /* بيتحقق في الآخر */ }
 }
 
@@ -66,6 +67,33 @@ function verifyColumns() {
 }
 
 function ensureColumns() {
+  // جداول اشتراك التخزين — أمر واحد لكل جدول (الـpipeline بيبلع فشل الـDDL)
+  try { runSql(`CREATE TABLE IF NOT EXISTS teacher_storage (
+    id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, plan_id TEXT,
+    starts_at TEXT NOT NULL, ends_at TEXT, status TEXT NOT NULL DEFAULT 'active',
+    quota_bytes INTEGER NOT NULL DEFAULT 0, used_bytes INTEGER NOT NULL DEFAULT 0,
+    granted_by TEXT, note TEXT, created_at TEXT NOT NULL)`); } catch {}
+  try { runSql(`CREATE INDEX IF NOT EXISTS idx_tstorage_user ON teacher_storage(teacher_user_id, created_at)`); } catch {}
+  try { runSql(`CREATE TABLE IF NOT EXISTS storage_requests (
+    id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, plan_id TEXT NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'new', status TEXT NOT NULL DEFAULT 'pending',
+    amount_cents INTEGER NOT NULL DEFAULT 0, note TEXT, proof_asset_id TEXT,
+    decided_by TEXT, decided_at TEXT, decision_note TEXT, created_at TEXT NOT NULL)`); } catch {}
+  try { runSql(`CREATE INDEX IF NOT EXISTS idx_sreq_status ON storage_requests(status, created_at)`); } catch {}
+  try { runSql(`CREATE TABLE IF NOT EXISTS teacher_charges (
+    id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'storage',
+    title TEXT NOT NULL, amount_cents INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'unpaid', ref_id TEXT, note TEXT,
+    created_at TEXT NOT NULL, paid_at TEXT)`); } catch {}
+  try { runSql(`CREATE INDEX IF NOT EXISTS idx_tcharges_user ON teacher_charges(teacher_user_id, status)`); } catch {}
+
+  // اشتراك التخزين: خصائص الخطة (مساحة، مدة، دومين، اسم، رسايل واتساب) — كلها من لوحة الإدارة
+  addColumn("plans", "storage_gb", "INTEGER NOT NULL DEFAULT 0");
+  addColumn("plans", "months", "INTEGER NOT NULL DEFAULT 0");
+  addColumn("plans", "domain_included", "INTEGER NOT NULL DEFAULT 0");
+  addColumn("plans", "name_included", "INTEGER NOT NULL DEFAULT 0");
+  addColumn("plans", "whatsapp_messages", "INTEGER NOT NULL DEFAULT 0");
+  addColumn("plans", "plan_kind", "TEXT NOT NULL DEFAULT 'storage'");
   addColumn("student_profiles", "governorate", "TEXT");
   addColumn("freelancer_specialties", "group_ar", "TEXT NOT NULL DEFAULT ''");
   addColumn("users", "avatar_asset_id", "TEXT");
@@ -104,13 +132,12 @@ function ensureColumns() {
           id TEXT PRIMARY KEY, lecture_id TEXT NOT NULL, user_id TEXT NOT NULL,
           created_at TEXT NOT NULL, UNIQUE (lecture_id, user_id))`, params: [] },
       { sql: `CREATE INDEX IF NOT EXISTS idx_relnotif_user ON release_notifications(user_id, created_at)`, params: [] },
-      // اشتراك التخزين: خصائص الخطة (مساحة، دومين، اسم، رسايل واتساب) — كلها من لوحة الإدارة
-      { sql: `ALTER TABLE plans ADD COLUMN storage_gb INTEGER NOT NULL DEFAULT 0`, params: [] },
-      { sql: `ALTER TABLE plans ADD COLUMN months INTEGER NOT NULL DEFAULT 0`, params: [] },
-      { sql: `ALTER TABLE plans ADD COLUMN domain_included INTEGER NOT NULL DEFAULT 0`, params: [] },
-      { sql: `ALTER TABLE plans ADD COLUMN name_included INTEGER NOT NULL DEFAULT 0`, params: [] },
-      { sql: `ALTER TABLE plans ADD COLUMN whatsapp_messages INTEGER NOT NULL DEFAULT 0`, params: [] },
-      { sql: `ALTER TABLE plans ADD COLUMN plan_kind TEXT NOT NULL DEFAULT 'storage'`, params: [] },
+      { sql: `ALTER TABLE courses ADD COLUMN schedule_enabled INTEGER NOT NULL DEFAULT 0`, params: [] },
+      { sql: `ALTER TABLE courses ADD COLUMN release_all_at TEXT`, params: [] },
+      { sql: `CREATE TABLE IF NOT EXISTS release_notifications (
+          id TEXT PRIMARY KEY, lecture_id TEXT NOT NULL, user_id TEXT NOT NULL,
+          created_at TEXT NOT NULL, UNIQUE (lecture_id, user_id))`, params: [] },
+      { sql: `CREATE INDEX IF NOT EXISTS idx_relnotif_user ON release_notifications(user_id, created_at)`, params: [] },
       { sql: `CREATE TABLE IF NOT EXISTS teacher_storage (
           id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, plan_id TEXT,
           starts_at TEXT NOT NULL, ends_at TEXT, status TEXT NOT NULL DEFAULT 'active',

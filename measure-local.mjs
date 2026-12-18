@@ -8,6 +8,8 @@ const pages = [
   { role: "teacher", phone: "01000000010", url: "/app/teacher/assessments/asm_demowajib" },
   { role: "student", phone: "01000000001", url: "/app/student/courses/crs_math3" },
   { role: "student", phone: "01000000001", url: "/app/student/calendar" },
+  { role: "teacher", phone: "01000000010", url: "/app/teacher/storage" },
+  { role: "admin", phone: "01000000099", url: "/app/admin/subscriptions" },
 ];
 const measure = () => {
   const rows = [];

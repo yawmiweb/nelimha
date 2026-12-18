@@ -1,0 +1,66 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { requireRoles } from "@/lib/access";
+import { get, id, nowIso, run } from "@/lib/db";
+import { approveStorage } from "@/lib/storage";
+import { audit, notify } from "@/lib/system";
+
+/** حفظ خطة (جديدة أو تعديل) — كل الأسعار والمدد والمساحات من هنا، مفيش رقم في الكود. */
+export async function saveStoragePlanAction(formData: FormData) {
+  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const planId = String(formData.get("planId") ?? "");
+  const name = String(formData.get("name") ?? "").trim();
+  const price = Math.round(Number(formData.get("price") ?? 0)) * 100;
+  const months = Number(formData.get("months") ?? 0);
+  const gb = Number(formData.get("gb") ?? 0);
+  const messages = Number(formData.get("messages") ?? 0);
+  const domain = formData.get("domain") ? 1 : 0;
+  const customName = formData.get("nameinc") ? 1 : 0;
+  if (!name || !months || !gb) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("اكتب اسم الخطة والمدة والمساحة"));
+  if (planId) {
+    run(`UPDATE plans SET name_ar = ?, price_cents = ?, months = ?, storage_gb = ?, whatsapp_messages = ?, domain_included = ?, name_included = ? WHERE id = ?`,
+      name, price, months, gb, messages, domain, customName, planId);
+    audit(user.id, "storage_plan.update", "plan", planId, { name });
+  } else {
+    const newId = id("pln");
+    run(`INSERT INTO plans (id, name_ar, price_cents, duration_days, course_limit, student_limit, is_active, position, note, discount_pct, plan_kind, months, storage_gb, whatsapp_messages, domain_included, name_included)
+         VALUES (?,?,?,?,NULL,NULL,1,0,NULL,0,'storage',?,?,?,?,?)`,
+      newId, name, price, months * 30, months, gb, messages, domain, customName);
+    audit(user.id, "storage_plan.create", "plan", newId, { name });
+  }
+  revalidatePath("/app/admin/subscriptions");
+  revalidatePath("/app/teacher/storage");
+  redirect("/app/admin/subscriptions?saved=1");
+}
+
+export async function decideStorageAction(formData: FormData) {
+  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const requestId = String(formData.get("requestId") ?? "");
+  const decision = String(formData.get("decision") ?? "approve");
+  const note = String(formData.get("note") ?? "").trim();
+  if (decision === "approve") {
+    const res = approveStorage(requestId, user.id, note);
+    if (!res.ok) redirect("/app/admin/subscriptions?error=" + encodeURIComponent(res.error));
+    const req = get<any>(`SELECT teacher_user_id FROM storage_requests WHERE id = ?`, requestId);
+    notify(req.teacher_user_id, "approval", "اشتراك التخزين اتفعّل", note || "تقدر ترفع مساحة أكبر من دلوقتي.", "/app/teacher/storage");
+  } else {
+    run(`UPDATE storage_requests SET status = 'rejected', decided_by = ?, decided_at = ?, decision_note = ? WHERE id = ?`,
+      user.id, nowIso(), note || null, requestId);
+    const req = get<any>(`SELECT teacher_user_id FROM storage_requests WHERE id = ?`, requestId);
+    notify(req.teacher_user_id, "approval", "طلب التخزين اترفض", note || "تواصل مع الدعم لو محتاج تفاصيل.", "/app/teacher/storage");
+  }
+  revalidatePath("/app/admin/subscriptions");
+  redirect("/app/admin/subscriptions?saved=1");
+}
+
+export async function deleteStoragePlanAction(formData: FormData) {
+  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const planId = String(formData.get("planId") ?? "");
+  const used = get<any>(`SELECT COUNT(*) AS n FROM teacher_storage WHERE plan_id = ?`, planId);
+  if (Number(used?.n ?? 0) > 0) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("الخطة مستخدمة في اشتراك — أوقفها بدل ما تمسحها"));
+  run(`UPDATE plans SET is_active = 0 WHERE id = ?`, planId);
+  audit(user.id, "storage_plan.disable", "plan", planId, {});
+  revalidatePath("/app/admin/subscriptions");
+  redirect("/app/admin/subscriptions?saved=1");
+}

@@ -1,0 +1,164 @@
+/**
+ * اشتراك التخزين للمدرس: الخطط والأسعار كلها من لوحة الإدارة (مفيش رقم ثابت
+ * في الكود)، والمساحة بتتحسب من ملفات المدرس نفسه، والتفعيل بقرار إدارة.
+ */
+import { all, get, id, nowIso, run } from "./db";
+
+export type StoragePlan = {
+  id: string; name_ar: string; price_cents: number; months: number;
+  storage_gb: number; domain_included: number; name_included: number;
+  whatsapp_messages: number; plan_kind: string; is_active: number; note: string | null;
+};
+
+export function listStoragePlans(onlyActive = true): StoragePlan[] {
+  try {
+    return all<StoragePlan>(
+      `SELECT id, name_ar, price_cents, months, storage_gb, domain_included, name_included,
+              whatsapp_messages, plan_kind, is_active, note
+         FROM plans ${onlyActive ? "WHERE is_active = 1" : ""}
+        ORDER BY position, price_cents`
+    );
+  } catch { return []; }
+}
+
+/** المساحة المستخدمة = مجموع ملفات المدرس (كل كورساته). */
+export function usedBytes(teacherUserId: string): number {
+  try {
+    const row = get<any>(`SELECT COALESCE(SUM(byte_size), 0) AS total FROM media_assets WHERE owner_user_id = ?`, teacherUserId);
+    return Number(row?.total ?? 0);
+  } catch { return 0; }
+}
+
+export type CurrentStorage = {
+  id: string; plan_id: string | null; plan_name: string | null; starts_at: string;
+  ends_at: string | null; status: string; quota_bytes: number; used_bytes: number;
+} | null;
+
+export function currentStorage(teacherUserId: string): CurrentStorage {
+  try {
+    const row = get<any>(
+      `SELECT s.*, p.name_ar AS plan_name FROM teacher_storage s
+         LEFT JOIN plans p ON p.id = s.plan_id
+        WHERE s.teacher_user_id = ? AND s.status = 'active'
+        ORDER BY s.created_at DESC LIMIT 1`, teacherUserId
+    );
+    if (!row) return null;
+    return { ...row, used_bytes: usedBytes(teacherUserId) };
+  } catch { return null; }
+}
+
+/** إعدادات المنصة: المساحة المجانية للمدرس الجديد ورسايل الواتساب المجانية. */
+export function settingNumber(key: string, fallback = 0): number {
+  try {
+    const row = get<any>(`SELECT value FROM app_settings WHERE key = ?`, key);
+    const n = Number(row?.value);
+    return Number.isFinite(n) ? n : fallback;
+  } catch { return fallback; }
+}
+
+export function setSettingNumber(key: string, value: number) {
+  run(`INSERT INTO app_settings (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, key, String(value));
+}
+
+export function freeAllowance() {
+  return {
+    gb: settingNumber("storage_free_gb", 0),
+    whatsapp: settingNumber("storage_free_whatsapp", 0),
+  };
+}
+
+/** استهلاك المدرس مقسّم على كورساته — عشان يقدر يوزّع مساحته زي ما يحب. */
+export function usageByCourse(teacherUserId: string) {
+  try {
+    return all<any>(
+      `SELECT c.id, c.title, COALESCE(SUM(m.byte_size), 0) AS bytes
+         FROM courses c LEFT JOIN media_assets m ON m.course_id = c.id
+        WHERE c.teacher_user_id = ? GROUP BY c.id ORDER BY bytes DESC`, teacherUserId
+    );
+  } catch { return []; }
+}
+
+export function storagePercent(quota: number, used: number): number {
+  if (!quota) return 0;
+  return Math.min(100, Math.round((used / quota) * 100));
+}
+
+export function gbText(bytes: number): string {
+  const gb = bytes / (1024 * 1024 * 1024);
+  if (gb >= 1) return `${gb.toFixed(gb >= 10 ? 0 : 1)} جيجا`;
+  const mb = bytes / (1024 * 1024);
+  return `${Math.round(mb)} ميجا`;
+}
+
+/** طلب اشتراك أو تجديد — بيتحوّل لاشتراك بس بقرار إدارة. */
+export function requestStorage(teacherUserId: string, planId: string, kind: "new" | "renew" = "new") {
+  const plan = get<any>(`SELECT * FROM plans WHERE id = ? AND is_active = 1`, planId);
+  if (!plan) return { ok: false as const, error: "الخطة مش متاحة" };
+  const pending = get<any>(`SELECT id FROM storage_requests WHERE teacher_user_id = ? AND status = 'pending'`, teacherUserId);
+  if (pending) return { ok: false as const, error: "فيه طلب مستني المراجعة بالفعل" };
+  run(`INSERT INTO storage_requests (id, teacher_user_id, plan_id, kind, status, amount_cents, note, created_at)
+       VALUES (?,?,?,?,'pending',?,?,?)`,
+    id("sreq"), teacherUserId, planId, kind, plan.price_cents ?? 0, null, nowIso());
+  return { ok: true as const };
+}
+
+export function pendingStorageRequests() {
+  try {
+    return all<any>(
+      `SELECT r.*, u.full_name, u.phone, p.name_ar AS plan_name
+         FROM storage_requests r
+         JOIN users u ON u.id = r.teacher_user_id
+         LEFT JOIN plans p ON p.id = r.plan_id
+        WHERE r.status = 'pending' ORDER BY r.created_at`
+    );
+  } catch { return []; }
+}
+
+/** اعتماد الطلب: بيعمل اشتراك فعلي + مستحق على المدرس. */
+export function approveStorage(requestId: string, adminId: string, note = "") {
+  const req = get<any>(`SELECT * FROM storage_requests WHERE id = ? AND status = 'pending'`, requestId);
+  if (!req) return { ok: false as const, error: "الطلب مش موجود أو اتعالج" };
+  const plan = get<any>(`SELECT * FROM plans WHERE id = ?`, req.plan_id);
+  if (!plan) return { ok: false as const, error: "الخطة مش موجودة" };
+  const months = Number(plan.months ?? 0) || 1;
+  const starts = nowIso();
+  const ends = new Date(Date.now() + months * 30 * 864e5).toISOString();
+  const quota = Number(plan.storage_gb ?? 0) * 1024 * 1024 * 1024;
+  run(`UPDATE storage_requests SET status = 'approved', decided_by = ?, decided_at = ?, decision_note = ? WHERE id = ?`,
+    adminId, nowIso(), note || null, requestId);
+  run(`UPDATE teacher_storage SET status = 'renewed' WHERE teacher_user_id = ? AND status = 'active'`, req.teacher_user_id);
+  run(`INSERT INTO teacher_storage (id, teacher_user_id, plan_id, starts_at, ends_at, status, quota_bytes, used_bytes, granted_by, note, created_at)
+       VALUES (?,?,?,?,?,'active',?,?,?,?,?)`,
+    id("tstor"), req.teacher_user_id, plan.id, starts, ends, quota, usedBytes(req.teacher_user_id), adminId, note || null, nowIso());
+  run(`INSERT INTO teacher_charges (id, teacher_user_id, kind, title, amount_cents, status, ref_id, note, created_at)
+       VALUES (?,?,'storage',?,?,'unpaid',?,?,?)`,
+    id("tchg"), req.teacher_user_id, `اشتراك تخزين — ${plan.name_ar}`, plan.price_cents ?? 0, requestId, null, nowIso());
+  return { ok: true as const };
+}
+
+/** مستحقات المنصة عند كل مدرس (اشتراك تخزين + أي بند تاني). */
+export function teacherDues(teacherUserId: string) {
+  try {
+    return get<any>(
+      `SELECT COALESCE(SUM(CASE WHEN status = 'unpaid' THEN amount_cents ELSE 0 END), 0) AS due,
+              COALESCE(SUM(CASE WHEN status = 'paid' THEN amount_cents ELSE 0 END), 0) AS paid
+         FROM teacher_charges WHERE teacher_user_id = ?`, teacherUserId
+    ) ?? { due: 0, paid: 0 };
+  } catch { return { due: 0, paid: 0 }; }
+}
+
+export function teachersStorageOverview() {
+  try {
+    return all<any>(
+      `SELECT u.id, u.full_name, u.phone,
+              s.quota_bytes, s.ends_at, s.status AS sub_status, p.name_ar AS plan_name,
+              (SELECT COALESCE(SUM(m.byte_size),0) FROM media_assets m WHERE m.owner_user_id = u.id) AS used_bytes,
+              (SELECT COALESCE(SUM(c.amount_cents),0) FROM teacher_charges c WHERE c.teacher_user_id = u.id AND c.status='unpaid') AS due_cents
+         FROM users u
+         JOIN user_roles r ON r.user_id = u.id AND r.role = 'teacher'
+         LEFT JOIN teacher_storage s ON s.teacher_user_id = u.id AND s.status = 'active'
+         LEFT JOIN plans p ON p.id = s.plan_id
+        ORDER BY used_bytes DESC`
+    );
+  } catch { return []; }
+}

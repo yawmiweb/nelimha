@@ -74,6 +74,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         ]},
         { label: "التشغيل", items: [
           { href: "/app/teacher/orders", label: "طلبات الاشتراك", icon: "orders", count: orders },
+          { href: "/app/teacher/storage", label: "مساحة التخزين", icon: "wallet" },
           { href: "/app/teacher/payments", label: "طرق الدفع", icon: "payments" },
           { href: "/app/teacher/announcements", label: "الإعلانات", icon: "notifications" },
           { href: "/app/teacher/wallet", label: "فلوسي", icon: "payments" },
@@ -114,6 +115,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { href: "/app/admin/announcements", label: "الإعلانات", icon: "notifications" },
         { href: "/app/admin/wallet", label: "الفلوس", icon: "payments" },
         { href: "/app/admin/plans", label: "خطط المدرسين", icon: "catalog", count: planReqs },
+        { href: "/app/admin/subscriptions", label: "اشتراكات التخزين", icon: "wallet" },
           { href: "/app/admin/whatsapp", label: "واتساب المنصة", icon: "tickets" },
           { href: "/app/admin/whatsapp/send", label: "حملة إرسال", icon: "tickets" },
         { href: "/app/admin/events", label: "مناسبات الإدارة", icon: "clipboard" },

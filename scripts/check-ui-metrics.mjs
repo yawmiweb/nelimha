@@ -29,6 +29,14 @@ if (df && !/var\(--ctl-md\)/.test(df)) problems.push(".datefield-btn مش بار
 const sel = rule(".sel-btn");
 if (sel && !/var\(--ctl-md\)/.test(sel)) problems.push(".sel-btn مش بارتفاع الحقول الموحّد");
 
+// الصفحتين الجديدتين لازم يفضلوا على نفس المقاسات الموحّدة
+import { readFileSync as rf } from "node:fs";
+for (const p of ["src/app/app/teacher/storage/page.tsx", "src/app/app/admin/subscriptions/page.tsx"]) {
+  const src = rf(p, "utf8");
+  if (!/className="form-grid"|grid-2/.test(src)) problems.push(`${p}: الفورم مش على جريد موحّد`);
+  if (/style=\{\{[^}]*height:\s*\d+/.test(src)) problems.push(`${p}: ارتفاع رقمي ثابت في الصفحة`);
+}
+
 const count = rule(".count");
 if (!count) problems.push("مفيش قاعدة .count الموحّدة لشارة العدد");
 else {
