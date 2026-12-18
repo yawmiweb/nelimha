@@ -15,7 +15,7 @@ export default async function NotificationsPage() {
       <PageHead title="الإشعارات" sub="كل التنبيهات الخاصة بحسابك" actions={
         <form action={markNotificationsReadAction}><SubmitButton className="btn btn-outline btn-sm">تحديد الكل كمقروء</SubmitButton></form>
       } />
-      {rows.length === 0 ? <div className="card"><Empty title="لا إشعارات" icon={<Bell size={20} />} /></div> : (
+      {rows.length === 0 ? <div className="card"><Empty title="لا إشعارات" hint="أي نتيجة أو كورس جديد أو رد على سؤال هيوصلك هنا." icon={<Bell size={20} />} action={<Link href="/app/student/courses" className="btn btn-primary btn-sm">كورساتي</Link>} /></div> : (
         <div className="stack gap-8">
           {rows.map((n) => (
             <div key={n.id} className="card card-pad" style={{ borderColor: n.read_at ? "var(--line)" : "var(--primary)", background: n.read_at ? "var(--card)" : "var(--primary-soft)" }}>

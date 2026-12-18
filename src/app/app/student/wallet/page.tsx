@@ -1,6 +1,6 @@
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import Link from "next/link";
-import { Alert, Empty, Money, PageHead } from "@/components/ui";
+import { Alert, Empty, Money, PageHead, Price } from "@/components/ui";
 import { PlatformCover } from "@/components/PlatformCover";
 import { ProofUpload } from "@/components/ProofUpload";
 import { requireUser } from "@/lib/access";
@@ -41,7 +41,7 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
           <span className="bal-ico" aria-hidden="true"><Wallet size={18} /></span>
           <div>
             <div className="small muted">رصيدك الحالي</div>
-            <div style={{ fontSize: 30, fontWeight: 700, color: "var(--primary)", lineHeight: 1.25 }}>{ar(Math.round(balance / 100))} <span style={{ fontSize: "1rem", fontWeight: 600 }}>ج.م</span></div>
+            <div style={{ fontSize: 30, fontWeight: 700, color: "var(--primary)", lineHeight: 1.25 }}><Price cents={balance} /></div>
           </div>
         </div>
         <Link href="/app/student/courses" className="btn btn-outline">كورساتي</Link>
@@ -128,7 +128,7 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
                   <span className="xs muted" style={{ display: "block" }}>{fmtDate(String(t.created_at))}</span>
                 </span>
                 <span className="small strong" style={{ color: Number(t.amount_cents) >= 0 ? "var(--pos)" : "var(--neg)" }}>
-                  {Number(t.amount_cents) >= 0 ? "+" : "−"}{ar(Math.round(Math.abs(Number(t.amount_cents)) / 100))} ج.م
+                  {Number(t.amount_cents) >= 0 ? "+" : "−"}<Price cents={Math.abs(Number(t.amount_cents))} />
                 </span>
               </div>
             ))}

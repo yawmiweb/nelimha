@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Alert, Money, PageHead } from "@/components/ui";
+import { Alert, Money, PageHead, Price } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { getCourseRow, isEnrolled, requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
@@ -25,7 +25,7 @@ export default async function SubscribePage({ params, searchParams }: { params: 
       <PageHead title="الاشتراك في الكورس" sub={course.title} actions={<Link href={`/courses/${course.id}`} className="btn btn-outline btn-sm">صفحة الكورس</Link>} />
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       <div className="card card-pad stack gap-12" style={{ marginBottom: 14 }}>
-        <div className="row between"><span className="muted small">رصيدك في المحفظة</span><strong>{Math.round(balance / 100)} ج.م</strong></div>
+        <div className="row between"><span className="muted small">رصيدك في المحفظة</span><strong><Price cents={balance} /></strong></div>
         {balance >= price ? (
           <form action={buyWithWalletAction}>
             <input type="hidden" name="courseId" value={course.id} />
