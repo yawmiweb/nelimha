@@ -44,9 +44,22 @@ export function AppFrame({
   const all = groups.flatMap((g) => g.items);
   const bottom = all.slice(0, 4);
   const initials = user.name.split(" ").slice(0, 2).map((w) => w[0]).join("");
-  const here = all
+  // اسم الصفحة الحالية: بنجيب أعمق قسم من القائمة، وبعد كده بنسمّي آخر جزء
+  // في المسار من خريطة واحدة — عشان صفحة محاضرة أو تقييم ما تتسمّاش «لوحة التحكم».
+  const section = all
     .filter((i) => pathname === i.href || pathname.startsWith(i.href + "/"))
-    .sort((a, b) => b.href.length - a.href.length)[0]?.label ?? "الرئيسية";
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  const SEG_LABEL: Record<string, string> = {
+    courses: "الكورسات", lectures: "المحاضرة", assessments: "التقييم", students: "الطالب",
+    orders: "طلبات الاشتراك", payments: "طرق الدفع", team: "الفريق والصلاحيات", wallet: "المحفظة",
+    support: "الدعم", whatsapp: "واتساب", announcements: "الإعلانات", profile: "صفحتي العامة",
+    plan: "خطتي", stats: "الإحصائيات", queue: "قائمة الانتظار", users: "المستخدمون",
+    catalog: "الكتالوج التعليمي", money: "الفلوس", plans: "خطط المدرسين", audit: "سجل التدقيق",
+    settings: "الإعدادات", items: "المحاضرة", attempts: "المحاولة", results: "النتيجة",
+  };
+  const rest = section && pathname.startsWith(section.href + "/") ? pathname.slice(section.href.length + 1).split("/") : [];
+  const deepLabel = rest.length ? SEG_LABEL[rest[0]] : null;
+  const here = deepLabel && deepLabel !== section?.label ? `${section?.label ?? ""} · ${deepLabel}` : section?.label ?? "الرئيسية";
 
   function submitSearch(e: React.FormEvent) {
     e.preventDefault();

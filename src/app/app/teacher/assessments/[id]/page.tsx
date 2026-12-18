@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SaveBanner } from "@/components/SaveBanner";
 import { Alert, PageHead, StatusBadge } from "@/components/ui";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { BackLink } from "@/components/BackLink";
 import { SubmitButton } from "@/components/SubmitButton";
 import { coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
@@ -40,6 +41,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
 
   return (
     <div className="page">
+      <Breadcrumb items={[{ label: "كورساتي", href: "/app/teacher/courses" }, { label: course.title, href: `/app/teacher/courses/${course.id}` }, { label: assessment.title }]} />
       <PageHead
         title={assessment.title}
         sub={`${course.title} · نسخة ${version?.version_no ?? 1} · ${countN(questions.length, "question")} · ${countN(totalPoints, "degree")}`}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SaveBanner } from "@/components/SaveBanner";
 import { Alert, PageHead, StatusBadge } from "@/components/ui";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { SubmitButton } from "@/components/SubmitButton";
 import { DateField } from "@/components/DateField";
 import { coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
@@ -116,6 +117,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
 
   return (
     <div className="page">
+      <Breadcrumb items={[{ label: "كورساتي", href: "/app/teacher/courses" }, { label: course.title, href: `/app/teacher/courses/${course.id}` }, { label: lecture.title }]} />
       <PageHead
         title={lecture.title}
         sub={`${course.title} · ${sections.length === 0 ? "من غير أقسام" : countN(sections.length, "section")}`}
