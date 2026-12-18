@@ -18,6 +18,14 @@ import {
 } from "../../actions";
 import { ar, countN, fmtDateTime, fmtRelative, formatTime, HALF_HOURS } from "@/lib/format";
 import { hhmmInCairo } from "@/lib/tz";
+import { parseWhen } from "@/lib/when";
+
+/** ساعة مخزّنة → "HH:MM" بتوقيت مصر، و«من غير ساعة» لو القيمة تاريخ بس. */
+function hhmmOf(v?: string | null): string {
+  if (!v) return "";
+  const w = parseWhen(v);
+  return w?.dateOnly ? "" : hhmmInCairo(v);
+}
 import { StyledSelect } from "@/components/StyledSelect";
 import { DateField } from "@/components/DateField";
 
@@ -240,7 +248,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
                 </label>
                 <label className="field"><span className="label">يفتح في (اختياري)</span>
                   <DateField name="opensAt" placeholder="يوم الفتح" defaultValue={settings.opens_at ?? undefined} />
-                  <select className="input" name="opensTime" defaultValue={settings.opens_at ? hhmmInCairo(settings.opens_at) : ""} aria-label="ساعة الفتح (اختياري)">
+                  <select className="input" name="opensTime" defaultValue={hhmmOf(settings.opens_at)} aria-label="ساعة الفتح (اختياري)">
                     <option value="">من غير ساعة</option>
                     {HALF_HOURS.map((hhmm) => <option key={hhmm} value={hhmm}>{formatTime(hhmm)}</option>)}
                   </select>
@@ -248,7 +256,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
                 </label>
                 <label className="field"><span className="label">آخر موعد للتسليم (اختياري)</span>
                   <DateField name="closesAt" placeholder="آخر يوم" defaultValue={settings.closes_at ?? undefined} />
-                  <select className="input" name="closesTime" defaultValue={settings.closes_at ? hhmmInCairo(settings.closes_at) : ""} aria-label="ساعة آخر موعد (اختياري)">
+                  <select className="input" name="closesTime" defaultValue={hhmmOf(settings.closes_at)} aria-label="ساعة آخر موعد (اختياري)">
                     <option value="">من غير ساعة</option>
                     {HALF_HOURS.map((hhmm) => <option key={hhmm} value={hhmm}>{formatTime(hhmm)}</option>)}
                   </select>

@@ -4,6 +4,7 @@ import { Empty, PageHead } from "@/components/ui";
 import { requireUser } from "@/lib/access";
 import { studentCalendar, studentReleases, cairoDayKey, startOfWeek, type CalEvent } from "@/lib/calendar";
 import { ar, fmtTime } from "@/lib/format";
+import { parseWhen } from "@/lib/when";
 
 const DAY_NAMES = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
 const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
@@ -108,8 +109,7 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
                 <div className="stack gap-6">
                   {(byDay.get(cairoDayKey(anchor)) ?? []).map(({ ev, when, at }, i) => {
                     const href = (ev as any).href || (ev.kind === "event" ? "" : `/app/student/assessments/${ev.id}`);
-                    const d = new Date(at);
-                    const dateOnly = String(at).length === 10 || (d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0);
+                    const dateOnly = parseWhen(at)?.dateOnly ?? true;
                     const inner = (
                       <>
                         <span className={when === "آخر موعد" ? "badge badge-warn" : "badge"} style={{ fontSize: ".62rem" }}>{when}</span>
@@ -146,9 +146,8 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
                         <span className={when === "آخر موعد" ? "badge badge-warn" : "badge"} style={{ fontSize: ".6rem" }}>{when}</span>{" "}
                         {ev.title}
                         {(() => {
-                          const d = new Date(at);
                           // من غير ساعة محددة بنعرض اليوم بس — مفيش «12:00 ص» ولا تحويل توقيت.
-                          const dateOnly = String(at).length === 10 || (d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0);
+                          const dateOnly = parseWhen(at)?.dateOnly ?? true;
                           return dateOnly ? null : <span className="muted"> · {fmtTime(at)}</span>;
                         })()}
                       </Link>
