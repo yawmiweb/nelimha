@@ -71,7 +71,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
                             <span className="badge">{li + 1}</span>
                             <div>
                               <div className="strong small">{l.title}</div>
-                              <div className="xs muted">{l.sections.length} أقسام · {l.sections.reduce((n: number, s: any) => n + s.items.length, 0)} عنصر</div>
+                              <div className="xs muted">{countN(l.sections.length, "section")} · {countN(l.sections.reduce((n: number, s: any) => n + s.items.length, 0), "element")}</div>
                             </div>
                           </div>
                           {!l.is_published ? <StatusBadge value="draft" text="قيد الإعداد" /> : enrolled ? <CheckCircle2 size={18} color="#0f9d58" /> : <Lock size={16} color="var(--muted)" />}
