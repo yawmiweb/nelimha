@@ -106,8 +106,9 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
               <span className="small">
                 {last
                   ? <>آخر قراءة {fmtDate(last.read_at)} · {last.price_cents ? egp(Number(last.price_cents)) : "مفيش سعر مقروء"}
-                      {Number(last.diff_cents ?? 0) !== 0 ? <span className="badge badge-warn">فرق {egp(Math.abs(Number(last.diff_cents)))}</span> : null}
-                      {last.status !== "ok" ? <span className="badge badge-warn">{last.usedFallbackLabel ?? (last.status === "failed" ? "الفحص فشل — قيمة بديلة" : "مفيش سعر في الصفحة")}</span> : null}
+                      {Number(last.diff_cents ?? 0) !== 0 ? <>{" "}<span className="badge badge-warn">فرق {egp(Math.abs(Number(last.diff_cents)))}</span></> : null}
+                      {last.status !== "ok" ? <>{" "}<span className="badge badge-warn">{last.status === "failed" ? "الفحص فشل" : last.status === "no_url" ? "مفيش لينك" : "مفيش سعر في الصفحة"}</span></> : null}
+                      {last.error ? <span className="xs muted" style={{ display: "block" }}>{last.error}</span> : null}
                     </>
                   : "لسه مفيش فحص"}
               </span>
