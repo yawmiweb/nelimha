@@ -55,8 +55,7 @@ export default async function TeacherOrders({ searchParams }: { searchParams: Pr
             ) : <p className="xs muted">لا يوجد إثبات مرفوع بعد.</p>}
             {blockFor.get(o.id) ? (
               <Alert tone="warn">
-                {blockFor.get(o.id)}{" "}
-                <Link href="/app/teacher/plan" className="strong" style={{ textDecoration: "underline" }}>اطلب خطة أكبر من «خطتي»</Link>
+                {blockFor.get(o.id)}
               </Alert>
             ) : null}
             <div className="row gap-8 wrap">

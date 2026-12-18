@@ -53,8 +53,8 @@ export function AppFrame({
     courses: "الكورسات", lectures: "المحاضرة", assessments: "التقييم", students: "الطالب",
     orders: "طلبات الاشتراك", payments: "طرق الدفع", team: "الفريق والصلاحيات", wallet: "المحفظة",
     support: "الدعم", whatsapp: "واتساب", announcements: "الإعلانات", profile: "صفحتي العامة",
-    plan: "خطتي", stats: "الإحصائيات", queue: "قائمة الانتظار", users: "المستخدمون",
-    catalog: "الكتالوج التعليمي", money: "الفلوس", plans: "خطط المدرسين", audit: "سجل التدقيق",
+stats: "الإحصائيات", queue: "قائمة الانتظار", users: "المستخدمون",
+    catalog: "الكتالوج التعليمي", money: "الفلوس", audit: "سجل التدقيق",
     settings: "الإعدادات", items: "المحاضرة", attempts: "المحاولة", results: "النتيجة",
     calendar: "التقويم", tasks: "مركز المهام", points: "النقاط والأوائل", mistakes: "دفتر الأخطاء",
   };

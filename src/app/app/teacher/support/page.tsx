@@ -38,10 +38,10 @@ export default async function TeacherSupport({ searchParams }: { searchParams: P
     <div className="page">
       <PageHead
         title="دعم المدرس"
-        sub={totalUnread > 0 ? `${countPhrase(totalUnread, "message")} ${agree(totalUnread, { one: "جديدة", two: "جديدتان", few: "جديدة", many: "جديدة" })} من طلابك` : "أسئلة طلابك في كورساتك — منفصلة عن دعم نِلِمّها"}
-        actions={<Link href="/app/support" className="btn btn-outline btn-sm">كلّم دعم نِلِمّها</Link>}
+        sub={openCount > 0 ? `${countPhrase(openCount, "ticket")} ${agree(openCount, { one: "مفتوحة", two: "مفتوحتان", few: "مفتوحة", many: "مفتوحة" })} من طلابك${totalUnread > 0 ? ` · ${countPhrase(totalUnread, "message")} غير مقروءة` : ""}` : "أسئلة طلابك في كورساتك — منفصلة عن دعم نِلِمّها"}
+        actions={<Link href="/app/support" className="btn btn-outline btn-sm">تواصل مع دعم نِلِمّها</Link>}
       />
-      <p className="xs muted">المحادثات المقفولة بتتشال من هنا، وبتحفظها الإدارة في أرشيفها.</p>
+      <p className="xs muted">المحادثات المغلقة تُزال من هنا، وتحفظها الإدارة في أرشيفها.</p>
       <div style={{ marginTop: 14 }}>
         <SupportInbox
           rows={rows.map((r) => ({ ...r, unread: unread[r.id] ?? 0 }))}
@@ -54,9 +54,9 @@ export default async function TeacherSupport({ searchParams }: { searchParams: P
         <h3 style={{ fontSize: "1rem" }}>وسائل دعمك الظاهرة للطلاب</h3>
         <div className="stack gap-8" style={{ marginTop: 8 }}>
           {channels.length === 0 ? <p className="small muted">مفيش وسائل مضافة. أضفها من صفحتك العامة عشان الطلاب يوصلوك برة المنصة كمان.</p> : channels.map((c) => (
-            <div key={c.id} className="soft-panel">
-              <div className="xs muted">{c.label}</div>
-              <div className="small" style={{ wordBreak: "break-word" }}>{latinDigits(c.value)}</div>
+            <div key={c.id} className="row between gap-8" style={{ padding: "6px 2px", borderBottom: "1px solid var(--line)" }}>
+              <span className="small muted">{c.label}</span>
+              <span className="small strong" style={{ wordBreak: "break-word", textAlign: "start" }}>{latinDigits(c.value)}</span>
             </div>
           ))}
         </div>

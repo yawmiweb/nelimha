@@ -3421,3 +3421,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 /* v55 — قاعدة الخط على مستوى المنصة: Alexandria لكل النصوص، وNelimha Display للعناوين الكبيرة بس.
    السبب: خط الدسبلاي مالوش شكل للتاء الوسطى، فبيسقطها في أي مقاس (اتأكد من 12 لـ32px). */
 h1, .page-title, .hero-title, .big-title { font-family: var(--font-display); }
+
+/* v56 — أي زر submit جوه فورم يبقى بعرض محتواه وفي آخر الفورم، مش واخد الكارت كله */
+.form-grid > .btn, .form-grid-2 > .btn, .form-grid-3 > .btn,
+.form-grid > button[type="submit"], .form-grid-2 > button[type="submit"] { justify-self: end; width: auto; min-width: 0; }

@@ -4,7 +4,7 @@ import Link from "next/link";
  * غلاف المنصة: بانر مرسوم بالكود، عائلة واحدة وكل صفحة ليها رسمتها.
  * مش بيتستخدم لأغلفة الكورسات (دي بيعملها المدرس بنفسه).
  */
-export type CoverVariant = "store" | "discover" | "home" | "wallet" | "support" | "teacher" | "teachers" | "plans" | "progress";
+export type CoverVariant = "store" | "discover" | "home" | "wallet" | "support" | "teacher" | "teachers" | "progress";
 
 const ART: Record<CoverVariant, React.ReactNode> = {
   store: (
@@ -116,20 +116,6 @@ const ART: Record<CoverVariant, React.ReactNode> = {
       <path d="M144 88 L156 96 L144 104 Z" fill="#fff" />
     </g>
   ),
-  plans: (
-    <g>
-      {/* تلات كروت خطط، الوسطاني هو المختار */}
-      <ellipse cx="100" cy="127" rx="64" ry="9" fill="#241640" opacity=".22" />
-      <rect x="24" y="36" width="58" height="76" rx="12" fill="#fff" opacity=".5" transform="rotate(-7 53 74)" />
-      <rect x="118" y="36" width="58" height="76" rx="12" fill="#fff" opacity=".5" transform="rotate(7 147 74)" />
-      <rect x="60" y="26" width="80" height="92" rx="14" fill="#fff" />
-      <rect x="74" y="42" width="52" height="8" rx="4" fill="#8859FF" opacity=".5" />
-      <rect x="74" y="58" width="36" height="6" rx="3" fill="#8859FF" opacity=".28" />
-      <rect x="74" y="72" width="44" height="6" rx="3" fill="#8859FF" opacity=".2" />
-      <rect x="74" y="90" width="52" height="16" rx="8" fill="#F9E3D5" />
-      <circle cx="86" cy="98" r="4" fill="#8859FF" opacity=".7" />
-    </g>
-  ),
   progress: (
     <g>
       {/* دايرة تقدم وأعمدة نسبة */}
@@ -154,7 +140,6 @@ const COPY: Record<CoverVariant, { title: string; line: string; cta: string; hre
   support: { title: "الدعم معاك", line: "ابعت رسالتك وهنرد عليك هنا", cta: "افتح تذكرة", href: "#new-ticket" },
   teacher: { title: "صفحتك كمدرس", line: "كورساتك، طلابك، وسمعتك", cta: "شوف صفحتك", href: "/app/teacher/preview/profile" },
   teachers: { title: "المدرسين", line: "اختار مدرسك وشوف كورساته", cta: "شوف المدرسين", href: "/teachers" },
-  plans: { title: "الخطط", line: "خطة على مقاسك تفتح كورساتك", cta: "شوف الخطط", href: "/courses" },
   progress: { title: "تقدمك", line: "نسبتك ودرجاتك ونقاطك محسوبة", cta: "شوف تقدمي", href: "/app/student/results" },
 };
 

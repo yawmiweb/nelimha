@@ -177,6 +177,7 @@ export const COUNTED = {
   book: { one: "كتاب", two: "كتابان", few: "كتب", many: "كتابًا", unitOne: "كتاب واحد" },
   order: { one: "طلب", two: "طلبان", few: "طلبات", many: "طلبًا", unitOne: "طلب واحد", unitTwo: "طلبان" },
   file: { one: "ملف", two: "ملفان", few: "ملفات", many: "ملفًا", unitOne: "ملف واحد" },
+  ticket: { one: "تذكرة", two: "تذكرتان", few: "تذاكر", many: "تذكرة", unitOne: "تذكرة واحدة", unitTwo: "تذكرتان" },
   message: { one: "رسالة", two: "رسالتان", few: "رسائل", many: "رسالة", unitOne: "رسالة واحدة", unitTwo: "رسالتان" },
   day: { one: "يوم", two: "يومان", few: "أيام", many: "يومًا", unitOne: "يوم واحد" },
   minute: { one: "دقيقة", two: "دقيقتان", few: "دقائق", many: "دقيقة", unitOne: "دقيقة واحدة" },

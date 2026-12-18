@@ -35,7 +35,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                   <StatusBadge value={m.is_active ? "active" : "closed"} text={m.is_active ? "شغّالة" : "موقوفة"} />
                   <form action={togglePaymentMethodAction}>
                     <input type="hidden" name="pmId" value={m.id} />
-                    <SubmitButton className="btn btn-ghost btn-sm">{m.is_active ? "إيقاف" : "تفعيل"}</SubmitButton>
+                    <SubmitButton className="btn btn-outline btn-sm">{m.is_active ? "إيقاف" : "تفعيل"}</SubmitButton>
                   </form>
                 </span>
               </div>

@@ -81,7 +81,6 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { label: "الحساب", items: [
           { href: "/app/teacher/profile", label: "صفحتي العامة", icon: "user" },
           { href: "/app/teacher/preview/profile", label: "معاينة صفحتي", icon: "eye" },
-          { href: "/app/teacher/plan", label: "خطتي", icon: "payments" },
           { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
           { href: "/app/settings", label: "الإعدادات", icon: "settings" },
         ]},
@@ -112,7 +111,6 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { href: "/app/admin/announcements", label: "الإعلانات", icon: "notifications" },
       ]},
       { label: "الفلوس", items: [
-        { href: "/app/admin/plans", label: "خطط المدرسين", icon: "catalog", count: planReqs },
         { href: "/app/admin/subscriptions", label: "اشتراكات التخزين", icon: "wallet" },
         { href: "/app/admin/usage", label: "إحصائيات الاستهلاك", icon: "stats" },
         { href: "/app/admin/dues", label: "مستحقات المنصة", icon: "wallet", count: moneyPending },

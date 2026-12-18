@@ -143,7 +143,7 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
                       </span>
                     </div>
                     {!prioInPlan ? (
-                      <span className="xs muted">الميزة دي بتيجي مع خطط الاشتراك اللي فيها أولوية الظهور (زي الأكاديمية) — رقّي خطتك الأول وبعدين اطلب كلمات البحث.</span>
+                      <span className="xs muted">الميزة دي بتيجي مع باقات التخزين اللي فيها أولوية الظهور — تواصل مع إدارة المنصة لتفعيلها، وبعدين اطلب كلمات البحث.</span>
                     ) : search?.status === "active" ? (
                       <div className="xs muted" dir="ltr">{search.username} · {search.keywords}</div>
                     ) : (

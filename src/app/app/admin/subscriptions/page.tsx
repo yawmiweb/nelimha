@@ -161,7 +161,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
               </div>
               <div className="row gap-6 wrap" style={{ alignItems: "center", justifyContent: "flex-end" }}>
                 <span className="badge badge-brand">{egp(p.price_cents ?? 0)}</span>
-                <Link href={`/app/admin/subscriptions/plans/${p.id}`} className="btn btn-outline btn-sm">تعديل</Link>
+                
                 <form action={deleteStoragePlanAction}>
                   <input type="hidden" name="planId" value={p.id} />
                   <SubmitButton className="btn btn-ghost btn-sm" confirm={`إيقاف خطة «${p.name_ar}»؟`}>إيقاف</SubmitButton>

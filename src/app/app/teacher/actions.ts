@@ -50,7 +50,7 @@ export async function createCourseAction(formData: FormData) {
   if (limits.courses !== null) {
     const owned = get<{ c: number }>(`SELECT COUNT(*) AS c FROM courses WHERE teacher_user_id = ? AND status != 'archived'`, user.id);
     if (Number(owned?.c ?? 0) >= limits.courses) {
-      redirect(`/app/teacher/courses?error=${encodeURIComponent(`خطتك «${limits.planName}» بتسمح بـ ${ar(limits.courses)} كورسات. شيل كورس أو اطلب خطة أكبر من «خطتي».`)}`);
+      redirect(`/app/teacher/courses?error=${encodeURIComponent(`خطتك «${limits.planName}» بتسمح بـ ${ar(limits.courses)} كورسات. شيل كورس أو تواصل مع إدارة المنصة.`)}`);
     }
   }
   const title = String(formData.get("title") ?? "").trim();

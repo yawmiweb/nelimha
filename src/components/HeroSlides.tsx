@@ -40,7 +40,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     title: "اشترك في كورسك، واطلب كتابك بضغطة زر",
     cta: "اشترك في كورسك",
     href: "/app/student/courses",
-    art: "plans",
+    art: "store",
   },
 ];
 

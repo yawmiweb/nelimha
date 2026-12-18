@@ -10,7 +10,7 @@ export default async function Page() {
   const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/whatsapp/send");
   // حملات الواتساب ميزة في الخطة، والقرار بيتقرا في كل طلب.
   if (!planAllows(user.id, "wa_campaigns")) {
-    redirect(`/app/teacher/whatsapp?error=${encodeURIComponent("حملات الواتساب مش ضمن خطتك. اطلب خطة أكبر من «خطتي».")}`);
+    redirect(`/app/teacher/whatsapp?error=${encodeURIComponent("حملات الواتساب مش مفعّلة على حسابك. تواصل مع إدارة المنصة لتفعيلها.")}`);
   }
   const kind = "teacher" as const;
   const courses = ownerCourses(user.id, kind);

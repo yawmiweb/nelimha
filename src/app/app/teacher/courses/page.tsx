@@ -33,7 +33,7 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
       {sp.saved ? <Alert tone="success">تم الحفظ.</Alert> : null}
       {readOnly.size > 0 ? (
         <Alert tone="warn">
-          خطتك «{limits.planName}» بتسمح بـ {ar(limits.courses ?? 0)} كورس — و{ar(readOnly.size)} فوق الحد للقراءة بس. كورساتك وطلابك زي ما هما، وتقدر تفتحهم وتشوفهم، بس التعديل فيهم مقفول لحد ما تطلب خطة أكبر من «خطتي».
+          {ar(readOnly.size)} كورس عندك فوق الحد المسموح لحسابك ({ar(limits.courses ?? 0)} كورس) — كورساتك وطلابك زي ما هما وتقدر تفتحهم وتشوفهم، بس التعديل فيهم مقفول لحد ما تتواصل مع إدارة المنصة.
         </Alert>
       ) : null}
 

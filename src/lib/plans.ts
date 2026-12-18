@@ -202,7 +202,7 @@ export function studentLimitBlock(teacherUserId: string, studentUserId: string):
   );
   if (Number(already?.c ?? 0) > 0) return null;
   if (Number(row?.c ?? 0) >= students) {
-    return `خطتك «${planName}» بتسمح بـ ${ar(students)} طالب. الطالب ده هيبقى فوق الحد، فشيل طالب تاني عشان تبقى جوه الحد، أو اطلب خطة أكبر من «خطتي».`;
+    return `خطتك «${planName}» بتسمح بـ ${ar(students)} طالب. الطالب ده هيبقى فوق الحد، فشيل طالب تاني عشان تبقى جوه الحد، أو تواصل مع إدارة المنصة.`;
   }
   return null;
 }
@@ -223,6 +223,6 @@ export function readOnlyCourseIds(teacherUserId: string): string[] {
 /** رسالة عربية لو الكورس ده بقى للقراءة فقط بعد انتهاء/تصغير الخطة. */
 export function readOnlyBlock(teacherUserId: string, courseId: string): string | null {
   return readOnlyCourseIds(teacherUserId).includes(courseId)
-    ? "الكورس ده فوق حدود خطتك، فهو للقراءة بس دلوقتي. شيل كورس تاني عشان تبقى جوه الحد، أو اطلب خطة أكبر من «خطتي»، وترجع تعدّل فيه."
+    ? "الكورس ده فوق حدود خطتك، فهو للقراءة بس دلوقتي. شيل كورس تاني عشان تبقى جوه الحد، أو تواصل مع إدارة المنصة، وترجع تعدّل فيه."
     : null;
 }
