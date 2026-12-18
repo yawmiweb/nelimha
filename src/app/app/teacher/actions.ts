@@ -1,6 +1,7 @@
 "use server";
 import { recordSale } from "@/lib/wallet";
 import { redirect } from "next/navigation";
+import { savedParam } from "@/lib/save";
 import { revalidatePath } from "next/cache";
 import { AppError, assertCourseManager, getCourseRow, requireRoles } from "@/lib/access";
 import { all, get, id, nowIso, run, tx } from "@/lib/db";
@@ -73,14 +74,14 @@ export async function updateCourseAction(formData: FormData) {
   { const ro = readOnlyBlock(course.teacher_user_id, course.id); if (ro) redirect(`/app/teacher/courses?error=${encodeURIComponent(ro)}`); }
   // الخصم نسبة مئوية بس (0–99)، والسعر النهائي بيتحسب مش بيتكتب.
   const discountPct = Math.min(99, Math.max(0, Math.round(Number(String(formData.get("discount") ?? "0").replace(/[0-9]/g, (d) => String("0123456789".indexOf(d)))) || 0)));
-  run(`UPDATE courses SET title = ?, description = ?, pricing_type = ?, price_cents = ?, discount_pct = ?, theme_key = ?, subject_id = ?, grade_level_id = ?, branch_id = ? WHERE id = ?`,
+  const wrote = run(`UPDATE courses SET title = ?, description = ?, pricing_type = ?, price_cents = ?, discount_pct = ?, theme_key = ?, subject_id = ?, grade_level_id = ?, branch_id = ? WHERE id = ?`,
     String(formData.get("title") ?? course.title), String(formData.get("description") ?? ""),
     String(formData.get("pricing_type") ?? course.pricing_type), Math.round(Number(formData.get("price") ?? 0) * 100), discountPct,
     String(formData.get("theme_key") ?? course.theme_key), String(formData.get("subject_id") ?? "") || null,
-    String(formData.get("grade_id") ?? "") || null, String(formData.get("branch_id") ?? "") || null, courseId);
+    String(formData.get("grade_id") ?? "") || null, String(formData.get("branch_id") ?? "") || null, courseId).changes;
   audit(user.id, "course.update", "course", courseId, {});
   revalidatePath(`/app/teacher/courses/${courseId}`);
-  redirect(`/app/teacher/courses/${courseId}?saved=1`);
+  redirect(`/app/teacher/courses/${courseId}?${savedParam(wrote)}`);
 }
 
 export async function toggleCoursePublishAction(formData: FormData) {
@@ -89,8 +90,9 @@ export async function toggleCoursePublishAction(formData: FormData) {
   const course = courseOrThrow(courseId);
   assertCourseManager(user, course, "manage");
   { const ro = readOnlyBlock(courseOrThrow(String(formData.get("courseId") ?? "")).teacher_user_id, String(formData.get("courseId") ?? "")); if (ro) redirect(`/app/teacher/courses?error=${encodeURIComponent(ro)}`); }
+  let wrote = 1;
   if (course.status === "published") {
-    run(`UPDATE courses SET status = 'draft' WHERE id = ?`, courseId);
+    wrote = run(`UPDATE courses SET status = 'draft' WHERE id = ?`, courseId).changes;
     audit(user.id, "course.unpublish", "course", courseId, {});
   } else {
     const teacherProfile = get<any>(`SELECT status FROM teacher_profiles WHERE user_id = ?`, course.teacher_user_id);
@@ -99,11 +101,11 @@ export async function toggleCoursePublishAction(formData: FormData) {
     if (!approved) redirect(`/app/teacher/courses/${courseId}?error=${encodeURIComponent("لا يمكن نشر الكورس قبل اعتماد حساب المدرس أو الفريلانسر.")}`);
     const lectures = get<any>(`SELECT COUNT(*) c FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE u.course_id = ? AND l.is_published = 1`, courseId)?.c ?? 0;
     if (lectures === 0) redirect(`/app/teacher/courses/${courseId}?error=${encodeURIComponent("أضف محاضرة منشورة واحدة على الأقل قبل النشر.")}`);
-    run(`UPDATE courses SET status = 'published', published_at = ? WHERE id = ?`, nowIso(), courseId);
+    wrote = run(`UPDATE courses SET status = 'published', published_at = ? WHERE id = ?`, nowIso(), courseId).changes;
     audit(user.id, "course.publish", "course", courseId, { lectures });
   }
   revalidatePath(`/app/teacher/courses/${courseId}`);
-  redirect(`/app/teacher/courses/${courseId}?saved=1`);
+  redirect(`/app/teacher/courses/${courseId}?${savedParam(wrote)}`);
 }
 
 /* ---------- الوحدات والمحاضرات ---------- */
@@ -216,9 +218,9 @@ export async function toggleLecturePublishAction(formData: FormData) {
   if (!lecture) throw new AppError("المحاضرة غير موجودة", 404);
   assertCourseManager(user, courseOrThrow(lecture.course_id), "content");
   { const ro = readOnlyBlock(courseOrThrow(String(formData.get("courseId") ?? "")).teacher_user_id, String(formData.get("courseId") ?? "")); if (ro) redirect(`/app/teacher/courses?error=${encodeURIComponent(ro)}`); }
-  run(`UPDATE lectures SET is_published = ? WHERE id = ?`, lecture.is_published ? 0 : 1, lectureId);
+  const wrote = run(`UPDATE lectures SET is_published = ? WHERE id = ?`, lecture.is_published ? 0 : 1, lectureId).changes;
   revalidatePath(`/app/teacher/lectures/${lectureId}`);
-  redirect(`/app/teacher/lectures/${lectureId}?saved=1`);
+  redirect(`/app/teacher/lectures/${lectureId}?${savedParam(wrote)}`);
 }
 
 export async function deleteLectureAction(formData: FormData) {
@@ -228,9 +230,9 @@ export async function deleteLectureAction(formData: FormData) {
   if (!lecture) return;
   assertCourseManager(user, courseOrThrow(lecture.course_id), "content");
   { const ro = readOnlyBlock(courseOrThrow(String(formData.get("courseId") ?? "")).teacher_user_id, String(formData.get("courseId") ?? "")); if (ro) redirect(`/app/teacher/courses?error=${encodeURIComponent(ro)}`); }
-  run(`DELETE FROM lectures WHERE id = ?`, lectureId);
+  const wrote = run(`DELETE FROM lectures WHERE id = ?`, lectureId).changes;
   revalidatePath(`/app/teacher/courses/${lecture.course_id}`);
-  redirect(`/app/teacher/courses/${lecture.course_id}?saved=1`);
+  redirect(`/app/teacher/courses/${lecture.course_id}?${savedParam(wrote)}`);
 }
 
 /* ---------- عناصر المحتوى ---------- */

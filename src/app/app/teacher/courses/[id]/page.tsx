@@ -1,6 +1,7 @@
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { SaveBanner } from "@/components/SaveBanner";
 import { Alert, PageHead, Price, StatusBadge, pl } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { assertCourseManager, coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
@@ -57,7 +58,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
           </>
         }
       />
-      {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ.</Alert></div> : null}
+      <SaveBanner saved={sp.saved} />
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
 
       <div className="grid-2">

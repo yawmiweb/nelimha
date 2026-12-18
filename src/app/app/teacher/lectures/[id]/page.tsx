@@ -1,6 +1,7 @@
 import { FilePick } from "@/components/FilePick";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { SaveBanner } from "@/components/SaveBanner";
 import { Alert, PageHead, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { DateField } from "@/components/DateField";
@@ -131,7 +132,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
           </>
         }
       />
-      {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ{lecture.updated_at ? ` · ${fmtDateTime(lecture.updated_at)}` : ""}.</Alert></div> : null}
+      <SaveBanner saved={sp.saved} />
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       <div className="alert alert-info" style={{ marginBottom: 10 }}>
         حالة المحاضرة: <StatusBadge value={lecture.is_published ? "published" : "draft"} /> — {lecture.is_published ? "ظاهرة للطلاب المشتركين." : "لا تظهر للطلاب."}
