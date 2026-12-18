@@ -100,34 +100,36 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
         </div>
         <div className="stack gap-6" style={{ marginTop: 10 }}>
           {checks.map(({ k, last, fb, url }) => (
-            <div key={k} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>
+            <div key={k} className="provider-row">
               <span className="small strong">{PROVIDER_LABELS[k]}</span>
-              {url
-                ? <a className="small link-quiet" href={url} target="_blank" rel="noopener noreferrer">صفحة أسعار {PROVIDER_LABELS[k]} ↗</a>
-                : <span className="xs muted">مفيش لينك محفوظ</span>}
               <span className="small">
-                {last
-                  ? <>{"آخر قراءة "}{fmtDate(last.read_at)}{priceText(last) ? ` · ${priceText(last)}${k === "sms" ? " (لمصر)" : ""}` : ""}
-                      {Number(last.diff_cents ?? 0) !== 0 ? <>{" "}<span className="badge badge-warn">فرق {Math.abs(Number(last.diff_cents)) / 100} {last.currency === "USD" ? "دولار" : last.currency === "EUR" ? "يورو" : "ج.م"}</span></> : null}
-                      {last.status !== "ok" ? <>{" "}<span className="badge badge-warn">{last.status === "failed" ? "الفحص فشل" : last.status === "no_url" ? "مفيش لينك" : last.status === "currency_mismatch" ? "عملة مختلفة" : last.status === "country_unknown" ? "مسار غير معروف" : "مفيش سعر في الصفحة"}</span></> : null}
-                      {last.status !== "ok" && last.error ? <span className="xs muted" style={{ display: "block" }}>{last.error}</span> : null}
-                      {fb.cents > 0 ? (
-                        <span className="xs muted" style={{ display: "block" }}>
-                          سعر بديل {egp(fb.cents)} · {fb.at ? `اتسجل ${fmtDate(fb.at)}` : ""} {fb.by ? "بواسطة الإدارة" : ""}
-                        </span>
-                      ) : null}
-                    </>
-                  : "لسه مفيش فحص"}
+                {url
+                  ? <a className="link-quiet" href={url} target="_blank" rel="noopener noreferrer">صفحة أسعار {PROVIDER_LABELS[k]} ↗</a>
+                  : <span className="xs muted">مفيش لينك محفوظ</span>}
               </span>
-              <form action={checkProviderNowAction}>
-                <input type="hidden" name="provider" value={k} />
-                <SubmitButton className="btn btn-outline btn-sm">اقرأ السعر دلوقتي</SubmitButton>
-              </form>
-              <form action={setProviderFallbackAction} className="row gap-6" style={{ alignItems: "center" }}>
-                <input type="hidden" name="provider" value={k} />
-                <input className="input" name="fallback" placeholder="سعر بديل (ج.م)" style={{ maxWidth: 170 }} />
-                <SubmitButton className="btn btn-outline">احفظ البديل</SubmitButton>
-              </form>
+              <span className="small provider-status">
+                {last ? (
+                  <>
+                    <span className="nowrap">آخر قراءة {fmtDate(last.read_at)}</span>
+                    {priceText(last) ? <span className="nowrap">{priceText(last)}{k === "sms" ? " (لمصر)" : ""}</span> : null}
+                    {Number(last.diff_cents ?? 0) !== 0 ? <span className="badge badge-warn nowrap">فرق {Math.abs(Number(last.diff_cents)) / 100} {last.currency === "USD" ? "دولار" : last.currency === "EUR" ? "يورو" : "ج.م"}</span> : null}
+                    {last.status !== "ok" ? <span className="badge badge-warn nowrap">{last.status === "failed" ? "الفحص فشل" : last.status === "no_url" ? "مفيش لينك" : last.status === "currency_mismatch" ? "عملة مختلفة" : last.status === "country_unknown" ? "مسار غير معروف" : "مفيش سعر في الصفحة"}</span> : null}
+                    {last.status !== "ok" && last.error ? <span className="xs muted">{last.error}</span> : null}
+                    {fb.cents > 0 ? <span className="xs muted nowrap">سعر بديل {egp(fb.cents)}{fb.at ? ` · اتسجل ${fmtDate(fb.at)}` : ""}{fb.by ? " بواسطة الإدارة" : ""}</span> : null}
+                  </>
+                ) : <span className="xs muted">لسه مفيش فحص</span>}
+              </span>
+              <span className="provider-actions">
+                <form action={checkProviderNowAction}>
+                  <input type="hidden" name="provider" value={k} />
+                  <SubmitButton className="btn btn-outline btn-sm">اقرأ السعر دلوقتي</SubmitButton>
+                </form>
+                <form action={setProviderFallbackAction} className="row gap-6" style={{ alignItems: "center" }}>
+                  <input type="hidden" name="provider" value={k} />
+                  <input className="input input-sm" name="fallback" placeholder="سعر بديل (ج.م)" style={{ maxWidth: 150 }} />
+                  <SubmitButton className="btn btn-outline btn-sm">احفظ البديل</SubmitButton>
+                </form>
+              </span>
             </div>
           ))}
         </div>
