@@ -177,7 +177,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
         </div>
       ) : null}
       </>) : tab === "number" ? (
-        <div className="card card-pad stack gap-8">
+        <div className="card card-pad stack gap-8 msg-number">
           <div className="row between gap-8" style={{ alignItems: "center" }}>
             <span className="row gap-8" style={{ alignItems: "center" }}>
               <span className="strong">رقم واتساب بتاعك</span>

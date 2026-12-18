@@ -3499,3 +3499,10 @@ h1, .page-title, .hero-title, .big-title { font-family: var(--font-display); }
 .wa-how { border: 1px dashed var(--line-2); border-radius: 12px; padding: 10px 14px; }
 .wa-how summary { cursor: pointer; font-weight: 700; font-size: 13.5px; color: var(--ink-2); }
 .wa-how ol { margin: 8px 0 0; padding-inline-start: 20px; list-style: decimal; font-size: 13px; color: var(--ink-2); display: grid; gap: 4px; }
+
+/* v68 — إيقاع رأسي واحد جوه كادر رقم الواتساب */
+.msg-number { gap: 10px; }
+.msg-number .field { gap: 5px; }
+.msg-number .field .label { line-height: 1.5; }
+.msg-number .field .hint { margin-top: 0; line-height: 1.5; }
+.msg-number .field .input { min-height: 42px; }
