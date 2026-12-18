@@ -18,7 +18,7 @@ const HAS_ARABIC = /[\u0621-\u064A]/;
 const HAS_AR_DIGIT = /[\u0660-\u0669]/;
 // اسم المنصة بالتشكيل في اللابلز الصغيرة بيتقري غلط، فبيتكتب من غير تشكيل.
 // العناوين الكبيرة (h1/h2...) بتسيب تشكيلها زي ما هو.
-const BRAND_MARKED = /ن[\u064B-\u0652\u0670\u0640]*ل[\u064B-\u0652\u0670\u0640]*م[\u064B-\u0652\u0670\u0640]*ه[\u064B-\u0652\u0670\u0640]*ا/g;
+// (اتشال) اسم المنصة كان بيتكتب من غير تشكيل في الجسم — بقى بيفضل زي ما هو.
 const SKIP = "script,style,code,pre,textarea,input,select,option,[contenteditable=true],[data-no-kashida],[data-latin-digits],.mono,.acct-id,.acct-id-text";
 // أرقام لاتينية في نص عربي بتتحول عربي-هندي، ما عدا: أرقام الهواتف، وأي نص فيه حروف لاتينية
 // (أكواد ومعرّفات وروابط)، وأي عنصر متعليم إنه يفضل لاتيني.
@@ -63,7 +63,8 @@ export function KashidaText() {
           try {
             const raw = (node.nodeValue || "").replace(TATWEEL, "");
             const isHeading = !!node.parentElement?.closest(HEADING);
-            const base = isHeading ? displayKashida(raw) : raw.replace(BRAND_MARKED, "نلمها");
+            // الجسم مابيتغيّرش خالص: لا تطويل ولا شيل تشكيل. اسم المنصة بيفضل بتشكيله زي ما الكود كتبه.
+            const base = isHeading ? displayKashida(raw) : raw;
             // الأرقام بتتساب زي ما الكود كتبها — التحويل ليه مصدر واحد (ar في format).
             const next = base;
             if (next !== node.nodeValue) node.nodeValue = next;
