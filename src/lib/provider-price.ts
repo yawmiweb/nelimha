@@ -83,17 +83,15 @@ export async function checkProvider(key: ProviderKey, opts: { triggeredBy?: stri
       clearTimeout(timer);
       if (!res.ok) throw new Error(`الصفحة ردّت بحالة ${res.status}`);
       const html = await res.text();
-      const parsed = parsePrice(html, key === "sms" ? { requireCountry: /egypt|مصر/i } : {});
+      const parsed = parsePrice(html, { requireCountry: /egypt|مصر/i });
       price = parsed?.cents ?? null;
       parsedCurrency = parsed?.currency ?? null;
       parsedUnit = parsed?.unit ?? null;
       parsedValue = parsed?.value ?? null;
       excerpt = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 240);
       if (price === null) {
-        status = key === "sms" ? "country_unknown" : "parse_failed";
-        error = key === "sms"
-          ? "مش عارف السعر بتاع أي مسار — مفيش سعر لمصر في الصفحة، حط السعر البديل."
-          : "مقدرتش ألاقي سعر في الصفحة";
+        status = "country_unknown";
+        error = "مفيش سعر في الصفحة مكتوب عليه إنه لمصر — مابنحفظش سعر من غير دولة، حط السعر البديل.";
       }
     } catch (e: any) {
       status = "failed";

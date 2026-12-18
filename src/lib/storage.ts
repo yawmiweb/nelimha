@@ -183,7 +183,7 @@ export function usageByCourse(teacherUserId: string) {
 }
 
 export function storagePercent(quota: number, used: number): number {
-  if (!quota) return 0;
+  if (!quota) return used > 0 ? 100 : 0;
   return Math.min(100, Math.round((used / quota) * 100));
 }
 

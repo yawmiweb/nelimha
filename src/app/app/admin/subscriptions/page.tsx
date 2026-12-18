@@ -23,6 +23,19 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
   const links = providerLinks();
   const mode = paymentMode();
   const baseRows = basePriceRows();
+  const noBase = baseRows.length > 0 && baseRows.every((b) => !(Number(b.base_price_cents ?? 0) > 0));
+  const baseRowItems = baseRows.map((b) => (
+    <div key={b.id} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>
+      <span className="small strong">{b.name_ar}</span>
+      <span className="small">أساس التكلفة: {Number(b.base_price_cents ?? 0) > 0 ? egp(Number(b.base_price_cents)) : "لسه متحددش"}</span>
+      <span className="xs muted">{b.base_updated_at ? `آخر تحديث ${fmtDate(b.base_updated_at)}` : "مفيش تاريخ"}</span>
+      <form action={applyBasePriceAction} className="row gap-6" style={{ alignItems: "center" }}>
+        <input type="hidden" name="planId" value={b.id} />
+        <input className="input" name="base" placeholder="سعر الأساس (ج.م)" style={{ maxWidth: 180 }} defaultValue={Number(b.base_price_cents ?? 0) ? String(Number(b.base_price_cents) / 100) : ""} />
+        <SubmitButton className="btn btn-outline">طبّق السعر</SubmitButton>
+      </form>
+    </div>
+  ));
   const checks = (["whatsapp", "sms", "hosting"] as const).map((k) => ({ k, last: lastCheck(k), fb: providerFallback(k), url: links.find((l) => l.key === `provider_url_${k}`)?.url ?? "" }));
 
   return (
@@ -288,20 +301,19 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <span className="strong">سعر الأساس لكل خطة</span>
-        <div className="stack gap-6" style={{ marginTop: 10 }}>
-          {baseRows.map((b) => (
-            <div key={b.id} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>
-              <span className="small strong">{b.name_ar}</span>
-              <span className="small">أساس التكلفة: {Number(b.base_price_cents ?? 0) > 0 ? egp(Number(b.base_price_cents)) : "لسه متحددش"}</span>
-              <span className="xs muted">{b.base_updated_at ? `آخر تحديث ${fmtDate(b.base_updated_at)}` : "مفيش تاريخ"}</span>
-              <form action={applyBasePriceAction} className="row gap-6" style={{ alignItems: "center" }}>
-                <input type="hidden" name="planId" value={b.id} />
-                <input className="input" name="base" placeholder="سعر الأساس (ج.م)" style={{ maxWidth: 180 }} defaultValue={Number(b.base_price_cents ?? 0) ? String(Number(b.base_price_cents) / 100) : ""} />
-                <SubmitButton className="btn btn-outline">طبّق السعر</SubmitButton>
-              </form>
-            </div>
-          ))}
-        </div>
+        {noBase ? (
+          <p className="small muted" style={{ margin: "8px 0 0" }}>
+            لسه مفيش سعر أساس متحدد لأي باقة — الباقات دي بتتسعّر من التكلفة اللي بتكتبها بنفسك.
+          </p>
+        ) : null}
+        {noBase ? (
+          <details style={{ marginTop: 8 }}>
+            <summary className="small" style={{ cursor: "pointer" }}>تحديد سعر الأساس</summary>
+            <div className="stack gap-6" style={{ marginTop: 8 }}>{baseRowItems}</div>
+          </details>
+        ) : (
+          <div className="stack gap-6" style={{ marginTop: 10 }}>{baseRowItems}</div>
+        )}
       </div>
 
       <div className="card card-pad">
