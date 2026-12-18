@@ -140,6 +140,9 @@ img, svg { max-width: 100%; }
 .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(11,107,87,.12); }
 .textarea { height: auto; min-height: 96px; resize: vertical; line-height: 1.7; }
 /* أي صف فيه حقل: الأزرار الصغيرة فيه بتاخد نفس ارتفاع الحقل — مفيش صف مش مستوي */
+.form-grid:has(.input, .select) .btn-sm,
+.row:has(.datefield-btn) > .btn-sm,
+.row:has(.datefield-btn) > a.btn-sm,
 .row:has(.input, .select, .textarea) > .btn-sm,
 .row:has(.input, .select, .textarea) > a.btn-sm,
 form:has(.input, .select) .row > .btn-sm { min-height: var(--ctl-md); height: var(--ctl-md); padding: 0 16px; font-size: .88rem; }
@@ -1903,7 +1906,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #8859FF; outline-offs
 
 /* v62: قائمة اختيار بهوية المنصة بدل عنصر المتصفح. */
 .sel { position: relative; }
-.sel-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; font-family: inherit; font-size: .92rem; color: var(--ink); text-align: start; cursor: pointer; }
+.sel-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: var(--ctl-md); height: var(--ctl-md); box-sizing: border-box; padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; font-family: inherit; font-size: .92rem; color: var(--ink); text-align: start; cursor: pointer; }
 .sel-btn:hover { border-color: #D8CFF0; }
 .sel-btn.is-empty .sel-value { color: var(--muted); }
 .sel-btn.is-open { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(136,89,255,.16); }
@@ -2338,7 +2341,9 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 /* v41 — حقل التاريخ العربي */
 .datefield { position: relative; }
 .datefield-btn {
-  display: inline-flex; align-items: center; gap: 8px; width: 100%; min-height: 38px; padding: 6px 12px;
+  /* نفس ارتفاع أي حقل في المنصة — منتقي التاريخ عنصر تحكم زي الباقي */
+  display: inline-flex; align-items: center; gap: 8px; width: 100%;
+  min-height: var(--ctl-md); height: var(--ctl-md); box-sizing: border-box; padding: 6px 12px;
   border: 1px solid var(--line); border-radius: 11px; background: var(--card); color: var(--ink);
   font: inherit; font-size: .85rem; cursor: pointer; text-align: start;
 }

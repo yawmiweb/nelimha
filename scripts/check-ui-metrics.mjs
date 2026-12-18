@@ -23,6 +23,12 @@ for (const sel of [".btn", ".btn-sm", ".btn-lg", ".input, .select, .textarea"]) 
   if (/min-height:\s*\d+px/.test(body)) problems.push(`${sel} فيه ارتفاع رقم ثابت — استخدم var(--ctl-*)`);
 }
 
+const df = rule(".datefield-btn");
+if (df && !/var\(--ctl-md\)/.test(df)) problems.push(".datefield-btn مش بارتفاع الحقول الموحّد");
+
+const sel = rule(".sel-btn");
+if (sel && !/var\(--ctl-md\)/.test(sel)) problems.push(".sel-btn مش بارتفاع الحقول الموحّد");
+
 const count = rule(".count");
 if (!count) problems.push("مفيش قاعدة .count الموحّدة لشارة العدد");
 else {

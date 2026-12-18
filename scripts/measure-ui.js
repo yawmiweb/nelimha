@@ -6,10 +6,10 @@
   // شرائط البحث في الشريط العلوي مش صفوف نماذج — عناصرها جوه كبسولة واحدة.
   const candidates = [...document.querySelectorAll("form, .row, .form-grid")]
     .filter((r) => !/appbar/.test(r.className || ""));
-  const isCtrl = (el) => el.matches("button, a.btn, .btn, input, select, textarea");
+  const isCtrl = (el) => el.matches("button, a.btn, .btn, input, select");
   for (const r of candidates) {
     // عناصر التحكم الحقيقية بس — الأغلفة (.field) بتطول بسطر المساعدة وده مش عيب.
-    const ctrls = [...r.querySelectorAll("button, a.btn, .btn, input, select, textarea")]
+    const ctrls = [...r.querySelectorAll("button, a.btn, .btn, input, select")]
       .filter((el) => !el.matches("input[type=hidden]") && el.getBoundingClientRect().height > 4)
       .filter((el) => {
         const owner = el.closest("form, .row, .form-grid");
