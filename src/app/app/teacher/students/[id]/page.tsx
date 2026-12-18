@@ -26,7 +26,7 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
   const student = get<any>(
     `SELECT u.id, u.full_name, u.phone, u.created_at, u.status AS account_status,
             p.governorate, p.guardian_phone, p.status AS file_status, p.submitted_at,
-            p.gender, p.religion, p.second_language,
+            p.gender,
             g.name_ar AS grade_name, b.name_ar AS branch_name, s.name_ar AS system_name,
             ay.label AS year_label
        FROM users u
@@ -85,7 +85,6 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
     { label: "المحافظة", value: student.governorate ?? "—" },
     { label: "موبايل ولي الأمر", value: canContact ? (student.guardian_phone ?? "—") : hiddenPhone },
     { label: "النوع", value: pick(student.gender, { male: "ذكر", female: "أنثى" }) },
-    { label: "اللغة التانية", value: pick(student.second_language, { french: "فرنساوي", german: "ألماني", italian: "إيطالي", spanish: "إسباني", none: "مفيش" }) },
     { label: "السنة الدراسية", value: student.year_label ? `\u2066${ar(student.year_label)}\u2069` : "—" },
     { label: "ملف الطالب", value: student.file_status ? labelOfFile(String(student.file_status)) : "—" },
   ];

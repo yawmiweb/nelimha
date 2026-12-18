@@ -84,7 +84,6 @@ if (fail.length) {
   for (const f of fail) console.error(" - " + f);
   process.exit(1);
 }
-console.log("تمام: بوابة /app وصفحة /no-access ودور الطالب ومنطقة الطالب كلهم محروسين.");
 
 // قاعدة: أي قراءة من parent_student_links لازم تتأكد من سجل الموافقة (decided_at).
 // صف active من غير decided_at = ربط قديم من غير دليل موافقة، وممنوع يمنح وصول.
@@ -110,3 +109,25 @@ console.log("تمام: بوابة /app وصفحة /no-access ودور الطال
     process.exit(1);
   }
 }
+
+// بيانات الطالب الحسّاسة ممنوعة على المدرس: الدين واللغة التانية والرقم القومي
+// دورهم إن المنصة تعرض كورسات مناسبة للطالب، مش إنهم يتعرضوا لحد تاني.
+const teacherPages = [
+  "src/app/app/teacher/students/[id]/page.tsx",
+];
+for (const p of teacherPages) {
+  const src = read(p);
+  if (!src) continue;
+  for (const field of ["religion", "second_language", "national_id"]) {
+    if (new RegExp(`\\b${field}\\b`).test(src)) {
+      fail.push(`${p}: بيقرا/بيعرض «${field}» — ممنوع على المدرس (استعلام من غير الحقول دي)`);
+    }
+  }
+}
+
+if (fail.length) {
+  console.error("حارس الصلاحيات فشل:");
+  for (const f of fail) console.error("  - " + f);
+  process.exit(1);
+}
+console.log("تمام: بوابة الأدوار وبيانات الطالب الحسّاسة زي ما هي.");
