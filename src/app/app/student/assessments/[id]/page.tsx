@@ -45,7 +45,7 @@ export default async function AssessmentIntro({ params, searchParams }: { params
               ["المحاولات", `${ar(attempts.length)} من ${ar(settings.attempts_allowed)}`, "المحاولات اللي استخدمتها من المسموح."],
               ["النجاح", pct(settings.pass_percent), "النسبة اللي لازم توصلها عشان التقييم يتحسب ناجح."],
               ["الوقت", settings.time_limit_min ? countN(settings.time_limit_min, "minute") : "بدون حد", "المدة المتاحة للحل من لحظة البدء."],
-              ["ظهور النتيجة", settings.show_score === "immediate" ? "فورًا" : settings.show_score === "scheduled" && settings.result_at ? fmtDateTime(settings.result_at) : "بعد التصحيح", "إمتى هتقدر تشوف درجتك."],
+              ["ظهور النتيجة", settings.show_score === "immediate" ? "فورًا" : settings.show_score === "scheduled" && settings.result_at ? whenLabel(settings.result_at) : "بعد التصحيح", "إمتى هتقدر تشوف درجتك."],
             ] as [string, string, string][]).map(([labelText, value, hint]) => (
               <div className="soft-panel" key={labelText} title={hint}>
                 <div className="xs muted row gap-6">{labelText} <span aria-hidden="true" className="badge" style={{ fontSize: ".65rem", padding: "0 4px" }}>؟</span></div>

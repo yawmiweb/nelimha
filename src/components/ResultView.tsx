@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { whenDeadline, whenLabel } from "@/lib/when";
 import { CheckCircle2, XCircle, MinusCircle } from "lucide-react";
 import { fmtDateTime, ar, pct } from "@/lib/format";
 import { StatusBadge } from "./ui";
@@ -10,8 +11,9 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
   const percent = attempt.max_score ? Math.round((attempt.score / attempt.max_score) * 100) : 0;
   const passed = percent >= settings.pass_percent;
   const scoreMode = settings.show_score ?? "immediate";
-  const resultAt = settings.result_at ? new Date(settings.result_at) : null;
-  const scheduledReady = scoreMode === "scheduled" && !!resultAt && Date.now() >= resultAt.getTime();
+  const resultAtMs = whenDeadline(settings.result_at);
+  const resultAt = resultAtMs !== null ? new Date(resultAtMs) : null;
+  const scheduledReady = scoreMode === "scheduled" && resultAtMs !== null && Date.now() >= resultAtMs;
   const showScore = scoreMode === "immediate"
     || (scoreMode === "after_grading" && attempt.status === "graded")
     || scheduledReady;
@@ -19,7 +21,7 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
   const scoreHint = showScore
     ? `${pct(percent)} · ${passed ? "ناجح" : "يحتاج مراجعة"}`
     : scoreMode === "scheduled" && resultAt
-      ? `النتيجة هتظهر ${fmtDateTime(resultAt.toISOString())}`
+      ? `النتيجة هتظهر ${whenLabel(settings.result_at)}`
       : "النتيجة قيد التصحيح";
 
   return (
