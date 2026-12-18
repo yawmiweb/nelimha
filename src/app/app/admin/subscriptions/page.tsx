@@ -5,8 +5,8 @@ import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { requireRoles } from "@/lib/access";
 import { ar, fmtDate, poundsText } from "@/lib/format";
 import { COLOR_KEYS, COLOR_LABELS, FEATURE_KEYS, FEATURE_LABELS, ICON_KEYS, ICON_LABELS, PAYMENT_MODES, unitsSummary, gbText, listStoragePlans, paymentMode, pendingStorageRequests, poolStats, providerLinks, teachersStorageOverview } from "@/lib/storage";
-import { applyBasePriceAction, checkProviderNowAction, decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePlanCoverAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction } from "./actions";
-import { PROVIDER_LABELS, basePriceRows, lastCheck } from "@/lib/provider-price";
+import { applyBasePriceAction, checkProviderNowAction, setProviderFallbackAction, decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePlanCoverAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction } from "./actions";
+import { PROVIDER_LABELS, basePriceRows, lastCheck, priceText, providerFallback } from "@/lib/provider-price";
 
 function egp(cents: number) {
   const pounds = Math.round((cents ?? 0) / 100);
@@ -23,7 +23,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
   const links = providerLinks();
   const mode = paymentMode();
   const baseRows = basePriceRows();
-  const checks = (["whatsapp", "sms", "hosting"] as const).map((k) => ({ k, last: lastCheck(k), url: links.find((l) => l.key === `provider_url_${k}`)?.url ?? "" }));
+  const checks = (["whatsapp", "sms", "hosting"] as const).map((k) => ({ k, last: lastCheck(k), fb: providerFallback(k), url: links.find((l) => l.key === `provider_url_${k}`)?.url ?? "" }));
 
   return (
     <div className="page">
@@ -84,7 +84,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
             {links.map((l) => (
               <label key={l.key} className="field">
                 <span className="label">{l.label}</span>
-                <input className="input" name={l.key} defaultValue={l.url} dir="ltr" placeholder="https://" />
+                <input className="input" name={l.key} defaultValue={l.url} dir="ltr" placeholder="حط لينك الصفحة هنا" aria-label={l.label} />
                 {l.url ? <a className="xs" href={l.url} target="_blank" rel="noopener noreferrer" style={{ marginTop: 4, display: "inline-block" }}>افتح الصفحة ↗</a> : <span className="xs muted">مفيش لينك محفوظ</span>}
               </label>
             ))}
@@ -99,22 +99,34 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
           <span className="xs muted">مفيش أي تغيير تلقائي للسعر — التطبيق بزرارك</span>
         </div>
         <div className="stack gap-6" style={{ marginTop: 10 }}>
-          {checks.map(({ k, last, url }) => (
+          {checks.map(({ k, last, fb, url }) => (
             <div key={k} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>
               <span className="small strong">{PROVIDER_LABELS[k]}</span>
-              <span className="xs muted" dir="ltr" style={{ maxWidth: 260, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{url || "مفيش لينك"}</span>
+              {url
+                ? <a className="small link-quiet" href={url} target="_blank" rel="noopener noreferrer">صفحة أسعار {PROVIDER_LABELS[k]} ↗</a>
+                : <span className="xs muted">مفيش لينك محفوظ</span>}
               <span className="small">
                 {last
-                  ? <>آخر قراءة {fmtDate(last.read_at)} · {last.price_cents ? egp(Number(last.price_cents)) : "مفيش سعر مقروء"}
+                  ? <>آخر قراءة {fmtDate(last.read_at)} · {priceText(last) ?? "مفيش سعر مقروء"}
                       {Number(last.diff_cents ?? 0) !== 0 ? <>{" "}<span className="badge badge-warn">فرق {egp(Math.abs(Number(last.diff_cents)))}</span></> : null}
-                      {last.status !== "ok" ? <>{" "}<span className="badge badge-warn">{last.status === "failed" ? "الفحص فشل" : last.status === "no_url" ? "مفيش لينك" : "مفيش سعر في الصفحة"}</span></> : null}
+                      {last.status !== "ok" ? <>{" "}<span className="badge badge-warn">{last.status === "failed" ? "الفحص فشل" : last.status === "no_url" ? "مفيش لينك" : last.status === "currency_mismatch" ? "عملة مختلفة" : "مفيش سعر في الصفحة"}</span></> : null}
                       {last.error ? <span className="xs muted" style={{ display: "block" }}>{last.error}</span> : null}
+                      {fb.cents > 0 ? (
+                        <span className="xs muted" style={{ display: "block" }}>
+                          سعر بديل {egp(fb.cents)} · {fb.at ? `اتسجل ${fmtDate(fb.at)}` : ""} {fb.by ? "بواسطة الإدارة" : ""}
+                        </span>
+                      ) : null}
                     </>
                   : "لسه مفيش فحص"}
               </span>
               <form action={checkProviderNowAction}>
                 <input type="hidden" name="provider" value={k} />
                 <SubmitButton className="btn btn-outline btn-sm">اقرأ السعر دلوقتي</SubmitButton>
+              </form>
+              <form action={setProviderFallbackAction} className="row gap-6" style={{ alignItems: "center" }}>
+                <input type="hidden" name="provider" value={k} />
+                <input className="input input-sm" name="fallback" placeholder="سعر بديل (ج.م)" style={{ maxWidth: 150 }} />
+                <SubmitButton className="btn btn-outline btn-sm">احفظ البديل</SubmitButton>
               </form>
             </div>
           ))}

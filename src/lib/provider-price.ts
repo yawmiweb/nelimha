@@ -22,14 +22,26 @@ function providerUrl(key: ProviderKey) {
 }
 
 /** استخراج أول مبلغ من صفحة السعر. بسيط ومقصود: أي رقم بج.م أو بعلامة عملة. */
-export function parsePrice(text: string): number | null {
-  const clean = text.replace(/&nbsp;|&amp;/g, " ");
-  const m = clean.match(/(?:EGP|ج\.م|جنيه|USD|\$)\s*([\d.,]+)|([\d.,]+)\s*(?:EGP|ج\.م|جنيه|USD|\$)/i);
-  if (!m) return null;
-  const raw = latinDigits(m[1] ?? m[2] ?? "");
-  const num = Number(raw.replace(/,/g, ""));
-  if (!Number.isFinite(num) || num <= 0) return null;
-  return Math.round(num * 100);
+export function parsePrice(text: string): { cents: number; value: string; currency: string; unit: string } | null {
+  const clean = latinDigits(text).replace(/&nbsp;|&amp;/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  // 1) مبلغ بعملة قبل الرقم أو بعده
+  const currency = clean.match(/(?:EGP|USD|EUR)\s*([\d.,]+)|([\d.,]+)\s*(?:EGP|USD|EUR)/i);
+  if (currency) {
+    const raw = (currency[1] ?? currency[2] ?? "").replace(/,/g, "");
+    const num = Number(raw);
+    if (Number.isFinite(num) && num > 0) {
+      const cur = /USD/i.test(currency[0]) ? "USD" : /EUR/i.test(currency[0]) ? "EUR" : "EGP";
+      const unit = /per\s*message|\/\s*message|per\s*msg/i.test(clean) ? "لكل رسالة" : /per\s*user|\/\s*user/i.test(clean) ? "لكل مستخدم" : "وحدة";
+      return { cents: Math.round(num * 100), value: raw, currency: cur, unit };
+    }
+  }
+  // 2) سعر بوحدة من غير رمز عملة صريح: «0.001 per message»
+  const perUnit = clean.match(/([\d][\d.,]*)\s*(?:per\s*message|per\s*msg|\/\s*message|per\s*user)/i);
+  if (perUnit) {
+    const num = Number(perUnit[1].replace(/,/g, ""));
+    if (Number.isFinite(num) && num > 0) return { cents: Math.round(num * 100), value: perUnit[1], currency: "USD", unit: "لكل رسالة" };
+  }
+  return null;
 }
 
 export function lastCheck(key: ProviderKey) {
@@ -46,6 +58,9 @@ export async function checkProvider(key: ProviderKey, opts: { triggeredBy?: stri
   let status = "ok";
   let error: string | null = null;
   let excerpt: string | null = null;
+  let parsedCurrency: string | null = null;
+  let parsedUnit: string | null = null;
+  let parsedValue: string | null = null;
   if (!url) {
     status = "no_url";
     error = "مفيش لينك صفحة سعر محفوظ للمزود ده";
@@ -57,7 +72,11 @@ export async function checkProvider(key: ProviderKey, opts: { triggeredBy?: stri
       clearTimeout(timer);
       if (!res.ok) throw new Error(`الصفحة ردّت بحالة ${res.status}`);
       const html = await res.text();
-      price = parsePrice(html);
+      const parsed = parsePrice(html);
+      price = parsed?.cents ?? null;
+      parsedCurrency = parsed?.currency ?? null;
+      parsedUnit = parsed?.unit ?? null;
+      parsedValue = parsed?.value ?? null;
       excerpt = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 240);
       if (price === null) { status = "parse_failed"; error = "مقدرتش ألاقي سعر في الصفحة"; }
     } catch (e: any) {
@@ -68,15 +87,33 @@ export async function checkProvider(key: ProviderKey, opts: { triggeredBy?: stri
   const fallback = Number(opts.fallbackCents ?? settingNumber(`provider_fallback_${key}`, 0));
   const effective = price ?? (fallback > 0 ? fallback : null);
   const current = Number(settingNumber(`provider_base_${key}`, 0));
-  const diff = effective !== null && current > 0 ? effective - current : 0;
-  run(`INSERT INTO provider_price_checks (id, provider_key, url, read_at, price_cents, status, error, excerpt, diff_cents, period_key)
-       VALUES (?,?,?,?,?,?,?,?,?,?)`,
-    id("ppc"), key, url || null, readAt, effective, status, error, excerpt, diff, readAt.slice(0, 10));
+  const baseCurrency = settingText(`provider_currency_${key}`, "EGP");
+  // المقارنة بتتم بس لو نفس العملة — مفيش مقارنة بين دولار وجنيه.
+  const comparable = parsedCurrency ? parsedCurrency === baseCurrency : true;
+  const diff = comparable && effective !== null && current > 0 ? effective - current : 0;
+  if (!comparable) { status = "currency_mismatch"; error = `الصفحة بعملة ${parsedCurrency} وأساسك محفوظ بعملة ${baseCurrency} — المقارنة محتاجة تحويل، وسعر الأساس مابتغيّرش.`; }
+  run(`INSERT INTO provider_price_checks (id, provider_key, url, read_at, price_cents, status, error, excerpt, diff_cents, period_key, price_value, currency, unit_text)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    id("ppc"), key, url || null, readAt, effective, status, error, excerpt, diff, readAt.slice(0, 10), parsedValue, parsedCurrency, parsedUnit);
   // لو الفحص فشل: بنسجل إن القيمة بديلة، ومابنغيّرش سعر الأساس.
   if (price === null && fallback > 0) {
     run(`INSERT INTO app_settings (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, `provider_fallback_${key}`, String(fallback));
   }
-  return { ok: status === "ok", status, price: effective, usedFallback: price === null && fallback > 0, diff, url, error, readAt };
+  // أي فرق مقروء بيتبعت للأدمن كتنبيه — ومابيغيّرش السعر.
+  if (diff !== 0) {
+    try {
+      const { notify } = require("./system") as typeof import("./system");
+      const { poundsText } = require("./format") as typeof import("./format");
+      const admins = all<any>(`SELECT user_id FROM user_roles WHERE role = 'admin'`).map((r: any) => r.user_id);
+      const label = PROVIDER_LABELS[key];
+      for (const adminId of admins) {
+        notify(adminId, "system", `سعر ${label} اتغير عند المزود`,
+          `الفرق ${poundsText(Math.abs(diff) / 100)} — راجع الصفحة: ${url || "مفيش لينك"}. السعر مابيتغيّرش تلقائي.`,
+          "/app/admin/subscriptions");
+      }
+    } catch { /* التنبيه مش حرج */ }
+  }
+  return { ok: status === "ok", status, price: effective, value: parsedValue, currency: parsedCurrency, unit: parsedUnit, usedFallback: price === null && fallback > 0, diff, url, error, readAt };
 }
 
 /** الفحص اليومي لكل المزودين — مرة واحدة في اليوم لكل مزود. */
@@ -108,4 +145,29 @@ export function basePriceRows() {
       `SELECT id, name_ar, feature_key, base_price_cents, base_updated_at, cost_cents, base_fallback_cents FROM plans ORDER BY plan_kind, name_ar`
     );
   } catch { return []; }
+}
+
+/** سعر بديل يدوي للأدمن — بيتسجل مين دخّله وامتى، وبيتستخدم أساس لحد ما القراءة الآلية تشتغل. */
+export function setProviderFallback(key: ProviderKey, cents: number, adminId: string) {
+  const now = nowIso();
+  run(`INSERT INTO app_settings (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, `provider_fallback_${key}`, String(Math.max(0, Math.round(cents))));
+  run(`INSERT INTO app_settings (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, `provider_fallback_at_${key}`, now);
+  run(`INSERT INTO app_settings (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, `provider_fallback_by_${key}`, adminId);
+  return { ok: true as const, at: now };
+}
+
+export function providerFallback(key: ProviderKey) {
+  return {
+    cents: settingNumber(`provider_fallback_${key}`, 0),
+    at: settingText(`provider_fallback_at_${key}`, ""),
+    by: settingText(`provider_fallback_by_${key}`, ""),
+  };
+}
+
+/** نص عربي للسعر المقروء — بعملته ووحدته زي ما الصفحة بتقولهم. */
+export function priceText(row: { price_value?: string | null; currency?: string | null; unit_text?: string | null; price_cents?: number | null }) {
+  const cur = row.currency === "USD" ? "دولار" : row.currency === "EUR" ? "يورو" : row.currency === "EGP" ? "ج.م" : "";
+  const val = row.price_value ?? (row.price_cents ? String(Number(row.price_cents) / 100) : null);
+  if (!val) return null;
+  return `${val} ${cur}${row.unit_text ? ` · ${row.unit_text}` : ""}`.trim();
 }

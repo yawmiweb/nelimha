@@ -101,6 +101,10 @@ function ensureColumns() {
       price_cents INTEGER, status TEXT NOT NULL DEFAULT 'ok', error TEXT, excerpt TEXT,
       diff_cents INTEGER NOT NULL DEFAULT 0, period_key TEXT)`); } catch {}
   try { runSql(`CREATE INDEX IF NOT EXISTS idx_ppchecks_key ON provider_price_checks(provider_key, read_at)`); } catch {}
+  // السعر المقروء بيتسجل بقيمته وعملته ووحدته زي ما هي في الصفحة — من غير تحويل صامت.
+  addColumn("provider_price_checks", "price_value", "TEXT");
+  addColumn("provider_price_checks", "currency", "TEXT");
+  addColumn("provider_price_checks", "unit_text", "TEXT");
   // أرصدة الرسايل: دفعة رصيد لكل اشتراك، لها تاريخ انتهاء، والباقي بيتصفّر عند التجديد.
   try { runSql(`CREATE TABLE IF NOT EXISTS message_credits (
       id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, plan_id TEXT,

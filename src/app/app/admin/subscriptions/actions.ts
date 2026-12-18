@@ -163,3 +163,18 @@ export async function applyBasePriceAction(formData: FormData) {
   revalidatePath("/app/teacher/storage");
   redirect("/app/admin/subscriptions?saved=1");
 }
+
+/** سعر بديل يدوي لمزود — بيتسجل مين دخّله وامتى، ومابيغيّرش سعر أي خطة. */
+export async function setProviderFallbackAction(formData: FormData) {
+  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const key = String(formData.get("provider") ?? "");
+  const cents = Math.round(Number(formData.get("fallback") ?? 0)) * 100;
+  if (!["whatsapp", "sms", "hosting"].includes(key) || cents <= 0) {
+    redirect("/app/admin/subscriptions?error=" + encodeURIComponent("اكتب سعر بديل أكبر من صفر"));
+  }
+  const { setProviderFallback } = await import("@/lib/provider-price");
+  setProviderFallback(key as any, cents, user.id);
+  audit(user.id, "provider_price.fallback", "app_settings", key, { cents });
+  revalidatePath("/app/admin/subscriptions");
+  redirect("/app/admin/subscriptions?saved=1");
+}
