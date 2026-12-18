@@ -678,8 +678,12 @@ export async function manualGradeAction(formData: FormData) {
   const attempt = get<any>(`SELECT at.*, a.course_id FROM assessment_attempts at JOIN assessments a ON a.id = at.assessment_id WHERE at.id = ?`, attemptId);
   if (!attempt) throw new AppError("المحاولة غير موجودة", 404);
   assertCourseManager(user, courseOrThrow(attempt.course_id), "grading");
-  run(`UPDATE student_answers SET awarded_points = ?, is_correct = ? WHERE attempt_id = ? AND question_id = ?`,
-    points, points > 0 ? 1 : 0, attemptId, questionId);
+  const graded = run(`UPDATE student_answers SET awarded_points = ?, is_correct = ? WHERE attempt_id = ? AND question_id = ?`,
+    points, points > 0 ? 1 : 0, attemptId, questionId).changes;
+  // مفيش صف إجابة = الدرجة ماتسجلتش. بنوقف بدل ما نسجّل «تصحيح» على الهوا.
+  if (graded === 0) {
+    redirect(`/app/teacher/assessments/${attempt.assessment_id}/attempts?error=` + encodeURIComponent("مفيش إجابة محفوظة للسؤال ده — الدرجة ماتسجلتش"));
+  }
   run(`INSERT INTO grading_records (id, attempt_id, question_id, graded_by, kind, awarded_points, note, created_at) VALUES (?,?,?,?,?,?,?,?)`,
     id("grd"), attemptId, questionId, user.id, "manual", points, "تصحيح يدوي", nowIso());
   const total = get<any>(`SELECT COALESCE(SUM(awarded_points),0) s FROM student_answers WHERE attempt_id = ?`, attemptId)?.s ?? 0;
@@ -700,13 +704,14 @@ export async function reviewOrderAction(formData: FormData) {
   const decision = String(formData.get("decision") ?? "confirm");
   const order = get<any>(`SELECT * FROM subscription_orders WHERE id = ?`, orderId);
   if (!order) throw new AppError("الطلب غير موجود", 404);
+  let confirmed = 1;
   const course = courseOrThrow(order.course_id);
   assertCourseManager(user, course, "payments");
   if (decision === "confirm") {
     const block = studentLimitBlock(course.teacher_user_id, order.student_user_id);
     if (block) redirect(`${back}?error=${encodeURIComponent(block)}`);
     tx(() => {
-      run(`UPDATE subscription_orders SET status = 'confirmed', reviewed_by = ?, reviewed_at = ?, updated_at = ? WHERE id = ?`, user.id, nowIso(), nowIso(), orderId);
+      confirmed = run(`UPDATE subscription_orders SET status = 'confirmed', reviewed_by = ?, reviewed_at = ?, updated_at = ? WHERE id = ?`, user.id, nowIso(), nowIso(), orderId).changes;
       const subId = id("sub");
       run(`INSERT INTO subscriptions (id, order_id, course_id, student_user_id, status, starts_at, ends_at, created_at) VALUES (?,?,?,?,?,?,?,?)`,
         subId, orderId, order.course_id, order.student_user_id, "active", nowIso(), new Date(Date.now() + 180 * 864e5).toISOString(), nowIso());
@@ -719,13 +724,14 @@ export async function reviewOrderAction(formData: FormData) {
     notify(order.student_user_id, "order", "تم تفعيل اشتراكك", `طلبك ${order.reference} تم تأكيده. الكورس متاح الآن في مكتبتك.`, `/app/student/courses/${order.course_id}`);
     audit(user.id, "order.confirm", "order", orderId, {});
   } else {
-    run(`UPDATE subscription_orders SET status = 'rejected', reject_reason = ?, reviewed_by = ?, reviewed_at = ?, updated_at = ? WHERE id = ?`,
+    confirmed = run(`UPDATE subscription_orders SET status = 'rejected', reject_reason = ?, reviewed_by = ?, reviewed_at = ?, updated_at = ? WHERE id = ?`,
       String(formData.get("reason") ?? "لم يتم التحقق من التحويل"), user.id, nowIso(), nowIso(), orderId);
     notify(order.student_user_id, "order", "تم رفض طلب الاشتراك", String(formData.get("reason") ?? "لم يتم التحقق من التحويل"), `/app/student/orders/${orderId}`);
     audit(user.id, "order.reject", "order", orderId, {});
   }
   revalidatePath("/app/teacher/orders");
   revalidatePath(back);
+  if (confirmed === 0) redirect(`${back}?error=` + encodeURIComponent("الطلب مش موجود أو اتغيّر — مفيش حاجة اتسجلت"));
   redirect(`${back}?saved=1`);
 }
 
