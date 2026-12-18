@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireRoles } from "@/lib/access";
 import { get, id, nowIso, run } from "@/lib/db";
 import { approveStorage, setPaymentMode, setSettingNumber, setSettingText } from "@/lib/storage";
+import { trySaveUpload } from "@/lib/media";
 import { audit, notify } from "@/lib/system";
 
 /** حفظ خطة (جديدة أو تعديل) — كل الأسعار والمدد والمساحات من هنا، مفيش رقم في الكود. */
@@ -100,5 +101,27 @@ export async function savePaymentModeAction(formData: FormData) {
   const mode = setPaymentMode(String(formData.get("mode") ?? "teacher"));
   audit(user.id, "payment_mode.save", "app_settings", mode, { mode });
   revalidatePath("/app/admin/subscriptions");
+  redirect("/app/admin/subscriptions?saved=1");
+}
+
+/** غلاف الخطة: صورة مربعة للأدمن، أو شيلها وترجع الأيقونة واللون. */
+export async function savePlanCoverAction(formData: FormData) {
+  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const planId = String(formData.get("planId") ?? "");
+  if (!planId) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("الخطة مش محددة"));
+  if (String(formData.get("remove") ?? "") === "1") {
+    run(`UPDATE plans SET cover_key = NULL WHERE id = ?`, planId);
+    audit(user.id, "storage_plan.cover_remove", "plan", planId, {});
+    revalidatePath("/app/admin/subscriptions");
+    revalidatePath("/app/teacher/storage");
+    redirect("/app/admin/subscriptions?saved=1");
+  }
+  const file = formData.get("cover");
+  const { asset, error } = await trySaveUpload(file instanceof File ? file : null, { ownerId: user.id, policy: "public", kindHint: "image" });
+  if (error || !asset) redirect("/app/admin/subscriptions?error=" + encodeURIComponent(error ?? "اختار صورة الأول"));
+  run(`UPDATE plans SET cover_key = ? WHERE id = ?`, asset.id, planId);
+  audit(user.id, "storage_plan.cover", "plan", planId, { assetId: asset.id });
+  revalidatePath("/app/admin/subscriptions");
+  revalidatePath("/app/teacher/storage");
   redirect("/app/admin/subscriptions?saved=1");
 }

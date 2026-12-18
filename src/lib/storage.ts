@@ -8,7 +8,7 @@ import { countN } from "./format";
 export type StoragePlan = {
   id: string; name_ar: string; price_cents: number; months: number;
   cost_cents: number; margin_cents: number;
-  storage_gb: number; domain_included: number; name_included: number;
+  storage_gb: number; domain_included: number; name_included: number; cover_key?: string | null;
   whatsapp_messages: number; plan_kind: string; feature_key: string | null;
   icon_key: string | null; color_key: string | null; is_active: number; note: string | null;
   unit_cost_cents: number; unit_margin_cents: number; units_included: number; validity_days: number;
@@ -69,7 +69,7 @@ export function listStoragePlans(onlyActive = true): StoragePlan[] {
   try {
     return all<StoragePlan>(
       `SELECT id, name_ar, price_cents, cost_cents, margin_cents, months, storage_gb, domain_included, name_included,
-              whatsapp_messages, plan_kind, feature_key, icon_key, color_key, is_active, note,
+              whatsapp_messages, plan_kind, feature_key, icon_key, color_key, is_active, note, cover_key,
               unit_cost_cents, unit_margin_cents, units_included, validity_days
          FROM plans ${onlyActive ? "WHERE is_active = 1" : ""}
         ORDER BY position, price_cents`

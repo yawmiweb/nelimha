@@ -1,0 +1,17 @@
+import { chromium } from "playwright";
+const base = "http://127.0.0.1:3999";
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+const t = await b.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+const tp = await t.newPage();
+await tp.goto(base + "/login", { waitUntil: "load" });
+await tp.fill("input[name=identifier]", "01000000010");
+await tp.fill("input[name=password]", "Nelimha!2026");
+await tp.locator("button[type=submit]").first().click();
+await tp.waitForTimeout(3500);
+await tp.goto(base + "/app/teacher/storage", { waitUntil: "load" });
+await tp.waitForTimeout(1500);
+const imgs = await tp.locator('img[alt^="غلاف"]').count();
+const ok = await tp.evaluate(() => [...document.querySelectorAll('img[alt^="غلاف"]')].map(i => i.complete && i.naturalWidth > 0));
+console.log("plan cover imgs:", imgs, "loaded:", JSON.stringify(ok));
+await tp.screenshot({ path: "/downloads/ui-after/teacher-plan-cover.png", fullPage: true });
+await b.close();

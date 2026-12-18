@@ -4,7 +4,7 @@ import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { requireRoles } from "@/lib/access";
 import { ar, fmtDate, poundsText } from "@/lib/format";
 import { COLOR_KEYS, COLOR_LABELS, FEATURE_KEYS, FEATURE_LABELS, ICON_KEYS, ICON_LABELS, PAYMENT_MODES, gbText, listStoragePlans, paymentMode, pendingStorageRequests, poolStats, providerLinks, teachersStorageOverview } from "@/lib/storage";
-import { decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction } from "./actions";
+import { decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePlanCoverAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction } from "./actions";
 
 function egp(cents: number) {
   const pounds = Math.round((cents ?? 0) / 100);
@@ -173,10 +173,25 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                   return link ? <>{" · "}<a href={link} target="_blank" rel="noopener noreferrer">صفحة السعر ↗</a></> : null;
                 })()}
               </span>
-              <form action={deleteStoragePlanAction}>
-                <input type="hidden" name="planId" value={p.id} />
-                <SubmitButton className="btn btn-ghost btn-sm" confirm={`إيقاف خطة «${p.name_ar}»؟`}>إيقاف</SubmitButton>
-              </form>
+              <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
+                {p.cover_key ? <img src={`/api/files/${p.cover_key}`} alt={`غلاف ${p.name_ar}`} style={{ width: "var(--ctl-md)", height: "var(--ctl-md)", borderRadius: 10, objectFit: "cover" }} /> : <span className="xs muted">بدون غلاف — أيقونة ولون</span>}
+                <form action={savePlanCoverAction} className="row gap-6" style={{ alignItems: "center" }} encType="multipart/form-data">
+                  <input type="hidden" name="planId" value={p.id} />
+                  <input className="input" type="file" name="cover" accept="image/*" style={{ maxWidth: 190 }} />
+                  <SubmitButton className="btn btn-outline btn-sm">ارفع الغلاف</SubmitButton>
+                </form>
+                {p.cover_key ? (
+                  <form action={savePlanCoverAction}>
+                    <input type="hidden" name="planId" value={p.id} />
+                    <input type="hidden" name="remove" value="1" />
+                    <SubmitButton className="btn btn-ghost btn-sm" confirm={`تشيل غلاف «${p.name_ar}»؟`}>شيل الغلاف</SubmitButton>
+                  </form>
+                ) : null}
+                <form action={deleteStoragePlanAction}>
+                  <input type="hidden" name="planId" value={p.id} />
+                  <SubmitButton className="btn btn-ghost btn-sm" confirm={`إيقاف خطة «${p.name_ar}»؟`}>إيقاف</SubmitButton>
+                </form>
+              </div>
             </div>
           ))}
         </div>
