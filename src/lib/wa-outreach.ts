@@ -1,0 +1,84 @@
+/** قوائم المستلمين والقوالب الجاهزة لصفحة «الرسايل» عند المدرس. */
+import { all, get } from "./db";
+import { optinFor } from "./whatsapp-store";
+
+export type Recipient = { userId: string; name: string; phone: string; courseTitle: string };
+
+export const AUDIENCES: { key: string; label: string; hint: string }[] = [
+  { key: "course", label: "طلاب كورس", hint: "كل الطلاب المشتركين في كورس واحد." },
+  { key: "paid", label: "اللي دفعوا", hint: "اللي اشتراكهم اتأكد في الكورسات." },
+  { key: "unpaid", label: "اللي ما دفعوش", hint: "مشتركين من غير دفعة مؤكدة." },
+  { key: "guardians", label: "أولياء الأمور", hint: "أولياء الأمور المرتبطين بالطلاب." },
+];
+
+export const MESSAGE_TEMPLATES: { key: string; label: string; body: string }[] = [
+  { key: "lecture", label: "محاضرة جديدة نزلت", body: "أهلاً {{student_name}}، محاضرة جديدة نزلت في {{course_name}}. افتح المنصة وشوفها." },
+  { key: "reminder", label: "تذكير بحصة", body: "تذكير يا {{student_name}}: حصتك في {{course_name}} قربت. متنساش الميعاد." },
+  { key: "homework", label: "الواجب", body: "{{student_name}}، الواجب الجديد في {{course_name}} متاح على المنصة. سلّمه قبل الميعاد." },
+];
+
+export function renderFor(body: string, name: string, courseTitle: string) {
+  return String(body ?? "")
+    .replace(/\{\{\s*student_name\s*\}\}/g, name)
+    .replace(/\{\{\s*course_name\s*\}\}/g, courseTitle);
+}
+
+/** المستلمون المسموح لهم: اللي رفضوا واتساب بيتشالوا من أي قايمة. */
+function allowed(rows: Recipient[]) {
+  return rows.filter((r) => {
+    if (!r.phone) return false;
+    const opt = optinFor(r.phone);
+    return !opt?.opted_out_at;
+  });
+}
+
+export function audienceFor(teacherUserId: string, key: string, courseId?: string | null): Recipient[] {
+  const courseFilter = courseId ? " AND c.id = ?" : "";
+  const base = (extra: string) => all<Recipient>(
+    `SELECT DISTINCT u.id AS userId, u.full_name AS name, u.phone AS phone, c.title AS courseTitle
+       FROM enrollments e
+       JOIN courses c ON c.id = e.course_id
+       JOIN users u ON u.id = e.student_user_id
+      WHERE c.teacher_user_id = ? AND e.status = 'active' ${courseFilter} ${extra}
+      ORDER BY u.full_name LIMIT 300`,
+    ...(courseId ? [teacherUserId, courseId] : [teacherUserId])
+  );
+
+  if (key === "paid") {
+    const rows = base(`AND EXISTS (SELECT 1 FROM subscription_orders o WHERE o.course_id = c.id AND o.student_user_id = u.id AND o.status = 'confirmed')`);
+    return allowed(rows);
+  }
+  if (key === "unpaid") {
+    const rows = base(`AND NOT EXISTS (SELECT 1 FROM subscription_orders o WHERE o.course_id = c.id AND o.student_user_id = u.id AND o.status = 'confirmed')`);
+    return allowed(rows);
+  }
+  if (key === "guardians") {
+    const rows = all<Recipient>(
+      `SELECT DISTINCT p.id AS userId, p.full_name AS name, p.phone AS phone, c.title AS courseTitle
+         FROM parent_student_links l
+         JOIN users p ON p.id = l.parent_user_id
+         JOIN enrollments e ON e.student_user_id = l.student_user_id AND e.status = 'active'
+         JOIN courses c ON c.id = e.course_id
+        WHERE l.status = 'active' AND c.teacher_user_id = ? ${courseFilter}
+        ORDER BY p.full_name LIMIT 300`,
+      ...(courseId ? [teacherUserId, courseId] : [teacherUserId])
+    );
+    return allowed(rows);
+  }
+  return allowed(base(""));
+}
+
+/** عدّاد سريع: كام واحد مسموح له في كل قايمة. */
+export function audienceCounts(teacherUserId: string, courseId?: string | null) {
+  return AUDIENCES.map((a) => ({ ...a, count: audienceFor(teacherUserId, a.key, courseId).length }));
+}
+
+export function teacherCourses(teacherUserId: string) {
+  return all<{ id: string; title: string }>(
+    `SELECT id, title FROM courses WHERE teacher_user_id = ? ORDER BY created_at DESC LIMIT 100`, teacherUserId
+  );
+}
+
+export function teacherPhone(teacherUserId: string) {
+  return get<{ phone: string }>(`SELECT phone FROM users WHERE id = ?`, teacherUserId)?.phone ?? "";
+}
