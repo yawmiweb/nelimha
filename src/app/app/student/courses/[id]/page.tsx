@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { BookOpen, ChevronDown, ChevronLeft, GraduationCap, Lock } from "lucide-react";
 import { VerifiedName } from "@/components/VerifiedName";
 import { RatingChip } from "@/components/RatingChip";
-import { CourseArt, courseArt } from "@/components/CourseCard";
+import { CourseCoverBox, CourseArt, courseArt } from "@/components/CourseCard";
 import { NodeRows } from "@/components/NodeRows";
 import { LectureDesc } from "@/components/LectureDesc";
 import { lectureTree, lectureLockReason } from "@/lib/nodes";
@@ -110,7 +110,7 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
   return (
     <div className="page crs">
       <div className="crs-cover">
-        <CourseArt {...art} />
+        <CourseCoverBox course={{ ...course, subject_name: meta?.subject_name }} className={course.cover_svg ? "crs-cover-img" : ""} />
         <div className="crs-cover-cap">
           <div className="crs-cover-tags">
             {meta?.subject_name ? <span className="crs-cover-tag">{meta.subject_name}</span> : null}

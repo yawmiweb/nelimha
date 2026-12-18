@@ -60,6 +60,17 @@ export function courseArt(course: any) {
   return { seed, index, glyph };
 }
 
+/**
+ * مصدر واحد لغلاف الكورس: الغلاف الحقيقي لو المدرس/الإدارة حطّوه،
+ * والرسم المولّد احتياطي بس. كل الكروت بتستخدم ده عشان الطالب يشوف نفس الغلاف في كل مكان.
+ */
+export function CourseCoverBox({ course, className = "" }: { course: any; className?: string }) {
+  if (course?.cover_svg) {
+    return <div className={className} dangerouslySetInnerHTML={{ __html: course.cover_svg }} />;
+  }
+  return <div className={className}><CourseArt {...courseArt(course)} /></div>;
+}
+
 export function CourseCard({ course }: { course: any }) {
   const teacher = course.teacher_display ?? course.teacher_name ?? "";
   const verified = course.teacher_user_id ? planAllows(String(course.teacher_user_id), "verified_badge") : false;
@@ -73,11 +84,7 @@ export function CourseCard({ course }: { course: any }) {
   return (
     <Link href={`/courses/${course.id}`} className="ccard">
       <div className="ccard-art">
-        {course.cover_svg ? (
-          <div className="ccard-art-svg" dangerouslySetInnerHTML={{ __html: course.cover_svg }} />
-        ) : (
-          <CourseArt seed={seed} glyph={glyph} index={index} />
-        )}
+        <CourseCoverBox course={course} className={course.cover_svg ? "ccard-art-svg" : ""} />
         {free ? <span className="ccard-badge">مجاني</span> : null}
         <RatingChip avg={rating.avg} count={rating.count} className="ccard-rating" />
       </div>

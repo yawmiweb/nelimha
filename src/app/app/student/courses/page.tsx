@@ -4,7 +4,7 @@ import { PageHead, Progress, Empty, Pct } from "@/components/ui";
 import { requireUser } from "@/lib/access";
 import { courseProgress, enrolledCourses } from "@/lib/student";
 import { ar, fmtDate, gradeBadge, countN } from "@/lib/format";
-import { CourseArt, courseArt } from "@/components/CourseCard";
+import { CourseCoverBox, CourseArt, courseArt } from "@/components/CourseCard";
 
 export default async function MyCourses() {
   const user = await requireUser("/app/student/courses");
@@ -20,7 +20,7 @@ export default async function MyCourses() {
             const p = courseProgress(user.id, c.id);
             return (
               <Link key={c.id} href={`/app/student/courses/${c.id}`} className="crs-card">
-                <div className="crs-card-cover"><CourseArt {...courseArt(c)} /></div>
+                <CourseCoverBox course={c} className="crs-card-cover" />
                 <div className="crs-card-body">
                 <div className="row between">
                   <span className="xs muted">{c.subject_name}</span>
