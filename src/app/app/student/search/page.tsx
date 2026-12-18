@@ -29,12 +29,17 @@ export default async function StudentSearch({ searchParams }: { searchParams: Pr
   if (needle.length >= 2) {
     const rows = all<any>(
       `SELECT 'lecture' AS type, l.id, l.title, c.title AS course_title, NULL AS assessment_id, NULL AS assessment_kind
-         FROM lectures l JOIN courses c ON c.id = l.course_id
+         FROM lectures l
+         JOIN course_units u ON u.id = l.unit_id
+         JOIN courses c ON c.id = u.course_id
          JOIN enrollments e ON e.course_id = c.id AND e.student_user_id = ? AND e.status = 'active'
         WHERE l.is_published = 1
        UNION ALL
        SELECT 'section', s.id, s.title, c.title, NULL, NULL
-         FROM lecture_sections s JOIN lectures l ON l.id = s.lecture_id JOIN courses c ON c.id = l.course_id
+         FROM lecture_sections s
+         JOIN lectures l ON l.id = s.lecture_id
+         JOIN course_units u ON u.id = l.unit_id
+         JOIN courses c ON c.id = u.course_id
          JOIN enrollments e ON e.course_id = c.id AND e.student_user_id = ? AND e.status = 'active'
         WHERE l.is_published = 1
        UNION ALL
@@ -42,7 +47,8 @@ export default async function StudentSearch({ searchParams }: { searchParams: Pr
          FROM content_items ci
          JOIN lecture_sections s ON s.id = ci.section_id
          JOIN lectures l ON l.id = s.lecture_id
-         JOIN courses c ON c.id = l.course_id
+         JOIN course_units u ON u.id = l.unit_id
+         JOIN courses c ON c.id = u.course_id
          JOIN enrollments e ON e.course_id = c.id AND e.student_user_id = ? AND e.status = 'active'
          LEFT JOIN assessments a ON a.id = ci.assessment_id
         WHERE ci.is_visible = 1 AND l.is_published = 1`,
