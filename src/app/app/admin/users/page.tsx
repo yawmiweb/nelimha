@@ -53,7 +53,11 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
                 <td className="strong">{u.full_name}</td>
                 <td><AccountId id={idOf(u)} /></td>
                 <td className="mono small">{u.phone}</td>
-                <td className="small">{(u.roles ?? "").split(",").filter(Boolean).map((r: string) => ROLE_AR[r] ?? r).join(" · ")}</td>
+                <td className="small">{(() => {
+                  const list = (u.roles ?? "").split(",").filter(Boolean).map((r: string) => ROLE_AR[r] ?? r);
+                  // حساب من غير دور = حساب مش قادر يعمل حاجة؛ بنقولها بدل خلية فاضية.
+                  return list.length ? list.join(" · ") : <span className="xs muted">مفيش دور</span>;
+                })()}</td>
                 <td><StatusBadge value={u.status} /></td>
                 <td className="xs muted" style={{ whiteSpace: "nowrap" }}>
                   {u.sub_ends ? `اشتراك نشط حتى ${fmtDate(u.sub_ends)}` : "مفيش اشتراك"}
