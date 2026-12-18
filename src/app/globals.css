@@ -3374,3 +3374,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .stat-tile.compact .st-val { font-size: 1.15rem; margin: 0; line-height: 1.2; }
 .stat-tile.compact .st-label { font-size: .78rem; margin: 0; }
 .kpi-compact > * { flex: 1 1 180px; }
+
+/* زر الدعم جوّه كارت دليل الدور، تحت مقالاته */
+.help-cta { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line-2); }

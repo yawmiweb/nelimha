@@ -26,16 +26,7 @@ export default async function HelpPage() {
         <p className="muted small" style={{ marginTop: 4, marginBottom: 20 }}>
           أدلة مختصرة لكل فئة. مشاكل الحساب والتطبيق والخصوصية بتتوجّه لدعم نِلِمّها، والأسئلة العلمية لدعم المدرس.
         </p>
-        <div className="card" style={{ marginBottom: 16 }}>
-          <div className="card-body row between wrap gap-12" style={{ alignItems: "center" }}>
-            <div>
-              <div className="strong">لسه محتاج مساعدة؟</div>
-              <div className="small muted">ابعت تذكرة للدعم من هنا، وهنرد عليك في نفس الصفحة.</div>
-            </div>
-            <Link href={audience === "teacher" || audience === "teacher_team" ? "/app/teacher/support" : "/app/support"} className="btn btn-primary btn-sm">افتح تذكرة دعم</Link>
-          </div>
-        </div>
-        <div className="grid-2">
+        <div className="grid-2" style={{ alignItems: "start" }}>
           <section className="card">
             <div className="card-head"><h3>{AUDIENCE_LABELS[audience] ?? "الدليل"}</h3>{user ? <span className="badge badge-brand">مخصص لك</span> : null}</div>
             <div className="card-body stack gap-8">
@@ -46,6 +37,11 @@ export default async function HelpPage() {
                 </Link>
               ))}
               {mine.length === 0 ? <p className="small muted">لا توجد مقالات لهذه الفئة بعد.</p> : null}
+              <div className="help-cta">
+                <div className="strong">لسه محتاج مساعدة؟</div>
+                <div className="xs muted" style={{ marginTop: 2 }}>ابعت تذكرة للدعم من هنا، وهنرد عليك في نفس الصفحة.</div>
+                <Link href={audience === "teacher" || audience === "teacher_team" ? "/app/teacher/support" : "/app/support"} className="btn btn-primary btn-sm" style={{ marginTop: 10 }}>افتح تذكرة دعم</Link>
+              </div>
             </div>
           </section>
           <section className="card">
