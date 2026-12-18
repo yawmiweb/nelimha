@@ -107,10 +107,10 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                 : <span className="xs muted">مفيش لينك محفوظ</span>}
               <span className="small">
                 {last
-                  ? <>آخر قراءة {fmtDate(last.read_at)} · {priceText(last) ?? "مفيش سعر مقروء"}
-                      {Number(last.diff_cents ?? 0) !== 0 ? <>{" "}<span className="badge badge-warn">فرق {egp(Math.abs(Number(last.diff_cents)))}</span></> : null}
-                      {last.status !== "ok" ? <>{" "}<span className="badge badge-warn">{last.status === "failed" ? "الفحص فشل" : last.status === "no_url" ? "مفيش لينك" : last.status === "currency_mismatch" ? "عملة مختلفة" : "مفيش سعر في الصفحة"}</span></> : null}
-                      {last.error ? <span className="xs muted" style={{ display: "block" }}>{last.error}</span> : null}
+                  ? <>{"آخر قراءة "}{fmtDate(last.read_at)}{priceText(last) ? ` · ${priceText(last)}${k === "sms" ? " (لمصر)" : ""}` : ""}
+                      {Number(last.diff_cents ?? 0) !== 0 ? <>{" "}<span className="badge badge-warn">فرق {Math.abs(Number(last.diff_cents)) / 100} {last.currency === "USD" ? "دولار" : last.currency === "EUR" ? "يورو" : "ج.م"}</span></> : null}
+                      {last.status !== "ok" ? <>{" "}<span className="badge badge-warn">{last.status === "failed" ? "الفحص فشل" : last.status === "no_url" ? "مفيش لينك" : last.status === "currency_mismatch" ? "عملة مختلفة" : last.status === "country_unknown" ? "مسار غير معروف" : "مفيش سعر في الصفحة"}</span></> : null}
+                      {last.status !== "ok" && last.error ? <span className="xs muted" style={{ display: "block" }}>{last.error}</span> : null}
                       {fb.cents > 0 ? (
                         <span className="xs muted" style={{ display: "block" }}>
                           سعر بديل {egp(fb.cents)} · {fb.at ? `اتسجل ${fmtDate(fb.at)}` : ""} {fb.by ? "بواسطة الإدارة" : ""}
@@ -125,8 +125,8 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
               </form>
               <form action={setProviderFallbackAction} className="row gap-6" style={{ alignItems: "center" }}>
                 <input type="hidden" name="provider" value={k} />
-                <input className="input input-sm" name="fallback" placeholder="سعر بديل (ج.م)" style={{ maxWidth: 150 }} />
-                <SubmitButton className="btn btn-outline btn-sm">احفظ البديل</SubmitButton>
+                <input className="input" name="fallback" placeholder="سعر بديل (ج.م)" style={{ maxWidth: 170 }} />
+                <SubmitButton className="btn btn-outline">احفظ البديل</SubmitButton>
               </form>
             </div>
           ))}

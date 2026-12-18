@@ -213,7 +213,7 @@ export function requestStorage(teacherUserId: string, planId: string, kind: "new
   const { notify } = require("./system") as typeof import("./system");
   for (const adminId of adminIds()) {
     notify(adminId, "storage", "طلب اشتراك جديد",
-      `${teacher?.full_name ?? "مدرس"} (كود ${teacherUserId} · ${teacher?.phone ?? "—"}) طلب «${plan.name_ar}» — ${kind === "renew" ? "تجديد" : "اشتراك جديد"}`,
+      `${teacher?.full_name ?? "مدرس"} (${teacher?.phone ?? "مفيش رقم"}) طلب «${plan.name_ar}» — ${kind === "renew" ? "تجديد" : "اشتراك جديد"}`,
       "/app/admin/subscriptions");
   }
   return { ok: true as const };

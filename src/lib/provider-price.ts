@@ -22,11 +22,20 @@ function providerUrl(key: ProviderKey) {
 }
 
 /** استخراج أول مبلغ من صفحة السعر. بسيط ومقصود: أي رقم بج.م أو بعلامة عملة. */
-export function parsePrice(text: string): { cents: number; value: string; currency: string; unit: string } | null {
+export function parsePrice(text: string, opts: { requireCountry?: RegExp } = {}): { cents: number; value: string; currency: string; unit: string } | null {
   const clean = latinDigits(text).replace(/&nbsp;|&amp;/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   // 1) مبلغ بعملة قبل الرقم أو بعده
   const currency = clean.match(/(?:EGP|USD|EUR)\s*([\d.,]+)|([\d.,]+)\s*(?:EGP|USD|EUR)/i);
+  // لو المسار محتاج دولة معيّنة (زي مصر لرسايل SMS): السعر لازم يكون جنب اسم الدولة،
+  // وإلا مانحفظش سعر خالص بدل ما ناخد أول رقم في الصفحة.
+  const nearCountry = (idx: number) => {
+    if (!opts.requireCountry) return true;
+    const around = clean.slice(Math.max(0, idx - 400), idx + 400);
+    return opts.requireCountry.test(around);
+  };
   if (currency) {
+    const at = currency.index ?? 0;
+    if (!nearCountry(at)) return null;
     const raw = (currency[1] ?? currency[2] ?? "").replace(/,/g, "");
     const num = Number(raw);
     if (Number.isFinite(num) && num > 0) {
@@ -38,6 +47,8 @@ export function parsePrice(text: string): { cents: number; value: string; curren
   // 2) سعر بوحدة من غير رمز عملة صريح: «0.001 per message»
   const perUnit = clean.match(/([\d][\d.,]*)\s*(?:per\s*message|per\s*msg|\/\s*message|per\s*user)/i);
   if (perUnit) {
+    const at = perUnit.index ?? 0;
+    if (!nearCountry(at)) return null;
     const num = Number(perUnit[1].replace(/,/g, ""));
     if (Number.isFinite(num) && num > 0) return { cents: Math.round(num * 100), value: perUnit[1], currency: "USD", unit: "لكل رسالة" };
   }
@@ -72,13 +83,18 @@ export async function checkProvider(key: ProviderKey, opts: { triggeredBy?: stri
       clearTimeout(timer);
       if (!res.ok) throw new Error(`الصفحة ردّت بحالة ${res.status}`);
       const html = await res.text();
-      const parsed = parsePrice(html);
+      const parsed = parsePrice(html, key === "sms" ? { requireCountry: /egypt|مصر/i } : {});
       price = parsed?.cents ?? null;
       parsedCurrency = parsed?.currency ?? null;
       parsedUnit = parsed?.unit ?? null;
       parsedValue = parsed?.value ?? null;
       excerpt = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 240);
-      if (price === null) { status = "parse_failed"; error = "مقدرتش ألاقي سعر في الصفحة"; }
+      if (price === null) {
+        status = key === "sms" ? "country_unknown" : "parse_failed";
+        error = key === "sms"
+          ? "مش عارف السعر بتاع أي مسار — مفيش سعر لمصر في الصفحة، حط السعر البديل."
+          : "مقدرتش ألاقي سعر في الصفحة";
+      }
     } catch (e: any) {
       status = "failed";
       error = e?.message ?? "الفحص فشل";
@@ -109,7 +125,7 @@ export async function checkProvider(key: ProviderKey, opts: { triggeredBy?: stri
       const label = PROVIDER_LABELS[key];
       for (const adminId of admins) {
         notify(adminId, "system", `سعر ${label} اتغير عند المزود`,
-          `الفرق ${diffText} — راجع الصفحة: ${url || "مفيش لينك"}. السعر مابيتغيّرش تلقائي.`,
+          `الفرق ${diffText} — راجع صفحة أسعار ${label}. السعر مابيتغيّرش تلقائي.`,
           "/app/admin/subscriptions");
       }
     } catch { /* التنبيه مش حرج */ }

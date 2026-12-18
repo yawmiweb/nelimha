@@ -50,10 +50,15 @@ export function creditWallet(userId: string, amountCents: number, meta: any = {}
 
 /** الطرق الظاهرة: طرق المنصة + طرق المدرس، واللي مش متظبط ما يظهرش خالص */
 export function visibleMethods(teacherUserId?: string | null) {
-  const rows = all<any>(
-    `SELECT * FROM wallet_methods WHERE is_active = 1
-       AND (owner_kind = 'platform' OR owner_user_id = ?)
-     ORDER BY owner_kind = 'platform', sort, created_at`, teacherUserId ?? null);
+  // مفيش تمرير null للداتابيز: الاستعلام بيتبني على حسب وجود المدرس.
+  const rows = teacherUserId
+    ? all<any>(
+      `SELECT * FROM wallet_methods WHERE is_active = 1
+         AND (owner_kind = 'platform' OR owner_user_id = ?)
+       ORDER BY owner_kind = 'platform', sort, created_at`, teacherUserId)
+    : all<any>(
+      `SELECT * FROM wallet_methods WHERE is_active = 1 AND owner_kind = 'platform'
+       ORDER BY sort, created_at`);
   return rows.filter((m) => (m.account_value ?? "").trim().length > 0 || m.kind === "other");
 }
 

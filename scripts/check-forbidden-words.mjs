@@ -35,6 +35,17 @@ for (const f of files) {
     }
   });
 }
+// معرّف داخلي (usr_…) جوه نص عربي = بيظهر للمستخدم.
+for (const f of files) {
+  const lines = fs.readFileSync(f, "utf8").split("\n");
+  lines.forEach((line, i) => {
+    // المعرّف بيتحوّل لنص عربي لما يتحط جوه ${} في نص فيه عربي.
+    if (/[\u0600-\u06FF]/.test(line) && /\$\{[^}]*usr_/i.test(line) && !/^\s*(\/\/|\*)/.test(line)) {
+      hits.push(`${f}:${i + 1} معرّف داخلي جوه نص عربي → ${line.trim().slice(0, 90)}`);
+    }
+  });
+}
+
 // input ملف خام لازم يكون مخفي بصريًا، وإلا المتصفح بيطبع «Choose File» إنجليزي.
 for (const f of files) {
   const src = fs.readFileSync(f, "utf8");
