@@ -1,0 +1,22 @@
+import { chromium } from "playwright";
+const base = "http://127.0.0.1:3999";
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+const p = await ctx.newPage();
+await p.goto(base + "/login", { waitUntil: "load" });
+await p.fill("input[name=identifier]", "01000000099");
+await p.fill("input[name=password]", "Nelimha!2026");
+await p.locator("button[type=submit]").first().click();
+await p.waitForTimeout(3000);
+await p.goto(base + "/app/admin/subscriptions", { waitUntil: "load" });
+await p.waitForTimeout(1000);
+// اقرأ سعر SMS بعد ما خليت أساسه 5 ج.م → لازم يطلع تنبيه فرق (عملة متطابقة لو غيّرنا العملة الأساس)
+const sel = await p.locator('button:has-text("اقرأ السعر دلوقتي")').nth(1);
+await sel.click();
+await p.waitForTimeout(7000);
+await p.goto(base + "/app/notifications", { waitUntil: "load" }).catch(() => null);
+await p.waitForTimeout(1500);
+const t = await p.evaluate(() => document.body.innerText);
+console.log("notifications page:", /اتغير عند المزود/.test(t) ? "has price alert" : "no alert", "| len", t.length);
+await p.screenshot({ path: "/downloads/ui-after/admin-notifications-price.png", fullPage: true });
+await b.close();

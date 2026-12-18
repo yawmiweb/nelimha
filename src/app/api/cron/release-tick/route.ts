@@ -8,7 +8,7 @@ import { runReleaseTick } from "@/lib/release-tick";
 import { PROVIDER_LABELS, dailyProviderCheck } from "@/lib/provider-price";
 import { all } from "@/lib/db";
 import { notify } from "@/lib/system";
-import { poundsText } from "@/lib/format";
+
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +29,7 @@ async function handle(req: Request) {
       const label = PROVIDER_LABELS[p.key as keyof typeof PROVIDER_LABELS] ?? p.key;
       for (const adminId of admins) {
         notify(adminId, "system", `سعر ${label} اتغير عند المزود`,
-          `الفرق ${poundsText(Math.abs(Number(p.diff)) / 100)} — راجع صفحة السعر: ${p.url ?? "مفيش لينك"}. مفيش تغيير تلقائي لحد ما تعتمد.`,
+          `الفرق ${Math.abs(Number(p.diff)) / 100} ${p.currency === "USD" ? "دولار" : p.currency === "EUR" ? "يورو" : "ج.م"} — راجع صفحة السعر: ${p.url ?? "مفيش لينك"}. مفيش تغيير تلقائي لحد ما تعتمد.`,
           "/app/admin/subscriptions");
       }
     }

@@ -103,12 +103,13 @@ export async function checkProvider(key: ProviderKey, opts: { triggeredBy?: stri
   if (diff !== 0) {
     try {
       const { notify } = require("./system") as typeof import("./system");
-      const { poundsText } = require("./format") as typeof import("./format");
+      const curLabel = (parsedCurrency ?? baseCurrency) === "USD" ? "دولار" : (parsedCurrency ?? baseCurrency) === "EUR" ? "يورو" : "ج.م";
+      const diffText = `${Math.abs(diff) / 100} ${curLabel}`;
       const admins = all<any>(`SELECT user_id FROM user_roles WHERE role = 'admin'`).map((r: any) => r.user_id);
       const label = PROVIDER_LABELS[key];
       for (const adminId of admins) {
         notify(adminId, "system", `سعر ${label} اتغير عند المزود`,
-          `الفرق ${poundsText(Math.abs(diff) / 100)} — راجع الصفحة: ${url || "مفيش لينك"}. السعر مابيتغيّرش تلقائي.`,
+          `الفرق ${diffText} — راجع الصفحة: ${url || "مفيش لينك"}. السعر مابيتغيّرش تلقائي.`,
           "/app/admin/subscriptions");
       }
     } catch { /* التنبيه مش حرج */ }
