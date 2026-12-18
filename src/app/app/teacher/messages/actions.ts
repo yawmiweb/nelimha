@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireRoles } from "@/lib/access";
 import { canSend, consumeCredit } from "@/lib/credits";
-import { addLog } from "@/lib/whatsapp-store";
+import { addLog, clearConnectionCredentials, connectionCredentials, saveConnectionCredentials, testConnection } from "@/lib/whatsapp-store";
 import { deliverMessage, withFooter } from "@/lib/send-channel";
 import { cancelSchedule, createSchedule, teacherSupport } from "@/lib/wa-outreach";
 
@@ -18,7 +18,7 @@ export async function markMessageSentAction(formData: FormData) {
   const gate = canSend(user.id, "whatsapp");
   if (!gate.ok) redirect("/app/teacher/messages?error=" + encodeURIComponent(gate.error ?? "الرصيد خلص."));
   const finalBody = withFooter(body, teacherSupport(user.id));
-  const sent = await deliverMessage(String(formData.get("phone") ?? ""), finalBody);
+  const sent = await deliverMessage(String(formData.get("phone") ?? ""), finalBody, connectionCredentials(user.id));
   if (!sent.ok) redirect("/app/teacher/messages?error=" + encodeURIComponent(sent.error ?? "الإرسال فشل."));
   addLog(user.id, { studentId, messageId: null, body: finalBody, status: "sent" });
   consumeCredit(user.id, "whatsapp");
@@ -52,4 +52,36 @@ export async function cancelScheduleAction(formData: FormData) {
   if (scheduleId) cancelSchedule(user.id, scheduleId);
   revalidatePath("/app/teacher/messages");
   redirect("/app/teacher/messages");
+}
+
+/** حفظ رقم واتساب المدرس: اختبار مع ميتا الأول، وبعدين تخزين مشفّر. */
+export async function saveWhatsAppNumberAction(formData: FormData) {
+  const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
+  const phoneNumberId = String(formData.get("phoneNumberId") ?? "").trim();
+  const token = String(formData.get("accessToken") ?? "").trim();
+  if (!phoneNumberId || !token) {
+    redirect("/app/teacher/messages?tab=number&error=" + encodeURIComponent("اكتب رقم الهاتف والتوكن الأول."));
+  }
+  const test = await testConnection(phoneNumberId, token);
+  if (!test.ok) redirect("/app/teacher/messages?tab=number&error=" + encodeURIComponent(test.error ?? "الاتصال فشل."));
+  saveConnectionCredentials(user.id, "teacher", phoneNumberId, token);
+  revalidatePath("/app/teacher/messages");
+  redirect("/app/teacher/messages?tab=number&saved=1");
+}
+
+/** اختبار الاتصال من غير حفظ. */
+export async function testWhatsAppNumberAction(formData: FormData) {
+  const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
+  const phoneNumberId = String(formData.get("phoneNumberId") ?? "").trim();
+  const token = String(formData.get("accessToken") ?? "").trim();
+  const test = await testConnection(phoneNumberId, token);
+  const msg = test.ok ? `الاتصال شغال${test.name ? ` — ${test.name}` : ""}.` : test.error ?? "الاتصال فشل.";
+  redirect(`/app/teacher/messages?tab=number&${test.ok ? "tested=1" : "error=" + encodeURIComponent(msg)}`);
+}
+
+export async function clearWhatsAppNumberAction() {
+  const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
+  clearConnectionCredentials(user.id);
+  revalidatePath("/app/teacher/messages");
+  redirect("/app/teacher/messages?tab=number");
 }

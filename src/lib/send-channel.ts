@@ -48,8 +48,11 @@ export function withFooter(body: string, c: SupportContact = {}): string {
   return text ? `${text}\n\n${line}` : line;
 }
 
-export function sendMode(): SendMode {
-  return process.env.WHATSAPP_CLOUD_TOKEN && process.env.WHATSAPP_PHONE_ID ? "api" : "manual";
+export type Credentials = { phoneNumberId: string; token: string } | null;
+
+/** الوضع بيتحدد من بيانات المدرس نفسه: عنده رقم وتوكن = إرسال من المنصة، وإلا يدوي. */
+export function sendMode(creds?: Credentials): SendMode {
+  return creds?.phoneNumberId && creds?.token ? "api" : "manual";
 }
 
 /** رابط واتساب جاهز للرسالة — بيستخدم في الوضع اليدوي. */
@@ -59,10 +62,10 @@ export function outgoingUrl(phone: string, body: string): string {
 }
 
 /** إرسال فعلي — في الوضع اليدوي بيرجّع رابط، وفي وضع الـAPI بيبعت من رقم المنصة. */
-export async function deliverMessage(to: string, body: string): Promise<{ ok: boolean; mode: SendMode; url?: string; error?: string }> {
-  if (sendMode() === "manual") return { ok: true, mode: "manual", url: outgoingUrl(to, body) };
-  const token = process.env.WHATSAPP_CLOUD_TOKEN;
-  const phoneId = process.env.WHATSAPP_PHONE_ID;
+export async function deliverMessage(to: string, body: string, creds?: Credentials): Promise<{ ok: boolean; mode: SendMode; url?: string; error?: string }> {
+  if (sendMode(creds) === "manual") return { ok: true, mode: "manual", url: outgoingUrl(to, body) };
+  const token = creds?.token;
+  const phoneId = creds?.phoneNumberId;
   try {
     const res = await fetch(`https://graph.facebook.com/v20.0/${phoneId}/messages`, {
       method: "POST",

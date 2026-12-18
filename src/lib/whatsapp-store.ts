@@ -3,6 +3,7 @@
  * كل حاجة بتتخزن في قاعدة البيانات، فبتفضل موجودة بعد أي إعادة نشر.
  */
 import { all, get, run, id, nowIso } from "@/lib/db";
+import { decryptSecret, encryptSecret, last4 } from "@/lib/secrets";
 
 export type OwnerKind = "teacher" | "academy" | "admin";
 
@@ -152,4 +153,57 @@ export function statsForOwner(ownerId: string) {
   const templates = get<any>(`SELECT COUNT(*) c FROM wa_messages WHERE owner_user_id = ?`, ownerId)?.c ?? 0;
   const automations = get<any>(`SELECT COUNT(*) c FROM wa_automations WHERE owner_user_id = ? AND is_on = 1`, ownerId)?.c ?? 0;
   return { sent, failed, templates, automations };
+}
+
+/** بيانات رقم المدرس: الـID والتوكن بعد فك التشفير — للاستخدام على السيرفر بس. */
+export function connectionCredentials(ownerId: string): { phoneNumberId: string; token: string } | null {
+  const row = get<any>(`SELECT phone_number_id, access_token_enc FROM wa_connections WHERE owner_user_id = ?`, ownerId);
+  if (!row?.phone_number_id || !row?.access_token_enc) return null;
+  try {
+    return { phoneNumberId: String(row.phone_number_id), token: decryptSecret(String(row.access_token_enc)) };
+  } catch {
+    return null;
+  }
+}
+
+/** آخر 4 حروف بس للعرض — التوكن نفسه مبيتعرضش بعد الحفظ. */
+export function connectionTokenTail(ownerId: string) {
+  return get<{ access_token_last4: string | null }>(
+    `SELECT access_token_last4 FROM wa_connections WHERE owner_user_id = ?`, ownerId
+  )?.access_token_last4 ?? null;
+}
+
+/** حفظ رقم المدرس وتوكنه (مشفّر). */
+export function saveConnectionCredentials(ownerId: string, kind: OwnerKind, phoneNumberId: string, token: string) {
+  const enc = encryptSecret(token);
+  const tail = last4(token);
+  const row = getConnection(ownerId);
+  if (!row) {
+    run(`INSERT INTO wa_connections (owner_user_id, owner_kind, phone_number_id, access_token_enc, access_token_last4, status, created_at)
+         VALUES (?,?,?,?,?,'pending',?)`, ownerId, kind, phoneNumberId, enc, tail, nowIso());
+  } else {
+    run(`UPDATE wa_connections SET phone_number_id = ?, access_token_enc = ?, access_token_last4 = ?, status = 'pending', connected_at = NULL
+          WHERE owner_user_id = ?`, phoneNumberId, enc, tail, ownerId);
+  }
+}
+
+export function clearConnectionCredentials(ownerId: string) {
+  run(`UPDATE wa_connections SET phone_number_id = NULL, access_token_enc = NULL, access_token_last4 = NULL, status = 'pending', connected_at = NULL
+        WHERE owner_user_id = ?`, ownerId);
+}
+
+/** اختبار الاتصال بميتا قبل الحفظ — بيرجّع اسم الرقم لو شغال. */
+export async function testConnection(phoneNumberId: string, token: string): Promise<{ ok: boolean; name?: string; error?: string }> {
+  if (!phoneNumberId || !token) return { ok: false, error: "اكتب رقم الهاتف والتوكن الأول." };
+  try {
+    const res = await fetch(`https://graph.facebook.com/v20.0/${encodeURIComponent(phoneNumberId)}?fields=display_phone_number,verified_name`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return { ok: false, error: "ميتا رفضت البيانات دي. راجع رقم الهاتف والتوكن." };
+    const body: any = await res.json().catch(() => ({}));
+    const name = body?.verified_name ?? body?.display_phone_number ?? "";
+    return { ok: true, name: String(name) };
+  } catch {
+    return { ok: false, error: "مش قادر أوصل لميتا دلوقتي. جرّب تاني." };
+  }
 }

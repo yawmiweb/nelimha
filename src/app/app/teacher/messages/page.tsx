@@ -6,14 +6,14 @@ import { ar, countN } from "@/lib/format";
 import { creditsSummary } from "@/lib/credits";
 import { AUDIENCES, MESSAGE_TEMPLATES, audienceFor, audienceLabel, listScheduled, renderFor, teacherCourses, teacherSupport } from "@/lib/wa-outreach";
 import { sendMode, outgoingUrl } from "@/lib/send-channel";
-import { cancelScheduleAction, markMessageSentAction, scheduleMessagesAction } from "./actions";
+import { cancelScheduleAction, clearWhatsAppNumberAction, markMessageSentAction, saveWhatsAppNumberAction, scheduleMessagesAction, testWhatsAppNumberAction } from "./actions";
 import { WhatsAppStudio } from "@/components/WhatsAppStudio";
 import { buildQueue, queueCounts } from "@/lib/wa-sender";
-import { getConnection, killSwitchOn, listAutomations, listLog, listTemplates } from "@/lib/whatsapp-store";
+import { connectionCredentials, connectionTokenTail, getConnection, killSwitchOn, listAutomations, listLog, listTemplates } from "@/lib/whatsapp-store";
 import { all } from "@/lib/db";
 
 export default async function TeacherMessagesPage({ searchParams }: {
-  searchParams: Promise<{ scheduled?: string; tab?: string; audience?: string; courseId?: string; template?: string; body?: string; sent?: string; error?: string }>;
+  searchParams: Promise<{ tested?: string; saved?: string; scheduled?: string; tab?: string; audience?: string; courseId?: string; template?: string; body?: string; sent?: string; error?: string }>;
 }) {
   const sp = await searchParams;
   const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
@@ -24,15 +24,17 @@ export default async function TeacherMessagesPage({ searchParams }: {
   const template = MESSAGE_TEMPLATES.find((t) => t.key === sp.template);
   const body = sp.body ?? template?.body ?? "";
   const recipients = audience ? audienceFor(user.id, audience, courseId || null) : [];
-  const mode = sendMode();
   const support = teacherSupport(user.id);
   const scheduled = listScheduled(user.id);
+  const creds = connectionCredentials(user.id);
+  const mode = sendMode(creds);
+  const tokenTail = connectionTokenTail(user.id);
   const tab = ["send", "templates", "log", "number"].includes(sp.tab ?? "") ? String(sp.tab) : "send";
   const studioStudents = all<any>(
     `SELECT DISTINCT u.id, u.full_name, u.phone FROM enrollments e
        JOIN courses c ON c.id = e.course_id JOIN users u ON u.id = e.student_user_id
       WHERE c.teacher_user_id = ? ORDER BY u.full_name LIMIT 200`, user.id);
-  const studio = tab === "send" ? null : (
+  const studio = tab === "send" || tab === "number" ? null : (
     <div className="wa-wrap" data-tab={tab}>
       <WhatsAppStudio
         kind="teacher"
@@ -59,6 +61,8 @@ export default async function TeacherMessagesPage({ searchParams }: {
         <a href="/app/teacher/messages?tab=log" className={tab === "log" ? "is-on" : ""}>السجل</a>
         <a href="/app/teacher/messages?tab=number" className={tab === "number" ? "is-on" : ""}>إعدادات الرقم</a>
       </div>
+      {sp.saved ? <Alert tone="success">رقمك محفوظ، والإرسال بقى من رقمك انت.</Alert> : null}
+      {sp.tested ? <Alert tone="success">الاتصال بميتا شغال — البيانات صح.</Alert> : null}
       {sp.scheduled ? <Alert tone="success">الرسايل اتحفظت في المجدول، وبتظهر جاهزة أول ما ميعادها يجي.</Alert> : null}
       {sp.sent ? <Alert tone="success">الرسالة اتسجلت إنها خرجت، ونقص واحد من الرصيد.</Alert> : null}
       {sp.error ? <Alert tone="warn">{sp.error}</Alert> : null}
@@ -185,7 +189,44 @@ export default async function TeacherMessagesPage({ searchParams }: {
           </div>
         </div>
       ) : null}
-      </>) : studio}
+      </>) : tab === "number" ? (
+        <div className="card card-pad stack gap-12">
+          <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
+            <span className="strong">رقم واتساب بتاعك</span>
+            <span className={`badge ${creds ? "badge-success" : ""}`}>{creds ? "مربوط" : "مش مربوط"}</span>
+          </div>
+          <p className="small muted" style={{ margin: 0 }}>
+            رسوم الرسايل بتتحسب على حسابك انت عند ميتا، مش على نلمها.
+          </p>
+          {creds ? (
+            <div className="soft-panel stack gap-6" style={{ padding: "12px 14px" }}>
+              <span className="small">رقم الهاتف: <span className="strong mono">{creds.phoneNumberId}</span></span>
+              <span className="small">التوكن: <span className="mono">••••{tokenTail ?? ""}</span></span>
+            </div>
+          ) : null}
+          <form action={saveWhatsAppNumberAction} className="stack gap-10">
+            <label className="field">
+              <span className="label">Phone Number ID</span>
+              <input className="input" name="phoneNumberId" dir="ltr" defaultValue={creds?.phoneNumberId ?? ""} placeholder="من لوحة ميتا" />
+              <span className="hint">الرقم اللي ميتا بتديه لك لحساب واتساب بزنس.</span>
+            </label>
+            <label className="field">
+              <span className="label">Access Token</span>
+              <input className="input" name="accessToken" type="password" dir="ltr" autoComplete="off" placeholder={creds ? "اكتب توكن جديد لو عايز تغيّره" : "التوكن الدائم من ميتا"} />
+              <span className="hint">بيتخزن مشفّر، ومش بيظهر تاني بعد الحفظ — بنعرض آخر 4 حروف بس.</span>
+            </label>
+            <div className="msg-actions">
+              <SubmitButton className="btn btn-primary">احفظ الرقم</SubmitButton>
+              <button className="btn btn-outline" type="submit" formAction={testWhatsAppNumberAction}>اختبر الاتصال</button>
+            </div>
+          </form>
+          {creds ? (
+            <form action={clearWhatsAppNumberAction}>
+              <SubmitButton className="btn btn-ghost btn-sm" confirm="تشيل رقمك وتوكنك من المنصة؟">افصل الرقم</SubmitButton>
+            </form>
+          ) : null}
+        </div>
+      ) : studio}
     </div>
   );
 }
