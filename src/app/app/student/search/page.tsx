@@ -89,6 +89,21 @@ export default async function StudentSearch({ searchParams }: { searchParams: Pr
         : n.kind;
       hits.push({ key, title: n.title, label: kindLabel(type, n.assessment_id ? (n.kind === "exam" ? "exam" : "homework") : null), courseTitle: n.course_title, href });
     }
+    // التقييمات نفسها (واجبات وامتحانات) حتى لو مش مربوطة بعنصر في الشجرة.
+    const exams = all<any>(
+      `SELECT a.id, a.title, a.kind, c.title AS course_title
+         FROM assessments a JOIN courses c ON c.id = a.course_id
+         JOIN enrollments e ON e.course_id = c.id AND e.student_user_id = ? AND e.status = 'active'
+        WHERE a.status = 'published'`, user.id
+    );
+    for (const a of exams) {
+      if (!norm(a.title).includes(needle)) continue;
+      const href = `/app/student/assessments/${a.id}`;
+      const key = `${a.title}|${href}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      hits.push({ key, title: a.title, label: kindLabel("assessment", a.kind), courseTitle: a.course_title, href });
+    }
     hits = hits.slice(0, 60);
   }
 
