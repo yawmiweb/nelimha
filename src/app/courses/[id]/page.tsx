@@ -46,9 +46,9 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
             <h1 style={{ color: "inherit" }}>{course.title}</h1>
             <p style={{ opacity: .85, marginTop: 8, maxWidth: "65ch" }}>{course.description}</p>
             <div className="row gap-16 wrap small" style={{ marginTop: 14, opacity: .9 }}>
-              <span className="row gap-6"><Users size={15} /> {countN(studentsCount, "student")} مشترك</span>
+              <span className="row gap-6"><Users size={15} /> {countN(studentsCount, "student")} في الكورس</span>
               <span className="row gap-6"><PlayCircle size={15} /> {countN(lectures.length, "lecture")}</span>
-              <span className="row gap-6"><FileText size={15} /> {countN(chapters, "element")} محتوى</span>
+              <span className="row gap-6"><FileText size={15} /> {countN(chapters, "element")} في المحتوى</span>
             </div>
           </div>
         </div>
