@@ -149,7 +149,7 @@ export default async function AuditPage() {
        LEFT JOIN assessments asm ON asm.id = r.assessment_id
       ORDER BY r.created_at DESC LIMIT 100`
   );
-  const DECISION: Record<string, string> = { approved: "اعتماد", rejected: "رفض", needs_info: "طلب استكمال بيانات" };
+  const DECISION: Record<string, string> = { submit: "إرسال الطلب", approved: "اعتماد", rejected: "رفض", needs_info: "طلب استكمال بيانات" };
   const KIND: Record<string, string> = { student: "طالب", teacher: "مدرس", academy: "فريلانسر", freelancer: "فريلانسر" };
 
   return (
