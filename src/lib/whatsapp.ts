@@ -52,7 +52,7 @@ export function renderMessage(body: string, values: Record<string, string | null
   // بجملة واحدة مفهومة بدل ما المتغير يتحط جوه «فاضل لك».
   const behind = values.behind_lectures;
   if (behind === null || behind === undefined || String(behind).trim() === "") {
-    text = text.replace(/فاضل لك\s*\{\{\s*behind_lectures\s*\}\}[^\n.]*\./g, "مفيش تأخير في الكورس 🎉.");
+    text = text.replace(/فاضل لك\s*\{\{\s*behind_lectures\s*\}\}[^\n.]*\./g, "مفيش تأخير في الكورس.");
   }
   return text.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_m, key: string) => {
     const v = values[key];

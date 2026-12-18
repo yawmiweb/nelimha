@@ -45,7 +45,7 @@ export function WhatsAppStudio({
   queue: StudioQueueItem[];
   queueInfo: { total: number; whatsapp: number; inapp: number; quiet: boolean; killed: boolean };
 }) {
-  const [body, setBody] = useState("أهلًا {{student_name}} 👋\nفاضل لك {{behind_lectures}} في {{course_name}}. تحب نرتبها مع بعض؟\n— {{teacher_name}}");
+  const [body, setBody] = useState("أهلًا {{student_name}}\nفاضل لك {{behind_lectures}} في {{course_name}}. تحب نرتبها مع بعض؟\n— {{teacher_name}}");
   const [title, setTitle] = useState("تنبيه متابعة");
   const [studentId, setStudentId] = useState(students[0]?.id ?? "");
   const preview = useMemo(() => renderMessage(body, SAMPLE), [body]);
@@ -90,7 +90,7 @@ export function WhatsAppStudio({
                 <input type="hidden" name="status" value={connected ? "pending" : "connected"} />
                 <SubmitButton className="btn btn-soft btn-sm">{connected ? "أوقف الربط" : "أكّد إن الرقم شغّال"}</SubmitButton>
               </form>
-              <a className="btn btn-outline btn-sm" href={`https://wa.me/${(connection.phone || "").replace(/\D/g, "")}?text=${encodeURIComponent("تجربة من نِلِمّها: الرقم ده مربوط بنجاح ✅")}`} target="_blank" rel="noreferrer">جرّب على رقمك</a>
+              <a className="btn btn-outline btn-sm" href={`https://wa.me/${(connection.phone || "").replace(/\D/g, "")}?text=${encodeURIComponent("تجربة من نِلِمّها: الرقم ده مربوط بنجاح")}`} target="_blank" rel="noreferrer">جرّب على رقمك</a>
             </div>
           ) : null}
         </div>
@@ -147,7 +147,7 @@ export function WhatsAppStudio({
       </section>
 
       <div className="wa-grid">
-        <section data-sec="templates" className="card">
+        <section data-sec="templates" className="card" id="wa-compose">
           <div className="card-head"><h2>الرسالة</h2><span className="xs muted">اكتب مرة، وتستخدمها في كل الأتمتة</span></div>
           <div className="card-body">
             <form action={saveTemplateAction} className="wa-form">
@@ -219,9 +219,14 @@ export function WhatsAppStudio({
       </div>
 
       <section data-sec="templates" className="card">
-        <div className="card-head"><h2>رسائلك</h2><span className="xs muted">{countN(templates.length, "message")}</span></div>
+        <div className="card-head"><h2>رسائلك</h2><span className="row gap-8" style={{ alignItems: "center" }}><span className="xs muted">{countN(templates.length, "message")}</span><a className="btn btn-sm btn-outline" href="#wa-compose">رسالة جديدة</a></span></div>
         <div className="card-body wa-list">
-          {templates.length === 0 ? <p className="small muted">مفيش رسائل محفوظة. احفظ الرسالة اللي فوق وتبقى جاهزة للأتمتة.</p> : null}
+          {templates.length === 0 ? (
+            <div className="stack gap-8" style={{ padding: "6px 2px 10px" }}>
+              <p className="small muted" style={{ margin: 0 }}>مفيش رسائل محفوظة. اكتب رسالتك مرة واحدة، وتبقى جاهزة لكل إرسال وأتمتة.</p>
+              <div><a className="btn btn-primary btn-sm" href="#wa-compose">رسالة جديدة</a></div>
+            </div>
+          ) : null}
           {templates.map((t) => (
             <div key={t.id} className={`wa-row ${t.is_on ? "" : "is-off"}`}>
               <span className="wa-row-text">
@@ -241,11 +246,14 @@ export function WhatsAppStudio({
         </div>
       </section>
 
-      <section data-sec="templates" className="card">
-        <div className="card-head"><h2>الأتمتة</h2><span className="xs muted">{automations.filter((a) => a.is_on).length} شغالة</span></div>
+      <section data-sec="templates" className="card" id="wa-automation">
+        <div className="card-head"><h2>الأتمتة</h2><span className="row gap-8" style={{ alignItems: "center" }}><span className="xs muted">{automations.filter((a) => a.is_on).length} شغالة</span><a className="btn btn-sm btn-outline" href="#wa-automation">أتمتة جديدة</a></span></div>
         <div className="card-body">
           {templates.length === 0 ? (
-            <p className="small muted">احفظ رسالة الأول، وبعدين اربطها بميعاد.</p>
+            <div className="stack gap-8" style={{ padding: "6px 2px 10px" }}>
+              <p className="small muted" style={{ margin: 0 }}>احفظ رسالة الأول، وبعدين اربطها بميعاد عشان تخرج لوحدها.</p>
+              <div><a className="btn btn-primary btn-sm" href="#wa-compose">رسالة جديدة</a></div>
+            </div>
           ) : (
             <form action={saveAutomationAction} className="wa-form wa-form-grid">
               <label className="field">

@@ -12,10 +12,29 @@ export const MESSAGE_FOOTER_BASE = "ده رقم متابعة، وللاستفس�
 
 export type SupportContact = { whatsapp?: string | null; telegram?: string | null };
 
-/** السطر بيتغيّر حسب اللي المدرس مسجّله: رقم واتساب، رابط تليجرام، الاتنين، ولا حاجة. */
+/** رقم واتساب نضيف: من رابط wa.me أو من رقم دولي، بيرجع 0xxxxxxxxxx. */
+export function waDisplay(raw?: string | null): string {
+  const digits = String(raw ?? "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("20") && digits.length === 12) return "0" + digits.slice(2);
+  if (digits.length > 10) return digits;
+  return digits;
+}
+
+/** هاندل تليجرام نضيف: من رابط t.me أو من @handle. */
+export function tgDisplay(raw?: string | null): string {
+  const t = String(raw ?? "").trim();
+  if (!t) return "";
+  const m = t.match(/t\.me\/([A-Za-z0-9_]+)/i);
+  if (m) return "@" + m[1];
+  const clean = t.replace(/^@/, "").replace(/\s+/g, "");
+  return clean ? "@" + clean : "";
+}
+
+/** السطر بيتغيّر حسب اللي المدرس مسجّله: رقم واتساب، هاندل تليجرام، الاتنين، ولا حاجة. */
 export function footerLine(c: SupportContact): string {
-  const wa = String(c.whatsapp ?? "").trim();
-  const tg = String(c.telegram ?? "").trim();
+  const wa = waDisplay(c.whatsapp);
+  const tg = tgDisplay(c.telegram);
   if (wa && tg) return `${MESSAGE_FOOTER_BASE} على واتساب ${wa} أو تليجرام ${tg}`;
   if (wa) return `${MESSAGE_FOOTER_BASE} على واتساب ${wa}`;
   if (tg) return `${MESSAGE_FOOTER_BASE} على تليجرام ${tg}`;
