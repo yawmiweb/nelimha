@@ -3410,3 +3410,9 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .rail-item .count { margin-inline-start: 8px; margin-inline-end: 0; }
 /* v53 — لابل كارت الرقم أوضح: التاء في «كورساتي» كانت بتتلم في المقاس الصغير */
 .stat-tile .st-label { font-size: 15px; font-weight: 800; line-height: 1.5; color: var(--ink-2); }
+
+/* v54 — تابّات الصفحة: نفس الحجم، الفرق بين النشط والمش نشط بس */
+.page-tabs { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ptab { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--card); color: var(--ink-2); font-weight: 800; font-size: .82rem; line-height: 1; text-decoration: none; }
+.ptab:hover { border-color: var(--primary); color: var(--primary); }
+.ptab.active { background: var(--primary); border-color: var(--primary); color: #fff; }

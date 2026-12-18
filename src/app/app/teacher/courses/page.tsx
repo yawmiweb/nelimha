@@ -101,7 +101,7 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
                     <option value="monthly">شهري</option><option value="term">بالترم</option><option value="yearly">سنوي</option>
                   </StyledSelect>
                 </label>
-                <label className="field"><span className="label">السعر (ج.م)</span><ArabicNumberInput name="price" defaultValue="" placeholder="0" /><span className="field-hint">سيبها 0 لو الكورس مجاني</span></label>
+                <label className="field"><span className="label">السعر (ج.م)</span><ArabicNumberInput name="price" defaultValue="" placeholder="0" style={{ textAlign: "right" }} /><span className="field-hint">سيبها 0 لو الكورس مجاني</span></label>
                 <label className="field"><span className="label">قالب الصفحة</span>
                   <StyledSelect className="select" name="theme_key" defaultValue="clean">
                     <option value="clean">أبيض نظيف</option><option value="dark">داكن راقٍ</option><option value="fresh">أزرق تعليمي</option>
