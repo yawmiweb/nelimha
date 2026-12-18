@@ -29,10 +29,17 @@ if (!/requireRoles\(\["student"\]/.test(student)) {
   fail.push("src/app/app/student/layout.tsx: منطقة الطالب مش بتتطلب دور student");
 }
 
-const db = read("src/lib/db.ts");
-const seed = db.slice(db.indexOf("function ensureDemoLimitStudent"));
+// بذر الديمو اتنقل لسكريبت منفصل (مش مسار الإقلاع)، والحارس بيتابعه هناك.
+const seedFile = read("src/lib/seed-demo.ts");
+const seed = seedFile.slice(seedFile.indexOf("function ensureDemoLimitStudent"));
 if (!/NOT EXISTS \(SELECT 1 FROM user_roles WHERE user_id = 'usr_demo_limit' AND role = 'student'\)/.test(seed.slice(0, 2000))) {
-  fail.push("src/lib/db.ts: صف دور الطالب الديمو مش مضمون لو المستخدم موجود");
+  fail.push("src/lib/seed-demo.ts: صف دور الطالب الديمو مش مضمون لو المستخدم موجود");
+}
+// مسار الإقلاع ممنوع فيه أي كتابة على الداتابيز.
+const boot = read("src/lib/db.ts");
+const readyFn = boot.slice(boot.indexOf("function ready()"), boot.indexOf("export const db: any"));
+if (/ALTER TABLE|CREATE TABLE|INSERT |UPDATE |DELETE /.test(readyFn)) {
+  fail.push("src/lib/db.ts: مسار الإقلاع فيه كتابة على الداتابيز — لازم يبقى قراءة بس");
 }
 
 // ربط ولي الأمر: التأكيد من الطالب نفسه، مش من اللي طلب.

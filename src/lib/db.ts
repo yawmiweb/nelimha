@@ -140,7 +140,7 @@ function fetchViaCurl(body: string, big: boolean): string {
   }
 }
 
-function pipeline(statements: { sql: string; params: any[] }[]): RemoteResult[] {
+export function pipeline(statements: { sql: string; params: any[] }[]): RemoteResult[] {
   if (!REMOTE) throw new Error("TURSO_DATABASE_URL / TURSO_AUTH_TOKEN غير مضبوطين");
   const body = JSON.stringify({
     requests: [
@@ -165,7 +165,7 @@ function pipeline(statements: { sql: string; params: any[] }[]): RemoteResult[] 
   return results;
 }
 
-function toObjects(res: RemoteResult | undefined): any[] {
+export function toObjects(res: RemoteResult | undefined): any[] {
   if (!res) return [];
   const cols = (res.cols ?? []).map((c) => c.name);
   return (res.rows ?? []).map((row) => {
@@ -193,328 +193,70 @@ function localDb(): any {
   return local;
 }
 
-/* ===== المخطط ===== */
-function applySchema() {
-  const sql = fs.readFileSync(path.join(process.cwd(), "src", "lib", "schema.sql"), "utf8");
-  // ملاحظة: التعليقات اللي في أول كل جملة كانت بتخلي الجملة كلها تتشال،
-  // فجداول كتير ما كانتش بتتعمل على قاعدة موجودة. بنشيل التعليقات بس.
-  const statements = sql
-    .split(/;\s*\n/)
-    .map((chunk) =>
-      chunk
-        .split("\n")
-        .filter((line) => !line.trim().startsWith("--"))
-        .join("\n")
-        .trim())
-    .filter(Boolean);
-  try {
-    for (let i = 0; i < statements.length; i += 25) {
-      pipeline(statements.slice(i, i + 25).map((s) => ({ sql: s, params: [] })));
-    }
-  } catch {
-    for (const s of statements) {
-      try { pipeline([{ sql: s, params: [] }]); } catch {}
-    }
+/* ===== فحص المخطط: قراءة بس ===== */
+/**
+ * مسار الإقلاع مابيعدّلش الداتابيز ولا بيكتب صف. بيتأكد بس إن كل جدول وعمود
+ * التطبيق محتاجه موجود، ولو ناقص حاجة بيرمي خطأ بالاسم عشان يبان بصوت عالي.
+ * التحديث نفسه بيتم بسكريبت منفصل: `npm run db:schema` (وبعده `npm run db:seed-demo`).
+ */
+const REQUIRED_TABLES = [
+  "users", "courses", "content_nodes", "content_node_completions", "content_node_positions",
+  "media_blobs", "password_reset_requests", "verification_requests", "assessments",
+  "assessment_questions", "assessment_versions", "enrollments", "user_roles",
+];
+
+const REQUIRED_COLUMNS: [string, string][] = [
+  ["student_profiles", "governorate"], ["freelancer_specialties", "group_ar"],
+  ["users", "avatar_asset_id"], ["users", "is_demo"], ["wa_report_tokens", "period_days"],
+  ["payouts", "deduction_cents"], ["payouts", "net_cents"], ["payouts", "confirmed_at"],
+  ["plans", "discount_pct"], ["plans", "cover_key"], ["courses", "discount_pct"],
+  ["money_settings", "payout_day"], ["lecture_nodes", "unlocks_next"], ["lectures", "open_all"],
+  ["lectures", "updated_at"], ["assessment_versions", "settings_saved_at"],
+  ["verification_requests", "document_asset_id"], ["media_assets", "storage_key"],
+  ["content_nodes", "description"], ["content_nodes", "gate_after"],
+  ["content_nodes", "lock_on"], ["content_nodes", "lock_ref"],
+];
+
+export class SchemaOutOfSyncError extends Error {
+  missing: string[];
+  constructor(missing: string[]) {
+    super(`قاعدة البيانات محتاجة تحديث — ناقص: ${missing.join(", ")}`);
+    this.name = "SchemaOutOfSyncError";
+    this.missing = missing;
   }
 }
 
-function ensureColumns() {
-  try { pipeline([{ sql: "ALTER TABLE student_profiles ADD COLUMN governorate TEXT", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE freelancer_specialties ADD COLUMN group_ar TEXT NOT NULL DEFAULT ''", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE users ADD COLUMN avatar_asset_id TEXT", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE wa_report_tokens ADD COLUMN period_days INTEGER", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE payouts ADD COLUMN deduction_cents INTEGER NOT NULL DEFAULT 0", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE plans ADD COLUMN discount_pct INTEGER NOT NULL DEFAULT 0", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE plans ADD COLUMN cover_key TEXT", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE courses ADD COLUMN discount_pct INTEGER NOT NULL DEFAULT 0", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE payouts ADD COLUMN net_cents INTEGER NOT NULL DEFAULT 0", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE payouts ADD COLUMN confirmed_at TEXT", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE money_settings ADD COLUMN payout_day INTEGER", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE lecture_nodes ADD COLUMN unlocks_next INTEGER NOT NULL DEFAULT 1", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE lectures ADD COLUMN open_all INTEGER NOT NULL DEFAULT 0", params: [] }]); } catch {}
-  // آخر مرة اتعدّلت فيها إعدادات نسخة التقييم — بيظهر للمدرس كحالة حفظ.
-  try { pipeline([{ sql: "ALTER TABLE assessment_versions ADD COLUMN settings_saved_at TEXT", params: [] }]); } catch {}
-  // آخر مرة اتعدّل فيها محتوى المحاضرة — بيظهر للمدرس كحالة حفظ.
-  try { pipeline([{ sql: "ALTER TABLE lectures ADD COLUMN updated_at TEXT", params: [] }]); } catch {}
-  try { pipeline([{ sql: "ALTER TABLE verification_requests ADD COLUMN document_asset_id TEXT", params: [] }]); } catch {}
-  // مسار الملف في التخزين الدائم (B2). NULL للملفات القديمة اللي كانت على القرص بس.
-  try { pipeline([{ sql: "ALTER TABLE media_assets ADD COLUMN storage_key TEXT", params: [] }]); } catch {}
-  try { pipeline([{ sql: "CREATE TABLE IF NOT EXISTS password_reset_requests (id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id) ON DELETE CASCADE, identifier TEXT NOT NULL, channel TEXT NOT NULL DEFAULT 'support', status TEXT NOT NULL DEFAULT 'open', handled_by TEXT REFERENCES users(id), handled_at TEXT, note TEXT, created_at TEXT NOT NULL)", params: [] }]); } catch {}
-  try { pipeline([{ sql: "CREATE TABLE IF NOT EXISTS media_blobs (asset_id TEXT PRIMARY KEY, data BLOB NOT NULL)", params: [] }]); } catch {}
-  try { pipeline([{ sql: `CREATE TABLE IF NOT EXISTS content_nodes (
-      id TEXT PRIMARY KEY, course_id TEXT NOT NULL, parent_id TEXT, kind TEXT NOT NULL, title TEXT NOT NULL,
-      position INTEGER NOT NULL DEFAULT 0, payload_json TEXT NOT NULL DEFAULT '{}', media_asset_id TEXT,
-      assessment_id TEXT, unlock_rule_id TEXT, description TEXT, gate_after INTEGER NOT NULL DEFAULT 1, lock_on TEXT, lock_ref TEXT, is_published INTEGER NOT NULL DEFAULT 1,
-      legacy_type TEXT, legacy_id TEXT, created_at TEXT NOT NULL)`, params: [] }]); } catch {}
-  try { pipeline([{ sql: `CREATE TABLE IF NOT EXISTS content_node_completions (
-      id TEXT PRIMARY KEY, user_id TEXT NOT NULL, node_id TEXT NOT NULL, completed_at TEXT NOT NULL,
-      UNIQUE (user_id, node_id))`, params: [] }]); } catch {}
-  try { pipeline([{ sql: `CREATE TABLE IF NOT EXISTS content_node_positions (
-      id TEXT PRIMARY KEY, user_id TEXT NOT NULL, node_id TEXT NOT NULL, seconds INTEGER NOT NULL DEFAULT 0,
-      updated_at TEXT NOT NULL, UNIQUE (user_id, node_id))`, params: [] }]); } catch {}
-  for (const sql of [
-    `ALTER TABLE content_nodes ADD COLUMN description TEXT`,
-    `ALTER TABLE content_nodes ADD COLUMN gate_after INTEGER NOT NULL DEFAULT 1`,
-    `ALTER TABLE content_nodes ADD COLUMN lock_on TEXT`,
-    `ALTER TABLE content_nodes ADD COLUMN lock_ref TEXT`,
-  ]) { try { pipeline([{ sql, params: [] }]); } catch {} }
-}
-
-/* ===== عزل النسخة التجريبية ===== */
-// الحسابات المزروعة بتتعلّم كـ demo على مستوى البيانات (مش بالاسم)،
-// وجلسة demo بتشوف بيانات demo بس. ومستند الهوية التجريبي بيتزرع مرة واحدة.
-const DEMO_USER_IDS = ["usr_student", "usr_student2", "usr_student3", "usr_teacher", "usr_teacher2", "usr_parent", "usr_admin", "usr_support", "usr_team", "usr_academy"];
-const DEMO_PDF = [
-  "%PDF-1.4",
-  "1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj",
-  "2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj",
-  "3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 420 260]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj",
-  "4 0 obj<</Length 120>>stream",
-  "BT /F1 18 Tf 40 170 Td (SAMPLE DOCUMENT) Tj ET",
-  "BT /F1 11 Tf 40 140 Td (Demo only - not a real ID.) Tj ET",
-  "BT /F1 11 Tf 40 120 Td (Generated placeholder for testing.) Tj ET",
-  "endstream endobj",
-  "5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj",
-  "trailer<</Root 1 0 R>>",
-  "%%EOF",
-].join("\n");
-
-/**
- * الأكاديمية اتشالت بقرار المالك، فأي اسم كورس لسه شايل «أكاديمية النخبة»
- * بيتنضف مرة واحدة وبشكل متكرر الأمان (idempotent).
- */
-function ensureNoAcademyRefs() {
-  // الأكاديمية اتشالت بقرار المالك، فمفيش أي نص مخزّن على المنصة يذكرها:
-  // العنوان والوصف والبايو والإعلانات. التنضيف متكرر الأمان ومش بيمس أي نص تاني.
-  const strip = (table: string, cols: string[]) =>
-    cols.map((col) => ({
-      sql: `UPDATE ${table} SET ${col} = TRIM(REPLACE(REPLACE(REPLACE(${col}, ' من أكاديمية النخبة', ''), ' — من أكاديمية النخبة', ''), 'أكاديمية النخبة', '')) WHERE ${col} LIKE '%أكاديمية النخبة%'`,
-      params: [],
-    }));
+export function verifySchema() {
+  let tables: string[] = [];
+  let cols: any[] = [];
   try {
-    pipeline([
-      ...strip("courses", ["title", "description"]),
-      ...strip("teacher_profiles", ["headline", "bio"]),
-      ...strip("announcements", ["title", "body"]),
-      ...strip("content_items", ["title", "description"]),
-    ]);
-  } catch {}
-}
-
-function ensureDemoIsolation() {
-  const now = new Date().toISOString();
-  const pdf = Buffer.from(DEMO_PDF, "latin1");
+    tables = toObjects(pipeline([{ sql: "SELECT name FROM sqlite_master WHERE type = 'table'", params: [] }])[0])
+      .map((r: any) => String(r.name).toLowerCase());
+  } catch (e) {
+    console.error("[schema] تعذّر قراءة قائمة الجداول:", (e as Error).message);
+    throw e;
+  }
   try {
-    pipeline([
-      { sql: "ALTER TABLE users ADD COLUMN is_demo INTEGER NOT NULL DEFAULT 0", params: [] },
-    ]);
-  } catch {}
-  try {
-    pipeline([
-      { sql: `UPDATE users SET is_demo = 1 WHERE id IN (${DEMO_USER_IDS.map(() => "?").join(",")})`, params: DEMO_USER_IDS },
-      {
-        sql: `INSERT OR IGNORE INTO media_assets (id, owner_user_id, kind, access_policy, course_id, storage_path, mime, byte_size, original_name, created_at)
-              VALUES ('ast_demo_sample', 'usr_admin', 'pdf', 'private', NULL, '/demo/sample.pdf', 'application/pdf', ?, 'نموذج مستند تجريبي.pdf', ?)`,
-        params: [pdf.length, now],
-      },
-      { sql: `INSERT OR REPLACE INTO media_blobs (asset_id, data) VALUES ('ast_demo_sample', ?)`, params: [pdf] },
-      {
-        sql: `UPDATE verification_requests SET document_asset_id = 'ast_demo_sample'
-              WHERE status = 'pending' AND (document_asset_id IS NULL OR document_asset_id = '')
-              AND user_id IN (SELECT id FROM users WHERE is_demo = 1)`,
-        params: [],
-      },
-    ]);
-  } catch {}
-  // دور الأكاديمية اتشال من المنصة: بنشيل الحساب التجريبي من كل جدول بيشاور عليه.
-  // البحث عن الجداول في محاولة لوحده، والحذف في محاولة لكل جدول، عشان أي فشل
-  // في خطوة مايمنعش الباقي.
-  let refs: { t: string; c: string }[] = [];
-  try {
-    refs = toObjects(
-      pipeline([
-        {
-          sql: `SELECT m.name AS t, p.name AS c FROM sqlite_master m JOIN pragma_table_info(m.name) p
-                WHERE m.type = 'table' AND p.name IN ('user_id','owner_user_id','actor_id','student_user_id',
-                'teacher_user_id','academy_user_id','reviewer_id','reviewed_by','handled_by','sender_id','uploaded_by')`,
-          params: [],
-        },
-      ])[0]
-    ) as { t: string; c: string }[];
-  } catch { refs = []; }
-  const fallback: [string, string][] = [
-    ["user_roles", "user_id"], ["academy_members", "academy_user_id"], ["academy_branches", "academy_user_id"],
-    ["academy_profiles", "user_id"], ["verification_requests", "user_id"], ["sessions", "user_id"],
-    ["courses", "academy_user_id"], ["enrollments", "student_user_id"], ["media_assets", "owner_user_id"],
+    cols = toObjects(pipeline([{ sql: "SELECT m.name AS t, p.name AS c FROM sqlite_master m JOIN pragma_table_info(m.name) p WHERE m.type = 'table'", params: [] }])[0]);
+  } catch { cols = []; }
+  const tableSet = new Set(tables);
+  const colSet = new Set(cols.map((r: any) => `${String(r.t).toLowerCase()}.${String(r.c).toLowerCase()}`));
+  const missingTables = REQUIRED_TABLES.filter((t) => !tableSet.has(t));
+  const missingCols = REQUIRED_COLUMNS.filter(([t, c]) => !colSet.has(`${t}.${c}`));
+  const missing = [
+    ...missingTables.map((t) => `جدول ${t}`),
+    ...missingCols.map(([t, c]) => `${t}.${c}`),
   ];
-  const pairs: [string, string][] = [...refs.map((r) => [r.t, r.c] as [string, string]), ...fallback];
-  for (const [t, c] of pairs) {
-    try { pipeline([{ sql: `DELETE FROM "${t}" WHERE "${c}" = 'usr_academy'`, params: [] }]); } catch {}
+  if (missing.length) {
+    console.error("[schema] قاعدة البيانات ناقصة — شغّل npm run db:schema:", missing.join(", "));
+    throw new SchemaOutOfSyncError(missing);
   }
-  try { pipeline([{ sql: "DELETE FROM users WHERE id = 'usr_academy'", params: [] }]); } catch {}
-  try { pipeline([{ sql: "DELETE FROM roles WHERE key = 'academy'", params: [] }]); } catch {}
-}
-
-/* ===== ترحيل المحتوى القديم لشجرة ===== */
-// الوحدات والمحاضرات والأقسام بقت مجلدات، والعناصر بقت أوراق. مرة واحدة لكل معرّف قديم.
-function ensureContentTree() {
-  try {
-    const legacy = toObjects(pipeline([{ sql: "SELECT id FROM content_nodes WHERE legacy_id IS NOT NULL LIMIT 1", params: [] }])[0]);
-    if (legacy.length) return;
-    const units = toObjects(pipeline([{ sql: "SELECT * FROM course_units ORDER BY course_id, position", params: [] }])[0]);
-    const lectures = toObjects(pipeline([{ sql: "SELECT l.*, u.course_id, u.id AS unit_id FROM lectures l JOIN course_units u ON u.id = l.unit_id ORDER BY l.position", params: [] }])[0]);
-    const sections = toObjects(pipeline([{ sql: "SELECT s.*, l.id AS lecture_id, l.unit_id, u.course_id FROM lecture_sections s JOIN lectures l ON l.id = s.lecture_id JOIN course_units u ON u.id = l.unit_id ORDER BY s.position", params: [] }])[0]);
-    const items = toObjects(pipeline([{ sql: `SELECT ci.*, ls.id AS section_id, ls.lecture_id, l.unit_id, u.course_id FROM content_items ci
-        JOIN lecture_sections ls ON ls.id = ci.section_id JOIN lectures l ON l.id = ls.lecture_id
-        JOIN course_units u ON u.id = l.unit_id ORDER BY ci.position`, params: [] }])[0]);
-    const now = new Date().toISOString();
-    const stmts: { sql: string; params: any[] }[] = [];
-    const nodeId = (legacyId: string) => `nod_${String(legacyId).replace(/[^a-zA-Z0-9]/g, "").slice(0, 24)}`;
-    for (const u of units as any[]) {
-      stmts.push({ sql: `INSERT OR IGNORE INTO content_nodes (id, course_id, parent_id, kind, title, position, payload_json, is_published, legacy_type, legacy_id, created_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?)`, params: [nodeId(u.id), u.course_id, null, "folder", u.title, u.position ?? 0, "{}", 1, "unit", u.id, now] });
-    }
-    for (const l of lectures as any[]) {
-      stmts.push({ sql: `INSERT OR IGNORE INTO content_nodes (id, course_id, parent_id, kind, title, position, payload_json, is_published, legacy_type, legacy_id, created_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?)`, params: [nodeId(l.id), l.course_id, nodeId(l.unit_id), "folder", l.title, l.position ?? 0, "{}", l.is_published ?? 1, "lecture", l.id, now] });
-    }
-    for (const s of sections as any[]) {
-      stmts.push({ sql: `INSERT OR IGNORE INTO content_nodes (id, course_id, parent_id, kind, title, position, payload_json, is_published, legacy_type, legacy_id, created_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?)`, params: [nodeId(s.id), s.course_id, nodeId(s.lecture_id), "folder", s.title, s.position ?? 0, "{}", 1, "section", s.id, now] });
-    }
-    for (const it of items as any[]) {
-      const kind = it.type === "video_youtube" || it.type === "video_file" ? "video"
-        : it.type === "pdf" || it.type === "image" || it.type === "link" ? "file"
-        : it.type === "assessment" ? "assignment" : "text";
-      stmts.push({ sql: `INSERT OR IGNORE INTO content_nodes (id, course_id, parent_id, kind, title, position, payload_json, media_asset_id, assessment_id, unlock_rule_id, is_published, legacy_type, legacy_id, created_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, params: [nodeId(it.id), it.course_id, nodeId(it.section_id), kind, it.title, it.position ?? 0, it.payload_json ?? "{}", it.media_asset_id ?? null, it.assessment_id ?? null, it.unlock_rule_id ?? null, it.is_visible ?? 1, it.type, it.id, now] });
-    }
-    if (stmts.length) pipeline(stmts);
-  } catch {}
-}
-
-/** شجرة الدرس التجريبية بالشكل اللي صاحبه طلبه: مجلدات جوه مجلدات، وقفل على حل الواجب والامتحان. */
-function ensureDemoTree() {
-  try {
-    const COURSE = "crs_ae6898d60c1e46a98f5465";
-    const course = toObjects(pipeline([{ sql: "SELECT * FROM courses WHERE id = ?", params: [COURSE] }])[0])[0] as any;
-    if (!course) return;
-    // المجلدات الفاضية اللي فضلت من الشكل القديم بتتشال دايمًا
-    try { pipeline([{ sql: "DELETE FROM content_nodes WHERE id IN ('nod_demo_l2','nod_demo_u2')", params: [] }]); } catch {}
-    const have = toObjects(pipeline([{ sql: "SELECT COUNT(*) AS c FROM content_nodes WHERE id LIKE 'nod_demo%'", params: [] }])[0])[0] as any;
-    if ((have?.c ?? 0) >= 17) return;
-    const vid = toObjects(pipeline([{ sql: "SELECT payload_json FROM content_nodes WHERE course_id = ? AND kind = 'video' ORDER BY created_at LIMIT 1", params: [COURSE] }])[0])[0] as any;
-    const pdf = toObjects(pipeline([{ sql: "SELECT * FROM media_assets WHERE course_id = ? AND original_name = 'demo-lecture.pdf' LIMIT 1", params: [COURSE] }])[0])[0] as any;
-    let videoPayload = "{}";
-    try { const u = JSON.parse(vid?.payload_json ?? "{}"); if (u?.url) videoPayload = JSON.stringify({ url: u.url }); } catch {}
-    const now = new Date().toISOString();
-    const teacherId = course.teacher_user_id;
-    const stmts: { sql: string; params: any[] }[] = [];
-
-    const solPdfId = "med_demohlsol";
-    if (pdf) {
-      stmts.push({ sql: `INSERT OR IGNORE INTO media_assets (id, owner_user_id, kind, access_policy, course_id, storage_path, mime, byte_size, original_name, page_count, parent_asset_id, created_at)
-        SELECT ?, owner_user_id, kind, access_policy, course_id, storage_path, mime, byte_size, ?, page_count, id, ? FROM media_assets WHERE id = ?`,
-        params: [solPdfId, "حل التمارين.pdf", now, pdf.id] });
-    }
-
-    const mkAssessment = (asmId: string, verId: string, title: string, kind: string, stems: string[]) => {
-      stmts.push({ sql: `INSERT OR IGNORE INTO assessments (id, course_id, teacher_user_id, lecture_id, title, description, kind, template_key, status, created_at, published_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?)`, params: [asmId, COURSE, teacherId, null, title, "", kind, "classic", "published", now, now] });
-      stmts.push({ sql: `INSERT OR IGNORE INTO assessment_versions (id, assessment_id, version_no, settings_json, note, created_by, created_at)
-        VALUES (?,?,?,?,?,?,?)`, params: [verId, asmId, 1, JSON.stringify({ attempts_allowed: 2, pass_percent: 60 }), "النسخة الأولى", teacherId, now] });
-      stmts.push({ sql: `UPDATE assessments SET current_version_id = ? WHERE id = ?`, params: [verId, asmId] });
-      stems.forEach((stem, i) => {
-        stmts.push({ sql: `INSERT OR IGNORE INTO assessment_questions (id, version_id, position, type, source_kind, options_json, points, stem_text, correct_key)
-          VALUES (?,?,?,?,?,?,?,?,?)`, params: [`qst_${asmId.slice(4)}_${i + 1}`, verId, i + 1, "single", "text", JSON.stringify(["أ", "ب", "ج", "د"]), 1, stem, "a"] });
-      });
-    };
-    mkAssessment("asm_demowajib", "asv_demowajib", "واجب المحاضرة الأولى", "homework", [
-      "القانون التاني لنيوتن بيربط القوة بالتسارع إزاي؟",
-      "لو الكتلة اتضاعفت والقوة ثابتة، التسارع بيحصل له إيه؟",
-    ]);
-    mkAssessment("asm_demoexam", "asv_demoexam", "امتحان الشهر", "exam", [
-      "وحدة قياس القوة في النظام الدولي هي؟",
-      "الجسم الساكن يفضل ساكن لحد ما تأثر عليه قوة محصلة، ده قانون؟",
-    ]);
-
-    const node = (nid: string, parent: string | null, kind: string, title: string, pos: number,
-      extra: { payload?: string; asset?: string | null; asm?: string | null; lockOn?: string | null; lockRef?: string | null } = {}) => {
-      stmts.push({ sql: `INSERT OR IGNORE INTO content_nodes (id, course_id, parent_id, kind, title, position, payload_json, media_asset_id, assessment_id, lock_on, lock_ref, is_published, created_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-        params: [nid, COURSE, parent, kind, title, pos, extra.payload ?? "{}", extra.asset ?? null, extra.asm ?? null, extra.lockOn ?? null, extra.lockRef ?? null, 1, now] });
-    };
-
-    node("nod_demo_u1", null, "folder", "الوحدة الأولى", 1);
-    node("nod_demo_l1", "nod_demo_u1", "folder", "المحاضرة الأولى", 1);
-    node("nod_demo_sharh", "nod_demo_l1", "folder", "الشرح", 1);
-    node("nod_demo_sharh_v1", "nod_demo_sharh", "video", "فيديو الشرح", 1, { payload: videoPayload });
-    node("nod_demo_sharh_f1", "nod_demo_sharh", "file", "ملخص المحاضرة", 2, { asset: pdf?.id ?? null });
-    node("nod_demo_sharh_v2", "nod_demo_sharh", "video", "فيديو مثال محلول", 3, { payload: videoPayload });
-    node("nod_demo_tatbiq", "nod_demo_l1", "folder", "التطبيق التفاعلي", 2);
-    node("nod_demo_tatbiq_v1", "nod_demo_tatbiq", "video", "فيديو التطبيق", 1, { payload: videoPayload });
-    node("nod_demo_tatbiq_f1", "nod_demo_tatbiq", "file", "ورقة التطبيق", 2, { asset: pdf?.id ?? null });
-    node("nod_demo_wagib", "nod_demo_l1", "folder", "الواجب", 3);
-    node("nod_demo_hw", "nod_demo_wagib", "assignment", "واجب المحاضرة الأولى", 1, { asm: "asm_demowajib" });
-    node("nod_demo_hw_v", "nod_demo_wagib", "video", "فيديو حل الواجب", 2, { payload: videoPayload, lockOn: "submitted", lockRef: "nod_demo_hw" });
-    node("nod_demo_hw_f", "nod_demo_wagib", "file", "ملف حل الواجب", 3, { asset: pdf ? solPdfId : null, lockOn: "submitted", lockRef: "nod_demo_hw" });
-    node("nod_demo_emtehan", "nod_demo_l1", "folder", "الامتحان", 4);
-    node("nod_demo_exam", "nod_demo_emtehan", "exam", "امتحان الشهر", 1, { asm: "asm_demoexam" });
-    node("nod_demo_exam_v", "nod_demo_emtehan", "video", "فيديو حل الامتحان", 2, { payload: videoPayload, lockOn: "submitted", lockRef: "nod_demo_exam" });
-    node("nod_demo_exam_f", "nod_demo_emtehan", "file", "ملف حل الامتحان", 3, { asset: pdf ? solPdfId : null, lockOn: "submitted", lockRef: "nod_demo_exam" });
-
-    // الطالب التجريبي مسجّل في الكورس عشان المعاينة تبقى من جلسة طالب حقيقية
-    stmts.push({ sql: `INSERT OR IGNORE INTO enrollments (id, course_id, student_user_id, status, source, starts_at, created_at)
-      SELECT 'enr_demophys', ?, id, 'active', 'demo', ?, ? FROM users WHERE phone = '01000000001'`,
-      params: [COURSE, now, now] });
-
-    // كل جملة لوحدها: لو واحدة فشلت الباقي بيكمّل
-    for (const st of stmts) { try { pipeline([st]); } catch {} }
-  } catch {}
-}
-
-/**
- * طالب ديمو فاضي (مش مشترك في أي كورس) عشان حالة «حد الطلاب» تبقى قابلة للاختبار:
- * المدرس على حد طلاب معيّن، والطالب ده مش من طلابه، فتأكيد اشتراكه لازم يتقفل.
- * بيانات ديمو صريحة (is_demo = 1) وبتتشال مع باقي الديمو قبل الإطلاق.
- */
-function ensureDemoLimitStudent() {
-  try {
-    const have = toObjects(pipeline([{ sql: "SELECT 1 AS ok FROM users WHERE id = 'usr_demo_limit'", params: [] }])[0])[0] as any;
-    if (!have?.ok) {
-      const now = new Date().toISOString();
-      pipeline([
-        {
-          sql: `INSERT OR IGNORE INTO users (id, phone, email, password_hash, full_name, status, created_at, is_demo)
-                SELECT 'usr_demo_limit', '01000000077', 'limit.demo@demo.nelimha.app', password_hash, 'طالب ديمو — حد الخطة', 'active', ?, 1
-                FROM users WHERE id = 'usr_student'`,
-          params: [now],
-        },
-      ]);
-    }
-    // صف الدور بيتكتب بشكل مستقل ومتكرر الآمان: الحساب اللي اتزرع قبل كده
-    // مايفضلش من غير دور، والنداء التاني مبيضيفش صف تاني.
-    pipeline([
-      { sql: `INSERT INTO user_roles (user_id, role, scope_type, scope_id, granted_at)
-              SELECT 'usr_demo_limit', 'student', 'global', NULL, ?
-              WHERE EXISTS (SELECT 1 FROM users WHERE id = 'usr_demo_limit')
-                AND NOT EXISTS (SELECT 1 FROM user_roles WHERE user_id = 'usr_demo_limit' AND role = 'student')`,
-        params: [new Date().toISOString()] },
-    ]);
-  } catch {}
 }
 
 function ready() {
   if (global.__nelimha_ready) return;
-  if (REMOTE) {
-    applySchema();
-    ensureColumns();
-    ensureContentTree();
-    ensureDemoTree();
-    ensureDemoIsolation();
-    ensureDemoLimitStudent();
-    ensureNoAcademyRefs();
-  }
+  // قراءة بس: مفيش أي كتابة ولا تعديل على الداتابيز من مسار الإقلاع.
+  if (REMOTE) verifySchema();
   global.__nelimha_ready = true;
 }
 

@@ -1,20 +1,27 @@
 "use client";
+
 import Link from "next/link";
 
-/** حدود الخطأ العامة: أي عطل في الصفحة يعرض حالة عربية بدل شاشة المتصفح الإنجليزية. */
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+/**
+ * صفحة خطأ مفهومة بدل 500 فاضي: لو قاعدة البيانات ناقصة تحديث، بتقول كده
+ * بالعربي وبتدي المشرف الخطوة اللي يعملها، وباقي الأخطاء بتظهر برسالة عامة.
+ */
+export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const needsSchema = /schema|ناقص|قاعدة البيانات محتاجة/i.test(error?.message ?? "");
   return (
-    <div className="page" style={{ maxWidth: 640, margin: "0 auto", padding: "56px 20px" }}>
-      <div className="card card-pad stack gap-12" style={{ textAlign: "center" }}>
-        <div className="badge badge-danger" style={{ alignSelf: "center" }}>مشكلة مؤقتة</div>
-        <h1 style={{ fontSize: "1.35rem", margin: 0 }}>حصل خطأ وإحنا بنحمّل الصفحة</h1>
-        <p className="muted small" style={{ margin: 0 }}>
-          جرّب تحمّل الصفحة تاني. لو المشكلة فضلت، ارجع للرئيسية وكمّل من هناك — بياناتك محفوظة.
+    <div className="page" style={{ maxWidth: 620, margin: "60px auto" }}>
+      <div className="card card-pad stack gap-12">
+        <h1 style={{ margin: 0, fontSize: "1.25rem" }}>
+          {needsSchema ? "الموقع محتاج تحديث قاعدة البيانات" : "حصلت مشكلة مؤقتة"}
+        </h1>
+        <p className="muted" style={{ margin: 0, lineHeight: 1.8 }}>
+          {needsSchema
+            ? "قاعدة البيانات ناقصة جداول أو أعمدة المنصة محتاجاها. المشرف بيشغّل خطوة تحديث المخطط مرة واحدة وبعدها الصفحة بترجع طبيعية."
+            : "حاول تاني بعد لحظات. لو المشكلة فضلت، الإدارة هتشوفها في السجل."}
         </p>
-        <div className="row gap-8" style={{ justifyContent: "center", marginTop: 6 }}>
-          <button type="button" className="btn btn-primary" onClick={() => reset()}>حمّل تاني</button>
-          <Link href="/app" className="btn btn-outline">الرئيسية</Link>
-          <Link href="/help" className="btn btn-ghost">المساعدة</Link>
+        <div className="row gap-8">
+          <button className="btn btn-outline btn-sm" onClick={() => reset()}>حاول تاني</button>
+          <Link className="btn btn-outline btn-sm" href="/">الرئيسية</Link>
         </div>
       </div>
     </div>
