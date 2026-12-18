@@ -11,6 +11,8 @@ import { all, get } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { followersCount, isFollowing, ratingSummary, teacherGroups } from "@/lib/profile-extras";
 import { Star, Users } from "lucide-react";
+import { VerifiedName } from "@/components/VerifiedName";
+import { RatingChip } from "@/components/RatingChip";
 import { toggleFollowTeacherAction } from "@/app/app/student/actions";
 import { num } from "@/lib/format";
 
@@ -46,15 +48,15 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
           <div className="container row gap-16 wrap" style={{ alignItems: "center" }}>
             <Avatar name={teacher.display_name} size="lg" />
             <div>
-              <h1 style={{ color: "inherit", fontSize: "1.7rem" }}>{teacher.display_name}</h1>
+              <h1 style={{ color: "inherit", fontSize: "1.7rem", margin: 0 }}>
+                <VerifiedName name={teacher.display_name} verified={!!teacher.is_verified} size={20} />
+              </h1>
               <p style={{ opacity: .9 }}>{teacher.headline}</p>
               <div className="row gap-6 wrap" style={{ marginTop: 8 }}>
                 <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>مدرس معتمد</span>
                 <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>{ar(teacher.years_experience)} سنة خبرة</span>
                 {teacher.specialty ? <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>{teacher.specialty}</span> : null}
-                {rating.count > 0 ? (
-                  <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}><Star size={12} /> {num(Math.round(rating.avg * 10) / 10)} · {num(rating.count)} تقييم</span>
-                ) : null}
+                <RatingChip avg={rating.avg} count={rating.count} className="badge" />
                 <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}><Users size={12} /> {num(followers)} متابع</span>
                 <AccountId id={publicId(teacher.id, ["teacher"])} />
               </div>

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { VerifiedIcon } from "./VerifiedIcon";
+import { VerifiedName } from "./VerifiedName";
+import { RatingChip } from "./RatingChip";
 import { Money } from "./ui";
 import { ar, discountedPrice, money, shortGrade, yearRange } from "@/lib/format";
 import { Pct } from "@/components/ui";
@@ -78,11 +79,7 @@ export function CourseCard({ course }: { course: any }) {
           <CourseArt seed={seed} glyph={glyph} index={index} />
         )}
         {free ? <span className="ccard-badge">مجاني</span> : null}
-        {rating.count > 0 ? (
-          <span className="ccard-rating" aria-label={`تقييم ${Math.round(rating.avg * 10) / 10} من 5`}>
-            <Star size={11} /> {ar(Math.round(rating.avg * 10) / 10)} <span className="ccard-rating-c">({ar(rating.count)})</span>
-          </span>
-        ) : null}
+        <RatingChip avg={rating.avg} count={rating.count} className="ccard-rating" />
       </div>
       <div className="ccard-body">
         <div className="ccard-top">
@@ -96,15 +93,14 @@ export function CourseCard({ course }: { course: any }) {
         {course.description ? <p className="ccard-desc">{course.description}</p> : null}
         <div className="ccard-teacher">
           <span className="ccard-avatar">{initials || "ن"}</span>
-          <span className="ccard-teacher-name">{teacher}</span>
-          {verified ? <VerifiedIcon size={14} /> : null}
+          <VerifiedName name={teacher} verified={verified} size={14} textClass="ccard-teacher-name" />
         </div>
         <div className="ccard-foot">
           <span className="ccard-price">
             {free ? "مجاني" : price.hasDiscount ? (
               <span className="plan-price">
-                {price.base > price.final ? <span className="plan-price-old">{money(price.base * 100)}</span> : null}
-                <span className="plan-price-now">{money(price.final * 100)}</span>
+                {price.base > price.final ? <span className="plan-price-old" dir="rtl">{money(price.base * 100)}</span> : null}
+                <span className="plan-price-now" dir="rtl">{money(price.final * 100)}</span>
                 <span className="plan-chip">خصم <Pct value={price.pct} /></span>
               </span>
             ) : <Money cents={course.price_cents} free={false} />}

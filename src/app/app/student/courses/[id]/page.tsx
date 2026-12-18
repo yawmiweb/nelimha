@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { BookOpen, ChevronDown, ChevronLeft, GraduationCap, Lock } from "lucide-react";
-import { VerifiedIcon } from "@/components/VerifiedIcon";
+import { VerifiedName } from "@/components/VerifiedName";
+import { RatingChip } from "@/components/RatingChip";
 import { CourseArt, courseArt } from "@/components/CourseCard";
 import { NodeRows } from "@/components/NodeRows";
 import { LectureDesc } from "@/components/LectureDesc";
@@ -124,8 +125,7 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
           <h1 className="crs-title sr-only">{course.title}</h1>
           <Link href={`/teachers/${course.teacher_user_id}`} className="crs-teacher-line">
             <span className="crs-teacher-ava">{teacherInitials || "ن"}</span>
-            <span className="crs-teacher-name">{teacherName}</span>
-            {teacher?.is_verified ? <VerifiedIcon size={15} /> : null}
+            <VerifiedName name={teacherName} verified={!!teacher?.is_verified} size={15} textClass="crs-teacher-name" />
             <ChevronLeft size={15} style={{ marginInlineStart: "auto", opacity: .5 }} />
           </Link>
           <div className="crs-badges">
@@ -192,9 +192,7 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
       <section className="card card-pad" style={{ marginTop: 16 }}>
         <div className="row between gap-8 wrap">
           <h3 style={{ fontSize: "1rem" }}>تقييمك للكورس</h3>
-          {courseRating.count > 0 ? (
-            <span className="badge"><Star size={12} /> {num(Math.round(courseRating.avg * 10) / 10)} · {num(courseRating.count)} تقييم</span>
-          ) : null}
+          <RatingChip avg={courseRating.avg} count={courseRating.count} className="badge" />
         </div>
         {myRate ? (
           <p className="small muted" style={{ marginTop: 8 }}>قيّمت الكورس {num(myRate.stars)} من 5. شكرًا ليك.</p>

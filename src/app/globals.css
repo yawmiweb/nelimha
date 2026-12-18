@@ -3176,3 +3176,10 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 /* v48 — متوسط تقييم المدرس على كارت الكورس */
 .ccard-rating { position: absolute; top: 8px; inset-inline-start: 8px; display: inline-flex; align-items: center; gap: 3px; background: rgba(20,12,40,.55); color: #fff; font-size: .66rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; backdrop-filter: blur(3px); }
 .ccard-rating-c { opacity: .8; font-weight: 700; }
+
+/* v49 — اسم المدرس + أيقونة التوثيق كمكوّن واحد، وشارة التقييم بصيغة عربية */
+.vname { display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; vertical-align: middle; }
+.vname-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.vname svg { flex: 0 0 auto; }
+.ccard-teacher .vname { min-width: 0; }
+.rating-chip { display: inline-flex; align-items: center; gap: 4px; }
