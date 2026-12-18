@@ -12,6 +12,9 @@ const dateTimeFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
 export function tidyDate(v: string) {
   return v
     .replace(/[\u200e\u200f\u202a-\u202e]/g, "")
+    // الفاصلة اللي Intl بيحطها بين التاريخ والوقت («18 ديسمبر، 01:53 ص») بتتشال،
+    // عشان التاريخ يبقى بصيغة واحدة في المنصة كلها: «18 ديسمبر 01:53 ص».
+    .replace(/\u060C/g, " ")
     .replace(/\s+/g, " ")
     .replace(/([\u0621-\u064A])([\u0660-\u0669\u06F0-\u06F9\d])/g, "$1 $2")
     .replace(/([\u0660-\u0669\u06F0-\u06F9\d])([\u0621-\u064A])/g, "$1 $2")

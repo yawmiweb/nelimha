@@ -1,5 +1,5 @@
 "use client";
-import { ar, countN, countPhrase } from "@/lib/format";
+import { ar, countN, countPhrase, fmtDateTime } from "@/lib/format";
 import { StyledSelect } from "@/components/StyledSelect";
 import { useMemo, useState } from "react";
 import { WA_VARIABLES, WA_TRIGGERS, WA_RECIPIENTS, renderMessage, passcodeRisk } from "@/lib/whatsapp";
@@ -26,9 +26,8 @@ const TRIGGER_LABEL: Record<string, string> = Object.fromEntries(WA_TRIGGERS.map
 const RECIPIENT_LABEL: Record<string, string> = Object.fromEntries(WA_RECIPIENTS.map((r) => [r.key, r.label]));
 
 function arabicTime(iso: string) {
-  try {
-    return ar(new Date(iso).toLocaleString("ar-EG-u-nu-latn", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }));
-  } catch { return iso; }
+  // بيمر من نفس هيلبر التواريخ بتاع المنصة، مش Intl على المزاج.
+  return fmtDateTime(iso);
 }
 
 export function WhatsAppStudio({
