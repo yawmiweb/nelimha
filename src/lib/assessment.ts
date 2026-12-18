@@ -273,7 +273,9 @@ export function saveAnswerImage(attemptId: string, studentId: string, questionId
   if (!q) throw new Error("السؤال لا يخص هذه المحاولة.");
   if (!q.requires_manual) throw new Error("السؤال ده مش مقالي.");
   if (buf.length > 8 * 1024 * 1024) throw new Error("حجم الصورة أكبر من 8 ميجابايت.");
-  const asset = saveBuffer(buf, { ownerId: studentId, policy: "private", originalName });
+  // سياسة course: المدرس اللي بيدير الكورس يقدر يفتح صورة الإجابة للتصحيح.
+  const courseId = get<any>(`SELECT a.course_id FROM assessments a JOIN assessment_attempts at ON at.assessment_id = a.id WHERE at.id = ?`, attemptId)?.course_id ?? null;
+  const asset = saveBuffer(buf, { ownerId: studentId, policy: "course", courseId, originalName });
   if (asset.kind !== "image") throw new Error("الملف لازم يكون صورة.");
   const existing = get<any>(`SELECT id FROM student_answers WHERE attempt_id = ? AND question_id = ?`, attemptId, questionId);
   if (existing) {

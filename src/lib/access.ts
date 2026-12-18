@@ -170,6 +170,19 @@ export function canAccessAsset(user: SessionUser | null, asset: AssetRow | undef
     );
     if (ticket && canSeeTicket(user, ticket)) return true;
   }
+  // صورة إجابة سؤال مقالي: الطالب صاحبها، والمدرس اللي بيدير كورس المحاولة، والإدارة.
+  {
+    const ans = get<any>(
+      `SELECT a.course_id FROM student_answers sa
+         JOIN assessment_attempts at ON at.id = sa.attempt_id
+         JOIN assessments a ON a.id = at.assessment_id
+        WHERE sa.answer_asset_id = ? LIMIT 1`, asset.id
+    );
+    if (ans?.course_id) {
+      const c = getCourseRow(ans.course_id);
+      if (c && coursePermissions(user, c).canManage) return true;
+    }
+  }
   if (asset.access_policy === "private") return false;
   const course = asset.course_id ? getCourseRow(asset.course_id) : undefined;
   if (course && coursePermissions(user, course).canManage) return true;
