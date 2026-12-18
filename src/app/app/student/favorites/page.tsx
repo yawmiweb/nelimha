@@ -4,6 +4,7 @@ import { Empty, PageHead } from "@/components/ui";
 import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
 import { CourseCoverBox } from "@/components/CourseCard";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { gradeBadge } from "@/lib/format";
 
 export default async function FavoritesPage() {
@@ -28,14 +29,21 @@ export default async function FavoritesPage() {
       ) : (
         <div className="grid-cards">
           {rows.map((c) => (
-            <Link key={c.id} href={`/courses/${c.id}`} className="crs-card">
-              <CourseCoverBox course={c} className="crs-card-cover" />
+            <div key={c.id} className="crs-card">
+              <Link href={`/courses/${c.id}`} style={{ display: "block" }}>
+                <CourseCoverBox course={c} className="crs-card-cover" />
+              </Link>
               <div className="crs-card-body">
-                <span className="xs muted">{c.subject_name}</span>
-                <h3 style={{ fontSize: "1rem" }}>{c.title}</h3>
-                <p className="xs muted">{gradeBadge(c.grade_name)}</p>
+                <Link href={`/courses/${c.id}`} style={{ display: "block" }}>
+                  <span className="xs muted">{c.subject_name}</span>
+                  <h3 style={{ fontSize: "1rem" }}>{c.title}</h3>
+                  <p className="xs muted">{gradeBadge(c.grade_name)}</p>
+                </Link>
+                <div style={{ marginTop: 8 }}>
+                  <FavoriteButton courseId={c.id} initial={true} />
+                </div>
               </div>
-            </Link>
+            </div>
           ))}
         </div>
       )}
