@@ -117,6 +117,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { href: "/app/admin/plans", label: "خطط المدرسين", icon: "catalog", count: planReqs },
         { href: "/app/admin/subscriptions", label: "اشتراكات التخزين", icon: "wallet" },
         { href: "/app/admin/usage", label: "إحصائيات الاستهلاك", icon: "stats" },
+        { href: "/app/admin/dues", label: "مستحقات المنصة", icon: "wallet" },
           { href: "/app/admin/whatsapp", label: "واتساب المنصة", icon: "tickets" },
           { href: "/app/admin/whatsapp/send", label: "حملة إرسال", icon: "tickets" },
         { href: "/app/admin/events", label: "مناسبات الإدارة", icon: "clipboard" },

@@ -274,6 +274,15 @@ export function recordSale(args: { ownerId: string; courseId: string; orderId: s
        VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
     sid, args.ownerId, args.courseId, args.orderId, args.studentId, args.amountCents, args.source, rate, commission,
     args.source === "wallet" ? "settled" : "accrued", nowIso());
+  // مستحق المنصة عند المدرس: عمولة الكورس تتسجل كفاتورة لها تاريخ استحقاق (30 يوم).
+  try {
+    if (commission > 0) {
+      const dueAt = new Date(Date.now() + 30 * 864e5).toISOString();
+      run(`INSERT INTO teacher_charges (id, teacher_user_id, kind, title, amount_cents, status, ref_id, note, created_at, due_at)
+           VALUES (?,?, 'commission', ?, ?, 'unpaid', ?, NULL, ?, ?)`,
+        id("tchg"), args.ownerId, `عمولة المنصة على كورس (${args.orderId})`, commission, sid, nowIso(), dueAt);
+    }
+  } catch { /* الجدول لسه مش موجود */ }
   return sid;
 }
 

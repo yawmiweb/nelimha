@@ -87,6 +87,11 @@ function ensureColumns() {
     created_at TEXT NOT NULL, paid_at TEXT)`); } catch {}
   try { runSql(`CREATE INDEX IF NOT EXISTS idx_tcharges_user ON teacher_charges(teacher_user_id, status)`); } catch {}
   // تنبيهات التخزين: قيد unique بيمنع تكرار نفس التنبيه في نفس الفترة
+  // متأخرات المدرس: تاريخ استحقاق، تحذير، حظر
+  addColumn("teacher_charges", "due_at", "TEXT");
+  addColumn("teacher_charges", "warned_at", "TEXT");
+  addColumn("teacher_charges", "blocked_at", "TEXT");
+  addColumn("teacher_charges", "block_until", "TEXT");
   try { runSql(`CREATE TABLE IF NOT EXISTS storage_alerts (
       id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, kind TEXT NOT NULL,
       period_key TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE (teacher_user_id, kind, period_key))`); } catch {}
