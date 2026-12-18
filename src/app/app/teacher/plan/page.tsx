@@ -4,16 +4,18 @@ import { requireRoles } from "@/lib/access";
 import { get } from "@/lib/db";
 import { FEATURES, FEATURE_LABEL, listPlans, planPrice, teacherPlan, seedPlans } from "@/lib/plans";
 import { PlanCover } from "@/components/PlanCover";
-import { ar } from "@/lib/format";
+import { ar, fmtDate } from "@/lib/format";
 import { requestPlanAction } from "./actions";
 
 function egp(cents: number) {
   const pounds = Math.round(cents / 100);
   return pounds === 0 ? "مجانية" : `${ar(pounds)} جنيه`;
 }
+// تاريخ الانتهاء بنفس صيغة باقي المنصة: «16 يناير 2027».
 function dateAr(iso: string | null) {
   if (!iso) return null;
-  return iso.slice(0, 10).split("-").reverse().map((p) => ar(Number(p))).join("/");
+  const d = fmtDate(iso);
+  return d === "—" ? null : d;
 }
 
 export default async function TeacherPlanPage({ searchParams }: { searchParams: Promise<{ sent?: string; error?: string }> }) {
