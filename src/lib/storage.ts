@@ -225,7 +225,7 @@ export function runStorageTick(nowMs = Date.now()) {
       if (row.ends_at) {
         const days = Math.ceil((new Date(row.ends_at).getTime() - nowMs) / 864e5);
         if (days <= 0) alerts.push({ kind: "expired", title: "اشتراك التخزين انتهى", body: "جدّد الاشتراك عشان تقدر ترفع ملفات جديدة." });
-        else if (days <= 7) alerts.push({ kind: "expiring", title: "اشتراك التخزين قرب ينتهي", body: `فاضل ${countN(days, { one: "يوم", two: "يومين", few: "أيام", many: "يوم" })} على انتهاء الاشتراك.` });
+        else if (days <= 7) alerts.push({ kind: "expiring", title: "اشتراك التخزين قرب ينتهي", body: `فاضل ${countN(days, "day")} على انتهاء الاشتراك.` });
       }
       for (const a of alerts) {
         const exists = get<any>(`SELECT 1 AS x FROM storage_alerts WHERE teacher_user_id = ? AND kind = ? AND period_key = ?`,
