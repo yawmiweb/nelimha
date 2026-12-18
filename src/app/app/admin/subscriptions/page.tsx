@@ -185,7 +185,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                 {p.is_active ? null : <span className="badge">موقوفة</span>}
               </div>
               <div className="small spec-line">
-                {Number(p.storage_gb ?? 0) > 0 ? <span className="nowrap">{ar(p.storage_gb)} جيجا</span> : <span className="nowrap">ميزة إضافية</span>}
+                {Number(p.storage_gb ?? 0) > 0 ? <span className="nowrap">{ar(p.storage_gb)} جيجا</span> : null}
                 {Number(p.months ?? 0) > 0 ? <><span className="sep">·</span><span className="nowrap">{ar(p.months)} شهر</span></> : null}
                 {p.domain_included ? <><span className="sep">·</span><span className="nowrap">أولوية الظهور في البحث</span></> : null}
                 {p.name_included ? <><span className="sep">·</span><span className="nowrap">اسم مستخدم وكلمات بحث</span></> : null}
@@ -241,7 +241,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
           <span className="xs muted">المدرس</span>
           <span className="xs muted">الخطة</span>
           <span className="xs muted">المساحة</span>
-          <span className="xs muted">بينتهي</span>
+          <span className="xs muted">الحالة</span>
           <span className="xs muted">المستحق</span>
           <span className="xs muted">السبب</span>
         </div>
@@ -254,7 +254,9 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                 {Number(t.used_bytes ?? 0) > 0 ? gbText(Number(t.used_bytes ?? 0)) : "مفيش ملفات"}
                 {t.quota_bytes ? ` من ${gbText(Number(t.quota_bytes))}` : ""}
               </span>
-              <span className="small">{t.ends_at ? fmtDate(t.ends_at) : (t.has_unpaid_storage ? "لسه مفعّلش" : "مفيش")}</span>
+              <span className="small nowrap">
+                {t.ends_at ? `بينتهي في ${fmtDate(t.ends_at)}` : t.has_unpaid_storage ? "لسه مفعّلش" : t.plan_name ? "مفتوح" : "مفيش خطة"}
+              </span>
               <span className="small nowrap">{Number(t.due_cents ?? 0) > 0 ? egp(Number(t.due_cents)) : "مفيش"}</span>
               <span className="small reason-cell">
                 {Number(t.due_cents ?? 0) > 0 ? (

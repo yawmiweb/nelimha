@@ -134,10 +134,17 @@ export async function markSentAction(formData: FormData) {
   let values: Record<string, string> = {};
   try { values = JSON.parse(valuesRaw); } catch { values = {}; }
   if (!studentId || !body) return;
+  const { canSend, consumeCredit } = await import("@/lib/credits");
+  const gate = canSend(user.id, "whatsapp");
+  if (!gate.ok) {
+    revalidatePath(pathFor(kind));
+    return;
+  }
   addLog(user.id, {
     studentId, messageId: templateId,
     body: renderMessage(body, values), status: "sent",
   });
+  consumeCredit(user.id, "whatsapp");
   revalidatePath(pathFor(kind));
 }
 

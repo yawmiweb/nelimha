@@ -57,6 +57,7 @@ export const ACTION_LABELS: Record<string, string> = {
   "dues.block_early": "حظر مبكر بسبب مكتوب",
   "provider_links.save": "حفظ روابط المزودين",
   "payment_mode.save": "تغيير نمط الدفع",
+  "credits.grant": "منح رصيد رسايل",
   "storage_plan.cover": "رفع غلاف خطة",
   "storage_plan.cover_remove": "شيل غلاف خطة",
   "search_priority.approve": "اعتماد أولوية الظهور",

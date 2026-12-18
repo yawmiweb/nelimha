@@ -4,6 +4,7 @@
  */
 import { all, get, id, nowIso, run } from "./db";
 import { countN } from "./format";
+import { channelForFeature } from "./credits";
 
 export type StoragePlan = {
   id: string; name_ar: string; price_cents: number; months: number;
@@ -249,6 +250,16 @@ export function approveStorage(requestId: string, adminId: string, note = "") {
   run(`INSERT INTO teacher_charges (id, teacher_user_id, kind, title, amount_cents, status, ref_id, note, created_at)
        VALUES (?,?,'storage',?,?,'unpaid',?,?,?)`,
     id("tchg"), req.teacher_user_id, `اشتراك تخزين — ${plan.name_ar}`, plan.price_cents ?? 0, requestId, null, nowIso());
+  // ميزة رسايل (واتساب/SMS): كل اشتراك بيمنح دفعة رصيد جديدة، والباقي القديم بيتصفّر.
+  const channel = channelForFeature(plan.feature_key);
+  const units = Number(plan.units_included ?? plan.whatsapp_messages ?? 0);
+  if (channel && units > 0) {
+    const { grantCredits } = require("./credits") as typeof import("./credits");
+    const validity = Number(plan.validity_days ?? 0) || months * 30;
+    const res = grantCredits({ teacherUserId: req.teacher_user_id, planId: plan.id, channel, units, validityDays: validity, note: plan.name_ar });
+    const { audit } = require("./system") as typeof import("./system");
+    audit(adminId, "credits.grant", "user", req.teacher_user_id, { channel, units, validity, zeroed: res.zeroed });
+  }
   return { ok: true as const };
 }
 

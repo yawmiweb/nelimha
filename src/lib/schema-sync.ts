@@ -92,6 +92,13 @@ function ensureColumns() {
   addColumn("teacher_charges", "warned_at", "TEXT");
   addColumn("teacher_charges", "blocked_at", "TEXT");
   addColumn("teacher_charges", "block_until", "TEXT");
+  // أرصدة الرسايل: دفعة رصيد لكل اشتراك، لها تاريخ انتهاء، والباقي بيتصفّر عند التجديد.
+  try { runSql(`CREATE TABLE IF NOT EXISTS message_credits (
+      id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, plan_id TEXT,
+      channel TEXT NOT NULL DEFAULT 'whatsapp', units_total INTEGER NOT NULL DEFAULT 0,
+      units_used INTEGER NOT NULL DEFAULT 0, starts_at TEXT NOT NULL, expires_at TEXT,
+      status TEXT NOT NULL DEFAULT 'active', closed_reason TEXT, created_at TEXT NOT NULL)`); } catch {}
+  try { runSql(`CREATE INDEX IF NOT EXISTS idx_mcredits_user ON message_credits(teacher_user_id, channel, status)`); } catch {}
   // كلمات البحث للمدرس: الأدمن يحددها، والمدرس يطلبها، والميزة فعّالة بعد الاعتماد
   try { runSql(`CREATE TABLE IF NOT EXISTS teacher_search_keywords (
       teacher_user_id TEXT PRIMARY KEY, keywords TEXT NOT NULL DEFAULT '',

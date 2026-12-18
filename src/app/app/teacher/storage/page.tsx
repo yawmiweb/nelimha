@@ -5,6 +5,7 @@ import { ar, fmtDate, poundsText } from "@/lib/format";
 import { FEATURE_HINTS, FEATURE_LABELS, currentStorage, freeAllowance, gbText, listStoragePlans, storagePercent, teacherDues, unitsSummary, usageByCourse } from "@/lib/storage";
 import { requestSearchPriorityAction, requestStorageAction } from "./actions";
 import { teacherKeywords } from "@/lib/search-visibility";
+import { CHANNEL_LABELS, creditsSummary } from "@/lib/credits";
 
 function egp(cents: number) {
   const pounds = Math.round((cents ?? 0) / 100);
@@ -21,6 +22,7 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
   const usedNow = usage.reduce((a: number, u: any) => a + Number(u.bytes ?? 0), 0);
   const freeBytes = freeAllowance().gb * 1024 * 1024 * 1024;
   const search = teacherKeywords(user.id);
+  const credits = (["whatsapp", "sms"] as const).map((ch) => ({ ch, sum: creditsSummary(user.id, ch) }));
   const pct = current ? storagePercent(current.quota_bytes, current.used_bytes) : 0;
 
   return (
@@ -113,6 +115,22 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
             <SubmitButton className="btn btn-primary">{search?.status === "pending" ? "حدّث الطلب" : "اطلب أولوية الظهور"}</SubmitButton>
           </form>
         )}
+      </div>
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <span className="strong">رصيد الرسايل</span>
+        <div className="stack gap-6" style={{ marginTop: 8 }}>
+          {credits.filter((c) => c.sum).length === 0 ? (
+            <p className="small muted" style={{ margin: 0 }}>مفيش رصيد رسايل عندك. اشترك في باقة رسايل من تحت.</p>
+          ) : credits.filter((c) => c.sum).map(({ ch, sum }) => (
+            <div key={ch} className="row between wrap gap-8 soft-panel" style={{ padding: "8px 12px" }}>
+              <span className="small strong">{CHANNEL_LABELS[ch]}</span>
+              <span className="small">متبقي {ar(sum!.remaining)} من {ar(sum!.total)}</span>
+              <span className="xs muted">{sum!.expires_at ? `بينتهي ${fmtDate(sum!.expires_at)}` : "بدون تاريخ انتهاء"}</span>
+              <span className={`badge ${sum!.statusText === "الرصيد شغال" ? "badge-success" : "badge-warn"}`}>{sum!.statusText}</span>
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="row between wrap gap-8" style={{ marginBottom: 6 }}><span className="strong">خطط التشغيل</span></div>

@@ -103,7 +103,12 @@ export function buildQueue(ownerId: string, kind: string): QueueItem[] {
 /** تسجيل إن صاحب الحساب بعت الرسالة فعلًا من واتسابه */
 export function recordWhatsAppSent(ownerId: string, item: { studentId: string; templateId: string; body: string }) {
   if (passcodeRisk(item.body)) return { ok: false, error: "الرسالة فيها كود أو باسورد — مش مسموح تتبعت." };
+  // رصيد الواتساب: مفيش إرسال بعد انتهاء الصلاحية أو خلوص الرصيد.
+  const { canSend, consumeCredit } = require("./credits") as typeof import("./credits");
+  const gate = canSend(ownerId, "whatsapp");
+  if (!gate.ok) return { ok: false, error: gate.error };
   addLog(ownerId, { studentId: item.studentId, messageId: item.templateId, body: item.body, status: "sent" });
+  consumeCredit(ownerId, "whatsapp");
   return { ok: true };
 }
 
