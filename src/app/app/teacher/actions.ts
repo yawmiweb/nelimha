@@ -168,7 +168,7 @@ export async function renameSectionAction(formData: FormData) {
   const wrote = run(`UPDATE lecture_sections SET title = ? WHERE id = ?`, title, sectionId).changes;
   touchLecture(row.lecture_id);
   revalidatePath(`/app/teacher/lectures/${row.lecture_id}`);
-  redirect(`/app/teacher/lectures/${row.lecture_id}?saved=1`);
+  redirect(`/app/teacher/lectures/${row.lecture_id}?${savedParam(wrote)}`);
 }
 
 /** ترتيب الأقسام: فوق/تحت. */
@@ -400,7 +400,7 @@ export async function moveChapterAction(formData: FormData) {
     touchLecture(lecture.id);
   }
   revalidatePath(`/app/teacher/lectures/${lecture.id}`);
-  redirect(`/app/teacher/lectures/${lecture.id}?saved=1`);
+  redirect(`/app/teacher/lectures/${lecture.id}?${savedParam(moved)}`);
 }
 
 export async function deleteItemAction(formData: FormData) {
@@ -761,7 +761,7 @@ export async function togglePaymentMethodAction(formData: FormData) {
   if (!pm) throw new AppError("طريقة الدفع غير موجودة", 404);
   const wrote = run(`UPDATE teacher_payment_methods SET is_active = ? WHERE id = ?`, pm.is_active ? 0 : 1, pmId).changes;
   revalidatePath("/app/teacher/payments");
-  redirect("/app/teacher/payments?saved=1");
+  redirect("/app/teacher/payments?${savedParam(wrote)}");
 }
 
 export async function addTeamMemberAction(formData: FormData) {
@@ -851,7 +851,7 @@ export async function saveCourseSupportAction(formData: FormData) {
   audit(user.id, "course.support.update", "course", courseId, { enabled });
   revalidatePath(`/app/teacher/courses/${courseId}`);
   revalidatePath(`/app/student/courses/${courseId}`);
-  redirect(`/app/teacher/courses/${courseId}?saved=1`);
+  redirect(`/app/teacher/courses/${courseId}?${savedParam(wrote)}`);
 }
 
 /* ===== شجرة محتوى الكورس ===== */
