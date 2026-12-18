@@ -227,7 +227,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
                   {(answerImages[q.id] ?? []).map((assetId, i) => (
                     <div key={assetId} className="answer-thumb">
                       <a href={`/api/files/${assetId}`} target="_blank" rel="noopener" title={`صورة ${ar(i + 1)}`}>
-                        <img src={`/api/files/${assetId}`} alt={`صورة ${ar(i + 1)} من الإجابة`} loading="lazy" />
+                        <img src={`/api/files/${assetId}`} alt={`صورة ${ar(i + 1)} من الإجابة`} />
                       </a>
                       <div className="answer-thumb-bar">
                         <span className="xs muted">{ar(i + 1)}</span>

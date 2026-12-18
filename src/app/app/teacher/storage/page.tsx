@@ -2,7 +2,7 @@ import { Alert, PageHead, Pct } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { ar, fmtDate, poundsText } from "@/lib/format";
-import { FEATURE_HINTS, FEATURE_LABELS, currentStorage, freeAllowance, gbText, listStoragePlans, storagePercent, teacherDues, usageByCourse } from "@/lib/storage";
+import { FEATURE_HINTS, FEATURE_LABELS, currentStorage, freeAllowance, gbText, listStoragePlans, storagePercent, teacherDues, unitsSummary, usageByCourse } from "@/lib/storage";
 import { requestSearchPriorityAction, requestStorageAction } from "./actions";
 import { teacherKeywords } from "@/lib/search-visibility";
 
@@ -156,6 +156,7 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
                   <span className="badge badge-brand">{egp(p.price_cents)}</span>
                 </div>
                 <span className="xs muted">{FEATURE_HINTS[p.feature_key ?? ""] ?? "ميزة إضافية على حسابك"}</span>
+                {unitsSummary(p) ? <span className="small nowrap">{unitsSummary(p)}</span> : null}
                 <form action={requestStorageAction} style={{ marginTop: "auto" }}>
                   <input type="hidden" name="planId" value={p.id} />
                   <input type="hidden" name="kind" value="new" />

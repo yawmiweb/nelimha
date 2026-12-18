@@ -14,7 +14,9 @@ export async function saveStoragePlanAction(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   const cost = Math.round(Number(formData.get("cost") ?? 0)) * 100;
   const margin = Math.round(Number(formData.get("margin") ?? 0)) * 100;
-  const price = cost + margin; // سعر البيع بيتحسب، مش مكتوب
+  // سعر البيع بيتحسب، مش مكتوب: تكلفة الفتح + الهامش + (الوحدات × تكلفة الوحدة وهامشها).
+  const unitsTotal = Number(formData.get("units") ?? 0) * (Math.round(Number(formData.get("unitCost") ?? 0)) + Math.round(Number(formData.get("unitMargin") ?? 0))) * 100;
+  const price = cost + margin + (Number.isFinite(unitsTotal) ? unitsTotal : 0);
   const months = Number(formData.get("months") ?? 0);
   const gb = Number(formData.get("gb") ?? 0);
   const messages = Number(formData.get("messages") ?? 0);
@@ -24,6 +26,11 @@ export async function saveStoragePlanAction(formData: FormData) {
   const featureKey = String(formData.get("featureKey") ?? "") || null;
   const iconKey = String(formData.get("iconKey") ?? "") || null;
   const colorKey = String(formData.get("colorKey") ?? "") || null;
+  // ميزة الرسايل: تكلفة الوحدة + هامش الوحدة + عدد الوحدات + صلاحية الرصيد بالأيام.
+  const unitCost = Math.round(Number(formData.get("unitCost") ?? 0)) * 100;
+  const unitMargin = Math.round(Number(formData.get("unitMargin") ?? 0)) * 100;
+  const units = Number(formData.get("units") ?? 0);
+  const validityDays = Number(formData.get("validityDays") ?? 0);
   // خطة من غير اسم أو من غير مساحة (وخطة تشغيل من غير مدة) مابتنحفظش.
   // الميزة الإضافية مساحتها صفر بطبيعتها، فشرطها إن ليها ميزة محددة أو وحدات رسايل.
   if (!name.trim()) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("اكتب اسم الخطة"));
@@ -31,14 +38,14 @@ export async function saveStoragePlanAction(formData: FormData) {
   if (kind === "feature" && !featureKey && !messages) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("الميزة الإضافية لازم يكون لها ميزة محددة أو عدد وحدات"));
   if (kind === "storage" && gb <= 0) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("المساحة لازم أكبر من صفر"));
   if (planId) {
-    run(`UPDATE plans SET name_ar = ?, price_cents = ?, cost_cents = ?, margin_cents = ?, months = ?, storage_gb = ?, whatsapp_messages = ?, domain_included = ?, name_included = ?, plan_kind = ?, feature_key = ?, icon_key = ?, color_key = ? WHERE id = ?`,
-      name, price, cost, margin, months, gb, messages, domain, customName, kind, featureKey, iconKey, colorKey, planId);
+    run(`UPDATE plans SET name_ar = ?, price_cents = ?, cost_cents = ?, margin_cents = ?, months = ?, storage_gb = ?, whatsapp_messages = ?, domain_included = ?, name_included = ?, plan_kind = ?, feature_key = ?, icon_key = ?, color_key = ?, unit_cost_cents = ?, unit_margin_cents = ?, units_included = ?, validity_days = ? WHERE id = ?`,
+      name, price, cost, margin, months, gb, messages, domain, customName, kind, featureKey, iconKey, colorKey, unitCost, unitMargin, units, validityDays, planId);
     audit(user.id, "storage_plan.update", "plan", planId, { name });
   } else {
     const newId = id("pln");
-    run(`INSERT INTO plans (id, name_ar, price_cents, cost_cents, margin_cents, duration_days, course_limit, student_limit, is_active, position, note, discount_pct, plan_kind, feature_key, icon_key, color_key, months, storage_gb, whatsapp_messages, domain_included, name_included)
-         VALUES (?,?,?,?,?,?,NULL,NULL,1,0,NULL,0,?,?,?,?,?,?,?,?,?)`,
-      newId, name, price, cost, margin, months * 30, kind, featureKey, iconKey, colorKey, months, gb, messages, domain, customName);
+    run(`INSERT INTO plans (id, name_ar, price_cents, cost_cents, margin_cents, duration_days, course_limit, student_limit, is_active, position, note, discount_pct, plan_kind, feature_key, icon_key, color_key, months, storage_gb, whatsapp_messages, domain_included, name_included, unit_cost_cents, unit_margin_cents, units_included, validity_days, created_at, updated_at)
+         VALUES (?,?,?,?,?,?,NULL,NULL,1,0,NULL,0,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      newId, name, price, cost, margin, months * 30, kind, featureKey, iconKey, colorKey, months, gb, messages, domain, customName, unitCost, unitMargin, units, validityDays, nowIso(), nowIso());
     audit(user.id, "storage_plan.create", "plan", newId, { name });
   }
   revalidatePath("/app/admin/subscriptions");

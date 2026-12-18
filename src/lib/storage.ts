@@ -47,23 +47,33 @@ export const ICON_KEYS = ["storage", "domain", "search", "theme", "whatsapp", "v
 export const COLOR_KEYS = ["primary", "accent", "info", "warn", "danger"] as const;
 /** تسميات عربية للأيقونات والألوان — القيمة الداخلية إنجليزي وممنوع تظهر للمستخدم. */
 export const ICON_LABELS: Record<string, string> = {
-  storage: "تخزين", domain: "بحث", search: "عدسة بحث", theme: "تصميم", whatsapp: "واتساب", verify: "توثيق",
+  storage: "تخزين", domain: "بحث", search: "عدسة بحث", theme: "تصميم", whatsapp: "واتساب", verify: "توثيق", sms: "رسالة SMS",
 };
 export const COLOR_LABELS: Record<string, string> = {
   primary: "بنفسجي", accent: "برتقالي", info: "أزرق", warn: "أصفر", danger: "أحمر",
 };
-export const FEATURE_KEYS = ["verify", "domain", "name", "theme", "whatsapp"] as const;
+export const FEATURE_KEYS = ["verify", "domain", "name", "theme", "whatsapp", "sms"] as const;
 export const FEATURE_HINTS: Record<string, string> = {
   verify: "علامة توثيق تظهر على صفحتك للطلاب",
   domain: "اسم مستخدم إنجليزي وكلمات عربي تخليك تظهر الأول في البحث، وتوصل لك بالاسم لوحده.",
   name: "بيتحفظ اسمك وكلماتك اللي طلبتها، وتقدر تعدّلها وقت ما تحب من صفحة مساحة التخزين.",
   theme: "سمات تصميم إضافية لصفحة كورسك",
   whatsapp: "رسايل واتساب لطلابك من المنصة",
+  sms: "رسايل SMS بتوصل للطالب حتى من غير إنترنت أو واتساب.",
 };
 export const FEATURE_LABELS: Record<string, string> = {
   verify: "توثيق الحساب", domain: "أولوية الظهور في البحث", name: "اسم مخصص يظهر في البحث",
-  theme: "سمات التصميم", whatsapp: "رسايل واتساب",
+  theme: "سمات التصميم", whatsapp: "باقة رسايل واتساب", sms: "باقة رسايل SMS",
 };
+
+/** وصف عربي مختصر لأي ميزة رسايل (واتساب أو SMS): الوحدات وصلاحيتها. */
+export function unitsSummary(plan: { units_included?: number; validity_days?: number }) {
+  const units = Number(plan.units_included ?? 0);
+  const days = Number(plan.validity_days ?? 0);
+  if (!units) return null;
+  const unitText = countN(units, "unit");
+  return days > 0 ? `${unitText} · صلاحية ${countN(days, "day")}` : `${unitText} · بدون تاريخ انتهاء`;
+}
 
 export function listStoragePlans(onlyActive = true): StoragePlan[] {
   try {
@@ -321,7 +331,8 @@ export function teachersStorageOverview() {
               (SELECT COALESCE(SUM(c.amount_cents),0) FROM teacher_charges c WHERE c.teacher_user_id = u.id AND c.status='unpaid') AS due_cents,
               (SELECT c.title FROM teacher_charges c WHERE c.teacher_user_id = u.id AND c.status='unpaid' ORDER BY COALESCE(c.due_at, c.created_at) LIMIT 1) AS due_title,
               (SELECT COALESCE(c.due_at, c.created_at) FROM teacher_charges c WHERE c.teacher_user_id = u.id AND c.status='unpaid' ORDER BY COALESCE(c.due_at, c.created_at) LIMIT 1) AS due_at,
-              (SELECT COUNT(*) FROM teacher_charges c WHERE c.teacher_user_id = u.id AND c.status='unpaid') AS due_count
+              (SELECT COUNT(*) FROM teacher_charges c WHERE c.teacher_user_id = u.id AND c.status='unpaid') AS due_count,
+              (SELECT 1 FROM teacher_charges c WHERE c.teacher_user_id = u.id AND c.status='unpaid' AND c.kind='storage' LIMIT 1) AS has_unpaid_storage
          FROM users u
          JOIN user_roles r ON r.user_id = u.id AND r.role = 'teacher'
          LEFT JOIN teacher_storage s ON s.teacher_user_id = u.id AND s.status = 'active'

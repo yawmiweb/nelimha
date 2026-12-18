@@ -183,6 +183,7 @@ export const COUNTED = {
   homework: { one: "واجب", two: "واجبان", few: "واجبات", many: "واجبًا", unitOne: "واجب واحد" },
   second: { one: "ثانية", two: "ثانيتان", few: "ثواني", many: "ثانية", unitOne: "ثانية واحدة" },
   link: { one: "طلب ربط", two: "طلبا ربط", few: "طلبات ربط", many: "طلب ربط", unitOne: "طلب ربط واحد", unitTwo: "طلبا ربط" },
+  unit: { one: "وحدة", two: "وحدتان", few: "وحدات", many: "وحدة", unitOne: "وحدة واحدة" },
 } as const satisfies Record<string, CountForms>;
 
 /**

@@ -4,7 +4,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { requireRoles } from "@/lib/access";
 import { ar, fmtDate, poundsText } from "@/lib/format";
-import { COLOR_KEYS, COLOR_LABELS, FEATURE_KEYS, FEATURE_LABELS, ICON_KEYS, ICON_LABELS, PAYMENT_MODES, gbText, listStoragePlans, paymentMode, pendingStorageRequests, poolStats, providerLinks, teachersStorageOverview } from "@/lib/storage";
+import { COLOR_KEYS, COLOR_LABELS, FEATURE_KEYS, FEATURE_LABELS, ICON_KEYS, ICON_LABELS, PAYMENT_MODES, unitsSummary, gbText, listStoragePlans, paymentMode, pendingStorageRequests, poolStats, providerLinks, teachersStorageOverview } from "@/lib/storage";
 import { decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePlanCoverAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction } from "./actions";
 
 function egp(cents: number) {
@@ -127,6 +127,13 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
               </select>
             </label>
           </div>
+          <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
+            <label className="field"><span className="label">تكلفة الوحدة (ج.م)</span><ArabicNumberInput name="unitCost" defaultValue="0" /></label>
+            <label className="field"><span className="label">هامش الوحدة (ج.م)</span><ArabicNumberInput name="unitMargin" defaultValue="0" /></label>
+            <label className="field"><span className="label">عدد الوحدات</span><ArabicNumberInput name="units" defaultValue="0" /></label>
+            <label className="field"><span className="label">صلاحية الرصيد (أيام)</span><ArabicNumberInput name="validityDays" defaultValue="0" /></label>
+          </div>
+          <p className="xs muted" style={{ margin: 0 }}>تكلفة الفتح والهامش فوق بيخصوا الباقة نفسها؛ وتكلفة الوحدة وهامشها وعدد الوحدات بيخصوا الرسايل (واتساب أو SMS).</p>
           <div className="form-grid" style={{ gridTemplateColumns: "1fr auto", alignItems: "end" }}>
             <div className="field">
               <span className="label">إضافات</span>
@@ -183,6 +190,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                 {p.domain_included ? <><span className="sep">·</span><span className="nowrap">أولوية الظهور في البحث</span></> : null}
                 {p.name_included ? <><span className="sep">·</span><span className="nowrap">اسم مستخدم وكلمات بحث</span></> : null}
                 {p.whatsapp_messages ? <><span className="sep">·</span><span className="nowrap">{ar(p.whatsapp_messages)} رسالة واتساب</span></> : null}
+                {unitsSummary(p) ? <><span className="sep">·</span><span className="nowrap">{unitsSummary(p)}</span></> : null}
               </div>
               <div className="xs muted spec-line">
                 <span className="nowrap">التكلفة {egp(p.cost_cents ?? 0)}</span>
@@ -235,12 +243,12 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
           {teachers.length === 0 ? <p className="small muted">مفيش مدرسين.</p> : teachers.map((t: any) => (
             <div key={t.id} className="teacher-row" style={{ padding: "10px 12px" }}>
               <span className="small strong">{t.full_name}</span>
-              <span className="small">{t.plan_name ?? "مفيش خطة فعّالة"}</span>
+              <span className="small">{t.plan_name ?? (t.has_unpaid_storage ? "اشتراك مستني دفع" : "مفيش خطة")}</span>
               <span className="small nowrap">
                 {Number(t.used_bytes ?? 0) > 0 ? gbText(Number(t.used_bytes ?? 0)) : "مفيش ملفات"}
                 {t.quota_bytes ? ` من ${gbText(Number(t.quota_bytes))}` : ""}
               </span>
-              <span className="small">{t.ends_at ? fmtDate(t.ends_at) : "مفيش"}</span>
+              <span className="small">{t.ends_at ? fmtDate(t.ends_at) : (t.has_unpaid_storage ? "لسه مفعّلش" : "مفيش")}</span>
               <span className="small nowrap">{Number(t.due_cents ?? 0) > 0 ? egp(Number(t.due_cents)) : "مفيش"}</span>
               <span className="small reason-cell">
                 {Number(t.due_cents ?? 0) > 0 ? (
