@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
 
 /** زرار المفضلة: بيحفظ الكورس في حساب الطالب ويرجع الحالة من السيرفر. */
 export function FavoriteButton({ courseId, initial }: { courseId: string; initial: boolean }) {
   const [on, setOn] = useState(initial);
+  const router = useRouter();
   const [pending, start] = useTransition();
   const [err, setErr] = useState("");
   const toggle = () => {
@@ -19,6 +21,8 @@ export function FavoriteButton({ courseId, initial }: { courseId: string; initia
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { setErr(data.error ?? "تعذر الحفظ"); return; }
       setOn(!!data.added);
+      // الصفحة اللي بتعرض القايمة (المفضلة) لازم تعيد القراءة من السيرفر.
+      router.refresh();
     });
   };
   return (
