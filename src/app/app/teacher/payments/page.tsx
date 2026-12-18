@@ -25,14 +25,14 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
           <div className="card-head"><h3>الطرق الحالية</h3><span className="xs muted">{pl(methods.length, "طريقة واحدة", "طريقتان", "طرق")}</span></div>
           <div className="card-body stack gap-8">
             {methods.length === 0 ? <p className="small muted">لا طرق دفع. أضف واحدة ليتمكن الطلاب من الاشتراك.</p> : methods.map((m) => (
-              <div key={m.id} className="soft-panel row between gap-8">
+              <div key={m.id} className="soft-panel row between gap-8 pm-row">
                 <span>
                   <div className="small strong">{m.label}</div>
                   <div className="xs muted">{m.instructions}</div>
                   {m.account_value ? <div style={{ marginTop: 4 }}><Copyable value={m.account_value} /></div> : null}
                 </span>
                 <span className="row gap-6">
-                  <StatusBadge value={m.is_active ? "active" : "closed"} text={m.is_active ? "مفعّلة" : "موقوفة"} />
+                  <StatusBadge value={m.is_active ? "active" : "closed"} text={m.is_active ? "شغّالة" : "موقوفة"} />
                   <form action={togglePaymentMethodAction}>
                     <input type="hidden" name="pmId" value={m.id} />
                     <SubmitButton className="btn btn-ghost btn-sm">{m.is_active ? "إيقاف" : "تفعيل"}</SubmitButton>

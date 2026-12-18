@@ -3245,3 +3245,10 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   .avatar-row > button[type="submit"] { grid-column: 2; justify-self: start; }
   .avatar-row .avatar-hint { grid-column: 1 / -1; }
 }
+
+/* صف طريقة الدفع على الموبايل: النص بعرض الكارت عشان الهاندل يبان كامل، والزرار تحته */
+@media (max-width: 640px) {
+  .pm-row { flex-direction: column; align-items: stretch; }
+  .pm-row .copyable > span { overflow: visible; text-overflow: clip; }
+  .pm-row > span:last-child { justify-content: flex-start; }
+}
