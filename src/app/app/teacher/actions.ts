@@ -801,8 +801,17 @@ export async function saveProfileAction(formData: FormData) {
   upsert("telegram", "جروب التليجرام", String(formData.get("telegram") ?? ""));
   upsert("hours", "مواعيد الدعم", String(formData.get("hours") ?? ""));
   upsert("rules", "قواعد التواصل", String(formData.get("rules") ?? ""));
-  upsert("group_whatsapp", "جروب واتساب", String(formData.get("groupWhatsapp") ?? "").trim().slice(0, 300));
-  upsert("group_telegram", "جروب تليجرام", String(formData.get("groupTelegram") ?? "").trim().slice(0, 300));
+  const groupWa = String(formData.get("groupWhatsapp") ?? "").trim().slice(0, 300);
+  const groupTg = String(formData.get("groupTelegram") ?? "").trim().slice(0, 300);
+  upsert("group_whatsapp", "جروب واتساب", groupWa);
+  upsert("group_telegram", "جروب تليجرام", groupTg);
+  // مسح الرابط لازم يمسحه فعلًا: لو الخانة اتفضّت، بنشيل صف الجروب بالظبط.
+  const clearGroup = (kind: string) => {
+    const existing = channels.find((c) => c.kind === kind);
+    if (existing) run(`DELETE FROM teacher_support_channels WHERE id = ?`, existing.id);
+  };
+  if (!groupWa) clearGroup("group_whatsapp");
+  if (!groupTg) clearGroup("group_telegram");
   revalidatePath("/app/teacher/profile");
   redirect("/app/teacher/profile?saved=1");
 }
