@@ -608,10 +608,11 @@ export async function saveAnswerKeyAction(formData: FormData) {
   const explanation = String(formData.get("explanation") ?? "");
   const stem = String(formData.get("stem") ?? "").trim();
   if (key) setCorrectKey(questionId, key, user.id, "تعديل مفتاح الإجابة");
-  run(`UPDATE assessment_questions SET points = ?, explanation = ?, requires_manual = ?, stem_text = ? WHERE id = ?`,
-    points, explanation || null, key === "manual" ? 1 : 0, stem || null, questionId);
+  const wrote = run(`UPDATE assessment_questions SET points = ?, explanation = ?, requires_manual = ?, stem_text = ? WHERE id = ?`,
+    points, explanation || null, key === "manual" ? 1 : 0, stem || null, questionId).changes;
   revalidatePath(`/app/teacher/assessments/${assessmentId}`);
-  redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
+  // «اتحفظ» بتظهر بعدد الصفوف اللي اتغيّرت فعلاً، مش لمجرد إن الفورم اتبعت.
+  redirect(`/app/teacher/assessments/${assessmentId}?saved=${wrote > 0 ? 1 : 0}`);
 }
 
 export async function saveAssessmentSettingsAction(formData: FormData) {

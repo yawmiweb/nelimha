@@ -358,12 +358,24 @@ export function batch<T = any>(queries: { sql: string; params?: any[] }[]): T[][
 }
 
 export function run(sql: string, ...params: any[]) {
-  if (!REMOTE) return localDb().prepare(sql).run(...params);
+  if (!REMOTE) {
+    const r = localDb().prepare(sql).run(...params);
+    if (/^\s*update/i.test(sql) && (r.changes ?? 0) === 0) {
+      console.warn("[db] تحديث مالوش أثر — مفيش صف مطابق:", sql.replace(/\s+/g, " ").slice(0, 120));
+    }
+    return r;
+  }
   ready();
   readCache.clear();
   const res = pipeline([{ sql, params }])[0];
+  const changes = res?.affected_row_count ?? 0;
+  // تحديث مالوش أثر = غالبًا الصف مش موجود أو الشرط غلط. بنسمعه في اللوج
+  // بدل ما الشاشة تقول «اتحفظ» على حاجة ماتحفظتش.
+  if (/^\s*update/i.test(sql) && changes === 0) {
+    console.warn("[db] تحديث مالوش أثر — مفيش صف مطابق:", sql.replace(/\s+/g, " ").slice(0, 120));
+  }
   return {
-    changes: res?.affected_row_count ?? 0,
+    changes,
     lastInsertRowid: res?.last_insert_rowid ? Number(res.last_insert_rowid) : undefined,
   };
 }

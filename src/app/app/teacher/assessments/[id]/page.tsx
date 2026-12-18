@@ -55,7 +55,11 @@ export default async function AssessmentEditor({ params, searchParams }: { param
         }
       />
       {sp.published ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم نشر التقييم. الطلاب يمكنهم الحل الآن.</Alert></div> : null}
-      {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ.</Alert></div> : null}
+      {sp.saved === "0" ? (
+        <div style={{ marginBottom: 14 }}><Alert tone="warn">مفيش تغيير اتحفظ — راجع البيانات وجرّب تاني.</Alert></div>
+      ) : sp.saved ? (
+        <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ.</Alert></div>
+      ) : null}
       {sp.skipped ? (
         <div style={{ marginBottom: 14 }}>
           <Alert tone="warn">
