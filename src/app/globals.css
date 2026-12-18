@@ -3423,5 +3423,5 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 h1, .page-title, .hero-title, .big-title { font-family: var(--font-display); }
 
 /* v56 — أي زر submit جوه فورم يبقى بعرض محتواه وفي آخر الفورم، مش واخد الكارت كله */
-.form-grid > .btn, .form-grid-2 > .btn, .form-grid-3 > .btn,
-.form-grid > button[type="submit"], .form-grid-2 > button[type="submit"] { justify-self: end; width: auto; min-width: 0; }
+.form-grid > .btn, .form-grid-1 > .btn, .form-grid-2 > .btn, .form-grid-3 > .btn,
+.form-grid > button[type="submit"], .form-grid-1 > button[type="submit"], .form-grid-2 > button[type="submit"], .form-grid-3 > button[type="submit"] { justify-self: end; width: auto; min-width: 0; }
