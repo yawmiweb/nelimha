@@ -3,8 +3,8 @@
  * ويطلع أحداث (يفتح / آخر موعد) — من غير أي مكتبة خارجية.
  */
 import { all } from "./db";
-
 import { parseSettings } from "./assessment";
+import { allDayKey } from "./tz";
 
 export type ReleaseEvent = {
   id: string; title: string; courseTitle: string; at: string; href: string; kind: "lecture" | "event";
