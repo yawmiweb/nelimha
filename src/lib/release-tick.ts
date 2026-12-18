@@ -13,9 +13,6 @@ import { sharesProgress } from "./student";
 
 export type TickResult = { notified: number; skipped: number; lectures: number; error?: string };
 
-/** نافذة السماح: المحاضرة اللي نزلت في آخر 12 ساعة بتتعمل لها إشعار لو لسه مااتعملش. */
-const WINDOW_MS = 12 * 60 * 60 * 1000;
-
 export function runReleaseTick(nowMs = Date.now()): TickResult {
   const out: TickResult = { notified: 0, skipped: 0, lectures: 0 };
   try {
@@ -29,7 +26,10 @@ export function runReleaseTick(nowMs = Date.now()): TickResult {
       lectures.forEach((lecture, index) => {
         const rel = releaseAtFor(course, lecture.id, index + 1);
         const when = rel.at ? parseWhen(rel.at) : null;
-        if (!when || when.at > nowMs || when.at < nowMs - WINDOW_MS) return;
+        // أي محاضرة موعدها عدّى ولسه مااتعملهاش إشعار بتتعمل مرة واحدة — حتى لو الـtick
+        // كان واقف ساعة أو يوم. التكرار بيمنعه قيد unique في release_notifications،
+        // ومفيش نافذة زمنية بترمي اللي فات.
+        if (!when || when.at > nowMs) return;
         out.lectures++;
         const students = all<any>(
           `SELECT student_user_id AS uid FROM enrollments WHERE course_id = ? AND status = 'active'`, course.id
