@@ -22,7 +22,7 @@ export async function PublicHeader() {
         <div className="row gap-8" style={{ marginInlineStart: "auto" }}>
           <HeaderDate />
           {user ? (
-            <Link href="/app" className="btn btn-primary btn-sm"><span className="hide-mobile">{kashida("الدخول إلى")} </span>{kashida("حسابي")}</Link>
+            <Link href="/app" className="btn btn-primary btn-sm">{kashida("حسابي")}</Link>
           ) : (
             <>
               <Link href="/login" className="btn btn-ghost btn-sm">{kashida("دخول")}</Link>
@@ -35,7 +35,8 @@ export async function PublicHeader() {
   );
 }
 
-export function PublicFooter() {
+export async function PublicFooter() {
+  const user = await getSessionUser();
   return (
     <footer className="site-footer">
       <div className="container row between wrap gap-16">
@@ -47,7 +48,7 @@ export function PublicFooter() {
           <Link href="/courses">{kashida("الكورسات")}</Link>
           <Link href="/teachers">{kashida("المدرسون")}</Link>
           <Link href="/help">{kashida("مركز المساعدة")}</Link>
-          <Link href="/login">{kashida("تسجيل الدخول")}</Link>
+          <Link href={user ? "/app" : "/login"}>{kashida(user ? "حسابي" : "تسجيل الدخول")}</Link>
         </div>
         <p className="xs" style={{ maxWidth: 420 }}>نسخة تجريبية للعرض — البيانات تعليمية تجريبية وليست بيانات أشخاص حقيقيين. الدفع يدوي عبر طرق الدفع التي يحددها المدرس.</p>
       </div>

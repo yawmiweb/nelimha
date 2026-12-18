@@ -31,7 +31,7 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
 
   return (
     <div className="page">
-      <PageHead title="المحفظة" sub="تشحن رصيدك، وتشتري الكورس على طول من غير انتظار موافقة." />
+      <PageHead title="المحفظة" sub="رصيدك، وطلبات الشحن اللي مستنية التأكيد، وطلبات اشتراكك." />
       <div style={{ marginBottom: 16 }}>
         {methods.length === 0
           ? <PlatformCover variant="wallet" compact title="محفظتك" line="الشحن بيتظبط مع الدعم، واشتراك الكورس شغال عادي" cta="اطلب طريقة شحن" href="/app/support" />
@@ -87,7 +87,7 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
       )}
 
       <div id="topup" className="card card-pad" style={{ marginBottom: 14, scrollMarginTop: 90 }}>
-        <div className="card-head"><h3>اشحن المحفظة</h3><Wallet size={16} color="var(--accent)" /></div>
+        <div className="card-head"><h3>طرق الشحن</h3><Wallet size={16} color="var(--accent)" /></div>
         {methods.length === 0 ? (
           <>
             <Alert tone="warn">مفيش طرق شحن متاحة دلوقتي. افتح تذكرة دعم وإحنا نرتب معاك الشحن.</Alert>
