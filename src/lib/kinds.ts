@@ -13,6 +13,10 @@ export const KIND_NAMES: Record<string, string> = {
   link: "رابط",
   announcement: "إعلان",
   folder: "مجلد",
+  unit: "وحدة",
+  assignment: "واجب",
+  exam: "امتحان",
+  file: "ملف",
   text: "نص",
 };
 

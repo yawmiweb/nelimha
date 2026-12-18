@@ -66,6 +66,29 @@ export default async function StudentSearch({ searchParams }: { searchParams: Pr
       seen.add(key);
       hits.push({ key, title: r.title, label: kindLabel(r.type, r.assessment_kind), courseTitle: r.course_title, href });
     }
+    // شجرة المحتوى الجديدة: عناصرها بتفتح العنصر الحقيقي عن طريق legacy_id أو التقييم.
+    const nodes = all<any>(
+      `SELECT n.id, n.title, n.kind, n.legacy_type, n.legacy_id, n.assessment_id, n.course_id, c.title AS course_title
+         FROM content_nodes n
+         JOIN courses c ON c.id = n.course_id
+         JOIN enrollments e ON e.course_id = c.id AND e.student_user_id = ? AND e.status = 'active'
+        WHERE n.is_published = 1`, user.id
+    );
+    for (const n of nodes) {
+      if (!norm(n.title).includes(needle)) continue;
+      let href: string;
+      if (n.assessment_id) href = `/app/student/assessments/${n.assessment_id}`;
+      else if (n.legacy_id && n.legacy_type && n.legacy_type !== "lecture" && n.legacy_type !== "section" && n.legacy_type !== "unit") href = `/app/student/items/${n.legacy_id}`;
+      else if (n.legacy_id && n.legacy_type === "lecture") href = `/app/student/lectures/${n.legacy_id}`;
+      else href = `/app/student/courses/${n.course_id}`;
+      const key = `${n.title}|${href}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const type = n.legacy_type === "lecture" || n.legacy_type === "section" || n.legacy_type === "unit"
+        ? n.legacy_type
+        : n.kind;
+      hits.push({ key, title: n.title, label: kindLabel(type, n.assessment_id ? (n.kind === "exam" ? "exam" : "homework") : null), courseTitle: n.course_title, href });
+    }
     hits = hits.slice(0, 60);
   }
 
