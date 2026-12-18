@@ -165,7 +165,7 @@ export async function renameSectionAction(formData: FormData) {
   const row = await sectionForEdit(sectionId);
   const title = String(formData.get("title") ?? "").trim();
   if (!title) redirect(`/app/teacher/lectures/${row.lecture_id}?error=${encodeURIComponent("اكتب اسم القسم")}`);
-  run(`UPDATE lecture_sections SET title = ? WHERE id = ?`, title, sectionId);
+  const wrote = run(`UPDATE lecture_sections SET title = ? WHERE id = ?`, title, sectionId).changes;
   touchLecture(row.lecture_id);
   revalidatePath(`/app/teacher/lectures/${row.lecture_id}`);
   redirect(`/app/teacher/lectures/${row.lecture_id}?saved=1`);
@@ -322,10 +322,10 @@ export async function toggleItemGateAction(formData: FormData) {
   const unit = get<any>(`SELECT * FROM course_units WHERE id = ?`, lecture?.unit_id);
   const course = courseOrThrow(String(unit?.course_id ?? ""));
   assertCourseManager(user, course, "content");
-  run(`UPDATE lecture_nodes SET unlocks_next = ? WHERE lecture_id = ? AND content_item_id = ?`, next, lecture.id, itemId);
+  const wrote = run(`UPDATE lecture_nodes SET unlocks_next = ? WHERE lecture_id = ? AND content_item_id = ?`, next, lecture.id, itemId).changes;
   touchLecture(lecture.id);
   revalidatePath(`/app/teacher/lectures/${lecture.id}`);
-  redirect(`/app/teacher/lectures/${lecture.id}?saved=1`);
+  redirect(`/app/teacher/lectures/${lecture.id}?${savedParam(wrote)}`);
 }
 
 /* ---------- أجزاء الفيديو (النقط على شريط التقدم) ---------- */
@@ -375,10 +375,10 @@ export async function deleteChapterAction(formData: FormData) {
   const row = get<any>(`SELECT * FROM video_chapters WHERE id = ?`, chapterId);
   if (!row) throw new AppError("الجزء غير موجود", 404);
   const { lecture } = await chapterItem(String(row.content_item_id));
-  run(`DELETE FROM video_chapters WHERE id = ?`, chapterId);
+  const wrote = run(`DELETE FROM video_chapters WHERE id = ?`, chapterId).changes;
   touchLecture(lecture.id);
   revalidatePath(`/app/teacher/lectures/${lecture.id}`);
-  redirect(`/app/teacher/lectures/${lecture.id}?saved=1`);
+  redirect(`/app/teacher/lectures/${lecture.id}?${savedParam(wrote)}`);
 }
 
 export async function moveChapterAction(formData: FormData) {
