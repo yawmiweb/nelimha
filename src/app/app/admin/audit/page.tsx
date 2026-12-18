@@ -46,6 +46,9 @@ const ACTIONS: Record<string, string> = {
   "order.reject": "رفض طلب اشتراك",
   "order.approve": "تأكيد طلب اشتراك",
   "review.approve": "اعتماد حساب",
+  "verification.approved": "اعتماد حساب",
+  "verification.rejected": "رفض حساب",
+  "verification.needs_info": "طلب استكمال بيانات",
   "review.reject": "رفض حساب",
   "ticket.reply": "رد على تذكرة",
   "ticket.status": "تغيير حالة تذكرة",
@@ -186,7 +189,7 @@ export default async function AuditPage() {
               {approvals.map((a) => (
                 <tr key={a.id}>
                   <td className="xs muted" style={{ whiteSpace: "nowrap" }}>{fmtDateTime(a.created_at)}</td>
-                  <td className="small">{DECISION[a.action] ?? DECISION[a.request_status] ?? (a.action || a.request_status || "—")}</td>
+                  <td className="small">{DECISION[a.action] ?? DECISION[a.request_status] ?? (a.action || a.request_status || "غير مسجّل")}</td>
                   <td className="small" style={{ whiteSpace: "nowrap" }}>{a.target_name ?? "—"}</td>
                   <td className="small muted">{KIND[a.kind] ?? "—"}</td>
                   <td className="small" style={{ whiteSpace: "nowrap" }}>{a.actor_name ?? "النظام"}</td>
