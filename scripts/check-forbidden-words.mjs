@@ -35,6 +35,19 @@ for (const f of files) {
     }
   });
 }
+// input ملف خام لازم يكون مخفي بصريًا، وإلا المتصفح بيطبع «Choose File» إنجليزي.
+for (const f of files) {
+  const src = fs.readFileSync(f, "utf8");
+  const lines = src.split("\n");
+  lines.forEach((line, i) => {
+    if (!/type="file"/.test(line)) return;
+    const window = lines.slice(Math.max(0, i - 6), i + 7).join(" ");
+    if (!/sr-only|display: "none"|filepick-input/.test(window)) {
+      hits.push(`${f}:${i + 1} input ملف ظاهر من غير sr-only → ${line.trim().slice(0, 90)}`);
+    }
+  });
+}
+
 if (hits.length) {
   console.log("كلمة ممنوعة ظهرت في الواجهة:");
   for (const h of hits) console.log("  " + h);

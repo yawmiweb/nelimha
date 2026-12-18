@@ -101,7 +101,10 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
           </label>
           <label className="field">
             <span className="label"><Paperclip size={13} /> صورة (اختياري)</span>
-            <input className="input" type="file" name="attachments" accept="image/*" multiple />
+            <label className="btn btn-outline btn-block" style={{ cursor: "pointer" }}>
+              اختار صورة من جهازك
+              <input type="file" name="attachments" accept="image/*" multiple className="sr-only" />
+            </label>
           </label>
           <SubmitButton className="btn btn-primary">ابدأ المحادثة</SubmitButton>
         </form>

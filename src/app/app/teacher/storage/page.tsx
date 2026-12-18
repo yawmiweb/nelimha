@@ -121,11 +121,13 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
           <div className="card card-pad"><p className="small muted">الإدارة لسه ماضافتش خطط تخزين.</p></div>
         ) : plans.filter((p) => p.plan_kind !== "feature").map((p) => (
           <div key={p.id} className="card card-pad" style={{ display: "flex", flexDirection: "column", gap: 10, height: "100%" }}>
-            {p.cover_key ? (
-              <img src={`/api/files/${p.cover_key}`} alt={`غلاف ${p.name_ar}`} style={{ width: "100%", aspectRatio: "1 / 1", objectFit: "cover", borderRadius: 12 }} />
-            ) : null}
-            <div className="row between wrap gap-8">
-              <span className="strong">{p.name_ar}</span>
+            <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
+              <span className="row gap-8" style={{ alignItems: "center" }}>
+                {p.cover_key ? (
+                  <img src={`/api/files/${p.cover_key}`} alt={`غلاف ${p.name_ar}`} style={{ width: "var(--ctl-md)", height: "var(--ctl-md)", borderRadius: 10, objectFit: "cover", flex: "0 0 auto" }} />
+                ) : null}
+                <span className="strong">{p.name_ar}</span>
+              </span>
               <span className="badge badge-brand">{egp(p.price_cents)}</span>
             </div>
             <ul className="small" style={{ margin: 0, paddingInlineStart: 18, lineHeight: 1.9 }}>
