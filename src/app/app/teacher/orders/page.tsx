@@ -93,7 +93,7 @@ export default async function TeacherOrders({ searchParams }: { searchParams: Pr
                     <td className="small muted">{o.course_title}</td>
                     <td>{money(o.amount_cents)}</td>
                     <td><StatusBadge value={o.status} /></td>
-                    <td className="xs muted">{o.reviewed_at ? fmtDateTime(o.reviewed_at) : "—"}</td>
+                    <td className="xs muted">{o.reviewed_at ? fmtDateTime(o.reviewed_at) : o.status === "confirmed" ? "اتأكد" : o.status === "rejected" ? "مرفوض" : "مستني المراجعة"}</td>
                   </tr>
                 ))}
               </tbody>
