@@ -67,7 +67,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
                   <tr key={r.id}>
                     <td>{r.full_name}</td>
                     <td className="small muted">{REQ_KIND[r.kind] ?? "طلب"}</td>
-                    <td>{r.document_asset_id ? <a className="small" href={`/api/files/${r.document_asset_id}`} target="_blank" rel="noopener">عرض</a> : <span className="xs muted">—</span>}</td>
+                    <td>{r.document_asset_id ? <a className="small" href={`/api/files/${r.document_asset_id}`} target="_blank" rel="noopener">عرض</a> : <span className="xs muted">مفيش مستند</span>}</td>
                     <td><StatusBadge value={r.status} /></td>
                     <td className="small muted">{r.decision_note ?? "—"}</td>
                     <td className="xs muted">{r.decided_at ? fmtDateTime(r.decided_at) : "—"}</td>
