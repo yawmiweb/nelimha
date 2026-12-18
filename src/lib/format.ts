@@ -94,8 +94,17 @@ export function money(cents: number) {
 }
 
 /** مبلغ بالجنيه من رقم بالجنيه (مش سنتات) — نفس عزل money()، فالقراءة «190 ج.م» في أي اتجاه. */
+/** الرقم بصيغة واحدة في المنصة كلها: فاصل ألوف واحد، والسالب علامته شمال الرقم. */
+export function moneyText(pounds: number) {
+  const rounded = Math.round(pounds * 100) / 100;
+  const sign = rounded < 0 ? "-" : "";
+  const body = Math.abs(rounded).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  return `${sign}${body} ج.م`;
+}
+
 export function poundsText(pounds: number) {
-  return `\u2067${Math.round(pounds).toLocaleString("en-US")} ج.م\u2069`;
+  // \u2066 = LTR isolate: بيخلي العلامة والرقم والوحدة قطعة واحدة مايتبدلش ترتيبها في نص عربي.
+  return `\u2066${moneyText(pounds)}\u2069`;
 }
 
 /** «2026 / 2027» — ترتيب واحد للسنة الدراسية في كل مكان. */

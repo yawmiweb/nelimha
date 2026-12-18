@@ -61,6 +61,7 @@ export const ACTION_LABELS: Record<string, string> = {
   "provider_price.check": "فحص سعر مزود",
   "provider_price.apply": "تطبيق سعر أساس على خطة",
   "provider_price.fallback": "تسجيل سعر بديل لمزود",
+  "platform_expense.add": "تسجيل مصروف للمنصة",
   "storage_plan.cover": "رفع غلاف خطة",
   "storage_plan.cover_remove": "شيل غلاف خطة",
   "search_priority.approve": "اعتماد أولوية الظهور",

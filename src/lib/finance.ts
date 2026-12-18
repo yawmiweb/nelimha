@@ -46,7 +46,7 @@ export function teacherFinance(teacherUserId: string) {
     lines: [
       { label: "إيراد المبيعات المؤكدة", amount: revenue, why: `${countN(confirmed.length, "order")} متأكد على كورساتك` },
       { label: "عمولة المنصة على المبيعات", amount: -commission, why: `${countN(commissionRows.length, "charge")} عمولة اتسجلت وقت البيع` },
-      { label: "مصروفات اشتراكات وباقات", amount: -expenses, why: `${countN(expenseRows.length, "charge")} اشتراك تخزين أو باقة رسايل` },
+      { label: "مصروفات الاشتراكات والباقات", amount: -expenses, why: `${countN(expenseRows.length, "charge")} اشتراك تخزين أو باقة رسايل` },
     ],
     commissionRows, expenseRows, orders,
   };
@@ -67,10 +67,14 @@ export function platformFinance() {
     `SELECT mc.channel, mc.units_used, p.unit_cost_cents
        FROM message_credits mc LEFT JOIN plans p ON p.id = mc.plan_id`);
   const unitsCost = credits.reduce((a: number, r: any) => a + Number(r.units_used ?? 0) * Number(r.unit_cost_cents ?? 0), 0);
-  const cost = planCost + unitsCost;
+  // مصروفات مسجّلة يدويًا من فواتير المزودين الفعلية.
+  let manualExpenses: any[] = [];
+  try { manualExpenses = all<any>(`SELECT id, label, amount_cents, provider_key, spent_at, note FROM platform_expenses ORDER BY spent_at DESC`); } catch { manualExpenses = []; }
+  const manualCost = sum(manualExpenses);
+  const cost = planCost + unitsCost + manualCost;
 
   return {
-    revenue, commission, subscriptions, cost, planCost, unitsCost,
+    revenue, commission, subscriptions, cost, planCost, unitsCost, manualCost, manualExpenses,
     profit: revenue - cost,
     unpaidTotal: sum(charges.filter((c) => c.status === "unpaid")),
     lines: [
@@ -78,6 +82,7 @@ export function platformFinance() {
       { label: "اشتراكات وباقات المدرسين", amount: subscriptions, why: `${countN(charges.filter((c) => c.kind !== "commission").length, "charge")} اشتراك` },
       { label: "تكلفة الخطط المشتراة", amount: -planCost, why: `${countN(subs.length, "subscription")} معتمد، بتكلفة الخطة المحفوظة` },
       { label: "تكلفة وحدات الرسايل المستهلكة", amount: -unitsCost, why: `${countN(credits.length, "order")} رصيد، بالوحدات المستخدمة` },
+      { label: "مصروفات مسجّلة من الفواتير", amount: -manualCost, why: manualExpenses.length ? `${countN(manualExpenses.length, "charge")} مصروف اتسجل بتاريخه` : "مفيش مصروفات مسجلة لسه" },
     ],
   };
 }

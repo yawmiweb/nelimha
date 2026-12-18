@@ -92,6 +92,10 @@ function ensureColumns() {
   addColumn("teacher_charges", "warned_at", "TEXT");
   addColumn("teacher_charges", "blocked_at", "TEXT");
   addColumn("teacher_charges", "block_until", "TEXT");
+  // مصروفات المنصة الفعلية: بند لكل فاتورة/دفعة (استضافة، رسايل، أي حاجة) بتاريخ.
+  try { runSql(`CREATE TABLE IF NOT EXISTS platform_expenses (
+      id TEXT PRIMARY KEY, label TEXT NOT NULL, amount_cents INTEGER NOT NULL DEFAULT 0,
+      provider_key TEXT, spent_at TEXT NOT NULL, note TEXT, created_by TEXT, created_at TEXT NOT NULL)`); } catch {}
   // تسعير الأساس: سعر المزود الرسمي (أساس التكلفة) وتاريخ آخر تحديث + نتيجة آخر فحص.
   addColumn("plans", "base_price_cents", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "base_updated_at", "TEXT");

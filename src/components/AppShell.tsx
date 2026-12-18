@@ -76,10 +76,10 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { label: "التشغيل", items: [
           { href: "/app/teacher/orders", label: "طلبات الاشتراك", icon: "orders", count: orders },
           { href: "/app/teacher/storage", label: "مساحة التخزين", icon: "wallet" },
-          { href: "/app/teacher/finance", label: "أرباحي", icon: "payments" },
+          { href: "/app/teacher/finance", label: "أرباحي", icon: "receipts" },
           { href: "/app/teacher/payments", label: "طرق الدفع", icon: "payments" },
           { href: "/app/teacher/announcements", label: "الإعلانات", icon: "notifications" },
-          { href: "/app/teacher/wallet", label: "فلوسي", icon: "payments" },
+          { href: "/app/teacher/wallet", label: "فلوسي", icon: "orders" },
           { href: "/app/teacher/whatsapp", label: "واتساب", icon: "tickets" },
           ...(planAllows(user.id, "wa_campaigns") ? [{ href: "/app/teacher/whatsapp/send", label: "حملة إرسال", icon: "tickets" }] : []),
           { href: "/app/teacher/team", label: "الفريق والصلاحيات", icon: "team" },

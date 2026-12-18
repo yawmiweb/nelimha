@@ -59,6 +59,16 @@ for (const f of files) {
   });
 }
 
+// input تاريخ/وقت خام = المتصفح بيطبع mm/dd/yyyy إنجليزي.
+for (const f of files) {
+  const lines = fs.readFileSync(f, "utf8").split("\n");
+  lines.forEach((line, i) => {
+    if (/type="(date|datetime-local|time)"/.test(line) && !/^\s*(\/\/|\*)/.test(line)) {
+      hits.push(`${f}:${i + 1} input تاريخ خام من المتصفح → ${line.trim().slice(0, 90)}`);
+    }
+  });
+}
+
 if (hits.length) {
   console.log("كلمة ممنوعة ظهرت في الواجهة:");
   for (const h of hits) console.log("  " + h);

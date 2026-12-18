@@ -1,27 +1,68 @@
-import { PageHead, Price } from "@/components/ui";
+import { Alert, PageHead, Price } from "@/components/ui";
+import { ArabicNumberInput } from "@/components/ArabicNumberInput";
+import { SubmitButton } from "@/components/SubmitButton";
+import { fmtDate } from "@/lib/format";
+import { addExpenseAction } from "./actions";
+import { DateField } from "@/components/DateField";
 import { requireRoles } from "@/lib/access";
 import { platformFinance } from "@/lib/finance";
 
 export const metadata = { title: "أرباح المنصة | نِلِمّها" };
 
-export default async function AdminFinance() {
+export default async function AdminFinance({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
+  const sp = await searchParams;
   await requireRoles(["admin"], "/app/admin/finance");
   const f = platformFinance();
 
   return (
     <div className="page">
-      <PageHead title="أرباح المنصة ومصروفاتها" sub="الإيراد من العمولات والاشتراكات، والتكلفة من الخطط والوحدات — كل بند بمصدره" />
+      <PageHead title="أرباح المنصة ومصروفاتها" sub="الإيراد من العمولات والاشتراكات، والتكلفة من الخطط والوحدات والفواتير — كل بند بمصدره" />
+      {sp.saved ? <Alert tone="success">اتحفظ.</Alert> : null}
+      {sp.error ? <Alert tone="warn">{sp.error}</Alert> : null}
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
           <div className="soft-panel"><div className="xs muted">إيراد المنصة</div><div className="strong"><Price cents={f.revenue} /></div></div>
           <div className="soft-panel"><div className="xs muted">التكلفة</div><div className="strong"><Price cents={f.cost} /></div></div>
           <div className="soft-panel"><div className="xs muted">الربح</div><div className="strong"><Price cents={f.profit} /></div></div>
-          <div className="soft-panel"><div className="xs muted">مستحق لسه ماتحصلش</div><div className="strong"><Price cents={f.unpaidTotal} /></div></div>
+          <div className="soft-panel"><div className="xs muted">مستحق لسه ماتحصلش</div><div className="strong"><Price cents={f.unpaidTotal} /></div><div className="xs muted">من إجمالي <Price cents={f.revenue} />{f.unpaidTotal >= f.revenue ? " — يعني لسه ماتحصلش أي حاجة" : ""}</div></div>
         </div>
         <p className="xs muted" style={{ marginTop: 8 }}>
           الربح = إيراد المنصة (عمولات + اشتراكات) − التكلفة (تكلفة الخطط + تكلفة وحدات الرسايل المستهلكة). المستحق اللي لسه ماتحصلش جزء من الإيراد ومش متحصل نقدًا.
         </p>
+      </div>
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <span className="strong">تسجيل مصروف فعلي</span>
+        <p className="xs muted" style={{ marginTop: 6 }}>سجّل الفاتورة اللي دفعتها فعلاً (استضافة، رسايل، أي حاجة) بتاريخها — بتدخل في حساب الربح على طول.</p>
+        <form action={addExpenseAction} className="stack gap-10" style={{ marginTop: 10 }}>
+          <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
+            <label className="field"><span className="label">اسم المصروف</span><input className="input" name="label" placeholder="مثال: استضافة ديسمبر" required /></label>
+            <label className="field"><span className="label">المبلغ (ج.م)</span><ArabicNumberInput name="amount" defaultValue="0" /></label>
+            <div className="field"><span className="label">التاريخ</span><DateField name="spentAt" placeholder="اختار تاريخ المصروف" /></div>
+            <label className="field"><span className="label">المزود</span>
+              <select className="input" name="provider" defaultValue="">
+                <option value="">—</option>
+                <option value="hosting">الاستضافة</option>
+                <option value="whatsapp">واتساب</option>
+                <option value="sms">SMS</option>
+              </select>
+            </label>
+          </div>
+          <label className="field"><span className="label">ملاحظة (اختياري)</span><input className="input" name="note" placeholder="رقم الفاتورة أو أي تفصيل" /></label>
+          <div><SubmitButton className="btn btn-primary">سجّل المصروف</SubmitButton></div>
+        </form>
+        {f.manualExpenses.length ? (
+          <div className="stack gap-6" style={{ marginTop: 12 }}>
+            {f.manualExpenses.map((e: any) => (
+              <div key={e.id} className="row between wrap gap-8 soft-panel" style={{ padding: "8px 12px" }}>
+                <span className="small strong">{e.label}</span>
+                <span className="small nowrap"><Price cents={Number(e.amount_cents ?? 0)} /></span>
+                <span className="xs muted">{fmtDate(e.spent_at)}{e.note ? ` · ${e.note}` : ""}</span>
+              </div>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       <div className="card card-pad">

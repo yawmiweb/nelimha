@@ -1,3 +1,4 @@
+import { DateField } from "@/components/DateField";
 import { ANNOUNCEMENT_STYLES, FREQ_OPTIONS, ROLE_KEYS } from "@/lib/announcements";
 import { createAnnouncementAction, toggleAnnouncementAction, deleteAnnouncementAction } from "@/app/app/announcements/actions";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -115,8 +116,8 @@ export function AnnouncementComposer({
           </div>
 
           <div className="ann-dates">
-            <label className="field"><span className="label">يبدأ</span><input className="input" type="datetime-local" name="starts_at" /></label>
-            <label className="field"><span className="label">ينتهي</span><input className="input" type="datetime-local" name="ends_at" /></label>
+            <div className="field"><span className="label">يبدأ</span><DateField name="starts_at" withTime placeholder="اختار بداية الإعلان" /></div>
+            <div className="field"><span className="label">ينتهي</span><DateField name="ends_at" withTime placeholder="اختار نهاية الإعلان" /></div>
           </div>
 
           <SubmitButton className="btn btn-primary">نشر الإعلان</SubmitButton>

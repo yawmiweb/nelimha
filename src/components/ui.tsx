@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ar, num, badgeClass, label, fmtDateTime } from "@/lib/format";
+import { moneyText, ar, num, badgeClass, label, fmtDateTime } from "@/lib/format";
 import { Inbox } from "lucide-react";
 
 export function StatusBadge({ value, text }: { value?: string | null; text?: string }) {
@@ -96,10 +96,13 @@ export function DateText({ value, className = "" }: { value?: string | null; cla
   return <span className={className ? `${className} nowrap` : "nowrap"}>{fmtDateTime(value)}</span>;
 }
 
+/** المصدر الوحيد لعرض أي مبلغ: فاصل ألوف واحد، والسالب شمال الرقم، واتجاه معزول. */
 export function Price({ cents, strike, className = "" }: { cents: number; strike?: boolean; className?: string }) {
-  const pounds = cents / 100;
-  const shown = Number.isInteger(pounds) ? String(pounds) : pounds.toFixed(2);
-  return <span className={`price ${strike ? "price-strike" : ""} ${className}`.trim()}>{`\u2067${ar(shown)} ج.م\u2069`}</span>;
+  return (
+    <span dir="ltr" className={`price ${strike ? "price-strike" : ""} ${className}`.trim()}>
+      {moneyText(cents / 100)}
+    </span>
+  );
 }
 
 export function Money({ cents, free }: { cents: number; free?: boolean }) {
