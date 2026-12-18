@@ -97,21 +97,53 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
             <Link href={shift(1)} className="btn btn-ghost btn-sm" aria-label="التالي">التالي <ChevronLeft size={16} /></Link>
           </div>
 
-          <div className="cal-grid" style={{ display: "grid", gridTemplateColumns: view === "day" ? "1fr" : "repeat(7, minmax(0,1fr))", gap: 8 }}>
-            {view !== "day" ? DAY_NAMES.map((d) => <div key={d} className="xs muted" style={{ textAlign: "center" }}>{d}</div>) : null}
+          {view === "day" ? (
+            <div className="card">
+              <div className="row between wrap gap-8" style={{ marginBottom: 10 }}>
+                <span className="strong">{title}</span>
+                <span className="xs muted">{ar((byDay.get(dayKey(anchor)) ?? []).length)} بند</span>
+              </div>
+              {(byDay.get(dayKey(anchor)) ?? []).length === 0 ? (
+                <Empty title="اليوم ده فاضي" hint="مفيش نزول محاضرة ولا واجب ولا مناسبة في اليوم ده." icon={<CalendarDays size={20} />} />
+              ) : (
+                <div className="stack gap-6">
+                  {(byDay.get(dayKey(anchor)) ?? []).map(({ ev, when, at }, i) => {
+                    const href = (ev as any).href || (ev.kind === "event" ? "" : `/app/student/assessments/${ev.id}`);
+                    const d = new Date(at);
+                    const dateOnly = String(at).length === 10 || (d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0);
+                    const inner = (
+                      <>
+                        <span className={when === "آخر موعد" ? "badge badge-warn" : "badge"} style={{ fontSize: ".62rem" }}>{when}</span>
+                        <span className="strong">{ev.title}</span>
+                        {ev.courseTitle ? <span className="xs muted">{ev.courseTitle}</span> : null}
+                        {dateOnly ? null : <span className="xs muted">{d.toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" })}</span>}
+                      </>
+                    );
+                    return href ? (
+                      <Link key={`${ev.id}-${i}`} href={href} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>{inner}<ChevronLeft size={15} /></Link>
+                    ) : (
+                      <div key={`${ev.id}-${i}`} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>{inner}</div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          ) : (
+          <div className="cal-grid" style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0,1fr))", gap: 8 }}>
+            {DAY_NAMES.map((d) => <div key={d} className="xs muted" style={{ textAlign: "center" }}>{d}</div>)}
             {days.map((d) => {
               const key = dayKey(d);
               const list = byDay.get(key) ?? [];
               const outside = view === "month" && d.getMonth() !== anchor.getMonth();
               return (
-                <div key={key} className="soft-panel" style={{ padding: 8, minHeight: view === "day" ? 120 : 92, opacity: outside ? .45 : 1, border: key === todayKey ? "1px solid var(--primary)" : undefined }}>
+                <div key={key} className="soft-panel" style={{ padding: 8, minHeight: 92, opacity: outside ? .45 : 1, border: key === todayKey ? "1px solid var(--primary)" : undefined }}>
                   <div className="xs muted row between">
-                    <span>{ar(d.getDate())}</span>
+                    <Link href={`/app/student/calendar?view=day&d=${key}`} aria-label={`يوم ${ar(d.getDate())}`} style={{ color: "inherit" }}>{ar(d.getDate())}</Link>
                     {key === todayKey ? <span className="badge" style={{ fontSize: ".6rem" }}>النهارده</span> : null}
                   </div>
                   <div className="stack gap-4" style={{ marginTop: 4 }}>
                     {list.slice(0, 3).map(({ ev, when, at }, i) => (
-                      <Link key={`${ev.id}-${i}`} href={(ev as any).href ?? `/app/student/assessments/${ev.id}`} className="xs" style={{ display: "block", lineHeight: 1.5 }}>
+                      <Link key={`${ev.id}-${i}`} href={(ev as any).href || (ev.kind === "event" ? `/app/student/calendar?view=day&d=${key}` : `/app/student/assessments/${ev.id}`)} className="xs" style={{ display: "block", lineHeight: 1.5 }}>
                         <span className={when === "آخر موعد" ? "badge badge-warn" : "badge"} style={{ fontSize: ".6rem" }}>{when}</span>{" "}
                         {ev.title}
                         {(() => {
@@ -128,6 +160,7 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
               );
             })}
           </div>
+          )}
         </>
       )}
     </div>
