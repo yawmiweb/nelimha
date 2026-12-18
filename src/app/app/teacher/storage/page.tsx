@@ -2,7 +2,7 @@ import { Alert, PageHead } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { ar, fmtDate, poundsText } from "@/lib/format";
-import { FEATURE_LABELS, currentStorage, gbText, listStoragePlans, storagePercent, teacherDues, usageByCourse } from "@/lib/storage";
+import { FEATURE_HINTS, FEATURE_LABELS, currentStorage, freeAllowance, gbText, listStoragePlans, storagePercent, teacherDues, usageByCourse } from "@/lib/storage";
 import { requestStorageAction } from "./actions";
 
 function egp(cents: number) {
@@ -17,6 +17,8 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
   const current = currentStorage(user.id);
   const dues = teacherDues(user.id);
   const usage = usageByCourse(user.id);
+  const usedNow = usage.reduce((a: number, u: any) => a + Number(u.bytes ?? 0), 0);
+  const freeBytes = freeAllowance().gb * 1024 * 1024 * 1024;
   const pct = current ? storagePercent(current.quota_bytes, current.used_bytes) : 0;
 
   return (
@@ -33,14 +35,25 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
         </div>
         {current ? (
           <>
-            <div className="small" style={{ marginTop: 10 }}>المستخدم: {gbText(current.used_bytes)} من {gbText(current.quota_bytes)}</div>
+            <div className="form-grid" style={{ marginTop: 12, gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
+              <div className="soft-panel"><div className="xs muted">المستخدم</div><div className="strong">{gbText(current.used_bytes)}</div></div>
+              <div className="soft-panel"><div className="xs muted">المتاح</div><div className="strong">{gbText(current.quota_bytes)}</div></div>
+              <div className="soft-panel"><div className="xs muted">ينتهي</div><div className="strong">{current.ends_at ? fmtDate(current.ends_at) : "بدون نهاية"}</div></div>
+            </div>
             <div className={`meter${pct >= 90 ? " is-high" : ""}`} style={{ marginTop: 8 }}>
               <span style={{ width: `${pct}%` }} />
             </div>
             <div className="xs muted" style={{ marginTop: 6 }}>{ar(pct)}٪ مستخدم</div>
           </>
         ) : (
-          <p className="small muted" style={{ marginTop: 8 }}>مفيش اشتراك تخزين مفعّل. اختار خطة من تحت وابعت الطلب.</p>
+          <>
+            <div className="form-grid" style={{ marginTop: 12, gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
+              <div className="soft-panel"><div className="xs muted">المستخدم</div><div className="strong">{gbText(usedNow)}</div></div>
+              <div className="soft-panel"><div className="xs muted">المتاح (مجاني)</div><div className="strong">{gbText(freeBytes)}</div></div>
+              <div className="soft-panel"><div className="xs muted">الاشتراك</div><div className="strong">مفيش</div></div>
+            </div>
+            <p className="small muted" style={{ marginTop: 10 }}>اللي فاضل من مساحتك المجانية بيقل مع كل رفع. لما تخلص، اختار خطة من تحت وابعت الطلب.</p>
+          </>
         )}
         {dues?.due ? (
           <p className="small" style={{ marginTop: 8 }}>مستحق للمنصة: <span className="strong">{egp(Number(dues.due))}</span></p>
@@ -96,7 +109,8 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
                   <span className="strong">{p.name_ar}</span>
                   <span className="badge badge-brand">{egp(p.price_cents)}</span>
                 </div>
-                {p.feature_key ? <span className="xs muted">{FEATURE_LABELS[p.feature_key] ?? p.feature_key}</span> : null}
+                <span className="small">{FEATURE_LABELS[p.feature_key ?? ""] ?? p.name_ar}</span>
+                <span className="xs muted">{FEATURE_HINTS[p.feature_key ?? ""] ?? "ميزة إضافية على حسابك"}</span>
                 <form action={requestStorageAction} style={{ marginTop: "auto" }}>
                   <input type="hidden" name="planId" value={p.id} />
                   <input type="hidden" name="kind" value="new" />

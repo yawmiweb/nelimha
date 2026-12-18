@@ -42,7 +42,7 @@ export default async function AdminUsage({ searchParams }: { searchParams: Promi
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <span className="strong">رصيد مساحة المنصة</span>
-        <div className="form-grid" style={{ marginTop: 10 }}>
+        <div className="form-grid" style={{ marginTop: 10, gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
           <div className="soft-panel"><div className="xs muted">المشترى</div><div className="strong">{gbText(pool.totalBytes)}</div></div>
           <div className="soft-panel"><div className="xs muted">المخصص للمدرسين</div><div className="strong">{gbText(pool.allocated)}</div></div>
           <div className="soft-panel"><div className="xs muted">المستخدم فعليًا</div><div className="strong">{gbText(pool.used)}</div></div>

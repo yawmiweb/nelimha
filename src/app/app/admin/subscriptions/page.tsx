@@ -44,7 +44,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <span className="strong">خطة جديدة</span>
         <form action={saveStoragePlanAction} className="stack gap-12" style={{ marginTop: 10 }}>
-          <div className="form-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))" }}>
+          <div className="form-grid" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
             <label className="field"><span className="label">النوع</span>
               <select className="input" name="kind" defaultValue="storage">
                 <option value="storage">خطة تشغيل (مساحة + مدة)</option>
@@ -52,12 +52,14 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
               </select>
             </label>
             <label className="field"><span className="label">اسم الخطة</span><input className="input" name="name" required placeholder="مثال: تخزين أساسي" /></label>
-            <label className="field"><span className="label">سعر التكلفة (ج.م)</span><ArabicNumberInput name="cost" defaultValue="0" /></label>
-            <label className="field"><span className="label">هامش الربح (ج.م)</span><ArabicNumberInput name="margin" defaultValue="0" /></label>
             <label className="field"><span className="label">المدة (شهور)</span><ArabicNumberInput name="months" defaultValue="3" /></label>
           </div>
-          <div className="form-grid">
+          <div className="form-grid" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
             <label className="field"><span className="label">المساحة (جيجا)</span><ArabicNumberInput name="gb" defaultValue="100" /></label>
+            <label className="field"><span className="label">سعر التكلفة (ج.م)</span><ArabicNumberInput name="cost" defaultValue="0" /></label>
+            <label className="field"><span className="label">هامش الربح (ج.م)</span><ArabicNumberInput name="margin" defaultValue="0" /></label>
+          </div>
+          <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
             <label className="field"><span className="label">رسايل واتساب</span><ArabicNumberInput name="messages" defaultValue="0" /></label>
             <label className="field"><span className="label">الميزة</span>
               <select className="input" name="featureKey" defaultValue="">
@@ -75,6 +77,8 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                 {COLOR_KEYS.map((k) => <option key={k} value={k}>{k}</option>)}
               </select>
             </label>
+          </div>
+          <div className="form-grid" style={{ gridTemplateColumns: "1fr auto", alignItems: "end" }}>
             <div className="field">
               <span className="label">إضافات</span>
               <div className="row gap-12 wrap" style={{ minHeight: "var(--ctl-md)", alignItems: "center" }}>
@@ -82,8 +86,8 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                 <label className="row gap-8"><input className="checkbox" type="checkbox" name="nameinc" /><span className="small">اسم مخصص يظهر في البحث</span></label>
               </div>
             </div>
+            <SubmitButton className="btn btn-primary">إضافة الخطة</SubmitButton>
           </div>
-          <div className="row"><SubmitButton className="btn btn-primary">إضافة الخطة</SubmitButton></div>
         </form>
       </div>
 
