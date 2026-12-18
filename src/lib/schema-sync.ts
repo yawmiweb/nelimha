@@ -143,6 +143,16 @@ function ensureColumns() {
   addColumn("wa_connections", "phone_number_id", "TEXT");
   addColumn("wa_connections", "access_token_enc", "TEXT");
   addColumn("wa_connections", "access_token_last4", "TEXT");
+  runSql(`CREATE TABLE IF NOT EXISTS wa_scheduled (
+    id TEXT PRIMARY KEY,
+    teacher_user_id TEXT NOT NULL,
+    audience TEXT NOT NULL,
+    course_id TEXT,
+    body TEXT NOT NULL,
+    send_at TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_at TEXT NOT NULL
+  )`);
   // ميزات الرسائل: تكلفة الوحدة + هامش الوحدة + عدد الوحدات + صلاحية الرصيد
   addColumn("plans", "unit_cost_cents", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "unit_margin_cents", "INTEGER NOT NULL DEFAULT 0");

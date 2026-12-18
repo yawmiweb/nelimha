@@ -1,5 +1,5 @@
 /** قوائم المستلمين والقوالب الجاهزة لصفحة «الرسايل» عند المدرس. */
-import { all, get } from "./db";
+import { all, get, id, nowIso, run } from "./db";
 import { optinFor } from "./whatsapp-store";
 import { withFooter, type SupportContact } from "./send-channel";
 
@@ -92,4 +92,29 @@ export function teacherCourses(teacherUserId: string) {
 
 export function teacherPhone(teacherUserId: string) {
   return get<{ phone: string }>(`SELECT phone FROM users WHERE id = ?`, teacherUserId)?.phone ?? "";
+}
+
+export type ScheduledRow = { id: string; audience: string; course_id: string | null; body: string; send_at: string; status: string };
+
+/** جدولة إرسال: بتتحفظ، وبتظهر جاهزة أول ما ميعادها يجي على الصفحة. */
+export function createSchedule(teacherUserId: string, audience: string, courseId: string | null, body: string, sendAt: string) {
+  const scheduleId = id("wsnd");
+  run(`INSERT INTO wa_scheduled (id, teacher_user_id, audience, course_id, body, send_at, status, created_at) VALUES (?,?,?,?,?,?,'pending',?)`,
+    scheduleId, teacherUserId, audience, courseId, body, sendAt, nowIso());
+  return scheduleId;
+}
+
+export function listScheduled(teacherUserId: string) {
+  return all<ScheduledRow>(
+    `SELECT id, audience, course_id, body, send_at, status FROM wa_scheduled
+      WHERE teacher_user_id = ? AND status = 'pending' ORDER BY send_at LIMIT 50`, teacherUserId
+  );
+}
+
+export function cancelSchedule(teacherUserId: string, scheduleId: string) {
+  run(`UPDATE wa_scheduled SET status = 'cancelled' WHERE id = ? AND teacher_user_id = ?`, scheduleId, teacherUserId);
+}
+
+export function audienceLabel(key: string) {
+  return AUDIENCES.find((a) => a.key === key)?.label ?? key;
 }

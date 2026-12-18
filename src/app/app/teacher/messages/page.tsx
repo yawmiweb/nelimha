@@ -1,18 +1,19 @@
 import { Alert, PageHead } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
+import { DateField } from "@/components/DateField";
 import { requireRoles } from "@/lib/access";
 import { ar } from "@/lib/format";
 import { creditsSummary } from "@/lib/credits";
-import { AUDIENCES, MESSAGE_TEMPLATES, audienceFor, renderFor, teacherCourses, teacherSupport } from "@/lib/wa-outreach";
+import { AUDIENCES, MESSAGE_TEMPLATES, audienceFor, audienceLabel, listScheduled, renderFor, teacherCourses, teacherSupport } from "@/lib/wa-outreach";
 import { sendMode, outgoingUrl } from "@/lib/send-channel";
-import { markMessageSentAction } from "./actions";
+import { cancelScheduleAction, markMessageSentAction, scheduleMessagesAction } from "./actions";
 import { WhatsAppStudio } from "@/components/WhatsAppStudio";
 import { buildQueue, queueCounts } from "@/lib/wa-sender";
 import { getConnection, killSwitchOn, listAutomations, listLog, listTemplates } from "@/lib/whatsapp-store";
 import { all } from "@/lib/db";
 
 export default async function TeacherMessagesPage({ searchParams }: {
-  searchParams: Promise<{ tab?: string; audience?: string; courseId?: string; template?: string; body?: string; sent?: string; error?: string }>;
+  searchParams: Promise<{ scheduled?: string; tab?: string; audience?: string; courseId?: string; template?: string; body?: string; sent?: string; error?: string }>;
 }) {
   const sp = await searchParams;
   const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
@@ -25,6 +26,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
   const recipients = audience ? audienceFor(user.id, audience, courseId || null) : [];
   const mode = sendMode();
   const support = teacherSupport(user.id);
+  const scheduled = listScheduled(user.id);
   const tab = ["send", "templates", "log", "number"].includes(sp.tab ?? "") ? String(sp.tab) : "send";
   const studioStudents = all<any>(
     `SELECT DISTINCT u.id, u.full_name, u.phone FROM enrollments e
@@ -57,6 +59,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
         <a href="/app/teacher/messages?tab=log" className={tab === "log" ? "is-on" : ""}>السجل</a>
         <a href="/app/teacher/messages?tab=number" className={tab === "number" ? "is-on" : ""}>إعدادات الرقم</a>
       </div>
+      {sp.scheduled ? <Alert tone="success">الرسايل اتحفظت في المجدول، وبتظهر جاهزة أول ما ميعادها يجي.</Alert> : null}
       {sp.sent ? <Alert tone="success">الرسالة اتسجلت إنها خرجت، ونقص واحد من الرصيد.</Alert> : null}
       {sp.error ? <Alert tone="warn">{sp.error}</Alert> : null}
 
@@ -105,7 +108,23 @@ export default async function TeacherMessagesPage({ searchParams }: {
           <span className="label">نص الرسالة</span>
           <textarea className="input" name="body" rows={3} defaultValue={body} placeholder="اكتب رسالتك أو اختار قالب فوق" />
         </label>
-        <div><SubmitButton className="btn btn-primary">اعرض المستلمين</SubmitButton></div>
+        <div className="form-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0,1fr))" }}>
+          <div className="field">
+            <span className="label">وقت الإرسال</span>
+            <div className="row gap-8 wrap">
+              <DateField name="sendDate" placeholder="يوم الإرسال" />
+              <select className="input" name="sendHour" defaultValue="" style={{ width: 130 }}>
+                <option value="">الساعة</option>
+                {Array.from({ length: 24 }, (_, h) => <option key={h} value={String(h)}>{ar(h)}:00</option>)}
+              </select>
+            </div>
+            <span className="hint">سيبه فاضي للإرسال دلوقتي. لو حددت يوم وساعة، الرسايل بتتحفظ في المجدول وتظهر جاهزة في ميعادها.</span>
+          </div>
+          <div className="row gap-8" style={{ alignItems: "flex-end" }}>
+            <SubmitButton className="btn btn-primary">اعرض المستلمين</SubmitButton>
+            <button className="btn btn-outline" type="submit" formAction={scheduleMessagesAction}>احفظ في المجدول</button>
+          </div>
+        </div>
       </form>
 
       {audience ? (
@@ -135,6 +154,31 @@ export default async function TeacherMessagesPage({ searchParams }: {
                     </span>
                   </div>
                   <p className="xs muted" style={{ margin: 0 }}>{text}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+      {scheduled.length ? (
+        <div className="card">
+          <div className="card-head"><h3>المجدول</h3><span className="xs muted">{ar(scheduled.length)} رسالة</span></div>
+          <div className="card-body stack gap-8">
+            {scheduled.map((row) => {
+              const due = new Date(row.send_at).getTime() <= Date.now();
+              return (
+                <div key={row.id} className="soft-panel row between wrap gap-8" style={{ padding: "10px 12px", alignItems: "center" }}>
+                  <span className="stack gap-2">
+                    <span className="small strong">{audienceLabel(row.audience)} · {due ? "جاهزة للإرسال" : "مستنية ميعادها"}</span>
+                    <span className="xs muted">{row.body.slice(0, 70)}…</span>
+                  </span>
+                  <span className="row gap-6 wrap">
+                    <a className="btn btn-outline btn-sm" href={`/app/teacher/messages?audience=${row.audience}${row.course_id ? `&courseId=${row.course_id}` : ""}&body=${encodeURIComponent(row.body)}`}>افتح القايمة</a>
+                    <form action={cancelScheduleAction}>
+                      <input type="hidden" name="scheduleId" value={row.id} />
+                      <SubmitButton className="btn btn-ghost btn-sm">إلغاء</SubmitButton>
+                    </form>
+                  </span>
                 </div>
               );
             })}
