@@ -24,7 +24,9 @@ export default async function AssessmentIntro({ params, searchParams }: { params
   const attempts = all<any>(`SELECT * FROM assessment_attempts WHERE assessment_id = ? AND student_user_id = ? ORDER BY attempt_no`, id, user.id);
   const inProgress = attempts.find((a) => a.status === "in_progress");
   const graded = attempts.filter((a) => a.status !== "in_progress");
-  const canStart = assessment.status === "published" && attempts.length < settings.attempts_allowed;
+  const pastClose = !!settings.closes_at && Date.now() > new Date(settings.closes_at).getTime();
+  const closedForMe = pastClose && !settings.allow_late;
+  const canStart = assessment.status === "published" && attempts.length < settings.attempts_allowed && !closedForMe;
 
   return (
     <div className="page">
@@ -75,7 +77,9 @@ export default async function AssessmentIntro({ params, searchParams }: { params
                 <span id="start-blocked" className="xs muted">
                   {assessment.status !== "published"
                     ? "التقييم مش منشور — مش متاح للحل دلوقتي."
-                    : attempts.length >= settings.attempts_allowed
+                    : closedForMe
+                      ? "انتهى موعد التقييم — التسليم المتأخر مش مسموح."
+                      : attempts.length >= settings.attempts_allowed
                       ? `استهلكت عدد المحاولات المسموح (${ar(settings.attempts_allowed)}).`
                       : "مش متاح للحل دلوقتي."}
                 </span>
