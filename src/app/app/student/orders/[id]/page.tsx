@@ -25,6 +25,11 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const course = getCourseRow(order.course_id);
   const proofs = all<any>(`SELECT * FROM payment_proofs WHERE order_id = ?`, id);
   const stepIndex = STEPS.indexOf(order.status);
+  // المرجع اللي في الداتابيز تقني (WALLET-ord_xxx). الطالب بياخد كود قصير مقروء،
+  // والمرجع الأصلي بيفضل موجود في التفاصيل لو الإدارة سألت عنه.
+  const rawRef = String(order.reference ?? "");
+  const shortRef = (rawRef.split("-").pop() ?? rawRef).replace(/^ord_/, "").slice(-6).toUpperCase();
+  const methodLabel = order.method_label ?? (rawRef.startsWith("WALLET-") ? "من المحفظة" : "—");
 
   return (
     <div className="page" style={{ maxWidth: 760 }}>
@@ -34,11 +39,11 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
 
       <div className="card card-pad stack gap-12">
         <div className="row between wrap gap-8">
-          <span className="strong">رقم الطلب: <Copyable value={order.reference} /></span>
+          <span className="strong">طلب <span dir="ltr">#{shortRef}</span> <Copyable value={shortRef} /></span>
           <StatusBadge value={order.status} />
         </div>
         <div className="row between small"><span className="muted">المبلغ</span><span className="strong">{money(order.amount_cents)}</span></div>
-        <div className="row between small"><span className="muted">طريقة الدفع</span><span className="strong">{order.method_label ?? "—"}</span></div>
+        <div className="row between small"><span className="muted">طريقة الدفع</span><span className="strong">{methodLabel}</span></div>
         {order.account_value ? <div className="row between small"><span className="muted">بيانات التحويل</span><Copyable value={order.account_value} /></div> : null}
         <p className="xs muted">{order.instructions}</p>
         <div className="divider" />
