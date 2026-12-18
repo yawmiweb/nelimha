@@ -5,8 +5,10 @@ import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { requireRoles } from "@/lib/access";
 import { ar, fmtDate, poundsText } from "@/lib/format";
 import { COLOR_KEYS, COLOR_LABELS, FEATURE_KEYS, FEATURE_LABELS, ICON_KEYS, ICON_LABELS, PAYMENT_MODES, unitsSummary, gbText, listStoragePlans, paymentMode, pendingStorageRequests, poolStats, providerLinks, teachersStorageOverview, unpaidTeacherCharges } from "@/lib/storage";
-import { applyBasePriceAction, checkProviderNowAction, setProviderFallbackAction, decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction } from "./actions";
+import { applyBasePriceAction, checkProviderNowAction, setProviderFallbackAction, decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction, grantMessageCreditsAction } from "./actions";
 import { PROVIDER_LABELS, basePriceRows, lastCheck, priceText, providerFallback } from "@/lib/provider-price";
+import { creditsSummary } from "@/lib/credits";
+import { all } from "@/lib/db";
 
 function egp(cents: number) {
   const pounds = Math.round((cents ?? 0) / 100);
@@ -19,6 +21,9 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
   const plans = listStoragePlans(false).filter((p) => p.plan_kind !== "teacher");
   const requests = pendingStorageRequests();
   const teachers = teachersStorageOverview();
+  const creditTeachers = all<{ id: string; full_name: string }>(
+    `SELECT u.id, u.full_name FROM users u JOIN user_roles r ON r.user_id = u.id AND r.role = 'teacher' ORDER BY u.full_name LIMIT 200`
+  );
   const pool = poolStats();
   const links = providerLinks();
   const mode = paymentMode();
@@ -124,6 +129,34 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
             ))}
           </div>
         )}
+      </div>
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <span className="strong">رصيد رسايل المدرسين</span>
+        <p className="xs muted" style={{ margin: "6px 0 10px" }}>كل رسالة واتساب بتتبعت فعلًا بتنقص واحد من الرصيد. لما يخلص، الإرسال بيقف لحد ما يتزود. الزيادة من هنا بتتسجل في سجل التدقيق.</p>
+        <div className="stack gap-6">
+          {creditTeachers.length === 0 ? <p className="small muted">مفيش مدرسين لسه.</p> : creditTeachers.map((t: any) => {
+            const sum = creditsSummary(t.id, "whatsapp");
+            return (
+              <div key={t.id} className="soft-panel" style={{ padding: "10px 12px", display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 12, alignItems: "center" }}>
+                <div style={{ minWidth: 0 }}>
+                  <span className="strong">{t.full_name}</span>
+                  <div className="xs muted" style={{ marginTop: 2 }}>
+                    {sum ? `فاضل ${ar(sum.remaining)} من ${ar(sum.total)} رسالة` : "مفيش رصيد واتساب"}
+                    {sum?.expires_at ? ` · بينتهي ${fmtDate(sum.expires_at)}` : ""}
+                    {sum?.statusText ? ` · ${sum.statusText}` : ""}
+                  </div>
+                </div>
+                <form action={grantMessageCreditsAction} className="row gap-6 wrap" style={{ alignItems: "center" }}>
+                  <input type="hidden" name="teacherUserId" value={t.id} />
+                  <input className="input" name="units" type="number" min={1} max={100000} placeholder="عدد الرسايل" style={{ width: 130 }} required />
+                  <input className="input" name="days" type="number" min={1} max={365} placeholder="صلاحية بالأيام" style={{ width: 140 }} />
+                  <SubmitButton className="btn btn-primary btn-sm">زود الرصيد</SubmitButton>
+                </form>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>

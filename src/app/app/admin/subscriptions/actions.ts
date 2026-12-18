@@ -5,6 +5,8 @@ import { requireRoles } from "@/lib/access";
 import { get, id, nowIso, run } from "@/lib/db";
 import { approveStorage, setPaymentMode, setSettingNumber, setSettingText } from "@/lib/storage";
 import { trySaveUpload } from "@/lib/media";
+import { grantCredits } from "@/lib/credits";
+import { countN } from "@/lib/format";
 import { audit, notify } from "@/lib/system";
 
 /** حفظ خطة (جديدة أو تعديل) — كل الأسعار والمدد والمساحات من هنا، مفيش رقم في الكود. */
@@ -179,6 +181,20 @@ export async function setProviderFallbackAction(formData: FormData) {
   const { setProviderFallback } = await import("@/lib/provider-price");
   setProviderFallback(key as any, cents, user.id);
   audit(user.id, "provider_price.fallback", "app_settings", key, { cents });
+  revalidatePath("/app/admin/subscriptions");
+  redirect("/app/admin/subscriptions?saved=1");
+}
+
+/** زيادة رصيد رسايل مدرس يدويًا — الرصيد بيتقرأ ويتصرف من message_credits. */
+export async function grantMessageCreditsAction(formData: FormData) {
+  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const teacherUserId = String(formData.get("teacherUserId") ?? "");
+  const units = Math.round(Number(formData.get("units") ?? 0));
+  const days = Math.round(Number(formData.get("days") ?? 0)) || 90;
+  if (!teacherUserId || units <= 0) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("حدد المدرس وعدد الرسايل."));
+  grantCredits({ teacherUserId, channel: "whatsapp", units, validityDays: days, note: "منحة يدوية من الإدارة" });
+  audit(user.id, "credits.grant", "user", teacherUserId, { units, days, channel: "whatsapp" });
+  notify(teacherUserId, "approval", "رصيد رسايل واتساب", `الإدارة زوّدت رصيدك ${countN(units, "message")}، صالح ${countN(days, "day")}.`, "/app/teacher/storage");
   revalidatePath("/app/admin/subscriptions");
   redirect("/app/admin/subscriptions?saved=1");
 }

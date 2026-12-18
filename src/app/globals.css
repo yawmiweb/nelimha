@@ -3461,3 +3461,14 @@ h1, .page-title, .hero-title, .big-title { font-family: var(--font-display); }
 .planx-sec h2 { font-size: 19px; font-weight: 800; margin: 0; }
 .planx-sub { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
 @media (max-width: 900px) { .planx-grid, .planx-grid.is-two { grid-template-columns: minmax(0, 1fr); } }
+
+/* v64 — صفحة الإعدادات: أقسام بعناوين، وسطر شرح تحت كل قسم، ومعاينة في الآخر */
+.set-sec { display: grid; gap: 12px; }
+.set-sec-title { font-size: 1.05rem; font-weight: 800; margin: 6px 0 0; }
+.set-sec-sub { font-size: 13px; color: var(--muted); margin: -6px 0 0; }
+.set-preview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.set-pv { display: grid; gap: 8px; }
+.set-pv-tag { font-size: 12px; font-weight: 800; color: var(--muted); }
+.set-pv-card { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.set-pv-avatar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--role-soft, var(--primary-soft)); color: var(--role, var(--primary)); font-weight: 800; flex: 0 0 auto; }
+@media (max-width: 700px) { .set-preview { grid-template-columns: minmax(0, 1fr); } }

@@ -11,6 +11,7 @@ import { saveMyPrefsAction, setThemeAction, saveProfileAction, savePrivacyAction
 import { currentSessionInfo, deviceLabel } from "@/lib/session-info";
 import { setOptinAction } from "@/app/app/whatsapp/actions";
 import { notificationTypesFor } from "@/lib/notification-types";
+import { planAllows } from "@/lib/plans";
 
 const TYPES: [string, string][] = [
   ["result", "النتائج والتصحيح"],
@@ -71,12 +72,28 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
   const shortcuts = ROLE_SHORTCUTS[user.primary_role] ?? [];
   const TYPES = notificationTypesFor(user.primary_role);
 
+  const role = user.primary_role;
+  const gradeText = profile?.grade_name ? plainGrade(profile.grade_name) : "";
+  const initials = (me?.full_name ?? user.full_name).trim().split(/\s+/).slice(0, 2).map((w: string) => w[0]).join("");
+  const studentLine = role === "teacher"
+    ? `مدرس${planAllows(user.id, "verified_badge") ? " · موثّق" : ""}`
+    : role === "parent" ? `ولي أمر${parentProfile?.relation ? " · " + parentProfile.relation : ""}`
+      : role === "admin" ? "إدارة المنصة"
+        : `طالب${gradeText ? " · " + gradeText : ""}`;
+  const teacherLine = role === "teacher" ? "اسمك وكورساتك ووسائل الدعم"
+    : role === "student" ? "اسمك وصفّك وتقدّمك"
+      : role === "parent" ? "صلة القرابة والابن المرتبط"
+        : "دورك في المنصة";
+
   return (
     <div className="page stack gap-16">
       <PageHead title="الإعدادات والخصوصية" sub="بياناتك وتفضيلات الإشعارات" />
       {saved ? <Alert tone="success">تم حفظ التفضيلات.</Alert> : null}
       {error ? <Alert tone="danger">{error}</Alert> : null}
 
+      <section className="set-sec">
+        <h2 className="set-sec-title">حسابك</h2>
+        <p className="set-sec-sub">صورتك وبياناتك الأساسية اللي بتظهر للمدرس والطلاب.</p>
       <div className="card">
         <div className="card-head"><h3>صورة البروفايل</h3><ImageIcon size={16} color="var(--accent)" /></div>
         <div className="card-body">
@@ -128,6 +145,11 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
         </div>
       </div>
 
+      </section>
+
+      <section className="set-sec">
+        <h2 className="set-sec-title">الخصوصية والأمان</h2>
+        <p className="set-sec-sub">مين يشوف إيه عنك، والأجهزة اللي داخلة على حسابك، وموافقتك على رسايل واتساب.</p>
       {isStudent ? (
       <div className="card">
         <div className="card-head"><h3>الخصوصية</h3><ShieldCheck size={16} color="var(--accent)" /></div>
@@ -185,6 +207,11 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
         </div>
       ) : null}
 
+      </section>
+
+      <section className="set-sec">
+        <h2 className="set-sec-title">التفضيلات</h2>
+        <p className="set-sec-sub">شكل المنصة، والإشعارات اللي توصلك، واختصارات دورك.</p>
       <div className="card">
         <div className="card-head"><h3>الوضع</h3><Palette size={16} color="var(--accent)" /></div>
         <div className="card-body stack gap-8">
@@ -238,6 +265,34 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
           </div>
         </div>
       ) : null}
+      </section>
+
+      <section className="set-sec">
+        <h2 className="set-sec-title">شكل حسابك لغيرك</h2>
+        <p className="set-sec-sub">ده اللي بيشوفه غيرك عنك في المنصة، وبيتغيّر مع أي تعديل فوق.</p>
+        <div className="set-preview">
+          <div className="set-pv">
+            <span className="set-pv-tag">من ناحية الطالب</span>
+            <div className="set-pv-card">
+              <span className="set-pv-avatar">{initials}</span>
+              <span className="stack gap-2">
+                <span className="strong">{me?.full_name ?? user.full_name}</span>
+                <span className="xs muted">{studentLine}</span>
+              </span>
+            </div>
+          </div>
+          <div className="set-pv">
+            <span className="set-pv-tag">من ناحية المدرس</span>
+            <div className="set-pv-card">
+              <span className="set-pv-avatar">{initials}</span>
+              <span className="stack gap-2">
+                <span className="strong">{me?.full_name ?? user.full_name}</span>
+                <span className="xs muted">{teacherLine}</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
