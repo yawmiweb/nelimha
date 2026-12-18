@@ -11,11 +11,15 @@ const pages = [
 ];
 const measure = () => {
   const rows = [];
-  const cands = [...document.querySelectorAll("form, .row, .form-grid")].filter(r => !/appbar/.test(r.className || ""));
-  for (const r of cands) {
-    const ctrls = [...r.querySelectorAll("button, a.btn, .btn, input, select")]
-      .filter(el => !el.matches("input[type=hidden]") && el.getBoundingClientRect().height > 4)
-      .filter(el => el.closest("form, .row, .form-grid") === r);
+  const isCtrl = (el) => el.matches("button, a.btn, .btn, input.input, input.input-sm, select, .sel-btn, .datefield-btn");
+  const parents = new Set();
+  for (const el of document.querySelectorAll("button, a.btn, .btn, input, select, .sel-btn, .datefield-btn")) {
+    if (el.matches("input[type=hidden]")) continue;
+    if (el.closest(".appbar")) continue;
+    if (el.parentElement) parents.add(el.parentElement);
+  }
+  for (const r of parents) {
+    const ctrls = [...r.children].filter(isCtrl).filter(el => el.getBoundingClientRect().height > 4);
     if (ctrls.length < 2) continue;
     const hs = ctrls.map(el => Math.round(el.getBoundingClientRect().height));
     const max = Math.max(...hs), min = Math.min(...hs);

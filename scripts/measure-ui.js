@@ -4,17 +4,16 @@
 (() => {
   const rows = [];
   // شرائط البحث في الشريط العلوي مش صفوف نماذج — عناصرها جوه كبسولة واحدة.
-  const candidates = [...document.querySelectorAll("form, .row, .form-grid")]
-    .filter((r) => !/appbar/.test(r.className || ""));
-  const isCtrl = (el) => el.matches("button, a.btn, .btn, input, select");
-  for (const r of candidates) {
-    // عناصر التحكم الحقيقية بس — الأغلفة (.field) بتطول بسطر المساعدة وده مش عيب.
-    const ctrls = [...r.querySelectorAll("button, a.btn, .btn, input, select")]
-      .filter((el) => !el.matches("input[type=hidden]") && el.getBoundingClientRect().height > 4)
-      .filter((el) => {
-        const owner = el.closest("form, .row, .form-grid");
-        return owner === r;
-      });
+  // الصف الحقيقي = العنصر الأب المباشر لعناصر التحكم (مش الفورم كله).
+  const isCtrl = (el) => el.matches("button, a.btn, .btn, input.input, input.input-sm, select, .sel-btn, .datefield-btn");
+  const parents = new Set();
+  for (const el of document.querySelectorAll("button, a.btn, .btn, input, select, .sel-btn, .datefield-btn")) {
+    if (el.matches("input[type=hidden]")) continue;
+    if (/appbar/.test((el.closest(".appbar") ? "appbar" : ""))) continue;
+    if (el.parentElement) parents.add(el.parentElement);
+  }
+  for (const r of parents) {
+    const ctrls = [...r.children].filter(isCtrl).filter((el) => el.getBoundingClientRect().height > 4);
     if (ctrls.length < 2) continue;
     const hs = ctrls.map((el) => Math.round(el.getBoundingClientRect().height));
     const max = Math.max(...hs), min = Math.min(...hs);
