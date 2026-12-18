@@ -43,7 +43,7 @@ export function ImagePreview({ src, alt = "صورة إجابة الطالب" }: 
         <img
           src={src}
           alt={alt}
-          style={{ maxWidth: "88vw", maxHeight: "90vh", objectFit: "contain", borderRadius: 8, display: "block", margin: "0 auto" }}
+          style={{ maxWidth: "88vw", maxHeight: "76vh", objectFit: "contain", borderRadius: 8, display: "block", margin: "0 auto" }}
         />
         <div className="row gap-8" style={{ justifyContent: "center" }}>
           <a href={src} target="_blank" rel="noopener" className="btn btn-outline btn-sm">فتح في تبويب</a>
