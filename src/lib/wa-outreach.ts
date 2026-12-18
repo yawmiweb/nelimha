@@ -1,7 +1,7 @@
 /** قوائم المستلمين والقوالب الجاهزة لصفحة «الرسايل» عند المدرس. */
 import { all, get } from "./db";
 import { optinFor } from "./whatsapp-store";
-import { withFooter } from "./send-channel";
+import { withFooter, type SupportContact } from "./send-channel";
 
 export type Recipient = { userId: string; name: string; phone: string; courseTitle: string };
 
@@ -18,10 +18,20 @@ export const MESSAGE_TEMPLATES: { key: string; label: string; body: string }[] =
   { key: "homework", label: "الواجب", body: "{{student_name}}، الواجب الجديد في {{course_name}} متاح على المنصة. سلّمه قبل الميعاد." },
 ];
 
-export function renderFor(body: string, name: string, courseTitle: string) {
+export function teacherSupport(teacherUserId: string): SupportContact {
+  const rows = all<{ kind: string; value: string }>(
+    `SELECT kind, value FROM teacher_support_channels WHERE teacher_user_id = ? AND is_public = 1 AND kind IN ('whatsapp','telegram')`, teacherUserId
+  );
+  return {
+    whatsapp: rows.find((r) => r.kind === "whatsapp")?.value ?? null,
+    telegram: rows.find((r) => r.kind === "telegram")?.value ?? null,
+  };
+}
+
+export function renderFor(body: string, name: string, courseTitle: string, support: SupportContact = {}) {
   return withFooter(String(body ?? "")
     .replace(/\{\{\s*student_name\s*\}\}/g, name)
-    .replace(/\{\{\s*course_name\s*\}\}/g, courseTitle));
+    .replace(/\{\{\s*course_name\s*\}\}/g, courseTitle), support);
 }
 
 /** المستلمون المسموح لهم: اللي رفضوا واتساب بيتشالوا من أي قايمة. */

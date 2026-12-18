@@ -7,13 +7,26 @@
  */
 export type SendMode = "manual" | "api";
 
-/** سطر ثابت في آخر كل رسالة — مش بيتشال ومش بيتعدل من المدرس. */
-export const MESSAGE_FOOTER = "ده رقم متابعة، وللاستفسار كلّم دعم المستر";
+/** سطر المتابعة في آخر كل رسالة — بيتبني من بيانات دعم المدرس نفسها. */
+export const MESSAGE_FOOTER_BASE = "ده رقم متابعة، وللاستفسار كلّم دعم المستر";
 
-export function withFooter(body: string): string {
+export type SupportContact = { whatsapp?: string | null; telegram?: string | null };
+
+/** السطر بيتغيّر حسب اللي المدرس مسجّله: رقم واتساب، رابط تليجرام، الاتنين، ولا حاجة. */
+export function footerLine(c: SupportContact): string {
+  const wa = String(c.whatsapp ?? "").trim();
+  const tg = String(c.telegram ?? "").trim();
+  if (wa && tg) return `${MESSAGE_FOOTER_BASE} على واتساب ${wa} أو تليجرام ${tg}`;
+  if (wa) return `${MESSAGE_FOOTER_BASE} على واتساب ${wa}`;
+  if (tg) return `${MESSAGE_FOOTER_BASE} على تليجرام ${tg}`;
+  return `${MESSAGE_FOOTER_BASE} — كلّم دعم المنصة`;
+}
+
+export function withFooter(body: string, c: SupportContact = {}): string {
+  const line = footerLine(c);
   const text = String(body ?? "").trim();
-  if (text.endsWith(MESSAGE_FOOTER)) return text;
-  return text ? `${text}\n\n${MESSAGE_FOOTER}` : MESSAGE_FOOTER;
+  if (text.includes(MESSAGE_FOOTER_BASE)) return text;
+  return text ? `${text}\n\n${line}` : line;
 }
 
 export function sendMode(): SendMode {

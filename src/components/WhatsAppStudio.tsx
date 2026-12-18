@@ -66,7 +66,7 @@ export function WhatsAppStudio({
         </div>
       ) : null}
 
-      <section className="card wa-connect">
+      <section data-sec="number" className="card wa-connect">
         <div className="card-head">
           <h2>الربط</h2>
           <span className={`wa-pill ${connected ? "is-on" : ""}`}>{connected ? "متصل" : connection?.phone ? "رقم محفوظ، مش متأكد" : "مش متصل"}</span>
@@ -96,7 +96,7 @@ export function WhatsAppStudio({
         </div>
       </section>
 
-      <section className="card">
+      <section data-sec="queue" className="card">
         <div className="card-head">
           <h2>قائمة الإرسال</h2>
           <span className="xs muted">
@@ -147,7 +147,7 @@ export function WhatsAppStudio({
       </section>
 
       <div className="wa-grid">
-        <section className="card">
+        <section data-sec="templates" className="card">
           <div className="card-head"><h2>الرسالة</h2><span className="xs muted">اكتب مرة، وتستخدمها في كل الأتمتة</span></div>
           <div className="card-body">
             <form action={saveTemplateAction} className="wa-form">
@@ -180,7 +180,7 @@ export function WhatsAppStudio({
           </div>
         </section>
 
-        <section className="card wa-phone-card">
+        <section data-sec="templates" className="card wa-phone-card">
           <div className="card-head"><h2>شكلها على الموبايل</h2><span className="xs muted">بالمتغيرات الحقيقية</span></div>
           <div className="card-body">
             <div className="wa-phone">
@@ -218,7 +218,7 @@ export function WhatsAppStudio({
         </section>
       </div>
 
-      <section className="card">
+      <section data-sec="templates" className="card">
         <div className="card-head"><h2>رسائلك</h2><span className="xs muted">{countN(templates.length, "message")}</span></div>
         <div className="card-body wa-list">
           {templates.length === 0 ? <p className="small muted">مفيش رسائل محفوظة. احفظ الرسالة اللي فوق وتبقى جاهزة للأتمتة.</p> : null}
@@ -241,7 +241,7 @@ export function WhatsAppStudio({
         </div>
       </section>
 
-      <section className="card">
+      <section data-sec="templates" className="card">
         <div className="card-head"><h2>الأتمتة</h2><span className="xs muted">{automations.filter((a) => a.is_on).length} شغالة</span></div>
         <div className="card-body">
           {templates.length === 0 ? (
@@ -305,7 +305,7 @@ export function WhatsAppStudio({
         </div>
       </section>
 
-      <section className="card">
+      <section data-sec="log" className="card">
         <div className="card-head"><h2>سجل الرسائل</h2><span className="xs muted">آخر {log.length}</span></div>
         <div className="card-body wa-list">
           {log.length === 0 ? <p className="small muted">لسه مفيش رسائل خرجت.</p> : null}
@@ -323,7 +323,7 @@ export function WhatsAppStudio({
       </section>
 
       {kind === "admin" ? (
-        <section className="card">
+        <section data-sec="number" className="card">
           <div className="card-head"><h2>مفتاح الإيقاف</h2><span className={`wa-pill ${kill ? "" : "is-on"}`}>{kill ? "موقوف" : "شغال"}</span></div>
           <div className="card-body">
             <p className="small muted">بيوقف كل رسائل واتساب على المنصة، لكل المدرسين وأصحاب الحسابات، من غير ما حد يفقد إعداداته.</p>

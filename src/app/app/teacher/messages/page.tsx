@@ -3,12 +3,16 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { ar } from "@/lib/format";
 import { creditsSummary } from "@/lib/credits";
-import { AUDIENCES, MESSAGE_TEMPLATES, audienceFor, renderFor, teacherCourses } from "@/lib/wa-outreach";
+import { AUDIENCES, MESSAGE_TEMPLATES, audienceFor, renderFor, teacherCourses, teacherSupport } from "@/lib/wa-outreach";
 import { sendMode, outgoingUrl } from "@/lib/send-channel";
 import { markMessageSentAction } from "./actions";
+import { WhatsAppStudio } from "@/components/WhatsAppStudio";
+import { buildQueue, queueCounts } from "@/lib/wa-sender";
+import { getConnection, killSwitchOn, listAutomations, listLog, listTemplates } from "@/lib/whatsapp-store";
+import { all } from "@/lib/db";
 
 export default async function TeacherMessagesPage({ searchParams }: {
-  searchParams: Promise<{ audience?: string; courseId?: string; template?: string; body?: string; sent?: string; error?: string }>;
+  searchParams: Promise<{ tab?: string; audience?: string; courseId?: string; template?: string; body?: string; sent?: string; error?: string }>;
 }) {
   const sp = await searchParams;
   const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
@@ -20,13 +24,43 @@ export default async function TeacherMessagesPage({ searchParams }: {
   const body = sp.body ?? template?.body ?? "";
   const recipients = audience ? audienceFor(user.id, audience, courseId || null) : [];
   const mode = sendMode();
+  const support = teacherSupport(user.id);
+  const tab = ["send", "templates", "log", "number"].includes(sp.tab ?? "") ? String(sp.tab) : "send";
+  const studioStudents = all<any>(
+    `SELECT DISTINCT u.id, u.full_name, u.phone FROM enrollments e
+       JOIN courses c ON c.id = e.course_id JOIN users u ON u.id = e.student_user_id
+      WHERE c.teacher_user_id = ? ORDER BY u.full_name LIMIT 200`, user.id);
+  const studio = tab === "send" ? null : (
+    <div className="wa-wrap" data-tab={tab}>
+      <WhatsAppStudio
+        kind="teacher"
+        ownerName={user.full_name}
+        connection={getConnection(user.id) ?? null}
+        templates={listTemplates(user.id)}
+        automations={listAutomations(user.id)}
+        log={listLog(user.id)}
+        kill={killSwitchOn()}
+        students={studioStudents}
+        courses={courses}
+        queue={buildQueue(user.id, "teacher")}
+        queueInfo={queueCounts(user.id, "teacher")}
+      />
+    </div>
+  );
 
   return (
     <div className="page stack gap-16">
       <PageHead title="الرسايل" sub="تختار مين يوصله، تكتب الرسالة مرة، وتبعت لكل طالب على واتساب — والرصيد بينقص واحد لكل رسالة." />
+      <div className="wa-tabs">
+        <a href="/app/teacher/messages?tab=send" className={tab === "send" ? "is-on" : ""}>إرسال</a>
+        <a href="/app/teacher/messages?tab=templates" className={tab === "templates" ? "is-on" : ""}>القوالب</a>
+        <a href="/app/teacher/messages?tab=log" className={tab === "log" ? "is-on" : ""}>السجل</a>
+        <a href="/app/teacher/messages?tab=number" className={tab === "number" ? "is-on" : ""}>إعدادات الرقم</a>
+      </div>
       {sp.sent ? <Alert tone="success">الرسالة اتسجلت إنها خرجت، ونقص واحد من الرصيد.</Alert> : null}
       {sp.error ? <Alert tone="warn">{sp.error}</Alert> : null}
 
+      {tab === "send" ? (<>
       <div className="card card-pad">
         <div className="row between wrap gap-8">
           <span className="strong">رصيدك</span>
@@ -80,7 +114,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
           <div className="card-body stack gap-8">
             {recipients.length === 0 ? <p className="small muted">مفيش حد في القايمة دي.</p> : null}
             {recipients.map((r) => {
-              const text = renderFor(body, r.name, r.courseTitle);
+              const text = renderFor(body, r.name, r.courseTitle, support);
               return (
                 <div key={`${r.userId}-${r.courseTitle}`} className="soft-panel stack gap-8" style={{ padding: "12px 14px" }}>
                   <div className="row between wrap gap-8">
@@ -107,6 +141,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
           </div>
         </div>
       ) : null}
+      </>) : studio}
     </div>
   );
 }
