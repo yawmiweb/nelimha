@@ -51,7 +51,7 @@ export default async function AdminDues({ searchParams }: { searchParams: Promis
         <div className="stack gap-8">
           {rows.map((r) => (
             <div key={r.teacher_user_id} className="card card-pad">
-              <div className="row between wrap gap-8">
+              <div className="row wrap gap-8" style={{ alignItems: "center" }}>
                 <span className="strong">{r.full_name}</span>
                 <span className="row gap-8 wrap">
                   {r.blocked_until || r.block_suggested ? null : r.days_late >= WARN_AFTER_DAYS ? <span className="badge badge-warn">تحذير مستحق</span> : null}
@@ -65,20 +65,24 @@ export default async function AdminDues({ searchParams }: { searchParams: Promis
                 <div className="soft-panel"><div className="xs muted">أيام التأخير</div><div className="strong">{ar(r.days_late)}</div></div>
                 <div className="soft-panel"><div className="xs muted">آخر تحذير</div><div className="strong">{r.last_warned_at ? fmtDate(r.last_warned_at) : "مفيش"}</div></div>
               </div>
-              <form action={duesAction} className="row gap-8 wrap" style={{ marginTop: 10, alignItems: "center" }}>
+              <form action={duesAction} className="stack gap-8" style={{ marginTop: 10 }}>
                 <input type="hidden" name="teacherId" value={r.teacher_user_id} />
-                <button className="btn btn-outline" name="action" value="warn" disabled={!r.warn_allowed} title={r.warn_allowed ? "" : "التحذير بعد 30 يوم على تاريخ الاستحقاق"}>إرسال تحذير</button>
-                <select className="input" name="days" defaultValue="7" aria-label="مدة الحظر" style={{ maxWidth: 170 }}>
-                  <option value="7">حظر أسبوع</option>
-                  <option value="30">حظر شهر</option>
-                  <option value="0">حظر مفتوح</option>
-                </select>
-                <button className="btn btn-danger" name="action" value="block" disabled={!r.block_allowed && !r.block_suggested} title={r.block_allowed || r.block_suggested ? "" : "الحظر بعد 30 يوم + تحذير مبعوت + 3 أيام"}>
-                  {r.block_suggested ? "تأكيد الحظر" : "حظر"}
-                </button>
-                {r.blocked_until ? <button className="btn btn-ghost" name="action" value="unblock">فك الحظر</button> : null}
-                <input className="input" name="reason" placeholder="سبب (للحظر المبكر)" style={{ maxWidth: 190 }} />
-                <label className="row gap-6 xs muted"><input className="checkbox" type="checkbox" name="force" value="1" />حظر مبكر</label>
+                <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
+                  <button className="btn btn-outline btn-sm" name="action" value="warn" disabled={!r.warn_allowed} title={r.warn_allowed ? "" : "التحذير بعد 30 يوم على تاريخ الاستحقاق"}>إرسال تحذير</button>
+                  <select className="input input-sm" name="days" defaultValue="7" aria-label="مدة الحظر" style={{ maxWidth: 160 }}>
+                    <option value="7">حظر أسبوع</option>
+                    <option value="30">حظر شهر</option>
+                    <option value="0">حظر مفتوح</option>
+                  </select>
+                  <button className="btn btn-danger btn-sm" name="action" value="block" disabled={!r.block_allowed && !r.block_suggested} title={r.block_allowed || r.block_suggested ? "" : "الحظر بعد 30 يوم + تحذير مبعوت + 3 أيام"}>
+                    {r.block_suggested ? "تأكيد الحظر" : "حظر"}
+                  </button>
+                  {r.blocked_until ? <button className="btn btn-outline btn-sm" name="action" value="unblock">فك الحظر</button> : null}
+                </div>
+                <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
+                  <input className="input input-sm" name="reason" placeholder="سبب الحظر المبكر (اختياري)" style={{ maxWidth: 240 }} />
+                  <label className="row gap-6 xs muted" style={{ alignItems: "center" }}><input className="switch" type="checkbox" name="force" value="1" />حظر مبكر</label>
+                </div>
               </form>
             </div>
           ))}

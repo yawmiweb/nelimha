@@ -188,9 +188,9 @@ export default async function PendingMoney({ searchParams }: { searchParams: Pro
             <div className="stack gap-8">
               {actionable.map((o) => (
                 <div key={o.id} className="soft-panel" style={{ padding: 12, display: "grid", gap: 8 }}>
-                  <div className="row between">
+                  <div className="row wrap gap-8" style={{ alignItems: "center" }}>
                     <span className="small strong">{o.student_name} · {o.student_phone ?? "بدون رقم"}</span>
-                    <Money cents={Number(o.amount_cents)} />
+                    <span className="badge"><Money cents={Number(o.amount_cents)} /></span>
                   </div>
                   <div className="xs muted">{o.course_title} · {o.reference} · {fmtDate(String(o.created_at))}</div>
                   <div className="xs muted">{STATUS_LABEL[o.status] ?? o.status}{o.tx_ref ? ` · مرجع التحويل: ${o.tx_ref}` : ""}</div>
