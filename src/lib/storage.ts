@@ -57,7 +57,7 @@ export const FEATURE_KEYS = ["verify", "domain", "name", "theme", "whatsapp", "s
 export const FEATURE_HINTS: Record<string, string> = {
   verify: "علامة توثيق تظهر على صفحتك للطلاب",
   domain: "اسم مستخدم إنجليزي وكلمات عربي تخليك تظهر الأول في البحث، وتوصل لك بالاسم لوحده.",
-  name: "بيتحفظ اسمك وكلماتك اللي طلبتها، وتقدر تعدّلها وقت ما تحب من صفحة مساحة التخزين.",
+  name: "بيتحفظ اسمك وكلماتك اللي طلبتها، وتقدر تعدّلها وقت ما تحب من صفحة الدعم.",
   theme: "سمات تصميم إضافية لصفحة كورسك",
   whatsapp: "رسائل واتساب لطلابك من المنصة",
   sms: "رسائل SMS بتوصل للطالب حتى من غير إنترنت أو واتساب.",
@@ -304,7 +304,7 @@ export function storageRoomError(teacherUserId: string, extraBytes: number): str
   if (used + extraBytes <= quota) return null;
   const left = Math.max(0, quota - used);
   return `مساحتك خلصت: فاضل ${gbText(left)} من ${gbText(quota)}. `
-    + (current ? "جدّد أو كبّر خطتك من صفحة «مساحة التخزين»." : "اختار خطة تخزين من صفحة «مساحة التخزين».");
+    + "تواصل مع إدارة المنصة لو محتاج مساحة أكبر.";
 }
 
 /**
@@ -336,7 +336,7 @@ export function runStorageTick(nowMs = Date.now()) {
           id("sal"), row.teacher_user_id, a.kind, period, nowIso());
         try {
           const { notify } = require("./system") as typeof import("./system");
-          notify(row.teacher_user_id, "storage", a.title, a.body, "/app/teacher/storage");
+          notify(row.teacher_user_id, "storage", a.title, a.body, "/app/teacher");
         } catch { /* الإشعار مش حرج */ }
         sent++;
       }

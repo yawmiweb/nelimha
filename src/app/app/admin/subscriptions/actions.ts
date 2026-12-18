@@ -52,7 +52,7 @@ export async function saveStoragePlanAction(formData: FormData) {
     audit(user.id, "storage_plan.create", "plan", newId, { name });
   }
   revalidatePath("/app/admin/subscriptions");
-  revalidatePath("/app/teacher/storage");
+  revalidatePath("/app/teacher");
   if (planId && formData.get("editMode")) redirect(`/app/admin/subscriptions/plans/${planId}?saved=1`);
   redirect("/app/admin/subscriptions?saved=1");
 }
@@ -66,12 +66,12 @@ export async function decideStorageAction(formData: FormData) {
     const res = approveStorage(requestId, user.id, note);
     if (!res.ok) redirect("/app/admin/subscriptions?error=" + encodeURIComponent(res.error));
     const req = get<any>(`SELECT teacher_user_id FROM storage_requests WHERE id = ?`, requestId);
-    notify(req.teacher_user_id, "approval", "اشتراك التخزين اتفعّل", note || "تقدر ترفع مساحة أكبر من دلوقتي.", "/app/teacher/storage");
+    notify(req.teacher_user_id, "approval", "اشتراك التخزين اتفعّل", note || "تقدر ترفع مساحة أكبر من دلوقتي.", "/app/teacher");
   } else {
     run(`UPDATE storage_requests SET status = 'rejected', decided_by = ?, decided_at = ?, decision_note = ? WHERE id = ?`,
       user.id, nowIso(), note || null, requestId);
     const req = get<any>(`SELECT teacher_user_id FROM storage_requests WHERE id = ?`, requestId);
-    notify(req.teacher_user_id, "approval", "طلب التخزين اترفض", note || "تواصل مع الدعم لو محتاج تفاصيل.", "/app/teacher/storage");
+    notify(req.teacher_user_id, "approval", "طلب التخزين اترفض", note || "تواصل مع الدعم لو محتاج تفاصيل.", "/app/teacher");
   }
   revalidatePath("/app/admin/subscriptions");
   redirect("/app/admin/subscriptions?saved=1");
@@ -129,7 +129,7 @@ export async function savePlanCoverAction(formData: FormData) {
     run(`UPDATE plans SET cover_key = NULL WHERE id = ?`, planId);
     audit(user.id, "storage_plan.cover_remove", "plan", planId, {});
     revalidatePath("/app/admin/subscriptions");
-    revalidatePath("/app/teacher/storage");
+    revalidatePath("/app/teacher");
     redirect("/app/admin/subscriptions?saved=1");
   }
   const file = formData.get("cover");
@@ -138,7 +138,7 @@ export async function savePlanCoverAction(formData: FormData) {
   run(`UPDATE plans SET cover_key = ? WHERE id = ?`, asset.id, planId);
   audit(user.id, "storage_plan.cover", "plan", planId, { assetId: asset.id });
   revalidatePath("/app/admin/subscriptions");
-  revalidatePath("/app/teacher/storage");
+  revalidatePath("/app/teacher");
   redirect("/app/admin/subscriptions?saved=1");
 }
 
@@ -164,7 +164,7 @@ export async function applyBasePriceAction(formData: FormData) {
   if (!res.ok) redirect("/app/admin/subscriptions?error=" + encodeURIComponent(res.error));
   audit(user.id, "provider_price.apply", "plan", planId, { cents });
   revalidatePath("/app/admin/subscriptions");
-  revalidatePath("/app/teacher/storage");
+  revalidatePath("/app/teacher");
   redirect("/app/admin/subscriptions?saved=1");
 }
 

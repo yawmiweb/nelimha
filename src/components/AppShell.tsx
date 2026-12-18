@@ -69,7 +69,6 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         ]},
         { label: "التشغيل", items: [
           { href: "/app/teacher/orders", label: "طلبات الاشتراك", icon: "orders", count: orders },
-          { href: "/app/teacher/storage", label: "مساحة التخزين", icon: "wallet" },
           { href: "/app/teacher/finance", label: "أرباحي", icon: "receipts" },
           { href: "/app/teacher/payments", label: "طرق الدفع", icon: "payments" },
           { href: "/app/teacher/announcements", label: "الإعلانات", icon: "notifications" },

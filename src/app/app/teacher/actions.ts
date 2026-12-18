@@ -561,7 +561,7 @@ export async function uploadAssessmentPdfAction(formData: FormData) {
     const f = formData.get("file");
     const size = f instanceof File ? f.size : 0;
     const room = storageRoomError(u.id, size);
-    if (room) redirect("/app/teacher/storage?error=" + encodeURIComponent(room));
+    if (room) redirect("/app/teacher/courses?error=" + encodeURIComponent(room));
   }
   const user = await teacherUser();
   const assessmentId = String(formData.get("assessmentId") ?? "");
