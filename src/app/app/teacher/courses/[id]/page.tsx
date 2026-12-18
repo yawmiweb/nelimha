@@ -138,6 +138,11 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
             <form action={saveCourseCoverAction} className="stack gap-12" style={{ marginTop: 12 }}>
               <input type="hidden" name="courseId" value={course.id} />
               <div className="row wrap gap-12">
+                <label className="stack gap-6" style={{ cursor: "pointer" }}>
+                  <input type="radio" name="cover" value="none" defaultChecked={!coverKeyOf(course.cover_svg)} />
+                  <span className="xs muted" style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 132, height: 66, borderRadius: 10, border: "1px dashed var(--line)" }}>بدون غلاف</span>
+                  <span className="xs muted">الافتراضي</span>
+                </label>
                 {COVER_PRESETS.map((c) => (
                   <label key={c.key} className="stack gap-6" style={{ cursor: "pointer" }}>
                     <input type="radio" name="cover" value={c.key} defaultChecked={coverKeyOf(course.cover_svg) === c.key} />
