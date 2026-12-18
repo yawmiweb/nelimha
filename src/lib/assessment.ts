@@ -1,4 +1,5 @@
 import { all, get, id, nowIso, run, tx } from "./db";
+import { whenPassed } from "./when";
 import { verifiedParentsOf } from "./parent-links";
 import { sharesProgress } from "./student";
 import { pdfPageInk, renderPdfPages, saveBuffer } from "./media";
@@ -252,7 +253,7 @@ export function startAttempt(studentId: string, assessmentId: string) {
   const settings = parseSettings(version.settings_json);
   if (settings.opens_at && Date.now() < new Date(settings.opens_at).getTime()) throw new Error("لم يبدأ وقت هذا التقييم بعد.");
   // آخر موعد للتسليم: لو عدّى ومفيش سماح بالتأخير، مفيش بدء محاولة جديدة.
-  if (settings.closes_at && !settings.allow_late && Date.now() > new Date(settings.closes_at).getTime()) {
+  if (settings.closes_at && !settings.allow_late && whenPassed(settings.closes_at)) {
     throw new Error("انتهى موعد هذا التقييم.");
   }
   const existing = all<any>(
@@ -356,7 +357,7 @@ export function submitAttempt(attemptId: string, studentId: string) {
   const settings = parseSettings(version.settings_json);
   const deadline = settings.time_limit_min ? new Date(attempt.started_at).getTime() + settings.time_limit_min * 60000 : null;
   // التأخير إما وقت الحل خلص، أو آخر موعد للتقييم عدّى.
-  const pastClose = !!settings.closes_at && Date.now() > new Date(settings.closes_at).getTime();
+  const pastClose = whenPassed(settings.closes_at);
   const late = (deadline !== null && Date.now() > deadline) || pastClose;
   if (late && !settings.allow_late) throw new Error(pastClose ? "انتهى موعد التقييم ولم يُسمح بالتسليم المتأخر." : "انتهى وقت الحل ولم يُسمح بالتسليم المتأخر.");
   run(`UPDATE assessment_attempts SET submitted_at = ?, is_late = ? WHERE id = ?`, nowIso(), late ? 1 : 0, attemptId);

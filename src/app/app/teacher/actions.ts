@@ -642,9 +642,10 @@ function combineDayTime(day: FormDataEntryValue | null, time: FormDataEntryValue
   const d = String(day ?? "").trim();
   if (!d) return null;
   const t = String(time ?? "").trim();
-  const iso = t && /^\d{2}:\d{2}$/.test(t) ? `${d}T${t}:00` : `${d}T00:00:00`;
-  const dt = new Date(iso);
-  return Number.isNaN(dt.getTime()) ? null : dt.toISOString();
+  // من غير ساعة: بنخزّن التاريخ نفسه (مش نص ليل UTC اللي بيطلع 2 ص محليًا).
+  if (!t || !/^\d{2}:\d{2}$/.test(t)) return d;
+  const dt = new Date(`${d}T${t}:00`);
+  return Number.isNaN(dt.getTime()) ? d : dt.toISOString();
 }
 
 export async function saveAssessmentSettingsAction(formData: FormData) {
@@ -666,6 +667,14 @@ export async function saveAssessmentSettingsAction(formData: FormData) {
     opens_at: combineDayTime(formData.get("opensAt"), formData.get("opensTime")),
     closes_at: combineDayTime(formData.get("closesAt"), formData.get("closesTime")),
   });
+  // الفتح لازم يبقى قبل الغلق
+  {
+    const opens = combineDayTime(formData.get("opensAt"), formData.get("opensTime"));
+    const closes = combineDayTime(formData.get("closesAt"), formData.get("closesTime"));
+    if (opens && closes && new Date(closes).getTime() <= new Date(opens).getTime()) {
+      redirect(`/app/teacher/assessments/${assessmentId}?error=` + encodeURIComponent("آخر موعد للتسليم لازم يكون بعد وقت الفتح."));
+    }
+  }
   revalidatePath(`/app/teacher/assessments/${assessmentId}`);
   redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
 }

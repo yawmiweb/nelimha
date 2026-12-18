@@ -9,6 +9,7 @@ import { all } from "@/lib/db";
 import { startAttemptAction } from "../../actions";
 import { fmtDateTime, label, pct, countN } from "@/lib/format";
 import { ar } from "@/lib/format";
+import { whenLabel, whenPassed } from "@/lib/when";
 
 export default async function AssessmentIntro({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
   const { id } = await params;
@@ -24,7 +25,7 @@ export default async function AssessmentIntro({ params, searchParams }: { params
   const attempts = all<any>(`SELECT * FROM assessment_attempts WHERE assessment_id = ? AND student_user_id = ? ORDER BY attempt_no`, id, user.id);
   const inProgress = attempts.find((a) => a.status === "in_progress");
   const graded = attempts.filter((a) => a.status !== "in_progress");
-  const pastClose = !!settings.closes_at && Date.now() > new Date(settings.closes_at).getTime();
+  const pastClose = whenPassed(settings.closes_at);
   const closedForMe = pastClose && !settings.allow_late;
   const canStart = assessment.status === "published" && attempts.length < settings.attempts_allowed && !closedForMe;
 
@@ -60,8 +61,8 @@ export default async function AssessmentIntro({ params, searchParams }: { params
                 ? `النتيجة هتظهر ${fmtDateTime(settings.result_at)}`
                 : "الدرجة تظهر بعد التصحيح"}</span>
             <span className="row gap-6"><Trophy size={14} /> {settings.show_answers ? "الإجابات الصحيحة تظهر في التحليل" : "التحليل هيتاح بعد التصحيح"}</span>
-            {settings.opens_at ? <span>يفتح: {fmtDateTime(settings.opens_at)}</span> : null}
-            {settings.closes_at ? <span>يغلق: {fmtDateTime(settings.closes_at)}</span> : null}
+            {settings.opens_at ? <span>يفتح: {whenLabel(settings.opens_at)}</span> : null}
+            {settings.closes_at ? <span>يغلق: {whenLabel(settings.closes_at)}</span> : null}
           </div>
           <div className="row gap-8 wrap" style={{ marginTop: 6 }}>
             {inProgress ? (

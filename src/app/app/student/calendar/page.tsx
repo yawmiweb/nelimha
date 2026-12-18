@@ -110,9 +110,9 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
                         {ev.title}
                         {(() => {
                           const d = new Date(at);
-                          // من غير ساعة محددة، بنعرض اليوم بس — «12:00 ص» بتوهم إن التسليم بعد نص الليل.
-                          const hh = d.getHours(), mm = d.getMinutes();
-                          return hh || mm ? <span className="muted"> · {d.toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" })}</span> : null;
+                          // من غير ساعة محددة بنعرض اليوم بس — مفيش «12:00 ص» ولا تحويل توقيت.
+                          const dateOnly = String(at).length === 10 || (d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0);
+                          return dateOnly ? null : <span className="muted"> · {d.toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" })}</span>;
                         })()}
                       </Link>
                     ))}
