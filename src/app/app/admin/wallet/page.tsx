@@ -84,11 +84,11 @@ export default async function AdminWallet() {
       <SectionCard title="أرقام المنصة (قابلة للتعديل)">
         <form action={saveMoneySettingsAction} className="form-grid-2">
           <label className="field"><span className="label">نسبة عمولة المنصة</span><input className="input" name="commission_default" type="number" step="0.5" defaultValue={money.commission_default} /></label>
-          <label className="field"><span className="label">اشتراك شهري للاستلام المباشر (ج.م)</span><input className="input" name="direct_monthly_cents" type="number" step="1" defaultValue={money.direct_monthly_cents / 100} /></label>
+          <label className="field"><span className="label">اشتراك شهري للاستلام المباشر (ج.م)</span><input className="input" name="direct_monthly_cents" type="number" step="1" defaultValue={money.direct_monthly_cents / 100} /></label>
           <label className="field"><span className="label">الباقة المجانية — عدد كورسات</span><input className="input" name="plan_free_courses" type="number" defaultValue={money.plan_free_courses} /></label>
           <label className="field"><span className="label">الباقة المجانية — عدد طلاب</span><input className="input" name="plan_free_students" type="number" defaultValue={money.plan_free_students} /></label>
-          <label className="field"><span className="label">سعر الباقة المدفوعة (ج.م)</span><input className="input" name="plan_paid_price_cents" type="number" defaultValue={money.plan_paid_price_cents / 100} /></label>
-          <label className="field"><span className="label">سعر باقة فريق المدرس (ج.م)</span><input className="input" name="plan_academy_price_cents" type="number" defaultValue={money.plan_academy_price_cents / 100} /></label>
+          <label className="field"><span className="label">سعر الباقة المدفوعة (ج.م)</span><input className="input" name="plan_paid_price_cents" type="number" defaultValue={money.plan_paid_price_cents / 100} /></label>
+          <label className="field"><span className="label">سعر باقة فريق المدرس (ج.م)</span><input className="input" name="plan_academy_price_cents" type="number" defaultValue={money.plan_academy_price_cents / 100} /></label>
           <SubmitButton className="btn btn-primary">احفظ الأرقام</SubmitButton>
         </form>
       </SectionCard>
@@ -126,7 +126,7 @@ export default async function AdminWallet() {
                 </form>
                 <form action={payoutAction} className="row gap-8" style={{ flexWrap: "wrap" }}>
                   <input type="hidden" name="ownerId" value={t.id} />
-                  <input className="input input-sm" name="deduction" type="number" placeholder="خصم" style={{ width: 90 }} title="خصم من المستحق للمنصة (ج.م)" />
+                  <input className="input input-sm" name="deduction" type="number" placeholder="خصم" style={{ width: 90 }} title="خصم من المستحق للمنصة (ج.م)" />
                   <input className="input input-sm" name="method" placeholder="طريقة الدفع" style={{ width: 120 }} />
                   <input className="input input-sm" name="reference" placeholder="مرجع" style={{ width: 100 }} />
                   <SubmitButton className="btn btn-primary btn-sm">سجّل تحويل الصافي</SubmitButton>

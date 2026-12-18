@@ -32,7 +32,7 @@ export function SupportInbox({
                 <span className="xs muted nowrap">{fmtRelative(t.last_at ?? t.updated_at)}</span>
               </span>
               <span className="chat-row-sub">
-                <span className="xs muted">{t.requester_name ?? "طالب"}</span>
+                <span className="xs muted nowrap">{t.requester_name ?? "طالب"}</span>
                 <span className="chat-row-snippet">{snippet.length > 80 ? `${snippet.slice(0, 80)}…` : snippet}</span>
               </span>
             </span>

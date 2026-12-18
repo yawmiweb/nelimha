@@ -4,7 +4,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { pendingTopups } from "@/lib/wallet";
-import { agree, ar, countN, fmtDate } from "@/lib/format";
+import { agree, ar, countPhrase, fmtDate } from "@/lib/format";
 import { approveTopupAction, rejectTopupAction } from "../wallet/actions";
 import { reviewOrderAction } from "../../teacher/actions";
 
@@ -83,7 +83,7 @@ export default async function PendingMoney({ searchParams }: { searchParams: Pro
     <div className="page">
       <PageHead
         title="فلوس مستنية"
-        sub={total === 0 ? "مفيش أي طلب فلوس مستني — كله متأكد." : `فيه ${countN(total, "order")} ${agree(total, { one: "مستني", two: "مستنيان", few: "مستنية", many: "مستني" })} قرارك.`}
+        sub={total === 0 ? "مفيش أي طلب فلوس مستني — كله متأكد." : `فيه ${countPhrase(total, "order")} ${agree(total, { one: "مستني", two: "مستنيان", few: "مستنية", many: "مستني" })} قرارك.`}
       />
 
       <div className="row gap-8" style={{ marginBottom: 14, flexWrap: "wrap" }}>

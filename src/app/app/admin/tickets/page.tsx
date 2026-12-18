@@ -1,7 +1,7 @@
 import { PageHead, Tabs } from "@/components/ui";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
-import { agree, ar, countN } from "@/lib/format";
+import { agree, ar, countPhrase } from "@/lib/format";
 import { SupportInbox } from "@/components/SupportInbox";
 import { unreadMap } from "@/lib/support";
 
@@ -37,7 +37,7 @@ export default async function AdminTickets({ searchParams }: { searchParams: Pro
     <div className="page">
       <PageHead
         title="الدعم المركزي"
-        sub={totalUnread > 0 ? `${countN(totalUnread, "message")} ${agree(totalUnread, { one: "جديدة", two: "جديدتان", few: "جديدة", many: "جديدة" })} من المستخدمين` : "محادثات نِلِمّها فقط — دعم المدرس منفصل"}
+        sub={totalUnread > 0 ? `${countPhrase(totalUnread, "message")} ${agree(totalUnread, { one: "جديدة", two: "جديدتان", few: "جديدة", many: "جديدة" })} من المستخدمين` : "محادثات نِلِمّها فقط — دعم المدرس منفصل"}
       />
       <Tabs
         active={f}

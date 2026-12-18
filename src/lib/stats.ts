@@ -497,9 +497,9 @@ export function platformStats(key: PeriodKey): StatsPayload {
     rangeLabel: p.rangeLabel,
     note: "كل رقم هنا استعلام مباشر على قاعدة بيانات المنصة.",
     tiles: [
-      { label: "مستخدمين", value: num(users), hint: `${num(newUsers)} جداد في ${p.label}`, href: "/app/admin/users", icon: "users" },
+      { label: agree(users, { one: "مستخدم", two: "مستخدمان", few: "مستخدمين", many: "مستخدمًا" }), value: num(users), hint: `${num(newUsers)} جداد في ${p.label}`, href: "/app/admin/users", icon: "users" },
       { label: "طلاب نشطين", value: num(agg.activeStudents), hint: "عليهم اشتراك ساري", href: "/app/admin/users", icon: "students" },
-      { label: "كورسات منشورة", value: num(publishedCourses), hint: `من ${num(courseStatus.reduce((s: number, r: any) => s + r.c, 0))}`, href: "/app/admin/courses", icon: "course" },
+      { label: "كورسات منشورة", value: num(publishedCourses), hint: `من ${countN(courseStatus.reduce((s: number, r: any) => s + r.c, 0), "course")}`, href: "/app/admin/courses", icon: "course" },
       { label: `إيراد مؤكد · ${p.label}`, value: money(agg.revenue), hint: `${countN(agg.paidOrders, "subscription")}`, icon: "money" },
       { label: "إجمالي الإيراد", value: money(agg.revenueAll), hint: "من أول يوم", icon: "money" },
       { label: `واجبات مستلمة · ${p.label}`, value: num(agg.attempts), hint: `${num(agg.graded)} مصححة`, icon: "attempts" },

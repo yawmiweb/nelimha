@@ -131,9 +131,9 @@ export const COUNTED = {
   degree: { one: "درجة", two: "درجتان", few: "درجات", many: "درجة" },
   point: { one: "نقطة", two: "نقطتان", few: "نقاط", many: "نقطة" },
   book: { one: "كتاب", two: "كتابان", few: "كتب", many: "كتابًا" },
-  order: { one: "طلب", two: "طلبان", few: "طلبات", many: "طلبًا" },
+  order: { one: "طلب", two: "طلبان", few: "طلبات", many: "طلبًا", unitOne: "طلب واحد", unitTwo: "طلبان" },
   file: { one: "ملف", two: "ملفان", few: "ملفات", many: "ملفًا" },
-  message: { one: "رسالة", two: "رسالتان", few: "رسائل", many: "رسالة" },
+  message: { one: "رسالة", two: "رسالتان", few: "رسائل", many: "رسالة", unitOne: "رسالة واحدة", unitTwo: "رسالتان" },
   day: { one: "يوم", two: "يومان", few: "أيام", many: "يومًا" },
   minute: { one: "دقيقة", two: "دقيقتان", few: "دقائق", many: "دقيقة" },
   hour: { one: "ساعة", two: "ساعتان", few: "ساعات", many: "ساعة" },
@@ -144,7 +144,7 @@ export const COUNTED = {
   notice: { one: "إشعار", two: "إشعاران", few: "إشعارات", many: "إشعارًا" },
   page: { one: "صفحة", two: "صفحتان", few: "صفحات", many: "صفحة" },
   user: { one: "مستخدم", two: "مستخدمان", few: "مستخدمين", many: "مستخدمًا" },
-  subscription: { one: "اشتراك", two: "اشتراكان", few: "اشتراكات", many: "اشتراكًا" },
+  subscription: { one: "اشتراك", two: "اشتراكان", few: "اشتراكات", many: "اشتراكًا", unitOne: "اشتراك واحد", unitTwo: "اشتراكان" },
 } as const satisfies Record<string, CountForms>;
 
 /** «3 كورسات» — الرقم وصيغته الصح في نص واحد. */

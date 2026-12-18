@@ -28,7 +28,7 @@ function planForm(plan?: { id: string; name_ar: string; price_cents: number; dur
       {plan ? <input type="hidden" name="planId" value={plan.id} /> : null}
       <div className="grid-2">
         <label className="field"><span className="label">اسم الخطة</span><input className="input" name="name" defaultValue={plan?.name_ar ?? ""} required placeholder="مثال: برو" /></label>
-        <label className="field"><span className="label">السعر (ج.م)</span><ArabicNumberInput name="price" defaultValue={plan ? String(Math.round(plan.price_cents / 100)) : "0"} /></label>
+        <label className="field"><span className="label">السعر (ج.م)</span><ArabicNumberInput name="price" defaultValue={plan ? String(Math.round(plan.price_cents / 100)) : "0"} /></label>
         <label className="field"><span className="label">المدة (أيام — سيبها فاضية لدايم)</span><ArabicNumberInput name="days" defaultValue={plan?.duration_days ?? ""} placeholder="30" /></label>
         <label className="field"><span className="label">حد الكورسات (فاضي = بلا حد)</span><ArabicNumberInput name="courses" defaultValue={plan?.course_limit ?? ""} /></label>
         <label className="field"><span className="label">حد الطلاب (فاضي = بلا حد)</span><ArabicNumberInput name="students" defaultValue={plan?.student_limit ?? ""} /></label>

@@ -15,6 +15,8 @@ const NUM_THEN_DUAL = new RegExp(`\\$\\{\\s*ar\\([^)]*\\)\\s*\\}\\s*${DUAL}`);
 // 3) ممنوع رقم ملزوق بكلمة «جنيه» أو بحرف «ج» المختصر — العملة بتتكتب عبر money()/poundsText() بس.
 const NUM_JINEEH = /\$\{[^{}]*\}\s*جنيه/;
 const SHORT_EGP = /\$\{[^{}]*\}\s*ج(?=[\s·(])/;
+// 4) ممنوع «1» قبل اسم مفرد — الواحد بييجي بصيغته من countPhrase() («طلب واحد»).
+const ONE_SINGULAR = /(?<![\w$])1\s+(?:طلب|رسالة|كورس|اشتراك|مستخدم|طالب|مدرس|سؤال|ملف|يوم|ساعة|دقيقة|عنصر|تذكرة|درس|محاضرة|نقطة|درجة|حساب)\b/;
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -34,6 +36,7 @@ for (const file of walk(ROOT)) {
     if (NUM_THEN_DUAL.test(line)) problems.push(`${rel}:${i + 1} رقم مع مثنى: ${line.trim().slice(0, 90)}`);
     if (!ALLOW.has(rel) && NUM_JINEEH.test(line)) problems.push(`${rel}:${i + 1} رقم مع «جنيه»: استخدم poundsText()`);
     if (!ALLOW.has(rel) && SHORT_EGP.test(line)) problems.push(`${rel}:${i + 1} عملة مختصرة «ج»: استخدم poundsText()`);
+    if (!ALLOW.has(rel) && ONE_SINGULAR.test(line)) problems.push(`${rel}:${i + 1} «1» قبل اسم مفرد: استخدم countPhrase()`);
   });
 }
 
