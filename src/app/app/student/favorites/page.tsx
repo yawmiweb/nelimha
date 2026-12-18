@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import { Empty, PageHead } from "@/components/ui";
-import { requireUser } from "@/lib/access";
+import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { CourseCoverBox } from "@/components/CourseCard";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { gradeBadge } from "@/lib/format";
 
 export default async function FavoritesPage() {
-  const user = await requireUser("/app/student/favorites");
+  const user = await requireRoles(["student"], "/app/student/favorites");
   let rows: any[] = [];
   try {
     rows = all<any>(

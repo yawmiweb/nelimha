@@ -10,7 +10,7 @@ import { Copyable } from "@/components/Copyable";
 export const metadata = { title: "فلوسي | نِلِمّها" };
 
 export default async function TeacherWallet() {
-  const user = await requireRoles(["teacher", "teacher_team", "admin"], "/app/teacher/wallet");
+  const user = await requireRoles(["teacher"], "/app/teacher/wallet");
   const methods = all<any>(`SELECT * FROM wallet_methods WHERE owner_user_id = ? ORDER BY created_at`, user.id);
   const topups = pendingTopups({ kind: "teacher", ownerId: user.id });
   const led = ownerStatement(user.id);

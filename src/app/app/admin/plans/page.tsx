@@ -69,8 +69,7 @@ export default async function AdminPlansPage({ searchParams }: { searchParams: P
             <div key={g.title} className="stack gap-6">
               <span className="label">{g.title}</span>
               {g.rows.map((p: any) => (
-            <div key={p.id} className="soft-panel">
-              <div className="row wrap gap-10" style={{ alignItems: "center" }}>
+            <Link key={p.id} href={`/app/admin/plans/${p.id}`} className="soft-panel row between wrap gap-10 hoverable" style={{ alignItems: "center" }}>
                 <div className="stack gap-2">
                   <span className="row gap-8 wrap">
                     <span className="strong">{p.name_ar}</span>
@@ -79,9 +78,8 @@ export default async function AdminPlansPage({ searchParams }: { searchParams: P
                   </span>
                   <span className="xs muted">{limitsLine(p)}</span>
                 </div>
-                <Link className="btn btn-outline btn-sm" href={`/app/admin/plans/${p.id}`}>تعديل</Link>
-              </div>
-            </div>
+                <span className="btn btn-outline btn-sm">تعديل</span>
+            </Link>
               ))}
             </div>
           ))}
@@ -131,15 +129,14 @@ export default async function AdminPlansPage({ searchParams }: { searchParams: P
           {priorityRows.map((r: any) => (
             <form key={r.teacher_user_id} action={searchPriorityAction} className="soft-panel stack gap-8">
               <input type="hidden" name="teacherId" value={r.teacher_user_id} />
-              <span className="small strong">{r.full_name}</span>
-              <div className="grid-2">
-                <label className="field"><span className="label">اسم المستخدم (إنجليزي)</span>
-                  <input className="input" name="username" defaultValue={r.username ?? ""} dir="ltr" placeholder="ahmed-math" />
-                </label>
-                <label className="field"><span className="label">كلمات البحث (عربي، مفصولة بفاصلة)</span>
-                  <input className="input" name="keywords" defaultValue={r.keywords ?? ""} placeholder="محمود الشريف، تفاضل" />
-                </label>
+              <div className="stack gap-2">
+                <span className="small strong">{r.full_name}{r.keywords ? ` · ${r.keywords}` : ""}</span>
+                {r.username ? <span className="xs muted" dir="ltr">{r.username}</span> : null}
               </div>
+              <label className="field"><span className="label">كلمات البحث (عربي، مفصولة بفاصلة)</span>
+                <input className="input input-sm" name="keywords" defaultValue={r.keywords ?? ""} placeholder="محمود الشريف، تفاضل" />
+              </label>
+              <input type="hidden" name="username" value={r.username ?? ""} />
               <div className="row gap-8 wrap">
                 <button className="btn btn-primary btn-sm" type="submit" name="decision" value="active">اعتماد وتفعيل</button>
                 <button className="btn btn-outline btn-sm" type="submit" name="decision" value="rejected">رفض</button>

@@ -7,7 +7,7 @@ import { WaCampaign } from "@/components/WaCampaign";
 export const metadata = { title: "حملة واتساب | نِلِمّها" };
 
 export default async function Page() {
-  const user = await requireRoles(["teacher", "teacher_team", "admin"], "/app/teacher/whatsapp/send");
+  const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/whatsapp/send");
   // حملات الواتساب ميزة في الخطة، والقرار بيتقرا في كل طلب.
   if (!planAllows(user.id, "wa_campaigns")) {
     redirect(`/app/teacher/whatsapp?error=${encodeURIComponent("حملات الواتساب مش ضمن خطتك. اطلب خطة أكبر من «خطتي».")}`);

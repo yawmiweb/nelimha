@@ -99,13 +99,11 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
                     <span className="plan-price-now">{price.base === 0 ? "مجانية" : <Price cents={price.base * 100} />}</span>
                   )}
                 </div>
-                <div className="row between wrap gap-8" style={{ alignItems: "center", marginTop: 2 }}>
-                  <span className="plan-chip">{p.duration_days ? (Number(p.duration_days) % 30 === 0 ? `${ar(Number(p.duration_days) / 30)} شهر` : `${ar(p.duration_days)} يوم`) : "دايم"}</span>
-                </div>
-                <div className="plan-limits">
-                  <span>الكورسات: {p.course_limit ? ar(p.course_limit) : "بلا حد"}</span>
-                  <span>الطلاب: {p.student_limit ? ar(p.student_limit) : "بلا حد"}</span>
-                  {Number((p as any).storage_gb ?? 0) > 0 ? <span>{ar(Number((p as any).storage_gb))} جيجا تخزين</span> : null}
+                <div className="plan-rows">
+                  <div className="plan-row"><span>الكورسات</span><span className="strong">{p.course_limit ? ar(p.course_limit) : "بلا حد"}</span></div>
+                  <div className="plan-row"><span>الطلاب</span><span className="strong">{p.student_limit ? ar(p.student_limit) : "بلا حد"}</span></div>
+                  <div className="plan-row"><span>التخزين</span><span className="strong">{Number((p as any).storage_gb ?? 0) > 0 ? `${ar(Number((p as any).storage_gb))} جيجا` : "حسب الباقة"}</span></div>
+                  <div className="plan-row"><span>المدة</span><span className="strong">{p.duration_days ? (Number(p.duration_days) % 30 === 0 ? `${ar(Number(p.duration_days) / 30)} شهر` : `${ar(p.duration_days)} يوم`) : "دايم"}</span></div>
                 </div>
                 <div className="plan-feats">
                   {FEATURES.filter((f) => p.features[f.key]).map((f) => <span key={f.key}>· {FEATURE_LABEL[f.key]}</span>)}
@@ -119,7 +117,7 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
                   ) : (
                     <form action={requestPlanAction}>
                       <input type="hidden" name="planId" value={p.id} />
-                      <SubmitButton className="btn btn-outline btn-sm">اطلب الاشتراك</SubmitButton>
+                      <SubmitButton className="btn btn-primary btn-sm btn-block">اطلب الاشتراك</SubmitButton>
                     </form>
                   )}
                 </div>

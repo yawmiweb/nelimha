@@ -3,7 +3,7 @@ import { Award, Bell, BookOpen, CheckCircle2, ClipboardList, Flame, PlayCircle, 
 import { Empty, PageHead, Progress, StatusBadge, Pct } from "@/components/ui";
 import { CourseCoverBox, CourseArt, courseArt } from "@/components/CourseCard";
 import { StatTile } from "@/components/StatTile";
-import { requireUser } from "@/lib/access";
+import { requireRoles } from "@/lib/access";
 import { SubmitButton } from "@/components/SubmitButton";
 import { respondParentLinkAction } from "./actions";
 import { get, all } from "@/lib/db";
@@ -11,7 +11,7 @@ import { courseProgress, enrolledCourses, nextUp, pendingTasks, recentResults, s
 import { agree, ar, fmtDateTime, label, money, pct, plainGrade } from "@/lib/format";
 
 export default async function StudentHome() {
-  const user = await requireUser("/app/student");
+  const user = await requireRoles(["student"], "/app/student");
   const profile = get<any>(`SELECT sp.*, g.name_ar AS grade_name, b.name_ar AS branch_name, s.name_ar AS system_name
     FROM student_profiles sp LEFT JOIN grade_levels g ON g.id = sp.grade_level_id
     LEFT JOIN branches b ON b.id = sp.branch_id LEFT JOIN education_systems s ON s.id = sp.education_system_id
@@ -115,7 +115,7 @@ export default async function StudentHome() {
       )}
 
           <section className="card">
-            <div className="card-head"><h3>كورساتي المشترك فيها</h3><div className="row gap-8"><Link href="/courses" className="btn btn-ghost btn-sm"><Sparkles size={14} /> اكتشف كورسات</Link><Link href="/app/student/courses" className="small strong" style={{ color: "var(--role)" }}>كل الكورسات</Link></div></div>
+            <div className="card-head"><h3>كورساتي المشترك فيها</h3><div className="row gap-8"><Link href="/courses" className="btn btn-outline btn-sm"><Sparkles size={14} /> اكتشف كورسات</Link><Link href="/app/student/courses" className="btn btn-outline btn-sm">كل الكورسات</Link></div></div>
             <div className="card-body grid-2">
               {courses.length === 0 ? (
                 <div style={{ gridColumn: "1 / -1" }}>

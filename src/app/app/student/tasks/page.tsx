@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PageHead, StatusBadge, Empty } from "@/components/ui";
-import { requireUser } from "@/lib/access";
+import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { parseSettings } from "@/lib/assessment";
 import { agree, ar, countPhrase, fmtDateTime, label } from "@/lib/format";
@@ -15,7 +15,7 @@ const FILTERS = [
 export default async function StudentTasks({ searchParams }: { searchParams: Promise<{ filter?: string }> }) {
   const sp = await searchParams;
   const filter = sp.filter ?? "todo";
-  const user = await requireUser("/app/student/tasks");
+  const user = await requireRoles(["student"], "/app/student/tasks");
 
   const rows = all<any>(
     `SELECT a.id, a.title, a.kind, a.created_at, c.id AS course_id, c.title AS course_title,

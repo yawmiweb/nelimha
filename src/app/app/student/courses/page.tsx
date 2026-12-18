@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { BookOpen } from "lucide-react";
 import { PageHead, Progress, Empty, Pct } from "@/components/ui";
-import { requireUser } from "@/lib/access";
+import { requireRoles } from "@/lib/access";
 import { courseProgress, enrolledCourses } from "@/lib/student";
 import { ar, fmtDate, gradeBadge, countN } from "@/lib/format";
 import { CourseCoverBox, CourseArt, courseArt } from "@/components/CourseCard";
 
 export default async function MyCourses() {
-  const user = await requireUser("/app/student/courses");
+  const user = await requireRoles(["student"], "/app/student/courses");
   const courses = enrolledCourses(user.id);
   return (
     <div className="page">

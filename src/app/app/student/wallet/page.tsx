@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Alert, Empty, Money, PageHead, Price } from "@/components/ui";
 import { PlatformCover } from "@/components/PlatformCover";
 import { ProofUpload } from "@/components/ProofUpload";
-import { requireUser } from "@/lib/access";
+import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { balanceOf, visibleMethods, walletHistory, myTopups } from "@/lib/wallet";
 import { ar, fmtDate, money } from "@/lib/format";
@@ -15,7 +15,7 @@ export const metadata = { title: "المحفظة | نِلِمّها" };
 
 export default async function StudentWallet({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string }> }) {
   const sp = await searchParams;
-  const user = await requireUser("/app/student/wallet");
+  const user = await requireRoles(["student"], "/app/student/wallet");
   const balance = balanceOf(user.id);
   const methods = visibleMethods(null);
   const txns = walletHistory(user.id);

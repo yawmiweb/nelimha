@@ -21,7 +21,7 @@ export default async function AdminHome() {
   };
   return (
     <div className="page">
-      <PageHead title="نظرة عامة" sub="المراجعة والاعتماد والدعم المركزي" actions={<><Link href="/app/admin/stats" className="btn btn-ghost btn-sm">الإحصائيات</Link><Link href="/app/admin/queue" className="btn btn-primary btn-sm">قائمة الانتظار</Link></>} />
+      <PageHead title="نظرة عامة" sub="المراجعة والاعتماد والدعم المركزي" actions={<><Link href="/app/admin/money" className="btn btn-outline btn-sm">فلوس مستنية</Link><Link href="/app/admin/stats" className="btn btn-outline btn-sm">الإحصائيات</Link><Link href="/app/admin/queue" className="btn btn-primary btn-sm">قائمة الانتظار</Link></>} />
       <div className="grid-kpi" style={{ marginBottom: 16 }}>
         <StatTile href="/app/admin/queue" label={agree(counts.pending, { one: "طلب بانتظار المراجعة", two: "طلبان بانتظار المراجعة", few: "طلبات بانتظار المراجعة", many: "طلب بانتظار المراجعة" })} value={counts.pending} icon={<ClipboardList size={17} />} hint={`${countPhrase(counts.overdue, "order")} ${agree(counts.overdue, { one: "متأخر", two: "متأخران", few: "متأخرة", many: "متأخرًا" })} أكثر من 48 ساعة`} go="الانتظار" />
         <StatTile href="/app/admin/users" label={agree(counts.users, { one: "مستخدم", two: "مستخدمان", few: "مستخدمين", many: "مستخدمًا" })} value={counts.users} icon={<Users size={17} />} hint="كل الحسابات المسجلة" go="اعرض" />

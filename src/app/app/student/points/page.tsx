@@ -1,6 +1,6 @@
 import { Empty, PageHead } from "@/components/ui";
 import { StatTile } from "@/components/StatTile";
-import { requireUser } from "@/lib/access";
+import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { courseLeaderboardRows, enrolledCourses, maskName, studentStats } from "@/lib/student";
 import { getPointsSettings, hiddenNames, periodStart } from "@/lib/points-settings";
@@ -8,7 +8,7 @@ import { agree, ar, countN, fmtDate } from "@/lib/format";
 import { Award, Flame, Trophy } from "lucide-react";
 
 export default async function PointsPage() {
-  const user = await requireUser("/app/student/points");
+  const user = await requireRoles(["student"], "/app/student/points");
   const stats = studentStats(user.id);
   const courses = enrolledCourses(user.id);
   const ledger = all<any>(`SELECT * FROM points_ledger WHERE user_id = ? ORDER BY created_at DESC LIMIT 20`, user.id);

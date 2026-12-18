@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { PageHead, Empty, StatusBadge, Pct } from "@/components/ui";
-import { requireUser } from "@/lib/access";
+import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { agree, ar, countPhrase, fmtDateTime, label, pct } from "@/lib/format";
 import { ClipboardList } from "lucide-react";
 
 export default async function ResultsList() {
-  const user = await requireUser("/app/student/results");
+  const user = await requireRoles(["student"], "/app/student/results");
   const rows = all<any>(
     `SELECT at.*, a.title, a.kind, c.title AS course_title FROM assessment_attempts at
      JOIN assessments a ON a.id = at.assessment_id JOIN courses c ON c.id = a.course_id

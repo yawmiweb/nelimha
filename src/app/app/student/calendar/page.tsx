@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Empty, PageHead } from "@/components/ui";
-import { requireUser } from "@/lib/access";
+import { requireRoles } from "@/lib/access";
 import { studentCalendar, studentReleases, cairoDayKey, startOfWeek, type CalEvent } from "@/lib/calendar";
 import { ar, fmtTime } from "@/lib/format";
 import { parseWhen } from "@/lib/when";
@@ -31,7 +31,7 @@ function eventsByDay(events: CalEvent[], releases: any[]) {
 
 export default async function StudentCalendar({ searchParams }: { searchParams: Promise<{ view?: string; d?: string }> }) {
   const sp = await searchParams;
-  const user = await requireUser("/app/student/calendar");
+  const user = await requireRoles(["student"], "/app/student/calendar");
   const view = sp.view === "day" || sp.view === "week" ? sp.view : "month";
   const anchor = sp.d && /^\d{4}-\d{2}-\d{2}$/.test(sp.d) ? new Date(`${sp.d}T00:00:00Z`) : new Date(cairoDayKey(new Date()) + "T00:00:00Z");
   const events = studentCalendar(user.id);

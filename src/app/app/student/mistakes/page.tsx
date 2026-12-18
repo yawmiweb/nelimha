@@ -2,7 +2,7 @@ import Link from "next/link";
 import { NotebookPen, RotateCcw } from "lucide-react";
 import { Empty, PageHead } from "@/components/ui";
 import { SafeImage } from "@/components/SafeImage";
-import { requireUser } from "@/lib/access";
+import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { parseSettings } from "@/lib/assessment";
 import { agree, ar, countPhrase } from "@/lib/format";
@@ -12,7 +12,7 @@ const LETTER: Record<string, string> = { A: "أ", B: "ب", C: "ج", D: "د", E: 
 const letters = (keys: string[]) => keys.map((k) => LETTER[String(k).trim().toUpperCase()] ?? k).join("، ");
 
 export default async function MistakesPage() {
-  const user = await requireUser("/app/student/mistakes");
+  const user = await requireRoles(["student"], "/app/student/mistakes");
   const rows = all<any>(
     `SELECT sa.*, q.position, q.correct_key, q.stem_text, v.settings_json, a.title, a.id AS assessment_id,
             (SELECT qp.asset_id FROM assessment_question_pages qp

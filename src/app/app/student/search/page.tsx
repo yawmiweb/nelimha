@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { Empty, PageHead } from "@/components/ui";
-import { requireUser } from "@/lib/access";
+import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { kindLabel } from "@/lib/kinds";
 
@@ -21,7 +21,7 @@ type Hit = { key: string; title: string; label: string; courseTitle: string; hre
 
 export default async function StudentSearch({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const sp = await searchParams;
-  const user = await requireUser("/app/student/search");
+  const user = await requireRoles(["student"], "/app/student/search");
   const q = String(sp.q ?? "").trim();
   const needle = norm(q);
 
