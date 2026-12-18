@@ -155,7 +155,6 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
                   <span className="strong">{p.name_ar}</span>
                   <span className="badge badge-brand">{egp(p.price_cents)}</span>
                 </div>
-                <span className="small">{FEATURE_LABELS[p.feature_key ?? ""] ?? p.name_ar}</span>
                 <span className="xs muted">{FEATURE_HINTS[p.feature_key ?? ""] ?? "ميزة إضافية على حسابك"}</span>
                 <form action={requestStorageAction} style={{ marginTop: "auto" }}>
                   <input type="hidden" name="planId" value={p.id} />
