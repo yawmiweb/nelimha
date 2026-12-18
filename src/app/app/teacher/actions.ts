@@ -79,7 +79,7 @@ export async function updateCourseAction(formData: FormData) {
     String(formData.get("pricing_type") ?? course.pricing_type), Math.round(Number(formData.get("price") ?? 0) * 100), discountPct,
     String(formData.get("theme_key") ?? course.theme_key), String(formData.get("subject_id") ?? "") || null,
     String(formData.get("grade_id") ?? "") || null, String(formData.get("branch_id") ?? "") || null, courseId).changes;
-  audit(user.id, "course.update", "course", courseId, {});
+  audit(user.id, "course.update", "course", courseId, { title: String(formData.get("title") ?? course.title) });
   revalidatePath(`/app/teacher/courses/${courseId}`);
   redirect(`/app/teacher/courses/${courseId}?${savedParam(wrote)}`);
 }

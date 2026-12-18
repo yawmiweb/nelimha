@@ -57,7 +57,14 @@ export default async function AuditPage() {
   const owners = new Map<string, string>();
   for (const id of ids) {
     const u = all<{ full_name: string }>(`SELECT full_name FROM users WHERE id = ?`, id)[0];
-    if (u?.full_name) owners.set(id as string, u.full_name);
+    if (u?.full_name) { owners.set(id as string, u.full_name); continue; }
+    // العنصر ممكن يكون كورس أو تقييم مش مستخدم — بنجيب اسمه بدل ما الخانة تفضل فاضية.
+    const c = all<{ title: string }>(`SELECT title FROM courses WHERE id = ?`, id)[0];
+    if (c?.title) { owners.set(id as string, `كورس: ${c.title}`); continue; }
+    const a = all<{ title: string }>(`SELECT title FROM assessments WHERE id = ?`, id)[0];
+    if (a?.title) { owners.set(id as string, `تقييم: ${a.title}`); continue; }
+    const v = all<{ full_name: string }>(`SELECT u.full_name FROM verification_requests vr JOIN users u ON u.id = vr.user_id WHERE vr.id = ?`, id)[0];
+    if (v?.full_name) owners.set(id as string, v.full_name);
   }
   // قرارات اعتماد الحسابات: جدول approval_history كان بيتكتب ومحدش بيقراه.
   const approvals = all<any>(
