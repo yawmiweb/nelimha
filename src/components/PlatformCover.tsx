@@ -154,7 +154,7 @@ const COPY: Record<CoverVariant, { title: string; line: string; cta: string; hre
   support: { title: "الدعم معاك", line: "ابعت رسالتك وهنرد عليك هنا", cta: "افتح تذكرة", href: "#new-ticket" },
   teacher: { title: "صفحتك كمدرس", line: "كورساتك، طلابك، وسمعتك", cta: "شوف صفحتك", href: "/app/teacher/preview/profile" },
   teachers: { title: "المدرسين", line: "اختار مدرسك وشوف كورساته", cta: "شوف المدرسين", href: "/teachers" },
-  plans: { title: "الخطط", line: "خطة على مقاسك تفتح كورساتك", cta: "شوف الخطط", href: "/app/student/subscribe" },
+  plans: { title: "الخطط", line: "خطة على مقاسك تفتح كورساتك", cta: "شوف الخطط", href: "/courses" },
   progress: { title: "تقدمك", line: "نسبتك ودرجاتك ونقاطك محسوبة", cta: "شوف تقدمي", href: "/app/student/results" },
 };
 

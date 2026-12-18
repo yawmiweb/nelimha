@@ -47,9 +47,12 @@ const seen = new Set();
 for (const file of files) {
   const src = fs.readFileSync(file, "utf8");
   // href="/x" و href={`/x/${y}`}
-  const matches = [...src.matchAll(/href=(?:"|\{`)(\/[^"`\s]*)(?:"|`)/g)];
+  // أي نص أو قالب بيبدأ بمسار داخلي، مش بس href= — عشان المسارات المبنية في متغير متفلتة.
+  const matches = [...src.matchAll(/(?:href=(?:"|\{`)|["'`])(\/(?:app|courses|login|signup|teachers|support|dashboard)\b[^"'`\s${}]*)/g)];
   for (const m of matches) {
     let href = m[1].split("?")[0].split("#")[0];
+    // مسار بينتهي بـ/ معناه إن معرّف بيتضاف بعده في الكود — مش لينك كامل.
+    if (href.endsWith("/")) continue;
     // متغيرات داخل القالب بتتحول لمقطع ديناميكي
     href = href.replace(/\$\{[^}]+\}/g, "X");
     if (!href.startsWith("/")) continue;

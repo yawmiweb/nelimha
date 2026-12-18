@@ -2,15 +2,15 @@ import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Empty, PageHead } from "@/components/ui";
 import { requireUser } from "@/lib/access";
-import { studentCalendar, dayKey, startOfWeek, type CalEvent } from "@/lib/calendar";
+import { studentCalendar, studentReleases, dayKey, startOfWeek, type CalEvent } from "@/lib/calendar";
 import { ar } from "@/lib/format";
 
 const DAY_NAMES = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
 const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 
-function eventsByDay(events: CalEvent[]) {
-  const map = new Map<string, { ev: CalEvent; when: "يفتح" | "آخر موعد"; at: string }[]>();
-  const push = (key: string, ev: CalEvent, when: "يفتح" | "آخر موعد", at: string) => {
+function eventsByDay(events: CalEvent[], releases: any[]) {
+  const map = new Map<string, { ev: any; when: string; at: string }[]>();
+  const push = (key: string, ev: CalEvent, when: string, at: string) => {
     const list = map.get(key) ?? [];
     list.push({ ev, when, at });
     map.set(key, list);
@@ -18,6 +18,11 @@ function eventsByDay(events: CalEvent[]) {
   for (const ev of events) {
     if (ev.opensAt) push(dayKey(new Date(ev.opensAt)), ev, "يفتح", ev.opensAt);
     if (ev.closesAt) push(dayKey(new Date(ev.closesAt)), ev, "آخر موعد", ev.closesAt);
+  }
+  for (const rel of releases) {
+    const list = map.get(dayKey(new Date(rel.at))) ?? [];
+    list.push({ ev: { id: rel.id, title: rel.title, courseTitle: rel.courseTitle, href: rel.href, kind: rel.kind }, when: rel.kind === "event" ? "مناسبة" : "نزول", at: rel.at });
+    map.set(dayKey(new Date(rel.at)), list);
   }
   for (const list of map.values()) list.sort((a, b) => a.at.localeCompare(b.at));
   return map;
@@ -29,7 +34,8 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
   const view = sp.view === "day" || sp.view === "week" ? sp.view : "month";
   const anchor = sp.d && /^\d{4}-\d{2}-\d{2}$/.test(sp.d) ? new Date(`${sp.d}T00:00:00`) : new Date();
   const events = studentCalendar(user.id);
-  const byDay = eventsByDay(events);
+  const releases = studentReleases(user.id);
+  const byDay = eventsByDay(events, releases);
   const todayKey = dayKey(new Date());
 
   const shift = (n: number) => {
@@ -81,7 +87,7 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
         }
       />
 
-      {events.length === 0 ? (
+      {events.length === 0 && releases.length === 0 ? (
         <div className="card"><Empty title="مفيش مواعيد متسجّلة" hint="أول ما مدرسك يحدد وقت فتح أو آخر موعد لواجب أو امتحان، هيظهر هنا." icon={<CalendarDays size={20} />} /></div>
       ) : (
         <>
@@ -105,7 +111,7 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
                   </div>
                   <div className="stack gap-4" style={{ marginTop: 4 }}>
                     {list.slice(0, 3).map(({ ev, when, at }, i) => (
-                      <Link key={`${ev.id}-${i}`} href={`/app/student/assessments/${ev.id}`} className="xs" style={{ display: "block", lineHeight: 1.5 }}>
+                      <Link key={`${ev.id}-${i}`} href={(ev as any).href ?? `/app/student/assessments/${ev.id}`} className="xs" style={{ display: "block", lineHeight: 1.5 }}>
                         <span className={when === "آخر موعد" ? "badge badge-warn" : "badge"} style={{ fontSize: ".6rem" }}>{when}</span>{" "}
                         {ev.title}
                         {(() => {

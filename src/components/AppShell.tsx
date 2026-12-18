@@ -141,7 +141,7 @@ export function AppShell({ user, children, banner }: { user: SessionUser; childr
     teacher_team: "/app/teacher/wallet",
     admin: "/app/admin/wallet",
     support: "/app/admin/wallet",
-    freelancer: "/app/freelancer/wallet",
+    freelancer: "/app",
   };
   const studentWallet = walletByRole[role]
     ? { points, walletHref: walletByRole[role], walletLabel: "المحفظة" }

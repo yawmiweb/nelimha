@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { releaseAtFor, isReleased } from "@/lib/release";
+import { whenLabel } from "@/lib/when";
 import { notFound, redirect } from "next/navigation";
 import { BookOpen, ChevronDown, ChevronLeft, GraduationCap, Lock } from "lucide-react";
 import { VerifiedName } from "@/components/VerifiedName";
@@ -84,6 +86,10 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
   };
 
   const lectureCount = tree.reduce((n: number, u: any) => n + u.lectures.length, 0);
+  // ترتيب المحاضرات في الكورس كله — عليه بيتحسب موعد النزول من الجدول.
+  const lectureIndex = new Map<string, number>();
+  let lectureSeq = 0;
+  for (const u of tree) for (const l of u.lectures) lectureIndex.set(l.id, ++lectureSeq);
 
   // أول عنصر مفتوح لسه ما خلصش: عليه شارة «كمّل من هنا».
   const firstOpenLeaf = (nodes: any[]): any => {
@@ -154,7 +160,10 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
                   s.items.forEach((it: any) => { grouped[groupOf(String(s.title ?? ""), it)].push({ ...it, section: s }); });
                 });
                 const itemCount = Object.values(grouped).reduce((n, arr) => n + arr.length, 0);
-                const lecLock = lectureLockReason(l.id, user.id);
+                // موعد النزول بيقفل المحاضرة لحد معادها — من غير أي اعتماد على الإشعار.
+                const rel = releaseAtFor(course, l.id, lectureIndex.get(l.id) ?? 0);
+                const notYet = !isReleased(rel.at);
+                const lecLock = notYet ? `هتفتح ${whenLabel(rel.at)}` : lectureLockReason(l.id, user.id);
                 if (itemCount === 0) {
                   return (
                     <div key={l.id} className="lec-acc lec-acc-empty">

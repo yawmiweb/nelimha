@@ -28,14 +28,14 @@ export default async function StudentSearch({ searchParams }: { searchParams: Pr
   let hits: Hit[] = [];
   if (needle.length >= 2) {
     const rows = all<any>(
-      `SELECT 'lecture' AS type, l.id, l.title, c.title AS course_title, NULL AS assessment_id, NULL AS assessment_kind
+      `SELECT 'lecture' AS type, l.id, l.title, c.title AS course_title, c.id AS course_id, NULL AS assessment_id, NULL AS assessment_kind
          FROM lectures l
          JOIN course_units u ON u.id = l.unit_id
          JOIN courses c ON c.id = u.course_id
          JOIN enrollments e ON e.course_id = c.id AND e.student_user_id = ? AND e.status = 'active'
         WHERE l.is_published = 1
        UNION ALL
-       SELECT 'section', s.id, s.title, c.title, NULL, NULL
+       SELECT 'section', s.id, s.title, c.title, c.id, NULL, NULL
          FROM lecture_sections s
          JOIN lectures l ON l.id = s.lecture_id
          JOIN course_units u ON u.id = l.unit_id
@@ -43,7 +43,7 @@ export default async function StudentSearch({ searchParams }: { searchParams: Pr
          JOIN enrollments e ON e.course_id = c.id AND e.student_user_id = ? AND e.status = 'active'
         WHERE l.is_published = 1
        UNION ALL
-       SELECT ci.type, ci.id, ci.title, c.title, ci.assessment_id, a.kind
+       SELECT ci.type, ci.id, ci.title, c.title, c.id, ci.assessment_id, a.kind
          FROM content_items ci
          JOIN lecture_sections s ON s.id = ci.section_id
          JOIN lectures l ON l.id = s.lecture_id
@@ -58,7 +58,8 @@ export default async function StudentSearch({ searchParams }: { searchParams: Pr
     for (const r of rows) {
       if (!norm(r.title).includes(needle)) continue;
       let href: string;
-      if (r.type === "lecture" || r.type === "section") href = `/app/student/lectures/${r.id}`;
+      // المحاضرة والأقسام بتفتح من صفحة الكورس (مفيش صفحة محاضرة مستقلة للطالب).
+      if (r.type === "lecture" || r.type === "section") href = `/app/student/courses/${r.course_id}`;
       else if (r.type === "assessment" && r.assessment_id) href = `/app/student/assessments/${r.assessment_id}`;
       else href = `/app/student/items/${r.id}`;
       const key = `${r.title}|${href}`;
@@ -79,7 +80,7 @@ export default async function StudentSearch({ searchParams }: { searchParams: Pr
       let href: string;
       if (n.assessment_id) href = `/app/student/assessments/${n.assessment_id}`;
       else if (n.legacy_id && n.legacy_type && n.legacy_type !== "lecture" && n.legacy_type !== "section" && n.legacy_type !== "unit") href = `/app/student/items/${n.legacy_id}`;
-      else if (n.legacy_id && n.legacy_type === "lecture") href = `/app/student/lectures/${n.legacy_id}`;
+      else if (n.legacy_id && n.legacy_type === "lecture") href = `/app/student/courses/${n.course_id}`;
       else href = `/app/student/courses/${n.course_id}`;
       const key = `${n.title}|${href}`;
       if (seen.has(key)) continue;
