@@ -15,21 +15,24 @@ export default async function TeacherWallet() {
   const topups = pendingTopups({ kind: "teacher", ownerId: user.id });
   const led = ownerStatement(user.id);
   const s = teacherMoneySettings(user.id);
+  // صفحة فاضية = كارت واحد مفهوم، مش أربع كروت فاضية ورا بعض
+  const hasMoney = led.credit !== 0 || led.owedToPlatform !== 0;
+  const hasAny = hasMoney || topups.length > 0 || led.payouts.length > 0 || led.rows.length > 0;
 
   return (
     <div className="page">
       <PageHead title="فلوسي" sub="حركة محفظتك: مبيعات، تحويلات، والمستحق." />
 
-      <div className="card card-pad" style={{ marginBottom: 14 }}>
+      {hasMoney ? <div className="card card-pad" style={{ marginBottom: 14 }}>
         <div className="row between wrap gap-8">
           <span className="small muted">
             «مستحق للمنصة» = العمولة والاشتراكات اللي عليك. «الصافي المستحق ليك» = اللي بيفضل بعدها. الحساب الكامل في صفحة «أرباحي».
           </span>
           <a className="btn btn-outline btn-sm" href="/app/teacher/finance">افتح أرباحي</a>
         </div>
-      </div>
+      </div> : null}
 
-      {led.credit === 0 && led.owedToPlatform === 0 && topups.length === 0 ? (
+      {!hasAny ? (
         <div className="card card-pad" style={{ marginBottom: 14 }}>
           <span className="strong">لسه مفيش حركة على محفظتك</span>
           <p className="small muted" style={{ marginTop: 6 }}>
@@ -49,7 +52,7 @@ export default async function TeacherWallet() {
         </div>
       )}
 
-      <SectionCard title="طلبات شحن طلابك">
+      {topups.length > 0 ? <SectionCard title="طلبات شحن طلابك">
         {topups.length === 0 ? <Empty title="مفيش طلبات مستنية" hint="لما طالب يشحن محفظته هتلاقي الطلب هنا." /> : (
           <div className="stack gap-8">
             {topups.map((t) => (
@@ -68,7 +71,7 @@ export default async function TeacherWallet() {
             ))}
           </div>
         )}
-      </SectionCard>
+      </SectionCard> : null}
 
       <SectionCard title="طرق استلامي">
         {methods.length === 0 ? <Alert tone="warn">ضيف رقم فودافون كاش أو حساب إنستاباي، واللي تضيفه بس هو اللي بيظهر للطالب.</Alert> : (
@@ -94,7 +97,7 @@ export default async function TeacherWallet() {
         </form>
       </SectionCard>
 
-      <SectionCard title="تحويلات المنصة ليك">
+      {led.payouts.length > 0 ? <SectionCard title="تحويلات المنصة ليك">
         {led.payouts.length === 0 ? <Empty title="مفيش تحويلات لسه" hint="لما المنصة تحوّل مستحقاتك هتلاقيها هنا مع التفاصيل." /> : (
           <div className="stack gap-8">
             {led.payouts.map((p: any) => (
@@ -115,9 +118,9 @@ export default async function TeacherWallet() {
             ))}
           </div>
         )}
-      </SectionCard>
+      </SectionCard> : null}
 
-      <SectionCard title="سجل مبيعات المحفظة">
+      {led.rows.length > 0 ? <SectionCard title="سجل مبيعات المحفظة">
         {led.rows.length === 0 ? <Empty title="مفيش مبيعات من المحفظة لسه" hint="المبيعات اللي بتتدفع من محفظة الطالب بتظهر هنا. مبيعات التحويل المباشر في صفحة «أرباحي»." /> : (
           <div className="stack gap-6">
             {led.rows.map((r, i) => (
@@ -128,7 +131,7 @@ export default async function TeacherWallet() {
             ))}
           </div>
         )}
-      </SectionCard>
+      </SectionCard> : null}
     </div>
   );
 }
