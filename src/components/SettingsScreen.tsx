@@ -115,6 +115,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
         </div>
       </div>
 
+      {isStudent ? (
       <div className="card">
         <div className="card-head"><h3>الخصوصية</h3><ShieldCheck size={16} color="var(--accent)" /></div>
         <div className="card-body">
@@ -127,6 +128,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
           </form>
         </div>
       </div>
+      ) : null}
 
       <div className="card">
         <div className="card-head"><h3>الأجهزة والجلسات</h3><MonitorSmartphone size={16} color="var(--accent)" /></div>
@@ -173,7 +175,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
       <div className="card">
         <div className="card-head"><h3>الوضع</h3><Palette size={16} color="var(--accent)" /></div>
         <div className="card-body stack gap-8">
-          <p className="small muted">الوضع بيفضل زي ما تختاره على كل أجهزتك، والافتراضي يتبع النظام.</p>
+          <p className="small muted">الوضع بيفضل زي ما تختاره على كل أجهزتك. الافتراضي فاتح، وتقدر تخليه يتبع إعداد جهازك.</p>
           <form action={setThemeAction} className="stack gap-8">
             <label className="pref-row"><span className="small">فاتح</span><input type="radio" name="theme" value="light" defaultChecked={theme !== "dark" && theme !== "system"} /></label>
             <label className="pref-row"><span className="small">غامق</span><input type="radio" name="theme" value="dark" defaultChecked={theme === "dark"} /></label>
