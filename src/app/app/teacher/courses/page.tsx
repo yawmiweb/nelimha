@@ -1,4 +1,5 @@
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
+import { CourseCoverBox } from "@/components/CourseCard";
 import Link from "next/link";
 import { Alert, Empty, PageHead, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -46,6 +47,7 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
             <Empty title="لا كورسات بعد" hint="أنشئ أول كورس من النموذج تحت." icon={<BookOpen size={20} />} />
           ) : courses.map((c) => (
             <Link key={c.id} href={`/app/teacher/courses/${c.id}`} className="course-row">
+              <span className="course-thumb" aria-hidden><CourseCoverBox course={c} className="course-thumb-inner" /></span>
               <span className="course-main">
                 <span className="course-title">{c.title}</span>
                 <span className="course-meta">
