@@ -33,7 +33,8 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
      JOIN courses c ON c.id = e.course_id JOIN teacher_profiles tp ON tp.user_id = c.teacher_user_id
      WHERE e.student_user_id = ? AND e.status = 'active' GROUP BY c.teacher_user_id`, user.id
   );
-  const totalUnread = Object.values(unread).reduce((a, b) => a + b, 0);
+  // العدّاد يعدّ اللي ظاهر في القائمة بس — تذكرة مقفولة مش بتظهر ومش بتتحسب.
+  const totalUnread = tickets.reduce((a: number, t: any) => a + (unread[t.id] ?? 0), 0);
 
   return (
     <div className="page" style={{ maxWidth: 900 }}>
