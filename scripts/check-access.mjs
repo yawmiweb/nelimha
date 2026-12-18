@@ -125,6 +125,25 @@ for (const p of teacherPages) {
   }
 }
 
+// مفيش حساب بيتفعّل لوحده: التفعيل بس من قرار الإدارة (أو زرع الديمو).
+import { readdirSync, statSync } from "node:fs";
+const walkFiles = (dir, out = []) => {
+  for (const n of readdirSync(dir)) {
+    const p = `${dir}/${n}`;
+    if (statSync(p).isDirectory()) walkFiles(p, out);
+    else if (/\.(ts|tsx)$/.test(n)) out.push(p);
+  }
+  return out;
+};
+const allowed = new Set(["src/app/app/admin/actions.ts", "src/lib/seed-demo.ts", "src/lib/seed.ts"]);
+for (const p of [...walkFiles("src/app"), ...walkFiles("src/lib")]) {
+  if (allowed.has(p)) continue;
+  const src = readFileSync(p, "utf8");
+  if (/UPDATE users SET status\s*=\s*'active'/.test(src)) {
+    fail.push(`${p}: بيفعّل حساب من غير قرار الإدارة — التفعيل من /app/admin بس`);
+  }
+}
+
 if (fail.length) {
   console.error("حارس الصلاحيات فشل:");
   for (const f of fail) console.error("  - " + f);
