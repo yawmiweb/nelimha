@@ -4,7 +4,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { pendingTopups } from "@/lib/wallet";
-import { ar, fmtDate } from "@/lib/format";
+import { agree, ar, countN, fmtDate } from "@/lib/format";
 import { approveTopupAction, rejectTopupAction } from "../wallet/actions";
 import { reviewOrderAction } from "../../teacher/actions";
 
@@ -38,7 +38,6 @@ const STATUS_LABEL: Record<string, string> = {
 export default async function PendingMoney({ searchParams }: { searchParams: Promise<{ tab?: string; saved?: string }> }) {
   await requireRoles(["admin"], P);
   const sp = await searchParams;
-  const tab = ["orders", "ledger"].includes(String(sp.tab)) ? String(sp.tab) : "topups";
 
   const topups = pendingTopups({ kind: "admin" });
   const orders = all<OrderRow>(
@@ -76,20 +75,23 @@ export default async function PendingMoney({ searchParams }: { searchParams: Pro
   );
 
   const total = topups.length + actionable.length;
+  // التاب الافتراضي هو اللي فيه طلبات مستنية قرار، مش تاب فاضي.
+  const defaultTab = actionable.length > 0 ? "orders" : "topups";
+  const tab = ["orders", "topups", "ledger"].includes(String(sp.tab)) ? String(sp.tab) : defaultTab;
 
   return (
     <div className="page">
       <PageHead
         title="فلوس مستنية"
-        sub={total === 0 ? "مفيش أي طلب فلوس مستني — كله متأكد." : `فيه ${ar(total)} طلب مستني قرارك.`}
+        sub={total === 0 ? "مفيش أي طلب فلوس مستني — كله متأكد." : `فيه ${countN(total, "order")} ${agree(total, { one: "مستني", two: "مستنيان", few: "مستنية", many: "مستني" })} قرارك.`}
       />
 
       <div className="row gap-8" style={{ marginBottom: 14, flexWrap: "wrap" }}>
-        <Link href={P} className={`btn btn-sm ${tab === "topups" ? "btn-primary" : "btn-outline"}`}>
-          شحن المحفظة ({ar(topups.length)})
-        </Link>
         <Link href={`${P}?tab=orders`} className={`btn btn-sm ${tab === "orders" ? "btn-primary" : "btn-outline"}`}>
           طلبات الاشتراك ({ar(actionable.length)})
+        </Link>
+        <Link href={P} className={`btn btn-sm ${tab === "topups" ? "btn-primary" : "btn-outline"}`}>
+          شحن المحفظة ({ar(topups.length)})
         </Link>
         <Link href={`${P}?tab=ledger`} className={`btn btn-sm ${tab === "ledger" ? "btn-primary" : "btn-outline"}`}>
           سجل المدفوعات ({ar(ledger.length + topupLedger.length)})

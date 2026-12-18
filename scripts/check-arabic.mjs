@@ -12,6 +12,9 @@ const ROOT = new URL("../src", import.meta.url).pathname;
 const EAST = /[\u0660-\u0669\u06F0-\u06F9]/;
 const DUAL = "(?:سؤالان|درجتان|عنصران|كورسان|طالبان|مدرسان|محاضرتان|رسالتان|محاولتان|تقييمان|يومان|ساعتان|دقيقتان|نقطتان|كتابان|طلبان|ملفان|قسمان|صفحتان|إشعاران|درسان|مهمتان)";
 const NUM_THEN_DUAL = new RegExp(`\\$\\{\\s*ar\\([^)]*\\)\\s*\\}\\s*${DUAL}`);
+// 3) ممنوع رقم ملزوق بكلمة «جنيه» أو بحرف «ج» المختصر — العملة بتتكتب عبر money()/poundsText() بس.
+const NUM_JINEEH = /\$\{[^{}]*\}\s*جنيه/;
+const SHORT_EGP = /\$\{[^{}]*\}\s*ج(?=[\s·(])/;
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -29,6 +32,8 @@ for (const file of walk(ROOT)) {
   readFileSync(file, "utf8").split("\n").forEach((line, i) => {
     if (EAST.test(line) && !ALLOW.has(rel)) problems.push(`${rel}:${i + 1} رقم عربي-هندي: ${line.trim().slice(0, 90)}`);
     if (NUM_THEN_DUAL.test(line)) problems.push(`${rel}:${i + 1} رقم مع مثنى: ${line.trim().slice(0, 90)}`);
+    if (!ALLOW.has(rel) && NUM_JINEEH.test(line)) problems.push(`${rel}:${i + 1} رقم مع «جنيه»: استخدم poundsText()`);
+    if (!ALLOW.has(rel) && SHORT_EGP.test(line)) problems.push(`${rel}:${i + 1} عملة مختصرة «ج»: استخدم poundsText()`);
   });
 }
 

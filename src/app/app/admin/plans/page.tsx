@@ -6,12 +6,12 @@ import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { FEATURES, listPlans, listPlanRequests, planHistory, planPrice, seedPlans } from "@/lib/plans";
 import { PLAN_COVERS } from "@/components/PlanCover";
-import { ar, countN } from "@/lib/format";
+import { ar, countN, poundsText } from "@/lib/format";
 import { deletePlanAction, grantPlanAction, rejectPlanRequestAction, removePlanAction, savePlanAction } from "./actions";
 
 function egp(cents: number) {
   const pounds = Math.round(cents / 100);
-  return pounds === 0 ? "مجانية" : `${ar(pounds)} جنيه`;
+  return pounds === 0 ? "مجانية" : poundsText(pounds);
 }
 
 const DURATIONS = [
@@ -28,13 +28,13 @@ function planForm(plan?: { id: string; name_ar: string; price_cents: number; dur
       {plan ? <input type="hidden" name="planId" value={plan.id} /> : null}
       <div className="grid-2">
         <label className="field"><span className="label">اسم الخطة</span><input className="input" name="name" defaultValue={plan?.name_ar ?? ""} required placeholder="مثال: برو" /></label>
-        <label className="field"><span className="label">السعر (جنيه)</span><ArabicNumberInput name="price" defaultValue={plan ? String(Math.round(plan.price_cents / 100)) : "0"} /></label>
+        <label className="field"><span className="label">السعر (ج.م)</span><ArabicNumberInput name="price" defaultValue={plan ? String(Math.round(plan.price_cents / 100)) : "0"} /></label>
         <label className="field"><span className="label">المدة (أيام — سيبها فاضية لدايم)</span><ArabicNumberInput name="days" defaultValue={plan?.duration_days ?? ""} placeholder="30" /></label>
         <label className="field"><span className="label">حد الكورسات (فاضي = بلا حد)</span><ArabicNumberInput name="courses" defaultValue={plan?.course_limit ?? ""} /></label>
         <label className="field"><span className="label">حد الطلاب (فاضي = بلا حد)</span><ArabicNumberInput name="students" defaultValue={plan?.student_limit ?? ""} /></label>
         <label className="field"><span className="label">الخصم (من 0 لـ 99)</span>
           <ArabicNumberInput name="discount" defaultValue={String(plan?.discount_pct ?? 0)} />
-          <span className="xs muted">{plan ? (() => { const pr = planPrice(plan); return pr.hasDiscount ? `السعر المعروض: ${ar(pr.final)} جنيه بدل ${ar(pr.base)} جنيه` : "مفيش خصم"; })() : "السعر بيتحسب من النسبة، مش بيتكتب."}</span>
+          <span className="xs muted">{plan ? (() => { const pr = planPrice(plan); return pr.hasDiscount ? `السعر المعروض: ${poundsText(pr.final)} بدل ${poundsText(pr.base)}` : "مفيش خصم"; })() : "السعر بيتحسب من النسبة، مش بيتكتب."}</span>
         </label>
         <label className="field"><span className="label">كوفر الخطة</span>
           <StyledSelect className="select" name="cover" defaultValue={plan?.cover_key ?? "none"}>

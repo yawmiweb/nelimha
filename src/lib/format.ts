@@ -58,6 +58,11 @@ export function money(cents: number) {
   return `\u2067${egp.toLocaleString("en-US")} ج.م\u2069`;
 }
 
+/** مبلغ بالجنيه من رقم بالجنيه (مش سنتات) — نفس عزل money()، فالقراءة «190 ج.م» في أي اتجاه. */
+export function poundsText(pounds: number) {
+  return `\u2067${Math.round(pounds).toLocaleString("en-US")} ج.م\u2069`;
+}
+
 /** «2026 / 2027» — ترتيب واحد للسنة الدراسية في كل مكان. */
 export function yearRange(label?: string | null) {
   if (!label) return "";
@@ -138,6 +143,8 @@ export const COUNTED = {
   element: { one: "عنصر", two: "عنصران", few: "عناصر", many: "عنصرًا" },
   notice: { one: "إشعار", two: "إشعاران", few: "إشعارات", many: "إشعارًا" },
   page: { one: "صفحة", two: "صفحتان", few: "صفحات", many: "صفحة" },
+  user: { one: "مستخدم", two: "مستخدمان", few: "مستخدمين", many: "مستخدمًا" },
+  subscription: { one: "اشتراك", two: "اشتراكان", few: "اشتراكات", many: "اشتراكًا" },
 } as const satisfies Record<string, CountForms>;
 
 /** «3 كورسات» — الرقم وصيغته الصح في نص واحد. */

@@ -24,11 +24,11 @@ export default async function AdminHome() {
       <PageHead title="نظرة عامة" sub="المراجعة والاعتماد والدعم المركزي" actions={<><Link href="/app/admin/stats" className="btn btn-ghost btn-sm">الإحصائيات</Link><Link href="/app/admin/queue" className="btn btn-primary btn-sm">قائمة الانتظار</Link></>} />
       <div className="grid-kpi" style={{ marginBottom: 16 }}>
         <StatTile href="/app/admin/queue" label="طلبات بانتظار المراجعة" value={counts.pending} icon={<ClipboardList size={17} />} hint={`${count(counts.overdue, { one: "طلب متأخر", two: "طلبان متأخران", few: "طلبات متأخرة", many: "طلبًا متأخرًا" })} أكثر من 48 ساعة`} go="الانتظار" />
-        <StatTile href="/app/admin/users" label="مستخدمون" value={counts.users} icon={<Users size={17} />} hint="كل الحسابات المسجلة" go="اعرض" />
+        <StatTile href="/app/admin/users" label="المستخدمون" value={counts.users} icon={<Users size={17} />} hint="كل الحسابات المسجلة" go="اعرض" />
         <StatTile href="/app/admin/tickets" label="تذاكر دعم مفتوحة" value={counts.tickets} icon={<MessageSquare size={17} />} hint="دعم المنصة المركزي" go="اعرض" />
         <StatTile href="/app/admin/courses" label="كورسات منشورة" value={counts.courses} icon={<ShieldCheck size={17} />} hint="اضغط لمراجعة الكورسات" go="الكورسات" />
       </div>
-      {counts.overdue > 0 ? <div style={{ marginBottom: 14 }}><AlertTriangle size={16} /> <span className="small">يوجد طلبات تجاوزت الهدف التشغيلي (48 ساعة). لا يتم القبول التلقائي.</span></div> : null}
+      {counts.overdue > 0 ? <div style={{ marginBottom: 14 }}><AlertTriangle size={16} /> <span className="small">فيه {count(counts.overdue, { one: "طلب عدّى", two: "طلبان عدّوا", few: "طلبات عدّت", many: "طلبًا عدّى" })} الهدف التشغيلي (48 ساعة) من غير قرار. مفيش قبول تلقائي.</span></div> : null}
       <section className="card">
         <div className="card-head"><h3>أحدث الطلبات</h3><Link href="/app/admin/queue" className="small">الكل</Link></div>
         <div className="card-body stack gap-8">

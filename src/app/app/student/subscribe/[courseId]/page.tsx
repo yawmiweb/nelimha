@@ -5,6 +5,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { getCourseRow, isEnrolled, requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
 import { balanceOf } from "@/lib/wallet";
+import { poundsText } from "@/lib/format";
 import { buyWithWalletAction } from "../../wallet/actions";
 import { createOrderAction } from "../../actions";
 import { Copyable } from "@/components/Copyable";
@@ -33,7 +34,7 @@ export default async function SubscribePage({ params, searchParams }: { params: 
           </form>
         ) : (
           <div className="stack gap-8">
-            <Alert tone="info">محتاج {Math.max(0, Math.round((price - balance) / 100))} جنيه كمان في المحفظة عشان تشتري على طول.</Alert>
+            <Alert tone="info">محتاج {poundsText(Math.max(0, (price - balance) / 100))} كمان في المحفظة عشان تشتري على طول.</Alert>
             <Link href="/app/student/wallet" className="btn btn-primary">اشحن المحفظة</Link>
           </div>
         )}

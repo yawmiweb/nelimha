@@ -37,7 +37,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
       <PageHead title="المستخدمون والأدوار" sub="إدارة الأدوار بأقل صلاحية لازمة" />
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم تحديث الدور.</Alert></div> : null}
       <form className="card card-pad row gap-8" style={{ marginBottom: 14 }}>
-        <input className="input" name="q" defaultValue={q ?? ""} placeholder="بحث بالاسم أو الهاتف أو الـID (S-7KQ4MF)" />
+        <input className="input" name="q" defaultValue={q ?? ""} placeholder="بحث بالاسم أو الهاتف أو كود الحساب" />
         <SubmitButton className="btn btn-outline btn-sm">بحث</SubmitButton>
       </form>
       <div className="table-wrap">

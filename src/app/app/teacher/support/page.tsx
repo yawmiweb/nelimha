@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PageHead, Tabs } from "@/components/ui";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
-import { ar, latinDigits } from "@/lib/format";
+import { agree, countN, latinDigits } from "@/lib/format";
 import { SupportInbox } from "@/components/SupportInbox";
 import { unreadMap } from "@/lib/support";
 
@@ -38,7 +38,7 @@ export default async function TeacherSupport({ searchParams }: { searchParams: P
     <div className="page">
       <PageHead
         title="دعم المدرس"
-        sub={totalUnread > 0 ? `${ar(totalUnread)} رسالة جديدة من طلابك` : "أسئلة طلابك في كورساتك — منفصلة عن دعم نِلِمّها"}
+        sub={totalUnread > 0 ? `${countN(totalUnread, "message")} ${agree(totalUnread, { one: "جديدة", two: "جديدتان", few: "جديدة", many: "جديدة" })} من طلابك` : "أسئلة طلابك في كورساتك — منفصلة عن دعم نِلِمّها"}
         actions={<Link href="/app/support" className="btn btn-outline btn-sm">كلّم دعم نِلِمّها</Link>}
       />
       <p className="xs muted">المحادثات المقفولة بتتشال من هنا، وبتحفظها الإدارة في أرشيفها.</p>

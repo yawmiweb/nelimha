@@ -8,7 +8,7 @@ import { getSessionUser } from "@/lib/auth";
 import { get, all } from "@/lib/db";
 import { isEnrolled } from "@/lib/access";
 import { courseTree } from "@/lib/content";
-import { money, discountedPrice, ar, countN } from "@/lib/format";
+import { money, discountedPrice, ar, countN, poundsText } from "@/lib/format";
 
 export default async function CoursePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -107,8 +107,8 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
                   if (pr.hasDiscount) {
                     return (
                       <span className="plan-price">
-                        <span className="plan-price-old">{ar(pr.base)} جنيه</span>
-                        <span className="plan-price-now">{ar(pr.final)} جنيه</span>
+                        <span className="plan-price-old">{poundsText(pr.base)}</span>
+                        <span className="plan-price-now">{poundsText(pr.final)}</span>
                         <span className="plan-chip">خصم <Pct value={pr.pct} /></span>
                       </span>
                     );

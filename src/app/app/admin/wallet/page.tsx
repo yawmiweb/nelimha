@@ -7,7 +7,7 @@ import {
   saveMoneySettingsAction, saveTeacherMoneyAction, payoutAction, savePayoutDayAction,
 } from "./actions";
 import { StyledSelect } from "@/components/StyledSelect";
-import { ar } from "@/lib/format";
+import { ar, poundsText } from "@/lib/format";
 import { Copyable } from "@/components/Copyable";
 
 export const metadata = { title: "الفلوس | نِلِمّها" };
@@ -84,11 +84,11 @@ export default async function AdminWallet() {
       <SectionCard title="أرقام المنصة (قابلة للتعديل)">
         <form action={saveMoneySettingsAction} className="form-grid-2">
           <label className="field"><span className="label">نسبة عمولة المنصة</span><input className="input" name="commission_default" type="number" step="0.5" defaultValue={money.commission_default} /></label>
-          <label className="field"><span className="label">اشتراك شهري للاستلام المباشر (جنيه)</span><input className="input" name="direct_monthly_cents" type="number" step="1" defaultValue={money.direct_monthly_cents / 100} /></label>
+          <label className="field"><span className="label">اشتراك شهري للاستلام المباشر (ج.م)</span><input className="input" name="direct_monthly_cents" type="number" step="1" defaultValue={money.direct_monthly_cents / 100} /></label>
           <label className="field"><span className="label">الباقة المجانية — عدد كورسات</span><input className="input" name="plan_free_courses" type="number" defaultValue={money.plan_free_courses} /></label>
           <label className="field"><span className="label">الباقة المجانية — عدد طلاب</span><input className="input" name="plan_free_students" type="number" defaultValue={money.plan_free_students} /></label>
-          <label className="field"><span className="label">سعر الباقة المدفوعة (جنيه)</span><input className="input" name="plan_paid_price_cents" type="number" defaultValue={money.plan_paid_price_cents / 100} /></label>
-          <label className="field"><span className="label">سعر باقة فريق المدرس (جنيه)</span><input className="input" name="plan_academy_price_cents" type="number" defaultValue={money.plan_academy_price_cents / 100} /></label>
+          <label className="field"><span className="label">سعر الباقة المدفوعة (ج.م)</span><input className="input" name="plan_paid_price_cents" type="number" defaultValue={money.plan_paid_price_cents / 100} /></label>
+          <label className="field"><span className="label">سعر باقة فريق المدرس (ج.م)</span><input className="input" name="plan_academy_price_cents" type="number" defaultValue={money.plan_academy_price_cents / 100} /></label>
           <SubmitButton className="btn btn-primary">احفظ الأرقام</SubmitButton>
         </form>
       </SectionCard>
@@ -107,11 +107,11 @@ export default async function AdminWallet() {
               <div className="row between" style={{ flexWrap: "wrap" }}>
                 <span className="small strong">{t.full_name}</span>
                 <span className="xs muted">
-                  محفظة: {Math.round(t.credit / 100)} ج · عليه للمنصة: {Math.round(t.owedToPlatform / 100)} ج · الصافي: {Math.round(t.net / 100)} ج
+                  محفظة: {poundsText(t.credit / 100)} · عليه للمنصة: {poundsText(t.owedToPlatform / 100)} · الصافي: {poundsText(t.net / 100)}
                 </span>
               </div>
               <div className="xs muted">
-                مبيعات مباشرة {Math.round(t.directGross / 100)} ج (عمولة مستحقة {Math.round(t.directDebt / 100)} ج) · مبيعات محفظة {Math.round(t.walletGross / 100)} ج (عمولة مخصومة {Math.round(t.walletCommission / 100)} ج) · اتصرف قبل كده {Math.round(t.paidNet / 100)} ج
+                مبيعات مباشرة {poundsText(t.directGross / 100)} (عمولة مستحقة {poundsText(t.directDebt / 100)}) · مبيعات محفظة {poundsText(t.walletGross / 100)} (عمولة مخصومة {poundsText(t.walletCommission / 100)}) · اتصرف قبل كده {poundsText(t.paidNet / 100)}
               </div>
               <div className="row gap-8" style={{ flexWrap: "wrap" }}>
                 <form action={saveTeacherMoneyAction} className="row gap-8" style={{ flexWrap: "wrap" }}>
@@ -126,7 +126,7 @@ export default async function AdminWallet() {
                 </form>
                 <form action={payoutAction} className="row gap-8" style={{ flexWrap: "wrap" }}>
                   <input type="hidden" name="ownerId" value={t.id} />
-                  <input className="input input-sm" name="deduction" type="number" placeholder="خصم" style={{ width: 90 }} title="خصم من المستحق للمنصة (جنيه)" />
+                  <input className="input input-sm" name="deduction" type="number" placeholder="خصم" style={{ width: 90 }} title="خصم من المستحق للمنصة (ج.م)" />
                   <input className="input input-sm" name="method" placeholder="طريقة الدفع" style={{ width: 120 }} />
                   <input className="input input-sm" name="reference" placeholder="مرجع" style={{ width: 100 }} />
                   <SubmitButton className="btn btn-primary btn-sm">سجّل تحويل الصافي</SubmitButton>

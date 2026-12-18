@@ -1,5 +1,5 @@
 import { all, batch, get } from "./db";
-import { countPhrase, fmtDate, money } from "./format";
+import { agree, countN, countPhrase, fmtDate, money } from "./format";
 import { ar, num as numFmt } from "./format";
 
 /**
@@ -291,7 +291,7 @@ export function teacherStats(userId: string, key: PeriodKey): StatsPayload {
       { label: `طلاب جداد · ${p.label}`, value: num(agg.newStudents), hint: "اشتراك جديد في الفترة", href: "/app/teacher/students", icon: "users" },
       { label: `واجبات مستلمة · ${p.label}`, value: num(agg.attempts), hint: `${num(agg.graded)} مصححة`, href: "/app/teacher/courses", icon: "attempts" },
       { label: `متوسط الدرجات · ${p.label}`, value: score(agg.avgScore), hint: "من الواجبات المستلمة", icon: "trend" },
-      { label: `إيراد مؤكد · ${p.label}`, value: money(agg.revenue), hint: `${num(agg.paidOrders)} اشتراك`, href: "/app/teacher/orders", icon: "money" },
+      { label: `إيراد مؤكد · ${p.label}`, value: money(agg.revenue), hint: `${countN(agg.paidOrders, "subscription")}`, href: "/app/teacher/orders", icon: "money" },
       { label: "إجمالي الإيراد", value: money(agg.revenueAll), hint: "من أول يوم", href: "/app/teacher/orders", icon: "money" },
       { label: "طلبات مستنية", value: num(agg.pendingOrders), hint: "إثبات دفع محتاج مراجعة", href: "/app/teacher/orders", icon: "clock" },
       { label: "كورسات منشورة", value: num(published), hint: `من ${countPhrase(courses.length, "course")}`, href: "/app/teacher/courses", icon: "course" },
@@ -341,7 +341,7 @@ export function academyStats(userId: string, key: PeriodKey): StatsPayload {
     tiles: [
       { label: "طلاب نشطين", value: num(agg.activeStudents), hint: "على كورسات الأكاديمية", href: "/app/academy/courses", icon: "students" },
       { label: `طلاب جداد · ${p.label}`, value: num(agg.newStudents), hint: "اشتراك جديد", icon: "users" },
-      { label: `إيراد مؤكد · ${p.label}`, value: money(agg.revenue), hint: `${num(agg.paidOrders)} اشتراك`, href: "/app/academy/orders", icon: "money" },
+      { label: `إيراد مؤكد · ${p.label}`, value: money(agg.revenue), hint: `${countN(agg.paidOrders, "subscription")}`, href: "/app/academy/orders", icon: "money" },
       { label: "إجمالي الإيراد", value: money(agg.revenueAll), hint: "من أول يوم", href: "/app/academy/orders", icon: "money" },
       { label: `واجبات مستلمة · ${p.label}`, value: num(agg.attempts), hint: `${num(agg.graded)} مصححة`, icon: "attempts" },
       { label: `متوسط الدرجات · ${p.label}`, value: score(agg.avgScore), icon: "trend" },
@@ -500,11 +500,11 @@ export function platformStats(key: PeriodKey): StatsPayload {
       { label: "مستخدمين", value: num(users), hint: `${num(newUsers)} جداد في ${p.label}`, href: "/app/admin/users", icon: "users" },
       { label: "طلاب نشطين", value: num(agg.activeStudents), hint: "عليهم اشتراك ساري", href: "/app/admin/users", icon: "students" },
       { label: "كورسات منشورة", value: num(publishedCourses), hint: `من ${num(courseStatus.reduce((s: number, r: any) => s + r.c, 0))}`, href: "/app/admin/courses", icon: "course" },
-      { label: `إيراد مؤكد · ${p.label}`, value: money(agg.revenue), hint: `${num(agg.paidOrders)} اشتراك`, icon: "money" },
+      { label: `إيراد مؤكد · ${p.label}`, value: money(agg.revenue), hint: `${countN(agg.paidOrders, "subscription")}`, icon: "money" },
       { label: "إجمالي الإيراد", value: money(agg.revenueAll), hint: "من أول يوم", icon: "money" },
       { label: `واجبات مستلمة · ${p.label}`, value: num(agg.attempts), hint: `${num(agg.graded)} مصححة`, icon: "attempts" },
       { label: `متوسط الدرجات · ${p.label}`, value: score(agg.avgScore), icon: "trend" },
-      { label: "قائمة انتظار التحقق", value: num(queue), hint: "طلب مستني قرار", href: "/app/admin/queue", icon: "flag" },
+      { label: "قائمة انتظار التحقق", value: num(queue), hint: agree(queue, { one: "طلب مستني قرار", two: "طلبان مستنيان قرار", few: "طلبات مستنية قرار", many: "طلبًا مستنيًا قرار" }), href: "/app/admin/queue", icon: "flag" },
       { label: "تذاكر دعم مفتوحة", value: num(ticketsOpen), hint: "محتاجة رد", href: "/app/admin/tickets", icon: "ticket" },
       { label: `دروس اتشاهدت · ${p.label}`, value: num(agg.views), icon: "play" },
     ],
