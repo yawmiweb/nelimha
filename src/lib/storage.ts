@@ -175,9 +175,9 @@ export function freeAllowance() {
 export function usageByCourse(teacherUserId: string) {
   try {
     return all<any>(
-      `SELECT c.id, c.title, COALESCE(SUM(m.byte_size), 0) AS bytes
+      `SELECT c.id, c.title, COALESCE(SUM(CASE WHEN m.owner_user_id = ? THEN m.byte_size ELSE 0 END), 0) AS bytes
          FROM courses c LEFT JOIN media_assets m ON m.course_id = c.id
-        WHERE c.teacher_user_id = ? GROUP BY c.id ORDER BY bytes DESC`, teacherUserId
+        WHERE c.teacher_user_id = ? GROUP BY c.id ORDER BY bytes DESC`, teacherUserId, teacherUserId
     );
   } catch { return []; }
 }
@@ -333,6 +333,17 @@ export function runStorageTick(nowMs = Date.now()) {
   return { sent };
 }
 
+/** كل البنود المستنية لكل المدرسين — عشان جدول الأدمن يفصّل السبب بدل «+1 بند كمان». */
+export function unpaidTeacherCharges() {
+  try {
+    return all<any>(
+      `SELECT teacher_user_id, title, amount_cents, kind, COALESCE(due_at, created_at) AS due_at
+         FROM teacher_charges WHERE status='unpaid'
+        ORDER BY teacher_user_id, COALESCE(due_at, created_at)`
+    );
+  } catch { return []; }
+}
+
 export function teachersStorageOverview() {
   try {
     return all<any>(
@@ -343,7 +354,9 @@ export function teachersStorageOverview() {
               (SELECT c.title FROM teacher_charges c WHERE c.teacher_user_id = u.id AND c.status='unpaid' ORDER BY COALESCE(c.due_at, c.created_at) LIMIT 1) AS due_title,
               (SELECT COALESCE(c.due_at, c.created_at) FROM teacher_charges c WHERE c.teacher_user_id = u.id AND c.status='unpaid' ORDER BY COALESCE(c.due_at, c.created_at) LIMIT 1) AS due_at,
               (SELECT COUNT(*) FROM teacher_charges c WHERE c.teacher_user_id = u.id AND c.status='unpaid') AS due_count,
-              (SELECT 1 FROM teacher_charges c WHERE c.teacher_user_id = u.id AND c.status='unpaid' AND c.kind='storage' LIMIT 1) AS has_unpaid_storage
+              (SELECT 1 FROM teacher_charges c WHERE c.teacher_user_id = u.id AND c.status='unpaid' AND c.kind='storage' LIMIT 1) AS has_unpaid_storage,
+              (SELECT p2.name_ar FROM storage_requests sr JOIN plans p2 ON p2.id = sr.plan_id
+                WHERE sr.teacher_user_id = u.id AND sr.status='pending' ORDER BY sr.created_at DESC LIMIT 1) AS pending_plan_name
          FROM users u
          JOIN user_roles r ON r.user_id = u.id AND r.role = 'teacher'
          LEFT JOIN teacher_storage s ON s.teacher_user_id = u.id AND s.status = 'active'

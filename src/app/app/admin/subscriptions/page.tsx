@@ -1,11 +1,10 @@
 import { Alert, PageHead } from "@/components/ui";
-import { Image as ImageIcon } from "lucide-react";
 import { SubmitButton } from "@/components/SubmitButton";
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { requireRoles } from "@/lib/access";
 import { ar, fmtDate, poundsText } from "@/lib/format";
-import { COLOR_KEYS, COLOR_LABELS, FEATURE_KEYS, FEATURE_LABELS, ICON_KEYS, ICON_LABELS, PAYMENT_MODES, unitsSummary, gbText, listStoragePlans, paymentMode, pendingStorageRequests, poolStats, providerLinks, teachersStorageOverview } from "@/lib/storage";
-import { applyBasePriceAction, checkProviderNowAction, setProviderFallbackAction, decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePlanCoverAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction } from "./actions";
+import { COLOR_KEYS, COLOR_LABELS, FEATURE_KEYS, FEATURE_LABELS, ICON_KEYS, ICON_LABELS, PAYMENT_MODES, unitsSummary, gbText, listStoragePlans, paymentMode, pendingStorageRequests, poolStats, providerLinks, teachersStorageOverview, unpaidTeacherCharges } from "@/lib/storage";
+import { applyBasePriceAction, checkProviderNowAction, setProviderFallbackAction, decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction } from "./actions";
 import { PROVIDER_LABELS, basePriceRows, lastCheck, priceText, providerFallback } from "@/lib/provider-price";
 
 function egp(cents: number) {
@@ -23,6 +22,20 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
   const links = providerLinks();
   const mode = paymentMode();
   const baseRows = basePriceRows();
+  const chargeRows = unpaidTeacherCharges();
+  // لو المدرس مش عنده اشتراك مفعّل، اسم الخطة بيجي من بند الاستحقاق نفسه («اشتراك تخزين — تخزين أساسي»).
+  const chargePlanName = (t: any): string | null => {
+    const row = (chargesByTeacher.get(String(t.id)) ?? []).find((c: any) => String(c.kind ?? "") === "storage") ?? (chargesByTeacher.get(String(t.id)) ?? []).find((c: any) => /اشتراك تخزين/.test(String(c.title ?? "")));
+    const title = String(row?.title ?? "");
+    const part = title.split("—").pop()?.trim() ?? "";
+    return part && part !== title ? part : null;
+  };
+  const chargesByTeacher = new Map<string, any[]>();
+  for (const c of chargeRows) {
+    const k = String(c.teacher_user_id);
+    if (!chargesByTeacher.has(k)) chargesByTeacher.set(k, []);
+    chargesByTeacher.get(k)!.push(c);
+  }
   const noBase = baseRows.length > 0 && baseRows.every((b) => !(Number(b.base_price_cents ?? 0) > 0));
   const baseRowItems = baseRows.map((b) => (
     <div key={b.id} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>
@@ -117,18 +130,13 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
         <div className="stack gap-6" style={{ marginTop: 10 }}>
           {plans.length === 0 ? <p className="small muted">مفيش خطط لسه.</p> : plans.map((p) => (
             <div key={p.id} className="soft-panel" style={{ padding: "10px 12px", display: "flex", flexDirection: "column", gap: 6 }}>
-              <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
-                {p.cover_key ? (
-                  <img src={`/api/files/${p.cover_key}`} alt={`غلاف ${p.name_ar}`} style={{ width: "var(--ctl-md)", height: "var(--ctl-md)", borderRadius: 10, objectFit: "cover" }} />
-                ) : (
-                  <span className="cover-placeholder" title="مفيش غلاف">
-                    <ImageIcon size={18} />
-                    <span className="xs">مفيش غلاف</span>
-                  </span>
-                )}
-                <span className="badge">{p.plan_kind === "feature" ? "ميزة إضافية" : "خطة تشغيل"}</span>
-                <span className="strong">{p.name_ar}</span>
-                {p.is_active ? null : <span className="badge">موقوفة</span>}
+              <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
+                <span className="row gap-8 wrap" style={{ alignItems: "center" }}>
+                  <span className="badge">{p.plan_kind === "feature" ? "ميزة إضافية" : "خطة تشغيل"}</span>
+                  <span className="strong">{(p.name_ar ?? "").replace(/رسايل/g, "رسائل")}</span>
+                  {p.is_active ? null : <span className="badge">موقوفة</span>}
+                </span>
+                <span className="badge badge-brand">{egp(p.price_cents ?? 0)}</span>
               </div>
               <div className="small spec-line">
                 {Number(p.storage_gb ?? 0) > 0 ? <span className="nowrap">{ar(p.storage_gb)} جيجا</span> : null}
@@ -156,21 +164,6 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                 })()}
               </div>
               <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
-                <form action={savePlanCoverAction} className="row gap-6" style={{ alignItems: "center" }} encType="multipart/form-data">
-                  <input type="hidden" name="planId" value={p.id} />
-                  <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>
-                    اختار صورة
-                    <input type="file" name="cover" accept="image/*" className="sr-only" />
-                  </label>
-                  <SubmitButton className="btn btn-outline btn-sm">ارفع الغلاف</SubmitButton>
-                </form>
-                {p.cover_key ? (
-                  <form action={savePlanCoverAction}>
-                    <input type="hidden" name="planId" value={p.id} />
-                    <input type="hidden" name="remove" value="1" />
-                    <SubmitButton className="btn btn-ghost btn-sm" confirm={`تشيل غلاف «${p.name_ar}»؟`}>شيل الغلاف</SubmitButton>
-                  </form>
-                ) : null}
                 <form action={deleteStoragePlanAction}>
                   <input type="hidden" name="planId" value={p.id} />
                   <SubmitButton className="btn btn-ghost btn-sm" confirm={`إيقاف خطة «${p.name_ar}»؟`}>إيقاف</SubmitButton>
@@ -294,7 +287,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                     {last.status !== "ok" && last.error ? <span className="xs muted">{last.error}</span> : null}
                     {fb.cents > 0 ? <span className="xs muted nowrap">سعر بديل {egp(fb.cents)}{fb.at ? ` · اتسجل ${fmtDate(fb.at)}` : ""}{fb.by ? " بواسطة الإدارة" : ""}</span> : null}
                   </>
-                ) : <span className="xs muted">لسه مفيش فحص</span>}
+                ) : <span className="xs muted">لسه مفيش فحص — مفيش قراءة محفوظة</span>}
               </span>
               <span className="provider-actions">
                 <form action={checkProviderNowAction}>
@@ -343,24 +336,27 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
           {teachers.length === 0 ? <p className="small muted">مفيش مدرسين.</p> : teachers.map((t: any) => (
             <div key={t.id} className="teacher-row" style={{ padding: "10px 12px" }}>
               <span className="small strong">{t.full_name}</span>
-              <span className="small">{t.plan_name ?? (t.has_unpaid_storage ? "اشتراك مستني دفع" : "مفيش خطة")}</span>
+              <span className="small">{(t.plan_name ?? t.pending_plan_name ?? chargePlanName(t) ?? "مفيش خطة").replace(/رسايل/g, "رسائل")}</span>
               <span className="small nowrap">
                 {Number(t.used_bytes ?? 0) > 0 ? gbText(Number(t.used_bytes ?? 0)) : "مفيش ملفات"}
                 {t.quota_bytes ? ` من ${gbText(Number(t.quota_bytes))}` : ""}
               </span>
               <span className="small status-cell">
                 {t.ends_at ? (
-                  <><span>بينتهي في</span><span className="xs muted">{fmtDate(t.ends_at)}</span></>
-                ) : t.has_unpaid_storage ? "لسه مفعّلش" : t.plan_name ? "مفتوح" : "مفيش خطة"}
+                  <><span className="strong">مفعّل</span><span className="xs muted">لحد {fmtDate(t.ends_at)}</span></>
+                ) : (t.pending_plan_name || t.has_unpaid_storage) ? (
+                  <><span className="strong">مستني الدفع</span><span className="xs muted">مش مفعّل لسه</span></>
+                ) : "مفيش خطة"}
               </span>
               <span className="small money-cell">{Number(t.due_cents ?? 0) > 0 ? egp(Number(t.due_cents)) : "مفيش"}</span>
-              <span className="small reason-cell">
+              <span className="small reason-cell" style={{ alignItems: "flex-start" }}>
                 {Number(t.due_cents ?? 0) > 0 ? (
-                  <>
-                    <span className="nowrap">{t.due_title ?? "بند مستحق"}</span>
-                    <span className="nowrap muted">مستحق من {t.due_at ? fmtDate(t.due_at) : "—"}</span>
-                    {Number(t.due_count ?? 0) > 1 ? <span className="nowrap muted">+{ar(Number(t.due_count) - 1)} بند كمان</span> : null}
-                  </>
+                  (chargesByTeacher.get(String(t.id)) ?? []).map((c: any, i: number) => (
+                    <span key={i} style={{ textAlign: "start" }}>
+                      <span style={{ display: "block" }}>{(c.title ?? "بند مستحق").replace(/رسايل/g, "رسائل")}</span>
+                      <span className="xs muted" style={{ display: "block" }}>{egp(Number(c.amount_cents ?? 0))} · من {c.due_at ? fmtDate(c.due_at) : "—"}</span>
+                    </span>
+                  ))
                 ) : "مفيش"}
               </span>
             </div>

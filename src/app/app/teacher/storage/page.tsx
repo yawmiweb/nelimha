@@ -71,7 +71,7 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
             <p className="small" style={{ margin: 0 }}>مستحق للمنصة: <span className="strong">{egp(Number(dues.due))}</span></p>
             {dues.items.map((c: any) => (
               <p key={c.id} className="xs muted" style={{ margin: 0 }}>
-                — {c.title} · {egp(Number(c.amount_cents))} · مستحق من {fmtDate(c.due_at ?? c.created_at)}
+                — {String(c.title ?? "").replace(/رسايل/g, "رسائل")} · {egp(Number(c.amount_cents))} · مستحق من {fmtDate(c.due_at ?? c.created_at)}
               </p>
             ))}
           </div>
@@ -101,12 +101,7 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
         ) : plans.filter((p) => p.plan_kind === "storage").map((p) => (
           <div key={p.id} className="card card-pad" style={{ display: "flex", flexDirection: "column", gap: 10, height: "100%" }}>
             <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
-              <span className="row gap-8" style={{ alignItems: "center" }}>
-                {p.cover_key ? (
-                  <img src={`/api/files/${p.cover_key}`} alt={`غلاف ${(p.name_ar ?? "").replace(/رسايل/g, "رسائل")}`} style={{ width: "var(--ctl-md)", height: "var(--ctl-md)", borderRadius: 10, objectFit: "cover", flex: "0 0 auto" }} />
-                ) : null}
-                <span className="strong">{(p.name_ar ?? "").replace(/رسايل/g, "رسائل")}</span>
-              </span>
+              <span className="strong">{(p.name_ar ?? "").replace(/رسايل/g, "رسائل")}</span>
               <span className="badge badge-brand">{egp(p.price_cents)}</span>
             </div>
             <ul className="small" style={{ margin: 0, paddingInlineStart: 18, lineHeight: 1.9 }}>
