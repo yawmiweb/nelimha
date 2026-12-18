@@ -65,7 +65,7 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
         </div>
       )}
 
-      <div className="card card-pad" style={{ marginBottom: 14 }}>
+      <div id="topup" className="card card-pad" style={{ marginBottom: 14, scrollMarginTop: 90 }}>
         <div className="card-head"><h3>اشحن المحفظة</h3><Wallet size={16} color="var(--accent)" /></div>
         {methods.length === 0 ? (
           <Alert tone="warn">مفيش طرق شحن متاحة دلوقتي. كلّم الدعم.</Alert>

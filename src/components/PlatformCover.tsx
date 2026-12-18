@@ -148,11 +148,11 @@ const ART: Record<CoverVariant, React.ReactNode> = {
 };
 const COPY: Record<CoverVariant, { title: string; line: string; cta: string; href: string }> = {
   store: { title: "مكتبة الكتب", line: "كتب وملخصات توصلك لباب البيت", cta: "اتفرج على الكتب", href: "/store" },
-  discover: { title: "اكتشف كورسات", line: "اختار كورسك وابدأ من أول درس", cta: "شوف الكورسات", href: "/courses" },
+  discover: { title: "اكتشف كورسات", line: "اختار كورسك وابدأ من أول درس", cta: "شوف الكورسات", href: "#courses" },
   home: { title: "كل محتواك في شجرة واحدة", line: "مجلدات وعناصر جوه بعضها، بترتيبك", cta: "افتح كورساتي", href: "/app/student/courses" },
-  wallet: { title: "محفظتك", line: "اشحن، اشترك، وتابع كل جنيه", cta: "اشحن المحفظة", href: "/app/student/wallet" },
-  support: { title: "الدعم معاك", line: "ابعت رسالتك وهنرد عليك هنا", cta: "افتح تذكرة", href: "/app/support" },
-  teacher: { title: "صفحتك كمدرس", line: "كورساتك، طلابك، وسمعتك", cta: "شوف صفحتك", href: "/app/teacher" },
+  wallet: { title: "محفظتك", line: "اشحن، اشترك، وتابع كل جنيه", cta: "اشحن المحفظة", href: "#topup" },
+  support: { title: "الدعم معاك", line: "ابعت رسالتك وهنرد عليك هنا", cta: "افتح تذكرة", href: "#new-ticket" },
+  teacher: { title: "صفحتك كمدرس", line: "كورساتك، طلابك، وسمعتك", cta: "شوف صفحتك", href: "/app/teacher/preview/profile" },
   teachers: { title: "المدرسين", line: "اختار مدرسك وشوف كورساته", cta: "شوف المدرسين", href: "/teachers" },
   plans: { title: "الخطط", line: "خطة على مقاسك تفتح كورساتك", cta: "شوف الخطط", href: "/app/student/subscribe" },
   progress: { title: "تقدمك", line: "نسبتك ودرجاتك ونقاطك محسوبة", cta: "شوف تقدمي", href: "/app/student/results" },

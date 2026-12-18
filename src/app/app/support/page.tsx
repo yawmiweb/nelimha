@@ -73,7 +73,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
         </div>
       </section>
 
-      <section className="card card-pad" style={{ marginTop: 14 }}>
+      <section id="new-ticket" className="card card-pad" style={{ marginTop: 14, scrollMarginTop: 90 }}>
         <h3 style={{ fontSize: "1rem" }}>محادثة جديدة</h3>
         <form noValidate action={createTicketAction} className="form-grid-1" style={{ marginTop: 10 }}>
           <label className="field">
