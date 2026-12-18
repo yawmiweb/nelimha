@@ -37,7 +37,7 @@ export default async function HelpPage() {
         </div>
         <div className="grid-2">
           <section className="card">
-            <div className="card-head"><h3>{AUDIENCE_LABELS[audience] ?? "الدليل"}</h3><span className="badge badge-brand">مخصص لك</span></div>
+            <div className="card-head"><h3>{AUDIENCE_LABELS[audience] ?? "الدليل"}</h3>{user ? <span className="badge badge-brand">مخصص لك</span> : null}</div>
             <div className="card-body stack gap-8">
               {mine.map((a) => (
                 <Link key={a.id} href={`/help/${a.slug}`} className="soft-panel row between gap-8 hoverable">
@@ -56,7 +56,10 @@ export default async function HelpPage() {
                 if (!items.length) return null;
                 return (
                   <div key={aud}>
-                    <div className="xs muted" style={{ marginBottom: 4 }}>{AUDIENCE_LABELS[aud]}</div>
+                    {/* لو العنوان هو نفسه اسم الفئة، مش بنكتبه مرتين ورا بعض */}
+                    {items.length === 1 && items[0].title === AUDIENCE_LABELS[aud] ? null : (
+                      <div className="xs muted" style={{ marginBottom: 4 }}>{AUDIENCE_LABELS[aud]}</div>
+                    )}
                     {items.map((a) => (
                       <Link key={a.id} href={`/help/${a.slug}`} className="small help-link">· {a.title}</Link>
                     ))}

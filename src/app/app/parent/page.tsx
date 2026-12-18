@@ -15,7 +15,7 @@ export default async function ParentHome() {
   const { all: links, granted: active, unconfirmed } = childrenOf(user.id);
   return (
     <div className="page">
-      <PageHead title="متابعة الأبناء" sub="متابعة الأبناء المرتبطين فقط" actions={<Link href="/app/parent/link" className="btn btn-primary btn-sm">ربط طالب</Link>} />
+      <PageHead title="متابعة الأبناء" sub="نتائج أبنائك وتقدّمهم في الكورسات في مكان واحد" actions={<Link href="/app/parent/link" className="btn btn-primary btn-sm">ربط طالب</Link>} />
       {unconfirmed.length > 0 ? (
         <div style={{ marginBottom: 14 }}>
           <Alert tone="warn">
@@ -24,7 +24,10 @@ export default async function ParentHome() {
         </div>
       ) : null}
       {links.some((l) => l.status === "pending") ? (
-        <div style={{ marginBottom: 14 }}><Alert tone="warn">فيه {countPhrase(links.filter((l) => l.status === "pending").length, "link")} بانتظار التأكيد.</Alert></div>
+        <div className="card card-pad row between wrap gap-12" style={{ marginBottom: 14, alignItems: "center" }}>
+          <span className="small">فيه {countPhrase(links.filter((l) => l.status === "pending").length, "link")} بانتظار التأكيد من الطالب.</span>
+          <Link href="/app/parent/link" className="btn btn-outline btn-sm">راجع الطلب</Link>
+        </div>
       ) : null}
       {active.length === 0 ? (
         <div className="card"><Empty title="لا أبناء مرتبطون" hint="اربط حساب ابنك برقم هاتفه لمتابعة نتائجه." icon={<Users size={20} />} action={<Link href="/app/parent/link" className="btn btn-primary btn-sm">ربط طالب</Link>} /></div>
@@ -63,22 +66,24 @@ export default async function ParentHome() {
                   ) : null}
                   {share ? (
                   <>
-                  <div className="grid-kpi" style={{ marginBottom: 12 }}>
-                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label="متوسط الدرجات" value={<Pct value={stats.avg} />} icon={<Percent size={17} />} hint="متوسط كل التقييمات" go="التفاصيل" />
-                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label={agree(stats.done, { one: "تقييم مسلّم", two: "تقييمان مسلّمان", few: "تقييمات مسلّمة", many: "تقييمًا مسلّمًا" })} value={stats.done} icon={<ClipboardList size={17} />} hint="اضغط تشوف المحاولات" go="اعرض" />
-                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label={agree(stats.courses, { one: "كورس", two: "كورسان", few: "كورسات", many: "كورسًا" })} value={stats.courses} icon={<BookOpen size={17} />} hint="الكورسات المشترك فيها" go="اعرض" />
-                    <StatTile label={agree(stats.points, { one: "نقطة", two: "نقطتان", few: "نقاط", many: "نقطة" })} value={stats.points} icon={<Flame size={17} />} hint="نقاط تحفيزية" />
+                  <div className="grid-kpi kpi-compact" style={{ marginBottom: 12 }}>
+                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label="متوسط الدرجات" value={<Pct value={stats.avg} />} icon={<Percent size={17} />} compact />
+                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label={agree(stats.done, { one: "تقييم مسلّم", two: "تقييمان مسلّمان", few: "تقييمات مسلّمة", many: "تقييمًا مسلّمًا" })} value={stats.done} icon={<ClipboardList size={17} />} compact />
+                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label={agree(stats.courses, { one: "كورس", two: "كورسان", few: "كورسات", many: "كورسًا" })} value={stats.courses} icon={<BookOpen size={17} />} compact />
+                    <StatTile label={agree(stats.points, { one: "نقطة", two: "نقطتان", few: "نقاط", many: "نقطة" })} value={stats.points} icon={<Flame size={17} />} compact />
                   </div>
-                  <div className="grid-2">
+                  <div className={results.length === 0 ? "stack gap-8" : "grid-2"}>
+                    {results.length === 0 ? null : (
                     <div className="stack gap-8">
                       <div className="small strong">آخر النتائج</div>
-                      {results.length === 0 ? <p className="small muted">لا نتائج بعد.</p> : results.map((r) => (
+                      {results.map((r) => (
                         <Link key={r.id} href={`/app/parent/results/${r.id}`} className="soft-panel row between gap-8 hoverable">
                           <span className="small">{r.title}</span>
                           <span className="row gap-8"><DateText className="xs muted" value={r.submitted_at} /><span className="badge badge-success" dir="ltr">{Math.round(r.score ?? 0)} / {Math.round(r.max_score ?? 0)}</span></span>
                         </Link>
                       ))}
                     </div>
+                    )}
                     <div className="stack gap-8">
                       <div className="small strong">تقدم الكورسات</div>
                       {courses.length === 0 ? <p className="small muted">لا كورسات.</p> : courses.map((c) => {
@@ -91,6 +96,7 @@ export default async function ParentHome() {
                         );
                       })}
                       {late.length > 0 ? <div className="alert alert-warn" style={{ marginTop: 6 }}>لم يُسلَّم: {late.map((x) => x.title).join(" · ")}</div> : null}
+                      {results.length === 0 ? <p className="xs muted" style={{ marginTop: 2 }}>آخر النتائج: لا نتائج بعد.</p> : null}
                     </div>
                   </div>
                   </>

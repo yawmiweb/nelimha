@@ -170,8 +170,11 @@ export function CoverArt({ variant }: { variant: CoverVariant }) {
   );
 }
 
-export function PlatformCover({ variant, compact = false }: { variant: CoverVariant; compact?: boolean }) {
-  const c = COPY[variant];
+export function PlatformCover({ variant, compact = false, title, line, cta, href }: {
+  variant: CoverVariant; compact?: boolean;
+  title?: string; line?: string; cta?: string; href?: string;
+}) {
+  const c = { ...COPY[variant], ...(title ? { title } : {}), ...(line ? { line } : {}), ...(cta ? { cta } : {}), ...(href ? { href } : {}) };
   return (
     <section className={`pcover${compact ? " is-compact" : ""}`} aria-label={c.title}>
       <div className="pcover-text">

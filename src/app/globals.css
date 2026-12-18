@@ -3354,3 +3354,23 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   .provider-row { grid-template-columns: 1fr; }
   .provider-actions { justify-self: stretch; }
 }
+
+/* ---- أحداث التقويم العام: صف إضافة مستوي ---- */
+.event-form { display: grid; grid-template-columns: 190px minmax(0, 1fr) minmax(0, 1.5fr) auto; gap: 10px; align-items: end; margin-top: 12px; }
+.event-form .field { display: flex; flex-direction: column; gap: 6px; margin: 0; min-width: 0; }
+.event-form .field .label { font-size: .78rem; }
+.event-form .input, .event-form button.btn { height: 38px; min-height: 38px; }
+.event-form .event-form-action { display: flex; align-items: end; }
+.event-form .event-form-action .btn { width: 100%; padding-inline: 22px; }
+@media (max-width: 900px) { .event-form { grid-template-columns: 1fr 1fr; } .event-form .event-form-action { grid-column: 1 / -1; } }
+
+/* حالة فاضية وسط الكارت، مش سطر ملزوق فوق */
+.empty-inline { padding: 26px 12px; text-align: center; color: var(--muted); font-size: .88rem; }
+
+/* كارت رقم مضغوط: أيقونة ورقم وليبل في سطر واحد */
+.stat-tile.compact { padding: 10px 12px; border-radius: 14px; }
+.stat-tile.compact .st-row { display: flex; align-items: center; gap: 10px; }
+.stat-tile.compact .st-ico { width: 30px; height: 30px; border-radius: 9px; flex: 0 0 auto; }
+.stat-tile.compact .st-val { font-size: 1.15rem; margin: 0; line-height: 1.2; }
+.stat-tile.compact .st-label { font-size: .78rem; margin: 0; }
+.kpi-compact > * { flex: 1 1 180px; }

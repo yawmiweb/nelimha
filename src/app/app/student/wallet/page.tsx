@@ -32,7 +32,11 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
   return (
     <div className="page">
       <PageHead title="المحفظة" sub="تشحن رصيدك، وتشتري الكورس على طول من غير انتظار موافقة." />
-      <div style={{ marginBottom: 16 }}><PlatformCover variant="wallet" compact /></div>
+      <div style={{ marginBottom: 16 }}>
+        {methods.length === 0
+          ? <PlatformCover variant="wallet" compact title="محفظتك" line="الشحن بيتظبط مع الدعم، واشتراك الكورس شغال عادي" cta="اطلب طريقة شحن" href="/app/support" />
+          : <PlatformCover variant="wallet" compact />}
+      </div>
 
       {sp.error ? <div style={{ marginBottom: 12 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       {sp.ok ? <div style={{ marginBottom: 12 }}><Alert tone="success">طلب الشحن وصل، وهيتأكد ويتضاف للرصيد.</Alert></div> : null}
@@ -46,13 +50,19 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
               <div className="strong" style={{ fontSize: 24, color: "var(--primary)", lineHeight: 1.3 }}><Price cents={balance} /></div>
             </div>
           </div>
-          <div className="soft-panel" style={{ padding: "10px 12px" }}>
-            <div className="xs muted">إجمالي الشحن المتأكد</div>
-            <div className="strong"><Price cents={confirmedTotal} /></div>
+          <div className="row gap-12 soft-panel" style={{ alignItems: "center", padding: "10px 12px" }}>
+            <span className="bal-ico" aria-hidden="true"><Receipt size={18} /></span>
+            <div>
+              <div className="xs muted">إجمالي الشحن المتأكد</div>
+              <div className="strong" style={{ fontSize: 24, color: "var(--primary)", lineHeight: 1.3 }}><Price cents={confirmedTotal} /></div>
+            </div>
           </div>
-          <div className="soft-panel" style={{ padding: "10px 12px" }}>
-            <div className="xs muted">طلبات شحن مستنية</div>
-            <div className="strong">{pending.length ? ar(pending.length) : "مفيش"}</div>
+          <div className="row gap-12 soft-panel" style={{ alignItems: "center", padding: "10px 12px" }}>
+            <span className="bal-ico" aria-hidden="true"><History size={18} /></span>
+            <div>
+              <div className="xs muted">طلبات شحن مستنية</div>
+              <div className="strong" style={{ fontSize: 24, color: "var(--primary)", lineHeight: 1.3 }}>{ar(pending.length)} طلب</div>
+            </div>
           </div>
         </div>
       </div>

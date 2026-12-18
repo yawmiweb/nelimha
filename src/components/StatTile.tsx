@@ -2,11 +2,23 @@ import Link from "next/link";
 import { ar } from "@/lib/format";
 
 export function StatTile({
-  href, label, value, icon, hint, trend,
-}: { href?: string; label: string; value: React.ReactNode; icon: React.ReactNode; hint?: string; go?: string; trend?: { dir: "up" | "down" | "flat"; text: string } }) {
+  href, label, value, icon, hint, trend, compact = false,
+}: { href?: string; label: string; value: React.ReactNode; icon: React.ReactNode; hint?: string; go?: string; compact?: boolean; trend?: { dir: "up" | "down" | "flat"; text: string } }) {
   const shown = typeof value === "number"
     ? ar(value)
     : typeof value === "string" && /^[0-9][0-9,.\s%]*$/.test(value) ? ar(value) : value;
+  if (compact) {
+    const row = (
+      <div className="st-row">
+        <span className="st-ico">{icon}</span>
+        <span className="st-val">{shown}</span>
+        <span className="st-label">{label}</span>
+      </div>
+    );
+    return href
+      ? <Link href={href} className="stat-tile compact">{row}</Link>
+      : <div className="stat-tile compact static">{row}</div>;
+  }
   const inner = (
     <>
       <div className="st-top">

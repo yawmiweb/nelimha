@@ -52,17 +52,17 @@ export default async function AdminEvents({ searchParams }: { searchParams: Prom
 
       <section className="card card-pad">
         <h3 style={{ fontSize: "1rem" }}>حدث جديد</h3>
-        <form action={addEventAction} className="row gap-8 wrap" style={{ alignItems: "end", marginTop: 12 }}>
+        <form action={addEventAction} className="event-form">
           <label className="field"><span className="label">اليوم</span><DateField name="day" placeholder="اختار يوم" /></label>
           <label className="field"><span className="label">العنوان</span><input className="input" name="title" placeholder="مثال: إجازة نصف العام" /></label>
-          <label className="field" style={{ flex: 1 }}><span className="label">تفاصيل (اختياري)</span><input className="input" name="note" placeholder="ملاحظة تظهر مع الحدث" /></label>
-          <SubmitButton className="btn btn-primary">إضافة</SubmitButton>
+          <label className="field"><span className="label">تفاصيل (اختياري)</span><input className="input" name="note" placeholder="ملاحظة تظهر مع الحدث" /></label>
+          <div className="event-form-action"><SubmitButton className="btn btn-primary">إضافة</SubmitButton></div>
         </form>
       </section>
 
       <section className="card card-pad" style={{ marginTop: 14 }}>
         <h3 style={{ fontSize: "1rem" }}>الأحداث المسجّلة</h3>
-        {events.length === 0 ? <p className="xs muted">مفيش أحداث بعد.</p> : (
+        {events.length === 0 ? <div className="empty-inline">مفيش أحداث بعد.</div> : (
           <div className="stack gap-6" style={{ marginTop: 10 }}>
             {events.map((ev) => (
               <form key={ev.id} action={removeEventAction} className="soft-panel row between gap-8">
