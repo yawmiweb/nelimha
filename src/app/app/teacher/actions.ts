@@ -840,9 +840,10 @@ export async function saveCourseSupportAction(formData: FormData) {
   const whatsapp = String(formData.get("whatsapp") ?? "").trim().slice(0, 60);
   const enabled = formData.get("enabled") ? 1 : 0;
   const existing = get<any>(`SELECT course_id FROM course_support_settings WHERE course_id = ?`, courseId);
+  let wrote = 1;
   if (existing) {
-    run(`UPDATE course_support_settings SET is_enabled = ?, reply_hours = ?, reply_note = ?, whatsapp = ?, updated_at = ? WHERE course_id = ?`,
-      enabled, replyHours, replyNote, whatsapp, nowIso(), courseId);
+    wrote = run(`UPDATE course_support_settings SET is_enabled = ?, reply_hours = ?, reply_note = ?, whatsapp = ?, updated_at = ? WHERE course_id = ?`,
+      enabled, replyHours, replyNote, whatsapp, nowIso(), courseId).changes;
   } else {
     run(`INSERT INTO course_support_settings (course_id, is_enabled, reply_hours, reply_note, whatsapp, updated_at) VALUES (?,?,?,?,?,?)`,
       courseId, enabled, replyHours, replyNote, whatsapp, nowIso());
@@ -928,11 +929,11 @@ export async function setNodeLockAction(formData: FormData) {
   const lockOn = String(formData.get("lockOn") ?? "");
   const lockRef = String(formData.get("lockRef") ?? "");
   const on = lockOn === "submitted" || lockOn === "completed" ? lockOn : null;
-  run(`UPDATE content_nodes SET lock_on = ?, lock_ref = ? WHERE id = ? AND course_id = ?`,
-    on, on && lockRef ? lockRef : null, nodeId, courseId);
+  const wrote = run(`UPDATE content_nodes SET lock_on = ?, lock_ref = ? WHERE id = ? AND course_id = ?`,
+    on, on && lockRef ? lockRef : null, nodeId, courseId).changes;
   audit(user.id, "content.node.lock", "course", courseId, { nodeId, lockOn: on, lockRef });
   revalidatePath(`/app/teacher/courses/${courseId}/content`);
-  redirect(`/app/teacher/courses/${courseId}/content?saved=1${folderId ? `&open=${folderId}` : ""}`);
+  redirect(`/app/teacher/courses/${courseId}/content?${savedParam(wrote)}${folderId ? `&open=${folderId}` : ""}`);
 }
 
 /** نشر أو إخفاء عقدة عن الطالب. */
