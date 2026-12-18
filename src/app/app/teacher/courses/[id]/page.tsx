@@ -171,7 +171,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
                     ))}
                   </select>
                 </label>
-                <SubmitButton className="btn btn-outline btn-sm">إضافة للجدول</SubmitButton>
+                <SubmitButton className="btn btn-outline">إضافة للجدول</SubmitButton>
               </form>
               <form action={saveReleaseAllAction} className="row gap-8 wrap" style={{ alignItems: "end", borderTop: "1px solid var(--line)", paddingTop: 10 }}>
                 <input type="hidden" name="courseId" value={course.id} />
