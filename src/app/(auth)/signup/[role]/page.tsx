@@ -35,6 +35,16 @@ export default async function SignupRolePage({ params, searchParams }: { params:
   const sp = await searchParams;
   const errs = parseErrs(sp.errs);
   if (!TITLES[role]) notFound();
+  // مساحة الفريلانسر لسه بتتبني، فمفيش فورم تسجيل ليه لحد ما تفتح.
+  if (role === "freelancer") {
+    return (
+      <div className="card card-pad" style={{ width: "100%", maxWidth: 560, padding: 26 }}>
+        <h1 style={{ fontSize: "1.45rem" }}>{kashida("حساب فريلانسر")}</h1>
+        <p className="muted small" style={{ marginTop: 6 }}>{kashida("التسجيل كفريلانسر لم يُفتح بعد. سيتاح عند اكتمال مساحة الفريلانسر في المنصة.")}</p>
+        <Link href="/signup" className="btn btn-outline btn-sm" style={{ marginTop: 14 }}>{kashida("رجوع لاختيار نوع الحساب")}</Link>
+      </div>
+    );
+  }
   const sys = systems();
   const grd = grades();
   const brn = branches();

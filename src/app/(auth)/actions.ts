@@ -139,6 +139,8 @@ interface SignupInput {
 export async function signupAction(formData: FormData) {
   const role = String(formData.get("role") ?? "student");
   const back = `/signup/${role}`;
+  // مساحة الفريلانسر لسه بتتبني: التسجيل مقفول من الفورم والسيرفر مع بعض.
+  if (role === "freelancer") redirect(`/signup/freelancer`);
   const fullName = String(formData.get("full_name") ?? "").replace(/\s+/g, " ").trim();
   const phone = normalizePhone(String(formData.get("phone") ?? ""));
   const guardianPhone = normalizePhone(String(formData.get("guardian_phone") ?? ""));

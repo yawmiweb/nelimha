@@ -58,6 +58,20 @@ if (!/r\.role === "freelancer"\)+ redirect\("\/app\/retired"\)/.test(access)) {
   fail.push("src/lib/access.ts: الفريلانسر مش بيتوجه لصفحة «الدور متوقف»");
 }
 
+// تسجيل الفريلانسر مقفول في السيرفر وفي الصفحة لحد ما مساحته تفتح.
+const authActions = read("src/app/(auth)/actions.ts");
+if (!/role === "freelancer"\) redirect\(`\/signup\/freelancer`\)/.test(authActions)) {
+  fail.push("src/app/(auth)/actions.ts: تسجيل الفريلانسر مفتوح في السيرفر");
+}
+const signupRole = read("src/app/(auth)/signup/[role]/page.tsx");
+if (!/role === "freelancer"/.test(signupRole) || !/لم يُفتح بعد/.test(signupRole)) {
+  fail.push("src/app/(auth)/signup/[role]/page.tsx: صفحة تسجيل الفريلانسر لسه بتعرض فورم");
+}
+const signupChooser = read("src/app/(auth)/signup/page.tsx");
+if (!/soon: true/.test(signupChooser) || !/قريبًا/.test(signupChooser)) {
+  fail.push("src/app/(auth)/signup/page.tsx: كارت الفريلانسر لسه بيسجّل");
+}
+
 if (fail.length) {
   console.error("حارس الصلاحيات لاقى مشاكل:");
   for (const f of fail) console.error(" - " + f);

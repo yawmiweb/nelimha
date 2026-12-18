@@ -17,7 +17,7 @@ export default async function HelpArticle({ params }: { params: Promise<{ slug: 
         <h1 style={{ fontSize: "1.5rem", marginTop: 10 }}>{article.title}</h1>
         <p className="xs muted" style={{ marginBottom: 16 }}>{article.category}</p>
         <div className="card card-pad">
-          <p style={{ lineHeight: 2, fontSize: ".98rem" }}>{article.body_md}</p>
+          <p style={{ lineHeight: 2, fontSize: ".98rem", maxWidth: "70ch" }}>{article.body_md}</p>
         </div>
         <div className="card card-pad" style={{ marginTop: 16, background: "var(--primary-soft)", border: 0 }}>
           <p className="small strong">لم تحل المشكلة؟</p>
