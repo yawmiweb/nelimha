@@ -16,7 +16,7 @@ export default async function RetiredRole() {
             : "هذه المساحة لم تكتمل بعد. إن كان لديك حساب طالب أو مدرس، سجّل الدخول بالحساب الآخر، أو تواصل مع الدعم."}
         </p>
         <div className="row gap-8">
-          <Link href="/app/support" className="btn btn-primary">كلّم الدعم</Link>
+          <Link href="/app/support" className="btn btn-primary">تواصل مع الدعم</Link>
           <Link href="/" className="btn btn-outline">الرئيسية</Link>
         </div>
       </div>
