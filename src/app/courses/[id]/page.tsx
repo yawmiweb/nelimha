@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { FavoriteButton } from "@/components/FavoriteButton";
+import { isFavorite } from "@/lib/favorites";
 import { ShareButton } from "@/components/ShareButton";
 import { notFound } from "next/navigation";
 import { CheckCircle2, FileText, Lock, PlayCircle, Users } from "lucide-react";
@@ -51,6 +53,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
               <span className="row gap-6"><PlayCircle size={15} /> {countN(lectures.length, "lecture")}</span>
               <span className="row gap-6"><FileText size={15} /> {countN(chapters, "element")} في المحتوى</span>
               <ShareButton title={course.title} className="btn btn-outline btn-sm" />
+              {user ? <FavoriteButton courseId={course.id} initial={isFavorite(user.id, course.id)} /> : null}
             </div>
           </div>
         </div>

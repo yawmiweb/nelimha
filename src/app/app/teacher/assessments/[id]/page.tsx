@@ -239,10 +239,12 @@ export default async function AssessmentEditor({ params, searchParams }: { param
                 </label>
                 <label className="field"><span className="label">يفتح في (اختياري)</span>
                   <DateField name="opensAt" placeholder="يوم الفتح" defaultValue={settings.opens_at ?? undefined} />
+                  <input className="input" type="time" name="opensTime" defaultValue={settings.opens_at ? new Date(settings.opens_at).toISOString().slice(11, 16) : ""} aria-label="ساعة الفتح (اختياري)" />
                   <span className="xs muted">من غير تاريخ = مفتوح على طول</span>
                 </label>
                 <label className="field"><span className="label">آخر موعد للتسليم (اختياري)</span>
                   <DateField name="closesAt" placeholder="آخر يوم" defaultValue={settings.closes_at ?? undefined} />
+                  <input className="input" type="time" name="closesTime" defaultValue={settings.closes_at ? new Date(settings.closes_at).toISOString().slice(11, 16) : ""} aria-label="ساعة آخر موعد (اختياري)" />
                   <span className="xs muted">بيظهر في تقويم الطالب كآخر موعد</span>
                 </label>
               </div>

@@ -637,6 +637,16 @@ export async function saveAnswerKeyAction(formData: FormData) {
   redirect(`/app/teacher/assessments/${assessmentId}?saved=${wrote > 0 ? 1 : 0}`);
 }
 
+/** يوم + ساعة اختيارية → ISO. من غير ساعة، الوقت بيبقى نص الليل والتقويم بيعرض اليوم بس. */
+function combineDayTime(day: FormDataEntryValue | null, time: FormDataEntryValue | null): string | null {
+  const d = String(day ?? "").trim();
+  if (!d) return null;
+  const t = String(time ?? "").trim();
+  const iso = t && /^\d{2}:\d{2}$/.test(t) ? `${d}T${t}:00` : `${d}T00:00:00`;
+  const dt = new Date(iso);
+  return Number.isNaN(dt.getTime()) ? null : dt.toISOString();
+}
+
 export async function saveAssessmentSettingsAction(formData: FormData) {
   const user = await teacherUser();
   const assessmentId = String(formData.get("assessmentId") ?? "");
@@ -653,8 +663,8 @@ export async function saveAssessmentSettingsAction(formData: FormData) {
     notify_parent: !!formData.get("notifyParent"),
     order_mode: String(formData.get("orderMode") ?? "original") as any,
     // مواعيد الفتح والإغلاق: بيظهر منها التقويم للطالب.
-    opens_at: formData.get("opensAt") ? new Date(String(formData.get("opensAt"))).toISOString() : null,
-    closes_at: formData.get("closesAt") ? new Date(String(formData.get("closesAt"))).toISOString() : null,
+    opens_at: combineDayTime(formData.get("opensAt"), formData.get("opensTime")),
+    closes_at: combineDayTime(formData.get("closesAt"), formData.get("closesTime")),
   });
   revalidatePath(`/app/teacher/assessments/${assessmentId}`);
   redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Empty, PageHead } from "@/components/ui";
 import { requireUser } from "@/lib/access";
 import { studentCalendar, dayKey, startOfWeek, type CalEvent } from "@/lib/calendar";
@@ -86,9 +86,9 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
       ) : (
         <>
           <div className="row between wrap gap-8" style={{ marginBottom: 12 }}>
-            <Link href={shift(-1)} className="btn btn-ghost btn-sm">‹ السابق</Link>
+            <Link href={shift(-1)} className="btn btn-ghost btn-sm" aria-label="السابق"><ChevronRight size={16} /> السابق</Link>
             <span className="strong">{title}</span>
-            <Link href={shift(1)} className="btn btn-ghost btn-sm">التالي ›</Link>
+            <Link href={shift(1)} className="btn btn-ghost btn-sm" aria-label="التالي">التالي <ChevronLeft size={16} /></Link>
           </div>
 
           <div className="cal-grid" style={{ display: "grid", gridTemplateColumns: view === "day" ? "1fr" : "repeat(7, minmax(0,1fr))", gap: 8 }}>
@@ -108,7 +108,12 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
                       <Link key={`${ev.id}-${i}`} href={`/app/student/assessments/${ev.id}`} className="xs" style={{ display: "block", lineHeight: 1.5 }}>
                         <span className={when === "آخر موعد" ? "badge badge-warn" : "badge"} style={{ fontSize: ".6rem" }}>{when}</span>{" "}
                         {ev.title}
-                        <span className="muted"> · {new Date(at).toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" })}</span>
+                        {(() => {
+                          const d = new Date(at);
+                          // من غير ساعة محددة، بنعرض اليوم بس — «12:00 ص» بتوهم إن التسليم بعد نص الليل.
+                          const hh = d.getHours(), mm = d.getMinutes();
+                          return hh || mm ? <span className="muted"> · {d.toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" })}</span> : null;
+                        })()}
                       </Link>
                     ))}
                     {list.length > 3 ? <span className="xs muted">+{ar(list.length - 3)} كمان</span> : null}

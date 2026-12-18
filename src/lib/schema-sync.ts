@@ -53,6 +53,10 @@ function ensureColumns() {
   try { pipeline([{ sql: "ALTER TABLE verification_requests ADD COLUMN document_asset_id TEXT", params: [] }]); } catch {}
   // مسار الملف في التخزين الدائم (B2). NULL للملفات القديمة اللي كانت على القرص بس.
   try { pipeline([{ sql: "ALTER TABLE media_assets ADD COLUMN storage_key TEXT", params: [] }]); } catch {}
+  // كورسات الطالب المفضّلة.
+  try { pipeline([{ sql: `CREATE TABLE IF NOT EXISTS student_favorites (
+      user_id TEXT NOT NULL, course_id TEXT NOT NULL, created_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, course_id))`, params: [] }]); } catch {}
   // صورة إجابة السؤال المقالي: الملف في التخزين والسطر في student_answers.
   try { pipeline([{ sql: "ALTER TABLE student_answers ADD COLUMN answer_asset_id TEXT", params: [] }]); } catch {}
   try { pipeline([{ sql: "CREATE TABLE IF NOT EXISTS password_reset_requests (id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id) ON DELETE CASCADE, identifier TEXT NOT NULL, channel TEXT NOT NULL DEFAULT 'support', status TEXT NOT NULL DEFAULT 'open', handled_by TEXT REFERENCES users(id), handled_at TEXT, note TEXT, created_at TEXT NOT NULL)", params: [] }]); } catch {}
