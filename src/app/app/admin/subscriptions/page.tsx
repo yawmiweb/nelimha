@@ -36,7 +36,13 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
       </form>
     </div>
   ));
-  const checks = (["whatsapp", "sms", "hosting"] as const).map((k) => ({ k, last: lastCheck(k), fb: providerFallback(k), url: links.find((l) => l.key === `provider_url_${k}`)?.url ?? "" }));
+  // قاعدة الدولة بدأت 18 ديسمبر 2026 الساعة 8:55 م: أي قراءة "ok" قبل كده لمزوّد غير SMS اتقرت من غير شرط مصر، فمابنتعرضش.
+  const COUNTRY_RULE_AT = "2026-12-18T18:55:00.000Z";
+  const checks = (["whatsapp", "sms", "hosting"] as const).map((k) => {
+    const raw = lastCheck(k);
+    const legacy = !!raw && k !== "sms" && raw.status === "ok" && String(raw.read_at ?? "") < COUNTRY_RULE_AT;
+    return { k, last: legacy ? null : raw, fb: providerFallback(k), url: links.find((l) => l.key === `provider_url_${k}`)?.url ?? "" };
+  });
 
   return (
     <div className="page">
@@ -47,7 +53,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <span className="strong">رصيد مساحة المنصة</span>
         <div className="row between wrap gap-8" style={{ marginTop: 6 }}>
-          <span className="small">المشترى {gbText(pool.totalBytes)} · المخصص {gbText(pool.allocated)} · المستخدم {gbText(pool.used)} · الفاضي {gbText(pool.free)}</span>
+          <span className="small">المشتري {gbText(pool.totalBytes)} · المستخدم {gbText(pool.used)} · الفاضي {gbText(pool.free)}{pool.allocated > 0 ? ` · الموزّع على المدرسين ${gbText(pool.allocated)}` : ""}</span>
         </div>
         <form action={savePoolAction} className="stack gap-10" style={{ marginTop: 10 }}>
           <label className="field" style={{ maxWidth: 220 }}><span className="label">إجمالي المساحة المشتراة (جيجا)</span>

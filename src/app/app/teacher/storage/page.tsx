@@ -26,7 +26,8 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
   const freeBytes = freeAllowance().gb * 1024 * 1024 * 1024;
   const search = teacherKeywords(user.id);
   const credits = (["whatsapp", "sms"] as const).map((ch) => ({ ch, sum: creditsSummary(user.id, ch) }));
-  const pct = current ? storagePercent(current.quota_bytes, current.used_bytes) : 0;
+  const extraBytes = current ? Math.max(0, Number(current.used_bytes ?? 0) - usedNow) : 0;
+  const pct = current ? storagePercent(current.quota_bytes, usedNow) : 0;
 
   return (
     <div className="page">
@@ -37,16 +38,19 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
           <span className="strong">اشتراكك الحالي</span>
-          {current ? <span className="badge badge-success">{current.plan_name ?? "خطة مخصصة"}</span> : <span className="badge">مفيش اشتراك</span>}
+          {current ? <span className="badge badge-success">{(current.plan_name ?? "خطة مخصصة").replace(/رسايل/g, "رسائل")}</span> : <span className="badge">مفيش اشتراك</span>}
           {current?.ends_at ? <span className="xs muted">بينتهي {fmtDate(current.ends_at)}</span> : null}
         </div>
         {current ? (
           <>
             <div className="form-grid" style={{ marginTop: 12, gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
-              <div className="soft-panel"><div className="xs muted">المستخدم</div><div className="strong">{gbText(current.used_bytes)}</div></div>
+              <div className="soft-panel"><div className="xs muted">المستخدم</div><div className="strong">{gbText(usedNow)}</div></div>
               <div className="soft-panel"><div className="xs muted">المتاح</div><div className="strong">{gbText(current.quota_bytes)}</div></div>
-              <div className="soft-panel"><div className="xs muted">ينتهي</div><div className="strong">{current.ends_at ? fmtDate(current.ends_at) : "بدون نهاية"}</div></div>
+              <div className="soft-panel"><div className="xs muted">الباقة</div><div className="strong">{(current.plan_name ?? "خطة مخصصة").replace(/رسايل/g, "رسائل")}</div></div>
             </div>
+            {extraBytes > 0 ? (
+              <div className="xs muted" style={{ marginTop: 8 }}>منها {gbText(extraBytes)} ملفات مش جوه كورس (رفع مباشر على حسابك) — والباقي موزّع على الكورسات تحت.</div>
+            ) : null}
             <div className={`meter${pct >= 90 ? " is-high" : ""}`} style={{ marginTop: 8 }}>
               <span style={{ width: `${pct}%` }} />
             </div>
@@ -83,7 +87,7 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
             {usage.map((u: any) => (
               <div key={u.id} className="row between wrap gap-8 soft-panel" style={{ padding: "8px 12px" }}>
                 <span className="small">{u.title}</span>
-                <span className="xs muted">{gbText(Number(u.bytes ?? 0))}</span>
+                <span className="xs muted">{Number(u.bytes ?? 0) > 0 ? gbText(Number(u.bytes ?? 0)) : "مفيش ملفات"}</span>
               </div>
             ))}
           </div>
@@ -99,9 +103,9 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
             <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
               <span className="row gap-8" style={{ alignItems: "center" }}>
                 {p.cover_key ? (
-                  <img src={`/api/files/${p.cover_key}`} alt={`غلاف ${p.name_ar}`} style={{ width: "var(--ctl-md)", height: "var(--ctl-md)", borderRadius: 10, objectFit: "cover", flex: "0 0 auto" }} />
+                  <img src={`/api/files/${p.cover_key}`} alt={`غلاف ${(p.name_ar ?? "").replace(/رسايل/g, "رسائل")}`} style={{ width: "var(--ctl-md)", height: "var(--ctl-md)", borderRadius: 10, objectFit: "cover", flex: "0 0 auto" }} />
                 ) : null}
-                <span className="strong">{p.name_ar}</span>
+                <span className="strong">{(p.name_ar ?? "").replace(/رسايل/g, "رسائل")}</span>
               </span>
               <span className="badge badge-brand">{egp(p.price_cents)}</span>
             </div>
@@ -127,7 +131,7 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
             {plans.filter((p) => p.plan_kind === "feature").map((p) => (
               <div key={p.id} className="card card-pad" style={{ display: "flex", flexDirection: "column", gap: 8, height: "100%" }}>
                 <div className="row between wrap gap-8">
-                  <span className="strong">{p.name_ar}</span>
+                  <span className="strong">{(p.name_ar ?? "").replace(/رسايل/g, "رسائل")}</span>
                   <span className="badge badge-brand">{egp(p.price_cents)}</span>
                 </div>
                 <span className="xs muted">{FEATURE_HINTS[p.feature_key ?? ""] ?? "ميزة إضافية على حسابك"}</span>
