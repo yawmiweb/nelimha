@@ -76,8 +76,6 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
           { href: "/app/teacher/whatsapp", label: "واتساب", icon: "tickets" },
           ...(planAllows(user.id, "wa_campaigns") ? [{ href: "/app/teacher/whatsapp/send", label: "حملة إرسال", icon: "tickets" }] : []),
           { href: "/app/teacher/team", label: "الفريق والصلاحيات", icon: "team" },
-        ]},
-        { label: "الاشتراك", items: [
           { href: "/app/teacher/plan", label: "الخطط", icon: "orders" },
           { href: "/app/teacher/storage", label: "المساحة والرسائل", icon: "receipts" },
         ]},

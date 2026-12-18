@@ -26,7 +26,7 @@ export default async function HelpPage() {
         <p className="muted small" style={{ marginTop: 4, marginBottom: 20 }}>
           أدلة مختصرة لكل فئة. مشاكل الحساب والتطبيق والخصوصية بتتوجّه لدعم نِلِمّها، والأسئلة العلمية لدعم المدرس.
         </p>
-        <div className="grid-2" style={{ alignItems: "start" }}>
+        <div className="grid-2">
           <section className="card">
             <div className="card-head"><h3>{AUDIENCE_LABELS[audience] ?? "الدليل"}</h3>{user ? <span className="badge badge-brand">مخصص لك</span> : null}</div>
             <div className="card-body stack gap-8">
