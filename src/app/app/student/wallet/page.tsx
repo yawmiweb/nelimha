@@ -79,7 +79,10 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
       <div id="topup" className="card card-pad" style={{ marginBottom: 14, scrollMarginTop: 90 }}>
         <div className="card-head"><h3>اشحن المحفظة</h3><Wallet size={16} color="var(--accent)" /></div>
         {methods.length === 0 ? (
-          <Alert tone="warn">مفيش طرق شحن متاحة دلوقتي. كلّم الدعم.</Alert>
+          <>
+            <Alert tone="warn">مفيش طرق شحن متاحة دلوقتي. افتح تذكرة دعم وإحنا نرتب معاك الشحن.</Alert>
+            <div style={{ marginTop: 10 }}><Link href="/app/support" className="btn btn-outline btn-sm">افتح تذكرة دعم</Link></div>
+          </>
         ) : (
           <form action={topupRequestAction} className="stack gap-12">
             <fieldset className="field">

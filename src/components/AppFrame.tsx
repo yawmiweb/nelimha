@@ -101,7 +101,6 @@ export function AppFrame({
         <div className="rail-foot">
           {user.role === "admin" ? null : (
             <>
-              <Link href="/app/support" className="rail-item" onClick={() => setOpen(false)}><LifeBuoy size={17} /><span>تواصل مع الدعم</span></Link>
               <Link href="/help" className="rail-item" onClick={() => setOpen(false)}><LifeBuoy size={17} /><span>مركز المساعدة</span></Link>
             </>
           )}

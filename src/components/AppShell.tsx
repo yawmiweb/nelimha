@@ -31,11 +31,8 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
           { href: "/app/student/results", label: "نتائجي", icon: "results" },
           { href: "/app/student/mistakes", label: "دفتر الأخطاء", icon: "mistakes" },
           { href: "/app/student/points", label: "النقاط والأوائل", icon: "points" },
-          { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
-        ]},
-        { label: "المساعدة", items: [
-          { href: "/app/support", label: "الدعم", icon: "support" },
           { href: "/app/settings", label: "الإعدادات", icon: "settings" },
+          { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
         ]},
       ],
     };
@@ -49,9 +46,6 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
           { href: "/app/parent/link", label: "ربط طالب", icon: "users" },
           { href: "/app/settings", label: "الإعدادات", icon: "settings" },
           { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
-        ]},
-        { label: "المساعدة", items: [
-          { href: "/app/support", label: "الدعم", icon: "support" },
         ]},
       ],
     };
@@ -88,7 +82,6 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
           { href: "/app/teacher/profile", label: "صفحتي العامة", icon: "user" },
           { href: "/app/teacher/preview/profile", label: "معاينة صفحتي", icon: "eye" },
           { href: "/app/teacher/plan", label: "خطتي", icon: "payments" },
-          { href: "/app/teacher/support", label: "دعم المدرس", icon: "support", count: tickets },
           { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
           { href: "/app/settings", label: "الإعدادات", icon: "settings" },
         ]},
@@ -111,7 +104,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { href: "/app/admin/queue", label: "قائمة الانتظار", icon: "queue", count: queue },
         { href: "/app/admin/users", label: "المستخدمون", icon: "users" },
         { href: "/app/admin/password-resets", label: "استعادة كلمة المرور", icon: "key" },
-        { href: "/app/admin/events", label: "مناسبات الإدارة", icon: "clipboard" },
+        { href: "/app/admin/events", label: "أحداث التقويم العام", icon: "clipboard" },
       ]},
       { label: "الكتالوج التعليمي", items: [
         { href: "/app/admin/catalog", label: "صفحة الكتالوج", icon: "catalog" },
