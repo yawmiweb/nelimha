@@ -220,7 +220,7 @@ export function WhatsAppStudio({
       </div>
 
       <section className="card">
-        <div className="card-head"><h2>رسايلك</h2><span className="xs muted">{templates.length} رسالة</span></div>
+        <div className="card-head"><h2>رسايلك</h2><span className="xs muted">{countN(templates.length, "message")}</span></div>
         <div className="card-body wa-list">
           {templates.length === 0 ? <p className="small muted">مفيش رسايل محفوظة. احفظ الرسالة اللي فوق وتبقى جاهزة للأتمتة.</p> : null}
           {templates.map((t) => (

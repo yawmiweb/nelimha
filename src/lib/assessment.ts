@@ -2,6 +2,7 @@ import { all, get, id, nowIso, run, tx } from "./db";
 import { pdfPageInk, renderPdfPages } from "./media";
 import { awardPoints, notify } from "./system";
 import { ar } from "./format";
+import { countN } from "@/lib/format";
 
 export const OPTION_SETS: Record<string, string[]> = {
   arabic: ["أ", "ب", "ج", "د"],
@@ -194,9 +195,9 @@ export function validateForPublish(versionId: string): string[] {
   const errors: string[] = [];
   if (qs.length === 0) errors.push("لا يوجد أي سؤال في التقييم.");
   const missing = qs.filter((q) => !q.requires_manual && (!q.correct_key || q.correct_key.trim() === ""));
-  if (missing.length) errors.push(`مفتاح الإجابة ناقص في ${missing.length} سؤال (${missing.map((q) => `س${q.position}`).join("، ")}).`);
+  if (missing.length) errors.push(`مفتاح الإجابة ناقص في ${countN(missing.length, "question")} (${missing.map((q) => `س${q.position}`).join("، ")}).`);
   const noSource = qs.filter((q) => !q.media_asset_id && !q.stem_text);
-  if (noSource.length) errors.push(`${noSource.length} سؤال بلا صورة أو نص.`);
+  if (noSource.length) errors.push(`${countN(noSource.length, "question")} بلا صورة أو نص.`);
   return errors;
 }
 

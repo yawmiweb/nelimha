@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pct } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { Check, ChevronLeft, ChevronRight, Maximize2, Minus, Plus, Timer, X } from "lucide-react";
+import { countN } from "@/lib/format";
 
 export interface SolveQuestion {
   id: string; position: number; type: string; options: string[];
@@ -85,7 +86,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
       if (!confirmOpen) { setConfirmOpen(true); return; }
       // مفيش نافذة من المتصفح: لو فيه أسئلة بدون إجابة، بنكمّل التسليم وبنقول للطالب
       // في نفس الشاشة إن فيه أسئلة فاضية — التأكيد الحقيقي هو زرار «تأكيد التسليم».
-      if (unanswered > 0) setNotice(`فيه ${unanswered} سؤال بدون إجابة — هيتسلم زي ما هو.`);
+      if (unanswered > 0) setNotice(`فيه ${countN(unanswered, "question")} بدون إجابة — هيتسلم زي ما هو.`);
     }
     submittedRef.current = true;
     setSubmitting(true);

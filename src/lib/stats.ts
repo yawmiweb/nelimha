@@ -31,7 +31,7 @@ export function periodOf(key: PeriodKey): Period {
   return {
     key,
     from,
-    label: days ? `آخر ${AR_NUM[key]} يوم` : "من البداية",
+    label: days ? `آخر ${countN(days, "day")}` : "من البداية",
     rangeLabel: from ? `من ${fmtDate(from)} لحد النهارده` : "كل اللي اتسجل من أول يوم",
   };
 }

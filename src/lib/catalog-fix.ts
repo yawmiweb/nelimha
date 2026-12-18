@@ -1,4 +1,5 @@
 import { all, get, id, nowIso, run, tx } from "./db";
+import { countN } from "@/lib/format";
 
 /**
  * إصلاح كتالوج المواد والتخصصات — بيتشغل بأمر من الإدارة (شاشة oneoff)، مش مع
@@ -138,7 +139,7 @@ export function fixCatalog(): CatalogFixReport {
         if (!row) continue;
         const used = all<any>(`SELECT id, title FROM courses WHERE subject_id = ?`, row.id);
         if (used.length > 0) {
-          report.notes.push(`المادة التجريبية «${testName}» فيها ${used.length} كورس — متشالتش.`);
+          report.notes.push(`المادة التجريبية «${testName}» فيها ${countN(used.length, "course")} — متشالتش.`);
           continue;
         }
         backup.subjects.push(row);

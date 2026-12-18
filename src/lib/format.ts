@@ -145,6 +145,8 @@ export const COUNTED = {
   page: { one: "صفحة", two: "صفحتان", few: "صفحات", many: "صفحة", unitOne: "صفحة واحدة" },
   user: { one: "مستخدم", two: "مستخدمان", few: "مستخدمين", many: "مستخدمًا", unitOne: "مستخدم واحد" },
   subscription: { one: "اشتراك", two: "اشتراكان", few: "اشتراكات", many: "اشتراكًا", unitOne: "اشتراك واحد", unitTwo: "اشتراكان" },
+  homework: { one: "واجب", two: "واجبان", few: "واجبات", many: "واجبًا", unitOne: "واجب واحد" },
+  second: { one: "ثانية", two: "ثانيتان", few: "ثواني", many: "ثانية", unitOne: "ثانية واحدة" },
   link: { one: "طلب ربط", two: "طلبا ربط", few: "طلبات ربط", many: "طلب ربط", unitOne: "طلب ربط واحد", unitTwo: "طلبا ربط" },
 } as const satisfies Record<string, CountForms>;
 

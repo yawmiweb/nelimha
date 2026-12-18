@@ -34,9 +34,9 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
           <h1>{data.student.full_name}</h1>
           <p className="rpt-cover-sub">{data.course.title} · {data.course.teacher_name}</p>
           <div className="rpt-chips">
-            <span className="rpt-chip"><b>{data.watched}</b> من {data.total} محاضرات</span>
-            <span className="rpt-chip"><b>{data.notPassed}</b> امتحان مش متعدّي</span>
-            <span className="rpt-chip"><b>{data.missingHw}</b> واجب مش مسلَّم</span>
+            <span className="rpt-chip">شفت <b>{data.watched}</b> من {countN(data.total, "lecture")}</span>
+            <span className="rpt-chip"><b>{data.notPassed}</b> من الامتحانات مش متعدّية</span>
+            <span className="rpt-chip"><b>{data.missingHw}</b> من الواجبات مش مسلَّمة</span>
             <span className="rpt-chip"><b>{data.avg !== null ? `${pct(data.avg)}` : "—"}</b> متوسط الدرجات</span>
           </div>
         </header>

@@ -1,4 +1,5 @@
 import { ExternalLink, FileText } from "lucide-react";
+import { countN } from "@/lib/format";
 
 export function PdfViewer({ assetId, title, pages }: { assetId: string; title: string; pages?: number | null }) {
   return (
@@ -13,7 +14,7 @@ export function PdfViewer({ assetId, title, pages }: { assetId: string; title: s
         <iframe src={`/api/files/${assetId}#view=FitH`} title={title} style={{ width: "100%", height: "70vh", border: 0 }} />
       </div>
       <div className="card-body row between">
-        <span className="xs muted">{pages ? `${pages} صفحة` : "ملف PDF"}</span>
+        <span className="xs muted">{pages ? countN(pages, "page") : "ملف PDF"}</span>
         <span className="xs muted">استخدم أدوات العارض للتكبير والتنقل بين الصفحات.</span>
       </div>
     </div>

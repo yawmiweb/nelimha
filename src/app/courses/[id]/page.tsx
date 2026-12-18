@@ -8,7 +8,7 @@ import { getSessionUser } from "@/lib/auth";
 import { get, all } from "@/lib/db";
 import { isEnrolled } from "@/lib/access";
 import { courseTree } from "@/lib/content";
-import { money, discountedPrice, ar, countN, poundsText } from "@/lib/format";
+import { money, discountedPrice, ar, countN, poundsText, plainGrade } from "@/lib/format";
 
 export default async function CoursePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -40,7 +40,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
           <div className="container">
             <div className="row gap-8 wrap" style={{ marginBottom: 10 }}>
               <span className="badge" style={{ background: "rgba(15,11,24,.62)", color: "#fff" }}>{system?.name_ar}</span>
-              <span className="badge" style={{ background: "rgba(15,11,24,.62)", color: "#fff" }}>{grade?.name_ar}</span>
+              <span className="badge" style={{ background: "rgba(15,11,24,.62)", color: "#fff" }}>{plainGrade(grade?.name_ar)}</span>
               <span className="badge" style={{ background: "rgba(15,11,24,.62)", color: "#fff" }}>{subject?.name_ar}</span>
             </div>
             <h1 style={{ color: "inherit" }}>{course.title}</h1>

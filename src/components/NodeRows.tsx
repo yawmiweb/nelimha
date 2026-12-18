@@ -34,7 +34,7 @@ function hrefFor(n: LNode) {
 function fmtMin(sec?: number | null) {
   if (!sec) return null;
   const m = Math.round(Number(sec) / 60);
-  return m > 0 ? `${m} دقيقة` : `${sec} ثانية`;
+  return m > 0 ? countN(m, "minute") : countN(sec, "second");
 }
 
 function metaText(n: LNode, dur: string | null) {

@@ -1,4 +1,4 @@
-import { pct } from "@/lib/format";
+import { pct, countN } from "@/lib/format";
 /**
  * حملات واتساب اليدوية: كل رقم بيتحسب من حالة الطالب نفسه،
  * والقائمة بتحفظ اللي اتبعت في القاعدة عشان ترجع تكمل من مكانها.
@@ -303,7 +303,7 @@ export function reportData(studentId: string, courseId: string, periodDays: numb
 
   return {
     student, course, guardian: guardian ?? null,
-    period: periodDays ? `آخر ${periodDays} يوم` : "من بداية الكورس",
+    period: periodDays ? `آخر ${countN(periodDays, "day")}` : "من بداية الكورس",
     lectures: lectureRows, exams: examRows, homework: homeworkRows,
     watched, total: lectureRows.length, behind, notPassed, missingHw, avg, groups,
     behindFrom: prog.behind_from, lastExam: prog.last_exam, note,
@@ -315,8 +315,8 @@ export function closingNote(d: { watched: number; total: number; behind: number;
   const parts: string[] = [];
   if (d.total > 0 && d.watched >= d.total) parts.push("خلّص كل محاضرات الكورس، وده مجهود يستاهل تقدير.");
   else if (d.watched === 0) parts.push("لسه ما بدأش يتفرج على المحاضرات، ومحتاج دفعة من الأول.");
-  else if (d.behind >= 3) parts.push(`متأخر في ${d.behind} محاضرات، والمطلوب منه يلحق نفسه قبل ما التأخير يكبر.`);
-  else if (d.behind > 0) parts.push(`متأخر في ${d.behind} محاضرة، ولو ظبط يومين في الأسبوع هيلحق بسهولة.`);
+  else if (d.behind >= 3) parts.push(`متأخر في ${countN(d.behind, "lecture")}، والمطلوب منه يلحق نفسه قبل ما التأخير يكبر.`);
+  else if (d.behind > 0) parts.push(`متأخر في ${countN(d.behind, "lecture")}، ولو ظبط يومين في الأسبوع هيلحق بسهولة.`);
   else parts.push("ماشي مع المحاضرات في وقتها، وده أهم حاجة.");
   if (d.avg !== null) {
     if (d.avg >= 85) parts.push(`ومستواه في الامتحانات عالي (${pct(d.avg)})، فالمطلوب منه يحافظ على المستوى.`);
@@ -325,7 +325,7 @@ export function closingNote(d: { watched: number; total: number; behind: number;
   } else {
     parts.push("لسه مفيش امتحان متصحح يقيس مستواه.");
   }
-  if (d.missingHw > 0) parts.push(`وفاضل ${d.missingHw} واجب مش مسلَّم.`);
+  if (d.missingHw > 0) parts.push(`وفاضل ${countN(d.missingHw, "homework")} مش مسلَّم.`);
   return parts.join(" ");
 }
 

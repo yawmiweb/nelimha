@@ -23,6 +23,9 @@ const ONE_SINGULAR = /(?<![\w$])1\s+(?:طلب|رسالة|كورس|اشتراك|�
 //    count() بيرجّع unitOne لو موجود، فمن غيرها بيرجع رقم ملزوق باسم مفرد.
 const COUNT_LINE = /count\([^;]*\bone:\s*"/;
 const UNIT_ONE = /unitOne:\s*"/;
+// 7) ممنوع رقم من متغير ملزوق باسم مفرد عربي جوه JSX: «{n} طالب»، «{n}</b> امتحان».
+//    دي اللي عدّت من كل الحروسات قبل كده لأنها مش بتمر من count() أصلاً.
+const JSX_NUM_SINGULAR = /\{[a-zA-Z_][a-zA-Z0-9_.\[\]]*\}(?:<\/b>)?[ \u00A0]{0,2}(?:طلب|رسالة|كورس|محاضرة|امتحان|واجب|درس|طالب|مدرس|سؤال|يوم|دقيقة|ساعة|كتاب|ملف|درجة|نقطة|قسم|عنصر|إشعار|صفحة|مستخدم|كلمة|رابط)(?![\u0621-\u064A])/;
 const BARE_PLURAL_LABEL = /label=\{?"(?:تذاكر|كورسات|طلاب|واجبات|رسائل|طلبات|مستخدمون|مستخدمين|دروس|اشتراكات|محاضرات|تقييمات|شارات|نقاط)(?=["\s])/;
 
 function walk(dir, out = []) {
@@ -45,6 +48,7 @@ for (const file of walk(ROOT)) {
     if (!ALLOW.has(rel) && SHORT_EGP.test(line)) problems.push(`${rel}:${i + 1} عملة مختصرة «ج»: استخدم poundsText()`);
     if (!ALLOW.has(rel) && ONE_SINGULAR.test(line)) problems.push(`${rel}:${i + 1} «1» قبل اسم مفرد: استخدم countPhrase()`);
     if (!ALLOW.has(rel) && BARE_PLURAL_LABEL.test(line)) problems.push(`${rel}:${i + 1} لابل جمع ثابت: استخدم agree()`);
+    if (!ALLOW.has(rel) && JSX_NUM_SINGULAR.test(line)) problems.push(`${rel}:${i + 1} رقم ملزوق باسم مفرد: استخدم countN()`);
     if (COUNT_LINE.test(line) && !UNIT_ONE.test(line)) problems.push(`${rel}:${i + 1} عدّ من غير صيغة الواحد (unitOne): «1 طلب» مش «طلب واحد»`);
   });
 }
@@ -56,6 +60,18 @@ const CASES = [
   ['label={agree(n, { one: "تذكرة", two: "تذكرتان", few: "تذاكر", many: "تذكرة" })}', false, "لابل متوافق"],
   ['label="كورساتي" value={n}', false, "كورساتي مش اسم معدود"],
 ];
+const CASES7 = [
+  ['<span><b>{data.notPassed}</b> امتحان مش متعدّي</span>', true, "رقم قبل اسم مفرد"],
+  ['<span>{n} طالب مشترك</span>', true, "رقم عريان قبل اسم مفرد"],
+  ['<span>{countN(n, "student")} مشترك</span>', false, "countN آمن"],
+  ['<span>{course.title} · محاضرة</span>', false, "نص مش رقم"],
+];
+for (const [sample, shouldMatch, name] of CASES7) {
+  if (JSX_NUM_SINGULAR.test(sample) !== shouldMatch) {
+    console.error(`اختبار الحارس فشل (7): ${name} — ${sample}`);
+    process.exit(1);
+  }
+}
 for (const [sample, shouldMatch, name] of CASES) {
   if (BARE_PLURAL_LABEL.test(sample) !== shouldMatch) {
     console.error(`اختبار الحارس فشل: ${name} — ${sample}`);

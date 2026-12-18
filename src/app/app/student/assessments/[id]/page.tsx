@@ -7,7 +7,7 @@ import { canAccessCourseContent, getCourseRow, requireUser } from "@/lib/access"
 import { getAssessment, getVersion, parseSettings, questionsOf } from "@/lib/assessment";
 import { all } from "@/lib/db";
 import { startAttemptAction } from "../../actions";
-import { fmtDateTime, label, pct } from "@/lib/format";
+import { fmtDateTime, label, pct, countN } from "@/lib/format";
 import { ar } from "@/lib/format";
 
 export default async function AssessmentIntro({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
@@ -42,7 +42,7 @@ export default async function AssessmentIntro({ params, searchParams }: { params
             <div className="soft-panel"><div className="xs muted">النجاح</div><div className="strong">{pct(settings.pass_percent)}</div></div>
           </div>
           <div className="stack gap-6 small muted">
-            <span className="row gap-6"><Clock size={14} /> {settings.time_limit_min ? `${settings.time_limit_min} دقيقة` : "بدون حد زمني"}</span>
+            <span className="row gap-6"><Clock size={14} /> {settings.time_limit_min ? countN(settings.time_limit_min, "minute") : "بدون حد زمني"}</span>
             <span className="row gap-6"><ClipboardList size={14} /> {settings.show_score === "immediate"
               ? "الدرجة تظهر فور التسليم"
               : settings.show_score === "scheduled" && settings.result_at
