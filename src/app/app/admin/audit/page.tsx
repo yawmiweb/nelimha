@@ -68,8 +68,9 @@ const PREFIXES: Record<string, string> = {
   settings: "تعديل إعدادات", role: "صلاحيات", rating: "تقييم", catalog: "كتالوج", oneoff: "إصلاح إداري",
   verification: "قرار تحقق",
 };
-function actionLabel(action?: string | null) {
-  if (!action) return "—";
+function actionLabel(action?: string | null, entityType?: string | null) {
+  // صفوف قديمة اتسجلت من غير نوع عملية — بنقول نوعها من العنصر بدل شرطة فاضية.
+  if (!action) return `عملية على ${KINDS[String(entityType ?? "")] ?? "عنصر"}`;
   if (ACTIONS[action]) return ACTIONS[action];
   const [head, tail] = action.split(".");
   const base = PREFIXES[head] ?? "عملية";
@@ -145,6 +146,9 @@ export default async function AuditPage() {
   return (
     <div className="page">
       <PageHead title="سجل التدقيق" sub="كل عملية حساسة: من فعلها، ومتى، وعلى أي عنصر" />
+      <p className="xs muted" style={{ margin: "0 0 8px" }}>
+        العمليات القديمة اللي اتسجلت من غير نوع، بتتعرض بنوع العنصر («عملية على حساب»).
+      </p>
       <div className="table-wrap">
         <table className="table">
           <thead><tr><th>الوقت</th><th>الفاعل</th><th>العملية</th><th>النوع</th><th>على مين</th><th>تفاصيل</th></tr></thead>
@@ -156,7 +160,7 @@ export default async function AuditPage() {
                 <tr key={r.id}>
                   <td className="xs muted" style={{ whiteSpace: "nowrap" }}>{fmtDateTime(r.created_at)}</td>
                   <td className="small" style={{ whiteSpace: "nowrap" }}>{r.full_name ?? "النظام"}</td>
-                  <td className="small" style={{ whiteSpace: "nowrap" }}>{actionLabel(r.action)}</td>
+                  <td className="small" style={{ whiteSpace: "nowrap" }}>{actionLabel(r.action, r.entity_type)}</td>
                   <td className="small muted">{KINDS[r.entity_type] ?? "—"}</td>
                   <td className="small" style={{ whiteSpace: "nowrap" }}>{who || "—"}</td>
                   <td className="xs muted">{meta || "—"}</td>
