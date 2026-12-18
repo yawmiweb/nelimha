@@ -110,6 +110,11 @@ function ensureColumns() {
   addColumn("plans", "feature_key", "TEXT");
   addColumn("plans", "icon_key", "TEXT");
   addColumn("plans", "color_key", "TEXT");
+  // ميزات الرسايل: تكلفة الوحدة + هامش الوحدة + عدد الوحدات + صلاحية الرصيد
+  addColumn("plans", "unit_cost_cents", "INTEGER NOT NULL DEFAULT 0");
+  addColumn("plans", "unit_margin_cents", "INTEGER NOT NULL DEFAULT 0");
+  addColumn("plans", "units_included", "INTEGER NOT NULL DEFAULT 0");
+  addColumn("plans", "validity_days", "INTEGER NOT NULL DEFAULT 0");
   addColumn("student_profiles", "governorate", "TEXT");
   addColumn("freelancer_specialties", "group_ar", "TEXT NOT NULL DEFAULT ''");
   addColumn("users", "avatar_asset_id", "TEXT");

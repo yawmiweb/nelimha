@@ -11,6 +11,7 @@ export type StoragePlan = {
   storage_gb: number; domain_included: number; name_included: number;
   whatsapp_messages: number; plan_kind: string; feature_key: string | null;
   icon_key: string | null; color_key: string | null; is_active: number; note: string | null;
+  unit_cost_cents: number; unit_margin_cents: number; units_included: number; validity_days: number;
 };
 
 /** سعر البيع = التكلفة + الهامش. مفيش سعر مكتوب في الكود ولا رقم ثابت. */
@@ -61,7 +62,8 @@ export function listStoragePlans(onlyActive = true): StoragePlan[] {
   try {
     return all<StoragePlan>(
       `SELECT id, name_ar, price_cents, cost_cents, margin_cents, months, storage_gb, domain_included, name_included,
-              whatsapp_messages, plan_kind, feature_key, icon_key, color_key, is_active, note
+              whatsapp_messages, plan_kind, feature_key, icon_key, color_key, is_active, note,
+              unit_cost_cents, unit_margin_cents, units_included, validity_days
          FROM plans ${onlyActive ? "WHERE is_active = 1" : ""}
         ORDER BY position, price_cents`
     );

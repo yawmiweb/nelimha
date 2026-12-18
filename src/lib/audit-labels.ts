@@ -54,6 +54,7 @@ export const ACTION_LABELS: Record<string, string> = {
   "storage_pool.update": "تعديل رصيد مساحة المنصة",
   "dues.warn": "تحذير مدرس بمستحقات",
   "dues.block": "حظر مدرس لمستحقات",
+  "dues.block_early": "حظر مبكر بسبب مكتوب",
   "dues.unblock": "فك حظر مدرس",
   "storage.reject": "رفض اشتراك تخزين",
   "review.reject": "رفض حساب",

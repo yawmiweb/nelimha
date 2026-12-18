@@ -1,22 +1,51 @@
 import { Alert, PageHead } from "@/components/ui";
 import { requireRoles } from "@/lib/access";
 import { ar, fmtDate, poundsText } from "@/lib/format";
-import { BLOCK_AFTER_WARN_DAYS, WARN_AFTER_DAYS, duesOverview } from "@/lib/dues";
+import { BLOCK_AFTER_WARN_DAYS, WARN_AFTER_DAYS, duesOverview, paidChargesTotal } from "@/lib/dues";
 import { duesAction } from "./actions";
 
 function egp(cents: number) {
   return poundsText(Math.round((cents ?? 0) / 100));
 }
 
-export default async function AdminDues({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+const FILTERS = [
+  { k: "all", label: "الكل" },
+  { k: "late", label: "متأخر" },
+  { k: "warned", label: "تحذير مبعوت" },
+  { k: "blocked", label: "محظور" },
+  { k: "paid", label: "مسدد" },
+] as const;
+
+export default async function AdminDues({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string; filter?: string }> }) {
   const sp = await searchParams;
   await requireRoles(["admin"], "/app/admin/dues");
-  const rows = duesOverview();
+  const filter = (FILTERS.some((f) => f.k === sp.filter) ? sp.filter : "all") as string;
+  const all = duesOverview();
+  const rows = all.filter((r) => {
+    if (filter === "late") return r.days_late > 0 && !r.blocked_until;
+    if (filter === "warned") return !!r.last_warned_at && !r.blocked_until;
+    if (filter === "blocked") return !!r.blocked_until;
+    return true;
+  });
+  const totalDue = all.reduce((s, r) => s + Number(r.due_cents ?? 0), 0);
+  const paidTotal = paidChargesTotal();
 
   return (
     <div className="page">
       <PageHead title="مستحقات المنصة" sub={`تحذير بعد ${ar(WARN_AFTER_DAYS)} يوم، وحظر مقترح بعد ${ar(BLOCK_AFTER_WARN_DAYS)} أيام من التحذير — والقرار للأدمن`} />
       {sp.saved ? <Alert tone="success">اتحفظ.</Alert> : null}
+      {sp.error ? <Alert tone="warn">{sp.error}</Alert> : null}
+
+      <div className="form-grid" style={{ marginBottom: 12, gridTemplateColumns: "repeat(2, minmax(0,1fr))" }}>
+        <div className="soft-panel"><div className="xs muted">إجمالي المستحقات</div><div className="strong">{egp(totalDue)}</div></div>
+        <div className="soft-panel"><div className="xs muted">المسدد</div><div className="strong">{egp(paidTotal)}</div></div>
+      </div>
+
+      <div className="row gap-8 wrap" style={{ marginBottom: 12 }}>
+        {FILTERS.map((f) => (
+          <a key={f.k} href={`/app/admin/dues?filter=${f.k}`} className={`btn btn-sm ${filter === f.k ? "btn-primary" : "btn-outline"}`}>{f.label}</a>
+        ))}
+      </div>
 
       {rows.length === 0 ? <p className="small muted">مفيش متأخرات.</p> : (
         <div className="stack gap-8">
@@ -38,14 +67,18 @@ export default async function AdminDues({ searchParams }: { searchParams: Promis
               </div>
               <form action={duesAction} className="row gap-8 wrap" style={{ marginTop: 10, alignItems: "center" }}>
                 <input type="hidden" name="teacherId" value={r.teacher_user_id} />
-                <button className="btn btn-outline btn-sm" name="action" value="warn">إرسال تحذير</button>
+                <button className="btn btn-outline btn-sm" name="action" value="warn" disabled={!r.warn_allowed} title={r.warn_allowed ? "" : "التحذير بعد 30 يوم على تاريخ الاستحقاق"}>إرسال تحذير</button>
                 <select className="input input-sm" name="days" defaultValue="7" aria-label="مدة الحظر" style={{ maxWidth: 170 }}>
                   <option value="7">حظر أسبوع</option>
                   <option value="30">حظر شهر</option>
                   <option value="0">حظر مفتوح</option>
                 </select>
-                <button className="btn btn-danger btn-sm" name="action" value="block">{r.block_suggested ? "تأكيد الحظر" : "حظر"}</button>
+                <button className="btn btn-danger btn-sm" name="action" value="block" disabled={!r.block_allowed && !r.block_suggested} title={r.block_allowed || r.block_suggested ? "" : "الحظر بعد 30 يوم + تحذير مبعوت + 3 أيام"}>
+                  {r.block_suggested ? "تأكيد الحظر" : "حظر"}
+                </button>
                 {r.blocked_until ? <button className="btn btn-ghost btn-sm" name="action" value="unblock">فك الحظر</button> : null}
+                <input className="input input-sm" name="reason" placeholder="سبب (للحظر المبكر)" style={{ maxWidth: 190 }} />
+                <label className="row gap-6 xs muted"><input className="checkbox" type="checkbox" name="force" value="1" />حظر مبكر</label>
               </form>
             </div>
           ))}
