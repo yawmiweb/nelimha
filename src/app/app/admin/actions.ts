@@ -12,9 +12,10 @@ export async function reviewVerificationAction(formData: FormData) {
   const note = String(formData.get("note") ?? "");
   const req = get<any>(`SELECT * FROM verification_requests WHERE id = ?`, requestId);
   if (!req) throw new AppError("الطلب غير موجود", 404);
+  let wrote = 0;
   tx(() => {
-    run(`UPDATE verification_requests SET status = ?, reviewer_id = ?, decision_note = ?, decided_at = ? WHERE id = ?`,
-      decision, user.id, note || null, nowIso(), requestId);
+    wrote = run(`UPDATE verification_requests SET status = ?, reviewer_id = ?, decision_note = ?, decided_at = ? WHERE id = ?`,
+      decision, user.id, note || null, nowIso(), requestId).changes;
     run(`INSERT INTO approval_history (id, request_id, actor_id, action, note, created_at) VALUES (?,?,?,?,?,?)`,
       id("ah"), requestId, user.id, decision, note, nowIso());
     if (req.kind === "student") {
@@ -34,6 +35,8 @@ export async function reviewVerificationAction(formData: FormData) {
   notify(req.user_id, "approval", titles[decision] ?? "تحديث على طلبك", note || "راجع لوحة حسابك.", "/app");
   audit(user.id, `verification.${decision}`, "verification_request", requestId, { kind: req.kind });
   revalidatePath("/app/admin/queue");
+  // قرار على طلب مش موجود = مفيش صف اتغيّر؛ بنقولها بدل «اتحفظ».
+  if (wrote === 0) redirect("/app/admin/queue?error=" + encodeURIComponent("الطلب مش موجود — القرار ماتسجلش"));
   redirect("/app/admin/queue?saved=1");
 }
 
@@ -61,10 +64,11 @@ export async function toggleCourseStatusAction(formData: FormData) {
   const course = get<any>(`SELECT * FROM courses WHERE id = ?`, courseId);
   if (!course) throw new AppError("الكورس غير موجود", 404);
   const next = course.status === "published" ? "draft" : "published";
-  run(`UPDATE courses SET status = ?, published_at = COALESCE(published_at, ?) WHERE id = ?`, next, nowIso(), courseId);
+  const wrote = run(`UPDATE courses SET status = ?, published_at = COALESCE(published_at, ?) WHERE id = ?`, next, nowIso(), courseId).changes;
   audit(user.id, `course.${next}`, "course", courseId, { byAdmin: true });
   notify(course.teacher_user_id, "approval", next === "published" ? "تم نشر كورسك" : "تم إيقاف نشر كورسك", course.title, `/app/teacher/courses/${courseId}`);
   revalidatePath("/app/admin/courses");
+  if (wrote === 0) redirect("/app/admin/courses?error=" + encodeURIComponent("الكورس مش موجود — مفيش تغيير اتسجل"));
   redirect("/app/admin/courses?saved=1");
 }
 
