@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { keyAr } from "@/lib/format";
 import { Pct } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { Check, ChevronLeft, ChevronRight, Maximize2, Minus, Plus, Timer, X } from "lucide-react";
@@ -16,7 +17,7 @@ export interface SolveProps {
 }
 
 const LETTERS = ["a", "b", "c", "d", "e", "f"];
-const KEY_AR = ["أ", "ب", "ج", "د", "هـ", "و"];
+
 
 export function SolveClient({ attemptId, title, template, questions, startedAt, timeLimitMin }: SolveProps) {
   const router = useRouter();
@@ -249,7 +250,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
               const selected = (answers[q?.id ?? ""] ?? []).includes(key);
               return (
                 <button key={key} type="button" className={`option-btn ${selected ? "selected" : ""}`} onClick={() => pick(key)}>
-                  <span className="option-key">{letterOnly ? opt : KEY_AR[i]}</span>
+                  <span className="option-key">{letterOnly ? opt : keyAr(key)}</span>
                   {letterOnly ? null : <span className="option-text">{opt}</span>}
                   {selected ? <Check size={18} style={{ marginInlineStart: "auto" }} /> : null}
                 </button>

@@ -4,7 +4,7 @@ import { BackLink } from "@/components/BackLink";
 import { requireRoles } from "@/lib/access";
 import { attemptDetail } from "@/lib/assessment";
 import { get } from "@/lib/db";
-import { ar, fmtDateTime, pct } from "@/lib/format";
+import { ar, fmtDateTime, pct, keyAr } from "@/lib/format";
 
 /** تفاصيل محاولة من ناحية المدرس: كل سؤال، إجابة الطالب، والمفتاح. */
 export default async function TeacherAttempt({ params }: { params: Promise<{ id: string; attemptId: string }> }) {
@@ -32,7 +32,7 @@ export default async function TeacherAttempt({ params }: { params: Promise<{ id:
       <div className="stack gap-10">
         {detail.questions.map((q: any) => {
           const ans = q as any;
-          const picked = Array.isArray(ans.selected) && ans.selected.length ? ans.selected.join("، ") : "مفيش إجابة";
+          const picked = Array.isArray(ans.selected) && ans.selected.length ? ans.selected.map((k: string) => keyAr(k)).join("، ") : "مفيش إجابة";
           const correct = Number(ans.is_correct ?? 0) === 1;
           return (
             <div key={q.id} className="card card-pad stack gap-8">
@@ -48,7 +48,7 @@ export default async function TeacherAttempt({ params }: { params: Promise<{ id:
               {ans?.answer_asset_id ? (
                 <a href={`/api/files/${ans.answer_asset_id}`} target="_blank" rel="noopener" className="btn btn-outline btn-sm" style={{ alignSelf: "flex-start" }}>عرض صورة الإجابة</a>
               ) : null}
-              {q.correct_key ? <div className="xs muted">الإجابة الصحيحة: <span className="strong">{String(q.correct_key)}</span></div> : null}
+              {q.correct_key ? <div className="xs muted">الإجابة الصحيحة: <span className="strong">{keyAr(String(q.correct_key))}</span></div> : null}
             </div>
           );
         })}

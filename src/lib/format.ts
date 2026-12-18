@@ -249,3 +249,15 @@ export function shortGrade(name?: string | null) {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+/** مفتاح الاختيار بحرفه العربي — مصدر واحد لكل مكان بيعرض مفتاح (شاشة الحل، التصحيح، التحليل). */
+const KEY_LETTERS = ["a", "b", "c", "d", "e", "f"];
+const KEY_ARABIC = ["أ", "ب", "ج", "د", "هـ", "و"];
+export function keyAr(key: string | null | undefined): string {
+  const k = String(key ?? "").trim().toLowerCase();
+  const i = KEY_LETTERS.indexOf(k);
+  if (i >= 0) return KEY_ARABIC[i];
+  // مفتاح ممكن يكون حرف كبير أو رقم
+  const j = KEY_ARABIC.indexOf(String(key ?? "").trim());
+  return j >= 0 ? KEY_ARABIC[j] : String(key ?? "");
+}

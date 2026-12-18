@@ -2,10 +2,9 @@ import Link from "next/link";
 import { resultVisibility } from "@/lib/result-visibility";
 import { whenDeadline, whenLabel } from "@/lib/when";
 import { CheckCircle2, XCircle, MinusCircle } from "lucide-react";
-import { fmtDateTime, ar, pct } from "@/lib/format";
+import { fmtDateTime, ar, pct, keyAr } from "@/lib/format";
 import { StatusBadge } from "./ui";
 
-const AR_LETTER: Record<string, string> = { a: "أ", b: "ب", c: "ج", d: "د", e: "هـ" };
 
 export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer: "student" | "parent"; appealForm?: (qid: string) => React.ReactNode }) {
   const { attempt, assessment, settings, questions, manualGrades } = detail;
@@ -82,12 +81,12 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
               <div className="row gap-8 wrap">
                 <span className="small muted">إجابتك:</span>
                 {q.selected.length ? q.selected.map((s: string) => (
-                  <span key={s} className={`badge ${correct ? "badge-success" : "badge-danger"}`}>{AR_LETTER[s.toLowerCase()] ?? s.toUpperCase()}</span>
+                  <span key={s} className={`badge ${correct ? "badge-success" : "badge-danger"}`}>{keyAr(s)}</span>
                 )) : <span className="badge">لم تُجب</span>}
                 {true ? (
                   <>
                     <span className="small muted" style={{ marginInlineStart: 12 }}>الصحيحة:</span>
-                    <span className="badge badge-success">{q.correct_key ? (AR_LETTER[String(q.correct_key).toLowerCase()] ?? String(q.correct_key).toUpperCase()) : "—"}</span>
+                    <span className="badge badge-success">{q.correct_key ? keyAr(String(q.correct_key)) : "—"}</span>
                   </>
                 ) : <span className="xs muted">(الإجابة الصحيحة مخفية حسب إعداد المدرس)</span>}
               </div>
