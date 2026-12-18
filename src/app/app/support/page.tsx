@@ -78,17 +78,12 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
         <h3 style={{ fontSize: "1rem" }}>محادثة جديدة</h3>
         <form noValidate action={createTicketAction} className="form-grid-1" style={{ marginTop: 10 }}>
           <label className="field">
-            <span className="label">نوع الدعم</span>
-            <StyledSelect className="select" name="scope" defaultValue="platform">
-              <option value="platform">دعم نِلِمّها (حساب، تطبيق، خصوصية)</option>
-              {teacherScopes.map((t) => <option key={t.teacher_user_id} value="teacher">دعم المدرس: {t.display_name}</option>)}
-            </StyledSelect>
-          </label>
-          <label className="field">
-            <span className="label">المدرس (لو اخترت دعم مدرس)</span>
-            <StyledSelect className="select" name="scopeId" defaultValue="">
-              <option value="">—</option>
-              {teacherScopes.map((t) => <option key={t.teacher_user_id} value={t.teacher_user_id}>{t.display_name}</option>)}
+            <span className="label">مين اللي هيرد عليك؟</span>
+            <StyledSelect className="select" name="target" defaultValue="platform">
+              <option value="platform">دعم نِلِمّها — حساب، تطبيق، خصوصية</option>
+              {teacherScopes.map((t) => (
+                <option key={t.teacher_user_id} value={`teacher:${t.teacher_user_id}`}>دعم المدرس: {t.display_name}</option>
+              ))}
             </StyledSelect>
           </label>
           <label className="field">

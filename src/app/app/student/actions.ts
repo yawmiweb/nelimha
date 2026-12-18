@@ -114,9 +114,22 @@ async function saveTicketAttachments(ticketId: string, messageId: string, userId
 
 export async function createTicketAction(formData: FormData) {
   const user = await requireUser("/app");
-  const rawScope = String(formData.get("scope") ?? "platform");
-  const scope = ["platform", "teacher", "course"].includes(rawScope) ? rawScope : "platform";
-  const scopeId = String(formData.get("scopeId") ?? "") || null;
+  // نموذج واحد بيختار الجهة: «platform» أو «teacher:<id>». وفي نفس الوقت بنقبل
+  // الشكل القديم (scope + scopeId) لأن فورم صفحة الكورس لسه بيستخدمه.
+  const target = String(formData.get("target") ?? "");
+  let scope: string;
+  let scopeId: string | null;
+  if (target === "platform") {
+    scope = "platform";
+    scopeId = null;
+  } else if (target.startsWith("teacher:")) {
+    scope = "teacher";
+    scopeId = target.slice("teacher:".length) || null;
+  } else {
+    const rawScope = String(formData.get("scope") ?? "platform");
+    scope = ["platform", "teacher", "course"].includes(rawScope) ? rawScope : "platform";
+    scopeId = String(formData.get("scopeId") ?? "") || null;
+  }
   if (scope !== "platform" && !scopeId) redirect(`/app/support?error=${encodeURIComponent("التذكرة محتاجة كورس أو مدرس محدد")}`);
   const category = String(formData.get("category") ?? "عام");
   const subject = String(formData.get("subject") ?? "").trim();
