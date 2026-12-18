@@ -653,6 +653,12 @@ export async function saveAssessmentSettingsAction(formData: FormData) {
   const assessmentId = String(formData.get("assessmentId") ?? "");
   const assessment = getAssessment(assessmentId);
   assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
+  // الفتح لازم يبقى قبل الغلق — التحقق قبل أي كتابة.
+  const opensAt = combineDayTime(formData.get("opensAt"), formData.get("opensTime"));
+  const closesAt = combineDayTime(formData.get("closesAt"), formData.get("closesTime"));
+  if (opensAt && closesAt && new Date(closesAt).getTime() <= new Date(opensAt).getTime()) {
+    redirect(`/app/teacher/assessments/${assessmentId}?error=` + encodeURIComponent("آخر موعد للتسليم لازم يكون بعد وقت الفتح."));
+  }
   updateSettings(assessment.current_version_id, {
     attempts_allowed: Number(formData.get("attempts") ?? 1),
     time_limit_min: formData.get("timeLimit") ? Number(formData.get("timeLimit")) : null,
@@ -664,17 +670,9 @@ export async function saveAssessmentSettingsAction(formData: FormData) {
     notify_parent: !!formData.get("notifyParent"),
     order_mode: String(formData.get("orderMode") ?? "original") as any,
     // مواعيد الفتح والإغلاق: بيظهر منها التقويم للطالب.
-    opens_at: combineDayTime(formData.get("opensAt"), formData.get("opensTime")),
-    closes_at: combineDayTime(formData.get("closesAt"), formData.get("closesTime")),
+    opens_at: opensAt,
+    closes_at: closesAt,
   });
-  // الفتح لازم يبقى قبل الغلق
-  {
-    const opens = combineDayTime(formData.get("opensAt"), formData.get("opensTime"));
-    const closes = combineDayTime(formData.get("closesAt"), formData.get("closesTime"));
-    if (opens && closes && new Date(closes).getTime() <= new Date(opens).getTime()) {
-      redirect(`/app/teacher/assessments/${assessmentId}?error=` + encodeURIComponent("آخر موعد للتسليم لازم يكون بعد وقت الفتح."));
-    }
-  }
   revalidatePath(`/app/teacher/assessments/${assessmentId}`);
   redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
 }
