@@ -7,6 +7,15 @@
  */
 export type SendMode = "manual" | "api";
 
+/** سطر ثابت في آخر كل رسالة — مش بيتشال ومش بيتعدل من المدرس. */
+export const MESSAGE_FOOTER = "ده رقم متابعة، وللاستفسار كلّم دعم المستر";
+
+export function withFooter(body: string): string {
+  const text = String(body ?? "").trim();
+  if (text.endsWith(MESSAGE_FOOTER)) return text;
+  return text ? `${text}\n\n${MESSAGE_FOOTER}` : MESSAGE_FOOTER;
+}
+
 export function sendMode(): SendMode {
   return process.env.WHATSAPP_CLOUD_TOKEN && process.env.WHATSAPP_PHONE_ID ? "api" : "manual";
 }

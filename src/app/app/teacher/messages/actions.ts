@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireRoles } from "@/lib/access";
 import { canSend, consumeCredit } from "@/lib/credits";
 import { addLog } from "@/lib/whatsapp-store";
-import { deliverMessage } from "@/lib/send-channel";
+import { deliverMessage, withFooter } from "@/lib/send-channel";
 
 /** تسجيل رسالة خرجت فعلًا لطالب واحد — الرصيد بينقص واحد لكل رسالة. */
 export async function markMessageSentAction(formData: FormData) {
@@ -16,9 +16,10 @@ export async function markMessageSentAction(formData: FormData) {
   if (!studentId || !body) redirect("/app/teacher/messages?error=" + encodeURIComponent("مفيش رسالة تتبعت."));
   const gate = canSend(user.id, "whatsapp");
   if (!gate.ok) redirect("/app/teacher/messages?error=" + encodeURIComponent(gate.error ?? "الرصيد خلص."));
-  const sent = await deliverMessage(String(formData.get("phone") ?? ""), body);
+  const finalBody = withFooter(body);
+  const sent = await deliverMessage(String(formData.get("phone") ?? ""), finalBody);
   if (!sent.ok) redirect("/app/teacher/messages?error=" + encodeURIComponent(sent.error ?? "الإرسال فشل."));
-  addLog(user.id, { studentId, messageId: null, body, status: "sent" });
+  addLog(user.id, { studentId, messageId: null, body: finalBody, status: "sent" });
   consumeCredit(user.id, "whatsapp");
   revalidatePath("/app/teacher/messages");
   const back = new URLSearchParams({ sent: "1", audience });

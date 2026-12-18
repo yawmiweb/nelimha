@@ -1,6 +1,7 @@
 /** قوائم المستلمين والقوالب الجاهزة لصفحة «الرسايل» عند المدرس. */
 import { all, get } from "./db";
 import { optinFor } from "./whatsapp-store";
+import { withFooter } from "./send-channel";
 
 export type Recipient = { userId: string; name: string; phone: string; courseTitle: string };
 
@@ -18,9 +19,9 @@ export const MESSAGE_TEMPLATES: { key: string; label: string; body: string }[] =
 ];
 
 export function renderFor(body: string, name: string, courseTitle: string) {
-  return String(body ?? "")
+  return withFooter(String(body ?? "")
     .replace(/\{\{\s*student_name\s*\}\}/g, name)
-    .replace(/\{\{\s*course_name\s*\}\}/g, courseTitle);
+    .replace(/\{\{\s*course_name\s*\}\}/g, courseTitle));
 }
 
 /** المستلمون المسموح لهم: اللي رفضوا واتساب بيتشالوا من أي قايمة. */
