@@ -9,8 +9,10 @@ export type When = { at: number; dateOnly: boolean };
 export function parseWhen(v?: string | null): When | null {
   if (!v) return null;
   const s = String(v);
-  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(s);
-  const d = dateOnly ? new Date(`${s}T00:00:00`) : new Date(s);
+  // تاريخ مخزّن لوحده، أو ISO نص الليل UTC (قيم قديمة اتخزنت قبل ما نفصل التاريخ عن الساعة).
+  const midnightUtc = /T00:00(:00)?(\.000)?Z$/.test(s);
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(s) || midnightUtc;
+  const d = dateOnly ? new Date(`${s.slice(0, 10)}T00:00:00`) : new Date(s);
   if (Number.isNaN(d.getTime())) return null;
   return { at: d.getTime(), dateOnly };
 }
