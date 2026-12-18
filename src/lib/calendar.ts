@@ -75,6 +75,14 @@ export function dayKey(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
+const cairoDayFmt = new Intl.DateTimeFormat("en-CA", {
+  year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Africa/Cairo",
+});
+/** مفتاح اليوم بتوقيت مصر — أي موعد بيتحسب على اليوم اللي الناس شايفينه. */
+export function cairoDayKey(d: Date): string {
+  return cairoDayFmt.format(d);
+}
+
 export function startOfWeek(d: Date): Date {
   // الأسبوع بيبدأ السبت في مصر
   const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());

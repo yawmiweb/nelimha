@@ -2,8 +2,8 @@ import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Empty, PageHead } from "@/components/ui";
 import { requireUser } from "@/lib/access";
-import { studentCalendar, studentReleases, dayKey, startOfWeek, type CalEvent } from "@/lib/calendar";
-import { ar } from "@/lib/format";
+import { studentCalendar, studentReleases, dayKey, cairoDayKey, startOfWeek, type CalEvent } from "@/lib/calendar";
+import { ar, fmtTime } from "@/lib/format";
 
 const DAY_NAMES = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
 const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
@@ -16,13 +16,13 @@ function eventsByDay(events: CalEvent[], releases: any[]) {
     map.set(key, list);
   };
   for (const ev of events) {
-    if (ev.opensAt) push(dayKey(new Date(ev.opensAt)), ev, "يفتح", ev.opensAt);
-    if (ev.closesAt) push(dayKey(new Date(ev.closesAt)), ev, "آخر موعد", ev.closesAt);
+    if (ev.opensAt) push(cairoDayKey(new Date(ev.opensAt)), ev, "يفتح", ev.opensAt);
+    if (ev.closesAt) push(cairoDayKey(new Date(ev.closesAt)), ev, "آخر موعد", ev.closesAt);
   }
   for (const rel of releases) {
-    const list = map.get(dayKey(new Date(rel.at))) ?? [];
+    const list = map.get(cairoDayKey(new Date(rel.at))) ?? [];
     list.push({ ev: { id: rel.id, title: rel.title, courseTitle: rel.courseTitle, href: rel.href, kind: rel.kind }, when: rel.kind === "event" ? "مناسبة" : "نزول", at: rel.at });
-    map.set(dayKey(new Date(rel.at)), list);
+    map.set(cairoDayKey(new Date(rel.at)), list);
   }
   for (const list of map.values()) list.sort((a, b) => a.at.localeCompare(b.at));
   return map;
@@ -36,7 +36,7 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
   const events = studentCalendar(user.id);
   const releases = studentReleases(user.id);
   const byDay = eventsByDay(events, releases);
-  const todayKey = dayKey(new Date());
+  const todayKey = cairoDayKey(new Date());
 
   const shift = (n: number) => {
     const d = new Date(anchor);
@@ -101,13 +101,13 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
             <div className="card">
               <div className="row between wrap gap-8" style={{ marginBottom: 10 }}>
                 <span className="strong">{title}</span>
-                <span className="xs muted">{ar((byDay.get(dayKey(anchor)) ?? []).length)} بند</span>
+                <span className="xs muted">{ar((byDay.get(cairoDayKey(anchor)) ?? []).length)} بند</span>
               </div>
-              {(byDay.get(dayKey(anchor)) ?? []).length === 0 ? (
+              {(byDay.get(cairoDayKey(anchor)) ?? []).length === 0 ? (
                 <Empty title="اليوم ده فاضي" hint="مفيش نزول محاضرة ولا واجب ولا مناسبة في اليوم ده." icon={<CalendarDays size={20} />} />
               ) : (
                 <div className="stack gap-6">
-                  {(byDay.get(dayKey(anchor)) ?? []).map(({ ev, when, at }, i) => {
+                  {(byDay.get(cairoDayKey(anchor)) ?? []).map(({ ev, when, at }, i) => {
                     const href = (ev as any).href || (ev.kind === "event" ? "" : `/app/student/assessments/${ev.id}`);
                     const d = new Date(at);
                     const dateOnly = String(at).length === 10 || (d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0);
@@ -116,7 +116,7 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
                         <span className={when === "آخر موعد" ? "badge badge-warn" : "badge"} style={{ fontSize: ".62rem" }}>{when}</span>
                         <span className="strong">{ev.title}</span>
                         {ev.courseTitle ? <span className="xs muted">{ev.courseTitle}</span> : null}
-                        {dateOnly ? null : <span className="xs muted">{d.toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" })}</span>}
+                        {dateOnly ? null : <span className="xs muted">{fmtTime(at)}</span>}
                       </>
                     );
                     return href ? (
@@ -132,7 +132,7 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
           <div className="cal-grid" style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0,1fr))", gap: 8 }}>
             {DAY_NAMES.map((d) => <div key={d} className="xs muted" style={{ textAlign: "center" }}>{d}</div>)}
             {days.map((d) => {
-              const key = dayKey(d);
+              const key = cairoDayKey(d);
               const list = byDay.get(key) ?? [];
               const outside = view === "month" && d.getMonth() !== anchor.getMonth();
               return (
@@ -150,7 +150,7 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
                           const d = new Date(at);
                           // من غير ساعة محددة بنعرض اليوم بس — مفيش «12:00 ص» ولا تحويل توقيت.
                           const dateOnly = String(at).length === 10 || (d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0);
-                          return dateOnly ? null : <span className="muted"> · {d.toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" })}</span>;
+                          return dateOnly ? null : <span className="muted"> · {fmtTime(at)}</span>;
                         })()}
                       </Link>
                     ))}

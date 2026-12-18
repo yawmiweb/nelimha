@@ -20,6 +20,16 @@ export function tidyDate(v: string) {
     .replace(/([\u0660-\u0669\u06F0-\u06F9\d])([\u0621-\u064A])/g, "$1 $2")
     .trim();
 }
+const timeFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
+  hour: "2-digit", minute: "2-digit", timeZone: "Africa/Cairo",
+});
+/** الساعة بس، بتوقيت مصر — عشان الرقم يبقى واحد في كل الصفحات. */
+export function fmtTime(iso?: string | null) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return keep(tidyDate(timeFmt.format(d)));
+}
 export function fmtDate(iso?: string | null) {
   if (!iso) return "—";
   const d = new Date(iso);
