@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ar, num, badgeClass, label } from "@/lib/format";
+import { ar, num, badgeClass, label, fmtDateTime } from "@/lib/format";
 import { Inbox } from "lucide-react";
 
 export function StatusBadge({ value, text }: { value?: string | null; text?: string }) {
@@ -91,6 +91,11 @@ export function Tabs({ items, active }: { items: { href: string; label: string }
 }
 
 /** كل سعر بيمر من هنا: عزل اتجاه واحد، الرقم الأول والعملة بعده. */
+/** تاريخ أو وقت بيتعرض كوحدة واحدة: مايتقسمش في نصه على الموبايل («01:53» / «ص»). */
+export function DateText({ value, className = "" }: { value?: string | null; className?: string }) {
+  return <span className={className ? `${className} nowrap` : "nowrap"}>{fmtDateTime(value)}</span>;
+}
+
 export function Price({ cents, strike, className = "" }: { cents: number; strike?: boolean; className?: string }) {
   const pounds = cents / 100;
   const shown = Number.isInteger(pounds) ? String(pounds) : pounds.toFixed(2);

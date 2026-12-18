@@ -1,4 +1,4 @@
-import { Alert, Empty, PageHead, StatusBadge } from "@/components/ui";
+import { Alert, DateText, Empty, PageHead, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
@@ -33,7 +33,7 @@ export default async function ParentLink({ searchParams }: { searchParams: Promi
             <div key={l.id} className="soft-panel row between gap-8" style={{ flexWrap: "wrap" }}>
               <span style={{ minWidth: 0 }}>
                 <div className="small strong">{l.full_name}</div>
-                <div className="xs muted mono">{l.phone} · {fmtDateTime(l.created_at)}</div>
+                <div className="xs muted mono">{l.phone} · <DateText value={l.created_at} /></div>
               </span>
               <span className="row gap-6" style={{ flexWrap: "wrap", marginInlineStart: "auto" }}>
                 <StatusBadge value={l.status} />
