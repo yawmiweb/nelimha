@@ -126,13 +126,13 @@ export default async function AssessmentEditor({ params, searchParams }: { param
               const pages = questionPages(q.id);
               return (
                 <div key={q.id} className="card">
-                  <div className="card-head">
+                  <div className="card-head q-head">
                     <span className="row gap-8">
                       <span className="badge">س{ar(i + 1)}</span>
-                      <span className="xs muted">{pages.length > 0 ? `${ar(pages.length)} صفحة · ` : ""}{ar(q.points)} درجة</span>
+                      <span className="xs muted q-meta">{pages.length > 0 ? `${ar(pages.length)} صفحة · ` : ""}{ar(q.points)} درجة</span>
                       {!q.correct_key && !q.requires_manual ? <span className="badge badge-danger">مفتاح ناقص</span> : null}
                     </span>
-                    <span className="row gap-4">
+                    <span className="row gap-4 q-acts">
                       <form action={moveQuestionAction}><input type="hidden" name="assessmentId" value={id} /><input type="hidden" name="questionId" value={q.id} /><input type="hidden" name="dir" value="-1" /><SubmitButton className="btn btn-ghost btn-sm">↑</SubmitButton></form>
                       <form action={moveQuestionAction}><input type="hidden" name="assessmentId" value={id} /><input type="hidden" name="questionId" value={q.id} /><input type="hidden" name="dir" value="1" /><SubmitButton className="btn btn-ghost btn-sm">↓</SubmitButton></form>
                       {questions[i + 1] ? (

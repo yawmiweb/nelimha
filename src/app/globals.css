@@ -107,6 +107,10 @@ img, svg { max-width: 100%; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
 .card-pad { padding: 20px; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+/* صف بيانات السؤال في محرّر التقييم: ياخد عرضه كامل ويلفّ بدل ما يتقسم عموديًا */
+.q-head { flex-wrap: wrap; row-gap: 10px; }
+.q-head .q-meta { white-space: nowrap; }
+.q-head .q-acts { flex-wrap: wrap; row-gap: 6px; justify-content: flex-end; }
 .card-body { padding: 20px; }
 .soft-panel { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
 .hoverable { transition: .18s ease; }
