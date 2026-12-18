@@ -11,6 +11,9 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
         <p className="muted small" style={{ margin: 0 }}>
           جرّب تحمّل الصفحة تاني. لو المشكلة فضلت، ارجع للرئيسية وكمّل من هناك — بياناتك محفوظة.
         </p>
+        <p className="xs muted" style={{ margin: 0 }}>
+          لو الصفحة دي بتظهر في كل حاجة، يبقى الموقع محتاج تحديث قاعدة البيانات، والإدارة بتشوفها في السجل على طول.
+        </p>
         <div className="row gap-8" style={{ justifyContent: "center", marginTop: 6 }}>
           <button type="button" className="btn btn-primary" onClick={() => reset()}>حمّل تاني</button>
           <Link href="/app" className="btn btn-outline">الرئيسية</Link>
