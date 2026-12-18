@@ -1,10 +1,9 @@
-import { canReachTeacher } from "@/lib/support";
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireUser, AppError, getCourseRow, isEnrolled, canSeeTicket } from "@/lib/access";
 import { trySaveUpload } from "@/lib/media";
-import { counterpartIds } from "@/lib/support";
+import { canReachTeacher, counterpartIds } from "@/lib/support";
 import { all, get, id, nowIso, run } from "@/lib/db";
 import { startAttempt } from "@/lib/assessment";
 import { notify } from "@/lib/system";
