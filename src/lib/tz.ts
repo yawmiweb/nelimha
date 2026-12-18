@@ -54,6 +54,19 @@ export function hhmmInCairo(value: string): string {
   return `${String(p.hh).padStart(2, "0")}:${String(p.mm).padStart(2, "0")}`;
 }
 
+/**
+ * يوم كامل (مناسبة، عطلة، تاريخ من غير وقت) → «YYYY-MM-DD» بتقويم مصر.
+ * لو القيمة جاية بلحظة (زي 00:00 UTC قديمة) بنحوّلها لتاريخ مصر الأول،
+ * فمفيش أي احتمال إن اليوم يزحف يوم كامل ولا تظهر ساعة.
+ */
+export function allDayKey(value?: string | null): string | null {
+  if (!value) return null;
+  const raw = String(value).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  const d = new Date(raw);
+  return Number.isNaN(d.getTime()) ? null : cairoDayKey(d);
+}
+
 /** يوم الأسبوع بتوقيت مصر (0 = الأحد). */
 export function cairoWeekday(day: string): number {
   return new Date(`${day}T00:00:00Z`).getUTCDay();

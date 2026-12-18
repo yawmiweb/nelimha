@@ -36,8 +36,11 @@ export function studentReleases(userId: string): ReleaseEvent[] {
   try {
     const events = all<any>(`SELECT id, day, title, note FROM platform_events`);
     for (const ev of events) {
-      // المناسبة يوم كامل: بنخزّن اليوم نفسه (مش لحظة) عشان مفيش ساعة تظهر معاها.
-        out.push({ id: ev.id, title: ev.title, courseTitle: ev.note ?? "", at: ev.day, href: "", kind: "event", allDay: true });
+      // المناسبة يوم كامل: بناخد تاريخ مصر من allDayKey (بتشيل أي وقت قديم متخزّن)
+      // فمفيش ساعة تظهر معاها ولا اليوم بيزحف.
+      const day = allDayKey(ev.day);
+      if (!day) continue;
+      out.push({ id: ev.id, title: ev.title, courseTitle: ev.note ?? "", at: day, href: "", kind: "event", allDay: true });
     }
   } catch { /* جدول المناسبات لسه مش موجود */ }
   return out;

@@ -38,6 +38,9 @@ for (const file of files) {
 // مناسبة إدارية = يوم كامل: ممنوع يظهر معاها ساعة في أي مكان.
 const cal = readFileSync("src/lib/calendar.ts", "utf8");
 const eventLine = cal.split("\n").find((l) => l.includes('kind: "event"'));
+if (eventLine && /T\d{2}:\d{2}/.test(eventLine)) {
+  problems.push("src/lib/calendar.ts: مناسبة يوم كامل بتاخد قيمة فيها وقت — استخدم allDayKey");
+}
 if (eventLine && !/allDay:\s*true/.test(eventLine)) {
   problems.push("src/lib/calendar.ts: مناسبة الإدارة مش معلّمة allDay — هتظهر معاها ساعة وهمية");
 }
