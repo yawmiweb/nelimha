@@ -53,6 +53,22 @@ function ensureColumns() {
   try { pipeline([{ sql: "ALTER TABLE verification_requests ADD COLUMN document_asset_id TEXT", params: [] }]); } catch {}
   // مسار الملف في التخزين الدائم (B2). NULL للملفات القديمة اللي كانت على القرص بس.
   try { pipeline([{ sql: "ALTER TABLE media_assets ADD COLUMN storage_key TEXT", params: [] }]); } catch {}
+  // جدول نزول المحاضرات + موعد شامل + تعديل فردي + مناسبات الإدارة.
+  try {
+    pipeline([
+      { sql: `CREATE TABLE IF NOT EXISTS course_schedule_slots (
+          id TEXT PRIMARY KEY, course_id TEXT NOT NULL, weekday INTEGER NOT NULL,
+          time_hhmm TEXT NOT NULL, created_at TEXT NOT NULL)`, params: [] },
+      { sql: `CREATE INDEX IF NOT EXISTS idx_sched_course ON course_schedule_slots(course_id, weekday)`, params: [] },
+      { sql: `CREATE TABLE IF NOT EXISTS lecture_release_overrides (
+          lecture_id TEXT PRIMARY KEY, release_at TEXT, created_at TEXT NOT NULL)`, params: [] },
+      { sql: `CREATE TABLE IF NOT EXISTS platform_events (
+          id TEXT PRIMARY KEY, day TEXT NOT NULL, title TEXT NOT NULL, note TEXT,
+          created_by TEXT, created_at TEXT NOT NULL)`, params: [] },
+      { sql: `ALTER TABLE courses ADD COLUMN schedule_enabled INTEGER NOT NULL DEFAULT 0`, params: [] },
+      { sql: `ALTER TABLE courses ADD COLUMN release_all_at TEXT`, params: [] },
+    ]);
+  } catch {}
   // كورسات الطالب المفضّلة.
   try { pipeline([{ sql: `CREATE TABLE IF NOT EXISTS student_favorites (
       user_id TEXT NOT NULL, course_id TEXT NOT NULL, created_at TEXT NOT NULL,
