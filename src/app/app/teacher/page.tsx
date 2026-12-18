@@ -96,7 +96,7 @@ export default async function TeacherHome() {
         <StatTile href="/app/teacher/orders?status=confirmed" label="إجمالي المؤكد" value={money(revenue)} icon={<ClipboardCheck size={17} />} hint={`${money(revenue7)} منهم آخر 7 أيام`} />
       </div>
 
-      <div className="grid-2">
+      <div className="grid-2" style={{ alignItems: "start" }}>
         <section className="card">
           <div className="card-head">
             <h3 className="row gap-8" style={{ alignItems: "center" }}><Users size={16} color="var(--accent)" />شرائح الطلاب</h3>
