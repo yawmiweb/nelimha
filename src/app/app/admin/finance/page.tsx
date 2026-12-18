@@ -38,7 +38,7 @@ export default async function AdminFinance({ searchParams }: { searchParams: Pro
         <form action={addExpenseAction} className="stack gap-10" style={{ marginTop: 10 }}>
           <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
             <label className="field"><span className="label">اسم المصروف</span><input className="input" name="label" placeholder="مثال: استضافة ديسمبر" required /></label>
-            <label className="field"><span className="label">المبلغ (ج.م)</span><ArabicNumberInput name="amount" defaultValue="0" /></label>
+            <label className="field"><span className="label">المبلغ (ج.م)</span><ArabicNumberInput name="amount" placeholder="المبلغ بالجنيه" /></label>
             <div className="field"><span className="label">التاريخ</span><DateField name="spentAt" placeholder="اختار تاريخ المصروف" /></div>
             <label className="field"><span className="label">المزود</span>
               <select className="input" name="provider" defaultValue="">
@@ -49,7 +49,7 @@ export default async function AdminFinance({ searchParams }: { searchParams: Pro
               </select>
             </label>
           </div>
-          <label className="field"><span className="label">ملاحظة (اختياري)</span><input className="input" name="note" placeholder="رقم الفاتورة أو أي تفصيل" /></label>
+          <label className="field"><span className="label">رقم الفاتورة أو أي تفصيل (اختياري)</span><input className="input" name="note" placeholder="مثال: فاتورة 1234" /></label>
           <div><SubmitButton className="btn btn-primary">سجّل المصروف</SubmitButton></div>
         </form>
         {f.manualExpenses.length ? (
