@@ -2,7 +2,7 @@ import { Alert, PageHead } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { DateField } from "@/components/DateField";
 import { requireRoles } from "@/lib/access";
-import { ar } from "@/lib/format";
+import { ar, countN } from "@/lib/format";
 import { creditsSummary } from "@/lib/credits";
 import { AUDIENCES, MESSAGE_TEMPLATES, audienceFor, audienceLabel, listScheduled, renderFor, teacherCourses, teacherSupport } from "@/lib/wa-outreach";
 import { sendMode, outgoingUrl } from "@/lib/send-channel";
@@ -108,28 +108,28 @@ export default async function TeacherMessagesPage({ searchParams }: {
           <span className="label">نص الرسالة</span>
           <textarea className="input" name="body" rows={3} defaultValue={body} placeholder="اكتب رسالتك أو اختار قالب فوق" />
         </label>
-        <div className="form-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0,1fr))" }}>
+        <div className="msg-when-row">
           <div className="field">
             <span className="label">وقت الإرسال</span>
-            <div className="row gap-8 wrap">
+            <div className="msg-when">
               <DateField name="sendDate" placeholder="يوم الإرسال" />
-              <select className="input" name="sendHour" defaultValue="" style={{ width: 130 }}>
+              <select className="input" name="sendHour" defaultValue="">
                 <option value="">الساعة</option>
                 {Array.from({ length: 24 }, (_, h) => <option key={h} value={String(h)}>{ar(h)}:00</option>)}
               </select>
             </div>
             <span className="hint">سيبه فاضي للإرسال دلوقتي. لو حددت يوم وساعة، الرسايل بتتحفظ في المجدول وتظهر جاهزة في ميعادها.</span>
           </div>
-          <div className="row gap-8" style={{ alignItems: "flex-end" }}>
-            <SubmitButton className="btn btn-primary">اعرض المستلمين</SubmitButton>
-            <button className="btn btn-outline" type="submit" formAction={scheduleMessagesAction}>احفظ في المجدول</button>
-          </div>
+        </div>
+        <div className="msg-actions">
+          <SubmitButton className="btn btn-primary">اعرض المستلمين</SubmitButton>
+          <button className="btn btn-outline" type="submit" formAction={scheduleMessagesAction}>احفظ في المجدول</button>
         </div>
       </form>
 
       {audience ? (
         <div className="card">
-          <div className="card-head"><h3>المستلمون</h3><span className="xs muted">{ar(recipients.length)} واحد</span></div>
+          <div className="card-head"><h3>المستلمون</h3><span className="xs muted">{recipients.length === 0 ? "لا أحد" : countN(recipients.length, "student")}</span></div>
           <div className="card-body stack gap-8">
             {recipients.length === 0 ? <p className="small muted">مفيش حد في القايمة دي.</p> : null}
             {recipients.map((r) => {
@@ -162,7 +162,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
       ) : null}
       {scheduled.length ? (
         <div className="card">
-          <div className="card-head"><h3>المجدول</h3><span className="xs muted">{ar(scheduled.length)} رسالة</span></div>
+          <div className="card-head"><h3>المجدول</h3><span className="xs muted">{countN(scheduled.length, "message")}</span></div>
           <div className="card-body stack gap-8">
             {scheduled.map((row) => {
               const due = new Date(row.send_at).getTime() <= Date.now();

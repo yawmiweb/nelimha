@@ -3485,3 +3485,10 @@ h1, .page-title, .hero-title, .big-title { font-family: var(--font-display); }
 .wa-wrap[data-tab="templates"] section[data-sec="templates"],
 .wa-wrap[data-tab="log"] section[data-sec="log"],
 .wa-wrap[data-tab="number"] section[data-sec="number"] { display: block; }
+
+/* v66 — صفحة الرسايل: حقول وقت الإرسال في سطر، والأزرار في سطر تحتها بنفس الارتفاع */
+.msg-when-row { display: grid; gap: 10px; }
+.msg-when { display: grid; grid-template-columns: minmax(0, 1fr) 170px; gap: 10px; align-items: center; }
+@media (max-width: 640px) { .msg-when { grid-template-columns: minmax(0, 1fr); } }
+.msg-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
+.msg-actions > * { height: 44px; display: inline-flex; align-items: center; justify-content: center; min-width: 170px; }
