@@ -59,7 +59,7 @@ export function AppFrame({
   };
   const rest = section && pathname.startsWith(section.href + "/") ? pathname.slice(section.href.length + 1).split("/") : [];
   const deepLabel = rest.length ? SEG_LABEL[rest[0]] : null;
-  const here = deepLabel && deepLabel !== section?.label ? `${section?.label ?? ""} · ${deepLabel}` : section?.label ?? "الرئيسية";
+  const here = deepLabel ?? section?.label ?? "الرئيسية";
 
   function submitSearch(e: React.FormEvent) {
     e.preventDefault();
