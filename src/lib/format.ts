@@ -147,6 +147,14 @@ export const COUNTED = {
   subscription: { one: "اشتراك", two: "اشتراكان", few: "اشتراكات", many: "اشتراكًا", unitOne: "اشتراك واحد", unitTwo: "اشتراكان" },
 } as const satisfies Record<string, CountForms>;
 
+/**
+ * «آخر 30 يوم» كوحدة واحدة: مسافات مش كاسرة (NBSP) عشان الفترة ما تتقسمش
+ * في نص لابل الكارت على الموبايل. القسمة تبقى قبل الفترة كلها، مش جواها.
+ */
+export function keep(text: string) {
+  return String(text).replace(/ /g, "\u00a0");
+}
+
 /** «3 كورسات» — الرقم وصيغته الصح في نص واحد. */
 export function count(n: number, forms: CountForms) {
   const r = Math.abs(n) % 100;

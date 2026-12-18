@@ -1,5 +1,5 @@
 import { all, batch, get } from "./db";
-import { agree, countN, countPhrase, fmtDate, money } from "./format";
+import { agree, countN, countPhrase, fmtDate, keep, money } from "./format";
 import { ar, num as numFmt } from "./format";
 
 /**
@@ -288,14 +288,14 @@ export function teacherStats(userId: string, key: PeriodKey): StatsPayload {
     note: "الأرقام بتتحدث مع كل تسليم واشتراك، مفيش رقم ثابت مكتوب.",
     tiles: [
       { label: agree(agg.activeStudents, { one: "طالب نشط", two: "طالبان نشطان", few: "طلاب نشطين", many: "طالبًا نشطًا" }), value: num(agg.activeStudents), hint: "على كل كورساتك", href: "/app/teacher/students", icon: "students" },
-      { label: `طلاب جداد · ${p.label}`, value: num(agg.newStudents), hint: "اشتراك جديد في الفترة", href: "/app/teacher/students", icon: "users" },
-      { label: `${agree(agg.attempts, { one: "واجب مستلم", two: "واجبان مستلمان", few: "واجبات مستلمة", many: "واجبًا مستلمًا" })} · ${p.label}`, value: num(agg.attempts), hint: `${num(agg.graded)} مصححة`, href: "/app/teacher/courses", icon: "attempts" },
-      { label: `متوسط الدرجات · ${p.label}`, value: score(agg.avgScore), hint: "من الواجبات المستلمة", icon: "trend" },
-      { label: `إيراد مؤكد · ${p.label}`, value: money(agg.revenue), hint: `${countN(agg.paidOrders, "subscription")}`, href: "/app/teacher/orders", icon: "money" },
+      { label: `طلاب جداد · ${keep(p.label)}`, value: num(agg.newStudents), hint: "اشتراك جديد في الفترة", href: "/app/teacher/students", icon: "users" },
+      { label: `${agree(agg.attempts, { one: "واجب مستلم", two: "واجبان مستلمان", few: "واجبات مستلمة", many: "واجبًا مستلمًا" })} · ${keep(p.label)}`, value: num(agg.attempts), hint: `${num(agg.graded)} مصححة`, href: "/app/teacher/courses", icon: "attempts" },
+      { label: `متوسط الدرجات · ${keep(p.label)}`, value: score(agg.avgScore), hint: "من الواجبات المستلمة", icon: "trend" },
+      { label: `إيراد مؤكد · ${keep(p.label)}`, value: money(agg.revenue), hint: `${countN(agg.paidOrders, "subscription")}`, href: "/app/teacher/orders", icon: "money" },
       { label: "إجمالي الإيراد", value: money(agg.revenueAll), hint: "من أول يوم", href: "/app/teacher/orders", icon: "money" },
       { label: "طلبات مستنية", value: num(agg.pendingOrders), hint: "إثبات دفع محتاج مراجعة", href: "/app/teacher/orders", icon: "clock" },
       { label: "كورسات منشورة", value: num(published), hint: `من ${countPhrase(courses.length, "course")}`, href: "/app/teacher/courses", icon: "course" },
-      { label: "دروس اتشاهدت", value: num(agg.views), hint: `${p.label}`, icon: "play" },
+      { label: "دروس اتشاهدت", value: num(agg.views), hint: `${keep(p.label)}`, icon: "play" },
       { label: "طلاب محتاجين متابعة", value: num(atRisk), hint: "متوسطهم أقل من 60", href: "/app/teacher/students?seg=behind", icon: "alert" },
     ],
     series: [
@@ -340,11 +340,11 @@ export function academyStats(userId: string, key: PeriodKey): StatsPayload {
     note: "الأرقام محسوبة من اشتراكات وواجبات الطلاب الفعليين.",
     tiles: [
       { label: "طلاب نشطين", value: num(agg.activeStudents), hint: "على كورسات الأكاديمية", href: "/app/academy/courses", icon: "students" },
-      { label: `طلاب جداد · ${p.label}`, value: num(agg.newStudents), hint: "اشتراك جديد", icon: "users" },
-      { label: `إيراد مؤكد · ${p.label}`, value: money(agg.revenue), hint: `${countN(agg.paidOrders, "subscription")}`, href: "/app/academy/orders", icon: "money" },
+      { label: `طلاب جداد · ${keep(p.label)}`, value: num(agg.newStudents), hint: "اشتراك جديد", icon: "users" },
+      { label: `إيراد مؤكد · ${keep(p.label)}`, value: money(agg.revenue), hint: `${countN(agg.paidOrders, "subscription")}`, href: "/app/academy/orders", icon: "money" },
       { label: "إجمالي الإيراد", value: money(agg.revenueAll), hint: "من أول يوم", href: "/app/academy/orders", icon: "money" },
-      { label: `واجبات مستلمة · ${p.label}`, value: num(agg.attempts), hint: `${num(agg.graded)} مصححة`, icon: "attempts" },
-      { label: `متوسط الدرجات · ${p.label}`, value: score(agg.avgScore), icon: "trend" },
+      { label: `واجبات مستلمة · ${keep(p.label)}`, value: num(agg.attempts), hint: `${num(agg.graded)} مصححة`, icon: "attempts" },
+      { label: `متوسط الدرجات · ${keep(p.label)}`, value: score(agg.avgScore), icon: "trend" },
       { label: "كورسات", value: `${num(courses.length)}`, hint: `${num(courses.filter((c) => c.status === "published").length)} منشور`, href: "/app/academy/courses", icon: "course" },
       { label: "فروع", value: num(branches), hint: "فروع مسجلة", href: "/app/academy/branches", icon: "branch" },
       { label: "مدرسين", value: num(teachers), hint: "بينشروا على كورساتك", icon: "teacher" },
@@ -497,16 +497,16 @@ export function platformStats(key: PeriodKey): StatsPayload {
     rangeLabel: p.rangeLabel,
     note: "كل رقم هنا استعلام مباشر على قاعدة بيانات المنصة.",
     tiles: [
-      { label: agree(users, { one: "مستخدم", two: "مستخدمان", few: "مستخدمين", many: "مستخدمًا" }), value: num(users), hint: `${num(newUsers)} جداد في ${p.label}`, href: "/app/admin/users", icon: "users" },
+      { label: agree(users, { one: "مستخدم", two: "مستخدمان", few: "مستخدمين", many: "مستخدمًا" }), value: num(users), hint: `${num(newUsers)} جداد في ${keep(p.label)}`, href: "/app/admin/users", icon: "users" },
       { label: "طلاب نشطين", value: num(agg.activeStudents), hint: "عليهم اشتراك ساري", href: "/app/admin/users", icon: "students" },
       { label: agree(publishedCourses, { one: "كورس منشور", two: "كورسان منشوران", few: "كورسات منشورة", many: "كورس منشور" }), value: num(publishedCourses), hint: `من ${countN(courseStatus.reduce((s: number, r: any) => s + r.c, 0), "course")}`, href: "/app/admin/courses", icon: "course" },
-      { label: `إيراد مؤكد · ${p.label}`, value: money(agg.revenue), hint: `${countN(agg.paidOrders, "subscription")}`, icon: "money" },
+      { label: `إيراد مؤكد · ${keep(p.label)}`, value: money(agg.revenue), hint: `${countN(agg.paidOrders, "subscription")}`, icon: "money" },
       { label: "إجمالي الإيراد", value: money(agg.revenueAll), hint: "من أول يوم", icon: "money" },
-      { label: `واجبات مستلمة · ${p.label}`, value: num(agg.attempts), hint: `${num(agg.graded)} مصححة`, icon: "attempts" },
-      { label: `متوسط الدرجات · ${p.label}`, value: score(agg.avgScore), icon: "trend" },
+      { label: `واجبات مستلمة · ${keep(p.label)}`, value: num(agg.attempts), hint: `${num(agg.graded)} مصححة`, icon: "attempts" },
+      { label: `متوسط الدرجات · ${keep(p.label)}`, value: score(agg.avgScore), icon: "trend" },
       { label: agree(queue, { one: "طلب في انتظار التحقق", two: "طلبان في انتظار التحقق", few: "طلبات في انتظار التحقق", many: "طلبًا في انتظار التحقق" }), value: num(queue), hint: agree(queue, { one: "طلب مستني قرار", two: "طلبان مستنيان قرار", few: "طلبات مستنية قرار", many: "طلبًا مستنيًا قرار" }), href: "/app/admin/queue", icon: "flag" },
       { label: agree(ticketsOpen, { one: "تذكرة دعم مفتوحة", two: "تذكرتا دعم مفتوحتان", few: "تذاكر دعم مفتوحة", many: "تذكرة دعم مفتوحة" }), value: num(ticketsOpen), hint: "محتاجة رد", href: "/app/admin/tickets", icon: "ticket" },
-      { label: `${agree(agg.views, { one: "درس اتشاهد", two: "درسان اتشاهدا", few: "دروس اتشاهدت", many: "درسًا اتشاهد" })} · ${p.label}`, value: num(agg.views), icon: "play" },
+      { label: `${agree(agg.views, { one: "درس اتشاهد", two: "درسان اتشاهدا", few: "دروس اتشاهدت", many: "درسًا اتشاهد" })} · ${keep(p.label)}`, value: num(agg.views), icon: "play" },
     ],
     series: [
       { title: "مستخدمين جداد", unit: "حساب", bars: toSeries(newUserDays, key), total: newUsers },

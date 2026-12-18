@@ -17,8 +17,8 @@ export default async function NoAccessPage() {
     <div className="card card-pad" style={{ width: "100%", maxWidth: 560, padding: 26 }}>
       <h1 style={{ fontSize: "1.35rem" }}>الحساب ده مش متسجل على أي دور</h1>
       <p className="small muted" style={{ marginTop: 8, lineHeight: 1.9 }}>
-        حسابك موجود ومسجل الدخول، بس مفيهوش صلاحية طالب ولا مدرس ولا ولي أمر. ده بيحصل لو الحساب
-        اتعمل قبل ما نحدد دوره. كلّم الدعم وهو يحدد دورك، وبعدها كل حاجة هتفتح عادي.
+        حسابك موجود، وانت مسجل الدخول بيه، بس مالوش صلاحية طالب ولا مدرس ولا ولي أمر. ده بيحصل
+        لو الحساب اتعمل قبل ما نحدد دوره. كلّم الدعم وهو هيحدد دورك، وبعدها كل حاجة هتفتح عادي.
       </p>
       <div className="soft-panel" style={{ marginTop: 14 }}>
         <div className="xs muted">الحساب</div>
