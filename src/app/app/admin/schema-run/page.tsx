@@ -1,5 +1,5 @@
 import { requireRoles } from "@/lib/access";
-import { pipeline, toObjects } from "@/lib/db";
+import { pipeline, run, toObjects } from "@/lib/db";
 
 /** مسار مؤقت (قراءة + أمر واحد بس): إضافة عمود صورة إجابة المقالي. بيتشال بعد التشغيل. */
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ export default async function SchemaRun() {
   let result = "العمود موجود بالفعل — مفيش تغيير";
   if (!before.includes("answer_asset_id")) {
     try {
-      pipeline([{ sql: "ALTER TABLE student_answers ADD COLUMN answer_asset_id TEXT", params: [] }]);
+      run("ALTER TABLE student_answers ADD COLUMN answer_asset_id TEXT");
       result = "اتضاف عمود صورة الإجابة";
     } catch (e) {
       result = `فشل: ${(e as Error).message}`;
