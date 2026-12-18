@@ -41,8 +41,8 @@ export default async function SubscribePage({ params, searchParams }: { params: 
       </div>
       <div className="grid-kpi" style={{ marginBottom: 2 }}>
         <div className="stat-tile"><div className="st-top"><span className="st-ico">1</span></div><div className="st-label" style={{ marginTop: 6 }}>حوّل المبلغ</div><div className="xs muted">فودافون كاش على رقم المحفظة، أو كود فوري من أقرب مركز، أو أي طريقة أضافها المدرس.</div></div>
-        <div className="stat-tile"><div className="st-top"><span className="st-ico">2</span></div><div className="st-label" style={{ marginTop: 6 }}>ارفع صورة التحويل</div><div className="xs muted">صورة من رسالة التأكيد أو إيصال فوري، عشان المدرس يتأكد بسرعة.</div></div>
-        <div className="stat-tile"><div className="st-top"><span className="st-ico">3</span></div><div className="st-label" style={{ marginTop: 6 }}>الكورس يفتح</div><div className="xs muted">المدرس يراجع ويؤكد، والكورس يظهر في مكتبتك فورًا.</div></div>
+        <div className="stat-tile"><div className="st-top"><span className="st-ico">2</span></div><div className="st-label" style={{ marginTop: 6 }}>ارفع صورة التحويل</div><div className="xs muted">صورة التحويل: صورة من رسالة التأكيد أو إيصال فوري، عشان المدرس يتأكد بسرعة.</div></div>
+        <div className="stat-tile"><div className="st-top"><span className="st-ico">3</span></div><div className="st-label" style={{ marginTop: 6 }}>الكورس يفتح</div><div className="xs muted">لما المدرس يراجع ويأكد، الكورس يظهر في مكتبتك فورًا.</div></div>
       </div>
       <div className="card card-pad stack gap-12">
         <div className="row between">

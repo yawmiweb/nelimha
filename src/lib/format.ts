@@ -105,7 +105,7 @@ export function badgeClass(key?: string | null) {
  * صيغ العدّ العربي: 1 كورس، 2 كورسان، 3–10 كورسات، 11+ كورسًا.
  * أي صفحة بتعدّ حاجة تستخدم countN، مفيش أرقام ملزوقة في النص.
  */
-export type CountForms = { one: string; two: string; few: string; many: string };
+export type CountForms = { one: string; two: string; few: string; many: string; unitOne?: string; unitTwo?: string };
 
 export const COUNTED = {
   course: { one: "كورس", two: "كورسان", few: "كورسات", many: "كورسًا" },
@@ -113,8 +113,8 @@ export const COUNTED = {
   teacher: { one: "مدرس", two: "مدرسان", few: "مدرسين", many: "مدرسًا" },
   lecture: { one: "محاضرة", two: "محاضرتان", few: "محاضرات", many: "محاضرة" },
   lesson: { one: "درس", two: "درسان", few: "دروس", many: "درسًا" },
-  question: { one: "سؤال", two: "سؤالان", few: "أسئلة", many: "سؤالًا" },
-  assessment: { one: "تقييم", two: "تقييمان", few: "تقييمات", many: "تقييمًا" },
+  question: { one: "سؤال", two: "سؤالان", few: "أسئلة", many: "سؤالًا", unitOne: "سؤال واحد", unitTwo: "سؤالان" },
+  assessment: { one: "تقييم", two: "تقييمان", few: "تقييمات", many: "تقييمًا", unitOne: "تقييم واحد", unitTwo: "تقييمان" },
   degree: { one: "درجة", two: "درجتان", few: "درجات", many: "درجة" },
   point: { one: "نقطة", two: "نقطتان", few: "نقاط", many: "نقطة" },
   book: { one: "كتاب", two: "كتابان", few: "كتب", many: "كتابًا" },
@@ -124,7 +124,8 @@ export const COUNTED = {
   day: { one: "يوم", two: "يومان", few: "أيام", many: "يومًا" },
   minute: { one: "دقيقة", two: "دقيقتان", few: "دقائق", many: "دقيقة" },
   hour: { one: "ساعة", two: "ساعتان", few: "ساعات", many: "ساعة" },
-  attempt: { one: "محاولة", two: "محاولتان", few: "محاولات", many: "محاولة" },
+  attempt: { one: "محاولة", two: "محاولتان", few: "محاولات", many: "محاولة", unitOne: "محاولة واحدة", unitTwo: "محاولتان" },
+  task: { one: "مهمة", two: "مهمتان", few: "مهام", many: "مهمة", unitOne: "مهمة واحدة", unitTwo: "مهمتان" },
   section: { one: "قسم", two: "قسمان", few: "أقسام", many: "قسمًا" },
   element: { one: "عنصر", two: "عنصران", few: "عناصر", many: "عنصرًا" },
   page: { one: "صفحة", two: "صفحتان", few: "صفحات", many: "صفحة" },
@@ -141,6 +142,25 @@ export function count(n: number, forms: CountForms) {
 }
 export function countN(n: number, noun: keyof typeof COUNTED) {
   return count(n, COUNTED[noun]);
+}
+
+/** نفس قاعدة count، بس من غير رقم لما العربية بتستغنى عنه: «سؤال واحد»، «سؤالان»، «4 أسئلة»، «11 سؤالًا». */
+export function countPhrase(n: number, noun: keyof typeof COUNTED) {
+  const f = COUNTED[noun] as CountForms & { unitOne?: string; unitTwo?: string };
+  const r = Math.abs(n) % 100;
+  if (n === 1) return f.unitOne ?? `${ar(n)} ${f.one}`;
+  if (n === 2) return f.unitTwo ?? `${ar(n)} ${f.two}`;
+  if (r >= 3 && r <= 10) return `${ar(n)} ${f.few}`;
+  return `${ar(n)} ${f.many}`;
+}
+
+/** الصفة اللي بتوافق العدد: «محتاج» / «محتاجان» / «محتاجة» / «محتاج». */
+export function agree(n: number, forms: CountForms) {
+  const r = Math.abs(n) % 100;
+  if (r === 1) return forms.one;
+  if (r === 2) return forms.two;
+  if (r <= 10) return forms.few;
+  return forms.many;
 }
 
 /**

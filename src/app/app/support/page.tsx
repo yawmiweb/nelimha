@@ -62,7 +62,8 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
                     <span className="xs muted">{fmtRelative(t.last_at ?? t.updated_at)}</span>
                   </span>
                   <span className="chat-row-sub">
-                    <span className="xs muted">{t.scope === "platform" ? "دعم نِلِمّها" : "دعم المدرس"}</span>
+                    <span className="xs muted chat-row-scope">{t.scope === "platform" ? "دعم نِلِمّها" : "دعم المدرس"}</span>
+                    <span className="chat-row-dot" aria-hidden="true">·</span>
                     <span className="chat-row-snippet">{snippet.length > 70 ? `${snippet.slice(0, 70)}…` : snippet}</span>
                   </span>
                 </span>

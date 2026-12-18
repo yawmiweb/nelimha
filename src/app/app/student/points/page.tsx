@@ -48,7 +48,7 @@ export default async function PointsPage() {
         <section className="card">
           <div className="card-head"><h3>شاراتي</h3><Award size={16} /></div>
           <div className="card-body stack gap-8">
-            {achievements.length === 0 ? <Empty title="مفيش شارات لسه" hint="كمّل تقييماتك واجتزها عشان تفتح شارات." icon={<Award size={18} />} /> : achievements.map((a) => (
+            {achievements.length === 0 ? <Empty title="مفيش شارات لسه" hint="كمّل كل تقييماتك واجتازها عشان تفتح شارات." icon={<Award size={18} />} /> : achievements.map((a) => (
               <div key={a.id} className="soft-panel">
                 <div className="small strong">{a.name_ar}</div>
                 <div className="xs muted">{a.description}</div>

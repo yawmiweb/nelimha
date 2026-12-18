@@ -3,7 +3,7 @@ import { PageHead, StatusBadge, Empty } from "@/components/ui";
 import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
 import { parseSettings } from "@/lib/assessment";
-import { ar, fmtDateTime, label } from "@/lib/format";
+import { agree, ar, countPhrase, fmtDateTime, label } from "@/lib/format";
 import { AlertTriangle, CheckCircle2, ClipboardList, Clock, PlayCircle } from "lucide-react";
 
 const FILTERS = [
@@ -57,7 +57,7 @@ export default async function StudentTasks({ searchParams }: { searchParams: Pro
     <div className="page">
       <PageHead
         title="مركز المهام"
-        sub={`${ar(todo.length)} مهمة مطلوبة منك · ${ar(done.length)} تم تسليمها`}
+        sub={`${countPhrase(todo.length, "task")} ${agree(todo.length, { one: "مطلوبة", two: "مطلوبتان", few: "مطلوبة", many: "مطلوبة" })} منك · ${ar(done.length)} تم تسليمها`}
         actions={
           <div className="row gap-6 wrap">
             {FILTERS.map((f) => (

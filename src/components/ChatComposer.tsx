@@ -90,7 +90,7 @@ export function ChatComposer({
       ref={formRef}
       action={action}
       onSubmit={onSubmit}
-      className="card card-pad chat-composer"
+      className="chat-composer"
       encType="multipart/form-data"
     >
       <input type="hidden" name="ticketId" value={ticketId} />

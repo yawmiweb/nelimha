@@ -44,7 +44,6 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
             <div style={{ fontSize: 30, fontWeight: 700, color: "var(--primary)", lineHeight: 1.25 }}><Price cents={balance} /></div>
           </div>
         </div>
-        <Link href="/app/student/courses" className="btn btn-outline">كورساتي</Link>
       </div>
 
       {pending.length > 0 && (

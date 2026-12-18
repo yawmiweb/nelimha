@@ -335,7 +335,7 @@ export function submitAttempt(attemptId: string, studentId: string) {
   if (percent >= 100) awardPoints(studentId, assessment.course_id, 20, "full_score", "attempt_full", attemptId, "درجة كاملة");
   if (percent >= settings.pass_percent) awardPoints(studentId, assessment.course_id, 15, "exam_passed", "attempt_pass", attemptId, "اجتياز تقييم");
   notify(studentId, "result", `نتيجتك في «${assessment.title}»`,
-    `${ar(result.correct)} إجابة صحيحة من ${ar(result.max)} درجة.`, `/app/student/results/${attemptId}`);
+    `${ar(result.correct)} إجابة صحيحة من ${ar(result.max)}.`, `/app/student/results/${attemptId}`);
   if (settings.notify_parent) {
     const parents = all<any>(`SELECT parent_user_id FROM parent_student_links WHERE student_user_id = ? AND status = 'active'`, studentId);
     const student = get<any>(`SELECT full_name FROM users WHERE id = ?`, studentId);
