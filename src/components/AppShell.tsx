@@ -20,6 +20,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
           { href: "/app/student", label: "الرئيسية", icon: "dashboard" },
           { href: "/app/student/courses", label: "كورساتي", icon: "courses" },
           { href: "/app/student/wallet", label: "المحفظة", icon: "payments" },
+          { href: "/app/student/payments", label: "الدفع", icon: "wallet" },
           { href: "/courses", label: "اكتشف كورسات", icon: "discover" },
         ]},
         { label: "المتابعة", items: [

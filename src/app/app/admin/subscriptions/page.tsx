@@ -63,7 +63,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
           <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
             <SubmitButton className="btn btn-outline">حفظ النمط</SubmitButton>
             <span className="xs muted">أماكن الدفع: </span>
-            <span className="xs muted">اشتراك الطالب من صفحة الكورس</span>
+            <a className="btn btn-ghost btn-sm" href="/app/student/payments">صفحة الدفع عند الطالب</a>
             <a className="btn btn-ghost btn-sm" href="/app/teacher/payments">وسائل دفع المدرس</a>
             <a className="btn btn-ghost btn-sm" href="/app/admin/money">حسابات المنصة</a>
           </div>
@@ -162,18 +162,26 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
         <span className="strong">خطط التشغيل والمميزات</span>
         <div className="stack gap-6" style={{ marginTop: 10 }}>
           {plans.length === 0 ? <p className="small muted">مفيش خطط لسه.</p> : plans.map((p) => (
-            <div key={p.id} className="soft-panel" style={{ padding: "10px 12px", display: "grid", gridTemplateColumns: "minmax(0,1fr) 320px", alignItems: "center", gap: 10 }}>
-              <span className="small row gap-8" style={{ alignItems: "center" }}>
+            <div key={p.id} className="soft-panel" style={{ padding: "10px 12px", display: "flex", flexDirection: "column", gap: 6 }}>
+              <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
                 {p.cover_key ? <img src={`/api/files/${p.cover_key}`} alt={`غلاف ${p.name_ar}`} style={{ width: "var(--ctl-md)", height: "var(--ctl-md)", borderRadius: 10, objectFit: "cover" }} /> : null}
-                <span className="badge">{p.plan_kind === "feature" ? "ميزة إضافية" : "خطة تشغيل"}</span>{" "}
-                <span className="strong">{p.name_ar}</span> · {ar(p.storage_gb)} جيجا · {ar(p.months)} شهر · التكلفة {egp(p.cost_cents ?? 0)} + الهامش {egp(p.margin_cents ?? 0)} = <span className="strong">{egp((p.cost_cents ?? 0) + (p.margin_cents ?? 0))}</span>
-                {p.domain_included ? " · أولوية بحث" : ""}{p.name_included ? " · اسم" : ""}{p.whatsapp_messages ? ` · ${ar(p.whatsapp_messages)} رسالة` : ""}
-                {p.is_active ? "" : " · موقوفة"}
+                <span className="badge">{p.plan_kind === "feature" ? "ميزة إضافية" : "خطة تشغيل"}</span>
+                <span className="strong">{p.name_ar}</span>
+                {p.is_active ? null : <span className="badge">موقوفة</span>}
+              </div>
+              <div className="small" style={{ lineHeight: 1.9 }}>
+                <span className="nowrap">{ar(p.storage_gb)} جيجا</span> · <span className="nowrap">{ar(p.months)} شهر</span>
+                {p.domain_included ? <> · أولوية الظهور في البحث</> : null}
+                {p.name_included ? <> · اسم مستخدم وكلمات بحث</> : null}
+                {p.whatsapp_messages ? <> · <span className="nowrap">{ar(p.whatsapp_messages)} رسالة واتساب</span></> : null}
+              </div>
+              <div className="xs muted">
+                التكلفة <span className="nowrap">{egp(p.cost_cents ?? 0)}</span> + الهامش <span className="nowrap">{egp(p.margin_cents ?? 0)}</span> = <span className="strong nowrap">{egp((p.cost_cents ?? 0) + (p.margin_cents ?? 0))}</span>
                 {(() => {
                   const link = p.feature_key === "whatsapp" ? links[0].url : "";
-                  return link ? <>{" · "}<a href={link} target="_blank" rel="noopener noreferrer">صفحة السعر ↗</a></> : null;
+                  return link ? <> · <a href={link} target="_blank" rel="noopener noreferrer">صفحة السعر ↗</a></> : null;
                 })()}
-              </span>
+              </div>
               <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
                 <form action={savePlanCoverAction} className="row gap-6" style={{ alignItems: "center" }} encType="multipart/form-data">
                   <input type="hidden" name="planId" value={p.id} />
