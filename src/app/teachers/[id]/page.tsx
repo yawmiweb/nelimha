@@ -27,7 +27,11 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
      LEFT JOIN teacher_profiles tp ON tp.user_id = c.teacher_user_id
      WHERE c.teacher_user_id = ? AND c.status = 'published' ORDER BY c.published_at DESC`, id
   );
-  const channels = all<any>(`SELECT * FROM teacher_support_channels WHERE teacher_user_id = ? AND is_public = 1`, id);
+  // الجروبات ليها قسم لوحده تحت — بنستثنيها من قايمة وسائل الدعم العادية عشان متتكررش كنص خام.
+  const channels = all<any>(
+    `SELECT * FROM teacher_support_channels WHERE teacher_user_id = ? AND is_public = 1 AND kind NOT IN ('group_whatsapp','group_telegram')`,
+    id
+  );
   const me = await getSessionUser();
   const rating = ratingSummary(id);
   const followers = followersCount(id);
