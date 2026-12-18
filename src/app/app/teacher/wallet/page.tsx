@@ -18,21 +18,36 @@ export default async function TeacherWallet() {
 
   return (
     <div className="page">
-      <PageHead title="فلوسي" sub="فلوس المحفظة اللي عدّت من المنصة: مبيعات، تحويلات، والمستحق — أما الأرباح والمصروفات بالتفصيل ففي صفحة «أرباحي»." />
+      <PageHead title="فلوسي" sub="حركة محفظتك: مبيعات، تحويلات، والمستحق." />
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <div className="row between wrap gap-8">
-          <span className="small muted">الصفحة دي بتعرض حركة المحفظة فقط. الحساب الكامل (إيراد المبيعات − العمولة − الاشتراكات والباقات) في صفحة «أرباحي».</span>
+          <span className="small muted">
+            «مستحق للمنصة» = العمولة والاشتراكات اللي عليك. «الصافي المستحق ليك» = اللي بيفضل بعدها. الحساب الكامل في صفحة «أرباحي».
+          </span>
           <a className="btn btn-outline btn-sm" href="/app/teacher/finance">افتح أرباحي</a>
         </div>
       </div>
 
-      <div className="grid-kpi" style={{ marginBottom: 14 }}>
-        <div className="stat-tile"><div className="st-label">مبيعات المحفظة</div><div className="st-value"><Price cents={led.credit} /></div></div>
-        <div className="stat-tile"><div className="st-label">عليك للمنصة (دفع مباشر)</div><div className="st-value"><Price cents={led.owedToPlatform} /></div></div>
-        <div className="stat-tile"><div className="st-label">الصافي المستحق ليك</div><div className="st-value"><Price cents={Math.max(0, led.net)} /></div></div>
-        <div className="stat-tile"><div className="st-label">الباقة</div><div className="st-value">{s.plan === "paid" ? "مدفوع" : s.plan === "academy" ? "فريق مدرس" : "مجاني"}</div></div>
-      </div>
+      {led.credit === 0 && led.owedToPlatform === 0 && topups.length === 0 ? (
+        <div className="card card-pad" style={{ marginBottom: 14 }}>
+          <span className="strong">لسه مفيش حركة على محفظتك</span>
+          <p className="small muted" style={{ marginTop: 6 }}>
+            أول ما طالب يشحن محفظته عندك أو تشتري كورس من خلال المحفظة، هتلاقي هنا مبيعات المحفظة والمستحق للمنصة وصافي اللي بتستلمه.
+          </p>
+          <div className="row gap-8 wrap" style={{ marginTop: 10 }}>
+            <a className="btn btn-primary btn-sm" href="/app/teacher/finance">افتح أرباحي</a>
+            <a className="btn btn-outline btn-sm" href="/app/teacher/payments">طرق الدفع</a>
+          </div>
+        </div>
+      ) : (
+        <div className="grid-kpi" style={{ marginBottom: 14 }}>
+          <div className="stat-tile"><div className="st-label">مبيعات المحفظة</div><div className="st-value"><Price cents={led.credit} /></div></div>
+          <div className="stat-tile"><div className="st-label">مستحق للمنصة</div><div className="st-value"><Price cents={led.owedToPlatform} /></div></div>
+          <div className="stat-tile"><div className="st-label">الصافي المستحق ليك</div><div className="st-value"><Price cents={Math.max(0, led.net)} /></div></div>
+          <div className="stat-tile"><div className="st-label">الباقة</div><div className="st-value">{s.plan === "paid" ? "مدفوع" : s.plan === "academy" ? "فريق مدرس" : "مجاني"}</div></div>
+        </div>
+      )}
 
       <SectionCard title="طلبات شحن طلابك">
         {topups.length === 0 ? <Empty title="مفيش طلبات مستنية" hint="لما طالب يشحن محفظته هتلاقي الطلب هنا." /> : (

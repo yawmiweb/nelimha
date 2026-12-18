@@ -1,0 +1,17 @@
+import { chromium } from "playwright";
+const base = "http://127.0.0.1:3999";
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+const ctx = await b.newContext({ viewport: { width: 1280, height: 950 }, deviceScaleFactor: 2 });
+const p = await ctx.newPage();
+await p.goto(base + "/login", { waitUntil: "load" });
+await p.fill("input[name=identifier]", "01000000010");
+await p.fill("input[name=password]", "Nelimha!2026");
+await p.locator("button[type=submit]").first().click();
+await p.waitForTimeout(3000);
+await p.goto(base + "/app/teacher/wallet", { waitUntil: "load" });
+await p.waitForTimeout(1200);
+const card = p.locator('.card').filter({ hasText: "طلبات شحن طلابك" }).first();
+await card.scrollIntoViewIfNeeded();
+await card.screenshot({ path: "/downloads/ui-after/teacher-wallet-topups-empty.png" });
+console.log("section text:", (await card.innerText()).replace(/\s+/g, " "));
+await b.close();
