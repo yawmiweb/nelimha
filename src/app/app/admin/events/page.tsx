@@ -9,6 +9,7 @@ import { whenLabel } from "@/lib/when";
 
 /** مناسبات الإدارة: يوم + عنوان، وبتظهر لكل المستخدمين في التقويم. */
 async function addEventAction(formData: FormData) {
+  "use server";
   const user = await requireRoles(["admin"], "/app/admin/events");
   const day = String(formData.get("day") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
@@ -24,6 +25,7 @@ async function addEventAction(formData: FormData) {
 }
 
 async function removeEventAction(formData: FormData) {
+  "use server";
   await requireRoles(["admin"], "/app/admin/events");
   const eventId = String(formData.get("eventId") ?? "");
   const row = all<any>(`SELECT id FROM platform_events WHERE id = ?`, eventId);
