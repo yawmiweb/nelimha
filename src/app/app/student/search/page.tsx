@@ -30,7 +30,7 @@ export default async function StudentSearch({ searchParams }: { searchParams: Pr
   let hits: { id: string; title: string; kind: string; courseTitle: string; href: string; inCourse: boolean }[] = [];
   if (needle.length >= 2) {
     const rows = all<any>(
-      `SELECT n.id, n.title, n.kind, n.course_id, n.assessment_id, n.content_item_id, c.title AS course_title
+      `SELECT n.id, n.title, n.kind, n.course_id, n.assessment_id, c.title AS course_title
          FROM content_nodes n
          JOIN courses c ON c.id = n.course_id
          JOIN enrollments e ON e.course_id = c.id AND e.student_user_id = ? AND e.status = 'active'
@@ -43,9 +43,7 @@ export default async function StudentSearch({ searchParams }: { searchParams: Pr
       if (!hay.includes(needle)) continue;
       const href = r.assessment_id
         ? `/app/student/assessments/${r.assessment_id}`
-        : r.content_item_id
-          ? `/app/student/items/${r.content_item_id}`
-          : `/app/student/courses/${r.course_id}`;
+        : `/app/student/courses/${r.course_id}`;
       const key = `${r.title}|${href}`;
       if (seen.has(key)) continue;
       seen.add(key);
