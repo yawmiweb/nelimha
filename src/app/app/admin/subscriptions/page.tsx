@@ -196,8 +196,14 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                 <span className="nowrap">التكلفة {egp(p.cost_cents ?? 0)}</span>
                 <span className="sep">+</span>
                 <span className="nowrap">الهامش {egp(p.margin_cents ?? 0)}</span>
+                {Number(p.units_included ?? 0) > 0 ? (
+                  <>
+                    <span className="sep">+</span>
+                    <span className="nowrap">{ar(Number(p.units_included))} وحدة × {egp((p.unit_cost_cents ?? 0) + (p.unit_margin_cents ?? 0))}</span>
+                  </>
+                ) : null}
                 <span className="sep">=</span>
-                <span className="strong nowrap">{egp((p.cost_cents ?? 0) + (p.margin_cents ?? 0))}</span>
+                <span className="strong nowrap">سعر البيع {egp(p.price_cents ?? 0)}</span>
                 {(() => {
                   const link = p.feature_key === "whatsapp" ? links[0].url : "";
                   return link ? <> · <a href={link} target="_blank" rel="noopener noreferrer">صفحة السعر ↗</a></> : null;
