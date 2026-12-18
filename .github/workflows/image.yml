@@ -4,8 +4,7 @@
 name: image
 
 on:
-  push:
-    branches: [main]
+  # تشغيل يدوي بس: مفيش بناء على كل push (كل بناء بياكل دقايق مجانية ومش محتاجينه)
   workflow_dispatch:
 
 jobs:
