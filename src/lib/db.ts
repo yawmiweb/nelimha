@@ -170,7 +170,13 @@ function toObjects(res: RemoteResult | undefined): any[] {
   const cols = (res.cols ?? []).map((c) => c.name);
   return (res.rows ?? []).map((row) => {
     const obj: any = {};
-    cols.forEach((c, i) => { obj[c] = valueOf(row[i]); });
+    cols.forEach((c, i) => {
+      // اسم العمود ممكن يرجع بحروف كبيرة من قاعدة الإنتاج (ACTION)، والكود كله
+      // بيقرا بحروف صغيرة — فبنوحّد المفتاح، ونسيب الاسم الأصلي كمان للاحتياط.
+      const v = valueOf(row[i]);
+      obj[String(c).toLowerCase()] = v;
+      if (c !== String(c).toLowerCase()) obj[c] = v;
+    });
     return obj;
   });
 }
