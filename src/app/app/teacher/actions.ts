@@ -83,6 +83,79 @@ export async function saveCourseCoverAction(formData: FormData) {
   redirect(`/app/teacher/courses/${courseId}?${savedParam(wrote)}`);
 }
 
+/** جدول النزول: إضافة/حذف خانة، موعد شامل، وتعديل فردي لمحاضرة. */
+export async function addScheduleSlotAction(formData: FormData) {
+  const user = await teacherUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "manage");
+  const weekday = Number(formData.get("weekday"));
+  const time = String(formData.get("time") ?? "").trim();
+  if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6) redirect(`/app/teacher/courses/${courseId}?error=` + encodeURIComponent("اختار يوم صحيح"));
+  if (!/^\d{2}:\d{2}$/.test(time)) redirect(`/app/teacher/courses/${courseId}?error=` + encodeURIComponent("اكتب الوقت بصيغة الساعة:الدقيقة"));
+  run(`INSERT INTO course_schedule_slots (id, course_id, weekday, time_hhmm, created_at) VALUES (?,?,?,?,?)`, id("slot"), courseId, weekday, time, nowIso());
+  run(`UPDATE courses SET schedule_enabled = 1 WHERE id = ?`, courseId);
+  audit(user.id, "course.schedule", "course", courseId, { title: course.title });
+  revalidatePath(`/app/teacher/courses/${courseId}`);
+  redirect(`/app/teacher/courses/${courseId}?saved=1`);
+}
+
+export async function removeScheduleSlotAction(formData: FormData) {
+  const user = await teacherUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "manage");
+  const slotId = String(formData.get("slotId") ?? "");
+  const slot = get<any>(`SELECT id FROM course_schedule_slots WHERE id = ? AND course_id = ?`, slotId, courseId);
+  if (!slot) redirect(`/app/teacher/courses/${courseId}?error=` + encodeURIComponent("الخانة مش موجودة"));
+  run(`DELETE FROM course_schedule_slots WHERE id = ?`, slotId);
+  revalidatePath(`/app/teacher/courses/${courseId}`);
+  redirect(`/app/teacher/courses/${courseId}?saved=1`);
+}
+
+export async function saveReleaseAllAction(formData: FormData) {
+  const user = await teacherUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "manage");
+  const day = String(formData.get("releaseAll") ?? "").trim();
+  const time = String(formData.get("releaseAllTime") ?? "").trim();
+  const value = day ? (/^\d{2}:\d{2}$/.test(time) ? `${day}T${time}:00` : day) : null;
+  run(`UPDATE courses SET release_all_at = ? WHERE id = ?`, value, courseId);
+  audit(user.id, "course.release_all", "course", courseId, { title: course.title });
+  revalidatePath(`/app/teacher/courses/${courseId}`);
+  redirect(`/app/teacher/courses/${courseId}?saved=1`);
+}
+
+export async function setLectureReleaseAction(formData: FormData) {
+  const user = await teacherUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "manage");
+  const lectureId = String(formData.get("lectureId") ?? "");
+  const lecture = get<any>(`SELECT l.id FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE l.id = ? AND u.course_id = ?`, lectureId, courseId);
+  if (!lecture) redirect(`/app/teacher/courses/${courseId}?error=` + encodeURIComponent("المحاضرة مش في الكورس ده"));
+  const day = String(formData.get("releaseDay") ?? "").trim();
+  const time = String(formData.get("releaseTime") ?? "").trim();
+  const value = day ? (/^\d{2}:\d{2}$/.test(time) ? `${day}T${time}:00` : day) : null;
+  run(`INSERT INTO lecture_release_overrides (lecture_id, release_at, created_at) VALUES (?,?,?)
+       ON CONFLICT(lecture_id) DO UPDATE SET release_at = excluded.release_at`, lectureId, value, nowIso());
+  audit(user.id, "lecture.release", "lecture", lectureId, { title: course.title });
+  revalidatePath(`/app/teacher/courses/${courseId}`);
+  redirect(`/app/teacher/courses/${courseId}?saved=1`);
+}
+
+export async function resetLectureReleaseAction(formData: FormData) {
+  const user = await teacherUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "manage");
+  const lectureId = String(formData.get("lectureId") ?? "");
+  run(`DELETE FROM lecture_release_overrides WHERE lecture_id = ?`, lectureId);
+  revalidatePath(`/app/teacher/courses/${courseId}`);
+  redirect(`/app/teacher/courses/${courseId}?saved=1`);
+}
+
 export async function updateCourseAction(formData: FormData) {
   const user = await teacherUser();
   const courseId = String(formData.get("courseId") ?? "");
