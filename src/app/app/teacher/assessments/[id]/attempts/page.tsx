@@ -68,7 +68,12 @@ export default async function AttemptsPage({ params, searchParams }: { params: P
                     <form key={q.id} action={manualGradeAction} className="row gap-6 wrap" style={{ alignItems: "end" }}>
                       <input type="hidden" name="attemptId" value={a.id} />
                       <input type="hidden" name="questionId" value={q.id} />
-                      <span className="small">س{q.position}: {ans?.selected_json ?? "—"}</span>
+                      <span className="small">س{q.position}: {ans?.selected_json && ans.selected_json !== "[]" ? ans.selected_json : "—"}</span>
+                      {ans?.answer_asset_id ? (
+                        <a href={`/api/files/${ans.answer_asset_id}`} target="_blank" rel="noopener" className="btn btn-ghost btn-sm">صورة الإجابة</a>
+                      ) : (
+                        <span className="xs muted">مفيش صورة مرفوعة</span>
+                      )}
                       <label className="field"><span className="label">الدرجة (من {q.points})</span><input className="input" type="number" name="points" min={0} max={q.points} defaultValue={ans?.awarded_points ?? 0} style={{ width: 90 }} /></label>
                       <SubmitButton className="btn btn-outline btn-sm">حفظ الدرجة</SubmitButton>
                     </form>

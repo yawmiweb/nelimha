@@ -8,6 +8,7 @@ import { countN } from "@/lib/format";
 export interface SolveQuestion {
   id: string; position: number; type: string; options: string[];
   pages: { assetId: string }[]; stem: string | null; points: number; selected: string[];
+  manual?: boolean; answerAssetId?: string | null;
 }
 export interface SolveProps {
   attemptId: string; title: string; template: string; questions: SolveQuestion[];
@@ -20,6 +21,12 @@ const KEY_AR = ["أ", "ب", "ج", "د", "هـ", "و"];
 export function SolveClient({ attemptId, title, template, questions, startedAt, timeLimitMin }: SolveProps) {
   const router = useRouter();
   // آخر سؤال وقف عنده: بنحفظه في المتصفح عشان لو قفل ورجع يكمّل من نفس السؤال.
+  const [answerImages, setAnswerImages] = useState<Record<string, string>>(() => {
+    const init: Record<string, string> = {};
+    questions.forEach((q) => { if (q.answerAssetId) init[q.id] = q.answerAssetId; });
+    return init;
+  });
+  const [uploading, setUploading] = useState(false);
   const [index, setIndex] = useState(() => {
     if (typeof window === "undefined") return 0;
     const saved = Number(window.localStorage.getItem(`solve:${attemptId}`) ?? 0);
@@ -203,6 +210,38 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
         </div>
         {imageBlock(false)}
         <div className="card-body stack gap-8">
+          {q?.manual ? (
+            <div className="stack gap-8">
+              <p className="small muted">ارفع صورة إجابتك على السؤال ده (صورة واضحة، أقل من 8 ميجا).</p>
+              {answerImages[q.id] ? (
+                <a href={`/api/files/${answerImages[q.id]}`} target="_blank" rel="noopener" className="small link-quiet">عرض الصورة المرفوعة</a>
+              ) : null}
+              <label className="btn btn-outline btn-sm" style={{ alignSelf: "flex-start" }}>
+                {uploading ? "جارٍ الرفع…" : answerImages[q.id] ? "استبدال الصورة" : "ارفع صورة الإجابة"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  style={{ display: "none" }}
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    if (!f || !q) return;
+                    if (f.size > 8 * 1024 * 1024) { setError("حجم الصورة أكبر من 8 ميجابايت"); return; }
+                    setUploading(true); setError("");
+                    const fd = new FormData();
+                    fd.append("image", f);
+                    fd.append("questionId", q.id);
+                    const res = await fetch(`/api/attempts/${attemptId}/answer-image`, { method: "POST", body: fd });
+                    const data = await res.json().catch(() => ({}));
+                    setUploading(false);
+                    if (!res.ok) { setError(data.error ?? "تعذر رفع الصورة"); return; }
+                    setAnswerImages((m) => ({ ...m, [q.id]: data.assetId }));
+                    setNotice("اتحفظت صورة الإجابة ✓");
+                  }}
+                />
+              </label>
+            </div>
+          ) : (
+          <>
           <p className="small muted">{letterOnly ? "اختر الحرف الصحيح" : "اختر الإجابة الصحيحة"}{q?.type === "multi" ? " (يمكن اختيار أكثر من إجابة)" : ""}:</p>
           <div className="stack gap-8">
             {(q?.options ?? []).map((opt, i) => {
@@ -217,6 +256,8 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
               );
             })}
           </div>
+          </>
+          )}
         </div>
       </div>
 

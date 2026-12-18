@@ -1,7 +1,7 @@
 import { all, get, id, nowIso, run, tx } from "./db";
 import { verifiedParentsOf } from "./parent-links";
 import { sharesProgress } from "./student";
-import { pdfPageInk, renderPdfPages } from "./media";
+import { pdfPageInk, renderPdfPages, saveBuffer } from "./media";
 import { awardPoints, notify } from "./system";
 import { ar } from "./format";
 import { countN } from "@/lib/format";
@@ -264,6 +264,27 @@ export function startAttempt(studentId: string, assessmentId: string) {
   return get<any>(`SELECT * FROM assessment_attempts WHERE id = ?`, attemptId);
 }
 
+/** رفع صورة إجابة سؤال مقالي: الملف في التخزين، والسطر في student_answers. */
+export function saveAnswerImage(attemptId: string, studentId: string, questionId: string, buf: Buffer, originalName?: string) {
+  const attempt = get<any>(`SELECT * FROM assessment_attempts WHERE id = ? AND student_user_id = ?`, attemptId, studentId);
+  if (!attempt) throw new Error("المحاولة غير موجودة.");
+  if (attempt.status !== "in_progress") throw new Error("تم تسليم هذه المحاولة ولا يمكن تعديلها.");
+  const q = get<QuestionRow>(`SELECT * FROM assessment_questions WHERE id = ? AND version_id = ?`, questionId, attempt.version_id);
+  if (!q) throw new Error("السؤال لا يخص هذه المحاولة.");
+  if (!q.requires_manual) throw new Error("السؤال ده مش مقالي.");
+  if (buf.length > 8 * 1024 * 1024) throw new Error("حجم الصورة أكبر من 8 ميجابايت.");
+  const asset = saveBuffer(buf, { ownerId: studentId, policy: "private", originalName });
+  if (asset.kind !== "image") throw new Error("الملف لازم يكون صورة.");
+  const existing = get<any>(`SELECT id FROM student_answers WHERE attempt_id = ? AND question_id = ?`, attemptId, questionId);
+  if (existing) {
+    run(`UPDATE student_answers SET answer_asset_id = ?, updated_at = ? WHERE id = ?`, asset.id, nowIso(), existing.id);
+  } else {
+    run(`INSERT INTO student_answers (id, attempt_id, question_id, selected_json, answer_asset_id, updated_at) VALUES (?,?,?,?,?,?)`,
+      id("ans"), attemptId, questionId, "[]", asset.id, nowIso());
+  }
+  return { ok: true as const, assetId: asset.id };
+}
+
 export function saveAnswer(attemptId: string, studentId: string, questionId: string, selected: string[]) {
   const attempt = get<any>(`SELECT * FROM assessment_attempts WHERE id = ? AND student_user_id = ?`, attemptId, studentId);
   if (!attempt) throw new Error("المحاولة غير موجودة.");
@@ -378,7 +399,7 @@ export function attemptDetail(attemptId: string) {
     const ans = answers.find((a) => a.question_id === q.id);
     let selected: string[] = [];
     try { selected = JSON.parse(ans?.selected_json ?? "[]"); } catch { selected = []; }
-    return { ...q, shown_no: idx + 1, pages: questionPages(q.id), selected, is_correct: ans?.is_correct ?? null, awarded_points: ans?.awarded_points ?? null };
+    return { ...q, shown_no: idx + 1, pages: questionPages(q.id), selected, is_correct: ans?.is_correct ?? null, awarded_points: ans?.awarded_points ?? null, answer_asset_id: ans?.answer_asset_id ?? null };
   });
   // درجات التصحيح اليدوي لكل سؤال — بتتعرض في صفحة النتيجة جوه نفس الصفحة.
   const manualGrades = all<any>(
