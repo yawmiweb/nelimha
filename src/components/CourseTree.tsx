@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Overlay } from "./Overlay";
 import Link from "next/link";
 import { SubmitButton } from "@/components/SubmitButton";
 import { StyledSelect } from "@/components/StyledSelect";
@@ -295,18 +296,16 @@ export function CourseTree({
       {canManage ? addPanel(null, "الكورس") : null}
 
       {canManage && sheet ? (
-        <div className="sheet-scrim" role="presentation" onClick={() => setSheet(null)}>
-          <div className="sheet" role="dialog" aria-label={`إضافة داخل ${sheet.label}`} onClick={(e) => e.stopPropagation()}>
-            <div className="sheet-head">
-              <div>
-                <div className="sheet-title">إضافة داخل {sheet.label}</div>
-                <div className="sheet-sub">{sheet.kind ? KIND_HINT[sheet.kind] : "اختار النوع الأول"}</div>
-              </div>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSheet(null)} aria-label="إغلاق"><X size={16} aria-hidden /></button>
+        <Overlay onClose={() => setSheet(null)} className="sheet">
+          <div className="sheet-head">
+            <div>
+              <div className="sheet-title">إضافة داخل {sheet.label}</div>
+              <div className="sheet-sub">{sheet.kind ? KIND_HINT[sheet.kind] : "اختار النوع الأول"}</div>
             </div>
-            {sheetBody()}
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSheet(null)} aria-label="إغلاق"><X size={16} aria-hidden /></button>
           </div>
-        </div>
+          {sheetBody()}
+        </Overlay>
       ) : null}
     </div>
   );

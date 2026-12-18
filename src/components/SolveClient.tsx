@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { keyAr } from "@/lib/format";
 import { Pct } from "@/components/ui";
 import { useRouter } from "next/navigation";
@@ -300,7 +301,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
         </div>
       ) : null}
 
-      {full ? (
+      {full && typeof document !== "undefined" ? createPortal(
         <div className="fullscreen-img" onClick={() => setFull(false)}>
           <div className="row gap-8" style={{ position: "fixed", top: 12, insetInlineEnd: 12, zIndex: 90 }}>
             <button className="btn btn-outline btn-sm" onClick={(e) => { e.stopPropagation(); setZoom((z) => Math.min(4, z + 0.25)); }}><Plus size={16} /></button>
@@ -308,7 +309,8 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
             <button className="btn btn-outline btn-sm" onClick={() => setFull(false)}><X size={16} /></button>
           </div>
           <div onClick={(e) => e.stopPropagation()} style={{ maxWidth: 900, width: "100%" }}>{imageBlock(true)}</div>
-        </div>
+        </div>,
+        document.body
       ) : null}
     </div>
   );

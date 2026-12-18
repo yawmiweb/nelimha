@@ -1,6 +1,7 @@
 "use client";
 import { useFormStatus } from "react-dom";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Overlay } from "./Overlay";
 import { X } from "lucide-react";
 
 /**
@@ -48,21 +49,19 @@ export function SubmitButton({
         {pending ? (pendingText ?? "جارٍ التنفيذ…") : children}
       </button>
       {asking ? (
-        <div className="sheet-scrim" role="presentation" onClick={() => setAsking(false)}>
-          <div className="sheet confirm-sheet" role="dialog" aria-modal="true" aria-label={confirmTitle} onClick={(e) => e.stopPropagation()}>
-            <div className="sheet-head">
-              <div className="sheet-title">{confirmTitle}</div>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAsking(false)} aria-label="إغلاق">
-                <X size={16} aria-hidden />
-              </button>
-            </div>
-            <p className="small" style={{ marginBottom: 14 }}>{confirm}</p>
-            <div className="row gap-8" style={{ justifyContent: "flex-end" }}>
-              <button type="button" className="btn btn-outline" onClick={() => setAsking(false)}>رجوع</button>
-              <button type="button" className="btn btn-primary" onClick={go}>{confirmOk}</button>
-            </div>
+        <Overlay onClose={() => setAsking(false)} className="sheet confirm-sheet">
+          <div className="sheet-head">
+            <div className="sheet-title">{confirmTitle}</div>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAsking(false)} aria-label="إغلاق">
+              <X size={16} aria-hidden />
+            </button>
           </div>
-        </div>
+          <p className="small" style={{ marginBottom: 14 }}>{confirm}</p>
+          <div className="row gap-8" style={{ justifyContent: "flex-end" }}>
+            <button type="button" className="btn btn-outline" onClick={() => setAsking(false)}>رجوع</button>
+            <button type="button" className="btn btn-primary" onClick={go}>{confirmOk}</button>
+          </div>
+        </Overlay>
       ) : null}
     </>
   );
