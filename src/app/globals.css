@@ -3211,3 +3211,16 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .res-score-max { font-size: .85rem; color: var(--muted); font-weight: 700; }
 .res-main { min-width: 0; }
 @media (max-width: 640px) { .res-row { grid-template-columns: auto 1fr; grid-template-areas: "score main" "btn btn"; } .res-row .btn { grid-area: btn; width: 100%; } .res-score { grid-area: score; } .res-main { grid-area: main; } }
+
+/* ===== صفوف المحاضرات في باني الكورس ===== */
+.lec-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 7px 2px; border-top: 1px solid var(--line); }
+.lec-row:first-of-type { border-top: 0; }
+.lec-title { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
+.lec-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.btn-danger-text { color: var(--danger); }
+.btn-danger-text:hover { background: var(--danger-soft); color: var(--danger-ink); }
+@media (max-width: 560px) {
+  .lec-row { align-items: stretch; }
+  .lec-acts { justify-content: flex-end; width: 100%; }
+  .lec-acts .btn { flex: 0 0 auto; }
+}

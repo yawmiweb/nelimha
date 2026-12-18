@@ -1,4 +1,4 @@
-import { Alert, PageHead, StatusBadge } from "@/components/ui";
+import { Alert, PageHead, StatusBadge, pl } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
@@ -22,7 +22,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       <div className="grid-2">
         <section className="card">
-          <div className="card-head"><h3>الطرق الحالية</h3><span className="xs muted">{methods.length} طرق</span></div>
+          <div className="card-head"><h3>الطرق الحالية</h3><span className="xs muted">{pl(methods.length, "طريقة واحدة", "طريقتان", "طرق")}</span></div>
           <div className="card-body stack gap-8">
             {methods.length === 0 ? <p className="small muted">لا طرق دفع. أضف واحدة ليتمكن الطلاب من الاشتراك.</p> : methods.map((m) => (
               <div key={m.id} className="soft-panel row between gap-8">

@@ -1,4 +1,4 @@
-import { Alert, PageHead, StatusBadge } from "@/components/ui";
+import { Alert, PageHead, StatusBadge, pl } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
@@ -22,7 +22,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       <div className="grid-2">
         <section className="card">
-          <div className="card-head"><h3>أعضاء الفريق</h3><span className="xs muted">{members.length} عضو</span></div>
+          <div className="card-head"><h3>أعضاء الفريق</h3><span className="xs muted">{pl(members.length, "عضو واحد", "عضوان", "أعضاء")}</span></div>
           <div className="card-body stack gap-8">
             {members.length === 0 ? <p className="small muted">لا أعضاء. أضف مصححًا أو مسؤول محتوى.</p> : members.map((m) => {
               let perms: string[] = [];
