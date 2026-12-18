@@ -27,6 +27,7 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
      WHERE o.student_user_id = ? ORDER BY o.created_at DESC LIMIT 20`, user.id);
   const topups = myTopups(user.id);
   const pending = topups.filter((t) => t.status === "pending");
+  const confirmedTotal = topups.filter((t) => t.status === "approved" || t.status === "confirmed").reduce((a: number, t: any) => a + Number(t.amount_cents ?? 0), 0);
 
   return (
     <div className="page">
@@ -36,12 +37,22 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
       {sp.error ? <div style={{ marginBottom: 12 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       {sp.ok ? <div style={{ marginBottom: 12 }}><Alert tone="success">طلب الشحن وصل، وهيتأكد ويتضاف للرصيد.</Alert></div> : null}
 
-      <div className="card card-pad" style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-        <div className="row gap-12" style={{ alignItems: "center" }}>
-          <span className="bal-ico" aria-hidden="true"><Wallet size={18} /></span>
-          <div>
-            <div className="small muted">رصيدك الحالي</div>
-            <div style={{ fontSize: 30, fontWeight: 700, color: "var(--primary)", lineHeight: 1.25 }}><Price cents={balance} /></div>
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <div className="form-grid" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
+          <div className="row gap-12 soft-panel" style={{ alignItems: "center", padding: "10px 12px" }}>
+            <span className="bal-ico" aria-hidden="true"><Wallet size={18} /></span>
+            <div>
+              <div className="xs muted">رصيدك الحالي</div>
+              <div className="strong" style={{ fontSize: 24, color: "var(--primary)", lineHeight: 1.3 }}><Price cents={balance} /></div>
+            </div>
+          </div>
+          <div className="soft-panel" style={{ padding: "10px 12px" }}>
+            <div className="xs muted">إجمالي الشحن المتأكد</div>
+            <div className="strong"><Price cents={confirmedTotal} /></div>
+          </div>
+          <div className="soft-panel" style={{ padding: "10px 12px" }}>
+            <div className="xs muted">طلبات شحن مستنية</div>
+            <div className="strong">{pending.length ? ar(pending.length) : "مفيش"}</div>
           </div>
         </div>
       </div>
