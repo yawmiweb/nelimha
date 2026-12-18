@@ -131,6 +131,26 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
 
         <div className="stack gap-16">
           {readOnlyNote ? null : <section className="card card-pad">
+            <div className="row between wrap gap-8">
+              <h3 style={{ fontSize: "1rem" }}>غلاف الكورس</h3>
+              <span className="xs muted">بيظهر في الاكتشاف وكورساتي وصفحة الكورس</span>
+            </div>
+            <form action={saveCourseCoverAction} className="stack gap-12" style={{ marginTop: 12 }}>
+              <input type="hidden" name="courseId" value={course.id} />
+              <div className="row wrap gap-12">
+                {COVER_PRESETS.map((c) => (
+                  <label key={c.key} className="stack gap-6" style={{ cursor: "pointer" }}>
+                    <input type="radio" name="cover" value={c.key} defaultChecked={coverKeyOf(course.cover_svg) === c.key} />
+                    <span style={{ display: "block", width: 132, height: 66, borderRadius: 10, overflow: "hidden", border: "1px solid var(--line)" }} dangerouslySetInnerHTML={{ __html: c.svg }} />
+                    <span className="xs muted">{c.label}</span>
+                  </label>
+                ))}
+              </div>
+              <SubmitButton className="btn btn-outline btn-sm">حفظ الغلاف</SubmitButton>
+            </form>
+          </section>}
+
+          {readOnlyNote ? null : <section className="card card-pad">
             <h3 style={{ fontSize: "1rem" }}>إعدادات الكورس</h3>
             <form action={updateCourseAction} className="form-grid-1" style={{ marginTop: 10 }}>
               <input type="hidden" name="courseId" value={course.id} />
