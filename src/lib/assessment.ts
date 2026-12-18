@@ -1,5 +1,6 @@
 import { all, get, id, nowIso, run, tx } from "./db";
 import { whenPassed } from "./when";
+import { resultVisibility } from "./result-visibility";
 import { verifiedParentsOf } from "./parent-links";
 import { sharesProgress } from "./student";
 import { pdfPageInk, renderPdfPages, saveBuffer } from "./media";
@@ -370,6 +371,8 @@ export function submitAttempt(attemptId: string, studentId: string) {
   notify(studentId, "result", `نتيجتك في «${assessment.title}»`,
     `${ar(result.correct)} إجابة صحيحة من ${ar(result.max)}.`, `/app/student/results/${attemptId}`);
   if (settings.notify_parent) {
+    // الدرجة مش بتطلع لولي الأمر قبل ميعاد ظهورها للطالب — إعداد المدرس بيحكم الاتنين.
+    const vis = resultVisibility(settings, "submitted");
     // الإشعار بيتحوّل لولي الأمر المؤكَّد بس، ولو الطالب قافل مشاركة تقدّمه مفيش إشعار.
     const parents = sharesProgress(studentId)
       ? verifiedParentsOf(studentId).map((pid: string) => ({ parent_user_id: pid }))
@@ -377,7 +380,9 @@ export function submitAttempt(attemptId: string, studentId: string) {
     const student = get<any>(`SELECT full_name FROM users WHERE id = ?`, studentId);
     for (const p of parents) {
       notify(p.parent_user_id, "result", `نتيجة جديدة لـ ${student?.full_name ?? "ابنك"}`,
-        `«${assessment.title}»: ${ar(result.correct)} إجابة صحيحة، الدرجة ${ar(result.score)} من ${ar(result.max)}.`,
+        vis.showScore
+          ? `«${assessment.title}»: ${ar(result.correct)} إجابة صحيحة، الدرجة ${ar(result.score)} من ${ar(result.max)}.`
+          : `«${assessment.title}»: تم التسليم والتصحيح. ${vis.hint ?? "الدرجة هتظهر قريبًا"}.`,
         `/app/parent/results/${attemptId}`);
     }
   }

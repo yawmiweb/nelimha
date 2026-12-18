@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { resultVisibility } from "@/lib/result-visibility";
 import { whenDeadline, whenLabel } from "@/lib/when";
 import { CheckCircle2, XCircle, MinusCircle } from "lucide-react";
 import { fmtDateTime, ar, pct } from "@/lib/format";
@@ -10,19 +11,8 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
   const { attempt, assessment, settings, questions, manualGrades } = detail;
   const percent = attempt.max_score ? Math.round((attempt.score / attempt.max_score) * 100) : 0;
   const passed = percent >= settings.pass_percent;
-  const scoreMode = settings.show_score ?? "immediate";
-  const resultAtMs = whenDeadline(settings.result_at);
-  const resultAt = resultAtMs !== null ? new Date(resultAtMs) : null;
-  const scheduledReady = scoreMode === "scheduled" && resultAtMs !== null && Date.now() >= resultAtMs;
-  const showScore = scoreMode === "immediate"
-    || (scoreMode === "after_grading" && attempt.status === "graded")
-    || scheduledReady;
-  const showAnalysis = settings.show_answers !== false && showScore;
-  const scoreHint = showScore
-    ? `${pct(percent)} · ${passed ? "ناجح" : "يحتاج مراجعة"}`
-    : scoreMode === "scheduled" && resultAt
-      ? `النتيجة هتظهر ${whenLabel(settings.result_at)}`
-      : "النتيجة قيد التصحيح";
+  const { showScore, showAnalysis, hint } = resultVisibility(settings, attempt.status);
+  const scoreHint = showScore ? `${pct(percent)} · ${passed ? "ناجح" : "يحتاج مراجعة"}` : (hint ?? "النتيجة قيد التصحيح");
 
   return (
     <div className="stack gap-16">
@@ -64,7 +54,7 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
       {!showAnalysis ? (
         <div className="card card-pad">
           <p className="small muted">
-            {scoreMode === "scheduled" && resultAt
+            {hint && hint.startsWith("النتيجة هتظهر")
               ? "تحليل الأسئلة هيتاح مع ظهور النتيجة."
               : "تحليل الأسئلة هيتاح بعد ما التصحيح يخلص."}
           </p>
