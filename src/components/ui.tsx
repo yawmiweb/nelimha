@@ -90,11 +90,16 @@ export function Tabs({ items, active }: { items: { href: string; label: string }
   );
 }
 
-export function Money({ cents, free }: { cents: number; free?: boolean }) {
-  if (free || cents === 0) return <span className="badge badge-success">مجاني</span>;
+/** كل سعر بيمر من هنا: عزل اتجاه واحد، الرقم الأول والعملة بعده. */
+export function Price({ cents, strike, className = "" }: { cents: number; strike?: boolean; className?: string }) {
   const pounds = cents / 100;
   const shown = Number.isInteger(pounds) ? String(pounds) : pounds.toFixed(2);
-  return <span className="strong">{ar(shown)} ج.م</span>;
+  return <span className={`price ${strike ? "price-strike" : ""} ${className}`.trim()}>{`\u2067${ar(shown)} ج.م\u2069`}</span>;
+}
+
+export function Money({ cents, free }: { cents: number; free?: boolean }) {
+  if (free || cents === 0) return <span className="badge badge-success">مجاني</span>;
+  return <span className="strong"><Price cents={cents} /></span>;
 }
 
 export function SectionCard({ title, action, children, pad }: { title?: string; action?: ReactNode; children: ReactNode; pad?: boolean }) {

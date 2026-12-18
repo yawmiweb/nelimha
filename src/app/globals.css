@@ -3183,3 +3183,8 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .vname svg { flex: 0 0 auto; }
 .ccard-teacher .vname { min-width: 0; }
 .rating-chip { display: inline-flex; align-items: center; gap: 4px; }
+
+/* v50 — أيقونة التوثيق على خلفية غامقة، وكل سعر عبر مكوّن واحد */
+.verified-ico-dark { background: #fff; color: var(--primary); border-radius: 50%; display: inline-grid; place-items: center; padding: 2px; box-shadow: 0 1px 4px rgba(20,12,40,.18); }
+.price { white-space: nowrap; }
+.price-strike { text-decoration: line-through; }

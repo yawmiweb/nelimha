@@ -49,7 +49,7 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
             <Avatar name={teacher.display_name} size="lg" />
             <div>
               <h1 style={{ color: "inherit", fontSize: "1.7rem", margin: 0 }}>
-                <VerifiedName name={teacher.display_name} verified={!!teacher.is_verified} size={20} />
+                <VerifiedName name={teacher.display_name} verified={!!teacher.is_verified} size={20} tone="onDark" />
               </h1>
               <p style={{ opacity: .9 }}>{teacher.headline}</p>
               <div className="row gap-6 wrap" style={{ marginTop: 8 }}>
