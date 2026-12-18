@@ -17,6 +17,9 @@ const NUM_JINEEH = /\$\{[^{}]*\}\s*جنيه/;
 const SHORT_EGP = /\$\{[^{}]*\}\s*ج(?=[\s·(])/;
 // 4) ممنوع «1» قبل اسم مفرد — الواحد بييجي بصيغته من countPhrase() («طلب واحد»).
 const ONE_SINGULAR = /(?<![\w$])1\s+(?:طلب|رسالة|كورس|اشتراك|مستخدم|طالب|مدرس|سؤال|ملف|يوم|ساعة|دقيقة|عنصر|تذكرة|درس|محاضرة|نقطة|درجة|حساب)\b/;
+// 5) ممنوع لابل كارت فيه اسم معدود بصيغة ثابتة: «2 تذاكر دعم مفتوحة».
+//    اللابل بيمر من agree() عشان المثنى والجمع يظبطوا مع العدد: «تذكرتان»، «تذاكر».
+const BARE_PLURAL_LABEL = /label=\{?"(?:تذاكر|كورسات|طلاب|واجبات|رسائل|طلبات|مستخدمون|مستخدمين|دروس|اشتراكات|محاضرات|تقييمات|شارات|نقاط)(?=["\s])/;
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -37,7 +40,22 @@ for (const file of walk(ROOT)) {
     if (!ALLOW.has(rel) && NUM_JINEEH.test(line)) problems.push(`${rel}:${i + 1} رقم مع «جنيه»: استخدم poundsText()`);
     if (!ALLOW.has(rel) && SHORT_EGP.test(line)) problems.push(`${rel}:${i + 1} عملة مختصرة «ج»: استخدم poundsText()`);
     if (!ALLOW.has(rel) && ONE_SINGULAR.test(line)) problems.push(`${rel}:${i + 1} «1» قبل اسم مفرد: استخدم countPhrase()`);
+    if (!ALLOW.has(rel) && BARE_PLURAL_LABEL.test(line)) problems.push(`${rel}:${i + 1} لابل جمع ثابت: استخدم agree()`);
   });
+}
+
+// اختبار للحراس نفسهم: القاعدة لازم تمسك الحالتين (مثنى وجمع) وتسيب الصح.
+const CASES = [
+  ['label="تذاكر دعم مفتوحة" value={n}', true, "جمع ثابت"],
+  ['label="نقاط" value={p}', true, "جمع ثابت"],
+  ['label={agree(n, { one: "تذكرة", two: "تذكرتان", few: "تذاكر", many: "تذكرة" })}', false, "لابل متوافق"],
+  ['label="كورساتي" value={n}', false, "كورساتي مش اسم معدود"],
+];
+for (const [sample, shouldMatch, name] of CASES) {
+  if (BARE_PLURAL_LABEL.test(sample) !== shouldMatch) {
+    console.error(`اختبار الحارس فشل: ${name} — ${sample}`);
+    process.exit(1);
+  }
 }
 
 if (problems.length) {

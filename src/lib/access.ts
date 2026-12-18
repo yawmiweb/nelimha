@@ -27,6 +27,9 @@ export async function requireUser(next = "/app"): Promise<SessionUser> {
 
 export async function requireRoles(roles: Role[], next = "/app"): Promise<SessionUser> {
   const u = await requireUser(next);
+  // حساب من غير أي دور مالوش أي مساحة في المنصة: بيتبعت لصفحة صلاحيات واضحة،
+  // مش تحويلة صامتة ولا شاشة بيضا.
+  if (u.roles.length === 0) redirect("/no-access");
   if (!roles.some((r) => hasRole(u, r))) redirect("/app?denied=1");
   return u;
 }

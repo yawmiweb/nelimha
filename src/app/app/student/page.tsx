@@ -7,7 +7,7 @@ import { StatTile } from "@/components/StatTile";
 import { requireUser } from "@/lib/access";
 import { get, all } from "@/lib/db";
 import { courseProgress, enrolledCourses, nextUp, pendingTasks, recentResults, studentStats } from "@/lib/student";
-import { ar, fmtDateTime, label, money, pct } from "@/lib/format";
+import { agree, ar, fmtDateTime, label, money, pct } from "@/lib/format";
 
 export default async function StudentHome() {
   const user = await requireUser("/app/student");
@@ -56,7 +56,7 @@ export default async function StudentHome() {
       <div className="grid-kpi">
         <StatTile href="/app/student/courses" label="كورساتي" value={ar(stats.courses)} icon={<BookOpen size={17} />} hint="كل الكورسات المشترك فيها" />
         <StatTile href="/app/student/results" label="متوسط الدرجات" value={pct(stats.avg)} icon={<Award size={17} />} hint="متوسط كل التقييمات المسلّمة" />
-        <StatTile href="/app/student/results" label="تقييمات مسلّمة" value={ar(stats.done)} icon={<ClipboardList size={17} />} hint="اضغط تشوف كل محاولاتك" />
+        <StatTile href="/app/student/results" label={agree(stats.done, { one: "تقييم مسلّم", two: "تقييمان مسلّمان", few: "تقييمات مسلّمة", many: "تقييمًا مسلّمًا" })} value={ar(stats.done)} icon={<ClipboardList size={17} />} hint="اضغط تشوف كل محاولاتك" />
         <StatTile href="/app/student/points" label="نقاطي" value={ar(stats.points)} icon={<Flame size={17} />} hint="نقاط تحفيزية لا تغيّر درجاتك" />
       </div>
 

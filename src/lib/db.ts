@@ -475,16 +475,23 @@ function ensureDemoTree() {
 function ensureDemoLimitStudent() {
   try {
     const have = toObjects(pipeline([{ sql: "SELECT 1 AS ok FROM users WHERE id = 'usr_demo_limit'", params: [] }])[0])[0] as any;
-    if (have?.ok) return;
-    const now = new Date().toISOString();
+    if (!have?.ok) {
+      const now = new Date().toISOString();
+      pipeline([
+        {
+          sql: `INSERT OR IGNORE INTO users (id, phone, email, password_hash, full_name, status, created_at, is_demo)
+                SELECT 'usr_demo_limit', '01000000077', 'limit.demo@demo.nelimha.app', password_hash, 'طالب ديمو — حد الخطة', 'active', ?, 1
+                FROM users WHERE id = 'usr_student'`,
+          params: [now],
+        },
+      ]);
+    }
+    // صف الدور بيتكتب بشكل مستقل ومتكرر الآمان: الحساب اللي اتزرع قبل كده
+    // مايفضلش من غير دور، والنداء التاني مبيضيفش صف تاني.
     pipeline([
-      {
-        sql: `INSERT OR IGNORE INTO users (id, phone, email, password_hash, full_name, status, created_at, is_demo)
-              SELECT 'usr_demo_limit', '01000000077', 'limit.demo@demo.nelimha.app', password_hash, 'طالب ديمو — حد الخطة', 'active', ?, 1
-              FROM users WHERE id = 'usr_student'`,
-        params: [now],
-      },
-      { sql: `INSERT OR IGNORE INTO user_roles (user_id, role) VALUES ('usr_demo_limit', 'student')`, params: [] },
+      { sql: `INSERT INTO user_roles (user_id, role) SELECT 'usr_demo_limit', 'student'
+              WHERE EXISTS (SELECT 1 FROM users WHERE id = 'usr_demo_limit')
+                AND NOT EXISTS (SELECT 1 FROM user_roles WHERE user_id = 'usr_demo_limit' AND role = 'student')`, params: [] },
     ]);
   } catch {}
 }

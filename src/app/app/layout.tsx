@@ -10,6 +10,8 @@ import { all } from "@/lib/db";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser("/app");
   const roles = user.roles.map((r) => r.role as string);
+  // بوابة /app كلها: حساب من غير أي دور مايدخلش أي مسار تحت /app.
+  if (roles.length === 0) redirect("/no-access");
   // حالة الطلب بتتفرض في كل طلب محمي، مش عند الدخول بس:
   // الحساب اللي لسه في المراجعة أو اترفض مش بيدخل أي لوحة.
   if (!roles.includes("admin") && !roles.includes("support")) {

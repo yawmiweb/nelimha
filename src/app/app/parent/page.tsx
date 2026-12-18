@@ -4,7 +4,7 @@ import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { courseProgress, enrolledCourses, studentStats } from "@/lib/student";
-import { count, fmtDateTime } from "@/lib/format";
+import { agree, count, fmtDateTime } from "@/lib/format";
 import { BookOpen, ClipboardList, Flame, Percent, Users } from "lucide-react";
 
 export default async function ParentHome() {
@@ -51,9 +51,9 @@ export default async function ParentHome() {
                 <div className="card-body">
                   <div className="grid-kpi" style={{ marginBottom: 12 }}>
                     <StatTile href={`/app/parent/children/${l.student_user_id}`} label="متوسط الدرجات" value={<Pct value={stats.avg} />} icon={<Percent size={17} />} hint="متوسط كل التقييمات" go="التفاصيل" />
-                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label="تقييمات مسلّمة" value={stats.done} icon={<ClipboardList size={17} />} hint="اضغط تشوف المحاولات" go="اعرض" />
-                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label="كورسات" value={stats.courses} icon={<BookOpen size={17} />} hint="الكورسات المشترك فيها" go="اعرض" />
-                    <StatTile label="نقاط" value={stats.points} icon={<Flame size={17} />} hint="نقاط تحفيزية" />
+                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label={agree(stats.done, { one: "تقييم مسلّم", two: "تقييمان مسلّمان", few: "تقييمات مسلّمة", many: "تقييمًا مسلّمًا" })} value={stats.done} icon={<ClipboardList size={17} />} hint="اضغط تشوف المحاولات" go="اعرض" />
+                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label={agree(stats.courses, { one: "كورس", two: "كورسان", few: "كورسات", many: "كورسًا" })} value={stats.courses} icon={<BookOpen size={17} />} hint="الكورسات المشترك فيها" go="اعرض" />
+                    <StatTile label={agree(stats.points, { one: "نقطة", two: "نقطتان", few: "نقاط", many: "نقطة" })} value={stats.points} icon={<Flame size={17} />} hint="نقاط تحفيزية" />
                   </div>
                   <div className="grid-2">
                     <div className="stack gap-8">

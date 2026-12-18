@@ -23,10 +23,10 @@ export default async function AdminHome() {
     <div className="page">
       <PageHead title="نظرة عامة" sub="المراجعة والاعتماد والدعم المركزي" actions={<><Link href="/app/admin/stats" className="btn btn-ghost btn-sm">الإحصائيات</Link><Link href="/app/admin/queue" className="btn btn-primary btn-sm">قائمة الانتظار</Link></>} />
       <div className="grid-kpi" style={{ marginBottom: 16 }}>
-        <StatTile href="/app/admin/queue" label="طلبات بانتظار المراجعة" value={counts.pending} icon={<ClipboardList size={17} />} hint={`${countPhrase(counts.overdue, "order")} ${agree(counts.overdue, { one: "متأخر", two: "متأخران", few: "متأخرة", many: "متأخرًا" })} أكثر من 48 ساعة`} go="الانتظار" />
-        <StatTile href="/app/admin/users" label="المستخدمون" value={counts.users} icon={<Users size={17} />} hint="كل الحسابات المسجلة" go="اعرض" />
-        <StatTile href="/app/admin/tickets" label="تذاكر دعم مفتوحة" value={counts.tickets} icon={<MessageSquare size={17} />} hint="دعم المنصة المركزي" go="اعرض" />
-        <StatTile href="/app/admin/courses" label="كورسات منشورة" value={counts.courses} icon={<ShieldCheck size={17} />} hint="اضغط لمراجعة الكورسات" go="الكورسات" />
+        <StatTile href="/app/admin/queue" label={agree(counts.pending, { one: "طلب بانتظار المراجعة", two: "طلبان بانتظار المراجعة", few: "طلبات بانتظار المراجعة", many: "طلب بانتظار المراجعة" })} value={counts.pending} icon={<ClipboardList size={17} />} hint={`${countPhrase(counts.overdue, "order")} ${agree(counts.overdue, { one: "متأخر", two: "متأخران", few: "متأخرة", many: "متأخرًا" })} أكثر من 48 ساعة`} go="الانتظار" />
+        <StatTile href="/app/admin/users" label={agree(counts.users, { one: "مستخدم", two: "مستخدمان", few: "مستخدمين", many: "مستخدمًا" })} value={counts.users} icon={<Users size={17} />} hint="كل الحسابات المسجلة" go="اعرض" />
+        <StatTile href="/app/admin/tickets" label={agree(counts.tickets, { one: "تذكرة دعم مفتوحة", two: "تذكرتا دعم مفتوحتان", few: "تذاكر دعم مفتوحة", many: "تذكرة دعم مفتوحة" })} value={counts.tickets} icon={<MessageSquare size={17} />} hint="دعم المنصة المركزي" go="اعرض" />
+        <StatTile href="/app/admin/courses" label={agree(counts.courses, { one: "كورس منشور", two: "كورسان منشوران", few: "كورسات منشورة", many: "كورس منشور" })} value={counts.courses} icon={<ShieldCheck size={17} />} hint="اضغط لمراجعة الكورسات" go="الكورسات" />
       </div>
       {counts.overdue > 0 ? <div style={{ marginBottom: 14 }}><AlertTriangle size={16} /> <span className="small">فيه {countPhrase(counts.overdue, "order")} {agree(counts.overdue, { one: "عدّى", two: "عدّوا", few: "عدّت", many: "عدّى" })} الهدف التشغيلي (48 ساعة) من غير قرار. مفيش قبول تلقائي.</span></div> : null}
       <section className="card">

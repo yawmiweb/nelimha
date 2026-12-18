@@ -5,7 +5,7 @@ import { PlatformCover } from "@/components/PlatformCover";
 import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
-import { ar, count, countN, fmtDateTime, fmtRelative, money, pct } from "@/lib/format";
+import { agree, ar, count, countN, fmtDateTime, fmtRelative, money, pct } from "@/lib/format";
 
 export default async function TeacherHome() {
   const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], "/app/teacher");
@@ -91,8 +91,8 @@ export default async function TeacherHome() {
 
       <div className="grid-kpi">
         <StatTile href="/app/teacher/courses" label="كورساتي" value={courses.length} icon={<BookOpen size={17} />} hint={`${count(published, { one: "كورس منشور", two: "كورسان منشوران", few: "كورسات منشورة", many: "كورسًا منشورًا" })}${courses.length - published ? ` · ${count(courses.length - published, { one: "مسودة", two: "مسودتان", few: "مسودات", many: "مسودة" })}` : ""}`} />
-        <StatTile href="/app/teacher/students?seg=all" label="طلاب مشتركون" value={students} icon={<Users size={17} />} hint={`على ${countN(courses.length, "course")}`} />
-        <StatTile href="/app/teacher/orders" label="طلبات تحتاج مراجعة" value={pendingOrders.length} icon={<Wallet size={17} />} hint="اشتراكات بانتظار التأكيد" />
+        <StatTile href="/app/teacher/students?seg=all" label={agree(students, { one: "طالب مشترك", two: "طالبان مشتركان", few: "طلاب مشتركون", many: "طالبًا مشتركًا" })} value={students} icon={<Users size={17} />} hint={`على ${countN(courses.length, "course")}`} />
+        <StatTile href="/app/teacher/orders" label={agree(pendingOrders.length, { one: "طلب يحتاج مراجعة", two: "طلبان يحتاجان مراجعة", few: "طلبات تحتاج مراجعة", many: "طلبًا يحتاج مراجعة" })} value={pendingOrders.length} icon={<Wallet size={17} />} hint="اشتراكات بانتظار التأكيد" />
         <StatTile href="/app/teacher/orders?status=confirmed" label="إجمالي المؤكد" value={money(revenue)} icon={<ClipboardCheck size={17} />} hint={`${money(revenue7)} منهم آخر 7 أيام`} />
       </div>
 

@@ -5,7 +5,7 @@ import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { courseProgress, enrolledCourses, studentStats } from "@/lib/student";
-import { fmtDateTime, label } from "@/lib/format";
+import { agree, fmtDateTime, label } from "@/lib/format";
 import { BookOpen, ClipboardList, Percent, ShieldCheck } from "lucide-react";
 import { ar } from "@/lib/format";
 
@@ -29,8 +29,8 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
       <PageHead title={child?.full_name ?? "الطالب"} sub={`${child?.system_name ?? ""} · ${child?.grade_name ?? ""}`} actions={<Link href="/app/parent" className="btn btn-outline btn-sm">رجوع</Link>} />
       <div className="grid-kpi" style={{ marginBottom: 16 }}>
         <StatTile label="متوسط الدرجات" value={<Pct value={stats.avg} />} icon={<Percent size={17} />} hint="متوسط كل التقييمات المسلّمة" />
-        <StatTile label="تقييمات مسلّمة" value={stats.done} icon={<ClipboardList size={17} />} hint="محاولات مصححة" />
-        <StatTile label="كورسات مشترك بها" value={courses.length} icon={<BookOpen size={17} />} hint="كل الكورسات النشطة" />
+        <StatTile label={agree(stats.done, { one: "تقييم مسلّم", two: "تقييمان مسلّمان", few: "تقييمات مسلّمة", many: "تقييمًا مسلّمًا" })} value={stats.done} icon={<ClipboardList size={17} />} hint="محاولات مصححة" />
+        <StatTile label={agree(courses.length, { one: "كورس مشترك فيه", two: "كورسان مشترك فيهما", few: "كورسات مشترك فيها", many: "كورسًا مشترك فيه" })} value={courses.length} icon={<BookOpen size={17} />} hint="كل الكورسات النشطة" />
         <StatTile label="حالة الحساب" value={<StatusBadge value={child?.status} />} icon={<ShieldCheck size={17} />} hint="حالة حساب الطالب" />
       </div>
       <div className="grid-2">

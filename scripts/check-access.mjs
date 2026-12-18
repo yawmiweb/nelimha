@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+/**
+ * حارس الصلاحيات: الحساب اللي مالوش أي دور مايدخلش أي مسار تحت /app.
+ * البوابة في app/layout.tsx، وrequireRoles بيبعت الحساب اللي مالوش دور
+ * لصفحة /no-access واضحة. الاختبارات دي بتفشل لو أي حلقة من السلسلة اتشالت.
+ */
+import { readFileSync, existsSync } from "node:fs";
+
+const read = (p) => (existsSync(p) ? readFileSync(p, "utf8") : "");
+const fail = [];
+
+const layout = read("src/app/app/layout.tsx");
+if (!/roles\.length === 0/.test(layout) || !/redirect\("\/no-access"\)/.test(layout)) {
+  fail.push("src/app/app/layout.tsx: مفيش بوابة تمنع الحساب اللي مالوش دور من /app");
+}
+
+const access = read("src/lib/access.ts");
+const requireRoles = access.slice(access.indexOf("export async function requireRoles"));
+if (!/u\.roles\.length === 0/.test(requireRoles) || !/redirect\("\/no-access"\)/.test(requireRoles.slice(0, 600))) {
+  fail.push("src/lib/access.ts: requireRoles مش بيبعت الحساب اللي مالوش دور لـ/no-access");
+}
+
+if (!existsSync("src/app/(auth)/no-access/page.tsx")) {
+  fail.push("صفحة /no-access مش موجودة — الحساب اللي مالوش دور هيلاقي صفحة بيضا");
+}
+
+const student = read("src/app/app/student/layout.tsx");
+if (!/requireRoles\(\["student"\]/.test(student)) {
+  fail.push("src/app/app/student/layout.tsx: منطقة الطالب مش بتتطلب دور student");
+}
+
+const db = read("src/lib/db.ts");
+const seed = db.slice(db.indexOf("function ensureDemoLimitStudent"));
+if (!/NOT EXISTS \(SELECT 1 FROM user_roles WHERE user_id = 'usr_demo_limit' AND role = 'student'\)/.test(seed.slice(0, 2000))) {
+  fail.push("src/lib/db.ts: صف دور الطالب الديمو مش مضمون لو المستخدم موجود");
+}
+
+if (fail.length) {
+  console.error("حارس الصلاحيات لاقى مشاكل:");
+  for (const f of fail) console.error(" - " + f);
+  process.exit(1);
+}
+console.log("تمام: بوابة /app وصفحة /no-access ودور الطالب ومنطقة الطالب كلهم محروسين.");

@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
 import { courseLeaderboardRows, enrolledCourses, maskName, studentStats } from "@/lib/student";
 import { getPointsSettings, periodStart } from "@/lib/points-settings";
-import { ar, countN, fmtDate } from "@/lib/format";
+import { agree, ar, countN, fmtDate } from "@/lib/format";
 import { Award, Flame, Trophy } from "lucide-react";
 
 export default async function PointsPage() {
@@ -29,8 +29,8 @@ export default async function PointsPage() {
       <PageHead title="النقاط والأوائل" sub="نقاط تحفيزية منفصلة تمامًا عن درجاتك الأكاديمية" />
       <div className="grid-kpi" style={{ marginBottom: 16 }}>
         <StatTile label="إجمالي النقاط" value={ar(stats.points)} icon={<Flame size={17} />} hint="من التسليم والاجتياز والدرجات الكاملة" />
-        <StatTile label="تقييمات مسلّمة" value={ar(stats.done)} icon={<Trophy size={17} />} hint="كل المحاولات اللي سلّمتها" />
-        <StatTile label="شارات" value={ar(achievements.length)} icon={<Award size={17} />} hint="الشارات اللي كسبتها" />
+        <StatTile label={agree(stats.done, { one: "تقييم مسلّم", two: "تقييمان مسلّمان", few: "تقييمات مسلّمة", many: "تقييمًا مسلّمًا" })} value={ar(stats.done)} icon={<Trophy size={17} />} hint="كل المحاولات اللي سلّمتها" />
+        <StatTile label={agree(achievements.length, { one: "شارة", two: "شارتان", few: "شارات", many: "شارة" })} value={ar(achievements.length)} icon={<Award size={17} />} hint="الشارات اللي كسبتها" />
       </div>
 
       <div className="grid-2" style={{ marginBottom: 16 }}>

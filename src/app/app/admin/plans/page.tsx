@@ -11,7 +11,7 @@ import { deletePlanAction, grantPlanAction, rejectPlanRequestAction, removePlanA
 
 function egp(cents: number) {
   const pounds = Math.round(cents / 100);
-  return pounds === 0 ? "مجانية" : poundsText(pounds);
+  return pounds === 0 ? "مجاني" : poundsText(pounds);
 }
 
 const DURATIONS = [
