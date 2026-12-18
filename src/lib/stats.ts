@@ -504,7 +504,7 @@ export function platformStats(key: PeriodKey): StatsPayload {
       { label: "إجمالي الإيراد", value: money(agg.revenueAll), hint: "من أول يوم", icon: "money" },
       { label: `واجبات مستلمة · ${p.label}`, value: num(agg.attempts), hint: `${num(agg.graded)} مصححة`, icon: "attempts" },
       { label: `متوسط الدرجات · ${p.label}`, value: score(agg.avgScore), icon: "trend" },
-      { label: "قائمة انتظار التحقق", value: num(queue), hint: agree(queue, { one: "طلب مستني قرار", two: "طلبان مستنيان قرار", few: "طلبات مستنية قرار", many: "طلبًا مستنيًا قرار" }), href: "/app/admin/queue", icon: "flag" },
+      { label: agree(queue, { one: "طلب في انتظار التحقق", two: "طلبان في انتظار التحقق", few: "طلبات في انتظار التحقق", many: "طلبًا في انتظار التحقق" }), value: num(queue), hint: agree(queue, { one: "طلب مستني قرار", two: "طلبان مستنيان قرار", few: "طلبات مستنية قرار", many: "طلبًا مستنيًا قرار" }), href: "/app/admin/queue", icon: "flag" },
       { label: agree(ticketsOpen, { one: "تذكرة دعم مفتوحة", two: "تذكرتا دعم مفتوحتان", few: "تذاكر دعم مفتوحة", many: "تذكرة دعم مفتوحة" }), value: num(ticketsOpen), hint: "محتاجة رد", href: "/app/admin/tickets", icon: "ticket" },
       { label: `${agree(agg.views, { one: "درس اتشاهد", two: "درسان اتشاهدا", few: "دروس اتشاهدت", many: "درسًا اتشاهد" })} · ${p.label}`, value: num(agg.views), icon: "play" },
     ],

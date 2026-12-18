@@ -489,9 +489,11 @@ function ensureDemoLimitStudent() {
     // صف الدور بيتكتب بشكل مستقل ومتكرر الآمان: الحساب اللي اتزرع قبل كده
     // مايفضلش من غير دور، والنداء التاني مبيضيفش صف تاني.
     pipeline([
-      { sql: `INSERT INTO user_roles (user_id, role) SELECT 'usr_demo_limit', 'student'
+      { sql: `INSERT INTO user_roles (user_id, role, scope_type, scope_id, granted_at)
+              SELECT 'usr_demo_limit', 'student', 'global', NULL, ?
               WHERE EXISTS (SELECT 1 FROM users WHERE id = 'usr_demo_limit')
-                AND NOT EXISTS (SELECT 1 FROM user_roles WHERE user_id = 'usr_demo_limit' AND role = 'student')`, params: [] },
+                AND NOT EXISTS (SELECT 1 FROM user_roles WHERE user_id = 'usr_demo_limit' AND role = 'student')`,
+        params: [new Date().toISOString()] },
     ]);
   } catch {}
 }
