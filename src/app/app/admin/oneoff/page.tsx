@@ -70,7 +70,13 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
         </div>
       ) : null}
 
-      {sp.cols_added ? (
+      {sp.tpe ? (
+        <div style={{ marginBottom: 14 }}>
+          <Alert tone="success">إضافات بروفايل المدرس: اتضاف {ar(Number(sp.cols_added ?? 0))} عمود، و{ar(Number(sp.tables_added ?? 0))} جدول جديد، و{ar(Number(sp.tables_skipped ?? 0))} جدول كان موجود أصلًا. مفيش أي تعديل على حقل موجود.</Alert>
+        </div>
+      ) : null}
+
+      {sp.cols_added && !sp.tpe ? (
         <div style={{ marginBottom: 14 }}>
           <Alert tone="success">اتضاف {ar(Number(sp.cols_added))} عمود ({(sp.cols ?? "").split(",").filter(Boolean).join("، ")})، و{ar(Number(sp.cols_skipped ?? 0))} كان موجود أصلًا.</Alert>
         </div>
