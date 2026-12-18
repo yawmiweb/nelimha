@@ -9,3 +9,6 @@ playwright-report/
 .env.local
 *.log
 .next-build.log
+
+# مفتاح تشفير الأسرار في التطوير المحلي فقط
+.secrets-key

@@ -252,7 +252,7 @@ export function WhatsAppStudio({
           {templates.length === 0 ? (
             <div className="stack gap-8" style={{ padding: "6px 2px 10px" }}>
               <p className="small muted" style={{ margin: 0 }}>احفظ رسالة الأول، وبعدين اربطها بميعاد عشان تخرج لوحدها.</p>
-              <div><a className="btn btn-primary btn-sm" href="#wa-compose">رسالة جديدة</a></div>
+              <div><a className="btn btn-primary btn-sm" href="#wa-automation">أتمتة جديدة</a></div>
             </div>
           ) : (
             <form action={saveAutomationAction} className="wa-form wa-form-grid">

@@ -139,6 +139,10 @@ function ensureColumns() {
   addColumn("plans", "feature_key", "TEXT");
   addColumn("plans", "icon_key", "TEXT");
   addColumn("plans", "color_key", "TEXT");
+  // بيانات رقم واتساب الخاص بكل مدرس — التوكن مشفّر ومش بيتعرض بعد الحفظ.
+  addColumn("wa_connections", "phone_number_id", "TEXT");
+  addColumn("wa_connections", "access_token_enc", "TEXT");
+  addColumn("wa_connections", "access_token_last4", "TEXT");
   // ميزات الرسائل: تكلفة الوحدة + هامش الوحدة + عدد الوحدات + صلاحية الرصيد
   addColumn("plans", "unit_cost_cents", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "unit_margin_cents", "INTEGER NOT NULL DEFAULT 0");
