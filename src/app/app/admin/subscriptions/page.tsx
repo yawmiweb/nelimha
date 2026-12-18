@@ -162,7 +162,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
         <span className="strong">خطط التشغيل والمميزات</span>
         <div className="stack gap-6" style={{ marginTop: 10 }}>
           {plans.length === 0 ? <p className="small muted">مفيش خطط لسه.</p> : plans.map((p) => (
-            <div key={p.id} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>
+            <div key={p.id} className="soft-panel" style={{ padding: "10px 12px", display: "grid", gridTemplateColumns: "minmax(0,1fr) 320px", alignItems: "center", gap: 10 }}>
               <span className="small row gap-8" style={{ alignItems: "center" }}>
                 {p.cover_key ? <img src={`/api/files/${p.cover_key}`} alt={`غلاف ${p.name_ar}`} style={{ width: "var(--ctl-md)", height: "var(--ctl-md)", borderRadius: 10, objectFit: "cover" }} /> : null}
                 <span className="badge">{p.plan_kind === "feature" ? "ميزة إضافية" : "خطة تشغيل"}</span>{" "}
