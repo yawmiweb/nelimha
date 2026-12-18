@@ -7,11 +7,12 @@ import { audit } from "@/lib/system";
 import { cookies } from "next/headers";
 import { SESSION_COOKIE, sha256 } from "@/lib/auth";
 
-const TYPES = ["result", "order", "ticket", "appeal", "reminder"];
+import { notificationKeysFor } from "@/lib/notification-types";
 
 export async function saveMyPrefsAction(formData: FormData) {
   const user = await requireUser("/app/settings");
-  for (const t of TYPES) {
+  // بس الأنواع اللي دور المستخدم بيستقبلها فعلاً — الباقي بيسيب صفّه زي ما هو.
+  for (const t of notificationKeysFor(user.primary_role)) {
     const enabled = formData.get(`pref_${t}`) ? 1 : 0;
     run(
       `INSERT INTO notification_preferences (user_id, type, channel, enabled) VALUES (?,?,?,?)

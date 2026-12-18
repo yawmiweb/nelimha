@@ -10,6 +10,7 @@ import { fmtDate, plainGrade } from "@/lib/format";
 import { saveMyPrefsAction, setThemeAction, saveProfileAction, savePrivacyAction, endSessionAction } from "@/app/app/settings/actions";
 import { currentSessionInfo, deviceLabel } from "@/lib/session-info";
 import { setOptinAction } from "@/app/app/whatsapp/actions";
+import { notificationTypesFor } from "@/lib/notification-types";
 
 const TYPES: [string, string][] = [
   ["result", "النتائج والتصحيح"],
@@ -66,6 +67,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
   const waOn = !!waOpt && !waOpt.opted_out_at;
   const showWhatsApp = user.primary_role === "student" || user.primary_role === "parent";
   const shortcuts = ROLE_SHORTCUTS[user.primary_role] ?? [];
+  const TYPES = notificationTypesFor(user.primary_role);
 
   return (
     <div className="page stack gap-16">
