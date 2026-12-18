@@ -238,6 +238,17 @@ export default async function SignupRolePage({ params, searchParams }: { params:
           <span className="field-hint">{kashida("8 أحرف على الأقل.")}</span>
         </section>
 
+        <section className="form-section">
+          <h2 className="form-section-title">{kashida("رسايل واتساب")}</h2>
+          <label className="pref-row">
+            <span className="stack gap-2">
+              <span className="small">{kashida("أوافق إن المدرسين يبعتولي رسايل متابعة على واتساب")}</span>
+              <span className="field-hint">{kashida("اختياري، وتقدر تقفلها أو تفتحها في أي وقت من صفحة الإعدادات.")}</span>
+            </span>
+            <input className="switch" type="checkbox" name="wa_optin" value="1" />
+          </label>
+        </section>
+
         <SubmitButton className="btn btn-primary btn-lg btn-block" pendingText="بيتبعت…">{kashida("إرسال طلب إنشاء الحساب")}</SubmitButton>
       </form>
       <p className="small" style={{ marginTop: 14, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>

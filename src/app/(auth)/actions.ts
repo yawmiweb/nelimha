@@ -157,6 +157,7 @@ export async function signupAction(formData: FormData) {
   const country = String(formData.get("country") ?? "").trim();
   const bio = String(formData.get("bio") ?? "").trim();
   const academyName = String(formData.get("academy_name") ?? "").trim();
+  const waOptin = String(formData.get("wa_optin") ?? "") === "1";
 
   // نفس قواعد المتصفح بالحرف — الطلب اللي بيتخطى الواجهة بيترفض بنفس الرسائل.
   const errors: Record<string, string> = {};
@@ -252,6 +253,12 @@ export async function signupAction(formData: FormData) {
     const map: Record<string, string> = { student: "student", parent: "parent", teacher: "teacher", academy: "academy", freelancer: "freelancer" };
     run(`INSERT INTO user_roles (user_id, role, scope_type, scope_id, granted_at) VALUES (?,?,?,?,?)`,
       userId, map[role] ?? "student", "global", null, nowIso());
+    // موافقة صريحة على رسايل واتساب: مفيش صف = مفيش موافقة، واللي مش موافق مش بيظهر في أي قايمة.
+    if (waOptin) {
+      run(`INSERT INTO wa_optins (phone, user_id, source, opted_in_at) VALUES (?,?,?,?)
+           ON CONFLICT(phone) DO UPDATE SET user_id = excluded.user_id, source = excluded.source, opted_in_at = excluded.opted_in_at, opted_out_at = NULL`,
+        phone, userId, "signup", nowIso());
+    }
 
     // المستند بيتحفظ بعد إنشاء المستخدم جوه نفس المعاملة، فالملكية بتتربط بيه.
     let docAssetId: string | null = null;

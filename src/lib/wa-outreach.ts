@@ -34,12 +34,12 @@ export function renderFor(body: string, name: string, courseTitle: string, suppo
     .replace(/\{\{\s*course_name\s*\}\}/g, courseTitle), support);
 }
 
-/** المستلمون المسموح لهم: اللي رفضوا واتساب بيتشالوا من أي قايمة. */
+/** المستلمون المسموح لهم: موافقة صريحة مطلوبة، وأي رفض بيشيله من أي قايمة. */
 function allowed(rows: Recipient[]) {
   return rows.filter((r) => {
     if (!r.phone) return false;
     const opt = optinFor(r.phone);
-    return !opt?.opted_out_at;
+    return Boolean(opt && !opt.opted_out_at);
   });
 }
 
