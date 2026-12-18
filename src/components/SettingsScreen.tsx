@@ -6,20 +6,20 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireUser } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { optinFor } from "@/lib/whatsapp-store";
-import { fmtDate, plainGrade } from "@/lib/format";
+import { ar, countN, fmtDate, latinDigits, plainGrade } from "@/lib/format";
 import { saveMyPrefsAction, setThemeAction, saveProfileAction, savePrivacyAction, endSessionAction } from "@/app/app/settings/actions";
 import { currentSessionInfo, deviceLabel } from "@/lib/session-info";
 import { setOptinAction } from "@/app/app/whatsapp/actions";
 import { notificationTypesFor } from "@/lib/notification-types";
 import { planAllows } from "@/lib/plans";
 
-const TYPES: [string, string][] = [
-  ["result", "النتائج والتصحيح"],
-  ["order", "الاشتراكات والمدفوعات"],
-  ["ticket", "ردود الدعم"],
-  ["appeal", "الاعتراضات"],
-  ["reminder", "تذكيرات المواعيد"],
-];
+const TYPE_HINTS: Record<string, string> = {
+  result: "بتوصلك لما تقييم يتصحح وتظهر نتيجته.",
+  order: "لما اشتراك أو دفعة تتأكد أو تترفض.",
+  ticket: "لما الدعم يرد على تذكرة فتحتها.",
+  appeal: "لما اعتراض على درجة يتراجع ويتحدد له قرار.",
+  reminder: "قبل ميعاد محاضرة أو تسليم بساعات.",
+};
 
 const ROLE_SHORTCUTS: Record<string, { href: string; label: string; hint: string }[]> = {
   student: [
@@ -69,12 +69,21 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
   const waOpt = me?.phone ? optinFor(me.phone) : null;
   const waOn = !!waOpt && !waOpt.opted_out_at;
   const showWhatsApp = user.primary_role === "student" || user.primary_role === "parent";
+  const teacherProfile = get<any>(`SELECT display_name, headline, specialty, governorate, years_experience, bio FROM teacher_profiles WHERE user_id = ?`, user.id);
+  const publishedCourses = Number(get<any>(`SELECT COUNT(*) c FROM courses WHERE teacher_user_id = ? AND status = 'published'`, user.id)?.c ?? 0);
   const shortcuts = ROLE_SHORTCUTS[user.primary_role] ?? [];
   const TYPES = notificationTypesFor(user.primary_role);
 
   const role = user.primary_role;
   const gradeText = profile?.grade_name ? plainGrade(profile.grade_name) : "";
   const initials = (me?.full_name ?? user.full_name).trim().split(/\s+/).slice(0, 2).map((w: string) => w[0]).join("");
+  const displayName = teacherProfile?.display_name ?? me?.full_name ?? user.full_name;
+  const headline = role === "teacher"
+    ? [teacherProfile?.specialty, teacherProfile?.governorate, Number(teacherProfile?.years_experience ?? 0) > 0 ? `خبرة ${ar(Number(teacherProfile?.years_experience))} سنة` : null].filter(Boolean).join(" · ") || "مدرس"
+    : role === "student" ? `طالب${gradeText ? " · " + gradeText : ""}`
+      : role === "parent" ? `ولي أمر${parentProfile?.relation ? " · " + parentProfile.relation : ""}`
+        : "إدارة المنصة";
+  const bioLine = teacherProfile?.bio ? latinDigits(teacherProfile.bio) : role === "teacher" ? "مفيش نبذة بعد — اكتبها من صفحة «صفحتي العامة»." : "مفيش نبذة — الحساب ده مش صفحة عامة.";
   const studentLine = role === "teacher"
     ? `مدرس${planAllows(user.id, "verified_badge") ? " · موثّق" : ""}`
     : role === "parent" ? `ولي أمر${parentProfile?.relation ? " · " + parentProfile.relation : ""}`
@@ -233,7 +242,10 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
               const pref = prefs.find((p) => p.type === key);
               return (
                 <label key={key} className="pref-row">
-                  <span className="small">{label}</span>
+                  <span className="stack gap-2">
+                    <span className="small">{label}</span>
+                    <span className="xs muted">{TYPE_HINTS[key] ?? "إشعار جوه التطبيق."}</span>
+                  </span>
                   <input className="switch" type="checkbox" name={`pref_${key}`} defaultChecked={pref ? pref.enabled === 1 : true} />
                 </label>
               );
@@ -273,22 +285,38 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
         <div className="set-preview">
           <div className="set-pv">
             <span className="set-pv-tag">من ناحية الطالب</span>
-            <div className="set-pv-card">
-              <span className="set-pv-avatar">{initials}</span>
-              <span className="stack gap-2">
-                <span className="strong">{me?.full_name ?? user.full_name}</span>
-                <span className="xs muted">{studentLine}</span>
-              </span>
+            <div className="set-pv-profile">
+              <div className="set-pv-head">
+                <span className="set-pv-avatar">{initials}</span>
+                <span className="stack gap-2">
+                  <span className="strong">{displayName}</span>
+                  <span className="xs muted">{headline}</span>
+                </span>
+              </div>
+              <p className="set-pv-bio">{bioLine}</p>
+              <div className="set-pv-actions">
+                <span className="btn btn-primary btn-sm">تواصل</span>
+                <span className="btn btn-outline btn-sm">واتساب</span>
+              </div>
+              <span className="xs muted">{publishedCourses > 0 ? `${countN(publishedCourses, "course")} منشور على صفحتك` : "مفيش كورسات منشورة بتظهر للطلاب"}</span>
             </div>
           </div>
           <div className="set-pv">
             <span className="set-pv-tag">من ناحية المدرس</span>
-            <div className="set-pv-card">
-              <span className="set-pv-avatar">{initials}</span>
-              <span className="stack gap-2">
-                <span className="strong">{me?.full_name ?? user.full_name}</span>
-                <span className="xs muted">{teacherLine}</span>
-              </span>
+            <div className="set-pv-profile">
+              <div className="set-pv-head">
+                <span className="set-pv-avatar">{initials}</span>
+                <span className="stack gap-2">
+                  <span className="strong">{displayName}</span>
+                  <span className="xs muted">{headline}</span>
+                </span>
+              </div>
+              <p className="set-pv-bio">{bioLine}</p>
+              <div className="set-pv-actions">
+                <span className="btn btn-primary btn-sm">تواصل</span>
+                <span className="btn btn-outline btn-sm">واتساب</span>
+              </div>
+              <span className="xs muted">{teacherLine}</span>
             </div>
           </div>
         </div>
