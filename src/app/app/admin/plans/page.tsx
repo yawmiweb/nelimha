@@ -70,7 +70,7 @@ export default async function AdminPlansPage({ searchParams }: { searchParams: P
               <span className="label">{g.title}</span>
               {g.rows.map((p: any) => (
             <div key={p.id} className="soft-panel">
-              <div className="row between wrap gap-8">
+              <div className="row wrap gap-10" style={{ alignItems: "center" }}>
                 <div className="stack gap-2">
                   <span className="row gap-8 wrap">
                     <span className="strong">{p.name_ar}</span>
@@ -79,9 +79,9 @@ export default async function AdminPlansPage({ searchParams }: { searchParams: P
                   </span>
                   <span className="xs muted">{limitsLine(p)}</span>
                 </div>
-                  <Link className="btn btn-outline btn-sm" href={`/app/admin/plans/${p.id}`}>تعديل</Link>
-                </div>
+                <Link className="btn btn-outline btn-sm" href={`/app/admin/plans/${p.id}`}>تعديل</Link>
               </div>
+            </div>
               ))}
             </div>
           ))}

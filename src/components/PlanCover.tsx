@@ -32,7 +32,7 @@ export function PlanCover({ coverKey, accent, height = 120, label, tone }: { cov
           {label}
         </span>
       ) : null}
-      <svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice" aria-hidden focusable="false">
+      {label && key === "none" ? null : <svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice" aria-hidden focusable="false">
         <defs>
           <radialGradient id="plan-glow" cx="0.22" cy="0.15" r="0.85">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0.28" />
@@ -79,7 +79,7 @@ export function PlanCover({ coverKey, accent, height = 120, label, tone }: { cov
             <rect x="112" y="86" width="96" height="3" rx="1.5" fill="#fff" opacity=".25" />
           </g>
         ) : null}
-      </svg>
+      </svg>}
     </div>
   );
 }

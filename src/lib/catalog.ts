@@ -32,13 +32,20 @@ export function publishedCourses(filters: { system?: string; grade?: string; sub
     params.push(`%${filters.q}%`, `%${filters.q}%`, `%${filters.q}%`, `%${filters.q}%`);
   }
   // أولوية الظهور: المدرس المشترك في ميزة «أولوية الظهور في البحث» بيطلع قبل غيره.
-  const prioritySql = `EXISTS (SELECT 1 FROM teacher_search_keywords k WHERE k.teacher_user_id = c.teacher_user_id AND k.status = 'active')`;
+  // الأولوية للمشترك في ميزة «أولوية الظهور في البحث» جوه خطته + كلمات معتمدة من الإدارة.
+  const prioritySql = `EXISTS (SELECT 1 FROM teacher_search_keywords k
+      JOIN teacher_subscriptions ts ON ts.teacher_user_id = k.teacher_user_id AND ts.status = 'active'
+      JOIN plans pl ON pl.id = ts.plan_id
+      WHERE k.teacher_user_id = c.teacher_user_id AND k.status = 'active' AND pl.domain_included = 1)`;
   // البحث باسم مدرس أو بكلمة بحث: المشتركين بس هما اللي يظهروا.
   if (filters.q) {
     const like = `%${filters.q}%`;
     try {
       const nameHit = get<any>(`SELECT 1 AS x FROM users u JOIN user_roles r ON r.user_id = u.id AND r.role = 'teacher' WHERE u.full_name LIKE ? LIMIT 1`, like);
-      const kwHit = get<any>(`SELECT 1 AS x FROM teacher_search_keywords k WHERE k.status = 'active' AND (k.keywords LIKE ? OR k.username LIKE ?) LIMIT 1`, like, like);
+      const kwHit = get<any>(`SELECT 1 AS x FROM teacher_search_keywords k
+        JOIN teacher_subscriptions ts ON ts.teacher_user_id = k.teacher_user_id AND ts.status = 'active'
+        JOIN plans pl ON pl.id = ts.plan_id
+        WHERE k.status = 'active' AND pl.domain_included = 1 AND (k.keywords LIKE ? OR k.username LIKE ?) LIMIT 1`, like, like);
       if (nameHit || kwHit) where.push(prioritySql);
     } catch {}
   }

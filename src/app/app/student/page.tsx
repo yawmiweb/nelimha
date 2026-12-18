@@ -197,23 +197,28 @@ export default async function StudentHome() {
         <div className="card-head">
           <h3>اكتشف كورسات ومدرسين تانيين</h3>
           <div className="row gap-8">
+            <Link href="/courses" className="btn btn-outline btn-sm">كل الكورسات</Link>
             <Link href="/teachers" className="btn btn-outline btn-sm">المدرسين</Link>
-            <Link href="/courses" className="btn btn-primary btn-sm">كل الكورسات</Link>
           </div>
         </div>
         <div className="card-body stack gap-8">
           <p className="small muted">ده حاجة برّه كورساتك — كورسات تانية تقدر تشترك فيها لو حبيت.</p>
           {discover.length === 0 ? (
             <Empty title="مفيش كورسات جديدة دلوقتي" hint="أول ما ينزل كورس جديد هتلاقيه هنا." icon={<Sparkles size={20} />} />
-          ) : discover.map((c) => (
-            <Link key={c.id} href={`/courses/${c.id}`} className="soft-panel row between gap-8 hoverable">
-              <span>
-                <span className="small strong">{c.title}</span>
-                <span className="xs muted" style={{ display: "block" }}>{c.teacher_display ?? "مدرس"}</span>
-              </span>
-              <span className="st-go" style={{ marginTop: 0 }}>اعرف أكتر</span>
-            </Link>
-          ))}
+          ) : (
+            <div className="grid-3">
+              {discover.map((c) => (
+                <Link key={c.id} href={`/courses/${c.id}`} className="cover-card">
+                  <CourseCoverBox course={c} className="cover" />
+                  <div className="cover-body">
+                    <h3 style={{ fontSize: ".9rem", lineHeight: 1.5 }}>{c.title}</h3>
+                    <div className="cover-meta"><span>{c.teacher_display ?? "مدرس"}</span></div>
+                    <span className="st-go" style={{ marginTop: 0 }}>اعرف أكتر</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </div>

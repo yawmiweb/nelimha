@@ -5,6 +5,7 @@ import { ar, fmtDate, poundsText } from "@/lib/format";
 import { FEATURE_HINTS, FEATURE_LABELS, currentStorage, freeAllowance, gbText, listStoragePlans, storagePercent, teacherDues, unitsSummary, usageByCourse } from "@/lib/storage";
 import { requestSearchPriorityAction, requestStorageAction } from "./actions";
 import { teacherKeywords } from "@/lib/search-visibility";
+import { teacherPlan } from "@/lib/plans";
 import { CHANNEL_LABELS, creditsSummary } from "@/lib/credits";
 
 function egp(cents: number) {
@@ -15,6 +16,8 @@ function egp(cents: number) {
 export default async function TeacherStorage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
   const user = await requireRoles(["teacher"], "/app/teacher/storage");
+  // أولوية الظهور ميزة داخل خطة الاشتراك — مش متاحة لأي مدرس لوحده.
+  const prioInPlan = Number((teacherPlan(user.id).plan as any)?.domain_included ?? 0) === 1;
   const plans = listStoragePlans();
   const current = currentStorage(user.id);
   const dues = teacherDues(user.id);
@@ -133,11 +136,13 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
                   <div className="stack gap-6" style={{ marginTop: 4 }}>
                     <div className="row between wrap gap-8">
                       <span className="xs muted">حالة أولوية الظهور</span>
-                      <span className={`badge ${search?.status === "active" ? "badge-success" : ""}`}>
-                        {search?.status === "active" ? "مفعّلة" : search?.status === "pending" ? "مستنية موافقة الإدارة" : search?.status === "rejected" ? "مرفوضة" : "مش مفعّلة"}
+                      <span className={`badge ${prioInPlan && search?.status === "active" ? "badge-success" : ""}`}>
+                        {!prioInPlan ? "محتاجة خطة فيها الميزة" : search?.status === "active" ? "مفعّلة" : search?.status === "pending" ? "مستنية موافقة الإدارة" : search?.status === "rejected" ? "مرفوضة" : "مش مفعّلة"}
                       </span>
                     </div>
-                    {search?.status === "active" ? (
+                    {!prioInPlan ? (
+                      <span className="xs muted">الميزة دي بتيجي مع خطط الاشتراك اللي فيها أولوية الظهور (زي الأكاديمية) — رقّي خطتك الأول وبعدين اطلب كلمات البحث.</span>
+                    ) : search?.status === "active" ? (
                       <div className="xs muted" dir="ltr">{search.username} · {search.keywords}</div>
                     ) : (
                       <form action={requestSearchPriorityAction} className="stack gap-6">

@@ -68,6 +68,7 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
             <span className="label">الحدود</span>
             <span className="small">الكورسات: {current.plan?.course_limit ? ar(current.plan.course_limit) : "بلا حد"}</span>
             <span className="small">الطلاب: {current.plan?.student_limit ? ar(current.plan.student_limit) : "بلا حد"}</span>
+            <span className="small">التخزين: {Number((current.plan as any)?.storage_gb ?? 0) > 0 ? `${ar(Number((current.plan as any)?.storage_gb))} جيجا` : "حسب الباقة"}</span>
           </div>
           <div className="soft-panel stack gap-4">
             <span className="label">الميزات المفتوحة</span>
@@ -100,11 +101,11 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
                 </div>
                 <div className="row between wrap gap-8" style={{ alignItems: "center", marginTop: 2 }}>
                   <span className="plan-chip">{p.duration_days ? (Number(p.duration_days) % 30 === 0 ? `${ar(Number(p.duration_days) / 30)} شهر` : `${ar(p.duration_days)} يوم`) : "دايم"}</span>
-                  {Number((p as any).storage_gb ?? 0) > 0 ? <span className="xs muted">{ar(Number((p as any).storage_gb))} جيجا تخزين</span> : null}
                 </div>
                 <div className="plan-limits">
                   <span>الكورسات: {p.course_limit ? ar(p.course_limit) : "بلا حد"}</span>
                   <span>الطلاب: {p.student_limit ? ar(p.student_limit) : "بلا حد"}</span>
+                  {Number((p as any).storage_gb ?? 0) > 0 ? <span>{ar(Number((p as any).storage_gb))} جيجا تخزين</span> : null}
                 </div>
                 <div className="plan-feats">
                   {FEATURES.filter((f) => p.features[f.key]).map((f) => <span key={f.key}>· {FEATURE_LABEL[f.key]}</span>)}
