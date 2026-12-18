@@ -33,9 +33,10 @@ export async function savePlanAction(formData: FormData) {
   const coverKey = String(formData.get("cover") ?? "none");
   const now = nowIso();
   let targetId = planId;
+  let wrote = 1;
   if (planId) {
-    run(`UPDATE plans SET name_ar = ?, price_cents = ?, duration_days = ?, course_limit = ?, student_limit = ?, is_active = ?, discount_pct = ?, cover_key = ?, updated_at = ? WHERE id = ?`,
-      name, Math.round(price * 100), days, courses, students, isActive, discount, coverKey, now, planId);
+    wrote = run(`UPDATE plans SET name_ar = ?, price_cents = ?, duration_days = ?, course_limit = ?, student_limit = ?, is_active = ?, discount_pct = ?, cover_key = ?, updated_at = ? WHERE id = ?`,
+      name, Math.round(price * 100), days, courses, students, isActive, discount, coverKey, now, planId).changes;
   } else {
     targetId = id("plan");
     const pos = Number(get<{ p: number }>(`SELECT COALESCE(MAX(position), 0) + 1 AS p FROM plans`)?.p ?? 1);
@@ -47,6 +48,7 @@ export async function savePlanAction(formData: FormData) {
     run(`INSERT OR REPLACE INTO plan_features (plan_id, feature_key, is_on) VALUES (?,?,?)`, targetId, f.key, on);
   }
   revalidatePath("/app/admin/plans");
+  if (planId && wrote === 0) back("مفيش تغيير اتحفظ — راجع البيانات", "error");
   back(planId ? "تم تعديل الخطة." : "تم إنشاء الخطة.");
 }
 

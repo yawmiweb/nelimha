@@ -45,11 +45,13 @@ export async function addRoleAction(formData: FormData) {
   if (!target) throw new AppError("المستخدم غير موجود", 404);
   const valid = ["student", "parent", "teacher", "teacher_team", "freelancer", "admin", "support"];
   if (!valid.includes(role)) throw new AppError("دور غير صالح", 400);
-  run(`INSERT INTO user_roles (user_id, role, scope_type, scope_id, granted_at) VALUES (?,?, 'global', NULL, ?)
-       ON CONFLICT(user_id, role, scope_type, scope_id) DO NOTHING`, userId, role, nowIso());
+  const granted = run(`INSERT INTO user_roles (user_id, role, scope_type, scope_id, granted_at) VALUES (?,?, 'global', NULL, ?)
+       ON CONFLICT(user_id, role, scope_type, scope_id) DO NOTHING`, userId, role, nowIso()).changes;
   audit(user.id, "role.grant", "user", userId, { role });
   notify(userId, "approval", "تم منحك دورًا جديدًا", `أضافت الإدارة دور «${role}» لحسابك.`, "/app");
   revalidatePath("/app/admin/users");
+  // دور موجود بالفعل = مفيش صف اتضاف؛ بنقولها بصراحة بدل «اتحفظ».
+  if (granted === 0) redirect("/app/admin/users?error=" + encodeURIComponent("الدور موجود بالفعل عند المستخدم"));
   redirect("/app/admin/users?saved=1");
 }
 

@@ -1,6 +1,7 @@
 import { FilePick } from "@/components/FilePick";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { SaveBanner } from "@/components/SaveBanner";
 import { Alert, PageHead, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
@@ -55,11 +56,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
         }
       />
       {sp.published ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم نشر التقييم. الطلاب يمكنهم الحل الآن.</Alert></div> : null}
-      {sp.saved === "0" ? (
-        <div style={{ marginBottom: 14 }}><Alert tone="warn">مفيش تغيير اتحفظ — راجع البيانات وجرّب تاني.</Alert></div>
-      ) : sp.saved ? (
-        <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ.</Alert></div>
-      ) : null}
+      <SaveBanner saved={sp.saved} />
       {sp.skipped ? (
         <div style={{ marginBottom: 14 }}>
           <Alert tone="warn">
