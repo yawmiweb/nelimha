@@ -4,6 +4,8 @@ import { Money } from "./ui";
 import { ar, discountedPrice, money, shortGrade, yearRange } from "@/lib/format";
 import { Pct } from "@/components/ui";
 import { planAllows } from "@/lib/plans";
+import { ratingSummary } from "@/lib/profile-extras";
+import { Star } from "lucide-react";
 
 const PALETTES = [
   { c1: "#5b2ee0", c2: "#9b7bff" },
@@ -64,6 +66,7 @@ export function CourseCard({ course }: { course: any }) {
   const free = course.pricing_type === "free" || Number(course.price_cents ?? 0) === 0;
   const price = discountedPrice(Number(course.price_cents ?? 0), course.discount_pct);
   const { seed, index, glyph } = courseArt(course);
+  const rating = course.teacher_user_id ? ratingSummary(String(course.teacher_user_id), String(course.id)) : { avg: 0, count: 0 };
   const cohort = yearRange(course.year_label);
 
   return (
@@ -75,6 +78,11 @@ export function CourseCard({ course }: { course: any }) {
           <CourseArt seed={seed} glyph={glyph} index={index} />
         )}
         {free ? <span className="ccard-badge">مجاني</span> : null}
+        {rating.count > 0 ? (
+          <span className="ccard-rating" aria-label={`تقييم ${Math.round(rating.avg * 10) / 10} من 5`}>
+            <Star size={11} /> {ar(Math.round(rating.avg * 10) / 10)} <span className="ccard-rating-c">({ar(rating.count)})</span>
+          </span>
+        ) : null}
       </div>
       <div className="ccard-body">
         <div className="ccard-top">

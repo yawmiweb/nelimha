@@ -3173,3 +3173,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   .crs-cover-cap { padding: 10px 12px 16px; }
   .crs-cover-title { font-size: .95rem; }
 }
+/* v48 — متوسط تقييم المدرس على كارت الكورس */
+.ccard-rating { position: absolute; top: 8px; inset-inline-start: 8px; display: inline-flex; align-items: center; gap: 3px; background: rgba(20,12,40,.55); color: #fff; font-size: .66rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; backdrop-filter: blur(3px); }
+.ccard-rating-c { opacity: .8; font-weight: 700; }
