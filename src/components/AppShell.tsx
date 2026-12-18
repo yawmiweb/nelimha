@@ -120,7 +120,6 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { href: "/app/admin/usage", label: "إحصائيات الاستهلاك", icon: "stats" },
         { href: "/app/admin/dues", label: "مستحقات المنصة", icon: "wallet" },
         { href: "/app/admin/finance", label: "أرباح المنصة", icon: "payments" },
-        { href: "/app/admin/search-priority", label: "أولوية الظهور في البحث", icon: "search" },
           { href: "/app/admin/whatsapp", label: "واتساب المنصة", icon: "tickets" },
           { href: "/app/admin/whatsapp/send", label: "حملة إرسال", icon: "tickets" },
         { href: "/app/admin/events", label: "مناسبات الإدارة", icon: "clipboard" },

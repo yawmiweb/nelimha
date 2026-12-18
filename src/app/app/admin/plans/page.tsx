@@ -5,8 +5,9 @@ import { StyledSelect } from "@/components/StyledSelect";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { listPlans, listPlanRequests, planHistory, seedPlans } from "@/lib/plans";
+import { listKeywordRows } from "@/lib/search-visibility";
 import { ar, countN, poundsText } from "@/lib/format";
-import { grantPlanAction, rejectPlanRequestAction, removePlanAction } from "./actions";
+import { grantPlanAction, rejectPlanRequestAction, removePlanAction, searchPriorityAction } from "./actions";
 
 function egp(cents: number) {
   const pounds = Math.round(cents / 100);
@@ -38,6 +39,7 @@ export default async function AdminPlansPage({ searchParams }: { searchParams: P
   seedPlans();
   const plans = listPlans(true).filter((p: any) => p.plan_kind === "teacher");
   const requests = listPlanRequests("open");
+  const priorityRows = listKeywordRows().filter((r: any) => r.status === "pending");
   const teachers = all<any>(
     `SELECT u.id, u.full_name, u.phone,
             (SELECT s.plan_id FROM teacher_subscriptions s WHERE s.teacher_user_id = u.id AND s.status = 'active' ORDER BY s.created_at DESC LIMIT 1) AS plan_id,
@@ -123,6 +125,31 @@ export default async function AdminPlansPage({ searchParams }: { searchParams: P
       </section>
 
       <section className="card" style={{ marginBottom: 18 }}>
+        <div className="card-head"><h3>طلبات أولوية الظهور في البحث</h3><span className="badge">{ar(priorityRows.length)}</span></div>
+        <div className="card-body stack gap-12">
+          {priorityRows.length === 0 ? <p className="small muted">مفيش طلبات مستنية.</p> : null}
+          {priorityRows.map((r: any) => (
+            <form key={r.teacher_user_id} action={searchPriorityAction} className="soft-panel stack gap-8">
+              <input type="hidden" name="teacherId" value={r.teacher_user_id} />
+              <span className="small strong">{r.full_name}</span>
+              <div className="grid-2">
+                <label className="field"><span className="label">اسم المستخدم (إنجليزي)</span>
+                  <input className="input" name="username" defaultValue={r.username ?? ""} dir="ltr" placeholder="ahmed-math" />
+                </label>
+                <label className="field"><span className="label">كلمات البحث (عربي، مفصولة بفاصلة)</span>
+                  <input className="input" name="keywords" defaultValue={r.keywords ?? ""} placeholder="محمود الشريف، تفاضل" />
+                </label>
+              </div>
+              <div className="row gap-8 wrap">
+                <button className="btn btn-primary btn-sm" type="submit" name="decision" value="active">اعتماد وتفعيل</button>
+                <button className="btn btn-outline btn-sm" type="submit" name="decision" value="rejected">رفض</button>
+              </div>
+            </form>
+          ))}
+        </div>
+      </section>
+
+      <section className="card" style={{ marginBottom: 18 }}>
         <div className="card-head"><h3>منح خطة لمدرس</h3></div>
         <div className="card-body stack gap-12">
           <form action={grantPlanAction} className="grid-2">
@@ -137,10 +164,11 @@ export default async function AdminPlansPage({ searchParams }: { searchParams: P
               </StyledSelect>
             </label>
             <label className="field"><span className="label">مدة المنحة (استثناء)</span>
-              <StyledSelect className="select" name="days" defaultValue="30">
+              <StyledSelect className="select" name="days" defaultValue="">
+                <option value="">مدة الخطة نفسها</option>
                 {GRANT_DURATIONS.map((d) => <option key={d.v} value={d.v}>{d.label}</option>)}
               </StyledSelect>
-              <span className="xs muted">لو سبتها فاضية بتاخد مدة الخطة نفسها.</span>
+              <span className="xs muted">اختار مدة استثنائية بس لو عايز تختلف عن مدة الخطة.</span>
             </label>
             <div className="row" style={{ gridColumn: "1 / -1" }}>
               <SubmitButton className="btn btn-primary">امنح الخطة</SubmitButton>

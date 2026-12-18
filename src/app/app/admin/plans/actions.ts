@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { requireRoles } from "@/lib/access";
 import { id, nowIso, run, get } from "@/lib/db";
 import { FEATURES, getPlan, grantPlan, removePlan } from "@/lib/plans";
+import { decideKeywords } from "@/lib/search-visibility";
+import { audit, notify } from "@/lib/system";
 
 function back(msg: string, kind: "saved" | "error" = "saved"): never {
   redirect(`/app/admin/plans?${kind}=${encodeURIComponent(msg)}`);
@@ -81,7 +83,9 @@ export async function grantPlanAction(formData: FormData) {
   const planId = String(formData.get("planId") ?? "").trim();
   if (!teacherUserId || !planId) back("اختار المدرس والخطة", "error");
   const daysRaw = String(formData.get("days") ?? "").trim();
-  const days = daysRaw === "forever" ? null : num(daysRaw);
+  // فاضي = مدة الخطة نفسها (مش استثناء)
+  const planDays = get<{ d: number | null }>(`SELECT duration_days AS d FROM plans WHERE id = ?`, planId)?.d ?? null;
+  const days = daysRaw === "" ? planDays : daysRaw === "forever" ? null : num(daysRaw);
   grantPlan({ teacherUserId, planId, durationDays: days, grantedBy: user.id });
   const requestId = String(formData.get("requestId") ?? "").trim();
   if (requestId) {
@@ -107,4 +111,23 @@ export async function rejectPlanRequestAction(formData: FormData) {
   run(`UPDATE plan_requests SET status = 'rejected', handled_by = ?, handled_at = ? WHERE id = ?`, user.id, nowIso(), requestId);
   revalidatePath("/app/admin/plans");
   back("تم رفض الطلب.");
+}
+
+/** اعتماد أولوية الظهور — من نفس صفحة الخطط، مفيش صفحة منفصلة. */
+export async function searchPriorityAction(formData: FormData) {
+  const user = await requireRoles(["admin"], "/app/admin/plans");
+  const teacherId = String(formData.get("teacherId") ?? "");
+  const decision = String(formData.get("decision") ?? "active") === "rejected" ? "rejected" : "active";
+  const keywords = String(formData.get("keywords") ?? "");
+  const note = String(formData.get("note") ?? "");
+  const res = decideKeywords(teacherId, decision, user.id, keywords, note);
+  if (!res.ok) back(res.error, "error");
+  audit(user.id, decision === "active" ? "search_priority.approve" : "search_priority.reject", "user", teacherId, { keywords });
+  notify(teacherId, "approval",
+    decision === "active" ? "أولوية الظهور اتفعّلت" : "طلب أولوية الظهور اترفض",
+    decision === "active" ? `كلماتك: ${keywords}` : note || "تواصل مع الدعم للتفاصيل",
+    "/app/teacher/storage");
+  revalidatePath("/app/teacher/storage");
+  revalidatePath("/courses");
+  back("اتحفظ.");
 }

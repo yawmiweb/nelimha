@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Alert, PageHead, Price } from "@/components/ui";
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -21,15 +22,18 @@ export default async function AdminFinance({ searchParams }: { searchParams: Pro
       {sp.error ? <Alert tone="warn">{sp.error}</Alert> : null}
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
-        <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
+        <div className="form-grid" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
           <div className="soft-panel"><div className="xs muted">إيراد المنصة</div><div className="strong"><Price cents={f.revenue} /></div></div>
           <div className="soft-panel"><div className="xs muted">التكلفة</div><div className="strong"><Price cents={f.cost} /></div></div>
           <div className="soft-panel"><div className="xs muted">الربح</div><div className="strong"><Price cents={f.profit} /></div></div>
-          <div className="soft-panel"><div className="xs muted">مستحق لسه ماتحصلش</div><div className="strong"><Price cents={f.unpaidTotal} /></div><div className="xs muted">من إجمالي <Price cents={f.revenue} />{f.unpaidTotal >= f.revenue ? " — يعني لسه ماتحصلش أي حاجة" : ""}</div></div>
         </div>
         <p className="xs muted" style={{ marginTop: 8 }}>
-          الربح = إيراد المنصة (عمولات + اشتراكات) − التكلفة (تكلفة الخطط + تكلفة وحدات الرسايل المستهلكة). المستحق اللي لسه ماتحصلش جزء من الإيراد ومش متحصل نقدًا.
+          الربح = إيراد المنصة (عمولات + اشتراكات) − التكلفة (تكلفة الخطط + تكلفة وحدات الرسايل المستهلكة).
         </p>
+        <div className="row between wrap gap-8" style={{ marginTop: 10 }}>
+          <span className="small">مستحق لسه ماتحصلش: <span className="strong"><Price cents={f.unpaidTotal} /></span></span>
+          <Link className="btn btn-outline btn-sm" href="/app/admin/dues">تابع المستحقات</Link>
+        </div>
       </div>
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>

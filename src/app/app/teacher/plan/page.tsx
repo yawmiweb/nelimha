@@ -80,12 +80,12 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
       <h3 style={{ fontSize: "1rem", marginBottom: 10 }}>خطط تانية</h3>
       <p className="small muted" style={{ marginBottom: 12 }}>اختار الخطة اللي تناسبك وابعت طلب — الإدارة هي اللي بتفعّلها، ومفيش دفع أونلاين.</p>
       <div className="grid-2 plan-grid-compact">
-        {plans.map((p) => {
+        {[...plans].sort((a, b) => a.price_cents - b.price_cents).map((p, idx) => {
           const isCurrent = current.plan?.id === p.id && current.source === "granted";
           const price = planPrice(p);
           return (
             <section key={p.id} className="plan-card">
-              <PlanCover coverKey={p.cover_key} label={p.name_ar} height={64} />
+              <PlanCover coverKey={p.cover_key} label={p.name_ar} tone={idx} height={64} />
               <div className="plan-body">
                 <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
                   <span className="plan-chip">{p.duration_days ? (Number(p.duration_days) % 30 === 0 ? `${ar(Number(p.duration_days) / 30)} شهر` : `${ar(p.duration_days)} يوم`) : "دايم"}</span>

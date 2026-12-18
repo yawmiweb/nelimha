@@ -17,11 +17,12 @@ const ACCENT_BY_KEY: Record<string, string> = {
   none: "#8b8a96",     // المجانية: محايد صريح
 };
 
-const AUTO_COLORS = ["#6d5bd0", "#2f9e8f", "#c2703a", "#3b7dd8", "#b0468f", "#4b8f3a", "#a45b12", "#5a5f8c", "#0f7b8a", "#8a4b2f"];
+// تدرّج واحد مرتب من الأفتح للأغلى — نفس اللون لكل خطة في كل الصفحات.
+const AUTO_COLORS = ["#8f7ce0", "#8673da", "#7d6ad4", "#7461ce", "#6b58c7", "#624fc0", "#5946b8", "#503db0", "#4734a7", "#3f2b9d"];
 
-export function PlanCover({ coverKey, accent, height = 120, label }: { coverKey?: string | null; accent?: string; height?: number; label?: string }) {
+export function PlanCover({ coverKey, accent, height = 120, label, tone }: { coverKey?: string | null; accent?: string; height?: number; label?: string; tone?: number }) {
   const key = coverKey ?? "none";
-  const autoColor = label ? AUTO_COLORS[Math.abs([...label].reduce((a, c) => a + c.charCodeAt(0), 0)) % AUTO_COLORS.length] : undefined;
+  const autoColor = label ? AUTO_COLORS[Math.min(AUTO_COLORS.length - 1, Math.max(0, tone ?? 0))] : undefined;
   const color = accent ?? (key !== "none" ? ACCENT_BY_KEY[key] : autoColor) ?? "#8b8a96";
   const bg = `linear-gradient(112deg, ${color} 0%, ${color}d9 60%, ${color}b3 100%)`;
   return (

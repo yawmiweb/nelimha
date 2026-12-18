@@ -2242,6 +2242,11 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 .pref-row:focus-within { border-color: var(--primary); }
 .pref-row:has(input[type="radio"]:checked) { background: var(--primary-soft); border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
 .pref-row:has(input[type="radio"]:checked) > span:first-child { color: var(--ink); font-weight: 600; }
+input.switch { appearance: none; -webkit-appearance: none; margin: 0; width: 42px; height: 24px; flex: 0 0 42px; border-radius: 999px; border: 0; background: #E2DAF1; position: relative; cursor: pointer; transition: background var(--dur-1) linear; }
+input.switch::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px rgba(20,10,40,.18); transition: inset-inline-start var(--dur-1) var(--ease-out); }
+input.switch:checked { background: var(--primary); border: 0; }
+input.switch:checked::after { inset-inline-start: 21px; }
+input.switch:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .pref-row input.switch { appearance: none; -webkit-appearance: none; margin: 0; width: 42px; height: 24px; flex: 0 0 42px; border-radius: 999px; border: 0; background: #E2DAF1; position: relative; cursor: pointer; transition: background var(--dur-1) linear; }
 .pref-row input.switch::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px rgba(20,10,40,.18); transition: inset-inline-start var(--dur-1) var(--ease-out); }
 .pref-row input.switch:checked { background: var(--primary); border: 0; }

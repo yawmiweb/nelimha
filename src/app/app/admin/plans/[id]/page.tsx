@@ -85,7 +85,7 @@ export default async function AdminPlanEditPage({
             </label>
             <label className="field"><span className="label">الحالة</span>
               <span className="row gap-8" style={{ alignItems: "center" }}>
-                <input type="checkbox" name="active" defaultChecked={Number(plan.is_active) === 1} />
+                <input className="switch" type="checkbox" name="active" defaultChecked={Number(plan.is_active) === 1} />
                 <span className="small muted">ظاهرة للطلاب — شيل العلامة تبقى مخفية</span>
               </span>
             </label>
@@ -98,9 +98,9 @@ export default async function AdminPlanEditPage({
 
           <div className="soft-panel stack gap-8">
             <label className="row gap-8" style={{ alignItems: "flex-start" }}>
-              <input type="checkbox" name="searchPriority" defaultChecked={Number((plan as any).domain_included ?? 0) === 1} />
+              <input className="switch" type="checkbox" name="searchPriority" defaultChecked={Number((plan as any).domain_included ?? 0) === 1} />
               <span className="small"><span className="strong">أولوية الظهور في البحث</span><br />
-                <span className="xs muted">اسم المدرس بيطلع فوق في البحث، والشرح ده بيظهر جوه تفاصيل الخطة نفسها مش في صفحة لوحدها.</span></span>
+                <span className="xs muted">لما تشغّلها، اسم المدرس بيطلع فوق نتايج البحث عن الكورسات والمدرسين، فالطالب اللي بيدوّر يلاقيه الأول.</span></span>
             </label>
           </div>
 
@@ -110,7 +110,7 @@ export default async function AdminPlanEditPage({
               {FEATURES.map((f) => (
                 <label key={f.key} className="field">
                   <span className="row gap-8" style={{ alignItems: "center" }}>
-                    <input type="checkbox" name={`feat_${f.key}`} defaultChecked={plan.features?.[f.key] === true} />
+                    <input className="switch" type="checkbox" name={`feat_${f.key}`} defaultChecked={plan.features?.[f.key] === true} />
                     <span className="small strong">{f.label}</span>
                   </span>
                   <span className="xs muted">{f.hint}</span>
