@@ -92,7 +92,7 @@ function ensureColumns() {
   addColumn("teacher_charges", "warned_at", "TEXT");
   addColumn("teacher_charges", "blocked_at", "TEXT");
   addColumn("teacher_charges", "block_until", "TEXT");
-  // مصروفات المنصة الفعلية: بند لكل فاتورة/دفعة (استضافة، رسايل، أي حاجة) بتاريخ.
+  // مصروفات المنصة الفعلية: بند لكل فاتورة/دفعة (استضافة، رسائل، أي حاجة) بتاريخ.
   try { runSql(`CREATE TABLE IF NOT EXISTS platform_expenses (
       id TEXT PRIMARY KEY, label TEXT NOT NULL, amount_cents INTEGER NOT NULL DEFAULT 0,
       provider_key TEXT, spent_at TEXT NOT NULL, note TEXT, created_by TEXT, created_at TEXT NOT NULL)`); } catch {}
@@ -109,7 +109,7 @@ function ensureColumns() {
   addColumn("provider_price_checks", "price_value", "TEXT");
   addColumn("provider_price_checks", "currency", "TEXT");
   addColumn("provider_price_checks", "unit_text", "TEXT");
-  // أرصدة الرسايل: دفعة رصيد لكل اشتراك، لها تاريخ انتهاء، والباقي بيتصفّر عند التجديد.
+  // أرصدة الرسائل: دفعة رصيد لكل اشتراك، لها تاريخ انتهاء، والباقي بيتصفّر عند التجديد.
   try { runSql(`CREATE TABLE IF NOT EXISTS message_credits (
       id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, plan_id TEXT,
       channel TEXT NOT NULL DEFAULT 'whatsapp', units_total INTEGER NOT NULL DEFAULT 0,
@@ -125,7 +125,7 @@ function ensureColumns() {
       id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, kind TEXT NOT NULL,
       period_key TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE (teacher_user_id, kind, period_key))`); } catch {}
 
-  // اشتراك التخزين: خصائص الخطة (مساحة، مدة، أولوية ظهور في البحث، اسم، رسايل واتساب) — كلها من لوحة الإدارة
+  // اشتراك التخزين: خصائص الخطة (مساحة، مدة، أولوية ظهور في البحث، اسم، رسائل واتساب) — كلها من لوحة الإدارة
   addColumn("plans", "storage_gb", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "months", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "domain_included", "INTEGER NOT NULL DEFAULT 0");
@@ -139,7 +139,7 @@ function ensureColumns() {
   addColumn("plans", "feature_key", "TEXT");
   addColumn("plans", "icon_key", "TEXT");
   addColumn("plans", "color_key", "TEXT");
-  // ميزات الرسايل: تكلفة الوحدة + هامش الوحدة + عدد الوحدات + صلاحية الرصيد
+  // ميزات الرسائل: تكلفة الوحدة + هامش الوحدة + عدد الوحدات + صلاحية الرصيد
   addColumn("plans", "unit_cost_cents", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "unit_margin_cents", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "units_included", "INTEGER NOT NULL DEFAULT 0");

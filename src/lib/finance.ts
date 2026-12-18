@@ -5,11 +5,11 @@
  *  - إيراد المبيعات = طلبات الاشتراك المؤكدة على كورساته (subscription_orders).
  *  - عمولة المنصة = بنود teacher_charges من نوع commission (بتتسجل وقت كل بيعة).
  *  - صافي بعد العمولة = الإيراد − العمولة.
- *  - مصروفات على المدرس = بنود teacher_charges من نوع storage (اشتراكات التخزين وباقات الرسايل).
+ *  - مصروفات على المدرس = بنود teacher_charges من نوع storage (اشتراكات التخزين وباقات الرسائل).
  *  - الصافي = صافي بعد العمولة − المصروفات.
  *
  * أرباح المنصة:
- *  - إيراد المنصة = العمولات + اشتراكات التخزين/الرسايل (نفس البنود، من ناحية المنصة).
+ *  - إيراد المنصة = العمولات + اشتراكات التخزين/الرسائل (نفس البنود، من ناحية المنصة).
  *  - تكلفة المنصة = تكلفة كل اشتراك معتمد (plans.cost_cents) + تكلفة الوحدات المستهلكة.
  *  - الربح = الإيراد − التكلفة.
  */
@@ -46,7 +46,7 @@ export function teacherFinance(teacherUserId: string) {
     lines: [
       { label: "إيراد المبيعات المؤكدة", amount: revenue, why: `${countN(confirmed.length, "order")} متأكد على كورساتك` },
       { label: "عمولة المنصة على المبيعات", amount: -commission, why: `${countN(commissionRows.length, "charge")} عمولة اتسجلت وقت البيع` },
-      { label: "اشتراكاتك وباقاتك", amount: -expenses, why: `${countN(expenseRows.length, "charge")} اشتراك تخزين أو باقة رسايل` },
+      { label: "اشتراكاتك وباقاتك", amount: -expenses, why: `${countN(expenseRows.length, "charge")} اشتراك تخزين أو باقة رسائل` },
     ],
     commissionRows, expenseRows, orders,
   };
@@ -58,7 +58,7 @@ export function platformFinance() {
   const subscriptions = sum(charges.filter((c) => c.kind !== "commission"));
   const revenue = commission + subscriptions;
 
-  // التكلفة: تكلفة الخطة لكل اشتراك معتمد + تكلفة الوحدات المستهلكة من أرصدة الرسايل.
+  // التكلفة: تكلفة الخطة لكل اشتراك معتمد + تكلفة الوحدات المستهلكة من أرصدة الرسائل.
   const subs = all<any>(
     `SELECT ts.id, ts.plan_id, p.name_ar, p.cost_cents, p.unit_cost_cents, p.units_included
        FROM teacher_storage ts LEFT JOIN plans p ON p.id = ts.plan_id`);
@@ -81,7 +81,7 @@ export function platformFinance() {
       { label: "عمولات المنصة", amount: commission, why: `${countN(charges.filter((c) => c.kind === "commission").length, "charge")} عمولة` },
       { label: "اشتراكات وباقات كل المدرسين", amount: subscriptions, why: `${countN(charges.filter((c) => c.kind !== "commission").length, "charge")} اشتراك على مستوى المنصة` },
       { label: "تكلفة الخطط المشتراة", amount: -planCost, why: `${countN(subs.length, "subscription")} معتمد، بتكلفة الخطة المحفوظة` },
-      { label: "تكلفة وحدات الرسايل المستهلكة", amount: -unitsCost, why: `${countN(credits.length, "order")} رصيد، بالوحدات المستخدمة` },
+      { label: "تكلفة وحدات الرسائل المستهلكة", amount: -unitsCost, why: `${countN(credits.length, "order")} رصيد، بالوحدات المستخدمة` },
       { label: "مصروفات مسجّلة من الفواتير", amount: -manualCost, why: manualExpenses.length ? `${countN(manualExpenses.length, "charge")} مصروف اتسجل بتاريخه` : "مفيش مصروفات مسجلة لسه" },
     ],
   };

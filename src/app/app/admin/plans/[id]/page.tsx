@@ -75,7 +75,7 @@ export default async function AdminPlanEditPage({
             <label className="field"><span className="label">مساحة التخزين (جيجا)</span>
               <ArabicNumberInput name="storage" defaultValue={(plan as any).storage_gb ?? ""} />
             </label>
-            <label className="field"><span className="label">رسايل واتساب</span>
+            <label className="field"><span className="label">رسائل واتساب</span>
               <ArabicNumberInput name="waMessages" defaultValue={(plan as any).whatsapp_messages ?? ""} />
             </label>
             <label className="field"><span className="label">كوفر الخطة</span>

@@ -20,7 +20,7 @@ export default async function TeacherWhatsApp({ searchParams }: { searchParams: 
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="warn">{sp.error}</Alert></div> : null}
       <header className="page-head">
         <h1>واتساب</h1>
-        <p className="small muted">رسايل المتابعة لطلابك: تكتبها مرة، وتربطها بميعاد، وتخرج من واتسابك بضغطة.</p>
+        <p className="small muted">رسائل المتابعة لطلابك: تكتبها مرة، وتربطها بميعاد، وتخرج من واتسابك بضغطة.</p>
       </header>
       <WhatsAppStudio
         kind="teacher"

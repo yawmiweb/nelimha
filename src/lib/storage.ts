@@ -59,15 +59,15 @@ export const FEATURE_HINTS: Record<string, string> = {
   domain: "اسم مستخدم إنجليزي وكلمات عربي تخليك تظهر الأول في البحث، وتوصل لك بالاسم لوحده.",
   name: "بيتحفظ اسمك وكلماتك اللي طلبتها، وتقدر تعدّلها وقت ما تحب من صفحة مساحة التخزين.",
   theme: "سمات تصميم إضافية لصفحة كورسك",
-  whatsapp: "رسايل واتساب لطلابك من المنصة",
-  sms: "رسايل SMS بتوصل للطالب حتى من غير إنترنت أو واتساب.",
+  whatsapp: "رسائل واتساب لطلابك من المنصة",
+  sms: "رسائل SMS بتوصل للطالب حتى من غير إنترنت أو واتساب.",
 };
 export const FEATURE_LABELS: Record<string, string> = {
   verify: "توثيق الحساب", domain: "أولوية الظهور في البحث", name: "اسم مخصص يظهر في البحث",
-  theme: "سمات التصميم", whatsapp: "باقة رسايل واتساب", sms: "باقة رسايل SMS",
+  theme: "سمات التصميم", whatsapp: "باقة رسائل واتساب", sms: "باقة رسائل SMS",
 };
 
-/** وصف عربي مختصر لأي ميزة رسايل (واتساب أو SMS): الوحدات وصلاحيتها. */
+/** وصف عربي مختصر لأي ميزة رسائل (واتساب أو SMS): الوحدات وصلاحيتها. */
 export function unitsSummary(plan: { units_included?: number; validity_days?: number }) {
   const units = Number(plan.units_included ?? 0);
   const days = Number(plan.validity_days ?? 0);
@@ -126,7 +126,7 @@ export function currentStorage(teacherUserId: string): CurrentStorage {
   } catch { return null; }
 }
 
-/** إعدادات المنصة: المساحة المجانية للمدرس الجديد ورسايل الواتساب المجانية. */
+/** إعدادات المنصة: المساحة المجانية للمدرس الجديد ورسائل الواتساب المجانية. */
 export function settingNumber(key: string, fallback = 0): number {
   try {
     const row = get<any>(`SELECT value FROM app_settings WHERE key = ?`, key);
@@ -262,7 +262,7 @@ export function approveStorage(requestId: string, adminId: string, note = "") {
   run(`INSERT INTO teacher_charges (id, teacher_user_id, kind, title, amount_cents, status, ref_id, note, created_at)
        VALUES (?,?,'storage',?,?,'unpaid',?,?,?)`,
     id("tchg"), req.teacher_user_id, `اشتراك تخزين — ${plan.name_ar}`, plan.price_cents ?? 0, requestId, null, nowIso());
-  // ميزة رسايل (واتساب/SMS): كل اشتراك بيمنح دفعة رصيد جديدة، والباقي القديم بيتصفّر.
+  // ميزة رسائل (واتساب/SMS): كل اشتراك بيمنح دفعة رصيد جديدة، والباقي القديم بيتصفّر.
   const channel = channelForFeature(plan.feature_key);
   const units = Number(plan.units_included ?? plan.whatsapp_messages ?? 0);
   if (channel && units > 0) {

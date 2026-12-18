@@ -134,7 +134,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
               <div style={{ minWidth: 0 }}>
                 <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
                   <span className="badge">{p.plan_kind === "feature" ? "ميزة إضافية" : "خطة تشغيل"}</span>
-                  <span className="strong">{(p.name_ar ?? "").replace(/رسايل/g, "رسائل")}</span>
+                  <span className="strong">{(p.name_ar ?? "")}</span>
                   {p.is_active ? null : <span className="badge">موقوفة</span>}
                 </div>
                 <div className="xs muted spec-line" style={{ marginTop: 4 }}>
@@ -207,7 +207,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
             </div>
           </div>
           <details>
-            <summary className="small" style={{ cursor: "pointer" }}>مميزات إضافية (اختياري) — رسايل، أولوية بحث، اسم مستخدم</summary>
+            <summary className="small" style={{ cursor: "pointer" }}>مميزات إضافية (اختياري) — رسائل، أولوية بحث، اسم مستخدم</summary>
             <div className="stack gap-12" style={{ marginTop: 10 }}>
               <div className="form-grid" style={{ gridTemplateColumns: "repeat(5, minmax(0,1fr))" }}>
                 <label className="field"><span className="label">الميزة</span>
@@ -216,10 +216,10 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                     {FEATURE_KEYS.map((k) => <option key={k} value={k}>{FEATURE_LABELS[k]}</option>)}
                   </select>
                 </label>
-                <label className="field"><span className="label">رسايل واتساب</span><ArabicNumberInput name="messages" /></label>
+                <label className="field"><span className="label">رسائل واتساب</span><ArabicNumberInput name="messages" /></label>
                 <label className="field"><span className="label">تكلفة الرسالة (ج.م)</span><ArabicNumberInput name="unitCost" /></label>
                 <label className="field"><span className="label">هامش الرسالة (ج.م)</span><ArabicNumberInput name="unitMargin" /></label>
-                <label className="field"><span className="label">عدد الرسايل</span><ArabicNumberInput name="units" /></label>
+                <label className="field"><span className="label">عدد الرسائل</span><ArabicNumberInput name="units" /></label>
               </div>
               <div className="row gap-12 wrap" style={{ alignItems: "center" }}>
                 <label className="field" style={{ maxWidth: 180 }}><span className="label">صلاحية الرصيد (أيام)</span><ArabicNumberInput name="validityDays" /></label>
@@ -334,7 +334,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
           {teachers.length === 0 ? <p className="small muted">مفيش مدرسين.</p> : teachers.map((t: any) => (
             <div key={t.id} className="teacher-row" style={{ padding: "10px 12px" }}>
               <span className="small strong">{t.full_name}</span>
-              <span className="small">{(t.plan_name ?? t.pending_plan_name ?? chargePlanName(t) ?? "مفيش خطة").replace(/رسايل/g, "رسائل")}</span>
+              <span className="small">{(t.plan_name ?? t.pending_plan_name ?? chargePlanName(t) ?? "مفيش خطة")}</span>
               <span className="small nowrap">
                 {Number(t.used_bytes ?? 0) > 0 ? gbText(Number(t.used_bytes ?? 0)) : "مفيش ملفات"}
                 {t.quota_bytes ? ` من ${gbText(Number(t.quota_bytes))}` : ""}
@@ -351,7 +351,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                 {Number(t.due_cents ?? 0) > 0 ? (
                   (chargesByTeacher.get(String(t.id)) ?? []).map((c: any, i: number) => (
                     <span key={i} style={{ textAlign: "start" }}>
-                      <span style={{ display: "block" }}>{(c.title ?? "بند مستحق").replace(/رسايل/g, "رسائل")}</span>
+                      <span style={{ display: "block" }}>{(c.title ?? "بند مستحق")}</span>
                       <span className="xs muted" style={{ display: "block" }}>{egp(Number(c.amount_cents ?? 0))} · من {c.due_at ? fmtDate(c.due_at) : "—"}</span>
                     </span>
                   ))

@@ -38,7 +38,7 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
           <span className="strong">اشتراكك الحالي</span>
-          {current ? <span className="badge badge-success">{(current.plan_name ?? "خطة مخصصة").replace(/رسايل/g, "رسائل")}</span> : <span className="badge">مفيش اشتراك</span>}
+          {current ? <span className="badge badge-success">{(current.plan_name ?? "خطة مخصصة")}</span> : <span className="badge">مفيش اشتراك</span>}
           {current?.ends_at ? <span className="xs muted">بينتهي {fmtDate(current.ends_at)}</span> : null}
         </div>
         {current ? (
@@ -46,7 +46,7 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
             <div className="form-grid" style={{ marginTop: 12, gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
               <div className="soft-panel"><div className="xs muted">المستخدم</div><div className="strong">{gbText(usedNow)}</div></div>
               <div className="soft-panel"><div className="xs muted">المتاح</div><div className="strong">{gbText(current.quota_bytes)}</div></div>
-              <div className="soft-panel"><div className="xs muted">الباقة</div><div className="strong">{(current.plan_name ?? "خطة مخصصة").replace(/رسايل/g, "رسائل")}</div></div>
+              <div className="soft-panel"><div className="xs muted">الباقة</div><div className="strong">{(current.plan_name ?? "خطة مخصصة")}</div></div>
             </div>
             {extraBytes > 0 ? (
               <div className="xs muted" style={{ marginTop: 8 }}>منها {gbText(extraBytes)} ملفات مش جوه كورس (رفع مباشر على حسابك) — والباقي موزّع على الكورسات تحت.</div>
@@ -74,7 +74,7 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
             <p className="small" style={{ margin: 0 }}>مستحق للمنصة: <span className="strong">{egp(Number(dues.due))}</span></p>
             {dues.items.map((c: any) => (
               <p key={c.id} className="xs muted" style={{ margin: 0 }}>
-                — {String(c.title ?? "").replace(/رسايل/g, "رسائل")} · {egp(Number(c.amount_cents))} · مستحق من {fmtDate(c.due_at ?? c.created_at)}
+                — {String(c.title ?? "")} · {egp(Number(c.amount_cents))} · مستحق من {fmtDate(c.due_at ?? c.created_at)}
               </p>
             ))}
           </div>
@@ -104,7 +104,7 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
         ) : plans.filter((p) => p.plan_kind === "storage").map((p) => (
           <div key={p.id} className="card card-pad" style={{ display: "flex", flexDirection: "column", gap: 10, height: "100%" }}>
             <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
-              <span className="strong">{(p.name_ar ?? "").replace(/رسايل/g, "رسائل")}</span>
+              <span className="strong">{(p.name_ar ?? "")}</span>
               <span className="badge badge-brand">{egp(p.price_cents)}</span>
             </div>
             <ul className="small" style={{ margin: 0, paddingInlineStart: 18, lineHeight: 1.9 }}>
@@ -129,7 +129,7 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
             {plans.filter((p) => p.plan_kind === "feature").map((p) => (
               <div key={p.id} className="card card-pad" style={{ display: "flex", flexDirection: "column", gap: 8, height: "100%" }}>
                 <div className="row between wrap gap-8">
-                  <span className="strong">{(p.name_ar ?? "").replace(/رسايل/g, "رسائل")}</span>
+                  <span className="strong">{(p.name_ar ?? "")}</span>
                   <span className="badge badge-brand">{egp(p.price_cents)}</span>
                 </div>
                 <span className="xs muted">{FEATURE_HINTS[p.feature_key ?? ""] ?? "ميزة إضافية على حسابك"}</span>

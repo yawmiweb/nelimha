@@ -5,7 +5,7 @@ import { requireRoles } from "@/lib/access";
 import { id, nowIso, run } from "@/lib/db";
 import { audit } from "@/lib/system";
 
-/** تسجيل مصروف فعلي للمنصة (فاتورة استضافة/رسايل…) — بيدخل في حساب الربح. */
+/** تسجيل مصروف فعلي للمنصة (فاتورة استضافة/رسائل…) — بيدخل في حساب الربح. */
 export async function addExpenseAction(formData: FormData) {
   const user = await requireRoles(["admin"], "/app/admin/finance");
   const label = String(formData.get("label") ?? "").trim();

@@ -105,12 +105,12 @@ export function WhatsAppStudio({
         </div>
         <div className="card-body">
           <p className="small muted">
-            دي الرسايل اللي مستحقة النهاردة من أتمتتك. اللي عنده واتساب بياخدها بضغطة منك، واللي مش موافق
+            دي الرسائل اللي مستحقة النهاردة من أتمتتك. اللي عنده واتساب بياخدها بضغطة منك، واللي مش موافق
             على واتساب أو الرسائل موقوفة بياخدها إشعار جوه التطبيق بدل ما تضيع.
-            {queueInfo.quiet ? " دلوقتي وقت هادي (9 مساءً لـ 8 صباحًا)، فالرسايل بتتجهز وتستنى الصبح." : ""}
+            {queueInfo.quiet ? " دلوقتي وقت هادي (9 مساءً لـ 8 صباحًا)، فالرسائل بتتجهز وتستنى الصبح." : ""}
           </p>
           <div className="wa-list">
-            {queue.length === 0 ? <p className="small muted">مفيش رسايل مستحقة دلوقتي.</p> : null}
+            {queue.length === 0 ? <p className="small muted">مفيش رسائل مستحقة دلوقتي.</p> : null}
             {queue.map((q) => (
               <div key={q.key} className={`wa-row ${q.paced ? "is-paused" : ""}`}>
                 <span className="wa-row-text">
@@ -219,9 +219,9 @@ export function WhatsAppStudio({
       </div>
 
       <section className="card">
-        <div className="card-head"><h2>رسايلك</h2><span className="xs muted">{countN(templates.length, "message")}</span></div>
+        <div className="card-head"><h2>رسائلك</h2><span className="xs muted">{countN(templates.length, "message")}</span></div>
         <div className="card-body wa-list">
-          {templates.length === 0 ? <p className="small muted">مفيش رسايل محفوظة. احفظ الرسالة اللي فوق وتبقى جاهزة للأتمتة.</p> : null}
+          {templates.length === 0 ? <p className="small muted">مفيش رسائل محفوظة. احفظ الرسالة اللي فوق وتبقى جاهزة للأتمتة.</p> : null}
           {templates.map((t) => (
             <div key={t.id} className={`wa-row ${t.is_on ? "" : "is-off"}`}>
               <span className="wa-row-text">
@@ -306,9 +306,9 @@ export function WhatsAppStudio({
       </section>
 
       <section className="card">
-        <div className="card-head"><h2>سجل الرسايل</h2><span className="xs muted">آخر {log.length}</span></div>
+        <div className="card-head"><h2>سجل الرسائل</h2><span className="xs muted">آخر {log.length}</span></div>
         <div className="card-body wa-list">
-          {log.length === 0 ? <p className="small muted">لسه مفيش رسايل خرجت.</p> : null}
+          {log.length === 0 ? <p className="small muted">لسه مفيش رسائل خرجت.</p> : null}
           {log.map((l) => (
             <div key={l.id} className="wa-row">
               <span className="wa-row-text">

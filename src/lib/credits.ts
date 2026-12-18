@@ -1,8 +1,8 @@
 /**
- * أرصدة رسايل المدرس (واتساب / SMS).
+ * أرصدة رسائل المدرس (واتساب / SMS).
  *
  * القواعد المتّفق عليها:
- * 1) كل اشتراك ميزة رسايل بيمنح دفعة رصيد (units_included) بصلاحية (validity_days).
+ * 1) كل اشتراك ميزة رسائل بيمنح دفعة رصيد (units_included) بصلاحية (validity_days).
  * 2) عند التجديد الباقي من الدفعة القديمة **بيتصفّر** — مش بيترحّل — والدفعة الجديدة بتبدأ كاملة.
  * 3) بعد انتهاء الصلاحية أو استهلاك الرصيد، الإرسال بيتقفل برسالة عربية واضحة.
  * 4) كل تصفير أو إقفال بيتسجل (audit) عشان يبقى واضح حصل امتى وليه.
@@ -67,8 +67,8 @@ export function grantCredits(opts: {
 /** هل يقدر يبعت رسالة على القناة دي دلوقتي؟ */
 export function canSend(teacherUserId: string, channel: Channel): { ok: boolean; error?: string; remaining?: number } {
   const s = creditsSummary(teacherUserId, channel);
-  if (!s) return { ok: false, error: `مفيش رصيد ${CHANNEL_LABELS[channel]} عندك. اشترك في باقة الرسايل من صفحة مساحة التخزين.` };
-  if (s.expired) return { ok: false, error: `رصيد ${CHANNEL_LABELS[channel]} انتهى. جدّد الباقة عشان تبعت رسايل تانية.` };
+  if (!s) return { ok: false, error: `مفيش رصيد ${CHANNEL_LABELS[channel]} عندك. اشترك في باقة الرسائل من صفحة مساحة التخزين.` };
+  if (s.expired) return { ok: false, error: `رصيد ${CHANNEL_LABELS[channel]} انتهى. جدّد الباقة عشان تبعت رسائل تانية.` };
   if (s.remaining === 0) return { ok: false, error: `رصيد ${CHANNEL_LABELS[channel]} خلص. جدّد الباقة عشان تكمل.` };
   return { ok: true, remaining: s.remaining };
 }

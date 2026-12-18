@@ -20,11 +20,13 @@ export default async function EditStoragePlan({ params, searchParams }: { params
   const p = storagePlanById(id);
   if (!p) notFound();
   const pounds = (cents: number | null | undefined) => String(Math.round(Number(cents ?? 0) / 100));
+  // حقول الرسائل بتظهر بس لو الباقة فيها رسائل فعلًا — باقة التخزين مالهاش دعوة بيها.
+  const hasMessages = Number(p.units_included ?? 0) > 0 || Number(p.whatsapp_messages ?? 0) > 0 || ["whatsapp", "sms"].includes(String(p.feature_key ?? ""));
 
   return (
     <div className="page">
       <PageHead
-        title={`تعديل: ${(p.name_ar ?? "").replace(/رسايل/g, "رسائل")}`}
+        title={`تعديل: ${(p.name_ar ?? "")}`}
         sub="الاسم والمدة والسعة والسعر والإظهار — كل حاجة من هنا"
         actions={<Link href="/app/admin/subscriptions" className="btn btn-outline btn-sm">رجوع للباقات</Link>}
       />
@@ -51,18 +53,27 @@ export default async function EditStoragePlan({ params, searchParams }: { params
 
           <div>
             <div className="xs muted" style={{ marginBottom: 6 }}>السعر</div>
-            <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
+            <div className="form-grid" style={{ gridTemplateColumns: hasMessages ? "repeat(4, minmax(0,1fr))" : "repeat(2, minmax(0,1fr))" }}>
               <label className="field"><span className="label">سعر التكلفة (ج.م)</span><ArabicNumberInput name="cost" defaultValue={pounds(p.cost_cents)} /></label>
               <label className="field"><span className="label">هامش الربح (ج.م)</span><ArabicNumberInput name="margin" defaultValue={pounds(p.margin_cents)} /></label>
-              <label className="field"><span className="label">عدد الرسايل</span><ArabicNumberInput name="units" defaultValue={String(p.units_included ?? 0)} /></label>
-              <label className="field"><span className="label">رسايل واتساب</span><ArabicNumberInput name="messages" defaultValue={String(p.whatsapp_messages ?? 0)} /></label>
+              {hasMessages ? <label className="field"><span className="label">عدد الرسائل</span><ArabicNumberInput name="units" defaultValue={String(p.units_included ?? 0)} /></label> : <input type="hidden" name="units" value={String(p.units_included ?? 0)} />}
+              {hasMessages ? <label className="field"><span className="label">رسائل واتساب</span><ArabicNumberInput name="messages" defaultValue={String(p.whatsapp_messages ?? 0)} /></label> : <input type="hidden" name="messages" value={String(p.whatsapp_messages ?? 0)} />}
             </div>
-            <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))", marginTop: 10 }}>
-              <label className="field"><span className="label">تكلفة الرسالة (ج.م)</span><ArabicNumberInput name="unitCost" defaultValue={pounds(p.unit_cost_cents)} /></label>
-              <label className="field"><span className="label">هامش الرسالة (ج.م)</span><ArabicNumberInput name="unitMargin" defaultValue={pounds(p.unit_margin_cents)} /></label>
-              <label className="field"><span className="label">صلاحية الرصيد (أيام)</span><ArabicNumberInput name="validityDays" defaultValue={String(p.validity_days ?? 0)} /></label>
-              <div className="field"><span className="label">سعر البيع الحالي</span><span className="small strong" style={{ minHeight: "var(--ctl-md)", display: "flex", alignItems: "center" }}>{egp(Number(p.price_cents ?? 0))}</span></div>
-            </div>
+            {hasMessages ? (
+              <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))", marginTop: 10 }}>
+                <label className="field"><span className="label">تكلفة الرسالة (ج.م)</span><ArabicNumberInput name="unitCost" defaultValue={pounds(p.unit_cost_cents)} /></label>
+                <label className="field"><span className="label">هامش الرسالة (ج.م)</span><ArabicNumberInput name="unitMargin" defaultValue={pounds(p.unit_margin_cents)} /></label>
+                <label className="field"><span className="label">صلاحية الرصيد (أيام)</span><ArabicNumberInput name="validityDays" defaultValue={String(p.validity_days ?? 0)} /></label>
+                <div className="field"><span className="label">سعر البيع الحالي</span><span className="small strong" style={{ minHeight: "var(--ctl-md)", display: "flex", alignItems: "center" }}>{egp(Number(p.price_cents ?? 0))}</span></div>
+              </div>
+            ) : (
+              <div className="row gap-8 wrap" style={{ marginTop: 10, alignItems: "center" }}>
+                <input type="hidden" name="unitCost" value={pounds(p.unit_cost_cents)} />
+                <input type="hidden" name="unitMargin" value={pounds(p.unit_margin_cents)} />
+                <input type="hidden" name="validityDays" value={String(p.validity_days ?? 0)} />
+                <span className="small">سعر البيع الحالي: <span className="strong">{egp(Number(p.price_cents ?? 0))}</span></span>
+              </div>
+            )}
           </div>
 
           <div className="row gap-16 wrap" style={{ alignItems: "center" }}>

@@ -167,7 +167,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
           <div className="card-head"><h3>رسائل واتساب</h3><MessageCircle size={16} color="var(--accent)" /></div>
           <div className="card-body stack gap-12">
             <p className="small muted" style={{ margin: 0 }}>
-              لو مدرسك بيبعت متابعة على واتساب، محتاج موافقتك الأول. لو قافل، الرسايل بتوصلك إشعار جوه التطبيق
+              لو مدرسك بيبعت متابعة على واتساب، محتاج موافقتك الأول. لو قافل، الرسائل بتوصلك إشعار جوه التطبيق
               ومش بتتبعت على واتساب خالص.
             </p>
             <div className="row between gap-12 soft-panel" style={{ alignItems: "center", padding: "12px 14px" }}>

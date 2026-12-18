@@ -26,7 +26,7 @@ export function parsePrice(text: string, opts: { requireCountry?: RegExp } = {})
   const clean = latinDigits(text).replace(/&nbsp;|&amp;/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   // 1) مبلغ بعملة قبل الرقم أو بعده
   const currency = clean.match(/(?:EGP|USD|EUR)\s*([\d.,]+)|([\d.,]+)\s*(?:EGP|USD|EUR)/i);
-  // لو المسار محتاج دولة معيّنة (زي مصر لرسايل SMS): السعر لازم يكون جنب اسم الدولة،
+  // لو المسار محتاج دولة معيّنة (زي مصر لرسائل SMS): السعر لازم يكون جنب اسم الدولة،
   // وإلا مانحفظش سعر خالص بدل ما ناخد أول رقم في الصفحة.
   const nearCountry = (idx: number) => {
     if (!opts.requireCountry) return true;

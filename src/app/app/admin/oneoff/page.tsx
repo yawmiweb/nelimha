@@ -161,7 +161,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
             والنسخة الاحتياطية بتتحفظ قبل أي حذف. الإجراء آمن لو اتكرر.
           </p>
           <form action={deleteDemoConversationsAction}>
-            <SubmitButton className="btn btn-outline btn-sm" confirm="هيتم حذف محادثات الدعم التجريبية ورسايلها، مع نسخة احتياطية كاملة.">
+            <SubmitButton className="btn btn-outline btn-sm" confirm="هيتم حذف محادثات الدعم التجريبية ورسائلها، مع نسخة احتياطية كاملة.">
               امسح محادثات الدعم التجريبية
             </SubmitButton>
           </form>

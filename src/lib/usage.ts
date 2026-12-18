@@ -1,6 +1,6 @@
 /**
- * استهلاك المدرس على كل بند بيتحسب له: المساحة، رسايل الواتساب (تسويقية/خدمية)،
- * أكواد التحقق، والرسايل التلقائية. الحدود من إعدادات المنصة أو من خطة التخزين.
+ * استهلاك المدرس على كل بند بيتحسب له: المساحة، رسائل الواتساب (تسويقية/خدمية)،
+ * أكواد التحقق، والرسائل التلقائية. الحدود من إعدادات المنصة أو من خطة التخزين.
  * الأرقام كلها من الداتابيز نفسها — مفيش عدّاد مزوّد.
  */
 import { all, get } from "./db";
@@ -42,10 +42,10 @@ export function teacherUsage(teacherUserId: string): UsageRow[] {
 
   return [
     { key: "storage", label: "المساحة", used, limit: quota, remaining: Math.max(0, quota - used), unit: "bytes", last30: used },
-    { key: "wa_marketing", label: "رسايل واتساب تسويقية", used: marketing, limit: msgLimit, remaining: Math.max(0, msgLimit - marketing), unit: "count", last30: marketing },
-    { key: "wa_service", label: "رسايل واتساب خدمية", used: service, limit: msgLimit, remaining: Math.max(0, msgLimit - service), unit: "count", last30: service },
+    { key: "wa_marketing", label: "رسائل واتساب تسويقية", used: marketing, limit: msgLimit, remaining: Math.max(0, msgLimit - marketing), unit: "count", last30: marketing },
+    { key: "wa_service", label: "رسائل واتساب خدمية", used: service, limit: msgLimit, remaining: Math.max(0, msgLimit - service), unit: "count", last30: service },
     { key: "otp", label: "أكواد التحقق", used: otp, limit: otpLimit, remaining: Math.max(0, otpLimit - otp), unit: "count", last30: otp },
-    { key: "auto", label: "رسايل تلقائية من النظام", used: auto, limit: autoLimit, remaining: Math.max(0, autoLimit - auto), unit: "count", last30: auto },
+    { key: "auto", label: "رسائل تلقائية من النظام", used: auto, limit: autoLimit, remaining: Math.max(0, autoLimit - auto), unit: "count", last30: auto },
   ];
 }
 

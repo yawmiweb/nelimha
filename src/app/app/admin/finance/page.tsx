@@ -28,7 +28,7 @@ export default async function AdminFinance({ searchParams }: { searchParams: Pro
           <div className="soft-panel"><div className="xs muted">الربح</div><div className="strong"><Price cents={f.profit} /></div></div>
         </div>
         <p className="xs muted" style={{ marginTop: 8 }}>
-          الربح = إيراد المنصة (عمولات + اشتراكات) − التكلفة (تكلفة الخطط + تكلفة وحدات الرسايل المستهلكة).
+          الربح = إيراد المنصة (عمولات + اشتراكات) − التكلفة (تكلفة الخطط + تكلفة وحدات الرسائل المستهلكة).
         </p>
         <div className="row between wrap gap-8" style={{ marginTop: 10 }}>
           <span className="small">مستحق لسه ماتحصلش: <span className="strong"><Price cents={f.unpaidTotal} /></span></span>
@@ -38,7 +38,7 @@ export default async function AdminFinance({ searchParams }: { searchParams: Pro
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <span className="strong">تسجيل مصروف فعلي</span>
-        <p className="xs muted" style={{ marginTop: 6 }}>سجّل الفاتورة اللي دفعتها فعلاً (استضافة، رسايل، أي حاجة) بتاريخها — بتدخل في حساب الربح على طول.</p>
+        <p className="xs muted" style={{ marginTop: 6 }}>سجّل الفاتورة اللي دفعتها فعلاً (استضافة، رسائل، أي حاجة) بتاريخها — بتدخل في حساب الربح على طول.</p>
         <form action={addExpenseAction} className="stack gap-10" style={{ marginTop: 10 }}>
           <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
             <label className="field"><span className="label">اسم المصروف</span><input className="input" name="label" placeholder="مثال: استضافة ديسمبر" required /></label>

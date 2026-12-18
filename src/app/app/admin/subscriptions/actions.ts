@@ -26,13 +26,13 @@ export async function saveStoragePlanAction(formData: FormData) {
   const featureKey = String(formData.get("featureKey") ?? "") || null;
   const iconKey = String(formData.get("iconKey") ?? "") || null;
   const colorKey = String(formData.get("colorKey") ?? "") || null;
-  // ميزة الرسايل: تكلفة الوحدة + هامش الوحدة + عدد الوحدات + صلاحية الرصيد بالأيام.
+  // ميزة الرسائل: تكلفة الوحدة + هامش الوحدة + عدد الوحدات + صلاحية الرصيد بالأيام.
   const unitCost = Math.round(Number(formData.get("unitCost") ?? 0)) * 100;
   const unitMargin = Math.round(Number(formData.get("unitMargin") ?? 0)) * 100;
   const units = Number(formData.get("units") ?? 0);
   const validityDays = Number(formData.get("validityDays") ?? 0);
   // خطة من غير اسم أو من غير مساحة (وخطة تشغيل من غير مدة) مابتنحفظش.
-  // الميزة الإضافية مساحتها صفر بطبيعتها، فشرطها إن ليها ميزة محددة أو وحدات رسايل.
+  // الميزة الإضافية مساحتها صفر بطبيعتها، فشرطها إن ليها ميزة محددة أو وحدات رسائل.
   if (!name.trim()) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("اكتب اسم الخطة"));
   if (kind === "storage" && (!gb || !months)) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("خطة التشغيل لازم مساحة أكبر من صفر ومدة بالشهور"));
   if (kind === "feature" && !featureKey && !messages) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("الميزة الإضافية لازم يكون لها ميزة محددة أو عدد وحدات"));

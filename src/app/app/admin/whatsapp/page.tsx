@@ -16,7 +16,7 @@ export default async function AdminWhatsApp() {
     <div className="page">
       <header className="page-head">
         <h1>واتساب المنصة</h1>
-        <p className="small muted">رسايل المنصة الرسمية، ومفتاح إيقاف لكل رسائل واتساب لو حصلت مشكلة.</p>
+        <p className="small muted">رسائل المنصة الرسمية، ومفتاح إيقاف لكل رسائل واتساب لو حصلت مشكلة.</p>
       </header>
       <WhatsAppStudio
         kind="admin"

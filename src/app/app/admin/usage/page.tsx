@@ -38,7 +38,7 @@ export default async function AdminUsage({ searchParams }: { searchParams: Promi
     { k: "wa_marketing", label: "واتساب تسويقية" },
     { k: "wa_service", label: "واتساب خدمية" },
     { k: "otp", label: "أكواد تحقق" },
-    { k: "auto", label: "رسايل تلقائية" },
+    { k: "auto", label: "رسائل تلقائية" },
   ];
 
   return (
@@ -88,7 +88,7 @@ export default async function AdminUsage({ searchParams }: { searchParams: Promi
         <span className="small muted">ترتيب:</span>
         {SORTS.map((s) => (
           <a key={s} href={`/app/admin/usage?sort=${s}`} className={`btn btn-sm ${sort === s ? "btn-primary" : "btn-outline"}`}>
-            {s === "name" ? "الاسم" : s === "storage" ? "المساحة" : s === "wa" ? "واتساب" : s === "otp" ? "أكواد التحقق" : "رسايل تلقائية"}
+            {s === "name" ? "الاسم" : s === "storage" ? "المساحة" : s === "wa" ? "واتساب" : s === "otp" ? "أكواد التحقق" : "رسائل تلقائية"}
           </a>
         ))}
       </div>
