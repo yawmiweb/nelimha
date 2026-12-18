@@ -47,7 +47,7 @@ export default async function AttemptsPage({ params, searchParams }: { params: P
                   <td className="strong">{a.status === "in_progress" ? "—" : <span dir="ltr">{Math.round(a.score ?? 0)} / {Math.round(a.max_score ?? 0)}</span>}</td>
                   <td className="small">{a.correct_count ?? 0} صح · {a.wrong_count ?? 0} خطأ · {a.unanswered_count ?? 0} فراغ</td>
                   <td><StatusBadge value={a.status} /></td>
-                  <td className="small muted mono">{a.id}</td>
+                  <td className="small"><Link href={`/app/student/results/${a.id}`} className="link-quiet">تفاصيل المحاولة</Link></td>
                 </tr>
               ))}
             </tbody>
@@ -61,18 +61,18 @@ export default async function AttemptsPage({ params, searchParams }: { params: P
           <div className="card-body stack gap-12">
             {attempts.filter((a) => a.status === "submitted").map((a) => (
               <div key={a.id} className="soft-panel stack gap-8">
-                <div className="row between"><span className="small strong">{a.full_name}</span><span className="xs muted mono">{a.id}</span></div>
+                <div className="row between"><span className="small strong">{a.full_name}</span><span className="xs muted">المحاولة {ar(a.attempt_no ?? 0)}</span></div>
                 {manualQuestions.map((q) => {
                   const ans = get<any>(`SELECT * FROM student_answers WHERE attempt_id = ? AND question_id = ?`, a.id, q.id);
                   return (
                     <form key={q.id} action={manualGradeAction} className="row gap-6 wrap" style={{ alignItems: "end" }}>
                       <input type="hidden" name="attemptId" value={a.id} />
                       <input type="hidden" name="questionId" value={q.id} />
-                      <span className="small">س{q.position}: {ans?.selected_json && ans.selected_json !== "[]" ? ans.selected_json : "—"}</span>
+                      <span className="small strong">سؤال {ar(q.position)}</span>
                       {ans?.answer_asset_id ? (
-                        <a href={`/api/files/${ans.answer_asset_id}`} target="_blank" rel="noopener" className="btn btn-ghost btn-sm">صورة الإجابة</a>
+                        <a href={`/api/files/${ans.answer_asset_id}`} target="_blank" rel="noopener" className="btn btn-outline btn-sm">عرض صورة الإجابة</a>
                       ) : (
-                        <span className="xs muted">مفيش صورة مرفوعة</span>
+                        <span className="xs muted">الطالب مرفعش صورة</span>
                       )}
                       <label className="field"><span className="label">الدرجة (من {q.points})</span><input className="input" type="number" name="points" min={0} max={q.points} defaultValue={ans?.awarded_points ?? 0} style={{ width: 90 }} /></label>
                       <SubmitButton className="btn btn-outline btn-sm">حفظ الدرجة</SubmitButton>

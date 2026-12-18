@@ -48,13 +48,16 @@ function shownStrings(src) {
 }
 
 /** تعبير بيتعرض في JSX بيرجّع حقل enum خام من غير خريطة ترجمة. */
-const RAW_FIELD = />\s*\{([a-zA-Z_]\w*)\.(?:action|status|kind|type|role|state|decision)\}\s*</g;
+const RAW_FIELD = />\s*\{([a-zA-Z_]\w*)\.(?:action|status|kind|type|role|state|decision|id|slug|token)\}\s*</g;
+
+// صفحة الأدوات الإدارية بتعرض سجلات بأرقامها كنص — دي مادتها، مش واجهة مستخدم.
+const ALLOW_FILES = new Set(["src/app/app/admin/oneoff/page.tsx"]);
 
 const problems = [];
 for (const file of walk(ROOT)) {
   const raw = fs.readFileSync(file, "utf8");
   const src = raw.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-  for (const m of src.match(RAW_FIELD) ?? []) problems.push([file, "تعبير JSX", m]);
+  if (!ALLOW_FILES.has(file)) for (const m of src.match(RAW_FIELD) ?? []) problems.push([file, "تعبير JSX", m]);
   for (const s of shownStrings(src)) {
     if (!AR.test(s)) continue;
     if (s.includes("@")) continue; // بريد أو مثال بريد
