@@ -35,6 +35,17 @@ for (const file of files) {
   });
 }
 
+// مناسبة إدارية = يوم كامل: ممنوع يظهر معاها ساعة في أي مكان.
+const cal = readFileSync("src/lib/calendar.ts", "utf8");
+const eventLine = cal.split("\n").find((l) => l.includes('kind: "event"'));
+if (eventLine && !/allDay:\s*true/.test(eventLine)) {
+  problems.push("src/lib/calendar.ts: مناسبة الإدارة مش معلّمة allDay — هتظهر معاها ساعة وهمية");
+}
+const page = readFileSync("src/app/app/student/calendar/page.tsx", "utf8");
+if (!/allDay \|\|/.test(page)) {
+  problems.push("src/app/app/student/calendar/page.tsx: عرض اليوم مش بيحترم allDay");
+}
+
 if (problems.length) {
   console.error("ممنوع وقت بصيغة 24 ساعة في الواجهة — استخدم formatTime من @/lib/format:");
   for (const p of problems) console.error("  - " + p);

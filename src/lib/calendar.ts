@@ -3,11 +3,13 @@
  * ويطلع أحداث (يفتح / آخر موعد) — من غير أي مكتبة خارجية.
  */
 import { all } from "./db";
-import { cairoToIso } from "./tz";
+
 import { parseSettings } from "./assessment";
 
 export type ReleaseEvent = {
   id: string; title: string; courseTitle: string; at: string; href: string; kind: "lecture" | "event";
+  /** مناسبة يوم كامل: ممنوع يظهر معاها أي ساعة. */
+  allDay?: boolean;
 };
 
 /** نزول المحاضرات (من جدول النزول) + مناسبات الإدارة — للطالب في كورساته بس. */
@@ -34,7 +36,8 @@ export function studentReleases(userId: string): ReleaseEvent[] {
   try {
     const events = all<any>(`SELECT id, day, title, note FROM platform_events`);
     for (const ev of events) {
-      out.push({ id: ev.id, title: ev.title, courseTitle: ev.note ?? "", at: `${ev.day}T00:00:00`, href: "", kind: "event" });
+      // المناسبة يوم كامل: بنخزّن اليوم نفسه (مش لحظة) عشان مفيش ساعة تظهر معاها.
+        out.push({ id: ev.id, title: ev.title, courseTitle: ev.note ?? "", at: ev.day, href: "", kind: "event", allDay: true });
     }
   } catch { /* جدول المناسبات لسه مش موجود */ }
   return out;
