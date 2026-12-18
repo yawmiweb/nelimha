@@ -8,6 +8,8 @@ import path from "node:path";
 
 const ROOT = "src";
 const FORBIDDEN = ["دومين", "الدومين", "domain name"];
+// قيم داخلية إنجليزي (enum) ممنوع تظهر كنص في الواجهة زي ما هي.
+const ENUM_WORDS = ["storage", "primary", "accent", "danger", "domain", "theme", "verify", "whatsapp", "search"];
 const files = [];
 (function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -23,6 +25,13 @@ for (const f of files) {
   src.split("\n").forEach((line, i) => {
     for (const w of FORBIDDEN) {
       if (line.includes(w)) hits.push(`${f}:${i + 1} «${w}» → ${line.trim().slice(0, 90)}`);
+    }
+    // قيمة إنجليزي بتتعرض كنص JSX: <option ...>{storage}</option> أو >storage<
+    const bare = line.trim();
+    for (const w of ENUM_WORDS) {
+      if (new RegExp(`>\\s*${w}\\s*<`).test(bare)) {
+        hits.push(`${f}:${i + 1} قيمة داخلية إنجليزي ظاهرة: «${w}» → ${bare.slice(0, 90)}`);
+      }
     }
   });
 }

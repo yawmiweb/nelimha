@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireRoles } from "@/lib/access";
 import { get, id, nowIso, run } from "@/lib/db";
-import { approveStorage, setSettingNumber, setSettingText } from "@/lib/storage";
+import { approveStorage, setPaymentMode, setSettingNumber, setSettingText } from "@/lib/storage";
 import { audit, notify } from "@/lib/system";
 
 /** حفظ خطة (جديدة أو تعديل) — كل الأسعار والمدد والمساحات من هنا، مفيش رقم في الكود. */
@@ -90,6 +90,15 @@ export async function saveProviderLinksAction(formData: FormData) {
     setSettingText(key, v);
   }
   audit(user.id, "provider_links.save", "app_settings", "provider_urls", {});
+  revalidatePath("/app/admin/subscriptions");
+  redirect("/app/admin/subscriptions?saved=1");
+}
+
+/** نمط الدفع: صفحات وأماكن بس — مفيش منطق تحصيل في الكود لسه. */
+export async function savePaymentModeAction(formData: FormData) {
+  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const mode = setPaymentMode(String(formData.get("mode") ?? "teacher"));
+  audit(user.id, "payment_mode.save", "app_settings", mode, { mode });
   revalidatePath("/app/admin/subscriptions");
   redirect("/app/admin/subscriptions?saved=1");
 }

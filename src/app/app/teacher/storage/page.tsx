@@ -57,9 +57,18 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
             <p className="small muted" style={{ marginTop: 10 }}>اللي فاضل من مساحتك المجانية بيقل مع كل رفع. لما تخلص، اختار خطة من تحت وابعت الطلب.</p>
           </>
         )}
-        {dues?.due ? (
-          <p className="small" style={{ marginTop: 8 }}>مستحق للمنصة: <span className="strong">{egp(Number(dues.due))}</span></p>
-        ) : null}
+        {Number(dues?.due ?? 0) > 0 ? (
+          <div className="stack gap-4" style={{ marginTop: 8 }}>
+            <p className="small" style={{ margin: 0 }}>مستحق للمنصة: <span className="strong">{egp(Number(dues.due))}</span></p>
+            {dues.items.map((c: any) => (
+              <p key={c.id} className="xs muted" style={{ margin: 0 }}>
+                — {c.title} · {egp(Number(c.amount_cents))} · مستحق من {fmtDate(c.due_at ?? c.created_at)}
+              </p>
+            ))}
+          </div>
+        ) : (
+          <p className="small muted" style={{ marginTop: 8 }}>مفيش مستحقات عليك للمنصة.</p>
+        )}
       </div>
 
       {usage.length ? (

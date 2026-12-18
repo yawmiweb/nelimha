@@ -3,8 +3,8 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { requireRoles } from "@/lib/access";
 import { ar, fmtDate, poundsText } from "@/lib/format";
-import { COLOR_KEYS, FEATURE_KEYS, FEATURE_LABELS, ICON_KEYS, gbText, listStoragePlans, pendingStorageRequests, poolStats, providerLinks, teachersStorageOverview } from "@/lib/storage";
-import { decideStorageAction, deleteStoragePlanAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction } from "./actions";
+import { COLOR_KEYS, COLOR_LABELS, FEATURE_KEYS, FEATURE_LABELS, ICON_KEYS, ICON_LABELS, PAYMENT_MODES, gbText, listStoragePlans, paymentMode, pendingStorageRequests, poolStats, providerLinks, teachersStorageOverview } from "@/lib/storage";
+import { decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction } from "./actions";
 
 function egp(cents: number) {
   const pounds = Math.round((cents ?? 0) / 100);
@@ -19,6 +19,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
   const teachers = teachersStorageOverview();
   const pool = poolStats();
   const links = providerLinks();
+  const mode = paymentMode();
 
   return (
     <div className="page">
@@ -39,6 +40,33 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
             <ArabicNumberInput name="poolGb" defaultValue={String(Math.round(pool.totalBytes / (1024 * 1024 * 1024)))} />
           </label>
           <div className="row" style={{ alignItems: "flex-end" }}><SubmitButton className="btn btn-outline">حفظ الرصيد</SubmitButton></div>
+        </form>
+      </div>
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <div className="row between wrap gap-8">
+          <span className="strong">نمط الدفع</span>
+          <span className="xs muted">صفحات وأماكن بس — منطق التحصيل لسه مش متبني</span>
+        </div>
+        <form action={savePaymentModeAction} className="stack gap-10" style={{ marginTop: 10 }}>
+          <div className="form-grid" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
+            {PAYMENT_MODES.map((m) => (
+              <label key={m.key} className="soft-panel" style={{ padding: "10px 12px", display: "block" }}>
+                <span className="row gap-8" style={{ alignItems: "center" }}>
+                  <input className="radio" type="radio" name="mode" value={m.key} defaultChecked={mode === m.key} />
+                  <span className="strong small">{m.label}</span>
+                </span>
+                <span className="xs muted" style={{ display: "block", marginTop: 4 }}>{m.hint}</span>
+              </label>
+            ))}
+          </div>
+          <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
+            <SubmitButton className="btn btn-outline">حفظ النمط</SubmitButton>
+            <span className="xs muted">أماكن الدفع: </span>
+            <span className="xs muted">اشتراك الطالب من صفحة الكورس</span>
+            <a className="btn btn-ghost btn-sm" href="/app/teacher/payments">وسائل دفع المدرس</a>
+            <a className="btn btn-ghost btn-sm" href="/app/admin/money">حسابات المنصة</a>
+          </div>
         </form>
       </div>
 
@@ -89,12 +117,12 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
             </label>
             <label className="field"><span className="label">الأيقونة</span>
               <select className="input" name="iconKey" defaultValue="storage">
-                {ICON_KEYS.map((k) => <option key={k} value={k}>{k}</option>)}
+                {ICON_KEYS.map((k) => <option key={k} value={k}>{ICON_LABELS[k]}</option>)}
               </select>
             </label>
             <label className="field"><span className="label">اللون</span>
               <select className="input" name="colorKey" defaultValue="primary">
-                {COLOR_KEYS.map((k) => <option key={k} value={k}>{k}</option>)}
+                {COLOR_KEYS.map((k) => <option key={k} value={k}>{COLOR_LABELS[k]}</option>)}
               </select>
             </label>
           </div>
@@ -103,7 +131,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
               <span className="label">إضافات</span>
               <div className="row gap-12 wrap" style={{ minHeight: "var(--ctl-md)", alignItems: "center" }}>
                 <label className="row gap-8"><input className="checkbox" type="checkbox" name="domain" /><span className="small">أولوية الظهور في البحث</span></label>
-                <label className="row gap-8"><input className="checkbox" type="checkbox" name="nameinc" /><span className="small">اسم مخصص يظهر في البحث</span></label>
+                <label className="row gap-8"><input className="checkbox" type="checkbox" name="nameinc" /><span className="small">اسم مستخدم وكلمات بحث</span></label>
               </div>
             </div>
             <SubmitButton className="btn btn-primary">إضافة الخطة</SubmitButton>
@@ -161,7 +189,11 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
             <div key={t.id} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>
               <span className="small"><span className="strong">{t.full_name}</span> · {t.plan_name ?? "بدون خطة"} · {gbText(Number(t.used_bytes ?? 0))}{t.quota_bytes ? ` من ${gbText(Number(t.quota_bytes))}` : ""}</span>
               <span className="xs muted">{t.ends_at ? `بينتهي ${fmtDate(t.ends_at)}` : "—"}</span>
-              <span className="small">{Number(t.due_cents ?? 0) > 0 ? `مستحق ${egp(Number(t.due_cents))}` : "مفيش مستحق"}</span>
+              <span className="small">
+                {Number(t.due_cents ?? 0) > 0
+                  ? `مستحق ${egp(Number(t.due_cents))} — ${t.due_title ?? "بند مستحق"} · مستحق من ${t.due_at ? fmtDate(t.due_at) : "—"}${Number(t.due_count ?? 0) > 1 ? ` · +${ar(Number(t.due_count) - 1)} بند` : ""}`
+                  : "مفيش مستحقات"}
+              </span>
             </div>
           ))}
         </div>

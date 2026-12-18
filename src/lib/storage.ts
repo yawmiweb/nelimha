@@ -45,6 +45,13 @@ export function poolStats() {
 /** قوائم جاهزة للأيقونة واللون — الأدمن يختار منها، مفيش رفع صور. */
 export const ICON_KEYS = ["storage", "domain", "search", "theme", "whatsapp", "verify"] as const;
 export const COLOR_KEYS = ["primary", "accent", "info", "warn", "danger"] as const;
+/** تسميات عربية للأيقونات والألوان — القيمة الداخلية إنجليزي وممنوع تظهر للمستخدم. */
+export const ICON_LABELS: Record<string, string> = {
+  storage: "تخزين", domain: "بحث", search: "عدسة بحث", theme: "تصميم", whatsapp: "واتساب", verify: "توثيق",
+};
+export const COLOR_LABELS: Record<string, string> = {
+  primary: "بنفسجي", accent: "برتقالي", info: "أزرق", warn: "أصفر", danger: "أحمر",
+};
 export const FEATURE_KEYS = ["verify", "domain", "name", "theme", "whatsapp"] as const;
 export const FEATURE_HINTS: Record<string, string> = {
   verify: "علامة توثيق تظهر على صفحتك للطلاب",
@@ -114,6 +121,24 @@ export function settingText(key: string, fallback = ""): string {
 
 export function setSettingText(key: string, value: string) {
   run(`INSERT INTO app_settings (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, key, value);
+}
+
+/** نمط الدفع: الطالب يدفع للمنصة، أو للمدرس، أو مزيج. منطق التحصيل لسه مش مبني. */
+export const PAYMENT_MODES = [
+  { key: "platform", label: "الطالب يدفع للمنصة", hint: "المنصة تستلم، وبعدها بتسدد للمدرس" },
+  { key: "teacher", label: "الطالب يدفع للمدرس مباشرة", hint: "على وسيلة الدفع اللي المدرس حاططها" },
+  { key: "mixed", label: "مزيج", hint: "جزء للمنصة وجزء للمدرس — التفاصيل تتظبط قبل التشغيل" },
+] as const;
+
+export function paymentMode(): string {
+  const v = settingText("payment_mode", "teacher");
+  return PAYMENT_MODES.some((m) => m.key === v) ? v : "teacher";
+}
+
+export function setPaymentMode(mode: string) {
+  const ok = PAYMENT_MODES.some((m) => m.key === mode) ? mode : "teacher";
+  setSettingText("payment_mode", ok);
+  return ok;
 }
 
 export function providerLinks() {
@@ -218,14 +243,23 @@ export function approveStorage(requestId: string, adminId: string, note = "") {
 }
 
 /** مستحقات المنصة عند كل مدرس (اشتراك تخزين + أي بند تاني). */
+/**
+ * مستحقات المدرس = مجموع بنود teacher_charges اللي status = 'unpaid'.
+ * مصدر كل بند مكتوب في title و kind (عمولة بيعة / اشتراك تخزين / غيره)،
+ * و due_at هو تاريخ الاستحقاق. يعني الرقم عمره ما بيطلع من غير بند يفسّره:
+ * لو مفيش بنود unpaid، المستحق = صفر والتقارير بتقول «مفيش مستحقات».
+ * مفيش أي حساب تاني (مش هامش خطة ولا سعر خطة) بيدخل في الرقم ده.
+ */
 export function teacherDues(teacherUserId: string) {
   try {
-    return get<any>(
-      `SELECT COALESCE(SUM(CASE WHEN status = 'unpaid' THEN amount_cents ELSE 0 END), 0) AS due,
-              COALESCE(SUM(CASE WHEN status = 'paid' THEN amount_cents ELSE 0 END), 0) AS paid
-         FROM teacher_charges WHERE teacher_user_id = ?`, teacherUserId
-    ) ?? { due: 0, paid: 0 };
-  } catch { return { due: 0, paid: 0 }; }
+    const rows = all<any>(
+      `SELECT id, kind, title, amount_cents, due_at, created_at FROM teacher_charges
+        WHERE teacher_user_id = ? AND status = 'unpaid' ORDER BY COALESCE(due_at, created_at)`, teacherUserId);
+    const paidRow = get<any>(
+      `SELECT COALESCE(SUM(amount_cents),0) AS paid FROM teacher_charges WHERE teacher_user_id = ? AND status = 'paid'`, teacherUserId);
+    const due = rows.reduce((a: number, r: any) => a + Number(r.amount_cents ?? 0), 0);
+    return { due, paid: Number(paidRow?.paid ?? 0), items: rows, count: rows.length };
+  } catch { return { due: 0, paid: 0, items: [], count: 0 }; }
 }
 
 /** هل فيه مساحة كفاية لرفع بالحجم ده؟ رسالة واضحة فيها الفاضل وإزاي يجدد. */
@@ -284,7 +318,10 @@ export function teachersStorageOverview() {
       `SELECT u.id, u.full_name, u.phone,
               s.quota_bytes, s.ends_at, s.status AS sub_status, p.name_ar AS plan_name,
               (SELECT COALESCE(SUM(m.byte_size),0) FROM media_assets m WHERE m.owner_user_id = u.id) AS used_bytes,
-              (SELECT COALESCE(SUM(c.amount_cents),0) FROM teacher_charges c WHERE c.teacher_user_id = u.id AND c.status='unpaid') AS due_cents
+              (SELECT COALESCE(SUM(c.amount_cents),0) FROM teacher_charges c WHERE c.teacher_user_id = u.id AND c.status='unpaid') AS due_cents,
+              (SELECT c.title FROM teacher_charges c WHERE c.teacher_user_id = u.id AND c.status='unpaid' ORDER BY COALESCE(c.due_at, c.created_at) LIMIT 1) AS due_title,
+              (SELECT COALESCE(c.due_at, c.created_at) FROM teacher_charges c WHERE c.teacher_user_id = u.id AND c.status='unpaid' ORDER BY COALESCE(c.due_at, c.created_at) LIMIT 1) AS due_at,
+              (SELECT COUNT(*) FROM teacher_charges c WHERE c.teacher_user_id = u.id AND c.status='unpaid') AS due_count
          FROM users u
          JOIN user_roles r ON r.user_id = u.id AND r.role = 'teacher'
          LEFT JOIN teacher_storage s ON s.teacher_user_id = u.id AND s.status = 'active'
