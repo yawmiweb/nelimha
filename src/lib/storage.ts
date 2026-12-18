@@ -193,6 +193,56 @@ export function teacherDues(teacherUserId: string) {
   } catch { return { due: 0, paid: 0 }; }
 }
 
+/** هل فيه مساحة كفاية لرفع بالحجم ده؟ رسالة واضحة فيها الفاضل وإزاي يجدد. */
+export function storageRoomError(teacherUserId: string, extraBytes: number): string | null {
+  const current = currentStorage(teacherUserId);
+  const free = freeAllowance().gb * 1024 * 1024 * 1024;
+  const quota = Number(current?.quota_bytes ?? 0) || free;
+  const used = usedBytes(teacherUserId);
+  if (used + extraBytes <= quota) return null;
+  const left = Math.max(0, quota - used);
+  return `مساحتك خلصت: فاضل ${gbText(left)} من ${gbText(quota)}. `
+    + (current ? "جدّد أو كبّر خطتك من صفحة «مساحة التخزين»." : "اختار خطة تخزين من صفحة «مساحة التخزين».");
+}
+
+/**
+ * تنبيهات التخزين: 80% و95% من المساحة، وقبل الانتهاء بـ7 أيام ويوم الانتهاء.
+ * بيتشغّل من نفس المجدول الخارجي، وقيد unique بيمنع تكرار نفس التنبيه.
+ */
+export function runStorageTick(nowMs = Date.now()) {
+  let sent = 0;
+  try {
+    const rows = all<any>(`SELECT * FROM teacher_storage WHERE status = 'active'`);
+    for (const row of rows) {
+      const used = usedBytes(row.teacher_user_id);
+      const quota = Number(row.quota_bytes ?? 0);
+      const pct = quota ? (used / quota) * 100 : 0;
+      const period = new Date(nowMs).toISOString().slice(0, 7); // الشهر
+      const alerts: { kind: string; title: string; body: string }[] = [];
+      if (pct >= 95) alerts.push({ kind: "space95", title: "مساحتك على وشك تخلص", body: `استخدمت ${Math.round(pct)}٪ من مساحتك.` });
+      else if (pct >= 80) alerts.push({ kind: "space80", title: "مساحتك قربت تخلص", body: `استخدمت ${Math.round(pct)}٪ من مساحتك.` });
+      if (row.ends_at) {
+        const days = Math.ceil((new Date(row.ends_at).getTime() - nowMs) / 864e5);
+        if (days <= 0) alerts.push({ kind: "expired", title: "اشتراك التخزين انتهى", body: "جدّد الاشتراك عشان تقدر ترفع ملفات جديدة." });
+        else if (days <= 7) alerts.push({ kind: "expiring", title: "اشتراك التخزين قرب ينتهي", body: `فاضل ${days} يوم على انتهاء الاشتراك.` });
+      }
+      for (const a of alerts) {
+        const exists = get<any>(`SELECT 1 AS x FROM storage_alerts WHERE teacher_user_id = ? AND kind = ? AND period_key = ?`,
+          row.teacher_user_id, a.kind, period);
+        if (exists) continue;
+        run(`INSERT INTO storage_alerts (id, teacher_user_id, kind, period_key, created_at) VALUES (?,?,?,?,?)`,
+          id("sal"), row.teacher_user_id, a.kind, period, nowIso());
+        try {
+          const { notify } = require("./system") as typeof import("./system");
+          notify(row.teacher_user_id, "storage", a.title, a.body, "/app/teacher/storage");
+        } catch { /* الإشعار مش حرج */ }
+        sent++;
+      }
+    }
+  } catch { /* لسه مفيش اشتراكات */ }
+  return { sent };
+}
+
 export function teachersStorageOverview() {
   try {
     return all<any>(

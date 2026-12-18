@@ -14,6 +14,7 @@ import { ar } from "@/lib/format";
 import { courseNodes } from "@/lib/contentTree";
 import { createNode, deleteNode, moveNode } from "@/lib/contentTree";
 import { ensureItemNode } from "@/lib/nodes";
+import { storageRoomError } from "@/lib/storage";
 import {
   createAssessment, ingestPdfAsQuestions, ingestPastedQuestions, addBlankQuestion, deleteQuestion, mergeQuestions,
   splitQuestion, moveQuestion, setCorrectKey, updateSettings, publishAssessment, startNewVersion,
@@ -554,6 +555,14 @@ export async function manualUnlockAction(formData: FormData) {
 
 /* ---------- التقييمات ---------- */
 export async function uploadAssessmentPdfAction(formData: FormData) {
+  // بوابة المساحة: رسالة واضحة بالفاضل وإزاي يجدد، مش رفض صامت.
+  {
+    const u = await teacherUser();
+    const f = formData.get("file");
+    const size = f instanceof File ? f.size : 0;
+    const room = storageRoomError(u.id, size);
+    if (room) redirect("/app/teacher/storage?error=" + encodeURIComponent(room));
+  }
   const user = await teacherUser();
   const assessmentId = String(formData.get("assessmentId") ?? "");
   const assessment = getAssessment(assessmentId);

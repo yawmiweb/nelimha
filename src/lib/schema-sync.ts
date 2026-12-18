@@ -86,6 +86,10 @@ function ensureColumns() {
     status TEXT NOT NULL DEFAULT 'unpaid', ref_id TEXT, note TEXT,
     created_at TEXT NOT NULL, paid_at TEXT)`); } catch {}
   try { runSql(`CREATE INDEX IF NOT EXISTS idx_tcharges_user ON teacher_charges(teacher_user_id, status)`); } catch {}
+  // تنبيهات التخزين: قيد unique بيمنع تكرار نفس التنبيه في نفس الفترة
+  try { runSql(`CREATE TABLE IF NOT EXISTS storage_alerts (
+      id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, kind TEXT NOT NULL,
+      period_key TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE (teacher_user_id, kind, period_key))`); } catch {}
 
   // اشتراك التخزين: خصائص الخطة (مساحة، مدة، دومين، اسم، رسايل واتساب) — كلها من لوحة الإدارة
   addColumn("plans", "storage_gb", "INTEGER NOT NULL DEFAULT 0");

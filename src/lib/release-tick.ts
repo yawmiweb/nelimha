@@ -10,6 +10,7 @@ import { releaseAtFor } from "./release";
 import { parseWhen } from "./when";
 import { verifiedParentsOf } from "./parent-links";
 import { sharesProgress } from "./student";
+import { runStorageTick } from "./storage";
 
 export type TickResult = { notified: number; skipped: number; lectures: number; error?: string };
 
@@ -58,5 +59,10 @@ export function runReleaseTick(nowMs = Date.now()): TickResult {
   } catch (e) {
     out.error = e instanceof Error ? e.message : "فشل غير معروف";
   }
+  // نفس الـtick بيشغّل تنبيهات التخزين (80%/95%/انتهاء) — من غير مجدول تاني.
+  try {
+    const st = runStorageTick(nowMs);
+    if (st.sent) out.notified += st.sent;
+  } catch { /* مش حرج */ }
   return out;
 }
