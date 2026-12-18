@@ -232,6 +232,15 @@ export function plainGrade(name?: string | null) {
   return String(name ?? "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
 }
 
+/**
+ * بادج الصف: شكل واحد في المنصة كلها — «الصف الثالث الثانوي».
+ * ممنوع أي شاشة تعرض اسم الصف بصيغة تانية (shortGrade شكل تاني).
+ */
+export function gradeBadge(name?: string | null) {
+  const plain = plainGrade(name);
+  return plain || shortGrade(name);
+}
+
 export function shortGrade(name?: string | null) {
   if (!name) return "";
   return String(name)

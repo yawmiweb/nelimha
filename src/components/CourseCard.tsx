@@ -2,7 +2,7 @@ import Link from "next/link";
 import { VerifiedName } from "./VerifiedName";
 import { RatingChip } from "./RatingChip";
 import { Money, Price } from "./ui";
-import { ar, discountedPrice, money, shortGrade, yearRange } from "@/lib/format";
+import { ar, discountedPrice, money, gradeBadge, yearRange } from "@/lib/format";
 import { Pct } from "@/components/ui";
 import { planAllows } from "@/lib/plans";
 import { ratingSummary } from "@/lib/profile-extras";
@@ -84,7 +84,7 @@ export function CourseCard({ course }: { course: any }) {
       <div className="ccard-body">
         <div className="ccard-top">
           {course.subject_name ? <span className="ccard-subject">{course.subject_name}</span> : null}
-          {course.grade_name ? <span className="ccard-grade">{shortGrade(course.grade_name)}</span> : null}
+          {course.grade_name ? <span className="ccard-grade">{gradeBadge(course.grade_name)}</span> : null}
         </div>
         <h3 className="ccard-title">
           {course.title}

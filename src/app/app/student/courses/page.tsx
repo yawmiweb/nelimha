@@ -3,7 +3,7 @@ import { BookOpen } from "lucide-react";
 import { PageHead, Progress, Empty, Pct } from "@/components/ui";
 import { requireUser } from "@/lib/access";
 import { courseProgress, enrolledCourses } from "@/lib/student";
-import { ar, fmtDate, shortGrade, countN } from "@/lib/format";
+import { ar, fmtDate, gradeBadge, countN } from "@/lib/format";
 import { CourseArt, courseArt } from "@/components/CourseCard";
 
 export default async function MyCourses() {
@@ -27,7 +27,7 @@ export default async function MyCourses() {
                   {p.total > 0 ? <span className="crs-pct"><Pct value={p.percent} /></span> : null}
                 </div>
                 <h3 style={{ fontSize: "1rem" }}>{c.title}</h3>
-                <p className="xs muted">{c.teacher_display} · {shortGrade(c.grade_name)}</p>
+                <p className="xs muted">{c.teacher_display} · {gradeBadge(c.grade_name)}</p>
                 <div className="stack gap-4" style={{ marginTop: 6 }}>
                   <div className="row between xs muted">
                     <span>التقدم</span>

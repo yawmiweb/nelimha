@@ -10,7 +10,7 @@ import { lectureTree, lectureLockReason } from "@/lib/nodes";
 import { PageHead, Progress, StatusBadge, pl, Alert } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { createTicketAction, rateCourseAction } from "@/app/app/student/actions";
-import { fmtRelative, num, pct, shortGrade } from "@/lib/format";
+import { fmtRelative, num, pct, gradeBadge } from "@/lib/format";
 import { canAccessCourseContent, coursePermissions, getCourseRow, requireUser } from "@/lib/access";
 import { buildAccessContext, courseTree, evaluateRule, getRule } from "@/lib/content";
 import { courseProgress } from "@/lib/student";
@@ -114,7 +114,7 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
         <div className="crs-cover-cap">
           <div className="crs-cover-tags">
             {meta?.subject_name ? <span className="crs-cover-tag">{meta.subject_name}</span> : null}
-            {shortGrade(meta?.grade_name) ? <span className="crs-cover-tag">{shortGrade(meta?.grade_name)}</span> : null}
+            {gradeBadge(meta?.grade_name) ? <span className="crs-cover-tag">{gradeBadge(meta?.grade_name)}</span> : null}
           </div>
           <div className="crs-cover-title">{course.title}</div>
         </div>

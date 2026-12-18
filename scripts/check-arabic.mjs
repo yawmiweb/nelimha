@@ -31,6 +31,9 @@ const JSX_NUM_SINGULAR = /\{[a-zA-Z_][a-zA-Z0-9_.\[\]]*\}(?:<\/b>)?[ \u00A0]{0,2
 const RAW_GRADE_JSX = /\{[^{}]*\b(?:grade_name|gradeName)\b[^{}]*\}/;
 const GRADE_OPTION = /\{[a-zA-Z_][a-zA-Z0-9_.]*\.name_ar\}/;
 const GRADE_PAREN = /\((?:الثانوية العامة|الثانوية الأزهرية)\)/;
+// 9) بادج الصف بشكل واحد: gradeBadge() («الصف الثالث الثانوي») في كل شاشة.
+//    shortGrade() شكل تاني («الثالث الثانوي») وممنوع بره lib/format.ts.
+const SHORT_GRADE = /\bshortGrade\s*\(/;
 const BARE_PLURAL_LABEL = /label=\{?"(?:تذاكر|كورسات|طلاب|واجبات|رسائل|طلبات|مستخدمون|مستخدمين|دروس|اشتراكات|محاضرات|تقييمات|شارات|نقاط)(?=["\s])/;
 
 function walk(dir, out = []) {
@@ -54,8 +57,9 @@ for (const file of walk(ROOT)) {
     if (!ALLOW.has(rel) && ONE_SINGULAR.test(line)) problems.push(`${rel}:${i + 1} «1» قبل اسم مفرد: استخدم countPhrase()`);
     if (!ALLOW.has(rel) && BARE_PLURAL_LABEL.test(line)) problems.push(`${rel}:${i + 1} لابل جمع ثابت: استخدم agree()`);
     if (!ALLOW.has(rel) && JSX_NUM_SINGULAR.test(line)) problems.push(`${rel}:${i + 1} رقم ملزوق باسم مفرد: استخدم countN()`);
-    if (!ALLOW.has(rel) && !/plainGrade|shortGrade/.test(line) && RAW_GRADE_JSX.test(line)) problems.push(`${rel}:${i + 1} اسم صف خام: استخدم plainGrade()`);
-    if (!ALLOW.has(rel) && /\b(grades|gradeList|gradeOptions|gradeRows)\b/.test(line) && !/plainGrade|shortGrade/.test(line) && GRADE_OPTION.test(line)) problems.push(`${rel}:${i + 1} اسم صف خام في قائمة: استخدم plainGrade()`);
+    if (!ALLOW.has(rel) && !/plainGrade|shortGrade|gradeBadge/.test(line) && RAW_GRADE_JSX.test(line)) problems.push(`${rel}:${i + 1} اسم صف خام: استخدم plainGrade()`);
+    if (!ALLOW.has(rel) && /\b(grades|gradeList|gradeOptions|gradeRows)\b/.test(line) && !/plainGrade|shortGrade|gradeBadge/.test(line) && GRADE_OPTION.test(line)) problems.push(`${rel}:${i + 1} اسم صف خام في قائمة: استخدم plainGrade()`);
+    if (!ALLOW.has(rel) && SHORT_GRADE.test(line)) problems.push(`${rel}:${i + 1} بادج صف بشكل تاني: استخدم gradeBadge()`);
     if (COUNT_LINE.test(line) && !UNIT_ONE.test(line)) problems.push(`${rel}:${i + 1} عدّ من غير صيغة الواحد (unitOne): «1 طلب» مش «طلب واحد»`);
   });
 }
@@ -86,10 +90,20 @@ const CASES8 = [
   ['{subjects.map((s) => <option key={s.id}>{s.name_ar}</option>)}', false, "مادة مش صف"],
 ];
 for (const [sample, shouldMatch, name] of CASES8) {
-  const hit = (!/plainGrade|shortGrade/.test(sample) && RAW_GRADE_JSX.test(sample)) ||
-              (/\b(grades|gradeList|gradeOptions|gradeRows)\b/.test(sample) && !/plainGrade|shortGrade/.test(sample) && GRADE_OPTION.test(sample));
+  const hit = (!/plainGrade|shortGrade|gradeBadge/.test(sample) && RAW_GRADE_JSX.test(sample)) ||
+              (/\b(grades|gradeList|gradeOptions|gradeRows)\b/.test(sample) && !/plainGrade|shortGrade|gradeBadge/.test(sample) && GRADE_OPTION.test(sample));
   if (hit !== shouldMatch) {
     console.error(`اختبار الحارس فشل (8): ${name} — ${sample}`);
+    process.exit(1);
+  }
+}
+const CASES9 = [
+  ['<span className="ccard-grade">{shortGrade(course.grade_name)}</span>', true, "شكل تاني"],
+  ['<span className="ccard-grade">{gradeBadge(course.grade_name)}</span>', false, "gradeBadge آمن"],
+];
+for (const [sample, shouldMatch, name] of CASES9) {
+  if (SHORT_GRADE.test(sample) !== shouldMatch) {
+    console.error(`اختبار الحارس فشل (9): ${name} — ${sample}`);
     process.exit(1);
   }
 }
