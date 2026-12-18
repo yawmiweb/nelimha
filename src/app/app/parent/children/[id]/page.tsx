@@ -4,7 +4,7 @@ import { DateText, PageHead, Pct, Progress, StatusBadge } from "@/components/ui"
 import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
-import { courseProgress, enrolledCourses, studentStats } from "@/lib/student";
+import { courseProgress, enrolledCourses, sharesProgress, studentStats } from "@/lib/student";
 import { agree, fmtDateTime, label, plainGrade } from "@/lib/format";
 import { BookOpen, ClipboardList, Percent, ShieldCheck } from "lucide-react";
 import { ar } from "@/lib/format";
@@ -17,6 +17,8 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
   const child = get<any>(`SELECT u.full_name, u.phone, sp.status, g.name_ar AS grade_name, s.name_ar AS system_name FROM users u
     LEFT JOIN student_profiles sp ON sp.user_id = u.id LEFT JOIN grade_levels g ON g.id = sp.grade_level_id
     LEFT JOIN education_systems s ON s.id = sp.education_system_id WHERE u.id = ?`, id);
+  // «تقدّمي يتشارك مع ولي أمري» — لو الطالب قافلها، الصفحة بتقول كده بدل ما تعرض الأرقام.
+  const shareProgress = sharesProgress(id);
   const stats = studentStats(id);
   const courses = enrolledCourses(id);
   const results = all<any>(
@@ -27,6 +29,17 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
   return (
     <div className="page">
       <PageHead title={child?.full_name ?? "الطالب"} sub={`${child?.system_name ?? ""} · ${plainGrade(child?.grade_name)}`} actions={<Link href="/app/parent" className="btn btn-outline btn-sm">رجوع</Link>} />
+      {!shareProgress ? (
+        <div className="card card-pad stack gap-8">
+          <h3 style={{ margin: 0 }}>الطالب قافل مشاركة تقدّمه</h3>
+          <p className="small muted" style={{ margin: 0 }}>
+            {child?.full_name ?? "الطالب"} اختار في إعداداته إن تقدّمه ما يتشاركش مع ولي الأمر، فالأرقام والنتائج مش ظاهرة هنا.
+            لو محتاج تشوفها، اتفق معاه يفعّل الخيار من «الإعدادات والخصوصية» في حسابه.
+          </p>
+        </div>
+      ) : null}
+      {shareProgress ? (
+      <>
       <div className="grid-kpi" style={{ marginBottom: 16 }}>
         <StatTile label="متوسط الدرجات" value={<Pct value={stats.avg} />} icon={<Percent size={17} />} hint="متوسط كل التقييمات المسلّمة" />
         <StatTile label={agree(stats.done, { one: "تقييم مسلّم", two: "تقييمان مسلّمان", few: "تقييمات مسلّمة", many: "تقييمًا مسلّمًا" })} value={stats.done} icon={<ClipboardList size={17} />} hint="محاولات مصححة" />
@@ -63,6 +76,8 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
           </div>
         </section>
       </div>
+      </>
+      ) : null}
     </div>
   );
 }

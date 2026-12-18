@@ -74,13 +74,16 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
     : 0;
   const avgProgress = rows.length ? rows.reduce((n, c) => n + Number(c.progress.percent ?? 0), 0) / rows.length : 0;
 
+  // الطالب اللي قافل «المدرس يقدر يتواصل معايا» مايتعرضش رقمه للمدرس.
+  const canContact = (get<any>(`SELECT value FROM user_privacy WHERE user_id = ? AND key = 'teacher_contact'`, id)?.value ?? "1") === "1";
+  const hiddenPhone = "قافل التواصل";
   const facts: { label: string; value: string }[] = [
-    { label: "الموبايل", value: student.phone ?? "—" },
+    { label: "الموبايل", value: canContact ? (student.phone ?? "—") : hiddenPhone },
     { label: "النظام", value: student.system_name ?? "—" },
     { label: "الصف", value: student.grade_name ?? "—" },
     { label: "الشعبة", value: student.branch_name ?? "—" },
     { label: "المحافظة", value: student.governorate ?? "—" },
-    { label: "موبايل ولي الأمر", value: student.guardian_phone ?? "—" },
+    { label: "موبايل ولي الأمر", value: canContact ? (student.guardian_phone ?? "—") : hiddenPhone },
     { label: "النوع", value: pick(student.gender, { male: "ذكر", female: "أنثى" }) },
     { label: "اللغة التانية", value: pick(student.second_language, { french: "فرنساوي", german: "ألماني", italian: "إيطالي", spanish: "إسباني", none: "مفيش" }) },
     { label: "السنة الدراسية", value: student.year_label ? `\u2066${ar(student.year_label)}\u2069` : "—" },

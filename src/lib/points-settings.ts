@@ -71,6 +71,13 @@ export function periodStart(period: PointsPeriod, now = new Date()): string {
   return t.toISOString();
 }
 
+/** الطلاب اللي قافلين ظهور اسمهم — الاسم بيتقنّع في لوحة الأوائل */
+export function hiddenNames(): Set<string> {
+  return new Set(
+    all<any>(`SELECT user_id FROM user_privacy WHERE key = 'show_name' AND value = '0'`).map((r) => r.user_id as string)
+  );
+}
+
 /** الطلاب اللي قافلين ظهور نقاطهم — بيتشالوا من لوحة الأوائل */
 export function hiddenFromBoard(): Set<string> {
   return new Set(

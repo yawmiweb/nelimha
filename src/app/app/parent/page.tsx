@@ -3,7 +3,7 @@ import { Alert, DateText, Empty, PageHead, Pct, Progress, StatusBadge } from "@/
 import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
-import { courseProgress, enrolledCourses, studentStats } from "@/lib/student";
+import { courseProgress, enrolledCourses, sharesProgress, studentStats } from "@/lib/student";
 import { agree, countPhrase, fmtDateTime } from "@/lib/format";
 import { BookOpen, ClipboardList, Flame, Percent, Users } from "lucide-react";
 
@@ -25,6 +25,7 @@ export default async function ParentHome() {
       ) : (
         <div className="stack gap-16">
           {active.map((l) => {
+            const share = sharesProgress(l.student_user_id);
             const stats = studentStats(l.student_user_id);
             const courses = enrolledCourses(l.student_user_id);
             const results = all<any>(
@@ -49,6 +50,13 @@ export default async function ParentHome() {
                   <Link href={`/app/parent/children/${l.student_user_id}`} className="btn btn-outline btn-sm">التفاصيل</Link>
                 </div>
                 <div className="card-body">
+                  {!share ? (
+                    <div className="alert alert-warn" style={{ margin: 0 }}>
+                      {l.full_name} قافل مشاركة تقدّمه من إعدادات الخصوصية، فالأرقام والنتائج مش ظاهرة هنا.
+                    </div>
+                  ) : null}
+                  {share ? (
+                  <>
                   <div className="grid-kpi" style={{ marginBottom: 12 }}>
                     <StatTile href={`/app/parent/children/${l.student_user_id}`} label="متوسط الدرجات" value={<Pct value={stats.avg} />} icon={<Percent size={17} />} hint="متوسط كل التقييمات" go="التفاصيل" />
                     <StatTile href={`/app/parent/children/${l.student_user_id}`} label={agree(stats.done, { one: "تقييم مسلّم", two: "تقييمان مسلّمان", few: "تقييمات مسلّمة", many: "تقييمًا مسلّمًا" })} value={stats.done} icon={<ClipboardList size={17} />} hint="اضغط تشوف المحاولات" go="اعرض" />
@@ -79,6 +87,8 @@ export default async function ParentHome() {
                       {late.length > 0 ? <div className="alert alert-warn" style={{ marginTop: 6 }}>لم يُسلَّم: {late.map((x) => x.title).join(" · ")}</div> : null}
                     </div>
                   </div>
+                  </>
+                  ) : null}
                 </div>
               </section>
             );

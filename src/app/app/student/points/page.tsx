@@ -3,7 +3,7 @@ import { StatTile } from "@/components/StatTile";
 import { requireUser } from "@/lib/access";
 import { all } from "@/lib/db";
 import { courseLeaderboardRows, enrolledCourses, maskName, studentStats } from "@/lib/student";
-import { getPointsSettings, periodStart } from "@/lib/points-settings";
+import { getPointsSettings, hiddenNames, periodStart } from "@/lib/points-settings";
 import { agree, ar, countN, fmtDate } from "@/lib/format";
 import { Award, Flame, Trophy } from "lucide-react";
 
@@ -15,6 +15,7 @@ export default async function PointsPage() {
   const achievements = all<any>(`SELECT a.*, b.name_ar, b.description FROM achievements a JOIN badges b ON b.key = a.badge_key WHERE a.user_id = ?`, user.id);
 
   const ps = getPointsSettings();
+  const nameHidden = hiddenNames();
   const since = ps.enabled ? periodStart(ps.period) : null;
   const boards = !ps.enabled ? [] : courses.flatMap((c) => {
     const settings = all<any>(`SELECT * FROM leaderboard_settings WHERE course_id = ?`, c.id)[0];
@@ -80,6 +81,7 @@ export default async function PointsPage() {
                       <span className={`badge ${i === 0 ? "badge-warn" : ""}`}>{ar(i + 1)}</span>
                       <span className="small strong">{r.id === user.id ? "أنت"
                         : ps.display === "hidden" ? "طالب"
+                        : nameHidden.has(r.id) ? maskName(r.full_name)
                         : (ps.display === "full" || b.settings?.display_mode === "full") ? r.full_name
                         : maskName(r.full_name)}</span>
                     </span>
