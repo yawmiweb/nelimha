@@ -3,8 +3,8 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { requireRoles } from "@/lib/access";
 import { ar, fmtDate, poundsText } from "@/lib/format";
-import { COLOR_KEYS, FEATURE_KEYS, FEATURE_LABELS, ICON_KEYS, gbText, listStoragePlans, pendingStorageRequests, poolStats, teachersStorageOverview } from "@/lib/storage";
-import { decideStorageAction, deleteStoragePlanAction, savePoolAction, saveStoragePlanAction } from "./actions";
+import { COLOR_KEYS, FEATURE_KEYS, FEATURE_LABELS, ICON_KEYS, gbText, listStoragePlans, pendingStorageRequests, poolStats, providerLinks, teachersStorageOverview } from "@/lib/storage";
+import { decideStorageAction, deleteStoragePlanAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction } from "./actions";
 
 function egp(cents: number) {
   const pounds = Math.round((cents ?? 0) / 100);
@@ -18,6 +18,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
   const requests = pendingStorageRequests();
   const teachers = teachersStorageOverview();
   const pool = poolStats();
+  const links = providerLinks();
 
   return (
     <div className="page">
@@ -38,6 +39,25 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
             <ArabicNumberInput name="poolGb" defaultValue={String(Math.round(pool.totalBytes / (1024 * 1024 * 1024)))} />
           </label>
           <div className="row" style={{ alignItems: "flex-end" }}><SubmitButton className="btn btn-outline">حفظ الرصيد</SubmitButton></div>
+        </form>
+      </div>
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <div className="row between wrap gap-8">
+          <span className="strong">لينكات المزودين</span>
+          <span className="xs muted">للأدمن بس — بتفتح في تاب جديد</span>
+        </div>
+        <form action={saveProviderLinksAction} className="stack gap-10" style={{ marginTop: 10 }}>
+          <div className="form-grid" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
+            {links.map((l) => (
+              <label key={l.key} className="field">
+                <span className="label">{l.label}</span>
+                <input className="input" name={l.key} defaultValue={l.url} dir="ltr" placeholder="https://" />
+                {l.url ? <a className="xs" href={l.url} target="_blank" rel="noopener noreferrer" style={{ marginTop: 4, display: "inline-block" }}>افتح الصفحة ↗</a> : <span className="xs muted">مفيش لينك محفوظ</span>}
+              </label>
+            ))}
+          </div>
+          <div><SubmitButton className="btn btn-outline">حفظ اللينكات</SubmitButton></div>
         </form>
       </div>
 
@@ -120,6 +140,10 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                 <span className="strong">{p.name_ar}</span> · {ar(p.storage_gb)} جيجا · {ar(p.months)} شهر · التكلفة {egp(p.cost_cents ?? 0)} + الهامش {egp(p.margin_cents ?? 0)} = <span className="strong">{egp((p.cost_cents ?? 0) + (p.margin_cents ?? 0))}</span>
                 {p.domain_included ? " · أولوية بحث" : ""}{p.name_included ? " · اسم" : ""}{p.whatsapp_messages ? ` · ${ar(p.whatsapp_messages)} رسالة` : ""}
                 {p.is_active ? "" : " · موقوفة"}
+                {(() => {
+                  const link = p.feature_key === "whatsapp" ? links[0].url : "";
+                  return link ? <>{" · "}<a href={link} target="_blank" rel="noopener noreferrer">صفحة السعر ↗</a></> : null;
+                })()}
               </span>
               <form action={deleteStoragePlanAction}>
                 <input type="hidden" name="planId" value={p.id} />

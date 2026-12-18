@@ -105,6 +105,25 @@ export function settingNumber(key: string, fallback = 0): number {
   } catch { return fallback; }
 }
 
+export function settingText(key: string, fallback = ""): string {
+  try {
+    const row = get<any>(`SELECT value FROM app_settings WHERE key = ?`, key);
+    return row?.value ?? fallback;
+  } catch { return fallback; }
+}
+
+export function setSettingText(key: string, value: string) {
+  run(`INSERT INTO app_settings (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, key, value);
+}
+
+export function providerLinks() {
+  return [
+    { key: "provider_url_whatsapp", label: "أسعار واتساب", url: settingText("provider_url_whatsapp") },
+    { key: "provider_url_sms", label: "مزود SMS", url: settingText("provider_url_sms") },
+    { key: "provider_url_hosting", label: "الاستضافة", url: settingText("provider_url_hosting") },
+  ];
+}
+
 export function setSettingNumber(key: string, value: number) {
   run(`INSERT INTO app_settings (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, key, String(value));
 }
@@ -140,6 +159,11 @@ export function gbText(bytes: number): string {
 }
 
 /** طلب اشتراك أو تجديد — بيتحوّل لاشتراك بس بقرار إدارة. */
+/** كل الأدمنيز — الطلب لازم يوصلهم كلهم لحظة ما يتقدم. */
+function adminIds(): string[] {
+  try { return all<any>(`SELECT user_id FROM user_roles WHERE role = 'admin'`).map((r: any) => r.user_id); } catch { return []; }
+}
+
 export function requestStorage(teacherUserId: string, planId: string, kind: "new" | "renew" = "new") {
   const plan = get<any>(`SELECT * FROM plans WHERE id = ? AND is_active = 1`, planId);
   if (!plan) return { ok: false as const, error: "الخطة مش متاحة" };
@@ -148,6 +172,14 @@ export function requestStorage(teacherUserId: string, planId: string, kind: "new
   run(`INSERT INTO storage_requests (id, teacher_user_id, plan_id, kind, status, amount_cents, note, created_at)
        VALUES (?,?,?,?,'pending',?,?,?)`,
     id("sreq"), teacherUserId, planId, kind, plan.price_cents ?? 0, null, nowIso());
+  // الإشعار بيفضل في قسم الطلبات لحد ما يترفض أو يتقبل — مش بيختفي لوحده.
+  const teacher = get<any>(`SELECT full_name, phone FROM users WHERE id = ?`, teacherUserId);
+  const { notify } = require("./system") as typeof import("./system");
+  for (const adminId of adminIds()) {
+    notify(adminId, "storage", "طلب اشتراك جديد",
+      `${teacher?.full_name ?? "مدرس"} (كود ${teacherUserId} · ${teacher?.phone ?? "—"}) طلب «${plan.name_ar}» — ${kind === "renew" ? "تجديد" : "اشتراك جديد"}`,
+      "/app/admin/subscriptions");
+  }
   return { ok: true as const };
 }
 

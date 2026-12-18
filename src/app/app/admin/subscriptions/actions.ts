@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireRoles } from "@/lib/access";
 import { get, id, nowIso, run } from "@/lib/db";
-import { approveStorage, setSettingNumber } from "@/lib/storage";
+import { approveStorage, setSettingNumber, setSettingText } from "@/lib/storage";
 import { audit, notify } from "@/lib/system";
 
 /** حفظ خطة (جديدة أو تعديل) — كل الأسعار والمدد والمساحات من هنا، مفيش رقم في الكود. */
@@ -78,6 +78,18 @@ export async function deleteStoragePlanAction(formData: FormData) {
   if (Number(used?.n ?? 0) > 0) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("الخطة مستخدمة في اشتراك — أوقفها بدل ما تمسحها"));
   run(`UPDATE plans SET is_active = 0 WHERE id = ?`, planId);
   audit(user.id, "storage_plan.disable", "plan", planId, {});
+  revalidatePath("/app/admin/subscriptions");
+  redirect("/app/admin/subscriptions?saved=1");
+}
+
+/** روابط المزودين — بتظهر للأدمن بس جنب الميزات. */
+export async function saveProviderLinksAction(formData: FormData) {
+  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  for (const key of ["provider_url_whatsapp", "provider_url_sms", "provider_url_hosting"]) {
+    const v = String(formData.get(key) ?? "").trim();
+    setSettingText(key, v);
+  }
+  audit(user.id, "provider_links.save", "app_settings", "provider_urls", {});
   revalidatePath("/app/admin/subscriptions");
   redirect("/app/admin/subscriptions?saved=1");
 }
