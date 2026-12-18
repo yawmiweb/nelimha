@@ -99,8 +99,12 @@ export function AppFrame({
         ))}
         </div>
         <div className="rail-foot">
-          <Link href="/app/support" className="rail-item" onClick={() => setOpen(false)}><LifeBuoy size={17} /><span>تواصل مع الدعم</span></Link>
-          <Link href="/help" className="rail-item" onClick={() => setOpen(false)}><LifeBuoy size={17} /><span>مركز المساعدة</span></Link>
+          {user.role === "admin" ? null : (
+            <>
+              <Link href="/app/support" className="rail-item" onClick={() => setOpen(false)}><LifeBuoy size={17} /><span>تواصل مع الدعم</span></Link>
+              <Link href="/help" className="rail-item" onClick={() => setOpen(false)}><LifeBuoy size={17} /><span>مركز المساعدة</span></Link>
+            </>
+          )}
           <form action="/api/auth/logout" method="post">
             <button type="submit" className="rail-item" style={{ width: "100%", background: "transparent", border: 0, cursor: "pointer", textAlign: "start" }}>
               <LogOut size={17} /><span>تسجيل الخروج</span>

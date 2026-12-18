@@ -17,12 +17,20 @@ const ACCENT_BY_KEY: Record<string, string> = {
   none: "#8b8a96",     // المجانية: محايد صريح
 };
 
-export function PlanCover({ coverKey, accent, height = 120 }: { coverKey?: string | null; accent?: string; height?: number }) {
+const AUTO_COLORS = ["#6d5bd0", "#2f9e8f", "#c2703a", "#3b7dd8", "#b0468f", "#4b8f3a", "#a45b12", "#5a5f8c", "#0f7b8a", "#8a4b2f"];
+
+export function PlanCover({ coverKey, accent, height = 120, label }: { coverKey?: string | null; accent?: string; height?: number; label?: string }) {
   const key = coverKey ?? "none";
-  const color = accent ?? ACCENT_BY_KEY[key] ?? "#8b8a96";
+  const autoColor = label ? AUTO_COLORS[Math.abs([...label].reduce((a, c) => a + c.charCodeAt(0), 0)) % AUTO_COLORS.length] : undefined;
+  const color = accent ?? (key !== "none" ? ACCENT_BY_KEY[key] : autoColor) ?? "#8b8a96";
   const bg = `linear-gradient(112deg, ${color} 0%, ${color}d9 60%, ${color}b3 100%)`;
   return (
     <div className="plan-cover" style={{ background: bg, height }}>
+      {label && key === "none" ? (
+        <span style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#fff", fontWeight: 800, fontSize: "1rem", letterSpacing: 0 }}>
+          {label}
+        </span>
+      ) : null}
       <svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice" aria-hidden focusable="false">
         <defs>
           <radialGradient id="plan-glow" cx="0.22" cy="0.15" r="0.85">

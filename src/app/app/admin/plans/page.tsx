@@ -6,7 +6,7 @@ import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { listPlans, listPlanRequests, planHistory, seedPlans } from "@/lib/plans";
 import { ar, countN, poundsText } from "@/lib/format";
-import { deletePlanAction, grantPlanAction, rejectPlanRequestAction, removePlanAction } from "./actions";
+import { grantPlanAction, rejectPlanRequestAction, removePlanAction } from "./actions";
 
 function egp(cents: number) {
   const pounds = Math.round(cents / 100);
@@ -56,9 +56,17 @@ export default async function AdminPlansPage({ searchParams }: { searchParams: P
 
       <section className="card" style={{ marginBottom: 18 }}>
         <div className="card-head"><h3>الخطط</h3><span className="badge">{ar(plans.length)}</span></div>
-        <div className="card-body stack gap-8">
+        <div className="card-body stack gap-12">
           {plans.length === 0 ? <p className="small muted">مفيش خطط لسه.</p> : null}
-          {plans.map((p) => (
+          {[
+            { title: "الخطة المجانية", rows: plans.filter((p: any) => Number(p.price_cents) === 0) },
+            { title: "خطط شهرية", rows: plans.filter((p: any) => Number(p.price_cents) > 0 && Number(p.duration_days ?? 0) > 0 && Number(p.duration_days) < 360) },
+            { title: "خطط سنوية", rows: plans.filter((p: any) => Number(p.price_cents) > 0 && Number(p.duration_days ?? 0) >= 360) },
+            { title: "خطط بلا مدة", rows: plans.filter((p: any) => Number(p.price_cents) > 0 && !Number(p.duration_days ?? 0)) },
+          ].filter((g) => g.rows.length > 0).map((g) => (
+            <div key={g.title} className="stack gap-6">
+              <span className="label">{g.title}</span>
+              {g.rows.map((p: any) => (
             <div key={p.id} className="soft-panel">
               <div className="row between wrap gap-8">
                 <div className="stack gap-2">
@@ -69,14 +77,10 @@ export default async function AdminPlansPage({ searchParams }: { searchParams: P
                   </span>
                   <span className="xs muted">{limitsLine(p)}</span>
                 </div>
-                <div className="row gap-8">
                   <Link className="btn btn-outline btn-sm" href={`/app/admin/plans/${p.id}`}>تعديل</Link>
-                  <form action={deletePlanAction}>
-                    <input type="hidden" name="planId" value={p.id} />
-                    <SubmitButton className="btn btn-ghost btn-sm">مسح</SubmitButton>
-                  </form>
                 </div>
               </div>
+              ))}
             </div>
           ))}
         </div>
@@ -132,10 +136,11 @@ export default async function AdminPlansPage({ searchParams }: { searchParams: P
                 {plans.map((p) => <option key={p.id} value={p.id}>{p.name_ar} — {egp(p.price_cents)}</option>)}
               </StyledSelect>
             </label>
-            <label className="field"><span className="label">المدة</span>
+            <label className="field"><span className="label">مدة المنحة (استثناء)</span>
               <StyledSelect className="select" name="days" defaultValue="30">
                 {GRANT_DURATIONS.map((d) => <option key={d.v} value={d.v}>{d.label}</option>)}
               </StyledSelect>
+              <span className="xs muted">لو سبتها فاضية بتاخد مدة الخطة نفسها.</span>
             </label>
             <div className="row" style={{ gridColumn: "1 / -1" }}>
               <SubmitButton className="btn btn-primary">امنح الخطة</SubmitButton>

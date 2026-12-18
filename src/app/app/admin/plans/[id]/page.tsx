@@ -7,7 +7,7 @@ import { StyledSelect } from "@/components/StyledSelect";
 import { requireRoles } from "@/lib/access";
 import { FEATURES, getPlan, planPrice, seedPlans } from "@/lib/plans";
 import { PLAN_COVERS } from "@/components/PlanCover";
-import { ar, poundsText } from "@/lib/format";
+import { poundsText } from "@/lib/format";
 import { savePlanAction } from "../actions";
 
 const MONTHS = [
@@ -62,7 +62,7 @@ export default async function AdminPlanEditPage({
                 {MONTHS.map((m) => <option key={m.v} value={m.v}>{m.label}</option>)}
               </StyledSelect>
             </label>
-            <label className="field"><span className="label">الخصم (من 0 لـ 99)</span>
+            <label className="field"><span className="label">خصم % (من 0 لـ 99)</span>
               <ArabicNumberInput name="discount" defaultValue={String(plan.discount_pct ?? 0)} />
               <span className="xs muted">{price.hasDiscount ? `السعر المعروض: ${poundsText(price.final)} بدل ${poundsText(price.base)}` : "مفيش خصم"}</span>
             </label>
@@ -92,7 +92,7 @@ export default async function AdminPlanEditPage({
           </div>
 
           <label className="field"><span className="label">شرح الخطة اللي بيظهر جواها</span>
-            <textarea className="input" name="note" rows={2} defaultValue={plan.note ?? ""}
+            <textarea className="input" name="note" rows={4} defaultValue={plan.note ?? ""}
               placeholder="سطرين بيشرحوا الخطة للطالب والمدرس — ومنهم شرح أولوية الظهور في البحث." />
           </label>
 
@@ -104,13 +104,16 @@ export default async function AdminPlanEditPage({
             </label>
           </div>
 
-          <div className="soft-panel stack gap-8">
+          <div className="stack gap-8">
             <span className="label">الميزات اللي بتفتحها الخطة</span>
             <div className="grid-2">
               {FEATURES.map((f) => (
-                <label key={f.key} className="row gap-8" style={{ alignItems: "flex-start" }}>
-                  <input type="checkbox" name={`feat_${f.key}`} defaultChecked={plan.features?.[f.key] === true} />
-                  <span className="small"><span className="strong">{f.label}</span><br /><span className="xs muted">{f.hint}</span></span>
+                <label key={f.key} className="field">
+                  <span className="row gap-8" style={{ alignItems: "center" }}>
+                    <input type="checkbox" name={`feat_${f.key}`} defaultChecked={plan.features?.[f.key] === true} />
+                    <span className="small strong">{f.label}</span>
+                  </span>
+                  <span className="xs muted">{f.hint}</span>
                 </label>
               ))}
             </div>
@@ -119,7 +122,7 @@ export default async function AdminPlanEditPage({
           <div className="row gap-8 wrap">
             <SubmitButton className="btn btn-primary btn-sm">حفظ التعديلات</SubmitButton>
             <Link className="btn btn-outline btn-sm" href="/app/admin/plans">إلغاء</Link>
-            <span className="xs muted">التعديل بيحفظ على نفس الخطة ({ar(1)} قالب للكل).</span>
+            <span className="xs muted">التعديل بيتحفظ على نفس الخطة، وبيظهر للمدرس من أول طلب جديد.</span>
           </div>
         </form>
       </section>

@@ -28,7 +28,7 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
 
   return (
     <div className="page">
-      <PageHead title="خطتي" sub="الخطة اللي إنت عليها، واللي متضمّنة، وتاريخ الانتهاء" />
+      <PageHead title="خطتي" sub="خطتك الحالية، اللي متضمّنة فيها، وامتى بتنتهي — والخطط اللي تقدر تطلبها" />
       {sp.sent ? <div style={{ marginBottom: 14 }}><Alert tone="success">طلبك وصل للإدارة. هنفعّل الخطة بعد المراجعة.</Alert></div> : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
 
@@ -42,7 +42,7 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
                 ? (endsAt ? `سارية لحد ${endsAt}` : "سارية دايم")
                 : current.source === "expired"
                   ? `انتهت في ${endsAt ?? "—"} ورجعت لحدود المجانية`
-                  : "مفيش خطة مدفوعة — إنت على حدود المجانية"}
+                  : "إنت على الخطة المجانية — مفيش اشتراك مدفوع شغال دلوقتي"}
             </span>
           </div>
           {(() => {
@@ -56,7 +56,8 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
                 </span>
               );
             }
-            return <span className="badge">{pr.base === 0 ? "مجانية" : <Price cents={pr.base * 100} />}</span>;
+            if (pr.base === 0) return null;
+            return <span className="badge"><Price cents={pr.base * 100} /></span>;
           })()}
         </div>
         {current.source === "expired" ? (
@@ -77,18 +78,18 @@ export default async function TeacherPlanPage({ searchParams }: { searchParams: 
       </section>
 
       <h3 style={{ fontSize: "1rem", marginBottom: 10 }}>خطط تانية</h3>
-      <p className="small muted" style={{ marginBottom: 12 }}>الطلب بيروح لإدارة نلمها، ومفيش دفع أونلاين — الإدارة بتفعّل الخطة بإيدها.</p>
-      <div className="grid-2">
+      <p className="small muted" style={{ marginBottom: 12 }}>اختار الخطة اللي تناسبك وابعت طلب — الإدارة هي اللي بتفعّلها، ومفيش دفع أونلاين.</p>
+      <div className="grid-2 plan-grid-compact">
         {plans.map((p) => {
           const isCurrent = current.plan?.id === p.id && current.source === "granted";
           const price = planPrice(p);
           return (
             <section key={p.id} className="plan-card">
-              <PlanCover coverKey={p.cover_key} />
+              <PlanCover coverKey={p.cover_key} label={p.name_ar} height={64} />
               <div className="plan-body">
-                <div className="row between" style={{ alignItems: "baseline" }}>
-                  <span className="plan-name">{p.name_ar}</span>
-                  <span className="xs muted">{p.duration_days ? (Number(p.duration_days) % 30 === 0 ? `${ar(Number(p.duration_days) / 30)} شهر` : `${ar(p.duration_days)} يوم`) : "دايم"}</span>
+                <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
+                  <span className="plan-chip">{p.duration_days ? (Number(p.duration_days) % 30 === 0 ? `${ar(Number(p.duration_days) / 30)} شهر` : `${ar(p.duration_days)} يوم`) : "دايم"}</span>
+                  {Number((p as any).storage_gb ?? 0) > 0 ? <span className="xs muted">{ar(Number((p as any).storage_gb))} جيجا تخزين</span> : null}
                 </div>
                 <div className="plan-price">
                   {price.hasDiscount ? (
