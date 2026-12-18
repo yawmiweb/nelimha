@@ -8,7 +8,8 @@ export type StoragePlan = {
   id: string; name_ar: string; price_cents: number; months: number;
   cost_cents: number; margin_cents: number;
   storage_gb: number; domain_included: number; name_included: number;
-  whatsapp_messages: number; plan_kind: string; is_active: number; note: string | null;
+  whatsapp_messages: number; plan_kind: string; feature_key: string | null;
+  icon_key: string | null; color_key: string | null; is_active: number; note: string | null;
 };
 
 /** سعر البيع = التكلفة + الهامش. مفيش سعر مكتوب في الكود ولا رقم ثابت. */
@@ -39,11 +40,20 @@ export function poolStats() {
   return { totalBytes, allocated, used, free: Math.max(0, totalBytes - allocated) };
 }
 
+/** قوائم جاهزة للأيقونة واللون — الأدمن يختار منها، مفيش رفع صور. */
+export const ICON_KEYS = ["storage", "domain", "search", "theme", "whatsapp", "verify"] as const;
+export const COLOR_KEYS = ["primary", "accent", "info", "warn", "danger"] as const;
+export const FEATURE_KEYS = ["verify", "domain", "name", "theme", "whatsapp"] as const;
+export const FEATURE_LABELS: Record<string, string> = {
+  verify: "توثيق الحساب", domain: "دومين خاص", name: "اسم مخصص يظهر في البحث",
+  theme: "سمات التصميم", whatsapp: "رسايل واتساب",
+};
+
 export function listStoragePlans(onlyActive = true): StoragePlan[] {
   try {
     return all<StoragePlan>(
       `SELECT id, name_ar, price_cents, cost_cents, margin_cents, months, storage_gb, domain_included, name_included,
-              whatsapp_messages, plan_kind, is_active, note
+              whatsapp_messages, plan_kind, feature_key, icon_key, color_key, is_active, note
          FROM plans ${onlyActive ? "WHERE is_active = 1" : ""}
         ORDER BY position, price_cents`
     );

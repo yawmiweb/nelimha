@@ -2,7 +2,7 @@ import { Alert, PageHead } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { ar, fmtDate, poundsText } from "@/lib/format";
-import { currentStorage, gbText, listStoragePlans, storagePercent, teacherDues, usageByCourse } from "@/lib/storage";
+import { FEATURE_LABELS, currentStorage, gbText, listStoragePlans, storagePercent, teacherDues, usageByCourse } from "@/lib/storage";
 import { requestStorageAction } from "./actions";
 
 function egp(cents: number) {
@@ -61,10 +61,11 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
         </div>
       ) : null}
 
+      <div className="row between wrap gap-8" style={{ marginBottom: 6 }}><span className="strong">خطط التشغيل</span></div>
       <div className="grid-2" style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
         {plans.length === 0 ? (
           <div className="card card-pad"><p className="small muted">الإدارة لسه ماضافتش خطط تخزين.</p></div>
-        ) : plans.map((p) => (
+        ) : plans.filter((p) => p.plan_kind !== "feature").map((p) => (
           <div key={p.id} className="card card-pad" style={{ display: "flex", flexDirection: "column", gap: 10, height: "100%" }}>
             <div className="row between wrap gap-8">
               <span className="strong">{p.name_ar}</span>
@@ -85,6 +86,27 @@ export default async function TeacherStorage({ searchParams }: { searchParams: P
           </div>
         ))}
       </div>
+      {plans.some((p) => p.plan_kind === "feature") ? (
+        <>
+          <div className="row between wrap gap-8" style={{ margin: "18px 0 6px" }}><span className="strong">مميزات إضافية</span></div>
+          <div className="grid-2" style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
+            {plans.filter((p) => p.plan_kind === "feature").map((p) => (
+              <div key={p.id} className="card card-pad" style={{ display: "flex", flexDirection: "column", gap: 8, height: "100%" }}>
+                <div className="row between wrap gap-8">
+                  <span className="strong">{p.name_ar}</span>
+                  <span className="badge badge-brand">{egp(p.price_cents)}</span>
+                </div>
+                {p.feature_key ? <span className="xs muted">{FEATURE_LABELS[p.feature_key] ?? p.feature_key}</span> : null}
+                <form action={requestStorageAction} style={{ marginTop: "auto" }}>
+                  <input type="hidden" name="planId" value={p.id} />
+                  <input type="hidden" name="kind" value="new" />
+                  <SubmitButton className="btn btn-outline btn-block">اطلب الميزة دي</SubmitButton>
+                </form>
+              </div>
+            ))}
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

@@ -19,16 +19,20 @@ export async function saveStoragePlanAction(formData: FormData) {
   const messages = Number(formData.get("messages") ?? 0);
   const domain = formData.get("domain") ? 1 : 0;
   const customName = formData.get("nameinc") ? 1 : 0;
+  const kind = String(formData.get("kind") ?? "storage") === "feature" ? "feature" : "storage";
+  const featureKey = String(formData.get("featureKey") ?? "") || null;
+  const iconKey = String(formData.get("iconKey") ?? "") || null;
+  const colorKey = String(formData.get("colorKey") ?? "") || null;
   if (!name || !months || !gb) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("اكتب اسم الخطة والمدة والمساحة"));
   if (planId) {
-    run(`UPDATE plans SET name_ar = ?, price_cents = ?, cost_cents = ?, margin_cents = ?, months = ?, storage_gb = ?, whatsapp_messages = ?, domain_included = ?, name_included = ? WHERE id = ?`,
-      name, price, cost, margin, months, gb, messages, domain, customName, planId);
+    run(`UPDATE plans SET name_ar = ?, price_cents = ?, cost_cents = ?, margin_cents = ?, months = ?, storage_gb = ?, whatsapp_messages = ?, domain_included = ?, name_included = ?, plan_kind = ?, feature_key = ?, icon_key = ?, color_key = ? WHERE id = ?`,
+      name, price, cost, margin, months, gb, messages, domain, customName, kind, featureKey, iconKey, colorKey, planId);
     audit(user.id, "storage_plan.update", "plan", planId, { name });
   } else {
     const newId = id("pln");
-    run(`INSERT INTO plans (id, name_ar, price_cents, cost_cents, margin_cents, duration_days, course_limit, student_limit, is_active, position, note, discount_pct, plan_kind, months, storage_gb, whatsapp_messages, domain_included, name_included)
-         VALUES (?,?,?,?,?,?,NULL,NULL,1,0,NULL,0,'storage',?,?,?,?,?)`,
-      newId, name, price, cost, margin, months * 30, months, gb, messages, domain, customName);
+    run(`INSERT INTO plans (id, name_ar, price_cents, cost_cents, margin_cents, duration_days, course_limit, student_limit, is_active, position, note, discount_pct, plan_kind, feature_key, icon_key, color_key, months, storage_gb, whatsapp_messages, domain_included, name_included)
+         VALUES (?,?,?,?,?,?,NULL,NULL,1,0,NULL,0,?,?,?,?,?,?,?,?,?)`,
+      newId, name, price, cost, margin, months * 30, kind, featureKey, iconKey, colorKey, months, gb, messages, domain, customName);
     audit(user.id, "storage_plan.create", "plan", newId, { name });
   }
   revalidatePath("/app/admin/subscriptions");

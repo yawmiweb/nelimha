@@ -3,7 +3,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { requireRoles } from "@/lib/access";
 import { ar, fmtDate, poundsText } from "@/lib/format";
-import { gbText, listStoragePlans, pendingStorageRequests, poolStats, teachersStorageOverview } from "@/lib/storage";
+import { COLOR_KEYS, FEATURE_KEYS, FEATURE_LABELS, ICON_KEYS, gbText, listStoragePlans, pendingStorageRequests, poolStats, teachersStorageOverview } from "@/lib/storage";
 import { decideStorageAction, deleteStoragePlanAction, savePoolAction, saveStoragePlanAction } from "./actions";
 
 function egp(cents: number) {
@@ -44,7 +44,13 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <span className="strong">خطة جديدة</span>
         <form action={saveStoragePlanAction} className="stack gap-12" style={{ marginTop: 10 }}>
-          <div className="form-grid">
+          <div className="form-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))" }}>
+            <label className="field"><span className="label">النوع</span>
+              <select className="input" name="kind" defaultValue="storage">
+                <option value="storage">خطة تشغيل (مساحة + مدة)</option>
+                <option value="feature">ميزة إضافية</option>
+              </select>
+            </label>
             <label className="field"><span className="label">اسم الخطة</span><input className="input" name="name" required placeholder="مثال: تخزين أساسي" /></label>
             <label className="field"><span className="label">سعر التكلفة (ج.م)</span><ArabicNumberInput name="cost" defaultValue="0" /></label>
             <label className="field"><span className="label">هامش الربح (ج.م)</span><ArabicNumberInput name="margin" defaultValue="0" /></label>
@@ -53,6 +59,22 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
           <div className="form-grid">
             <label className="field"><span className="label">المساحة (جيجا)</span><ArabicNumberInput name="gb" defaultValue="100" /></label>
             <label className="field"><span className="label">رسايل واتساب</span><ArabicNumberInput name="messages" defaultValue="0" /></label>
+            <label className="field"><span className="label">الميزة</span>
+              <select className="input" name="featureKey" defaultValue="">
+                <option value="">—</option>
+                {FEATURE_KEYS.map((k) => <option key={k} value={k}>{FEATURE_LABELS[k]}</option>)}
+              </select>
+            </label>
+            <label className="field"><span className="label">الأيقونة</span>
+              <select className="input" name="iconKey" defaultValue="storage">
+                {ICON_KEYS.map((k) => <option key={k} value={k}>{k}</option>)}
+              </select>
+            </label>
+            <label className="field"><span className="label">اللون</span>
+              <select className="input" name="colorKey" defaultValue="primary">
+                {COLOR_KEYS.map((k) => <option key={k} value={k}>{k}</option>)}
+              </select>
+            </label>
             <div className="field">
               <span className="label">إضافات</span>
               <div className="row gap-12 wrap" style={{ minHeight: "var(--ctl-md)", alignItems: "center" }}>
@@ -85,11 +107,12 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
       </div>
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
-        <span className="strong">الخطط المسجّلة</span>
+        <span className="strong">خطط التشغيل والمميزات</span>
         <div className="stack gap-6" style={{ marginTop: 10 }}>
           {plans.length === 0 ? <p className="small muted">مفيش خطط لسه.</p> : plans.map((p) => (
             <div key={p.id} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>
               <span className="small">
+                <span className="badge">{p.plan_kind === "feature" ? "ميزة إضافية" : "خطة تشغيل"}</span>{" "}
                 <span className="strong">{p.name_ar}</span> · {ar(p.storage_gb)} جيجا · {ar(p.months)} شهر · التكلفة {egp(p.cost_cents ?? 0)} + الهامش {egp(p.margin_cents ?? 0)} = <span className="strong">{egp((p.cost_cents ?? 0) + (p.margin_cents ?? 0))}</span>
                 {p.domain_included ? " · دومين" : ""}{p.name_included ? " · اسم" : ""}{p.whatsapp_messages ? ` · ${ar(p.whatsapp_messages)} رسالة` : ""}
                 {p.is_active ? "" : " · موقوفة"}

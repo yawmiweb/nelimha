@@ -1,0 +1,22 @@
+import { chromium } from "playwright";
+const base = "http://127.0.0.1:3999";
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+const ctx = await b.newContext({ viewport: { width: 1280, height: 950 }, deviceScaleFactor: 2 });
+const p = await ctx.newPage();
+const shot = async (phone, url, file, full = false) => {
+  await p.goto(base + "/login", { waitUntil: "load" });
+  await p.fill("input[name=identifier]", phone);
+  await p.fill("input[name=password]", "Nelimha!2026");
+  await p.locator("button[type=submit]").first().click();
+  await p.waitForTimeout(3500);
+  await p.goto(base + url, { waitUntil: "load" });
+  await p.waitForTimeout(1200);
+  const txt = await p.evaluate(() => document.body.innerText);
+  const bad = /مش موجودة|حصل خطأ|404/.test(txt);
+  await p.screenshot({ path: `/downloads/ui-after/${file}.png`, fullPage: full });
+  console.log(bad ? `FAIL ${file}` : `OK ${file} (${txt.length})`);
+  await p.evaluate(() => fetch("/api/auth/logout", { method: "POST" }));
+};
+await shot("01000000010", "/app/teacher/storage", "teacher-storage2", true);
+await shot("01000000099", "/app/admin/subscriptions", "admin-subscriptions3", true);
+await b.close();

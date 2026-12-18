@@ -97,6 +97,10 @@ function ensureColumns() {
   // تسعير الخطة: تكلفة (اللي بنشتريه بيه) + هامش ربح — سعر البيع بيتحسب منهم
   addColumn("plans", "cost_cents", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "margin_cents", "INTEGER NOT NULL DEFAULT 0");
+  // نوع الخطة: تشغيل (مساحة+مدة) أو ميزة إضافية، وأيقونة ولون من قايمة جاهزة
+  addColumn("plans", "feature_key", "TEXT");
+  addColumn("plans", "icon_key", "TEXT");
+  addColumn("plans", "color_key", "TEXT");
   addColumn("student_profiles", "governorate", "TEXT");
   addColumn("freelancer_specialties", "group_ar", "TEXT NOT NULL DEFAULT ''");
   addColumn("users", "avatar_asset_id", "TEXT");
