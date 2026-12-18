@@ -294,7 +294,7 @@ export function teacherStats(userId: string, key: PeriodKey): StatsPayload {
       { label: `إيراد مؤكد · ${p.label}`, value: money(agg.revenue), hint: `${num(agg.paidOrders)} اشتراك`, href: "/app/teacher/orders", icon: "money" },
       { label: "إجمالي الإيراد", value: money(agg.revenueAll), hint: "من أول يوم", href: "/app/teacher/orders", icon: "money" },
       { label: "طلبات مستنية", value: num(agg.pendingOrders), hint: "إثبات دفع محتاج مراجعة", href: "/app/teacher/orders", icon: "clock" },
-      { label: "كورسات منشورة", value: `${num(published)} / ${num(courses.length)}`, hint: "منشور من الإجمالي", href: "/app/teacher/courses", icon: "course" },
+      { label: "كورسات منشورة", value: num(published), hint: `من ${num(courses.length)} كورس`, href: "/app/teacher/courses", icon: "course" },
       { label: "دروس اتشاهدت", value: num(agg.views), hint: `${p.label}`, icon: "play" },
       { label: "طلاب محتاجين متابعة", value: num(atRisk), hint: "متوسطهم أقل من 60", href: "/app/teacher/students?seg=behind", icon: "alert" },
     ],

@@ -34,11 +34,19 @@ export function fmtRelative(iso?: string | null) {
   const diff = Date.now() - new Date(iso).getTime();
   const m = Math.round(diff / 60000);
   if (m < 1) return "الآن";
-  if (m < 60) return `قبل ${ar(m)} دقيقة`;
+  // الجمع العربي الصحيح للوقت النسبي: «قبل 3 أيام» مش «قبل 3 يوم».
+  const rel = (n: number, one: string, two: string, few: string, many: string) => {
+    const r = Math.abs(n) % 100;
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (r >= 3 && r <= 10) return `${ar(n)} ${few}`;
+    return `${ar(n)} ${many}`;
+  };
+  if (m < 60) return `قبل ${rel(m, "دقيقة", "دقيقتين", "دقائق", "دقيقة")}`;
   const h = Math.round(m / 60);
-  if (h < 24) return `قبل ${ar(h)} ساعة`;
+  if (h < 24) return `قبل ${rel(h, "ساعة", "ساعتين", "ساعات", "ساعة")}`;
   const d = Math.round(h / 24);
-  if (d < 30) return `قبل ${ar(d)} يوم`;
+  if (d < 30) return `قبل ${rel(d, "يوم", "يومين", "أيام", "يومًا")}`;
   return fmtDate(iso);
 }
 export function money(cents: number) {

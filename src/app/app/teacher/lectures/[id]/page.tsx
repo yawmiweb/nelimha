@@ -133,7 +133,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ{lecture.updated_at ? ` · ${fmtDateTime(lecture.updated_at)}` : ""}.</Alert></div> : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       <div className="alert alert-info" style={{ marginBottom: 10 }}>
-        حالة المحاضرة: <StatusBadge value={lecture.is_published ? "published" : "draft"} /> — {lecture.is_published ? "المحاضرة ظاهرة للطلاب المشتركين." : "المحاضرة مسودة، لا تظهر للطلاب."}
+        حالة المحاضرة: <StatusBadge value={lecture.is_published ? "published" : "draft"} /> — {lecture.is_published ? "ظاهرة للطلاب المشتركين." : "لا تظهر للطلاب."}
       </div>
       <div className="save-strip" style={{ marginBottom: 14 }}>
         <span className="save-label">آخر حفظ</span>

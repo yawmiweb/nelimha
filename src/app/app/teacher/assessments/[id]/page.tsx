@@ -48,7 +48,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
             <form action={publishAssessmentAction}>
               <input type="hidden" name="assessmentId" value={id} />
               <SubmitButton className={assessment.status === "published" ? "btn btn-soft btn-sm" : "btn btn-primary btn-sm"}>
-                {assessment.status === "published" ? "إعادة نشر / تحديث" : "نشر التقييم"}
+                {assessment.status === "published" ? "تحديث النشر" : "نشر التقييم"}
               </SubmitButton>
             </form>
           </>
