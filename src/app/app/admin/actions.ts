@@ -90,10 +90,11 @@ export async function updateTicketStatusAction(formData: FormData) {
   const status = String(formData.get("status") ?? "in_review");
   const ticket = get<any>(`SELECT * FROM support_tickets WHERE id = ?`, ticketId);
   if (!ticket) throw new AppError("التذكرة غير موجودة", 404);
-  run(`UPDATE support_tickets SET status = ?, assignee_user_id = COALESCE(assignee_user_id, ?), updated_at = ? WHERE id = ?`,
-    status, user.id, nowIso(), ticketId);
+  const wrote = run(`UPDATE support_tickets SET status = ?, assignee_user_id = COALESCE(assignee_user_id, ?), updated_at = ? WHERE id = ?`,
+    status, user.id, nowIso(), ticketId).changes;
   notify(ticket.requester_user_id, "ticket", "تحديث على تذكرتك", `الحالة: ${status}`, `/app/support/${ticketId}`);
   audit(user.id, "ticket.status", "ticket", ticketId, { status });
   revalidatePath("/app/admin/tickets");
+  if (wrote === 0) redirect("/app/admin/tickets?error=" + encodeURIComponent("التذكرة مش موجودة — الحالة ماتغيّرتش"));
   redirect("/app/admin/tickets?saved=1");
 }
