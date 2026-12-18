@@ -56,6 +56,7 @@ export function AppFrame({
     plan: "خطتي", stats: "الإحصائيات", queue: "قائمة الانتظار", users: "المستخدمون",
     catalog: "الكتالوج التعليمي", money: "الفلوس", plans: "خطط المدرسين", audit: "سجل التدقيق",
     settings: "الإعدادات", items: "المحاضرة", attempts: "المحاولة", results: "النتيجة",
+    calendar: "التقويم", tasks: "مركز المهام", points: "النقاط والأوائل", mistakes: "دفتر الأخطاء",
   };
   const rest = section && pathname.startsWith(section.href + "/") ? pathname.slice(section.href.length + 1).split("/") : [];
   const deepLabel = rest.length ? SEG_LABEL[rest[0]] : null;

@@ -1,0 +1,124 @@
+import Link from "next/link";
+import { CalendarDays } from "lucide-react";
+import { Empty, PageHead } from "@/components/ui";
+import { requireUser } from "@/lib/access";
+import { studentCalendar, dayKey, startOfWeek, type CalEvent } from "@/lib/calendar";
+import { ar } from "@/lib/format";
+
+const DAY_NAMES = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
+const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+
+function eventsByDay(events: CalEvent[]) {
+  const map = new Map<string, { ev: CalEvent; when: "يفتح" | "آخر موعد"; at: string }[]>();
+  const push = (key: string, ev: CalEvent, when: "يفتح" | "آخر موعد", at: string) => {
+    const list = map.get(key) ?? [];
+    list.push({ ev, when, at });
+    map.set(key, list);
+  };
+  for (const ev of events) {
+    if (ev.opensAt) push(dayKey(new Date(ev.opensAt)), ev, "يفتح", ev.opensAt);
+    if (ev.closesAt) push(dayKey(new Date(ev.closesAt)), ev, "آخر موعد", ev.closesAt);
+  }
+  for (const list of map.values()) list.sort((a, b) => a.at.localeCompare(b.at));
+  return map;
+}
+
+export default async function StudentCalendar({ searchParams }: { searchParams: Promise<{ view?: string; d?: string }> }) {
+  const sp = await searchParams;
+  const user = await requireUser("/app/student/calendar");
+  const view = sp.view === "day" || sp.view === "week" ? sp.view : "month";
+  const anchor = sp.d && /^\d{4}-\d{2}-\d{2}$/.test(sp.d) ? new Date(`${sp.d}T00:00:00`) : new Date();
+  const events = studentCalendar(user.id);
+  const byDay = eventsByDay(events);
+  const todayKey = dayKey(new Date());
+
+  const shift = (n: number) => {
+    const d = new Date(anchor);
+    if (view === "day") d.setDate(d.getDate() + n);
+    else if (view === "week") d.setDate(d.getDate() + n * 7);
+    else d.setMonth(d.getMonth() + n);
+    return `/app/student/calendar?view=${view}&d=${dayKey(d)}`;
+  };
+
+  const weekStart = startOfWeek(anchor);
+  const days: Date[] = [];
+  if (view === "month") {
+    const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+    const gridStart = startOfWeek(first);
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(gridStart);
+      d.setDate(gridStart.getDate() + i);
+      days.push(d);
+    }
+  } else if (view === "week") {
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(weekStart);
+      d.setDate(weekStart.getDate() + i);
+      days.push(d);
+    }
+  } else {
+    days.push(anchor);
+  }
+
+  const title =
+    view === "day"
+      ? `${DAY_NAMES[(anchor.getDay() + 1) % 7]} ${ar(anchor.getDate())} ${MONTHS[anchor.getMonth()]}`
+      : view === "week"
+        ? `أسبوع ${ar(weekStart.getDate())} ${MONTHS[weekStart.getMonth()]}`
+        : `${MONTHS[anchor.getMonth()]} ${ar(anchor.getFullYear())}`;
+
+  return (
+    <div className="page">
+      <PageHead
+        title="التقويم"
+        sub="مواعيد فتح الواجبات والامتحانات وآخر موعد لكل واحد"
+        actions={
+          <div className="row gap-6 wrap">
+            <Link href={`/app/student/calendar?view=day&d=${dayKey(anchor)}`} className={`btn btn-sm ${view === "day" ? "btn-primary" : "btn-outline"}`}>يومي</Link>
+            <Link href={`/app/student/calendar?view=week&d=${dayKey(anchor)}`} className={`btn btn-sm ${view === "week" ? "btn-primary" : "btn-outline"}`}>أسبوعي</Link>
+            <Link href={`/app/student/calendar?view=month&d=${dayKey(anchor)}`} className={`btn btn-sm ${view === "month" ? "btn-primary" : "btn-outline"}`}>شهري</Link>
+          </div>
+        }
+      />
+
+      {events.length === 0 ? (
+        <div className="card"><Empty title="مفيش مواعيد متسجّلة" hint="أول ما مدرسك يحدد وقت فتح أو آخر موعد لواجب أو امتحان، هيظهر هنا." icon={<CalendarDays size={20} />} /></div>
+      ) : (
+        <>
+          <div className="row between wrap gap-8" style={{ marginBottom: 12 }}>
+            <Link href={shift(-1)} className="btn btn-ghost btn-sm">‹ السابق</Link>
+            <span className="strong">{title}</span>
+            <Link href={shift(1)} className="btn btn-ghost btn-sm">التالي ›</Link>
+          </div>
+
+          <div className="cal-grid" style={{ display: "grid", gridTemplateColumns: view === "day" ? "1fr" : "repeat(7, minmax(0,1fr))", gap: 8 }}>
+            {view !== "day" ? DAY_NAMES.map((d) => <div key={d} className="xs muted" style={{ textAlign: "center" }}>{d}</div>) : null}
+            {days.map((d) => {
+              const key = dayKey(d);
+              const list = byDay.get(key) ?? [];
+              const outside = view === "month" && d.getMonth() !== anchor.getMonth();
+              return (
+                <div key={key} className="soft-panel" style={{ padding: 8, minHeight: view === "day" ? 120 : 92, opacity: outside ? .45 : 1, border: key === todayKey ? "1px solid var(--primary)" : undefined }}>
+                  <div className="xs muted row between">
+                    <span>{ar(d.getDate())}</span>
+                    {key === todayKey ? <span className="badge" style={{ fontSize: ".6rem" }}>النهارده</span> : null}
+                  </div>
+                  <div className="stack gap-4" style={{ marginTop: 4 }}>
+                    {list.slice(0, 3).map(({ ev, when, at }, i) => (
+                      <Link key={`${ev.id}-${i}`} href={`/app/student/assessments/${ev.id}`} className="xs" style={{ display: "block", lineHeight: 1.5 }}>
+                        <span className={when === "آخر موعد" ? "badge badge-warn" : "badge"} style={{ fontSize: ".6rem" }}>{when}</span>{" "}
+                        {ev.title}
+                        <span className="muted"> · {new Date(at).toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" })}</span>
+                      </Link>
+                    ))}
+                    {list.length > 3 ? <span className="xs muted">+{ar(list.length - 3)} كمان</span> : null}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
