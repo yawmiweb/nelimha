@@ -67,6 +67,10 @@ function ensureColumns() {
           created_by TEXT, created_at TEXT NOT NULL)`, params: [] },
       { sql: `ALTER TABLE courses ADD COLUMN schedule_enabled INTEGER NOT NULL DEFAULT 0`, params: [] },
       { sql: `ALTER TABLE courses ADD COLUMN release_all_at TEXT`, params: [] },
+      { sql: `CREATE TABLE IF NOT EXISTS release_notifications (
+          id TEXT PRIMARY KEY, lecture_id TEXT NOT NULL, user_id TEXT NOT NULL,
+          created_at TEXT NOT NULL, UNIQUE (lecture_id, user_id))`, params: [] },
+      { sql: `CREATE INDEX IF NOT EXISTS idx_relnotif_user ON release_notifications(user_id, created_at)`, params: [] },
     ]);
   } catch {}
   // كورسات الطالب المفضّلة.
