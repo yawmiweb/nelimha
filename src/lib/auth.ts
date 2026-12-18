@@ -28,19 +28,12 @@ export function sha256(v: string) {
 }
 
 /**
- * جلسة واحدة لكل حساب: أول ما حد بيسجّل دخول، جلسات الحساب القديمة بتتقفل
- * من السيرفر، فالجهاز التاني بيخرج في أول طلب جاي. الاستثناء الوحيد للأدمن،
- * وبيفتح بمتغير SESSION_SINGLE_EXEMPT_ADMIN=1 لو وقف في طريق التجربة.
+ * جهاز واحد لكل حساب — مفيش استثناءات: أول ما حد بيسجّل دخول من جهاز تاني،
+ * كل الجلسات القديمة بتتقفل من السيرفر في نفس اللحظة، والجهاز القديم بيطلع
+ * برسالة واضحة في أول طلب جاي. الإدخال بيحصل قبل الحذف فمفيش لحظة صفر جلسات.
  */
 function invalidateOtherSessions(userId: string, keepId: string) {
-  const exemptAdmin = process.env.SESSION_SINGLE_EXEMPT_ADMIN === "1";
-  const isAdmin = Boolean(get(`SELECT 1 AS x FROM user_roles WHERE user_id = ? AND role = 'admin'`, userId));
-  if (exemptAdmin && isAdmin) return;
-  // مهلة قصيرة قبل ما نقفل الجلسات القديمة: تسجيل دخول مكرر أو طلب متوازي
-  // ميقفلش الجلسة اللي المتصفح لسه مستلمها. الجهاز التاني بيتقفل في أول طلب
-  // بعد المهلة، يعني السلوك العملي زي الأول من غير قتل الجلسة الجديدة.
-  const cutoff = new Date(Date.now() - 20_000).toISOString();
-  run(`DELETE FROM sessions WHERE user_id = ? AND id <> ? AND created_at < ?`, userId, keepId, cutoff);
+  run(`DELETE FROM sessions WHERE user_id = ? AND id <> ?`, userId, keepId);
 }
 
 export async function createSession(userId: string, userAgent?: string | null) {

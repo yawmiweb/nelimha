@@ -1,4 +1,5 @@
 "use server";
+import { randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
 import { createSession, destroySession, requestOtp, verifyOtp, verifyPassword, hashPassword, OTP_SANDBOX } from "@/lib/auth";
 import { all, get, id, nowIso, run, tx } from "@/lib/db";
@@ -57,7 +58,7 @@ export async function loginAction(formData: FormData) {
     noteLoginFail(identifier);
     redirect(errsUrl(loginBack(), { identifier: "بيانات الدخول غير صحيحة. راجع البيانات وحاول مرة أخرى." }));
   }
-  if (row.status !== "active") {
+  if (row.status !== "active" && row.status !== "pending") {
     redirect(errsUrl(loginBack(), { identifier: "الحساب ده موقوف. تواصل مع الدعم لو محتاج مساعدة." }));
   }
   loginFails.delete(identifier);
@@ -67,7 +68,7 @@ export async function loginAction(formData: FormData) {
   // مش للداشبورد. الحساب المعتمد بيمشي لوجهته زي الأول.
   const state = reviewState(row.id);
   if (state.status === "rejected") redirect("/review/rejected");
-  if (state.status === "pending" || state.status === "needs_info") redirect("/review/pending");
+  if (row.status === "pending" || state.status === "pending" || state.status === "needs_info") redirect("/review/pending");
   redirect(next || "/app");
 }
 
@@ -244,8 +245,10 @@ export async function signupAction(formData: FormData) {
 
   const userId = id("usr");
   tx(() => {
+    // مفيش حساب بيتفعّل لوحده: الطالب والمدرس والفريلانسر بيبدأوا «قيد المراجعة»
+    // لحد ما الإدارة تعتمد. ولي الأمر بس هو اللي بيتعمل جاهز مع ابنه.
     run(`INSERT INTO users (id, phone, email, password_hash, full_name, status, created_at) VALUES (?,?,?,?,?,?,?)`,
-      userId, phone, email || null, hashPassword(password), fullName, "active", nowIso());
+      userId, phone, email || null, hashPassword(password), fullName, role === "parent" ? "active" : "pending", nowIso());
     const map: Record<string, string> = { student: "student", parent: "parent", teacher: "teacher", academy: "academy", freelancer: "freelancer" };
     run(`INSERT INTO user_roles (user_id, role, scope_type, scope_id, granted_at) VALUES (?,?,?,?,?)`,
       userId, map[role] ?? "student", "global", null, nowIso());
@@ -273,6 +276,26 @@ export async function signupAction(formData: FormData) {
         if (sysId) picked = all<any>(`SELECT id FROM subjects WHERE system_id = ? ORDER BY sort`, sysId).map((r: any) => r.id);
       }
       for (const s of picked) run(`INSERT OR IGNORE INTO student_subjects (student_user_id, subject_id) VALUES (?,?)`, userId, s);
+      // ولي الأمر بيتعمل تلقائي مع الطالب (استثناء وحيد من موافقة الإدارة):
+      // مربوط برقم الطالب ورقم ولي الأمر، ودخوله برقم الموبايل.
+      if (input.guardianPhone) {
+        const gp = normalizePhone(input.guardianPhone);
+        if (gp && gp !== phone) {
+          const existingParent = get<any>(`SELECT id FROM users WHERE phone = ?`, gp);
+          const parentId = existingParent?.id ?? id("usr");
+          if (!existingParent) {
+            run(`INSERT INTO users (id, phone, full_name, password_hash, status, created_at) VALUES (?,?,?,?,?,?)`,
+              parentId, gp, `ولي أمر ${fullName}`,
+              hashPassword(randomBytes(18).toString("hex")), "active", nowIso());
+            run(`INSERT INTO user_roles (user_id, role, scope_type, scope_id, granted_at) VALUES (?,?, 'global', NULL, ?)`,
+              parentId, "parent", nowIso());
+            run(`INSERT INTO parent_profiles (user_id, relation) VALUES (?,?)`, parentId, "ولي أمر");
+          }
+          run(`INSERT INTO parent_student_links (id, parent_user_id, student_user_id, status, requested_by, note, created_at, decided_at)
+               VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(parent_user_id, student_user_id) DO NOTHING`,
+            id("plink"), parentId, userId, "active", "student", "رابط تلقائي وقت تسجيل الطالب", nowIso(), nowIso());
+        }
+      }
       const rid = id("vrq");
       run(`INSERT INTO verification_requests (id, user_id, kind, payload_json, document_asset_id, status, created_at) VALUES (?,?,?,?,?,?,?)`,
         rid, userId, "student", JSON.stringify({ grade: input.gradeId, branch: input.branchId, governorate, system: input.systemId }), docAssetId, "pending", nowIso());

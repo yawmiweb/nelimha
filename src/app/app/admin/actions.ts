@@ -18,6 +18,10 @@ export async function reviewVerificationAction(formData: FormData) {
       decision, user.id, note || null, nowIso(), requestId).changes;
     run(`INSERT INTO approval_history (id, request_id, actor_id, action, note, created_at) VALUES (?,?,?,?,?,?)`,
       id("ah"), requestId, user.id, decision, note, nowIso());
+    // الاعتماد هو اللي بيفعّل الحساب — مفيش تفعيل تلقائي في أي مسار تاني.
+    if (decision === "approved") {
+      run(`UPDATE users SET status = 'active' WHERE id = ?`, req.user_id);
+    }
     if (req.kind === "student") {
       run(`UPDATE student_profiles SET status = ?, reviewed_at = ?, reviewed_by = ?, decision_note = ? WHERE user_id = ?`,
         decision, nowIso(), user.id, note || null, req.user_id);

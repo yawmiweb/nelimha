@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, FileText, Lock } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Download, FileText, Lock } from "lucide-react";
 import { Alert } from "@/components/ui";
 import { WatchPlayer } from "@/components/WatchPlayer";
 import { PlatformPlayer } from "@/components/PlatformPlayer";
@@ -116,6 +116,11 @@ export function LectureView(props: LectureViewProps) {
             return assetId ? (
               <Protected watermark={watermark} label="الملف محمي">
                 <PdfViewer assetId={assetId} title={item.title} pages={pages ?? item.page_count ?? 0} />
+                <div className="row gap-8 wrap" style={{ marginTop: 10 }}>
+                  <a className="btn btn-outline btn-sm" href={`/api/files/${assetId}?download=1`} download>
+                    <Download size={15} /> تحميل الملف
+                  </a>
+                </div>
               </Protected>
             ) : <Alert tone="warn">لم يتم رفع الملف بعد.</Alert>;
           })() : null}

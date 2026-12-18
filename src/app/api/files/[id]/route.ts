@@ -23,7 +23,9 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
   const headers: Record<string, string> = {
     "Content-Type": asset.mime,
     "Cache-Control": "private, max-age=0, must-revalidate",
-    "Content-Disposition": `inline; filename="${encodeURIComponent(asset.original_name ?? asset.id)}"`,
+    // التحميل والفتح على المنصة الاتنين من نفس المسار: الصلاحية بتتفحص قبل
+    // أي حاجة، والفرق بس في الـDisposition. التحميل مش بيفلت حد من الفحص.
+    "Content-Disposition": `${req.nextUrl.searchParams.get("download") === "1" ? "attachment" : "inline"}; filename="${encodeURIComponent(asset.original_name ?? asset.id)}"`,
     "X-Content-Type-Options": "nosniff",
     "Accept-Ranges": "bytes",
   };
