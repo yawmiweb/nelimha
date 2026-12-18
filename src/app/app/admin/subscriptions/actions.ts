@@ -137,3 +137,29 @@ export async function savePlanCoverAction(formData: FormData) {
   revalidatePath("/app/teacher/storage");
   redirect("/app/admin/subscriptions?saved=1");
 }
+
+/** قراءة سعر المزود دلوقتي — يدوي، ومابيغيّرش أي سعر. */
+export async function checkProviderNowAction(formData: FormData) {
+  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const key = String(formData.get("provider") ?? "");
+  if (!["whatsapp", "sms", "hosting"].includes(key)) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("مزود غير معروف"));
+  const { checkProvider } = await import("@/lib/provider-price");
+  const res = await checkProvider(key as any);
+  audit(user.id, "provider_price.check", "app_settings", key, { status: res.status, price: res.price, diff: res.diff });
+  revalidatePath("/app/admin/subscriptions");
+  redirect("/app/admin/subscriptions?saved=1");
+}
+
+/** تطبيق سعر الأساس على خطة — بقرار الأدمن بس، مفيش تغيير تلقائي. */
+export async function applyBasePriceAction(formData: FormData) {
+  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const planId = String(formData.get("planId") ?? "");
+  const cents = Math.round(Number(formData.get("base") ?? 0)) * 100;
+  const { applyBasePrice } = await import("@/lib/provider-price");
+  const res = applyBasePrice(planId, cents, user.id);
+  if (!res.ok) redirect("/app/admin/subscriptions?error=" + encodeURIComponent(res.error));
+  audit(user.id, "provider_price.apply", "plan", planId, { cents });
+  revalidatePath("/app/admin/subscriptions");
+  revalidatePath("/app/teacher/storage");
+  redirect("/app/admin/subscriptions?saved=1");
+}

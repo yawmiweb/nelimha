@@ -5,7 +5,8 @@ import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { requireRoles } from "@/lib/access";
 import { ar, fmtDate, poundsText } from "@/lib/format";
 import { COLOR_KEYS, COLOR_LABELS, FEATURE_KEYS, FEATURE_LABELS, ICON_KEYS, ICON_LABELS, PAYMENT_MODES, unitsSummary, gbText, listStoragePlans, paymentMode, pendingStorageRequests, poolStats, providerLinks, teachersStorageOverview } from "@/lib/storage";
-import { decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePlanCoverAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction } from "./actions";
+import { applyBasePriceAction, checkProviderNowAction, decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePlanCoverAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction } from "./actions";
+import { PROVIDER_LABELS, basePriceRows, lastCheck } from "@/lib/provider-price";
 
 function egp(cents: number) {
   const pounds = Math.round((cents ?? 0) / 100);
@@ -21,6 +22,8 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
   const pool = poolStats();
   const links = providerLinks();
   const mode = paymentMode();
+  const baseRows = basePriceRows();
+  const checks = (["whatsapp", "sms", "hosting"] as const).map((k) => ({ k, last: lastCheck(k), url: links.find((l) => l.key === `provider_url_${k}`)?.url ?? "" }));
 
   return (
     <div className="page">
@@ -62,7 +65,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
             ))}
           </div>
           <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
-            <SubmitButton className="btn btn-outline">حفظ النمط</SubmitButton>
+            <SubmitButton className="btn btn-outline btn-sm">حفظ النمط</SubmitButton>
             <span className="xs muted">أماكن الدفع: </span>
             <a className="btn btn-ghost btn-sm" href="/app/student/payments">صفحة الدفع عند الطالب</a>
             <a className="btn btn-ghost btn-sm" href="/app/teacher/payments">وسائل دفع المدرس</a>
@@ -88,6 +91,51 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
           </div>
           <div><SubmitButton className="btn btn-outline">حفظ اللينكات</SubmitButton></div>
         </form>
+      </div>
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <div className="row between wrap gap-8">
+          <span className="strong">أسعار المزودين (أساس التكلفة)</span>
+          <span className="xs muted">مفيش أي تغيير تلقائي للسعر — التطبيق بزرارك</span>
+        </div>
+        <div className="stack gap-6" style={{ marginTop: 10 }}>
+          {checks.map(({ k, last, url }) => (
+            <div key={k} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>
+              <span className="small strong">{PROVIDER_LABELS[k]}</span>
+              <span className="xs muted" dir="ltr" style={{ maxWidth: 260, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{url || "مفيش لينك"}</span>
+              <span className="small">
+                {last
+                  ? <>آخر قراءة {fmtDate(last.read_at)} · {last.price_cents ? egp(Number(last.price_cents)) : "مفيش سعر مقروء"}
+                      {Number(last.diff_cents ?? 0) !== 0 ? <span className="badge badge-warn">فرق {egp(Math.abs(Number(last.diff_cents)))}</span> : null}
+                      {last.status !== "ok" ? <span className="badge badge-warn">{last.usedFallbackLabel ?? (last.status === "failed" ? "الفحص فشل — قيمة بديلة" : "مفيش سعر في الصفحة")}</span> : null}
+                    </>
+                  : "لسه مفيش فحص"}
+              </span>
+              <form action={checkProviderNowAction}>
+                <input type="hidden" name="provider" value={k} />
+                <SubmitButton className="btn btn-outline btn-sm">اقرأ السعر دلوقتي</SubmitButton>
+              </form>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <span className="strong">سعر الأساس لكل خطة</span>
+        <div className="stack gap-6" style={{ marginTop: 10 }}>
+          {baseRows.map((b) => (
+            <div key={b.id} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>
+              <span className="small strong">{b.name_ar}</span>
+              <span className="small">أساس التكلفة: {Number(b.base_price_cents ?? 0) > 0 ? egp(Number(b.base_price_cents)) : "لسه متحددش"}</span>
+              <span className="xs muted">{b.base_updated_at ? `آخر تحديث ${fmtDate(b.base_updated_at)}` : "مفيش تاريخ"}</span>
+              <form action={applyBasePriceAction} className="row gap-6" style={{ alignItems: "center" }}>
+                <input type="hidden" name="planId" value={b.id} />
+                <input className="input" name="base" placeholder="سعر الأساس (ج.م)" style={{ maxWidth: 180 }} defaultValue={Number(b.base_price_cents ?? 0) ? String(Number(b.base_price_cents) / 100) : ""} />
+                <SubmitButton className="btn btn-outline">طبّق السعر</SubmitButton>
+              </form>
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
@@ -254,10 +302,12 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                 {Number(t.used_bytes ?? 0) > 0 ? gbText(Number(t.used_bytes ?? 0)) : "مفيش ملفات"}
                 {t.quota_bytes ? ` من ${gbText(Number(t.quota_bytes))}` : ""}
               </span>
-              <span className="small nowrap">
-                {t.ends_at ? `بينتهي في ${fmtDate(t.ends_at)}` : t.has_unpaid_storage ? "لسه مفعّلش" : t.plan_name ? "مفتوح" : "مفيش خطة"}
+              <span className="small status-cell">
+                {t.ends_at ? (
+                  <><span>بينتهي في</span><span className="xs muted">{fmtDate(t.ends_at)}</span></>
+                ) : t.has_unpaid_storage ? "لسه مفعّلش" : t.plan_name ? "مفتوح" : "مفيش خطة"}
               </span>
-              <span className="small nowrap">{Number(t.due_cents ?? 0) > 0 ? egp(Number(t.due_cents)) : "مفيش"}</span>
+              <span className="small money-cell">{Number(t.due_cents ?? 0) > 0 ? egp(Number(t.due_cents)) : "مفيش"}</span>
               <span className="small reason-cell">
                 {Number(t.due_cents ?? 0) > 0 ? (
                   <>

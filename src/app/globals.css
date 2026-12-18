@@ -3306,7 +3306,17 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .spec-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; line-height: 1.9; }
 .spec-line .sep { opacity: .5; }
 /* جدول المدرسين: عناوين وصفوف بنفس الأعمدة. */
-.teacher-head, .teacher-row { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,.8fr) minmax(0,.7fr) minmax(0,1.6fr); gap: 10px; align-items: center; }
+.teacher-head, .teacher-row {
+  display: grid;
+  grid-template-columns: minmax(0,1.05fr) minmax(0,.9fr) minmax(0,.85fr) minmax(0,1.45fr) minmax(0,.62fr) minmax(0,1.6fr);
+  gap: 10px; align-items: center;
+}
+/* كل خلية مقفولة على عمودها: مفيش نص يطلع برّه خليته ولا يدخل على اللي جنبه. */
+.teacher-head > span, .teacher-row > span { min-width: 0; overflow-wrap: anywhere; }
+/* عمود الحالة: سطرين — «بينتهي في» فوق والتاريخ تحته. */
+.teacher-row > .status-cell { display: flex; flex-direction: column; gap: 2px; }
+/* المستحق: رقم + وحدة قطعة واحدة، ومايتصغّرش ولا يتغطى. */
+.teacher-row > .money-cell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .teacher-head { border-bottom: 1px solid var(--line); }
 
 .reason-cell { display: flex; flex-direction: column; gap: 2px; }

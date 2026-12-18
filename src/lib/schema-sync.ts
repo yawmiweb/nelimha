@@ -92,6 +92,15 @@ function ensureColumns() {
   addColumn("teacher_charges", "warned_at", "TEXT");
   addColumn("teacher_charges", "blocked_at", "TEXT");
   addColumn("teacher_charges", "block_until", "TEXT");
+  // تسعير الأساس: سعر المزود الرسمي (أساس التكلفة) وتاريخ آخر تحديث + نتيجة آخر فحص.
+  addColumn("plans", "base_price_cents", "INTEGER NOT NULL DEFAULT 0");
+  addColumn("plans", "base_updated_at", "TEXT");
+  addColumn("plans", "base_fallback_cents", "INTEGER NOT NULL DEFAULT 0");
+  try { runSql(`CREATE TABLE IF NOT EXISTS provider_price_checks (
+      id TEXT PRIMARY KEY, provider_key TEXT NOT NULL, url TEXT, read_at TEXT NOT NULL,
+      price_cents INTEGER, status TEXT NOT NULL DEFAULT 'ok', error TEXT, excerpt TEXT,
+      diff_cents INTEGER NOT NULL DEFAULT 0, period_key TEXT)`); } catch {}
+  try { runSql(`CREATE INDEX IF NOT EXISTS idx_ppchecks_key ON provider_price_checks(provider_key, read_at)`); } catch {}
   // أرصدة الرسايل: دفعة رصيد لكل اشتراك، لها تاريخ انتهاء، والباقي بيتصفّر عند التجديد.
   try { runSql(`CREATE TABLE IF NOT EXISTS message_credits (
       id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, plan_id TEXT,

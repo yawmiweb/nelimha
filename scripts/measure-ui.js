@@ -32,5 +32,14 @@
       badges.push({ text: b.textContent.trim(), dx, dy, w: +br.width.toFixed(1), h: +br.height.toFixed(1), circle });
     }
   }
-  return JSON.stringify({ path: location.pathname, badRows: rows.slice(0, 12), badBadges: badges.slice(0, 12) });
+  // خلايا الجداول: أي خلية محتواها أوسع من خليتها = فشل (نص بيطلع برّه أو فوق نص تاني).
+  const cells = [];
+  for (const el of document.querySelectorAll(".teacher-row > span, .teacher-head > span, .soft-panel > span, td, th")) {
+    const r = el.getBoundingClientRect();
+    if (!r.width) continue;
+    if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) {
+      cells.push({ where: (el.className || el.tagName).toString().slice(0, 30), text: (el.textContent || "").trim().slice(0, 40), w: Math.round(r.width), sw: el.scrollWidth });
+    }
+  }
+  return JSON.stringify({ path: location.pathname, badRows: rows.slice(0, 12), badBadges: badges.slice(0, 12), badCells: cells.slice(0, 12) });
 })()

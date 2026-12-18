@@ -67,17 +67,17 @@ export default async function AdminDues({ searchParams }: { searchParams: Promis
               </div>
               <form action={duesAction} className="row gap-8 wrap" style={{ marginTop: 10, alignItems: "center" }}>
                 <input type="hidden" name="teacherId" value={r.teacher_user_id} />
-                <button className="btn btn-outline btn-sm" name="action" value="warn" disabled={!r.warn_allowed} title={r.warn_allowed ? "" : "التحذير بعد 30 يوم على تاريخ الاستحقاق"}>إرسال تحذير</button>
-                <select className="input input-sm" name="days" defaultValue="7" aria-label="مدة الحظر" style={{ maxWidth: 170 }}>
+                <button className="btn btn-outline" name="action" value="warn" disabled={!r.warn_allowed} title={r.warn_allowed ? "" : "التحذير بعد 30 يوم على تاريخ الاستحقاق"}>إرسال تحذير</button>
+                <select className="input" name="days" defaultValue="7" aria-label="مدة الحظر" style={{ maxWidth: 170 }}>
                   <option value="7">حظر أسبوع</option>
                   <option value="30">حظر شهر</option>
                   <option value="0">حظر مفتوح</option>
                 </select>
-                <button className="btn btn-danger btn-sm" name="action" value="block" disabled={!r.block_allowed && !r.block_suggested} title={r.block_allowed || r.block_suggested ? "" : "الحظر بعد 30 يوم + تحذير مبعوت + 3 أيام"}>
+                <button className="btn btn-danger" name="action" value="block" disabled={!r.block_allowed && !r.block_suggested} title={r.block_allowed || r.block_suggested ? "" : "الحظر بعد 30 يوم + تحذير مبعوت + 3 أيام"}>
                   {r.block_suggested ? "تأكيد الحظر" : "حظر"}
                 </button>
-                {r.blocked_until ? <button className="btn btn-ghost btn-sm" name="action" value="unblock">فك الحظر</button> : null}
-                <input className="input input-sm" name="reason" placeholder="سبب (للحظر المبكر)" style={{ maxWidth: 190 }} />
+                {r.blocked_until ? <button className="btn btn-ghost" name="action" value="unblock">فك الحظر</button> : null}
+                <input className="input" name="reason" placeholder="سبب (للحظر المبكر)" style={{ maxWidth: 190 }} />
                 <label className="row gap-6 xs muted"><input className="checkbox" type="checkbox" name="force" value="1" />حظر مبكر</label>
               </form>
             </div>

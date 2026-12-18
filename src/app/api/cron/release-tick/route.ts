@@ -5,6 +5,10 @@
  */
 import { NextResponse } from "next/server";
 import { runReleaseTick } from "@/lib/release-tick";
+import { PROVIDER_LABELS, dailyProviderCheck } from "@/lib/provider-price";
+import { all } from "@/lib/db";
+import { notify } from "@/lib/system";
+import { poundsText } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +19,22 @@ async function handle(req: Request) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
   const result = runReleaseTick();
-  return NextResponse.json({ ok: !result.error, ...result });
+  // فحص أسعار المزودين مرة في اليوم: بيسجل الفرق وبيبعت تنبيه للأدمن — ومابيغيّرش أي سعر.
+  let prices: any[] = [];
+  try { prices = await dailyProviderCheck(); } catch { prices = []; }
+  const changed = prices.filter((p) => p && !p.skipped && Number(p.diff ?? 0) !== 0);
+  if (changed.length) {
+    const admins = all<any>(`SELECT user_id FROM user_roles WHERE role = 'admin'`).map((r: any) => r.user_id);
+    for (const p of changed) {
+      const label = PROVIDER_LABELS[p.key as keyof typeof PROVIDER_LABELS] ?? p.key;
+      for (const adminId of admins) {
+        notify(adminId, "system", `سعر ${label} اتغير عند المزود`,
+          `الفرق ${poundsText(Math.abs(Number(p.diff)) / 100)} — راجع صفحة السعر: ${p.url ?? "مفيش لينك"}. مفيش تغيير تلقائي لحد ما تعتمد.`,
+          "/app/admin/subscriptions");
+      }
+    }
+  }
+  return NextResponse.json({ ok: !result.error, ...result, prices });
 }
 
 export async function POST(req: Request) { return handle(req); }

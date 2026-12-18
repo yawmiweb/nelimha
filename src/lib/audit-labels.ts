@@ -58,6 +58,8 @@ export const ACTION_LABELS: Record<string, string> = {
   "provider_links.save": "حفظ روابط المزودين",
   "payment_mode.save": "تغيير نمط الدفع",
   "credits.grant": "منح رصيد رسايل",
+  "provider_price.check": "فحص سعر مزود",
+  "provider_price.apply": "تطبيق سعر أساس على خطة",
   "storage_plan.cover": "رفع غلاف خطة",
   "storage_plan.cover_remove": "شيل غلاف خطة",
   "search_priority.approve": "اعتماد أولوية الظهور",
