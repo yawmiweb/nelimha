@@ -2976,7 +2976,8 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .save-strip { gap: 6px; }
 .save-label { white-space: nowrap; }
 .save-value { white-space: nowrap; color: var(--ink); font-weight: 700; }
-.save-value::before { content: ":"; margin-inline-end: 4px; color: var(--muted); font-weight: 400; }
+/* النقطتين بتلزق في اللابل («آخر حفظ:») — قبل كده كانت ::before على القيمة فالمسافة تبان قبلها */
+.save-label::after { content: ":"; color: var(--muted); font-weight: 400; }
 
 /* v48 — شريط الفلاتر على الموبايل: بيتزحلق أفقي بدل ما يتقطع */
 @media (max-width: 640px) {
