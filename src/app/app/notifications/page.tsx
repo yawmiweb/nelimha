@@ -21,7 +21,7 @@ export default async function NotificationsPage() {
             <div key={n.id} className="card card-pad" style={{ borderColor: n.read_at ? "var(--line)" : "var(--primary)", background: n.read_at ? "var(--card)" : "var(--primary-soft)" }}>
               <div className="row between gap-8">
                 <span className="strong small">{ar(n.title)}</span>
-                <span className="xs muted">{fmtRelative(n.created_at)}</span>
+                <span className="xs muted" style={{ whiteSpace: "nowrap" }}>{fmtRelative(n.created_at)}</span>
               </div>
               <p className="small muted" style={{ marginTop: 4 }}>{ar(n.body)}</p>
               {n.link ? <Link href={n.link} className="small strong" style={{ color: "var(--primary)", display: "inline-block", marginTop: 6 }}>فتح ←</Link> : null}
