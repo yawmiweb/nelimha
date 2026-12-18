@@ -1,7 +1,8 @@
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { PreviewBar } from "@/components/PreviewBar";
-import { ar } from "@/lib/format";
+import { ar, latinDigits } from "@/lib/format";
+import { CourseArt, courseArt } from "@/components/CourseCard";
 
 export default async function PreviewProfile() {
   const user = await requireRoles(["teacher", "teacher_team", "academy", "admin"], "/app/teacher/preview/profile");
@@ -19,7 +20,7 @@ export default async function PreviewProfile() {
           <div className="grow">
             <h1 style={{ fontSize: "1.5rem" }}>{name}</h1>
             <p className="small muted">{profile?.specialty ?? "مدرس"} · {profile?.governorate ?? "مصر"} · خبرة {ar(profile?.years_experience ?? 0)} سنة</p>
-            <p className="small" style={{ marginTop: 6 }}>{profile?.bio ?? "لا يوجد وصف بعد — اكتب نبذة من صفحة «صفحتي العامة»."}</p>
+            <p className="small" style={{ marginTop: 6 }}>{profile?.bio ? latinDigits(profile.bio) : "لا يوجد وصف بعد — اكتب نبذة من صفحة «صفحتي العامة»."}</p>
           </div>
         </div>
         <section className="card">
@@ -27,7 +28,13 @@ export default async function PreviewProfile() {
           <div className="card-body grid-3">
             {courses.map((c) => (
               <div key={c.id} className="cover-card">
-                <div className="cover cover-fallback"><span className="cover-mark">{c.subject_name ?? c.subject ?? "كورس"}</span></div>
+                <div className="cover">
+                  {c.cover_svg ? (
+                    <div className="ccard-art-svg" dangerouslySetInnerHTML={{ __html: c.cover_svg }} />
+                  ) : (
+                    <CourseArt seed={courseArt(c).seed} glyph={courseArt(c).glyph} index={courseArt(c).index} />
+                  )}
+                </div>
                 <div className="cover-body"><h3 style={{ fontSize: ".95rem" }}>{c.title}</h3></div>
               </div>
             ))}

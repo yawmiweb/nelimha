@@ -12,7 +12,8 @@
     "test:e2e": "playwright test",
     "boot": "node scripts/boot.mjs",
     "check:percent": "node scripts/check-percent.mjs",
-    "prebuild": "node scripts/check-percent.mjs"
+    "prebuild": "node scripts/check-percent.mjs && node scripts/check-arabic.mjs",
+    "check:arabic": "node scripts/check-arabic.mjs"
   },
   "dependencies": {
     "better-sqlite3": "^12.4.1",

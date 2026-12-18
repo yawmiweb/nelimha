@@ -36,11 +36,12 @@ function TypeIcon({ type }: { type: string }) {
   return <Megaphone size={size} aria-hidden />;
 }
 
-/** حجم الملف بالعربي: 1٫2 ميجا، 340 كيلو */
+/** حجم الملف بالعربي: 1٫2 ميجا، 340 كيلو — الرقم ووحدته في عزل واحد عشان مايتفصلوش في السطر. */
 function fileSize(bytes?: number | null) {
   if (!bytes) return "";
-  if (bytes >= 1024 * 1024) return `${ar((bytes / (1024 * 1024)).toFixed(1)).replace(".", ".")} ميجا`;
-  return `${ar(Math.max(1, Math.round(bytes / 1024)))} كيلو`;
+  const unit = (n: string, u: string) => `\u2067${n} ${u}\u2069`;
+  if (bytes >= 1024 * 1024) return unit(ar((bytes / (1024 * 1024)).toFixed(1)), "ميجا");
+  return unit(ar(Math.max(1, Math.round(bytes / 1024))), "كيلو");
 }
 
 /** سطر واحد بيوصف محتوى العنصر الحقيقي، من غير أي معرّف داخلي. */
@@ -48,10 +49,10 @@ function contentLine(it: any) {
   let payload: any = {};
   try { payload = JSON.parse(it.payload_json ?? "{}"); } catch { payload = {}; }
   if (it.type === "pdf" || it.type === "image" || it.type === "video_file") {
-    const name = it.original_name ?? "ملف";
+    const name = `\u2066${it.original_name ?? "ملف"}\u2069`;
     const size = fileSize(it.byte_size);
     const pages = it.type === "pdf" && it.page_count ? `${countN(it.page_count, "page")}` : "";
-    return [name, size, pages].filter(Boolean).join(" · ");
+    return [size, name, pages].filter(Boolean).join(" · ");
   }
   if (it.type === "video_youtube") return "فيديو من يوتيوب — بيتشغّل جوّه المنصة";
   if (it.type === "link") {

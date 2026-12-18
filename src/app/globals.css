@@ -3228,3 +3228,20 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   .lec-acts { justify-content: flex-end; width: 100%; }
   .lec-acts .btn { flex: 0 0 auto; }
 }
+
+/* v51 — نص واحد مايتقسمش، سطر ميتا بيتلف بين عناصره، وشيبس بتلف بدل ما تتقص */
+.nowrap { white-space: nowrap; }
+.meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.copyable { min-width: 0; max-width: 100%; }
+.copyable > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chips-wrap { flex-wrap: wrap; overflow: visible; padding-inline: 0; mask-image: none; -webkit-mask-image: none; }
+
+/* صورة البروفايل على الموبايل: الصورة والزرارين في صف، والتلميح تحته */
+@media (max-width: 640px) {
+  .avatar-row { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; align-items: center; }
+  .avatar-row .filepick { display: contents; }
+  .avatar-row .filepick-input { display: none; }
+  .avatar-row .filepick-name { grid-column: 1 / -1; max-width: 100%; }
+  .avatar-row > button[type="submit"] { grid-column: 2; justify-self: start; }
+  .avatar-row .avatar-hint { grid-column: 1 / -1; }
+}

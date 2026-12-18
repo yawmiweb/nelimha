@@ -12,7 +12,7 @@ const SEGS: { key: string; label: string; hint: string }[] = [
   { key: "all", label: "كل الطلاب", hint: "كل المشتركين في كورساتك" },
   { key: "top", label: "الأوائل", hint: "متوسط عالي — من 65 وفوق" },
   { key: "behind", label: "متأخرون", hint: "سلّموا ومتوسطهم أقل من 60" },
-  { key: "never", label: "لم يدخلوا", hint: "مشترك ولم يفتح أي محتوى" },
+  { key: "never", label: "لم يدخلوا", hint: "مشترك ومفتحش أي محتوى" },
   { key: "unpaid", label: "غير مدفوعين", hint: "لا يوجد اشتراك مؤكد" },
 ];
 
@@ -100,7 +100,7 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
         sub={courseFilter === "all" ? (SEGS.find((s) => s.key === seg)?.hint ?? "الطلاب المشتركون في كورساتك فقط") : `${SEGS.find((s) => s.key === seg)?.hint ?? ""} — ${myCourses.find((c) => c.id === courseFilter)?.title ?? ""}`}
       />
       {myCourses.length > 1 ? (
-        <div className="chips" style={{ marginBottom: 10 }}>
+        <div className="chips chips-wrap" style={{ marginBottom: 10 }}>
           <Link href={qs({ course: "all" })} className={`chip ${courseFilter === "all" ? "active" : ""}`}>
             كل الكورسات <span className="xs">({ar(groupedAll.length)})</span>
           </Link>
@@ -111,7 +111,7 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
           ))}
         </div>
       ) : null}
-      <div className="chips" style={{ marginBottom: 14 }}>
+      <div className="chips chips-wrap" style={{ marginBottom: 14 }}>
         {SEGS.map((s) => (
           <Link key={s.key} href={qs({ seg: s.key })} className={`chip ${seg === s.key ? "active" : ""}`}>
             {s.label} <span className="xs">({ar(counts[s.key] ?? 0)})</span>

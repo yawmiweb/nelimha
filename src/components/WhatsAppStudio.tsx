@@ -1,5 +1,5 @@
 "use client";
-import { ar } from "@/lib/format";
+import { ar, countN, countPhrase } from "@/lib/format";
 import { StyledSelect } from "@/components/StyledSelect";
 import { useMemo, useState } from "react";
 import { WA_VARIABLES, WA_TRIGGERS, WA_RECIPIENTS, renderMessage, passcodeRisk } from "@/lib/whatsapp";
@@ -101,7 +101,7 @@ export function WhatsAppStudio({
         <div className="card-head">
           <h2>قائمة الإرسال</h2>
           <span className="xs muted">
-            {queueInfo.total === 1 ? "رسالة جاهزة" : queueInfo.total === 2 ? "رسالتان جاهزتان" : `${queueInfo.total} رسائل جاهزة`} · واتساب {queueInfo.whatsapp} · إشعار جوه التطبيق {queueInfo.inapp}
+            {countPhrase(queueInfo.total, "message")} جاهزة · {ar(queueInfo.whatsapp)} على واتساب · {countN(queueInfo.inapp, "notice")} جوه التطبيق
           </span>
         </div>
         <div className="card-body">

@@ -1,4 +1,4 @@
-import { ar } from "@/lib/format";
+import { ar, latinDigits } from "@/lib/format";
 import { AccountId } from "@/components/AccountId";
 import { publicId } from "@/lib/account-id";
 import Link from "next/link";
@@ -78,7 +78,7 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
                   </form>
                 ) : null}
               </div>
-              <p className="small muted" style={{ marginTop: 8 }}>{teacher.bio}</p>
+              <p className="small muted" style={{ marginTop: 8 }}>{latinDigits(teacher.bio)}</p>
               {teacher.qualification || teacher.qualification_year ? (
                 <p className="small" style={{ marginTop: 8 }}>
                   <span className="muted">المؤهل: </span>
@@ -108,7 +108,7 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
                     <div className="xs muted">{c.label}</div>
                     <div className="small strong" style={{ wordBreak: "break-word" }}>{c.kind === "whatsapp" || c.kind === "telegram"
                       ? <a href={c.value} target="_blank" rel="noreferrer" className="row gap-6" style={{ color: "var(--primary)" }}>{c.kind === "whatsapp" ? <MessageCircle size={14} /> : <Send size={14} />} فتح الرابط</a>
-                      : c.value}</div>
+                      : latinDigits(c.value)}</div>
                   </div>
                 ))}
                 {groups.map((g: any) => (

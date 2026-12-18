@@ -2,7 +2,7 @@
 import { pct } from "@/lib/format";
 import { StyledSelect } from "@/components/StyledSelect";
 import { useMemo, useRef, useState } from "react";
-import { MessageCircle, AlertTriangle, Check, Link2, Send, Filter, Save, Laptop } from "lucide-react";
+import { MessageCircle, AlertTriangle, Check, Link2, Send, Filter, Save } from "lucide-react";
 import { WA_VARIABLES } from "@/lib/whatsapp";
 import type { StudentRow } from "@/lib/wa-campaign";
 import { loadListAction, markSentAction, savePresetAction, ensureCampaignAction } from "@/app/app/whatsapp/campaign-actions";
@@ -131,11 +131,6 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
 
   return (
     <div className="wa-campaign">
-      <div className="card wac-note">
-        <Laptop size={16} />
-        <span>الشاشة دي أسهل بكتير من اللابتوب — القائمة طويلة والإرسال واحد ورا التاني.</span>
-      </div>
-
       <section className="card wac-block">
         <h2 className="wac-h">1. مين هيوصله؟</h2>
         <div className="wac-grid">

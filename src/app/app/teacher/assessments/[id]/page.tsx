@@ -69,7 +69,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
         <div className="kpi"><span className="kpi-label">الحالة</span><span className="kpi-value" style={{ fontSize: "1.1rem" }}><StatusBadge value={assessment.status} /></span></div>
         <div className="kpi"><span className="kpi-label">مفتاح الإجابة</span><span className="kpi-value" style={{ fontSize: "1.4rem" }}>{ar(keyed)} من {ar(questions.length)}</span></div>
         <div className="kpi"><span className="kpi-label">المحاولات المسلّمة</span><span className="kpi-value" style={{ fontSize: "1.4rem" }}>{ar(attemptsCount)}</span></div>
-        <div className="kpi"><span className="kpi-label">نُشر في</span><span className="kpi-value" style={{ fontSize: ".9rem" }}>{assessment.published_at ? fmtDateTime(assessment.published_at) : "لم يُنشر"}</span></div>
+        <div className="kpi"><span className="kpi-label">تاريخ النشر</span><span className="kpi-value" style={{ fontSize: ".9rem" }}>{assessment.published_at ? fmtDateTime(assessment.published_at) : "لم يُنشر"}</span></div>
       </div>
 
       {errors.length > 0 ? (

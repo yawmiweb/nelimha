@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PageHead, Tabs } from "@/components/ui";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
-import { ar } from "@/lib/format";
+import { ar, latinDigits } from "@/lib/format";
 import { SupportInbox } from "@/components/SupportInbox";
 import { unreadMap } from "@/lib/support";
 
@@ -39,7 +39,7 @@ export default async function TeacherSupport({ searchParams }: { searchParams: P
       <PageHead
         title="دعم المدرس"
         sub={totalUnread > 0 ? `${ar(totalUnread)} رسالة جديدة من طلابك` : "أسئلة طلابك في كورساتك — منفصلة عن دعم نِلِمّها"}
-        actions={<Link href="/app/support" className="btn btn-outline btn-sm">دعم نِلِمّها</Link>}
+        actions={<Link href="/app/support" className="btn btn-outline btn-sm">كلّم دعم نِلِمّها</Link>}
       />
       <p className="xs muted">المحادثات المقفولة بتتشال من هنا، وبتحفظها الإدارة في أرشيفها.</p>
       <div style={{ marginTop: 14 }}>
@@ -56,7 +56,7 @@ export default async function TeacherSupport({ searchParams }: { searchParams: P
           {channels.length === 0 ? <p className="small muted">مفيش وسائل مضافة. ضيفها من صفحتك العامة عشان الطلاب يوصلوك برة المنصة كمان.</p> : channels.map((c) => (
             <div key={c.id} className="soft-panel">
               <div className="xs muted">{c.label}</div>
-              <div className="small" style={{ wordBreak: "break-word" }}>{c.value}</div>
+              <div className="small" style={{ wordBreak: "break-word" }}>{latinDigits(c.value)}</div>
             </div>
           ))}
         </div>

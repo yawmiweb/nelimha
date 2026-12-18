@@ -40,12 +40,12 @@ export default async function TeacherOrders({ searchParams }: { searchParams: Pr
               <span className="strong">{o.full_name} — {o.course_title}</span>
               <StatusBadge value={o.status} />
             </div>
-            <div className="row gap-12 wrap small muted">
-              <span>رقم الطلب: <span className="mono">{o.reference}</span></span>
-              <span>المبلغ: {money(o.amount_cents)}</span>
-              <span>الطريقة: {o.method_label ?? "—"}</span>
-              <span>التاريخ: {fmtDateTime(o.created_at)}</span>
-              <span className="mono">{o.phone}</span>
+            <div className="meta-line small muted">
+              <span className="nowrap">رقم الطلب: <span className="mono">{o.reference}</span></span>
+              <span className="nowrap">المبلغ: {money(o.amount_cents)}</span>
+              <span className="nowrap">الطريقة: {o.method_label ?? "—"}</span>
+              <span className="nowrap">التاريخ: {fmtDateTime(o.created_at)}</span>
+              <span className="nowrap">الموبايل: <span className="mono">{o.phone}</span></span>
             </div>
             {o.student_note ? <p className="small">ملاحظة الطالب: {o.student_note}</p> : null}
             {o.proof_asset ? (

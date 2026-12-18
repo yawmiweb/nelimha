@@ -29,7 +29,7 @@ export function SupportInbox({
             <span className="chat-row-main">
               <span className="chat-row-top">
                 <span className="small strong">{t.subject}</span>
-                <span className="xs muted">{fmtRelative(t.last_at ?? t.updated_at)}</span>
+                <span className="xs muted nowrap">{fmtRelative(t.last_at ?? t.updated_at)}</span>
               </span>
               <span className="chat-row-sub">
                 <span className="xs muted">{t.requester_name ?? "طالب"}</span>

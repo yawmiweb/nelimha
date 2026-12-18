@@ -412,7 +412,7 @@ run(`INSERT INTO ticket_messages (id, ticket_id, author_user_id, body, is_staff,
 const t2 = id("tkt");
 run(`INSERT INTO support_tickets (id, scope, scope_id, requester_user_id, category, subject, priority, status, assignee_user_id, created_at, updated_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
-  t2, "teacher", uTeacher, uStudent2, "استفسار تعليمي", "سؤال في السؤال رقم ٣ من الواجب", "normal", "in_review", uTeacher, at(-1), at(-1));
+  t2, "teacher", uTeacher, uStudent2, "استفسار تعليمي", "سؤال في واجب المحاضرة الأولى — السؤال 3", "normal", "in_review", uTeacher, at(-1), at(-1));
 run(`INSERT INTO ticket_messages (id, ticket_id, author_user_id, body, is_staff, created_at) VALUES (?,?,?,?,0,?)`,
   id("tmsg"), t2, uStudent2, "مش فاهمة ليه الإجابة ب مش ج في السؤال الثالث؟", at(-1));
 

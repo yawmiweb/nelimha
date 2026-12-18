@@ -136,14 +136,16 @@ export const COUNTED = {
   task: { one: "مهمة", two: "مهمتان", few: "مهام", many: "مهمة", unitOne: "مهمة واحدة", unitTwo: "مهمتان" },
   section: { one: "قسم", two: "قسمان", few: "أقسام", many: "قسمًا" },
   element: { one: "عنصر", two: "عنصران", few: "عناصر", many: "عنصرًا" },
+  notice: { one: "إشعار", two: "إشعاران", few: "إشعارات", many: "إشعارًا" },
   page: { one: "صفحة", two: "صفحتان", few: "صفحات", many: "صفحة" },
 } as const satisfies Record<string, CountForms>;
 
 /** «3 كورسات» — الرقم وصيغته الصح في نص واحد. */
 export function count(n: number, forms: CountForms) {
   const r = Math.abs(n) % 100;
+  // المثنى بييجي من غير رقم: «سؤالان»، مش «2 سؤالان».
+  if (r === 2) return forms.two;
   const form = r === 1 || r === 0 ? forms.one
-    : r === 2 ? forms.two
     : r <= 10 ? forms.few
     : forms.many;
   return `${ar(n)} ${form}`;
@@ -153,6 +155,16 @@ export function countN(n: number, noun: keyof typeof COUNTED) {
 }
 
 /** نفس قاعدة count، بس من غير رقم لما العربية بتستغنى عنه: «سؤال واحد»، «سؤالان»، «4 أسئلة»، «11 سؤالًا». */
+/** أرقام عربية-هندية جوه نص كتبه المستخدم (نبذة، مواعيد دعم، موضوع محادثة) بتتعرض لاتينية زي باقي المنصة. */
+export function latinDigits(value: unknown) {
+  const east = "٠١٢٣٤٥٦٧٨٩";
+  const persian = "۰۱۲۳۴۵۶۷۸۹";
+  return String(value ?? "").replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (d) => {
+    const i = east.indexOf(d);
+    return String(i >= 0 ? i : persian.indexOf(d));
+  });
+}
+
 export function countPhrase(n: number, noun: keyof typeof COUNTED) {
   const f = COUNTED[noun] as CountForms & { unitOne?: string; unitTwo?: string };
   const r = Math.abs(n) % 100;

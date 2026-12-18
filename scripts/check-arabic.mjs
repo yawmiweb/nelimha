@@ -1,0 +1,40 @@
+#!/usr/bin/env node
+/**
+ * حارس النص العربي: قواعد العدّ والأرقام في أي واجهة.
+ * 1) ممنوع رقم عربي-هندي (٠١٢…) في الكود — الأرقام لاتينية عبر ar().
+ * 2) ممنوع رقم ملزوق بالمثنى: «2 سؤالان». المثنى بييجي لوحده من count()/countPhrase().
+ * المصدر الوحيد: count/countN/countPhrase في lib/format.ts.
+ */
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+
+const ROOT = new URL("../src", import.meta.url).pathname;
+const EAST = /[\u0660-\u0669\u06F0-\u06F9]/;
+const DUAL = "(?:سؤالان|درجتان|عنصران|كورسان|طالبان|مدرسان|محاضرتان|رسالتان|محاولتان|تقييمان|يومان|ساعتان|دقيقتان|نقطتان|كتابان|طلبان|ملفان|قسمان|صفحتان|إشعاران|درسان|مهمتان)";
+const NUM_THEN_DUAL = new RegExp(`\\$\\{\\s*ar\\([^)]*\\)\\s*\\}\\s*${DUAL}`);
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) walk(full, out);
+    else if (/\.(tsx?|jsx?)$/.test(name)) out.push(full);
+  }
+  return out;
+}
+
+const ALLOW = new Set(["lib/format.ts"]); // latinDigits: خريطة التحويل نفسها
+const problems = [];
+for (const file of walk(ROOT)) {
+  const rel = file.slice(ROOT.length + 1);
+  readFileSync(file, "utf8").split("\n").forEach((line, i) => {
+    if (EAST.test(line) && !ALLOW.has(rel)) problems.push(`${rel}:${i + 1} رقم عربي-هندي: ${line.trim().slice(0, 90)}`);
+    if (NUM_THEN_DUAL.test(line)) problems.push(`${rel}:${i + 1} رقم مع مثنى: ${line.trim().slice(0, 90)}`);
+  });
+}
+
+if (problems.length) {
+  console.error("لاقيت نص عربي مخالف للقواعد:");
+  for (const p of problems) console.error(" - " + p);
+  process.exit(1);
+}
+console.log("تمام: مفيش أرقام عربية-هندية ولا رقم ملزوق بمثنى.");

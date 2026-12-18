@@ -6,6 +6,7 @@ import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { PreviewBar } from "@/components/PreviewBar";
 import { money } from "@/lib/format";
+import { CourseArt, courseArt } from "@/components/CourseCard";
 
 export default async function PreviewCourse({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -24,7 +25,13 @@ export default async function PreviewCourse({ params }: { params: Promise<{ id: 
       <PreviewBar label={`معاينة: ${course.title}`} exitHref={`/app/teacher/courses/${course.id}`} />
       <div className="page stack gap-16">
         <div className="cover-card">
-          <div className="cover cover-fallback" style={{ aspectRatio: "16 / 9" }}>{course.title}</div>
+          <div className="cover" style={{ aspectRatio: "16 / 9" }}>
+            {course.cover_svg ? (
+              <div className="ccard-art-svg" dangerouslySetInnerHTML={{ __html: course.cover_svg }} />
+            ) : (
+              <CourseArt seed={courseArt(course).seed} glyph={courseArt(course).glyph} index={courseArt(course).index} />
+            )}
+          </div>
           <div className="cover-body">
             <div className="row gap-6 wrap">
               <span className="badge badge-brand">{course.status === "published" ? "منشور" : "مسودة"}</span>
