@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Download, FileText, Lock } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Columns2, Download, FileText, Lock } from "lucide-react";
 import { Alert } from "@/components/ui";
 import { WatchPlayer } from "@/components/WatchPlayer";
 import { PlatformPlayer } from "@/components/PlatformPlayer";
@@ -136,6 +136,14 @@ export function LectureView(props: LectureViewProps) {
           ) : null}
         </div>
       )}
+
+      {item.type === "video_youtube" || item.type === "video_file" || item.type === "pdf" || item.type === "analysis_file" ? (
+        <div className="row gap-8 wrap" style={{ marginTop: 10 }}>
+          <Link className="btn btn-outline btn-sm" href={`/app/student/courses/${course.id}/split?a=${item.id}`}>
+            <Columns2 size={15} /> افتح الشاشة المقسومة مع ملف أو فيديو تاني
+          </Link>
+        </div>
+      ) : null}
 
       {tree.length ? (
         <section className="lec-map" aria-label="محتويات المحاضرة">

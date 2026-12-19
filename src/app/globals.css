@@ -3571,3 +3571,47 @@ h1, .page-title, .hero-title, .big-title { font-family: var(--font-display); }
 @media (min-width: 900px) {
   .d-chips-scroll { flex-wrap: wrap; overflow-x: visible; padding-inline-end: 0; }
 }
+
+/* v46 — الشاشة المقسومة: فيديو وملف جانب بعض */
+.split-page { display: flex; flex-direction: column; gap: 12px; }
+.split-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.split-title { font-size: 1.05rem; font-weight: 900; margin: 0; }
+.split-tabs { display: none; gap: 6px; }
+.split-tab { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: .78rem; font-weight: 800; color: var(--ink-2); }
+.split-tab.is-on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.split-note { border-radius: 14px; background: var(--primary-soft); color: var(--ink-2); font-size: .82rem; line-height: 1.7; padding: 10px 12px; }
+.split { display: flex; align-items: stretch; min-height: 62vh; gap: 0; }
+.split-pane { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.split-pane-a { flex: 0 0 var(--split-a, 50%); }
+.split-pane-b { flex: 1 1 auto; }
+.split.hide-a .split-pane-a, .split.hide-a .split-bar { display: none; }
+.split.hide-b .split-pane-b, .split.hide-b .split-bar { display: none; }
+.split-bar { flex: 0 0 16px; display: flex; align-items: center; justify-content: center; cursor: col-resize; touch-action: none; }
+.split-bar-grip { width: 4px; height: 46px; border-radius: 999px; background: var(--line-2); }
+.split-bar:hover .split-bar-grip, .split-bar:focus-visible .split-bar-grip { background: var(--primary); }
+.split-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.split-side { font-size: .72rem; font-weight: 800; color: var(--muted); white-space: nowrap; }
+.split-select { flex: 1 1 auto; min-width: 0; }
+.split-doc { overflow: auto; max-height: 66vh; border-radius: 16px; }
+.split-media { border-radius: 16px; overflow: hidden; }
+.split-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; border: 1px dashed var(--line-2); border-radius: 16px; padding: 28px 18px; color: var(--muted); }
+.split-foot { margin-top: 2px; }
+@media (max-width: 899px) {
+  .split-tabs { display: flex; }
+  .split-head { flex-wrap: wrap; }
+  .split-select { order: 3; flex-basis: 100%; }
+  .split { flex-direction: column; min-height: 0; }
+  .split-bar { display: none; }
+  .split-pane-a, .split-pane-b { flex: 1 1 auto; }
+  .split[data-active="a"] .split-pane-b { display: none; }
+  .split[data-active="b"] .split-pane-a { display: none; }
+  .split-doc { max-height: none; }
+}
+
+/* v47 — أدوات القلم في عارض PDF بيلفّوا بدل ما يتقصّوا في الشاشة الضيقة (الشاشة المقسومة) */
+.pdfa .card-head { flex-wrap: wrap; gap: 8px; }
+.pdfa .card-head > .row { flex-wrap: wrap; min-width: 0; }
+
+/* v48 — في الشاشة المقسومة عنوان الملف مكرر (القايمة فوق والكارت جوه)، فبيتشال جوه الشاشة بس */
+.split-doc .pdfa .card-head > .row:first-child { display: none; }
+.split-doc .pdfa .card-head { justify-content: flex-start; }

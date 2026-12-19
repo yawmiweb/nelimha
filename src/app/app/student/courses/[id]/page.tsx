@@ -19,7 +19,7 @@ import { buildAccessContext, courseTree, evaluateRule, getRule } from "@/lib/con
 import { courseProgress } from "@/lib/student";
 import { all, get } from "@/lib/db";
 import { canRateCourse, myRating, ratingSummary } from "@/lib/profile-extras";
-import { Star } from "lucide-react";
+import { Columns2, Star } from "lucide-react";
 
 const _UNUSED_GROUP_LABELS: Record<string, string> = {
   explain: "الشرح",
@@ -85,6 +85,7 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
     return "explain";
   };
 
+  const hasSplit = allItems.some((i: any) => ["video_youtube", "video_file", "pdf", "analysis_file"].includes(i.type));
   const lectureCount = tree.reduce((n: number, u: any) => n + u.lectures.length, 0);
   // ترتيب المحاضرات في الكورس كله، عليه بيتحسب موعد النزول من الجدول.
   const lectureIndex = new Map<string, number>();
@@ -143,6 +144,14 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
           <div style={{ marginTop: 10 }}><Progress value={progress.percent} /></div>
         </div>
       </header>
+
+      {hasSplit ? (
+        <div className="row gap-8 wrap" style={{ marginBottom: 12 }}>
+          <Link className="btn btn-outline btn-sm" href={`/app/student/courses/${course.id}/split`}>
+            <Columns2 size={15} /> الشاشة المقسومة: فيديو وملف جانب بعض
+          </Link>
+        </div>
+      ) : null}
 
       {sp.error ? <div style={{ marginBottom: 12 }}><Alert tone="warn">{sp.error}</Alert></div> : null}
 
