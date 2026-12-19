@@ -11,9 +11,9 @@ import { countN, fmtDate } from "@/lib/format";
  * أي رقم لسه مش متحدد بيتكتب «مش متحدد»، مفيش صفر ولا رقم من عندنا.
  */
 const FILTERS: Record<string, { label: string; where: string }> = {
-  open: { label: "الشغال", where: "o.status IN ('requested','confirmed','preparing','ready')" },
+  open: { label: "الشغال", where: "o.status IN ('pending_teacher','accepted','preparing','ready')" },
   delivered: { label: "المتسلّم", where: "o.status = 'delivered'" },
-  canceled: { label: "الملغي", where: "o.status = 'canceled'" },
+  canceled: { label: "الملغي", where: "o.status = 'cancelled'" },
   all: { label: "الكل", where: "1=1" },
 };
 
@@ -47,7 +47,7 @@ export default async function AdminBookOrdersPage({ searchParams }: { searchPara
             {f.label}{k === "all" ? ` · ${countN(total, "order")}` : ""}
           </Link>
         ))}
-        <span className="xs muted">طلب جديد {byStatus.get("requested") ?? 0} · جاهز للتسليم {byStatus.get("ready") ?? 0} · متسلّم {byStatus.get("delivered") ?? 0}</span>
+        <span className="xs muted">طلب جديد {byStatus.get("pending_teacher") ?? 0} · جاهز للتسليم {byStatus.get("ready") ?? 0} · متسلّم {byStatus.get("delivered") ?? 0}</span>
       </div>
 
       <section className="card">
@@ -80,7 +80,7 @@ export default async function AdminBookOrdersPage({ searchParams }: { searchPara
                             : money.deliveryKnown ? <Price cents={money.deliveryCents as number} />
                             : <span className="muted">مش متحدد</span>}
                         </td>
-                        <td><span className={`badge ${o.status === "delivered" ? "badge-success" : o.status === "canceled" ? "" : "badge-warn"}`}>{BOOK_ORDER_STATUS[o.status] ?? o.status}</span></td>
+                        <td><span className={`badge ${o.status === "delivered" ? "badge-success" : o.status === "cancelled" ? "" : "badge-warn"}`}>{BOOK_ORDER_STATUS[o.status] ?? o.status}</span></td>
                         <td className="muted" style={{ whiteSpace: "nowrap" }}>{fmtDate(o.created_at)}</td>
                       </tr>
                     );

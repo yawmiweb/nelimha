@@ -301,10 +301,21 @@ function ensureColumns() {
   addColumn("book_orders", "delivery_cents", "INTEGER");
   addColumn("book_orders", "handover_code", "TEXT");
   addColumn("book_orders", "cancel_reason", "TEXT");
+  addColumn("book_orders", "reject_reason", "TEXT");
+  addColumn("books", "subject_id", "TEXT");
+  addColumn("books", "reserved", "INTEGER NOT NULL DEFAULT 0");
   try { runSql(`CREATE TABLE IF NOT EXISTS book_order_events (
       id TEXT PRIMARY KEY, order_id TEXT NOT NULL, status TEXT NOT NULL,
       actor_user_id TEXT, note TEXT, created_at TEXT NOT NULL)`); } catch {}
   try { runSql(`CREATE INDEX IF NOT EXISTS idx_border_events ON book_order_events(order_id, created_at)`); } catch {}
+  // مطابقة المحجوز مع الطلبات المفتوحة: الحجز بيتحسب من الطلبات، فمفيش نسخة تضيع.
+  try { runSql(`UPDATE books SET reserved = (
+        SELECT COUNT(*) FROM book_orders o WHERE o.book_id = books.id
+          AND o.status IN ('pending_teacher','accepted','preparing','ready','out_for_delivery'))`); } catch {}
+  // حالات الطلب القديمة بتتحول لحالات المواصفات، مرة واحدة.
+  try { runSql(`UPDATE book_orders SET status = 'pending_teacher' WHERE status = 'requested'`); } catch {}
+  try { runSql(`UPDATE book_orders SET status = 'accepted' WHERE status = 'confirmed'`); } catch {}
+  try { runSql(`UPDATE book_orders SET status = 'cancelled' WHERE status = 'canceled'`); } catch {}
   // الطلبات القديمة ملهاش كود تسليم: بنولّد واحد لكل طلب ناقص، مرة واحدة.
   try { runSql(`UPDATE book_orders SET handover_code = CAST(100000 + ABS(RANDOM()) % 900000 AS TEXT)
                  WHERE handover_code IS NULL OR handover_code = ''`); } catch {}

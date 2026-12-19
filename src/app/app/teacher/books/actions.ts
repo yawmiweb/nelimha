@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getCourseRow, requireTeacherArea } from "@/lib/access";
-import { createBook, setBookActive, setOrderStatus } from "@/lib/books";
+import { createBook, setBookActive, setBookStock, setOrderStatus } from "@/lib/books";
 import { audit } from "@/lib/system";
 import { trySaveUpload } from "@/lib/media";
 
@@ -23,7 +23,7 @@ export async function createBookAction(formData: FormData) {
   if (priceRaw && (!Number.isFinite(priceCents) || (priceCents as number) < 0)) redirect(`${BACK}?error=` + encodeURIComponent("السعر مش رقم صحيح."));
   const stockRaw = String(formData.get("stock") ?? "").trim();
   const bookId = createBook(user.id, {
-    title, courseId,
+    title, courseId, subjectId: String(formData.get("subjectId") ?? "") || null,
     author: String(formData.get("author") ?? "").trim() || null,
     description: String(formData.get("description") ?? "").trim() || null,
     priceCents: priceCents as number | null,
@@ -54,7 +54,7 @@ export async function createBookPageAction(formData: FormData) {
   });
   if (error) redirect(`${NEW}?error=` + encodeURIComponent(error));
   const bookId = createBook(user.id, {
-    title, courseId,
+    title, courseId, subjectId: String(formData.get("subjectId") ?? "") || null,
     author: String(formData.get("author") ?? "").trim() || null,
     description: String(formData.get("description") ?? "").trim() || null,
     priceCents: priceCents as number | null,
@@ -81,8 +81,22 @@ export async function setOrderStatusAction(formData: FormData) {
   const user = await requireTeacherArea(BACK, ["teacher", "teacher_team"]);
   const orderId = String(formData.get("orderId") ?? "");
   const status = String(formData.get("status") ?? "");
-  const changed = setOrderStatus(user.id, orderId, status);
-  if (changed) audit(user.actorId, "books.status", "book_orders", orderId, { status });
+  const res = setOrderStatus(user.id, orderId, status);
+  if (!res.ok) redirect(`${BACK}?error=` + encodeURIComponent(res.error));
+  audit(user.actorId, "books.status", "book_orders", orderId, { status });
+  revalidatePath(BACK);
+  redirect(`${BACK}?saved=1`);
+}
+
+/** تعديل عدد النسخ: تصحيح رقم غلط من غير ما يعيد إضافة الكتاب. */
+export async function setStockAction(formData: FormData) {
+  const user = await requireTeacherArea(BACK, ["teacher", "teacher_team"]);
+  const bookId = String(formData.get("bookId") ?? "");
+  const raw = String(formData.get("stock") ?? "").trim();
+  const stock = raw === "" ? null : Math.max(0, Math.round(Number(raw)));
+  if (raw !== "" && !Number.isFinite(Number(raw))) redirect(`${BACK}?error=` + encodeURIComponent("عدد النسخ مش رقم صحيح."));
+  const changed = setBookStock(user.id, bookId, stock);
+  if (changed) audit(user.actorId, "books.stock", "books", bookId, { stock });
   revalidatePath(BACK);
   redirect(`${BACK}?saved=1`);
 }

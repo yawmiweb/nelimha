@@ -14,6 +14,7 @@ export default async function NewBookPage({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const user = await requireTeacherArea("/app/teacher/books/new", ["teacher", "teacher_team"]);
   const courses = all<any>(`SELECT id, title FROM courses WHERE teacher_user_id = ? ORDER BY created_at DESC`, user.id);
+  const subjects = all<any>(`SELECT id, name_ar FROM subjects ORDER BY name_ar`);
 
   return (
     <div className="page stack gap-16">
@@ -39,7 +40,15 @@ export default async function NewBookPage({ searchParams }: { searchParams: Prom
                   <option value="">من غير كورس</option>
                   {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
                 </select>
-                <span className="field-hint">من غير كورس يعني الكتاب بيظهر لكل الطلاب في المتجر، من غير مادة.</span>
+                <span className="field-hint">من غير كورس يعني الكتاب بيظهر لكل الطلاب في المتجر، والمادة بتتحدد من الحقل اللي تحت.</span>
+              </label>
+              <label className="field">
+                <span className="label">المادة <span className="opt">اختياري</span></span>
+                <select className="input" name="subjectId" defaultValue="">
+                  <option value="">من غير مادة</option>
+                  {subjects.map((s) => <option key={s.id} value={s.id}>{s.name_ar}</option>)}
+                </select>
+                <span className="field-hint">المادة بتظهر على كارت الكتاب في المتجر، حتى لو الكتاب مش مربوط بكورس.</span>
               </label>
               <label className="field">
                 <span className="label">المؤلف <span className="opt">اختياري</span></span>

@@ -107,10 +107,10 @@ export default async function StudentBooksPage({ searchParams }: {
                       </div>
                       {order ? (
                         <div className="store-order">
-                          <span className={`badge ${order.status === "delivered" ? "badge-success" : order.status === "canceled" ? "" : "badge-warn"}`}>
+                          <span className={`badge ${order.status === "delivered" ? "badge-success" : order.status === "cancelled" ? "" : "badge-warn"}`}>
                             {BOOK_ORDER_STATUS[order.status] ?? order.status}
                           </span>
-                          <span className="xs muted">{order.status === "delivered" ? "استلمت في" : order.status === "canceled" ? "اتلغى في" : "طلبك من"} {fmtDate(order.created_at)}</span>
+                          <span className="xs muted">{order.status === "delivered" ? "استلمت في" : order.status === "cancelled" ? "اتلغى في" : "طلبك من"} {fmtDate(order.created_at)}</span>
                         </div>
                       ) : soldOut ? (
                         <span className="xs muted">مش متاح للطلب دلوقتي.</span>

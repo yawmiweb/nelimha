@@ -10,19 +10,31 @@ export interface Book {
   id: string; owner_user_id: string; course_id: string | null; title: string;
   author: string | null; description: string | null; cover_asset_id: string | null;
   price_cents: number | null; currency: string; stock: number | null; is_active: number; created_at: string;
+  subject_id?: string | null;
   course_title?: string | null;
   teacher_name?: string | null;
   subject?: string | null;
 }
 
 /** نص الحالة (وصف): بيظهر كشيب على الطلب. */
+/** حالات الطلب من المواصفات: الحالة نصها وصف، والزرار أمر. */
 export const BOOK_ORDER_STATUS: Record<string, string> = {
-  requested: "طلب جديد",
-  confirmed: "تم التأكيد",
-  preparing: "بيتجهّز",
-  ready: "جاهز للتسليم",
-  delivered: "تم التسليم",
-  canceled: "تم الإلغاء",
+  pending_teacher: "مستني موافقة المدرس",
+  accepted: "تم قبول الطلب",
+  preparing: "جاري التجهيز",
+  ready: "جاهز للاستلام",
+  out_for_delivery: "خرج للتوصيل",
+  delivered: "تم الاستلام",
+  rejected: "المدرس رفض الطلب",
+  cancelled: "الطلب اتلغى",
+  expired: "انتهت مهلة الطلب",
+};
+
+/** أسباب رفض المدرس للطلب، وبتتسجل مع الرفض. */
+export const BOOK_REJECT_REASONS: Record<string, string> = {
+  out_of_stock: "النسخ خلصت",
+  cannot_deliver: "مش بيوصّل للمحافظة دي",
+  other: "سبب تاني",
 };
 
 /** طريقة استلام الطلب: السنتر (مجاني ومدفوع قبل التسليم)، توصيل من المدرس، أو شركة شحن. */
@@ -40,15 +52,21 @@ export const BOOK_ORDER_MODE_HINT: Record<string, string> = {
 
 /** نص الزرار (أمر): «تأكيد الطلب» مش «اتأكد». الحالة تفضل وصف والحالة الزرار أمر. */
 export const BOOK_ORDER_ACTION: Record<string, string> = {
-  confirmed: "تأكيد الطلب",
-  delivered: "تسليم الطلب",
-  canceled: "إلغاء الطلب",
+  accepted: "قبول الطلب",
+  preparing: "ابدأ التجهيز",
+  ready: "جاهز للاستلام",
+  out_for_delivery: "خرج للتوصيل",
+  delivered: "تسجيل الاستلام",
+  cancelled: "إلغاء الطلب",
+  rejected: "رفض الطلب",
 };
 
 export function booksOf(ownerUserId: string): Book[] {
   try {
     return all<Book>(
-      `SELECT b.*, c.title AS course_title FROM books b LEFT JOIN courses c ON c.id = b.course_id
+      `SELECT b.*, c.title AS course_title, s.name_ar AS subject FROM books b
+         LEFT JOIN courses c ON c.id = b.course_id
+         LEFT JOIN subjects s ON s.id = COALESCE(b.subject_id, c.subject_id)
         WHERE b.owner_user_id = ? ORDER BY b.created_at DESC LIMIT 200`, ownerUserId
     );
   } catch { return []; }
@@ -77,7 +95,7 @@ export function storeBooksForStudent(studentUserId: string): Book[] {
          FROM books b
          LEFT JOIN courses c ON c.id = b.course_id
          LEFT JOIN users u ON u.id = b.owner_user_id
-         LEFT JOIN subjects s ON s.id = c.subject_id
+         LEFT JOIN subjects s ON s.id = COALESCE(b.subject_id, c.subject_id)
         WHERE b.is_active = 1
         GROUP BY b.id
         ORDER BY b.created_at DESC LIMIT 200`, studentUserId
@@ -102,14 +120,14 @@ export function ordersFor(ownerUserId: string) {
 }
 
 export function createBook(ownerUserId: string, input: {
-  title: string; courseId?: string | null; author?: string | null; description?: string | null;
+  title: string; courseId?: string | null; subjectId?: string | null; author?: string | null; description?: string | null;
   priceCents?: number | null; stock?: number | null; coverAssetId?: string | null;
 }) {
   const now = nowIso();
   const bookId = id("bok");
-  run(`INSERT INTO books (id, owner_user_id, course_id, title, author, description, cover_asset_id, price_cents, currency, stock, is_active, created_at)
-       VALUES (?,?,?,?,?,?,?,?,?,?,1,?)`,
-    bookId, ownerUserId, input.courseId ?? null, input.title.trim(), input.author ?? null,
+  run(`INSERT INTO books (id, owner_user_id, course_id, subject_id, title, author, description, cover_asset_id, price_cents, currency, stock, is_active, created_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,1,?)`,
+    bookId, ownerUserId, input.courseId ?? null, input.subjectId ?? null, input.title.trim(), input.author ?? null,
     input.description ?? null, input.coverAssetId ?? null, input.priceCents ?? null, "EGP", input.stock ?? null, now);
   return bookId;
 }
@@ -128,13 +146,15 @@ export function placeOrder(studentUserId: string, bookId: string, kind: "request
   if (kind === "buy" && book.stock != null && Number(book.stock) <= 0) return { ok: false, error: "النسخ خلصت. اطلبه والمدرس هيبلّغك لما يوصل." };
   const existing = orderOf(bookId, studentUserId, kind);
   if (existing) return { ok: false, error: "عندك طلب على الكتاب ده بالفعل." };
+  // حجز النسخة وقت الطلب: تحديث شرطي واحد، فآخر نسخة مش بتتباع مرتين.
+  if (!reserveCopy(bookId)) return { ok: false, error: "النسخ خلصت. جرّب تاني لما المدرس يزوّد النسخ." };
   const now = nowIso();
   const orderId = id("bko");
   run(`INSERT INTO book_orders (id, book_id, student_user_id, kind, status, note, price_cents, currency, mode, handover_code, created_at, updated_at)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
-    orderId, bookId, studentUserId, kind, "requested", note ?? null, book.price_cents ?? null, book.currency, "centre", handoverCode(), now, now);
-  addOrderEvent(orderId, "requested", studentUserId, null);
-  return { ok: true, status: "requested" };
+    orderId, bookId, studentUserId, kind, "pending_teacher", note ?? null, book.price_cents ?? null, book.currency, "centre", handoverCode(), now, now);
+  addOrderEvent(orderId, "pending_teacher", studentUserId, null);
+  return { ok: true, status: "pending_teacher" };
 }
 
 /** كود التسليم: 6 أرقام بيقولها الطالب للمدرس في السنتر. */
@@ -175,7 +195,7 @@ export function orderDetail(orderId: string) {
 export function setOrderMode(orderId: string, studentUserId: string, input: { mode: string; gov?: string | null; address?: string | null; phone?: string | null }) {
   const row = get<any>(`SELECT status FROM book_orders WHERE id = ? AND student_user_id = ?`, orderId, studentUserId);
   if (!row) return 0;
-  if (["ready", "delivered", "canceled"].includes(String(row.status))) return 0;
+  if (["ready", "delivered", "cancelled"].includes(String(row.status))) return 0;
   const mode = ["centre", "local", "carrier"].includes(input.mode) ? input.mode : "centre";
   if (mode === "carrier" && !carrierEnabled()) return 0;
   const delivery = mode === "centre" ? 0 : deliveryCentsFor(input.gov);
@@ -187,12 +207,15 @@ export function setOrderMode(orderId: string, studentUserId: string, input: { mo
 
 /** الطالب بيلغي طلبه بنفسه قبل ما يبقى جاهز للتسليم. */
 export function cancelOrderByStudent(orderId: string, studentUserId: string, reason?: string | null) {
-  const row = get<any>(`SELECT status FROM book_orders WHERE id = ? AND student_user_id = ?`, orderId, studentUserId);
+  const row = get<any>(
+    `SELECT o.status, b.id AS book_id, b.stock FROM book_orders o JOIN books b ON b.id = o.book_id
+      WHERE o.id = ? AND o.student_user_id = ?`, orderId, studentUserId);
   if (!row) return 0;
-  if (["ready", "delivered", "canceled"].includes(String(row.status))) return 0;
-  const changed = run(`UPDATE book_orders SET status = 'canceled', cancel_reason = ?, updated_at = ? WHERE id = ?`,
+  if (["ready", "delivered", "cancelled", "rejected"].includes(String(row.status))) return 0;
+  releaseCopy(row.book_id);
+  const changed = run(`UPDATE book_orders SET status = 'cancelled', cancel_reason = ?, updated_at = ? WHERE id = ?`,
     reason ?? null, nowIso(), orderId).changes;
-  if (changed) addOrderEvent(orderId, "canceled", studentUserId, reason ?? null);
+  if (changed) addOrderEvent(orderId, "cancelled", studentUserId, reason ?? null);
   return changed;
 }
 
@@ -209,14 +232,76 @@ export function handOverWithCode(ownerUserId: string, orderId: string, code: str
   return { ok: true as const };
 }
 
-export function setOrderStatus(ownerUserId: string, orderId: string, status: string) {
+/** حجز نسخة: شرطي وذري، وبيرجّع false لو مفيش نسخة متاحة. */
+export function reserveCopy(bookId: string): boolean {
+  const row = get<any>(`SELECT stock, COALESCE(reserved, 0) AS reserved FROM books WHERE id = ?`, bookId);
+  if (!row) return false;
+  if (row.stock == null) return true; // كتاب من غير حد للنسخ
+  return run(`UPDATE books SET reserved = COALESCE(reserved,0) + 1 WHERE id = ? AND stock - COALESCE(reserved,0) > 0`, bookId).changes > 0;
+}
+
+/** تحرير نسخة محجوزة (إلغاء أو رفض). */
+export function releaseCopy(bookId: string) {
+  return run(`UPDATE books SET reserved = MAX(COALESCE(reserved,0) - 1, 0) WHERE id = ?`, bookId).changes;
+}
+
+/** تسليم: النسخة بتخرج من المخزون الفعلي والاحتياطي مع بعض. */
+export function commitCopy(bookId: string) {
+  return run(`UPDATE books SET stock = MAX(COALESCE(stock,0) - 1, 0), reserved = MAX(COALESCE(reserved,0) - 1, 0) WHERE id = ? AND stock IS NOT NULL`, bookId).changes;
+}
+
+/** المتاح للبيع = الفعلي − المحجوز. */
+export function availableOf(book: { stock?: number | null; reserved?: number | null }): number | null {
+  if (book.stock == null) return null;
+  return Math.max(0, Number(book.stock) - Number(book.reserved ?? 0));
+}
+
+export type StatusMove = { ok: true } | { ok: false; error: string };
+
+/**
+ * نقل الطلب لحالة جديدة، ومعاه حركة المخزون: التأكيد بينقص نسخة،
+ * والإلغاء أو الرفض بعد التأكيد بيرجّعها. مفيش نقص مرتين لنفس الطلب.
+ */
+export function setOrderStatus(ownerUserId: string, orderId: string, status: string): StatusMove {
   const allowed = Object.keys(BOOK_ORDER_STATUS);
-  if (!allowed.includes(status)) return 0;
-  const row = get<any>(`SELECT o.id FROM book_orders o JOIN books b ON b.id = o.book_id WHERE o.id = ? AND b.owner_user_id = ?`, orderId, ownerUserId);
-  if (!row) return 0;
-  const changed = run(`UPDATE book_orders SET status = ?, updated_at = ? WHERE id = ?`, status, nowIso(), orderId).changes;
-  if (changed) addOrderEvent(orderId, status, ownerUserId, null);
-  return changed;
+  if (!allowed.includes(status)) return { ok: false, error: "حالة غير معروفة." };
+  const row = get<any>(
+    `SELECT o.id, o.status, b.id AS book_id, b.stock FROM book_orders o JOIN books b ON b.id = o.book_id
+      WHERE o.id = ? AND b.owner_user_id = ?`, orderId, ownerUserId);
+  if (!row) return { ok: false, error: "الطلب مش موجود." };
+  const from = String(row.status);
+  if (from === status) return { ok: false, error: "الطلب في الحالة دي بالفعل." };
+  if (from === "delivered" || from === "cancelled" || from === "rejected") return { ok: false, error: "الطلب خلص، مفيش تغيير عليه." };
+
+  // النسخة محجوزة من وقت الطلب. الرفض أو الإلغاء بيحرّرها، والتسليم بيخصمها.
+  if (["rejected", "cancelled", "expired"].includes(status)) releaseCopy(row.book_id);
+  if (status === "delivered") commitCopy(row.book_id);
+
+  run(`UPDATE book_orders SET status = ?, updated_at = ? WHERE id = ?`, status, nowIso(), orderId);
+  addOrderEvent(orderId, status, ownerUserId, null);
+  return { ok: true };
+}
+
+/** رفض الطلب بسبب: النسخ خلصت، مفيش توصيل للمحافظة، أو سبب تاني بنصه. */
+export function rejectOrder(ownerUserId: string, orderId: string, reason: string, note?: string | null): StatusMove {
+  const key = Object.keys(BOOK_REJECT_REASONS).includes(reason) ? reason : "other";
+  const real = get<any>(
+    `SELECT o.status, b.id AS book_id, b.stock FROM book_orders o JOIN books b ON b.id = o.book_id
+      WHERE o.id = ? AND b.owner_user_id = ?`, orderId, ownerUserId);
+  if (!real) return { ok: false, error: "الطلب مش موجود." };
+  const from = String(real.status);
+  if (["delivered", "cancelled", "rejected"].includes(from)) return { ok: false, error: "الطلب خلص، مفيش رفض." };
+  releaseCopy(real.book_id);
+  run(`UPDATE book_orders SET status = 'rejected', reject_reason = ?, updated_at = ? WHERE id = ?`,
+    key, nowIso(), orderId);
+  addOrderEvent(orderId, "rejected", ownerUserId, BOOK_REJECT_REASONS[key] + (note ? ` · ${note}` : ""));
+  return { ok: true };
+}
+
+/** تعديل عدد النسخ بعد الإضافة: المدرس بيصحّح الرقم الغلط. */
+export function setBookStock(ownerUserId: string, bookId: string, stock: number | null) {
+  return run(`UPDATE books SET stock = ? WHERE id = ? AND owner_user_id = ?`,
+    stock == null ? null : Math.max(0, Math.round(stock)), bookId, ownerUserId).changes;
 }
 
 /** طلبات الطالب على الكتب: الكتاب ومدرسه والسعر والحالة والتاريخ، الأحدث الأول. */

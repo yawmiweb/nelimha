@@ -3,16 +3,16 @@ import { notFound } from "next/navigation";
 import { Alert, PageHead, Price } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireTeacherArea } from "@/lib/access";
-import { BOOK_ORDER_MODE, BOOK_ORDER_STATUS, orderDetail, orderEvents } from "@/lib/books";
+import { BOOK_ORDER_MODE, BOOK_ORDER_STATUS, BOOK_REJECT_REASONS, orderDetail, orderEvents } from "@/lib/books";
 import { orderMoney } from "@/lib/book-money";
 import { fmtDate, fmtDateTime } from "@/lib/format";
-import { handOverAction, moveOrderAction } from "./actions";
+import { handOverAction, moveOrderAction, rejectOrderAction } from "./actions";
 
 /** الخطوة اللي بعدها في الطلب، ومن مين. الترتيب واحد ومكتوب مرة واحدة. */
 const NEXT: Record<string, string[]> = {
-  requested: ["confirmed", "canceled"],
-  confirmed: ["preparing", "canceled"],
-  preparing: ["ready", "canceled"],
+  requested: ["accepted"],
+  confirmed: ["preparing"],
+  preparing: ["ready"],
   ready: ["delivered"],
 };
 const ACTION_LABEL: Record<string, string> = {
@@ -52,7 +52,7 @@ export default async function TeacherOrderPage({ params, searchParams }: {
         <section className="card">
           <div className="card-head">
             <h3>الطلب</h3>
-            <span className={`badge ${o.status === "delivered" ? "badge-success" : o.status === "canceled" ? "" : "badge-warn"}`}>
+            <span className={`badge ${o.status === "delivered" ? "badge-success" : o.status === "cancelled" ? "" : "badge-warn"}`}>
               {BOOK_ORDER_STATUS[o.status] ?? o.status}
             </span>
           </div>
@@ -92,13 +92,26 @@ export default async function TeacherOrderPage({ params, searchParams }: {
                   <form key={st} action={moveOrderAction}>
                     <input type="hidden" name="orderId" value={id} />
                     <input type="hidden" name="status" value={st} />
-                    <SubmitButton className={`btn btn-sm ${st === "canceled" ? "btn-danger-soft" : "btn-primary"}`}>{ACTION_LABEL[st] ?? BOOK_ORDER_STATUS[st]}</SubmitButton>
+                    <SubmitButton className={`btn btn-sm ${st === "cancelled" ? "btn-danger-soft" : "btn-primary"}`}>{ACTION_LABEL[st] ?? BOOK_ORDER_STATUS[st]}</SubmitButton>
                   </form>
                 ))}
               </div>
             )}
 
-            {mode === "centre" && ["ready", "preparing", "confirmed"].includes(String(o.status)) ? (
+            {["pending_teacher", "accepted", "preparing"].includes(String(o.status)) ? (
+              <form action={rejectOrderAction} className="stack gap-8" style={{ borderTop: "1px solid var(--line)", paddingTop: 10 }}>
+                <input type="hidden" name="orderId" value={id} />
+                <span className="label">رفض الطلب</span>
+                <select className="input" name="reason" defaultValue="out_of_stock">
+                  {Object.entries(BOOK_REJECT_REASONS).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+                </select>
+                <input className="input" name="note" placeholder="توضيح للطالب (اختياري)" />
+                <span className="field-hint">الرفض بيرجّع النسخة للمخزون لو كانت محجوزة، والطالب بيشوف السبب على طلبه.</span>
+                <SubmitButton className="btn btn-danger-soft btn-sm">ارفض الطلب</SubmitButton>
+              </form>
+            ) : null}
+
+            {mode === "centre" && ["ready", "preparing", "accepted"].includes(String(o.status)) ? (
               <form action={handOverAction} className="stack gap-8" style={{ borderTop: "1px solid var(--line)", paddingTop: 10 }}>
                 <span className="label">كود التسليم</span>
                 <input className="input" name="code" placeholder="6 أرقام" inputMode="numeric" maxLength={6} />

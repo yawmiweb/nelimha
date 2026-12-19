@@ -34,6 +34,7 @@ const SCOPES: Record<string, { label: string; where: string }> = {
   ops: { label: "العمليات", where: "COALESCE(a.action,'') NOT LIKE 'auth.%'" },
   logins: { label: "الدخول والخروج", where: "COALESCE(a.action,'') LIKE 'auth.%'" },
   all: { label: "كل حاجة", where: "1=1" },
+  books: { label: "الكتب وطلباتها", where: "a.entity_type IN ('books','book_orders')" },
 };
 
 const DECISION: Record<string, string> = { submit: "تم الإرسال", approved: "اعتماد", rejected: "رفض", needs_info: "طلب استكمال بيانات" };

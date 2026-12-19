@@ -23,7 +23,7 @@ export default async function StudentOrderPage({ params, searchParams }: {
   if (!o || o.student_user_id !== user.id) notFound();
   const events = orderEvents(id);
   const mode = String(o.mode ?? "centre");
-  const open = !["ready", "delivered", "canceled"].includes(String(o.status));
+  const open = !["ready", "delivered", "cancelled"].includes(String(o.status));
   const money = orderMoney(o);
   const carrierOpen = carrierEnabled();
 
@@ -43,15 +43,18 @@ export default async function StudentOrderPage({ params, searchParams }: {
         <section className="card">
           <div className="card-head">
             <h3>حالة الطلب</h3>
-            <span className={`badge ${o.status === "delivered" ? "badge-success" : o.status === "canceled" ? "" : "badge-warn"}`}>
+            <span className={`badge ${o.status === "delivered" ? "badge-success" : o.status === "cancelled" ? "" : "badge-warn"}`}>
               {BOOK_ORDER_STATUS[o.status] ?? o.status}
             </span>
           </div>
           <div className="card-body stack gap-8">
             {events.map((e: any) => (
-              <div key={e.id} className="row between wrap gap-8">
-                <span className="small strong">{BOOK_ORDER_STATUS[e.status] ?? e.status}</span>
-                <span className="xs muted">{fmtDateTime(e.created_at)}</span>
+              <div key={e.id} className="stack" style={{ gap: 2 }}>
+                <div className="row between wrap gap-8">
+                  <span className="small strong">{BOOK_ORDER_STATUS[e.status] ?? e.status}</span>
+                  <span className="xs muted">{fmtDateTime(e.created_at)}</span>
+                </div>
+                {e.note ? <span className="xs muted">{e.note}</span> : null}
               </div>
             ))}
             {events.length === 0 ? <p className="small muted">مفيش تحديثات على الطلب لسه.</p> : null}
@@ -122,7 +125,7 @@ export default async function StudentOrderPage({ params, searchParams }: {
         </div>
       </section>
 
-      {mode === "centre" && o.handover_code && ["ready", "confirmed", "preparing"].includes(String(o.status)) ? (
+      {mode === "centre" && o.handover_code && ["ready", "accepted", "preparing"].includes(String(o.status)) ? (
         <section className="card">
           <div className="card-head"><h3>كود التسليم في السنتر</h3></div>
           <div className="card-body stack gap-6">
@@ -132,7 +135,7 @@ export default async function StudentOrderPage({ params, searchParams }: {
         </section>
       ) : null}
 
-      {["requested", "confirmed", "preparing"].includes(String(o.status)) ? (
+      {["pending_teacher", "accepted", "preparing"].includes(String(o.status)) ? (
         <section className="card">
           <div className="card-head"><h3>إلغاء الطلب</h3></div>
           <div className="card-body stack gap-8">

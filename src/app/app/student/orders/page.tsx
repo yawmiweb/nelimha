@@ -36,7 +36,7 @@ export default async function StudentOrdersPage() {
               </span>
               <span className="row gap-10" style={{ alignItems: "center" }}>
                 {o.price_cents ? <Price cents={o.price_cents} /> : <span className="xs muted">السعر مع المدرس</span>}
-                <span className={`badge ${o.status === "delivered" ? "badge-success" : o.status === "canceled" ? "" : "badge-warn"}`}>
+                <span className={`badge ${o.status === "delivered" ? "badge-success" : o.status === "cancelled" ? "" : "badge-warn"}`}>
                   {BOOK_ORDER_STATUS[o.status] ?? o.status}
                 </span>
               </span>
