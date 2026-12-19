@@ -68,7 +68,7 @@ export default async function StudentHome() {
   return (
     <div className="page stack gap-16">
       <PageHead
-        title={`أهلًا ${user.full_name.split(" ")[0]} 👋`}
+        title={`أهلًا ${user.full_name.split(" ")[0]}`}
         sub={`${profile?.grade_name ? `${profile.system_name} · ${plainGrade(profile.grade_name)}${profile.branch_name ? ` · ${profile.branch_name}` : ""}\n` : ""}جاهز لمذاكرة النهارده؟`}
       />
 
