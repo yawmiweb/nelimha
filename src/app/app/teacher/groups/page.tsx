@@ -71,7 +71,7 @@ export default async function GroupsPage({ searchParams }: {
                   <a className="btn btn-outline btn-sm" href={`/app/teacher/groups?edit=${g.id}`}>تعديل</a>
                   <form action={deleteGroupFromPageAction}>
                     <input type="hidden" name="groupId" value={g.id} />
-                    <SubmitButton className="btn btn-ghost btn-sm">امسح</SubmitButton>
+                    <SubmitButton className="btn btn-danger-soft btn-sm" confirm="تحذف المجموعة؟ أعضاؤها مش هيتأثروا.">احذف المجموعة</SubmitButton>
                   </form>
                 </span>
               </div>

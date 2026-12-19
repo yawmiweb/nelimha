@@ -1,5 +1,6 @@
 import { Alert, PageHead, StatusBadge, pl } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
+import { Copyable } from "@/components/Copyable";
 import { requireTeacherArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { ar } from "@/lib/format";
@@ -45,7 +46,7 @@ export default async function TeamPage({ searchParams }: {
             <div className="stack gap-6">
               <span className="strong">حساب {created.full_name} جاهز — ابعت له البيانات دي:</span>
               <span className="small">
-                اسم الدخول: <span className="mono strong">{created.username ?? created.email}</span>
+                اسم الدخول: <Copyable value={created.username ?? created.email} label="اسم الدخول" className="strong" />
                 {" · "}كلمة السر: اللي كتبتها في الفورم.
               </span>
               <span className="xs muted">يدخل من صفحة الدخول بالاسم ده بدل رقم الموبايل. أول ما يدخل بيشوف صفحات تخصصه بس.</span>
@@ -70,7 +71,7 @@ export default async function TeamPage({ searchParams }: {
                   <div className="row between wrap gap-8">
                     <span className="stack gap-2">
                       <span className="small strong">{m.full_name}</span>
-                      <span className="xs muted mono">{m.username ?? m.email ?? m.phone}</span>
+                      <Copyable value={m.username ?? m.email ?? m.phone} label="اسم الدخول" className="small" />
                     </span>
                     <StatusBadge value={m.status === "active" ? "active" : "stopped"} />
                   </div>
@@ -79,14 +80,13 @@ export default async function TeamPage({ searchParams }: {
                       <span key={k} className="badge badge-brand">{TEAM_SPECIALTIES.find((s) => s.key === k)?.label ?? k}</span>
                     )) : <span className="xs muted">مفيش تخصصات — مش هيشوف أي صفحة</span>}
                   </div>
-                  <div className="row gap-6 wrap">
+                  <div className="row gap-6 wrap" style={{ alignItems: "flex-start" }}>
                     <form action={setTeamMemberStatusAction}>
                       <input type="hidden" name="memberId" value={m.id} />
-                      <SubmitButton className="btn btn-ghost btn-sm">{m.status === "active" ? "إيقاف" : "رجّعه يشتغل"}</SubmitButton>
+                      <SubmitButton className={`btn btn-sm ${m.status === "active" ? "btn-danger-soft" : "btn-outline"}`} confirm={m.status === "active" ? "توقف العضو عن الشغل؟ حسابه بيفضل، بس مش هيقدر يفتح حاجة." : undefined}>{m.status === "active" ? "إيقاف العضو" : "رجّعه يشتغل"}</SubmitButton>
                     </form>
-                  </div>
-                  <details>
-                    <summary className="small" style={{ cursor: "pointer" }}>تعديل التخصصات وكلمة السر</summary>
+                    <details>
+                    <summary className="btn btn-outline btn-sm" style={{ display: "inline-flex", listStyle: "none" }}>تعديل التخصصات وكلمة السر</summary>
                     <form action={updateTeamSpecialtiesAction} className="stack gap-8" style={{ marginTop: 8 }}>
                       <input type="hidden" name="memberId" value={m.id} />
                       <div className="row gap-12 wrap">
@@ -107,7 +107,8 @@ export default async function TeamPage({ searchParams }: {
                       </label>
                       <SubmitButton className="btn btn-outline btn-sm">غيّرها</SubmitButton>
                     </form>
-                  </details>
+                    </details>
+                  </div>
                 </div>
               );
             })}

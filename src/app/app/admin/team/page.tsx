@@ -1,5 +1,6 @@
 import { Alert, PageHead, StatusBadge, pl } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
+import { Copyable } from "@/components/Copyable";
 import { requireAdminArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { ADMIN_SPECIALTIES, normalizeSpecialties } from "@/lib/specialties";
@@ -38,7 +39,7 @@ export default async function AdminTeamPage({ searchParams }: {
           <Alert tone="success">
             <div className="stack gap-6">
               <span className="strong">حساب {created.full_name} جاهز.</span>
-              <span className="small">اسم الدخول: <span className="mono strong">{created.username ?? created.email}</span> · كلمة السر اللي كتبتها.</span>
+              <span className="small">اسم الدخول: <Copyable value={created.username ?? created.email} label="اسم الدخول" className="strong" /> · كلمة السر اللي كتبتها.</span>
             </div>
           </Alert>
         </div>
@@ -60,7 +61,7 @@ export default async function AdminTeamPage({ searchParams }: {
                   <div className="row between wrap gap-8">
                     <span className="stack gap-2">
                       <span className="small strong">{m.full_name}</span>
-                      <span className="xs muted mono">{m.username ?? m.email}</span>
+                      <Copyable value={m.username ?? m.email} label="اسم الدخول" className="small" />
                     </span>
                     <StatusBadge value={m.status === "active" ? "active" : "stopped"} />
                   </div>
@@ -69,14 +70,13 @@ export default async function AdminTeamPage({ searchParams }: {
                       <span key={k} className="badge badge-brand">{ADMIN_SPECIALTIES.find((s) => s.key === k)?.label ?? k}</span>
                     ))}
                   </div>
-                  <div className="row gap-6 wrap">
+                  <div className="row gap-6 wrap" style={{ alignItems: "flex-start" }}>
                     <form action={setAdminStatusAction}>
                       <input type="hidden" name="memberId" value={m.id} />
-                      <SubmitButton className="btn btn-ghost btn-sm">{m.status === "active" ? "إيقاف" : "رجّعه يشتغل"}</SubmitButton>
+                      <SubmitButton className={`btn btn-sm ${m.status === "active" ? "btn-danger-soft" : "btn-outline"}`} confirm={m.status === "active" ? "توقف الحساب؟ بيفضل موجود بس مش هيقدر يفتح حاجة." : undefined}>{m.status === "active" ? "إيقاف الحساب" : "رجّعه يشتغل"}</SubmitButton>
                     </form>
-                  </div>
-                  <details>
-                    <summary className="small" style={{ cursor: "pointer" }}>تعديل التخصصات وكلمة السر</summary>
+                    <details>
+                    <summary className="btn btn-outline btn-sm" style={{ display: "inline-flex", listStyle: "none" }}>تعديل التخصصات وكلمة السر</summary>
                     <form action={updateAdminSpecialtiesAction} className="stack gap-8" style={{ marginTop: 8 }}>
                       <input type="hidden" name="memberId" value={m.id} />
                       <div className="row gap-12 wrap">
@@ -97,7 +97,8 @@ export default async function AdminTeamPage({ searchParams }: {
                       </label>
                       <SubmitButton className="btn btn-outline btn-sm">غيّرها</SubmitButton>
                     </form>
-                  </details>
+                    </details>
+                  </div>
                 </div>
               );
             })}

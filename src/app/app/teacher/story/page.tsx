@@ -79,7 +79,7 @@ export default async function StoryPage({ searchParams }: { searchParams: Promis
                   {s.asset_id ? <img src={`/api/files/${s.asset_id}`} alt="صورة الستوري" style={{ maxWidth: 240, borderRadius: 10 }} /> : null}
                   <form action={deleteStoryAction}>
                     <input type="hidden" name="storyId" value={s.id} />
-                    <SubmitButton className="btn btn-ghost btn-sm">احذفه</SubmitButton>
+                    <SubmitButton className="btn btn-danger btn-sm" confirm="تحذف الستوري ده؟ بيختفي من عند الطلاب فورًا.">احذف الستوري</SubmitButton>
                   </form>
                 </div>
               );
