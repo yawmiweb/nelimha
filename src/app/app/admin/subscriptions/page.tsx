@@ -78,10 +78,8 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
           <label className="field" style={{ maxWidth: 220 }}><span className="label">إجمالي المساحة المشتراة (جيجا)</span>
             <ArabicNumberInput name="poolGb" defaultValue={String(Math.round(pool.totalBytes / (1024 * 1024 * 1024)))} />
           </label>
-          <div className="row gap-8 wrap" style={{ justifyContent: "flex-start", alignItems: "center" }}>
-            <SubmitButton className="btn btn-outline btn-sm">حفظ الرصيد</SubmitButton>
-            <a href="/app/admin/usage" className="btn btn-outline btn-sm">إحصائيات الاستهلاك</a>
-          </div>
+          <SubmitButton className="btn btn-primary btn-block">حفظ الرصيد</SubmitButton>
+          <a href="/app/admin/usage" className="btn btn-outline btn-block">إحصائيات الاستهلاك</a>
         </form>
       </div>
 
@@ -102,13 +100,11 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
               </label>
             ))}
           </div>
-          <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
-            <SubmitButton className="btn btn-outline btn-sm">حفظ النمط</SubmitButton>
-            <span className="xs muted">أماكن الدفع: </span>
-            <a className="btn btn-ghost btn-sm" href="/app/student/payments">صفحة الدفع عند الطالب</a>
-            <a className="btn btn-ghost btn-sm" href="/app/teacher/payments">وسائل دفع المدرس</a>
-            <a className="btn btn-ghost btn-sm" href="/app/admin/money">حسابات المنصة</a>
-          </div>
+          <SubmitButton className="btn btn-primary btn-block">حفظ النمط</SubmitButton>
+          <span className="xs muted" style={{ marginTop: 2 }}>أماكن الدفع</span>
+          <a className="btn btn-outline btn-block" href="/app/student/payments">صفحة الدفع عند الطالب</a>
+          <a className="btn btn-outline btn-block" href="/app/teacher/payments">وسائل دفع المدرس</a>
+          <a className="btn btn-outline btn-block" href="/app/admin/money">حسابات المنصة</a>
         </form>
       </div>
 
@@ -121,9 +117,9 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                 <input type="hidden" name="requestId" value={r.id} />
                 <span className="small"><span className="strong">{r.full_name}</span> · {r.plan_name} · {egp(r.amount_cents)}</span>
                 <input className="input input-sm" name="note" placeholder="ملاحظة (اختياري)" style={{ maxWidth: 220 }} />
-                <span className="row gap-6">
-                  <button className="btn btn-primary btn-sm" name="decision" value="approve">اعتماد</button>
-                  <button className="btn btn-ghost btn-sm" name="decision" value="reject">رفض</button>
+                <span className="duo" style={{ width: "100%" }}>
+                  <button className="btn btn-primary" name="decision" value="approve">اعتماد</button>
+                  <button className="btn btn-ghost" name="decision" value="reject">رفض</button>
                 </span>
               </form>
             ))}
@@ -138,7 +134,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
           {creditTeachers.length === 0 ? <p className="small muted">مفيش مدرسين لسه.</p> : creditTeachers.map((t: any) => {
             const sum = creditsSummary(t.id, "whatsapp");
             return (
-              <div key={t.id} className="soft-panel" style={{ padding: "10px 12px", display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 12, alignItems: "center" }}>
+              <div key={t.id} className="soft-panel row-split" style={{ padding: "10px 12px" }}>
                 <div style={{ minWidth: 0 }}>
                   <span className="strong">{t.full_name}</span>
                   <div className="xs muted" style={{ marginTop: 2 }}>
@@ -147,7 +143,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                     {sum?.statusText ? ` · ${sum.statusText}` : ""}
                   </div>
                 </div>
-                <form action={grantMessageCreditsAction} className="row gap-6 wrap" style={{ alignItems: "center" }}>
+                <form action={grantMessageCreditsAction} className="row gap-6 wrap credit-form" style={{ alignItems: "center" }}>
                   <input type="hidden" name="teacherUserId" value={t.id} />
                   <input className="input" name="units" type="number" min={1} max={100000} placeholder="عدد الرسايل" style={{ width: 130 }} required />
                   <input className="input" name="days" type="number" min={1} max={365} placeholder="صلاحية بالأيام" style={{ width: 140 }} />
@@ -163,7 +159,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
         <span className="strong">خطط التشغيل والمميزات</span>
         <div className="stack gap-6" style={{ marginTop: 10 }}>
           {plans.length === 0 ? <p className="small muted">مفيش خطط لسه.</p> : plans.map((p) => (
-            <div key={p.id} className="soft-panel" style={{ padding: "10px 12px", display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 12, alignItems: "center" }}>
+            <div key={p.id} className="soft-panel row-split" style={{ padding: "10px 12px" }}>
               <div style={{ minWidth: 0 }}>
                 <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
                   <span className="badge">{p.plan_kind === "feature" ? "ميزة إضافية" : "خطة تشغيل"}</span>

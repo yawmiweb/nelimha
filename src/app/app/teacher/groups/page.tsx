@@ -67,11 +67,11 @@ export default async function GroupsPage({ searchParams }: {
                   <span className="small strong">{g.name}</span>
                   <span className="xs muted">{countN(Number(g.members ?? 0), "student")}</span>
                 </span>
-                <span className="row gap-6 wrap">
-                  <a className="btn btn-outline btn-sm" href={`/app/teacher/groups?edit=${g.id}`}>تعديل</a>
+                <span className="duo" style={{ width: "100%" }}>
+                  <a className="btn btn-outline" href={`/app/teacher/groups?edit=${g.id}`}>تعديل</a>
                   <form action={deleteGroupFromPageAction}>
                     <input type="hidden" name="groupId" value={g.id} />
-                    <SubmitButton className="btn btn-danger-soft btn-sm" confirm="تحذف المجموعة؟ أعضاؤها مش هيتأثروا.">احذف المجموعة</SubmitButton>
+                    <SubmitButton className="btn btn-danger-soft" confirm="تحذف المجموعة؟ أعضاؤها مش هيتأثروا.">احذف المجموعة</SubmitButton>
                   </form>
                 </span>
               </div>
@@ -104,10 +104,8 @@ export default async function GroupsPage({ searchParams }: {
                   </div>
                 </div>
               </div>
-              <div className="row gap-8 wrap">
-                <SubmitButton className="btn btn-primary">{editGroup ? "احفظ التعديل" : "احفظ المجموعة"}</SubmitButton>
-                {editGroup ? <a className="btn btn-ghost" href="/app/teacher/groups#groups">إلغاء التعديل</a> : null}
-              </div>
+              <SubmitButton className="btn btn-primary btn-block">{editGroup ? "احفظ التعديل" : "احفظ المجموعة"}</SubmitButton>
+              {editGroup ? <a className="btn btn-ghost btn-block" href="/app/teacher/groups#groups">إلغاء التعديل</a> : null}
             </form>
           ) : (
             <div className="stack gap-8" style={{ marginTop: 10 }}>

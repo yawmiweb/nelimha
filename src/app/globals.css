@@ -4106,6 +4106,7 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
 .avatar-preview svg { color: var(--muted, #8b8398); }
 
 /* قرارات المراجعة: 3 أزرار متساوية في صف واحد */
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .trio > .btn { width: 100%; justify-content: center; padding-inline: 0; }
 
@@ -4122,3 +4123,13 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
 /* كارت «مساعدين وتقارير»: الزرارين تحت بعض بعرض الكارت على الموبايل */
 .msg-team-actions { display: flex; flex-direction: column; gap: 8px; width: 100% }
 @media (min-width: 641px) { .msg-team-actions { width: auto; min-width: 170px } }
+
+/* صف «نص + فورم» بيتحول لعمود واحد على الموبايل بدل ما النص يتشرشر */
+.row-split { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center }
+.duo > form { display: contents }
+@media (max-width: 640px) {
+  .row-split { grid-template-columns: minmax(0, 1fr) }
+  .credit-form { width: 100% }
+  .credit-form .input { width: 100% !important }
+  .credit-form .btn { width: 100% }
+}
