@@ -50,7 +50,7 @@ export async function PublicFooter() {
           <Link href="/help">{kashida("مركز المساعدة")}</Link>
           <Link href={user ? "/app" : "/login"}>{kashida(user ? "حسابي" : "تسجيل الدخول")}</Link>
         </div>
-        <p className="xs" style={{ maxWidth: 420 }}>نسخة تجريبية للعرض — البيانات تعليمية تجريبية وليست بيانات أشخاص حقيقيين. الدفع يدوي عبر طرق الدفع التي يحددها المدرس.</p>
+        <p className="xs" style={{ maxWidth: 420 }}>نسخة تجريبية للعرض، البيانات تعليمية تجريبية وليست بيانات أشخاص حقيقيين. الدفع يدوي عبر طرق الدفع التي يحددها المدرس.</p>
       </div>
     </footer>
   );

@@ -13,7 +13,7 @@ export function notify(userId: string, type: string, title: string, body = "", l
 
 export function audit(actorUserId: string | null, action: string, entityType: string, entityId: string, meta: Record<string, unknown> = {}, ip?: string | null) {
   // النوع بيتكتب في عمود action، وبيتحفظ كمان جوه meta_json عشان ما يضيعش
-  // لو العمود ماوصلش القيمة لأي سبب — السجل مايقولش «عمل إيه» أبدًا.
+  // لو العمود ماوصلش القيمة لأي سبب، السجل مايقولش «عمل إيه» أبدًا.
   run(`INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, meta_json, ip, created_at) VALUES (?,?,?,?,?,?,?,?)`,
     id("aud"), actorUserId, action, entityType, entityId, JSON.stringify({ ...meta, _action: action }), ip ?? null, nowIso());
 }
@@ -21,7 +21,7 @@ export function audit(actorUserId: string | null, action: string, entityType: st
 /** يسجل النقاط مع منع التكرار عبر (source_type, source_id, user_id) */
 export function awardPoints(userId: string, courseId: string | null, points: number, reasonKey: string, sourceType: string, sourceId: string, note = "") {
   try {
-    // معامل النقاط من إعدادات لوحة الشرف — بيطبّق وقت المنح، والحركة بتتسجل بالقيمة النهائية
+    // معامل النقاط من إعدادات لوحة الشرف، بيطبّق وقت المنح، والحركة بتتسجل بالقيمة النهائية
     const rate = getPointsSettings().rate;
     const awarded = Math.max(1, Math.round(points * rate));
     run(`INSERT INTO points_ledger (id, user_id, course_id, points, reason_key, source_type, source_id, note, created_at) VALUES (?,?,?,?,?,?,?,?,?)`,

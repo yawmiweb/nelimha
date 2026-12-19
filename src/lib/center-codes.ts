@@ -72,7 +72,7 @@ export function redeemCode(studentUserId: string, rawCode: string): RedeemResult
   if (!row) return { ok: false, error: "الكود مش موجود. راجع الكود مع المدرس." };
   if (!row.is_active) return { ok: false, error: "الكود ده متوقف. كلّم المدرس." };
   if (row.expires_at && row.expires_at < nowIso()) return { ok: false, error: "مدة الكود خلصت. كلّم المدرس." };
-  if (Number(row.used) >= Number(row.seats)) return { ok: false, error: "الكود خلص — كل الكراسي اتاخدت." };
+  if (Number(row.used) >= Number(row.seats)) return { ok: false, error: "الكود خلص، كل الكراسي اتاخدت." };
   const again = get<any>(`SELECT 1 AS x FROM center_code_uses WHERE code_id = ? AND student_user_id = ?`, row.id, studentUserId);
   if (again) return { ok: false, error: "انت فعّلت الكود ده قبل كده." };
   const course = row.course_id ? get<any>(`SELECT id, title FROM courses WHERE id = ?`, row.course_id) : null;

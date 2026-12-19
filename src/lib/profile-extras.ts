@@ -1,12 +1,12 @@
 /**
  * إضافات بروفايل المدرس: المؤهل، التقييمات، المتابعة، الجروبات.
- * القراءة بس هنا — أي كتابة بتحصل من أكشن المدرس/الطالب، والجداول بتتعمل بإجراء oneoff.
+ * القراءة بس هنا، أي كتابة بتحصل من أكشن المدرس/الطالب، والجداول بتتعمل بإجراء oneoff.
  */
 import { all, get } from "@/lib/db";
 
 /**
  * الجداول دي بتتعمل بإجراء oneoff بيشغّله المالك. لحد ما يتشغّل، أي قراءة بترجع
- * قيمة فاضية بدل ما تكسر الصفحة — عشان الصفحات تشتغل قبل وبعد الإجراء.
+ * قيمة فاضية بدل ما تكسر الصفحة، عشان الصفحات تشتغل قبل وبعد الإجراء.
  */
 function safe<T>(fn: () => T, fallback: T): T {
   try { return fn(); } catch { return fallback; }
@@ -56,7 +56,7 @@ export function myRating(userId: string, courseId: string) {
   return safe(() => get<any>(`SELECT * FROM teacher_ratings WHERE student_user_id = ? AND course_id = ?`, userId, courseId), undefined);
 }
 
-/** أول اسم بس — مفيش أي بيانات تانية عن الطالب في التقييم. */
+/** أول اسم بس، مفيش أي بيانات تانية عن الطالب في التقييم. */
 export function firstNameOnly(fullName: string): string {
   const clean = String(fullName ?? "").trim();
   if (!clean) return "طالب";

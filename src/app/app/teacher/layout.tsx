@@ -6,7 +6,7 @@ import { pathAllowed } from "@/lib/specialties";
 
 /**
  * حارس منطقة المدرس: أي حساب مش مدرس ولا عضو فريق ولا إدارة بياخد 404،
- * وعضو الفريق بيفتح صفحات تخصصه بس — أي صفحة تانية 404 من هنا،
+ * وعضو الفريق بيفتح صفحات تخصصه بس، أي صفحة تانية 404 من هنا،
  * مش تحويلة ولا صفحة بيضا.
  */
 export default async function TeacherLayout({ children }: { children: React.ReactNode }) {

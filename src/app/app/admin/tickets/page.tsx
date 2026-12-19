@@ -37,7 +37,7 @@ export default async function AdminTickets({ searchParams }: { searchParams: Pro
     <div className="page">
       <PageHead
         title="الدعم المركزي"
-        sub={totalUnread > 0 ? `${countPhrase(totalUnread, "message")} ${agree(totalUnread, { one: "جديدة", two: "جديدتان", few: "جديدة", many: "جديدة" })} من المستخدمين` : "محادثات نِلِمّها فقط — دعم المدرس منفصل"}
+        sub={totalUnread > 0 ? `${countPhrase(totalUnread, "message")} ${agree(totalUnread, { one: "جديدة", two: "جديدتان", few: "جديدة", many: "جديدة" })} من المستخدمين` : "محادثات نِلِمّها فقط، دعم المدرس منفصل"}
       />
       <Tabs
         active={f}
@@ -46,7 +46,7 @@ export default async function AdminTickets({ searchParams }: { searchParams: Pro
           { href: "/app/admin/tickets?f=closed", label: `الأرشيف (${ar(closedCount)})` },
         ]}
       />
-      {f === "closed" ? <p className="xs muted" style={{ marginTop: 10 }}>أرشيف الإدارة — المحادثات دي مش ظاهرة للمدرس ولا للطالب.</p> : null}
+      {f === "closed" ? <p className="xs muted" style={{ marginTop: 10 }}>أرشيف الإدارة، المحادثات دي مش ظاهرة للمدرس ولا للطالب.</p> : null}
       <div style={{ marginTop: 14 }}>
         <SupportInbox
           rows={rows.map((r) => ({ ...r, unread: unread[r.id] ?? 0 }))}

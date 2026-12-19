@@ -83,7 +83,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
     : role === "student" ? `طالب${gradeText ? " · " + gradeText : ""}`
       : role === "parent" ? `ولي أمر${parentProfile?.relation ? " · " + parentProfile.relation : ""}`
         : "إدارة المنصة";
-  const bioLine = teacherProfile?.bio ? latinDigits(teacherProfile.bio) : role === "teacher" ? "مفيش نبذة بعد — اكتبها من صفحة «صفحتي العامة»." : "مفيش نبذة — الحساب ده مش صفحة عامة.";
+  const bioLine = teacherProfile?.bio ? latinDigits(teacherProfile.bio) : role === "teacher" ? "مفيش نبذة بعد، اكتبها من صفحة «صفحتي العامة»." : "مفيش نبذة، الحساب ده مش صفحة عامة.";
   const studentLine = role === "teacher"
     ? `مدرس${planAllows(user.id, "verified_badge") ? " · موثّق" : ""}`
     : role === "parent" ? `ولي أمر${parentProfile?.relation ? " · " + parentProfile.relation : ""}`
@@ -175,7 +175,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
               <span className="badge badge-success">الجلسة الحالية</span>
             </div>
           ))}
-          <p className="xs muted" style={{ margin: 0 }}>المنصة بتسمح بجهاز واحد في نفس الوقت — الدخول من جهاز تاني بيقفل الجلسة دي.</p>
+          <p className="xs muted" style={{ margin: 0 }}>المنصة بتسمح بجهاز واحد في نفس الوقت، الدخول من جهاز تاني بيقفل الجلسة دي.</p>
           <form action={endSessionAction}>
             <SubmitButton className="btn btn-outline btn-sm"><LogOut size={14} /> إنهاء الجلسة</SubmitButton>
           </form>

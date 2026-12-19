@@ -2,7 +2,7 @@ import { all, get, id, nowIso, run } from "./db";
 
 /**
  * تعليقات الطالب على ملف PDF: قلم وتظليل، محفوظة لكل طالب لكل ملف على حدة.
- * الإحداثيات بتتخزن نسبة (0–1) عشان ترسم زي ما هي على أي مقاس شاشة.
+ * الإحداثيات بتتخزن نسبة (0 إلى 1) عشان ترسم زي ما هي على أي مقاس شاشة.
  */
 export interface PdfNote {
   id: string; asset_id: string; page: number; kind: "pen" | "highlight";

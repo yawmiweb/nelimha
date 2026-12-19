@@ -4,14 +4,14 @@ import { createHash } from "node:crypto";
  * هوية قصيرة ثابتة لكل حساب.
  *
  * الفكرة: الـID بيتحسب من معرّف المستخدم نفسه (اللي مابيتغيرش أبدًا)، فمش محتاج
- * عمود جديد ولا migration ولا كتابة في الداتابيز — وكل حساب موجود بياخد ID
+ * عمود جديد ولا migration ولا كتابة في الداتابيز، وكل حساب موجود بياخد ID
  * من أول لحظة، ومستحيل يتكرر لأن البصمة مربوطة بالمعرّف.
  *
  * الشكل: بادئة النوع + 6 حروف/أرقام مقروءة (من غير 0/O/1/I عشان ما تتلخبطش).
  * مثال: S-7KQ4MF
  */
 
-const ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // 32 حرف — من غير المتشابه
+const ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // 32 حرف، من غير المتشابه
 
 export type RoleKey = "admin" | "teacher" | "teacher_team" | "freelancer" | "student" | "parent" | "support";
 
@@ -32,7 +32,7 @@ export function rolePrefix(roles: string[]): string {
   return "U";
 }
 
-/** 6 حروف من بصمة المعرّف — ثابتة للأبد ومفيش تعارض. */
+/** 6 حروف من بصمة المعرّف، ثابتة للأبد ومفيش تعارض. */
 function body(userId: string): string {
   const h = createHash("sha1").update(`nelimha:${userId}`).digest();
   let out = "";

@@ -18,7 +18,7 @@ function waLink(phone: string, text: string) {
 const DEFAULT_BODY = `أهلاً {{student_name}} 👋
 فاكرينك بمحاضرة {{lecture_name}} بتاريخ {{lecture_date}}.
 آخر امتحان: {{last_exam}}
-لو محتاج أي حاجة كلمني. — {{teacher_name}}`;
+لو محتاج أي حاجة كلمني. {{teacher_name}}`;
 
 export function WaCampaign({ kind, courses, lectures, presets: initialPresets }: {
   kind: string; courses: Course[]; lectures: Lecture[]; presets: Preset[];
@@ -159,7 +159,7 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
             <label className="field">
               <span>اختار المحاضرة</span>
               <StyledSelect value={lectureId} onChange={(e) => setLectureId(e.target.value)}>
-                <option value="">— اختار —</option>
+                <option value="">اختار المحاضرة</option>
                 {courseLectures.map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}
               </StyledSelect>
             </label>

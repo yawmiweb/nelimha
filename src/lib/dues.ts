@@ -43,7 +43,7 @@ export function duesOverview(nowMs = Date.now()): DuesRow[] {
   } catch { return []; }
 }
 
-/** التحذير ممنوع قبل اليوم 30 بالظبط — الحساب على تاريخ الاستحقاق. */
+/** التحذير ممنوع قبل اليوم 30 بالظبط، الحساب على تاريخ الاستحقاق. */
 export function canWarn(teacherId: string, nowMs = Date.now()): { ok: boolean; reason?: string } {
   const row = get<any>(
     `SELECT MIN(due_at) AS oldest FROM teacher_charges WHERE teacher_user_id = ? AND status = 'unpaid'`, teacherId);
@@ -67,7 +67,7 @@ export function canBlock(teacherId: string, nowMs = Date.now()): { ok: boolean; 
     teacherId);
   if (!row?.oldest) return { ok: false, reason: "مفيش مستحقات" };
   const days = Math.floor((nowMs - new Date(row.oldest).getTime()) / 864e5);
-  if (days < WARN_AFTER_DAYS) return { ok: false, reason: `الحظر بعد ${countN(WARN_AFTER_DAYS, "day")} — ناقص ${countN(WARN_AFTER_DAYS - days, "day")}` };
+  if (days < WARN_AFTER_DAYS) return { ok: false, reason: `الحظر بعد ${countN(WARN_AFTER_DAYS, "day")}، ناقص ${countN(WARN_AFTER_DAYS - days, "day")}` };
   if (!row.warned) return { ok: false, reason: "التحذير لسه ما اتبعتش" };
   const sinceWarn = Math.floor((nowMs - new Date(row.warned).getTime()) / 864e5);
   if (sinceWarn < BLOCK_AFTER_WARN_DAYS) return { ok: false, reason: `ناقص ${countN(BLOCK_AFTER_WARN_DAYS - sinceWarn, "day")} بعد التحذير` };

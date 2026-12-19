@@ -9,7 +9,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
         <div className="badge badge-danger" style={{ alignSelf: "center" }}>مشكلة مؤقتة</div>
         <h1 style={{ fontSize: "1.35rem", margin: 0 }}>حصل خطأ وإحنا بنحمّل الصفحة</h1>
         <p className="muted small" style={{ margin: 0 }}>
-          جرّب تحمّل الصفحة تاني. لو المشكلة فضلت، ارجع للرئيسية وكمّل من هناك — بياناتك محفوظة.
+          جرّب تحمّل الصفحة تاني. لو المشكلة فضلت، ارجع للرئيسية وكمّل من هناك، بياناتك محفوظة.
         </p>
         <p className="xs muted" style={{ margin: 0 }}>
           لو الصفحة دي بتظهر في كل حاجة، يبقى الموقع محتاج تحديث قاعدة البيانات، والإدارة بتشوفها في السجل على طول.

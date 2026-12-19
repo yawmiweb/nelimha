@@ -45,7 +45,7 @@ export function AppFrame({
   const bottom = all.slice(0, 4);
   const initials = user.name.split(" ").slice(0, 2).map((w) => w[0]).join("");
   // اسم الصفحة الحالية: بنجيب أعمق قسم من القائمة، وبعد كده بنسمّي آخر جزء
-  // في المسار من خريطة واحدة — عشان صفحة محاضرة أو تقييم ما تتسمّاش «لوحة التحكم».
+  // في المسار من خريطة واحدة، عشان صفحة محاضرة أو تقييم ما تتسمّاش «لوحة التحكم».
   const section = all
     .filter((i) => pathname === i.href || pathname.startsWith(i.href + "/"))
     .sort((a, b) => b.href.length - a.href.length)[0];
@@ -60,7 +60,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
   };
   const rest = section && pathname.startsWith(section.href + "/") ? pathname.slice(section.href.length + 1).split("/") : [];
   const deepLabel = rest.length ? SEG_LABEL[rest[0]] : null;
-  // عنوان الصفحة في المسار — بيسبق اسم القسم لما الاتنين ما يتطابقوش
+  // عنوان الصفحة في المسار، بيسبق اسم القسم لما الاتنين ما يتطابقوش
   const PAGE_LABEL: Record<string, string> = { "/app/teacher/students": "طلابي" };
   const here = PAGE_LABEL[pathname] ?? deepLabel ?? section?.label ?? "الرئيسية";
 
@@ -133,7 +133,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
             </form>
             </div>
             <div className="appbar-zone appbar-end">
-            {/* تبديل فاتح/غامق مباشر في الهيدر — طلب المالك، ويحفظ الاختيار */}
+            {/* تبديل فاتح/غامق مباشر في الهيدر، طلب المالك، ويحفظ الاختيار */}
             <ThemeToggle />
             <Link href={user.notificationsHref} className="appbar-alert" aria-label="الإشعارات">
               <span className="alert-ico">

@@ -23,7 +23,7 @@ const ORDER_STATUS: Record<string, string> = {
   awaiting_payment: "مستني إثبات",
   proof_uploaded: "إثبات مرفوع",
   under_review: "قيد المراجعة",
-  confirmed: "متأكد — الكورس اتفتح",
+  confirmed: "متأكد، الكورس اتفتح",
   rejected: "مرفوض",
   cancelled: "ملغي",
   expired: "منتهي",
@@ -31,7 +31,7 @@ const ORDER_STATUS: Record<string, string> = {
 
 const STATUS_LABEL: Record<string, string> = {
   awaiting_payment: "مستني إثبات من الطالب",
-  proof_uploaded: "إثبات مرفوع — مستني تأكيد",
+  proof_uploaded: "إثبات مرفوع، مستني تأكيد",
   under_review: "قيد المراجعة",
 };
 
@@ -83,7 +83,7 @@ export default async function PendingMoney({ searchParams }: { searchParams: Pro
     <div className="page">
       <PageHead
         title="فلوس مستنية"
-        sub={total === 0 ? "مفيش أي طلب فلوس مستني — كله متأكد." : `فيه ${countPhrase(total, "order")} ${agree(total, { one: "مستني", two: "مستنيان", few: "مستنية", many: "مستني" })} قرارك.`}
+        sub={total === 0 ? "مفيش أي طلب فلوس مستني، كله متأكد." : `فيه ${countPhrase(total, "order")} ${agree(total, { one: "مستني", two: "مستنيان", few: "مستنية", many: "مستني" })} قرارك.`}
       />
 
       <div className="row gap-8" style={{ marginBottom: 14, flexWrap: "wrap" }}>

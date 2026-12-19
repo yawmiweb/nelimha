@@ -63,7 +63,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
 
   return (
     <div className="page">
-      <PageHead title="تعديل بيانات لمرة واحدة" sub="صفحة مؤقتة — بتتشال بعد ما تتأكد من النتيجة." />
+      <PageHead title="تعديل بيانات لمرة واحدة" sub="صفحة مؤقتة، بتتشال بعد ما تتأكد من النتيجة." />
 
       {sp.done ? (
         <div style={{ marginBottom: 14 }}>
@@ -93,7 +93,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
 
       {sp.grade_multi ? (
         <div style={{ marginBottom: 14 }}>
-          <Alert tone="warn">فيه {ar(Number(sp.grade_multi))} حساب باسم يوسف. مفيش تغيير على أي حساب — حدّد أنهي واحد.</Alert>
+          <Alert tone="warn">فيه {ar(Number(sp.grade_multi))} حساب باسم يوسف. مفيش تغيير على أي حساب، حدّد أنهي واحد.</Alert>
         </div>
       ) : null}
 
@@ -107,7 +107,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
         <div style={{ marginBottom: 14 }}>
           <Alert tone={sp.demo_del === "blocked" ? "warn" : "success"}>
             {sp.demo_del === "none" ? "مفيش محادثات تجريبية." :
-             sp.demo_del === "blocked" ? `فيه ${ar(Number(sp.n ?? 0))} محادثة لصاحبها حساب حقيقي — مفيش حذف.` :
+             sp.demo_del === "blocked" ? `فيه ${ar(Number(sp.n ?? 0))} محادثة لصاحبها حساب حقيقي، مفيش حذف.` :
              `اتمسحت ${ar(Number(sp.demo_del))} محادثة و${ar(Number(sp.msgs ?? 0))} رسالة، والنسخة الاحتياطية في إعدادات التطبيق.`}
           </Alert>
         </div>
@@ -117,7 +117,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
         <div style={{ marginBottom: 14 }}>
           <Alert tone={sp.test === "removed" ? "success" : "warn"}>
             {sp.test === "removed" ? `المادة التجريبية اتشالت، والنسخة الاحتياطية محفوظة في إعدادات التطبيق باسم ${sp.backup ?? ""}.` :
-             sp.test === "gone" ? "المادة التجريبية مش موجودة — يمكن اتشالت قبل كده." :
+             sp.test === "gone" ? "المادة التجريبية مش موجودة، يمكن اتشالت قبل كده." :
              sp.test === "multi" ? `فيه ${ar(Number(sp.n ?? 0))} صف بنفس الاسم. مش هحذف غير بعد ما تحدد أنهي واحد.` :
              sp.test === "used" ? `المادة مربوطة بـ${ar(Number(sp.n ?? 0))} كورس، فمش هتتشال.` : "حصل خطأ."}
           </Alert>
@@ -150,7 +150,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
               <summary>المواد الناقصة بالتفصيل</summary>
               <div className="stack gap-4" style={{ marginTop: 8 }}>
                 {cat.missing.slice(0, 40).map((m, i) => (
-                  <span key={i} className="xs muted">{m.system} — {m.name}</span>
+                  <span key={i} className="xs muted">{m.system}, {m.name}</span>
                 ))}
               </div>
             </details>
@@ -186,7 +186,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
           <div className="row between"><span className="small muted">منها فيديو/ملف/قسم (المفروض متقفلش)</span><strong>{ar(media)}</strong></div>
           <p className="small muted">
             الضغطة دي بتقفل القفل عن كل العُقد (unlocks_next = 0)، وبتنسخ القيم القديمة في إعدادات التطبيق قبل أي تعديل.
-            مفيش أي كتابة بتحصل وانت بتفتح الصفحة — الكتابة بضغطتك بس.
+            مفيش أي كتابة بتحصل وانت بتفتح الصفحة، الكتابة بضغطتك بس.
           </p>
           {lastBackup ? <p className="xs muted">آخر نسخة محفوظة: {lastBackup.key}</p> : null}
           <form action={resetUnlockGatesAction}>
@@ -200,14 +200,14 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
       {sp.demo ? (
         <div style={{ marginBottom: 14 }}>
           <Alert tone={sp.demo === "done" ? "success" : "warn"}>
-            {sp.demo === "done" ? "المحادثة التجريبية اتعملت — بتظهر في الدعم المركزي." : sp.demo === "exists" ? "المحادثة التجريبية موجودة بالفعل." : "مش لاقي حساب الطالب التجريبي."}
+            {sp.demo === "done" ? "المحادثة التجريبية اتعملت، بتظهر في الدعم المركزي." : sp.demo === "exists" ? "المحادثة التجريبية موجودة بالفعل." : "مش لاقي حساب الطالب التجريبي."}
           </Alert>
         </div>
       ) : null}
 
       <SectionCard title="أعمدة ملف الطالب (النوع / الديانة / اللغة التانية)">
         <div className="stack gap-10">
-          <p className="small muted">بتضيف 3 أعمدة نصية لـstudent_profiles لو مش موجودة. إضافة بس — مفيش تعديل ولا حذف لأي بيانات. التسجيل بيكتب فيهم بعد كده، ولو الأعمدة لسه مش موجودة التسجيل مش بيتأثر.</p>
+          <p className="small muted">بتضيف 3 أعمدة نصية لـstudent_profiles لو مش موجودة. إضافة بس، مفيش تعديل ولا حذف لأي بيانات. التسجيل بيكتب فيهم بعد كده، ولو الأعمدة لسه مش موجودة التسجيل مش بيتأثر.</p>
           <form action={addStudentProfileColumnsAction}>
             <SubmitButton className="btn btn-outline btn-sm" confirm="هيتضافوا 3 أعمدة لملف الطالب. متأكد؟">أضف أعمدة ملف الطالب</SubmitButton>
           </form>
@@ -216,7 +216,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
 
       <SectionCard title="إضافات بروفايل المدرس (المؤهل / التقييمات / المتابعة)">
         <div className="stack gap-10">
-          <p className="small muted">بتضيف عمودين لـteacher_profiles (`qualification` و`qualification_year`) وجدولين جديدين: `teacher_ratings` (تقييم واحد لكل طالب لكل كورس، مش بيتعدل) و`teacher_follows`. إضافة بس — مفيش تعديل ولا حذف لأي حقل أو صف موجود.</p>
+          <p className="small muted">بتضيف عمودين لـteacher_profiles (`qualification` و`qualification_year`) وجدولين جديدين: `teacher_ratings` (تقييم واحد لكل طالب لكل كورس، مش بيتعدل) و`teacher_follows`. إضافة بس، مفيش تعديل ولا حذف لأي حقل أو صف موجود.</p>
           <form action={addTeacherProfileExtrasAction}>
             <SubmitButton className="btn btn-outline btn-sm" confirm="هيتضافوا عمودين وجدولين جداد. متأكد؟">أضف إضافات بروفايل المدرس</SubmitButton>
           </form>

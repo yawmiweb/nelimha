@@ -35,7 +35,7 @@ export default async function AdminHome() {
           {queue.length === 0 ? <p className="small muted">لا طلبات معلقة.</p> : queue.map((q) => (
             <div key={q.id} className="soft-panel row between gap-8">
               <span>
-                <div className="small strong">{q.full_name} — {q.kind === "student" ? "طالب" : q.kind === "teacher" ? "مدرس" : "فريلانسر"}</div>
+                <div className="small strong">{q.full_name}، {q.kind === "student" ? "طالب" : q.kind === "teacher" ? "مدرس" : "فريلانسر"}</div>
                 <div className="xs muted mono">{q.phone} · {fmtRelative(q.created_at)}</div>
               </span>
               <StatusBadge value={q.status} />

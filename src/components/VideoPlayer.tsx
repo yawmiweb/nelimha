@@ -201,7 +201,7 @@ export function VideoPlayer({ kind, videoId, src, chapters, itemId, initialPosit
               className={`vseg ${current >= s.end ? "vseg-done" : ""} ${current >= s.start && current < s.end ? "vseg-now" : ""}`}
               style={{ flexGrow: s.grow, flexBasis: 0 }}
               onClick={() => seek(s.start)}
-              title={`${s.title} — ${fmt(s.start)}`}
+              title={`${s.title}, ${fmt(s.start)}`}
             >
               <span className="vseg-track"><span className="vseg-fill" style={{ width: `${s.pct}%` }} /></span>
               <span className="vseg-text">

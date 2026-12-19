@@ -24,7 +24,7 @@ export default async function CourseContentPage({ params, searchParams }: {
     <div className="page">
       <PageHead
         title={course.title}
-        sub="محتوى الكورس — مجلدات وعناصر جوه بعضها"
+        sub="محتوى الكورس، مجلدات وعناصر جوه بعضها"
         actions={
           <>
             <Link href={`/app/teacher/courses/${course.id}`} className="btn btn-ghost btn-sm">إعدادات الكورس</Link>

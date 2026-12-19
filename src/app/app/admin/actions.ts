@@ -21,7 +21,7 @@ export async function reviewVerificationAction(formData: FormData) {
       decision, user.id, note || null, nowIso(), requestId).changes;
     run(`INSERT INTO approval_history (id, request_id, actor_id, action, note, created_at) VALUES (?,?,?,?,?,?)`,
       id("ah"), requestId, user.id, decision, note, nowIso());
-    // الاعتماد هو اللي بيفعّل الحساب — مفيش تفعيل تلقائي في أي مسار تاني.
+    // الاعتماد هو اللي بيفعّل الحساب، مفيش تفعيل تلقائي في أي مسار تاني.
     if (decision === "approved") {
       run(`UPDATE users SET status = 'active' WHERE id = ?`, req.user_id);
     }
@@ -43,7 +43,7 @@ export async function reviewVerificationAction(formData: FormData) {
   audit(user.id, `verification.${decision}`, "verification_request", requestId, { kind: req.kind });
   revalidatePath("/app/admin/queue");
   // قرار على طلب مش موجود = مفيش صف اتغيّر؛ بنقولها بدل «اتحفظ».
-  if (wrote === 0) redirect("/app/admin/queue?error=" + encodeURIComponent("الطلب مش موجود — القرار ماتسجلش"));
+  if (wrote === 0) redirect("/app/admin/queue?error=" + encodeURIComponent("الطلب مش موجود، القرار ماتسجلش"));
   redirect("/app/admin/queue?saved=1");
 }
 
@@ -75,7 +75,7 @@ export async function toggleCourseStatusAction(formData: FormData) {
   audit(user.id, `course.${next}`, "course", courseId, { byAdmin: true });
   notify(course.teacher_user_id, "approval", next === "published" ? "تم نشر كورسك" : "تم إيقاف نشر كورسك", course.title, `/app/teacher/courses/${courseId}`);
   revalidatePath("/app/admin/courses");
-  if (wrote === 0) redirect("/app/admin/courses?error=" + encodeURIComponent("الكورس مش موجود — مفيش تغيير اتسجل"));
+  if (wrote === 0) redirect("/app/admin/courses?error=" + encodeURIComponent("الكورس مش موجود، مفيش تغيير اتسجل"));
   redirect("/app/admin/courses?saved=1");
 }
 
@@ -102,7 +102,7 @@ export async function updateTicketStatusAction(formData: FormData) {
   notify(ticket.requester_user_id, "ticket", "تحديث على تذكرتك", `الحالة: ${status}`, `/app/support/${ticketId}`);
   audit(user.id, "ticket.status", "ticket", ticketId, { status });
   revalidatePath("/app/admin/tickets");
-  if (wrote === 0) redirect("/app/admin/tickets?error=" + encodeURIComponent("التذكرة مش موجودة — الحالة ماتغيّرتش"));
+  if (wrote === 0) redirect("/app/admin/tickets?error=" + encodeURIComponent("التذكرة مش موجودة، الحالة ماتغيّرتش"));
   redirect("/app/admin/tickets?saved=1");
 }
 
@@ -121,7 +121,7 @@ export async function createAdminAccountAction(formData: FormData) {
   const name = String(formData.get("fullName") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const specialties = normalizeSpecialties(formData.getAll("specialties").map(String), ADMIN_SPECIALTIES);
-  if (name.length < 3) adminTeamBack("اكتب اسم الحساب — 3 حروف على الأقل.");
+  if (name.length < 3) adminTeamBack("اكتب اسم الحساب، 3 حروف على الأقل.");
   const pwErr = passwordError(password);
   if (pwErr) adminTeamBack(pwErr);
   if (!specialties.length) adminTeamBack("اختار تخصص واحد على الأقل للحساب.");

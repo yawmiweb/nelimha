@@ -13,10 +13,10 @@ export interface WaVariable {
 
 export const WA_VARIABLES: WaVariable[] = [
   { key: "student_name", label: "اسم الطالب", sample: "يوسف" },
-  { key: "course_name", label: "اسم الكورس", sample: "الرياضيات — التفاضل والتكامل" },
+  { key: "course_name", label: "اسم الكورس", sample: "الرياضيات، التفاضل والتكامل" },
   { key: "lecture_name", label: "اسم المحاضرة", sample: "المحاضرة الخامسة عشرة" },
   { key: "lecture_date", label: "تاريخ المحاضرة", sample: "الخميس 18 ديسمبر" },
-  { key: "last_exam", label: "آخر امتحان (الاسم والدرجة)", sample: "امتحان المحاضرة الرابعة — 7 من 10" },
+  { key: "last_exam", label: "آخر امتحان (الاسم والدرجة)", sample: "امتحان المحاضرة الرابعة، 7 من 10" },
   { key: "behind_lectures", label: "عدد المحاضرات المتأخرة", sample: "3 محاضرات" },
   { key: "missing_homework", label: "واجب مش مسلَّم", sample: "واجب المحاضرة الرابعة" },
   { key: "progress_percent", label: "نسبة التقدم", sample: pct(65) },

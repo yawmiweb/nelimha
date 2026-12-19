@@ -2,7 +2,7 @@ import { all, get, id, nowIso, run } from "./db";
 
 /**
  * منتدى الكورس: أسئلة وأجوبة جوه كل كورس. الطالب بيسأل في كورساته، والمدرس
- * (أو عضو فريقه) بيرد. مفيش أرقام هواتف ولا رسايل خاصة بين الطلاب — كل حاجة
+ * (أو عضو فريقه) بيرد. مفيش أرقام هواتف ولا رسايل خاصة بين الطلاب، كل حاجة
  * مكتوبة على الموضوع نفسه.
  */
 export interface ForumTopic {
@@ -48,7 +48,7 @@ export function repliesOf(topicId: string) {
   } catch { return []; }
 }
 
-/** كورسات الطالب المشترك فيها — دي اللي بيشوف منتدياتها. */
+/** كورسات الطالب المشترك فيها، دي اللي بيشوف منتدياتها. */
 export function studentCourseIds(studentUserId: string): string[] {
   try {
     return all<any>(

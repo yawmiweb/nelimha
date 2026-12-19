@@ -35,7 +35,7 @@ export function scopeLabel(ticket: any): string {
   return "دعم نِلِمّها";
 }
 
-/** الطرف التاني في المحادثة — اللي بيوصله إشعار لما حد يكتب. */
+/** الطرف التاني في المحادثة، اللي بيوصله إشعار لما حد يكتب. */
 export function counterpartIds(ticket: any): string[] {
   if (!ticket) return [];
   if (ticket.scope === "platform") {
@@ -107,7 +107,7 @@ export function authorLabel(m: ThreadMessage, viewer: SessionUser, teacherId: st
   return { name: m.author_name ?? "الطالب", role: "" };
 }
 
-/** عدّاد غير المقروء لكل محادثة في قايمة واحدة — استعلام واحد بدل واحد لكل صف. */
+/** عدّاد غير المقروء لكل محادثة في قايمة واحدة، استعلام واحد بدل واحد لكل صف. */
 export function unreadMap(userId: string): Record<string, number> {
   const rows = all<any>(
     `SELECT m.ticket_id, COUNT(*) c

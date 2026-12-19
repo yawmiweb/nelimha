@@ -38,7 +38,7 @@ function TypeIcon({ type }: { type: string }) {
   return <Megaphone size={size} aria-hidden />;
 }
 
-/** حجم الملف بالعربي: 1٫2 ميجا، 340 كيلو — الرقم ووحدته في عزل واحد عشان مايتفصلوش في السطر. */
+/** حجم الملف بالعربي: 1٫2 ميجا، 340 كيلو، الرقم ووحدته في عزل واحد عشان مايتفصلوش في السطر. */
 function fileSize(bytes?: number | null) {
   if (!bytes) return "";
   const unit = (n: string, u: string) => `\u2067${n} ${u}\u2069`;
@@ -56,7 +56,7 @@ function contentLine(it: any) {
     const pages = it.type === "pdf" && it.page_count ? `${countN(it.page_count, "page")}` : "";
     return [size, name, pages].filter(Boolean).join(" · ");
   }
-  if (it.type === "video_youtube") return "فيديو من يوتيوب — بيتشغّل جوّه المنصة";
+  if (it.type === "video_youtube") return "فيديو من يوتيوب، بيتشغّل جوّه المنصة";
   if (it.type === "link") {
     try { return new URL(payload.url).host.replace(/^www\./, ""); } catch { return "رابط خارجي"; }
   }
@@ -137,12 +137,12 @@ export default async function LectureEditor({ params, searchParams }: { params: 
       <SaveBanner saved={sp.saved} />
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       <div className="alert alert-info" style={{ marginBottom: 10 }}>
-        حالة المحاضرة: <StatusBadge value={lecture.is_published ? "published" : "draft"} /> — {lecture.is_published ? "ظاهرة للطلاب المشتركين." : "لا تظهر للطلاب."}
+        حالة المحاضرة: <StatusBadge value={lecture.is_published ? "published" : "draft"} />، {lecture.is_published ? "ظاهرة للطلاب المشتركين." : "لا تظهر للطلاب."}
       </div>
       <div className="save-strip" style={{ marginBottom: 14 }}>
         <span className="save-label">آخر حفظ</span>
         <span className="save-value">{lecture.updated_at ? fmtRelative(lecture.updated_at) : "لسه محصلش"}</span>
-        <span className="xs muted">كل تعديل بيتحفظ لوحده — مفيش زرار حفظ.</span>
+        <span className="xs muted">كل تعديل بيتحفظ لوحده، مفيش زرار حفظ.</span>
       </div>
 
       <div className="stack gap-16">
@@ -213,11 +213,11 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                           <input type="hidden" name="force" value="1" />
                           <span className="sec-title">حذف القسم</span>
                           <span className="xs muted">
-                            {sectionItems.length === 0 ? "القسم فاضي — الحذف مش هيأثر على حاجة." : `القسم فيه ${countN(sectionItems.length, "element")} — هيتحذفوا معاه ومش هيرجعوا.`}
+                            {sectionItems.length === 0 ? "القسم فاضي، الحذف مش هيأثر على حاجة." : `القسم فيه ${countN(sectionItems.length, "element")}، هيتحذفوا معاه ومش هيرجعوا.`}
                           </span>
                           <SubmitButton
                             className="btn btn-outline btn-sm"
-                            confirm={sectionItems.length === 0 ? "حذف القسم؟" : `القسم فيه ${countN(sectionItems.length, "element")} — هيتحذفوا مع القسم. متأكد؟`}
+                            confirm={sectionItems.length === 0 ? "حذف القسم؟" : `القسم فيه ${countN(sectionItems.length, "element")}، هيتحذفوا مع القسم. متأكد؟`}
                           >حذف القسم</SubmitButton>
                         </form>
                     </SettingsSheet>
@@ -275,7 +275,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                             {(it.type === "video_youtube" || it.type === "video_file") ? (
                               <div className="stack gap-8" style={{ borderTop: "1px solid var(--line)", paddingTop: 10 }}>
                                 <span className="sec-title">أجزاء الفيديو ({ar(chaptersOf(it.id).length)})</span>
-                                {chaptersOf(it.id).length === 0 ? <span className="xs muted">مفيش أجزاء — النقط مش هتظهر على الشريط.</span> : null}
+                                {chaptersOf(it.id).length === 0 ? <span className="xs muted">مفيش أجزاء، النقط مش هتظهر على الشريط.</span> : null}
                                 {chaptersOf(it.id).map((c) => (
                                   <div key={c.id} className="row gap-6" style={{ alignItems: "center" }}>
                                     <span className="small" style={{ flex: 1 }}>{c.title} · {Math.floor(Number(c.start_sec) / 60)}:{String(Number(c.start_sec) % 60).padStart(2, "0")}</span>

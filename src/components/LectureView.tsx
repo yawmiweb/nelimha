@@ -50,7 +50,7 @@ export function LectureView(props: LectureViewProps) {
 
   return (
     <div className="lec">
-      {/* باب الخروج من المحاضرة هو الـbreadcrumb نفسه — زرار كبير تاني فوق المشغّل
+      {/* باب الخروج من المحاضرة هو الـbreadcrumb نفسه، زرار كبير تاني فوق المشغّل
           كان بيكرر نفس المسار ويدفع الفيديو لتحت. */}
       <nav className="crumbs" aria-label="مسار المحاضرة">
         <Link href={courseHref}>{course.title}</Link>

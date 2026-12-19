@@ -5,7 +5,7 @@ import { publishedCourses, systems, grades, subjects } from "@/lib/catalog";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { PlatformCover } from "@/components/PlatformCover";
-import { countN , plainGrade } from "@/lib/format";
+import { countN, plainGrade } from "@/lib/format";
 
 export const metadata = { title: "الكورسات | نِلِمّها" };
 

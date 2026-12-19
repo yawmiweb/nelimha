@@ -1,6 +1,6 @@
 /**
  * مواعيد الواجبات والامتحانات للطالب: بيقرا إعدادات كل تقييم في كورساته
- * ويطلع أحداث (يفتح / آخر موعد) — من غير أي مكتبة خارجية.
+ * ويطلع أحداث (يفتح / آخر موعد)، من غير أي مكتبة خارجية.
  */
 import { all } from "./db";
 import { parseSettings } from "./assessment";
@@ -12,7 +12,7 @@ export type ReleaseEvent = {
   allDay?: boolean;
 };
 
-/** نزول المحاضرات (من جدول النزول) + مناسبات الإدارة — للطالب في كورساته بس. */
+/** نزول المحاضرات (من جدول النزول) + مناسبات الإدارة، للطالب في كورساته بس. */
 export function studentReleases(userId: string): ReleaseEvent[] {
   const out: ReleaseEvent[] = [];
   try {
@@ -85,7 +85,7 @@ export function dayKey(d: Date): string {
 export { cairoDayKey } from "./tz";
 
 export function startOfWeek(d: Date): Date {
-  // الأسبوع بيبدأ السبت في مصر — الحساب على تقويم UTC واليوم مقروء بتوقيت مصر
+  // الأسبوع بيبدأ السبت في مصر، الحساب على تقويم UTC واليوم مقروء بتوقيت مصر
   const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
   const diff = (x.getUTCDay() + 1) % 7;
   x.setUTCDate(x.getUTCDate() - diff);

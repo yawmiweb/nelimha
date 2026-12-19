@@ -33,7 +33,7 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
       {sp.saved ? <Alert tone="success">تم الحفظ.</Alert> : null}
       {readOnly.size > 0 ? (
         <Alert tone="warn">
-          {ar(readOnly.size)} كورس عندك فوق الحد المسموح لحسابك ({ar(limits.courses ?? 0)} كورس) — كورساتك وطلابك زي ما هما وتقدر تفتحهم وتشوفهم، بس التعديل فيهم مقفول لحد ما تتواصل مع إدارة المنصة.
+          {ar(readOnly.size)} كورس عندك فوق الحد المسموح لحسابك ({ar(limits.courses ?? 0)} كورس)، كورساتك وطلابك زي ما هما وتقدر تفتحهم وتشوفهم، بس التعديل فيهم مقفول لحد ما تتواصل مع إدارة المنصة.
         </Alert>
       ) : null}
 
@@ -74,7 +74,7 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
               <h2 className="form-section-title">البيانات الأساسية</h2>
               <label className={`field${sp.field === "title" ? " field-invalid" : ""}`}>
                 <span className="label">اسم الكورس</span>
-                <input className="input" name="title" aria-invalid={sp.field === "title" ? true : undefined} placeholder="مثال: الرياضيات — التفاضل والتكامل" />
+                <input className="input" name="title" aria-invalid={sp.field === "title" ? true : undefined} placeholder="مثال: الرياضيات، التفاضل والتكامل" />
               </label>
               <label className="field">
                 <span className="label">وصف مختصر</span>

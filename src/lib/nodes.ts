@@ -1,5 +1,5 @@
 /**
- * شجرة محتوى المحاضرة: كل حاجة عقدة — قسم بيتفرّع لأي عمق، أو ورقة (فيديو/ملف/واجب/امتحان).
+ * شجرة محتوى المحاضرة: كل حاجة عقدة، قسم بيتفرّع لأي عمق، أو ورقة (فيديو/ملف/واجب/امتحان).
  * القفل بالترتيب بين الأشقاء: العقدة تفتح لما اللي قبلها في نفس الأب يخلص.
  */
 import { all, get, id, nowIso, run } from "@/lib/db";
@@ -31,7 +31,7 @@ export function typeOfContent(itemType: string, assessmentKind?: string | null):
 
 /**
  * العناصر اللي اتضافت بعد ما الشجرة اتبنت: بنضمها في القراءة بس.
- * مفيش أي كتابة في الداتابيز هنا — الشجرة بتتقرأ في كل زيارة صفحة،
+ * مفيش أي كتابة في الداتابيز هنا، الشجرة بتتقرأ في كل زيارة صفحة،
  * والقاعدة إن مفيش كتابة في مسار أول طلب.
  */
 function mergeMissingRows(lectureId: string, rows: any[]) {
@@ -240,7 +240,7 @@ export function lectureTree(lectureId: string, studentId: string | null): LNode[
           views: r.content_item_id ? views.get(r.content_item_id) ?? 0 : 0,
         },
       };
-      // القسم المقفول بيقفل كل اللي جواه — القفل بينزل للمستوى اللي تحته.
+      // القسم المقفول بيقفل كل اللي جواه، القفل بينزل للمستوى اللي تحته.
       if (node.locked && children.length) {
         const seal = (kids: LNode[]) => kids.forEach((k) => {
           if (!k.locked) { k.locked = true; k.reason = k.reason ?? node.reason; }
@@ -248,7 +248,7 @@ export function lectureTree(lectureId: string, studentId: string | null): LNode[
         });
         seal(children);
       }
-      // القاعدة: كل عنصر مقفول لحد ما اللي قبله يخلص — مش البوابات بس.
+      // القاعدة: كل عنصر مقفول لحد ما اللي قبله يخلص، مش البوابات بس.
       if (!done) prevIncomplete = node;
       return node;
     });
@@ -272,7 +272,7 @@ export function nodeIcon(type: NodeType) {
 
 /**
  * سبب قفل المحاضرة نفسها: آخر عنصر في المحاضرة اللي قبلها لسه ما خلصش.
- * نفس القاعدة اللي بتقفل العناصر — من غير استثناءات.
+ * نفس القاعدة اللي بتقفل العناصر، من غير استثناءات.
  */
 export function lectureLockReason(lectureId: string, studentId?: string | null): string | null {
   if (!studentId) return null;
@@ -288,7 +288,7 @@ export function lectureLockReason(lectureId: string, studentId?: string | null):
   ).map((r) => r.id as string);
   const myIdx = order.indexOf(lectureId);
   if (myIdx <= 0) return null;
-  // آخر عقدة في المحاضرة اللي قبلها — بنفس منطق شجرة المحاضرة (بما فيها الأقسام)
+  // آخر عقدة في المحاضرة اللي قبلها، بنفس منطق شجرة المحاضرة (بما فيها الأقسام)
   const prevTree = lectureTree(order[myIdx - 1], studentId);
   const lastPrev = prevTree.length ? prevTree[prevTree.length - 1] : null;
   if (!lastPrev || lastPrev.done) return null;

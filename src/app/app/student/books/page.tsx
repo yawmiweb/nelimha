@@ -26,8 +26,8 @@ export default async function StudentBooksPage({ searchParams }: {
 
   return (
     <div className="page stack gap-16">
-      <PageHead title="الكتب والملازم" sub="كتب وملازم مدرسين كورساتك — اطلبها أو اشتريها من هنا." />
-      {sp.sent ? <Alert tone="success">{sp.sent === "buy" ? "تم إرسال طلب الشراء — المدرس هيتواصل معاك لتأكيد التسليم." : "تم إرسال الطلب — المدرس هيكلّمك."}</Alert> : null}
+      <PageHead title="الكتب والملازم" sub="كتب وملازم مدرسين كورساتك، اطلبها أو اشتريها من هنا." />
+      {sp.sent ? <Alert tone="success">{sp.sent === "buy" ? "تم إرسال طلب الشراء، المدرس هيتواصل معاك لتأكيد التسليم." : "تم إرسال الطلب، المدرس هيكلّمك."}</Alert> : null}
       {sp.error ? <Alert tone="danger">{sp.error}</Alert> : null}
 
       {books.length === 0 ? (

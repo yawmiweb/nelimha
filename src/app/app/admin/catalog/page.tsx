@@ -17,7 +17,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   const years = all<any>(`SELECT y.*, s.name_ar AS system_name FROM academic_years y JOIN education_systems s ON s.id = y.system_id ORDER BY s.sort`);
   return (
     <div className="page">
-      <PageHead title="الكتالوج التعليمي" sub="الأنظمة والدفعات والصفوف والمسارات والمواد — من قاعدة البيانات لا من الكود" />
+      <PageHead title="الكتالوج التعليمي" sub="الأنظمة والدفعات والصفوف والمسارات والمواد، من قاعدة البيانات لا من الكود" />
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ.</Alert></div> : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       <div className="grid-2">
@@ -57,7 +57,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
             <div className="card-body stack gap-4">
               {brn.map((b) => (
                 <div key={b.id} className="row between small">
-                  <span>{b.system_name} — {plainGrade(b.grade_name)}</span>
+                  <span>{b.system_name}, {plainGrade(b.grade_name)}</span>
                   <span className="badge">{b.name_ar}</span>
                 </div>
               ))}

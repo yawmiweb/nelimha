@@ -29,7 +29,7 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
      LEFT JOIN teacher_profiles tp ON tp.user_id = c.teacher_user_id
      WHERE c.teacher_user_id = ? AND c.status = 'published' ORDER BY c.published_at DESC`, id
   );
-  // الجروبات ليها قسم لوحده تحت — بنستثنيها من قايمة وسائل الدعم العادية عشان متتكررش كنص خام.
+  // الجروبات ليها قسم لوحده تحت، بنستثنيها من قايمة وسائل الدعم العادية عشان متتكررش كنص خام.
   const channels = all<any>(
     `SELECT * FROM teacher_support_channels WHERE teacher_user_id = ? AND is_public = 1 AND kind NOT IN ('group_whatsapp','group_telegram')`,
     id
@@ -83,7 +83,7 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
                 <p className="small" style={{ marginTop: 8 }}>
                   <span className="muted">المؤهل: </span>
                   <strong>{teacher.qualification || "—"}</strong>
-                  {teacher.qualification_year ? <span className="muted"> — تخرج {num(teacher.qualification_year)}</span> : null}
+                  {teacher.qualification_year ? <span className="muted">· تخرج {num(teacher.qualification_year)}</span> : null}
                 </p>
               ) : null}
               {teacher.youtube_channel ? (

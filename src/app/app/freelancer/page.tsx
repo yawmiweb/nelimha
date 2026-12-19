@@ -8,7 +8,7 @@ import { createOfferAction, saveProfileAction } from "./actions";
 
 /**
  * مساحة الفريلانسر: ملفه (نبذة + لينك أعمال)، والطلبات المفتوحة مرتبة بتخصصه
- * الأول، وعرضه على كل طلب. مفيش أرقام من عندنا — السعر بيجي منه أو من المدرس.
+ * الأول، وعرضه على كل طلب. مفيش أرقام من عندنا، السعر بيجي منه أو من المدرس.
  */
 export default async function FreelancerPage({ searchParams }: {
   searchParams: Promise<{ saved?: string; error?: string }>;

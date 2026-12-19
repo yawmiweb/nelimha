@@ -9,7 +9,7 @@ export type AudienceDef = { key: string; label: string; hint: string; level?: "p
 
 /**
  * القوايم: الأربعة الأولى في كل المستويات، والباقي بيفتح في مستوى الاحتراف.
- * أي قايمة مقفولة مابتظهرش في الاختيار أصلًا — بتظهر كسطر «متاح في الاحتراف»
+ * أي قايمة مقفولة مابتظهرش في الاختيار أصلًا، بتظهر كسطر «متاح في الاحتراف»
  * عشان المدرس يعرف إن فيه حاجة أكبر، من غير زرار ميت.
  */
 export const AUDIENCES: AudienceDef[] = [
@@ -39,7 +39,7 @@ export function teacherSupport(teacherUserId: string): SupportContact {
   };
 }
 
-/** نص الرسالة بالمتغيرات بس، من غير سطر الدعم — للمعاينة جوه كارت المستلم. */
+/** نص الرسالة بالمتغيرات بس، من غير سطر الدعم، للمعاينة جوه كارت المستلم. */
 export function renderBody(body: string, name: string, courseTitle: string, extra: { grade?: string; max?: string } = {}) {
   return String(body ?? "")
     .replace(/\{\{\s*student_name\s*\}\}/g, name)
@@ -232,7 +232,7 @@ export function createGroup(teacherUserId: string, name: string, studentIds: str
   return { ok: true as const, id: groupId, members: ids.length };
 }
 
-/** أعضاء مجموعة موجودة — للتعديل. */
+/** أعضاء مجموعة موجودة، للتعديل. */
 export function groupMembers(teacherUserId: string, groupId: string): string[] {
   const own = get<any>(`SELECT id FROM wa_groups WHERE id = ? AND teacher_user_id = ?`, groupId, teacherUserId);
   if (!own) return [];
@@ -278,7 +278,7 @@ export function teacherAssessments(teacherUserId: string) {
   } catch { return []; }
 }
 
-/** درجة كل طالب في امتحان معيّن — عشان الرسالة تتكتب مرة وتتفرّع بالأرقام. */
+/** درجة كل طالب في امتحان معيّن، عشان الرسالة تتكتب مرة وتتفرّع بالأرقام. */
 export function gradesFor(teacherUserId: string, assessmentId: string) {
   const map = new Map<string, { score: number; max: number }>();
   try {

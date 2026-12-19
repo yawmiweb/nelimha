@@ -172,7 +172,7 @@ export function toObjects(res: RemoteResult | undefined): any[] {
     const obj: any = {};
     cols.forEach((c, i) => {
       // اسم العمود ممكن يرجع بحروف كبيرة من قاعدة الإنتاج (ACTION)، والكود كله
-      // بيقرا بحروف صغيرة — فبنوحّد المفتاح، ونسيب الاسم الأصلي كمان للاحتياط.
+      // بيقرا بحروف صغيرة، فبنوحّد المفتاح، ونسيب الاسم الأصلي كمان للاحتياط.
       const v = valueOf(row[i]);
       obj[String(c).toLowerCase()] = v;
       if (c !== String(c).toLowerCase()) obj[c] = v;
@@ -220,13 +220,13 @@ const REQUIRED_COLUMNS: [string, string][] = [
 export class SchemaOutOfSyncError extends Error {
   missing: string[];
   constructor(missing: string[]) {
-    super(`قاعدة البيانات محتاجة تحديث — ناقص: ${missing.join(", ")}`);
+    super(`قاعدة البيانات محتاجة تحديث، ناقص: ${missing.join(", ")}`);
     this.name = "SchemaOutOfSyncError";
     this.missing = missing;
   }
 }
 
-/** فرق المخطط: نقي وبلا قاعدة — بيتختبر لوحده. */
+/** فرق المخطط: نقي وبلا قاعدة، بيتختبر لوحده. */
 export function diffSchema(
   tables: string[],
   cols: { t: string; c: string }[],
@@ -258,7 +258,7 @@ export function verifySchema() {
   } catch { cols = []; }
   const missing = diffSchema(tables, cols);
   if (missing.length) {
-    console.error("[schema] قاعدة البيانات ناقصة — شغّل npm run db:schema:", missing.join(", "));
+    console.error("[schema] قاعدة البيانات ناقصة، شغّل npm run db:schema:", missing.join(", "));
     throw new SchemaOutOfSyncError(missing);
   }
 }
@@ -347,7 +347,7 @@ export function get<T = any>(sql: string, ...params: any[]): T | undefined {
 /**
  * دفعة قراءة: كل الاستعلامات بتروح لـTurso في طلب واحد بدل رحلة لكل واحد.
  * بترجع مصفوفة نتائج بنفس ترتيب الاستعلامات، وكل نتيجة بنفس شكل all().
- * للقراءة بس — أي كتابة تفضل من run() عشان تصفير الكاش.
+ * للقراءة بس، أي كتابة تفضل من run() عشان تصفير الكاش.
  */
 export function batch<T = any>(queries: { sql: string; params?: any[] }[]): T[][] {
   if (!queries.length) return [];
@@ -361,7 +361,7 @@ export function run(sql: string, ...params: any[]) {
   if (!REMOTE) {
     const r = localDb().prepare(sql).run(...params);
     if (/^\s*update/i.test(sql) && (r.changes ?? 0) === 0) {
-      console.warn("[db] تحديث مالوش أثر — مفيش صف مطابق:", sql.replace(/\s+/g, " ").slice(0, 120));
+      console.warn("[db] تحديث مالوش أثر، مفيش صف مطابق:", sql.replace(/\s+/g, " ").slice(0, 120));
     }
     return r;
   }
@@ -372,7 +372,7 @@ export function run(sql: string, ...params: any[]) {
   // تحديث مالوش أثر = غالبًا الصف مش موجود أو الشرط غلط. بنسمعه في اللوج
   // بدل ما الشاشة تقول «اتحفظ» على حاجة ماتحفظتش.
   if (/^\s*update/i.test(sql) && changes === 0) {
-    console.warn("[db] تحديث مالوش أثر — مفيش صف مطابق:", sql.replace(/\s+/g, " ").slice(0, 120));
+    console.warn("[db] تحديث مالوش أثر، مفيش صف مطابق:", sql.replace(/\s+/g, " ").slice(0, 120));
   }
   return {
     changes,

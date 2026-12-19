@@ -1,7 +1,7 @@
 import { uploadAvatarAction } from "@/lib/actions/avatar";
 import { FilePick } from "@/components/FilePick";
 
-/** رفع صورة البروفايل — بيظهر في نفس المكان في كل الأدوار. */
+/** رفع صورة البروفايل، بيظهر في نفس المكان في كل الأدوار. */
 export function AvatarForm({ back, currentUrl }: { back: string; currentUrl?: string | null }) {
   return (
     <form action={uploadAvatarAction} className="avatar-row" encType="multipart/form-data">

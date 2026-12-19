@@ -26,7 +26,7 @@ export async function startAttemptAction(formData: FormData) {
 }
 
 /**
- * تأكيد الطالب لطلب ربط ولي أمر. التأكيد من صاحب الحساب نفسه — ولي الأمر
+ * تأكيد الطالب لطلب ربط ولي أمر. التأكيد من صاحب الحساب نفسه، ولي الأمر
  * اللي طلب مايقدرش يأكد طلبه، وإلا كان أي حد يشوف درجات أي طالب برقمه.
  */
 export async function respondParentLinkAction(formData: FormData) {
@@ -59,7 +59,7 @@ export async function submitAppealAction(formData: FormData) {
     id("apl"), attemptId, questionId || null, user.id, body, "open", nowIso());
   const assessment = get<any>(`SELECT a.*, c.teacher_user_id FROM assessments a JOIN courses c ON c.id = a.course_id WHERE a.id = ?`, attempt.assessment_id);
   if (assessment?.teacher_user_id) {
-    notify(assessment.teacher_user_id, "appeal", "اعتراض جديد على تصحيح", `«${assessment.title}» — ${user.full_name}`, `/app/teacher/assessments/${assessment.id}/attempts`);
+    notify(assessment.teacher_user_id, "appeal", "اعتراض جديد على تصحيح", `«${assessment.title}»، ${user.full_name}`, `/app/teacher/assessments/${assessment.id}/attempts`);
   }
   revalidatePath(`/app/student/results/${attemptId}`);
   redirect(`/app/student/results/${attemptId}?appeal=1`);
@@ -87,7 +87,7 @@ export async function createOrderAction(formData: FormData) {
   run(`INSERT INTO subscription_orders (id, course_id, student_user_id, payment_method_id, amount_cents, status, reference, student_note, created_at, updated_at)
        VALUES (?,?,?,?,?,?,?,?,?,?)`,
     orderId, courseId, user.id, methodId, course.price_cents, "awaiting_payment", reference, note || null, nowIso(), nowIso());
-  notify(course.teacher_user_id, "order", "طلب اشتراك جديد", `${user.full_name} — ${course.title} (${reference})`, "/app/teacher/orders");
+  notify(course.teacher_user_id, "order", "طلب اشتراك جديد", `${user.full_name}، ${course.title} (${reference})`, "/app/teacher/orders");
   redirect(`/app/student/orders/${orderId}`);
 }
 
@@ -99,7 +99,7 @@ export async function uploadProofAction(formData: FormData) {
   if (["confirmed", "cancelled"].includes(order.status)) redirect(`/app/student/orders/${orderId}`);
   const txRefRaw = String(formData.get("transactionRef") ?? "").trim();
   if (!txRefRaw) redirect(`/app/student/orders/${orderId}?error=${encodeURIComponent("اكتب رقم أو كود المعاملة اللي في رسالة التحويل")}`);
-  // كود المعاملة ما يتكررش على أكتر من اشتراك — بنقارن من غير مسافات وحروف كبيرة.
+  // كود المعاملة ما يتكررش على أكتر من اشتراك، بنقارن من غير مسافات وحروف كبيرة.
   const norm = txRefRaw.replace(/\s+/g, "").toUpperCase();
   const clash = get<any>(
     `SELECT p.id, o.reference FROM payment_proofs p JOIN subscription_orders o ON o.id = p.order_id

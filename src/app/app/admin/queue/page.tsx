@@ -10,7 +10,7 @@ const REQ_KIND: Record<string, string> = { teacher: "مدرس", student: "طال
 export default async function QueuePage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const sp = await searchParams;
   const admin = await requireAdminArea("/app/admin/queue", ["admin"]);
-  // جلسة تجريبية: طلبات الحسابات التجريبية بس — مفيش أي متقدم حقيقي.
+  // جلسة تجريبية: طلبات الحسابات التجريبية بس، مفيش أي متقدم حقيقي.
   const demoFilter = admin.is_demo ? "WHERE u.is_demo = 1" : "";
   const requests = all<any>(
     `SELECT v.*, u.full_name, u.phone FROM verification_requests v
@@ -21,13 +21,13 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
   const decided = requests.filter((r) => r.status !== "pending");
   return (
     <div className="page">
-      <PageHead title="قائمة الانتظار والمراجعة" sub="لا قبول تلقائي — كل طلب يحتاج قرارًا موثقًا" />
+      <PageHead title="قائمة الانتظار والمراجعة" sub="لا قبول تلقائي، كل طلب يحتاج قرارًا موثقًا" />
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم تسجيل القرار.</Alert></div> : null}
       <section className="stack gap-12">
         {pending.length === 0 ? <div className="card"><Empty title="لا طلبات معلقة" /></div> : pending.map((r) => (
           <div key={r.id} className="card card-pad stack gap-8">
             <div className="row between wrap gap-8">
-              <span className="strong">{r.full_name} — {r.kind === "student" ? "طلب طالب" : r.kind === "teacher" ? "طلب مدرس" : r.kind === "freelancer" ? "طلب فريلانسر" : "طلب فريلانسر"}</span>
+              <span className="strong">{r.full_name}، {r.kind === "student" ? "طلب طالب" : r.kind === "teacher" ? "طلب مدرس" : r.kind === "freelancer" ? "طلب فريلانسر" : "طلب فريلانسر"}</span>
               <span className="row gap-6"><StatusBadge value={r.status} /><span className="xs muted">{fmtDateTime(r.created_at)}</span></span>
             </div>
             <div className="row gap-12 wrap small muted">

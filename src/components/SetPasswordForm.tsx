@@ -19,10 +19,10 @@ export function SetPasswordForm({ requestId, userName }: { requestId: string; us
       {state.error ? <div className="alert alert-danger small">{state.error}</div> : null}
       {state.password ? (
         <div className="soft-panel">
-          <div className="xs muted">كلمة المرور الجديدة — تظهر مرة واحدة بس</div>
+          <div className="xs muted">كلمة المرور الجديدة، تظهر مرة واحدة بس</div>
           <p className="mono" style={{ marginTop: 6, fontSize: "1.05rem", letterSpacing: 0 }}>{state.password}</p>
           <p className="xs muted" style={{ marginTop: 4 }}>
-            انسخها وابعتلها لصاحب الحساب، وبلّغه يغيّرها بعد أول دخول. لو الصفحة اتحدثت، الرقم ده مش هيظهر تاني — تقدر تعمل واحدة جديدة.
+            انسخها وابعتلها لصاحب الحساب، وبلّغه يغيّرها بعد أول دخول. لو الصفحة اتحدثت، الرقم ده مش هيظهر تاني، تقدر تعمل واحدة جديدة.
           </p>
         </div>
       ) : null}

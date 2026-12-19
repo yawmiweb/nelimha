@@ -397,7 +397,7 @@ export function submitAttempt(attemptId: string, studentId: string) {
   notify(studentId, "result", `نتيجتك في «${assessment.title}»`,
     `${ar(result.correct)} إجابة صحيحة من ${ar(result.max)}.`, `/app/student/results/${attemptId}`);
   if (settings.notify_parent) {
-    // الدرجة مش بتطلع لولي الأمر قبل ميعاد ظهورها للطالب — إعداد المدرس بيحكم الاتنين.
+    // الدرجة مش بتطلع لولي الأمر قبل ميعاد ظهورها للطالب، إعداد المدرس بيحكم الاتنين.
     const vis = resultVisibility(settings, "submitted");
     // الإشعار بيتحوّل لولي الأمر المؤكَّد بس، ولو الطالب قافل مشاركة تقدّمه مفيش إشعار.
     const parents = sharesProgress(studentId)
@@ -441,7 +441,7 @@ export function attemptDetail(attemptId: string) {
     try { selected = JSON.parse(ans?.selected_json ?? "[]"); } catch { selected = []; }
     return { ...q, shown_no: idx + 1, pages: questionPages(q.id), selected, is_correct: ans?.is_correct ?? null, awarded_points: ans?.awarded_points ?? null, answer_asset_id: ans?.answer_asset_id ?? null, answer_images: answerImagesOf(attemptId, q.id) };
   });
-  // درجات التصحيح اليدوي لكل سؤال — بتتعرض في صفحة النتيجة جوه نفس الصفحة.
+  // درجات التصحيح اليدوي لكل سؤال، بتتعرض في صفحة النتيجة جوه نفس الصفحة.
   const manualGrades = all<any>(
     `SELECT g.id, g.awarded_points, g.note, g.created_at, q.position, q.points
        FROM grading_records g LEFT JOIN assessment_questions q ON q.id = g.question_id

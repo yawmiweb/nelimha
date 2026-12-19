@@ -9,7 +9,7 @@ import { fixCatalog } from "@/lib/catalog-fix";
 const P = "/app/admin/oneoff";
 
 /**
- * تعديل بيانات لمرة واحدة — بيتنفذ بضغطة من المالك بس.
+ * تعديل بيانات لمرة واحدة، بيتنفذ بضغطة من المالك بس.
  * مفيش أي كتابة وقت فتح الصفحة، ولا في مسار الإقلاع، ولا مع أول طلب.
  */
 export async function resetUnlockGatesAction() {
@@ -20,7 +20,7 @@ export async function resetUnlockGatesAction() {
   const assess = rows.filter((r) => r.type === "homework" || r.type === "exam").length;
   const media = rows.length - assess;
 
-  // النسخة الاحتياطية الأول — لو فشلت، مفيش تعديل خالص.
+  // النسخة الاحتياطية الأول، لو فشلت، مفيش تعديل خالص.
   const stamp = nowIso().replace(/[:.]/g, "-");
   const key = `backup_unlock_gates_${stamp}`;
   run(`INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)`,
@@ -35,7 +35,7 @@ export async function resetUnlockGatesAction() {
 }
 
 /**
- * إصلاح كتالوج المواد وتخصصات المدرس — بيضيف الناقص، بيدمج المكرر، وبيشيل
+ * إصلاح كتالوج المواد وتخصصات المدرس، بيضيف الناقص، بيدمج المكرر، وبيشيل
  * المادة التجريبية. آمن لو اتكرر، وبيحفظ نسخة قبل أي حذف.
  */
 export async function fixCatalogAction() {
@@ -71,7 +71,7 @@ export async function seedDemoConversationAction() {
   if (!student) redirect(`${P}?demo=nouser`);
   const agent = get<any>(`SELECT user_id FROM user_roles WHERE role = 'support' LIMIT 1`)
     ?? get<any>(`SELECT user_id FROM user_roles WHERE role = 'admin' LIMIT 1`);
-  const subject = "محادثة تجريبية — تفعيل الكورس";
+  const subject = "محادثة تجريبية، تفعيل الكورس";
   const existing = get<any>(`SELECT id FROM support_tickets WHERE subject = ? LIMIT 1`, subject);
   if (existing) redirect(`${P}?demo=exists`);
   const ticketId = id("tkt");
@@ -97,7 +97,7 @@ export async function seedDemoConversationAction() {
 }
 
 /**
- * حذف المادة التجريبية «اختبار البقاء 10» — بأمر المالك.
+ * حذف المادة التجريبية «اختبار البقاء 10»، بأمر المالك.
  * الحماية: نسخة احتياطية كاملة في إعدادات التطبيق، تحويل اختيارات الطلاب،
  * والحذف بالمُعرّف بالظبط. لو لقى أكتر من صف بنفس الاسم بيقف ويسيب القرار للمالك.
  */
@@ -232,7 +232,7 @@ export async function fixGradeMapAction() {
 
   const changes: any[] = [];
 
-  // 1) اسم الصف الثالث في كل نظام زي ما هو في البذرة — «الثانوية العامة» على العام بس
+  // 1) اسم الصف الثالث في كل نظام زي ما هو في البذرة، «الثانوية العامة» على العام بس
   const nameBySystemId: Record<string, string> = {
     sys_general_secondary: "الصف الثالث الثانوي (الثانوية العامة)",
     sys_egyptian_baccalaureate: "الصف الثالث الثانوي (البكالوريا)",
@@ -284,7 +284,7 @@ export async function fixGradeMapAction() {
   redirect(`${P}?grades=${changes.length}&backup=${encodeURIComponent(backupKey)}&ng=${grades.length}&ns=${systems.length}&g3=${g3 ? "1" : "0"}&ys=${youssef.length}`);
 }
 
-/** إضافة أعمدة ملف الطالب: النوع، الديانة، اللغة التانية. إضافة بس — مفيش تعديل بيانات. */
+/** إضافة أعمدة ملف الطالب: النوع، الديانة، اللغة التانية. إضافة بس، مفيش تعديل بيانات. */
 export async function addStudentProfileColumnsAction() {
   const user = await requireAdminArea(P, ["admin"]);
   const cols: [string, string][] = [
@@ -307,7 +307,7 @@ export async function addStudentProfileColumnsAction() {
 
 /**
  * إضافات بروفايل المدرس: المؤهل وسنة التخرج، التقييمات، المتابعة.
- * إضافة بس — أعمدة جديدة + جدولين جديدين. مفيش تعديل ولا حذف لأي حقل موجود.
+ * إضافة بس، أعمدة جديدة + جدولين جديدين. مفيش تعديل ولا حذف لأي حقل موجود.
  */
 export async function addTeacherProfileExtrasAction() {
   const user = await requireAdminArea(P, ["admin"]);

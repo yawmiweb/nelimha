@@ -29,7 +29,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
   const mode = paymentMode();
   const baseRows = basePriceRows();
   const chargeRows = unpaidTeacherCharges();
-  // لو المدرس مش عنده اشتراك مفعّل، اسم الخطة بيجي من بند الاستحقاق نفسه («اشتراك تخزين — تخزين أساسي»).
+  // لو المدرس مش عنده اشتراك مفعّل، اسم الخطة بيجي من بند الاستحقاق نفسه («اشتراك تخزين، تخزين أساسي»).
   const chargePlanName = (t: any): string | null => {
     const row = (chargesByTeacher.get(String(t.id)) ?? []).find((c: any) => String(c.kind ?? "") === "storage") ?? (chargesByTeacher.get(String(t.id)) ?? []).find((c: any) => /اشتراك تخزين/.test(String(c.title ?? "")));
     const title = String(row?.title ?? "");
@@ -65,7 +65,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
 
   return (
     <div className="page">
-      <PageHead title="اشتراكات التخزين" sub="الخطط والأسعار من هنا — والاشتراك بيتفعّل بقرارك" />
+      <PageHead title="اشتراكات التخزين" sub="الخطط والأسعار من هنا، والاشتراك بيتفعّل بقرارك" />
       {sp.saved ? <Alert tone="success">اتحفظ.</Alert> : null}
       {sp.error ? <Alert tone="warn">{sp.error}</Alert> : null}
 
@@ -88,7 +88,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <div className="row between wrap gap-8">
           <span className="strong">نمط الدفع</span>
-          <span className="xs muted">صفحات وأماكن بس — منطق التحصيل لسه مش متبني</span>
+          <span className="xs muted">صفحات وأماكن بس، منطق التحصيل لسه مش متبني</span>
         </div>
         <form action={savePaymentModeAction} className="stack gap-10" style={{ marginTop: 10 }}>
           <div className="form-grid" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
@@ -240,7 +240,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
             </div>
           </div>
           <details>
-            <summary className="small" style={{ cursor: "pointer" }}>مميزات إضافية (اختياري) — رسائل، أولوية بحث، اسم مستخدم</summary>
+            <summary className="small" style={{ cursor: "pointer" }}>مميزات إضافية (اختياري)، رسائل، أولوية بحث، اسم مستخدم</summary>
             <div className="stack gap-12" style={{ marginTop: 10 }}>
               <div className="form-grid" style={{ gridTemplateColumns: "repeat(5, minmax(0,1fr))" }}>
                 <label className="field"><span className="label">الميزة</span>
@@ -258,7 +258,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                 <label className="field" style={{ maxWidth: 180 }}><span className="label">صلاحية الرصيد (أيام)</span><ArabicNumberInput name="validityDays" /></label>
                 <label className="row gap-8"><input className="checkbox" type="checkbox" name="domain" /><span className="small">أولوية الظهور في البحث</span></label>
                 <label className="row gap-8"><input className="checkbox" type="checkbox" name="nameinc" /><span className="small">اسم مستخدم وكلمات بحث</span></label>
-                <span className="xs muted">الحقول الفاضية معناها صفر — سيب اللي مش محتاجه فاضي</span>
+                <span className="xs muted">الحقول الفاضية معناها صفر، سيب اللي مش محتاجه فاضي</span>
               </div>
             </div>
           </details>
@@ -269,7 +269,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <div className="row between wrap gap-8">
           <span className="strong">لينكات المزودين</span>
-          <span className="xs muted">للأدمن بس — بتفتح في تاب جديد</span>
+          <span className="xs muted">للأدمن بس، بتفتح في تاب جديد</span>
         </div>
         <form action={saveProviderLinksAction} className="stack gap-10" style={{ marginTop: 10 }}>
           <div className="form-grid" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
@@ -297,7 +297,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <div className="row between wrap gap-8">
           <span className="strong">أسعار المزودين (أساس التكلفة)</span>
-          <span className="xs muted">مفيش أي تغيير تلقائي للسعر — التطبيق بزرارك</span>
+          <span className="xs muted">مفيش أي تغيير تلقائي للسعر، التطبيق بزرارك</span>
         </div>
         <div className="stack gap-6" style={{ marginTop: 10 }}>
           {checks.map(({ k, last, fb, url }) => (
@@ -318,7 +318,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                     {last.status !== "ok" && last.error ? <span className="xs muted">{last.error}</span> : null}
                     {fb.cents > 0 ? <span className="xs muted nowrap">سعر بديل {egp(fb.cents)}{fb.at ? ` · اتسجل ${fmtDate(fb.at)}` : ""}{fb.by ? " بواسطة الإدارة" : ""}</span> : null}
                   </>
-                ) : <span className="xs muted">لسه مفيش فحص — مفيش قراءة محفوظة</span>}
+                ) : <span className="xs muted">لسه مفيش فحص، مفيش قراءة محفوظة</span>}
               </span>
               <span className="provider-actions">
                 <form action={checkProviderNowAction}>
@@ -340,7 +340,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
         <span className="strong">سعر الأساس لكل خطة</span>
         {noBase ? (
           <p className="small muted" style={{ margin: "8px 0 0" }}>
-            لسه مفيش سعر أساس متحدد لأي باقة — الباقات دي بتتسعّر من التكلفة اللي بتكتبها بنفسك.
+            لسه مفيش سعر أساس متحدد لأي باقة، الباقات دي بتتسعّر من التكلفة اللي بتكتبها بنفسك.
           </p>
         ) : null}
         {noBase ? (

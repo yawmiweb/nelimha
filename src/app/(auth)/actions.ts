@@ -15,7 +15,7 @@ const errsUrl = (path: string, errors: Record<string, string>) =>
   `${path}${path.includes("?") ? "&" : "?"}errs=${encodeURIComponent(JSON.stringify(errors))}`;
 
 /* حد بسيط لمحاولات الدخول: 8 محاولات فاشلة لكل معرّف كل ربع ساعة.
-   العدّاد في الذاكرة (كل حاوية ليها عدّادها) — كافي لإبطاء التخمين،
+   العدّاد في الذاكرة (كل حاوية ليها عدّادها)، كافي لإبطاء التخمين،
    ومش بيكشف حاجة عن الحساب لأن الرسالة واحدة. */
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_MAX_FAILS = 8;
@@ -169,7 +169,7 @@ export async function signupAction(formData: FormData) {
   const academyName = String(formData.get("academy_name") ?? "").trim();
   const waOptin = String(formData.get("wa_optin") ?? "") === "1";
 
-  // نفس قواعد المتصفح بالحرف — الطلب اللي بيتخطى الواجهة بيترفض بنفس الرسائل.
+  // نفس قواعد المتصفح بالحرف، الطلب اللي بيتخطى الواجهة بيترفض بنفس الرسائل.
   const errors: Record<string, string> = {};
   const add = (key: string, message: string | null) => { if (message && !errors[key]) errors[key] = message; };
   add("full_name", nameError(fullName));
@@ -305,7 +305,7 @@ export async function signupAction(formData: FormData) {
           const existingParent = get<any>(`SELECT id FROM users WHERE phone = ?`, gp);
           const parentId = existingParent?.id ?? id("usr");
           if (existingParent) {
-            // الرقم موجود بالفعل: بنتأكد إنه عليه دور ولي أمر — ممكن يكون حساب
+            // الرقم موجود بالفعل: بنتأكد إنه عليه دور ولي أمر، ممكن يكون حساب
             // قديم أو حساب دور تاني، ومينفعش نربط حد كولي أمر من غير الدور.
             const hasRole = get<any>(`SELECT 1 AS x FROM user_roles WHERE user_id = ? AND role = 'parent'`, parentId);
             if (!hasRole) {

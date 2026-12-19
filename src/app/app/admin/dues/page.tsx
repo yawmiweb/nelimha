@@ -32,7 +32,7 @@ export default async function AdminDues({ searchParams }: { searchParams: Promis
 
   return (
     <div className="page">
-      <PageHead title="مستحقات المنصة" sub={`تحذير بعد ${ar(WARN_AFTER_DAYS)} يوم، وحظر مقترح بعد ${ar(BLOCK_AFTER_WARN_DAYS)} أيام من التحذير — والقرار للأدمن`} />
+      <PageHead title="مستحقات المنصة" sub={`تحذير بعد ${ar(WARN_AFTER_DAYS)} يوم، وحظر مقترح بعد ${ar(BLOCK_AFTER_WARN_DAYS)} أيام من التحذير، والقرار للأدمن`} />
       {sp.saved ? <Alert tone="success">اتحفظ.</Alert> : null}
       {sp.error ? <Alert tone="warn">{sp.error}</Alert> : null}
 
@@ -86,7 +86,7 @@ export default async function AdminDues({ searchParams }: { searchParams: Promis
                 {r.blocked_until || r.block_allowed || r.block_suggested ? null : (
                   <p className="xs muted" style={{ margin: 0 }}>
                     {!r.warn_allowed
-                      ? `التحذير متاح بعد ${countN(WARN_AFTER_DAYS, "day")} من التأخر، والحظر بعده بـ${countN(BLOCK_AFTER_WARN_DAYS, "day")} — التأخر الحالي ${countN(r.days_late, "day")}`
+                      ? `التحذير متاح بعد ${countN(WARN_AFTER_DAYS, "day")} من التأخر، والحظر بعده بـ${countN(BLOCK_AFTER_WARN_DAYS, "day")}، التأخر الحالي ${countN(r.days_late, "day")}`
                       : `الحظر متاح بعد ${countN(BLOCK_AFTER_WARN_DAYS, "day")} من التحذير`}
                   </p>
                 )}

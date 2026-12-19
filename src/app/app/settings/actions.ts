@@ -11,7 +11,7 @@ import { notificationKeysFor } from "@/lib/notification-types";
 
 export async function saveMyPrefsAction(formData: FormData) {
   const user = await requireUser("/app/settings");
-  // بس الأنواع اللي دور المستخدم بيستقبلها فعلاً — الباقي بيسيب صفّه زي ما هو.
+  // بس الأنواع اللي دور المستخدم بيستقبلها فعلاً، الباقي بيسيب صفّه زي ما هو.
   for (const t of notificationKeysFor(user.primary_role)) {
     const enabled = formData.get(`pref_${t}`) ? 1 : 0;
     run(
@@ -27,7 +27,7 @@ export async function saveMyPrefsAction(formData: FormData) {
   redirect("/app/settings?saved=1");
 }
 
-/** اختيار الوضع (فاتح / غامق / يتبع النظام) — بيتحفظ في كوكي وبيتقرا قبل أول رسم. */
+/** اختيار الوضع (فاتح / غامق / يتبع النظام)، بيتحفظ في كوكي وبيتقرا قبل أول رسم. */
 export async function setThemeAction(formData: FormData) {
   const theme = String(formData.get("theme") ?? "system");
   const value = ["light", "dark", "system"].includes(theme) ? theme : "system";
@@ -37,14 +37,14 @@ export async function setThemeAction(formData: FormData) {
   redirect("/app/settings?saved=1");
 }
 
-/** بيانات الحساب: الاسم + الصف والنظام (لو الطالب) — بتحقق من الكتالوج المعتمد */
+/** بيانات الحساب: الاسم + الصف والنظام (لو الطالب)، بتحقق من الكتالوج المعتمد */
 export async function saveProfileAction(formData: FormData) {
   const user = await requireUser("/app/settings");
   const name = String(formData.get("full_name") ?? "").trim();
   if (name.length < 3) redirect("/app/settings?error=" + encodeURIComponent("الاسم لازم 3 حروف على الأقل"));
   if (name.length > 60) redirect("/app/settings?error=" + encodeURIComponent("الاسم طويل جدًا"));
   run(`UPDATE users SET full_name = ? WHERE id = ?`, name, user.id);
-  // صلة القرابة لولي الأمر — الجدول كان بيتكتب عند التسجيل ومحدش بيقراه.
+  // صلة القرابة لولي الأمر، الجدول كان بيتكتب عند التسجيل ومحدش بيقراه.
   const relation = String(formData.get("relation") ?? "").trim();
   const ALLOWED_RELATIONS = ["ولي أمر", "أب", "أم", "أخ", "أخت", "جد", "جدة", "عم", "خال", "أخرى"];
   if (relation && ALLOWED_RELATIONS.includes(relation)) {

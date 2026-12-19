@@ -18,7 +18,7 @@ export default async function PointsSettingsPage({ searchParams }: { searchParam
   return (
     <div className="page stack gap-16">
       <PageHead title="إعدادات لوحة الشرف والنقاط" sub="بتتحكم في اللي الطالب بيشوفه في صفحة النقاط والأوائل" />
-      {sp.saved ? <Alert tone="success">تم الحفظ — التغيير بيظهر للطلاب على طول.</Alert> : null}
+      {sp.saved ? <Alert tone="success">تم الحفظ، التغيير بيظهر للطلاب على طول.</Alert> : null}
       {sp.error ? <Alert tone="danger">{sp.error}</Alert> : null}
 
       <SectionCard title="إعدادات لوحة الشرف">
@@ -36,7 +36,7 @@ export default async function PointsSettingsPage({ searchParams }: { searchParam
             <select className="input" name="display" defaultValue={s.display}>
               <option value="full">الاسم بالكامل</option>
               <option value="masked">اسم مختصر (الاسم الأول + أول حرف)</option>
-              <option value="hidden">من غير أسماء — ترتيب ونقاط بس</option>
+              <option value="hidden">من غير أسماء، ترتيب ونقاط بس</option>
             </select>
             <span className="hint">الطالب اللي بيقفل «نقاطي تظهر للزمايل» من إعداداته بيختفي من اللوحة تلقائيًا.</span>
           </label>

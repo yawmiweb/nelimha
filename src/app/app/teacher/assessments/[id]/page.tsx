@@ -175,7 +175,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
                       {KEYS.map(([v, l]) => (
                         <span key={v} className={`opt-chip${q.correct_key === v ? " on" : ""}`}>{l}</span>
                       ))}
-                      <span className="xs muted">4 اختيارات ثابتة — بتتظهر للطالب بالشكل ده.</span>
+                      <span className="xs muted">4 اختيارات ثابتة، بتتظهر للطالب بالشكل ده.</span>
                     </div>
                     <form action={replaceQuestionImageAction} className="row gap-8 wrap" style={{ marginBottom: 8 }}>
                       <input type="hidden" name="assessmentId" value={id} />
@@ -220,7 +220,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
             <div className="soft-panel row between wrap gap-8" style={{ marginTop: 12 }}>
               <span className="row gap-8">
                 <StatusBadge value={assessment.status} />
-                <span className="small">{assessment.status === "published" ? "الطلاب بيحلوه دلوقتي." : "مسودة — مش ظاهر للطلاب."}</span>
+                <span className="small">{assessment.status === "published" ? "الطلاب بيحلوه دلوقتي." : "مسودة، مش ظاهر للطلاب."}</span>
               </span>
               <form action={assessment.status === "published" ? unpublishAssessmentAction : publishAssessmentAction}>
                 <input type="hidden" name="assessmentId" value={id} />

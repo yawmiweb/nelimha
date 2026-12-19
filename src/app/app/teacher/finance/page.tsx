@@ -21,13 +21,13 @@ export default async function TeacherFinance() {
 
   return (
     <div className="page">
-      <PageHead title="أرباحي ومصروفاتي" sub="كل رقم هنا من مبيعاتك واشتراكاتك — ومفيش رقم من غير تفسير" />
+      <PageHead title="أرباحي ومصروفاتي" sub="كل رقم هنا من مبيعاتك واشتراكاتك، ومفيش رقم من غير تفسير" />
 
       {nothingYet ? (
         <div className="card card-pad">
           <span className="strong">لسه مفيش حسابات</span>
           <p className="small muted" style={{ marginTop: 6 }}>
-            مفيش مبيعات ولا مصروفات على حسابك لحد الآن. أول ما طالب يشتري كورس من كورساتك، هتلاقي هنا الإيراد وعمولة المنصة وصافي اللي بتستلمه — كل رقم بمصدره.
+            مفيش مبيعات ولا مصروفات على حسابك لحد الآن. أول ما طالب يشتري كورس من كورساتك، هتلاقي هنا الإيراد وعمولة المنصة وصافي اللي بتستلمه، كل رقم بمصدره.
           </p>
           <a className="btn btn-primary btn-sm" href="/app/teacher/courses" style={{ marginTop: 10 }}>روح لكورساتي</a>
         </div>
@@ -50,7 +50,7 @@ export default async function TeacherFinance() {
           </p>
           <p className="xs muted" style={{ margin: 0 }}>
             {platformHoldsMoney
-              ? <>الطالب بيدفع للمنصة في الوضع الحالي، فالمنصة ماسكة <Price cents={f.revenue} /> من مبيعاتك، والمستحق بيتخصم منها — الصافي اللي تستلمه أو عليه: <Price cents={afterOffset} />.</>
+              ? <>الطالب بيدفع للمنصة في الوضع الحالي، فالمنصة ماسكة <Price cents={f.revenue} /> من مبيعاتك، والمستحق بيتخصم منها، الصافي اللي تستلمه أو عليه: <Price cents={afterOffset} />.</>
               : <>الطالب بيدفع لك مباشرة، فلوسك معاك.</>}
           </p>
         </div>
@@ -82,7 +82,7 @@ export default async function TeacherFinance() {
             ))}
           </div>
         )}
-        {f.pendingCount > 0 ? <p className="xs muted" style={{ marginTop: 8 }}>{ar(f.pendingCount)} طلب لسه مش متأكد بمبلغ <Price cents={f.pendingAmount} /> — مش داخل في الأرباح.</p> : null}
+        {f.pendingCount > 0 ? <p className="xs muted" style={{ marginTop: 8 }}>{ar(f.pendingCount)} طلب لسه مش متأكد بمبلغ <Price cents={f.pendingAmount} />، مش داخل في الأرباح.</p> : null}
       </div>
       </>
       )}

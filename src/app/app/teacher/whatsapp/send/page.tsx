@@ -20,7 +20,7 @@ export default async function Page() {
     <div className="page">
       <header className="page-head">
         <h1>حملة واتساب</h1>
-        <p className="small muted">تختار الطلاب، تكتب الرسالة مرة، وتفتح واتساب لكل واحد بضغطة — والقائمة بتحفظ مين اتبعت له.</p>
+        <p className="small muted">تختار الطلاب، تكتب الرسالة مرة، وتفتح واتساب لكل واحد بضغطة، والقائمة بتحفظ مين اتبعت له.</p>
       </header>
       <WaCampaign kind={kind} courses={courses} lectures={lectures} presets={listPresets(user.id)} />
     </div>

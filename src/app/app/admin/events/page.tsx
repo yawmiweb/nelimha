@@ -46,7 +46,7 @@ export default async function AdminEvents({ searchParams }: { searchParams: Prom
 
   return (
     <div className="page">
-      <PageHead title="أحداث التقويم العام" sub="أي حدث تسجله هنا بينزل في تقويم كل المستخدمين — إجازات وامتحانات وأيام تعطيل" />
+      <PageHead title="أحداث التقويم العام" sub="أي حدث تسجله هنا بينزل في تقويم كل المستخدمين، إجازات وامتحانات وأيام تعطيل" />
       {sp.saved ? <div style={{ marginBottom: 12 }}><div className="alert alert-success">تم الحفظ.</div></div> : null}
       {sp.error ? <div style={{ marginBottom: 12 }}><div className="alert alert-danger">{sp.error}</div></div> : null}
 

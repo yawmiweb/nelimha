@@ -4,7 +4,7 @@ import { fmtRelative, ar } from "@/lib/format";
 import { MessageSquare } from "lucide-react";
 
 /**
- * صندوق محادثات الدعم — نفس الشكل عند المدرس وعند فريق نِلِمّها:
+ * صندوق محادثات الدعم، نفس الشكل عند المدرس وعند فريق نِلِمّها:
  * مين فاتح المحادثة، آخر رسالة، كام رسالة مش مقروءة، والمحادثة مفتوحة ولا مقفولة.
  */
 export function SupportInbox({

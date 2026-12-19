@@ -17,8 +17,7 @@ const QUALITY_LABEL: Record<string, string> = {
 
 /**
  * مشغّل نِلِمّها: واجهة واحدة فوق أي مصدر (يوتيوب رسمي بـIFrame API / ملف عندنا).
- * كل التحكم بتاعنا — الشريط والنقط، الأزرار، الاختفاء، الدبل كليك، الكيبورد —
- * والمصدر بيتغيّر من المحوّل من غير ما الواجهة تعرف.
+ * كل التحكم بتاعنا، الشريط والنقط، الأزرار، الاختفاء، الدبل كليك، الكيبورد، * والمصدر بيتغيّر من المحوّل من غير ما الواجهة تعرف.
  */
 export function PlatformPlayer({
   source, poster, title = "", startAt = 0, chapters = [], courseId, nodeId, durationHint = 0,
@@ -268,7 +267,7 @@ export function PlatformPlayer({
                 className="pp-dot"
                 style={{ insetInlineStart: `${totalDur ? (c.startSec / totalDur) * 100 : 0}%` }}
                 title={`${c.title} · ${fmt(c.startSec)}`}
-                aria-label={`${c.title} — ${fmt(c.startSec)}`}
+                aria-label={`${c.title}, ${fmt(c.startSec)}`}
                 onClick={(e) => { e.stopPropagation(); seekTo(c.startSec); }}
               />
             ))}

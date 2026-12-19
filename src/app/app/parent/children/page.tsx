@@ -7,7 +7,7 @@ import { enrolledCourses, sharesProgress } from "@/lib/student";
 import { countN, plainGrade } from "@/lib/format";
 import { Users } from "lucide-react";
 
-/** قايمة الأبناء — الصفحة اللي كانت بتفتح 404 قبل كده. */
+/** قايمة الأبناء، الصفحة اللي كانت بتفتح 404 قبل كده. */
 export default async function ParentChildrenPage() {
   const user = await requireRoles(["parent"], "/app/parent/children");
   const { granted } = childrenOf(user.id);

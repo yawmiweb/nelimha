@@ -155,7 +155,7 @@ export function statsForOwner(ownerId: string) {
   return { sent, failed, templates, automations };
 }
 
-/** بيانات رقم المدرس: الـID والتوكن بعد فك التشفير — للاستخدام على السيرفر بس. */
+/** بيانات رقم المدرس: الـID والتوكن بعد فك التشفير، للاستخدام على السيرفر بس. */
 export function connectionCredentials(ownerId: string): { phoneNumberId: string; token: string } | null {
   const row = get<any>(`SELECT phone_number_id, access_token_enc FROM wa_connections WHERE owner_user_id = ?`, ownerId);
   if (!row?.phone_number_id || !row?.access_token_enc) return null;
@@ -166,7 +166,7 @@ export function connectionCredentials(ownerId: string): { phoneNumberId: string;
   }
 }
 
-/** آخر 4 حروف بس للعرض — التوكن نفسه مبيتعرضش بعد الحفظ. */
+/** آخر 4 حروف بس للعرض، التوكن نفسه مبيتعرضش بعد الحفظ. */
 export function connectionTokenTail(ownerId: string) {
   return get<{ access_token_last4: string | null }>(
     `SELECT access_token_last4 FROM wa_connections WHERE owner_user_id = ?`, ownerId
@@ -192,7 +192,7 @@ export function clearConnectionCredentials(ownerId: string) {
         WHERE owner_user_id = ?`, ownerId);
 }
 
-/** اختبار الاتصال بميتا قبل الحفظ — بيرجّع اسم الرقم لو شغال. */
+/** اختبار الاتصال بميتا قبل الحفظ، بيرجّع اسم الرقم لو شغال. */
 export async function testConnection(phoneNumberId: string, token: string): Promise<{ ok: boolean; name?: string; error?: string }> {
   if (!phoneNumberId || !token) return { ok: false, error: "اكتب رقم الهاتف والتوكن الأول." };
   try {

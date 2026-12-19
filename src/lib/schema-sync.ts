@@ -1,5 +1,5 @@
 /**
- * تحديث المخطط والترحيل — بيتشغّل **بأمر المالك** من سكريبت منفصل، مش من التطبيق.
+ * تحديث المخطط والترحيل، بيتشغّل **بأمر المالك** من سكريبت منفصل، مش من التطبيق.
  * مسار الإقلاع مابيعدّلش الداتابيز؛ بيتأكد بس إن كل حاجة موجودة.
  */
 import fs from "node:fs";
@@ -46,7 +46,7 @@ function addColumn(table: string, column: string, type: string) {
   try {
     const cols = all<any>(`SELECT name FROM pragma_table_info(?)`, table).map((r: any) => String(r.name));
     if (cols.includes(column)) return; // موجود بالفعل
-    // DDL بيتنفّذ أمر واحد مباشر — الـpipeline بيفشل بصمت على ALTER.
+    // DDL بيتنفّذ أمر واحد مباشر، الـpipeline بيفشل بصمت على ALTER.
     runSql(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
   } catch { /* بيتحقق في الآخر */ }
 }
@@ -67,7 +67,7 @@ function verifyColumns() {
 }
 
 function ensureColumns() {
-  // جداول اشتراك التخزين — أمر واحد لكل جدول (الـpipeline بيبلع فشل الـDDL)
+  // جداول اشتراك التخزين، أمر واحد لكل جدول (الـpipeline بيبلع فشل الـDDL)
   try { runSql(`CREATE TABLE IF NOT EXISTS teacher_storage (
     id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, plan_id TEXT,
     starts_at TEXT NOT NULL, ends_at TEXT, status TEXT NOT NULL DEFAULT 'active',
@@ -105,7 +105,7 @@ function ensureColumns() {
       price_cents INTEGER, status TEXT NOT NULL DEFAULT 'ok', error TEXT, excerpt TEXT,
       diff_cents INTEGER NOT NULL DEFAULT 0, period_key TEXT)`); } catch {}
   try { runSql(`CREATE INDEX IF NOT EXISTS idx_ppchecks_key ON provider_price_checks(provider_key, read_at)`); } catch {}
-  // السعر المقروء بيتسجل بقيمته وعملته ووحدته زي ما هي في الصفحة — من غير تحويل صامت.
+  // السعر المقروء بيتسجل بقيمته وعملته ووحدته زي ما هي في الصفحة، من غير تحويل صامت.
   addColumn("provider_price_checks", "price_value", "TEXT");
   addColumn("provider_price_checks", "currency", "TEXT");
   addColumn("provider_price_checks", "unit_text", "TEXT");
@@ -125,21 +125,21 @@ function ensureColumns() {
       id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, kind TEXT NOT NULL,
       period_key TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE (teacher_user_id, kind, period_key))`); } catch {}
 
-  // اشتراك التخزين: خصائص الخطة (مساحة، مدة، أولوية ظهور في البحث، اسم، رسائل واتساب) — كلها من لوحة الإدارة
+  // اشتراك التخزين: خصائص الخطة (مساحة، مدة، أولوية ظهور في البحث، اسم، رسائل واتساب)، كلها من لوحة الإدارة
   addColumn("plans", "storage_gb", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "months", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "domain_included", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "name_included", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "whatsapp_messages", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "plan_kind", "TEXT NOT NULL DEFAULT 'storage'");
-  // تسعير الخطة: تكلفة (اللي بنشتريه بيه) + هامش ربح — سعر البيع بيتحسب منهم
+  // تسعير الخطة: تكلفة (اللي بنشتريه بيه) + هامش ربح، سعر البيع بيتحسب منهم
   addColumn("plans", "cost_cents", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "margin_cents", "INTEGER NOT NULL DEFAULT 0");
   // نوع الخطة: تشغيل (مساحة+مدة) أو ميزة إضافية، وأيقونة ولون من قايمة جاهزة
   addColumn("plans", "feature_key", "TEXT");
   addColumn("plans", "icon_key", "TEXT");
   addColumn("plans", "color_key", "TEXT");
-  // بيانات رقم واتساب الخاص بكل مدرس — التوكن مشفّر ومش بيتعرض بعد الحفظ.
+  // بيانات رقم واتساب الخاص بكل مدرس، التوكن مشفّر ومش بيتعرض بعد الحفظ.
   addColumn("wa_connections", "phone_number_id", "TEXT");
   addColumn("wa_connections", "access_token_enc", "TEXT");
   addColumn("wa_connections", "access_token_last4", "TEXT");
@@ -202,9 +202,9 @@ function ensureColumns() {
   addColumn("money_settings", "payout_day", "INTEGER");
   addColumn("lecture_nodes", "unlocks_next", "INTEGER NOT NULL DEFAULT 1");
   addColumn("lectures", "open_all", "INTEGER NOT NULL DEFAULT 0");
-  // آخر مرة اتعدّلت فيها إعدادات نسخة التقييم — بيظهر للمدرس كحالة حفظ.
+  // آخر مرة اتعدّلت فيها إعدادات نسخة التقييم، بيظهر للمدرس كحالة حفظ.
   addColumn("assessment_versions", "settings_saved_at", "TEXT");
-  // آخر مرة اتعدّل فيها محتوى المحاضرة — بيظهر للمدرس كحالة حفظ.
+  // آخر مرة اتعدّل فيها محتوى المحاضرة، بيظهر للمدرس كحالة حفظ.
   addColumn("lectures", "updated_at", "TEXT");
   addColumn("verification_requests", "document_asset_id", "TEXT");
   // مسار الملف في التخزين الدائم (B2). NULL للملفات القديمة اللي كانت على القرص بس.
@@ -269,7 +269,7 @@ function ensureColumns() {
   try { pipeline([{ sql: "CREATE TABLE IF NOT EXISTS media_blobs (asset_id TEXT PRIMARY KEY, data BLOB NOT NULL)", params: [] }]); } catch {}
   // اسم الدخول (يوزر) لحسابات الفريق والإدارة: المدرس بيدّي العضو يوزر بدل رقم موبايل.
   addColumn("users", "username", "TEXT");
-  // وقت الموافقة على الشروط عند التسجيل — بيتحفظ مع الحساب.
+  // وقت الموافقة على الشروط عند التسجيل، بيتحفظ مع الحساب.
   addColumn("users", "terms_accepted_at", "TEXT");
   try { runSql(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username ON users(username)`); } catch {}
   // حسابات الإدارة الفرعية وتخصصاتها.
@@ -375,7 +375,7 @@ function ensureColumns() {
   ]) { try { pipeline([{ sql, params: [] }]); } catch {} }
 }
 
-/** شيل «أكاديمية النخبة» من النصوص — بند لمرة واحدة، بعدّاد قبل/بعد ومراجعة نصوص. */
+/** شيل «أكاديمية النخبة» من النصوص، بند لمرة واحدة، بعدّاد قبل/بعد ومراجعة نصوص. */
 export function stripAcademyRefs() {
   const targets: [string, string[]][] = [
     ["courses", ["title", "description"]],

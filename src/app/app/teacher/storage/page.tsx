@@ -51,14 +51,14 @@ export default async function TeacherStoragePage({ searchParams }: { searchParam
     `SELECT id, name_ar, price_cents, storage_gb, months, whatsapp_messages, units_included, validity_days, plan_kind, feature_key
        FROM plans WHERE plan_kind = 'storage' AND is_active = 1 ORDER BY position, price_cents`
   );
-  // خدمة الرسايل بقت مستويات، مش باقات عدد رسايل — الباقات القديمة اتشالت من الصفحة.
+  // خدمة الرسايل بقت مستويات، مش باقات عدد رسايل، الباقات القديمة اتشالت من الصفحة.
   const levels = levelsForSale();
   const mine = teacherService(user.id);
   const myActive = mine && mine.status === "active" ? mine : null;
 
   return (
     <div className="page">
-      <PageHead title="المساحة والرسائل" sub="مساحة إضافية وخدمة رسايل — الطلب بيتراجع من إدارة المنصة قبل التفعيل." />
+      <PageHead title="المساحة والرسائل" sub="مساحة إضافية وخدمة رسايل، الطلب بيتراجع من إدارة المنصة قبل التفعيل." />
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">طلبك اتبعت، وهيظهر هنا أول ما الإدارة تعتمده.</Alert></div> : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="warn">{sp.error}</Alert></div> : null}
       <div className="planx-banner">كل طلب بيتراجع من إدارة المنصة وبيتفعّل خلال 24 ساعة بعد الموافقة. مساحة التخزين بتتضاف على حسابك الحالي، وخدمة الرسايل شغالة طول مدة الاشتراك.</div>

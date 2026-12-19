@@ -20,7 +20,7 @@ export default async function Home() {
           <div className="hero-copy">
             <h1 className="display-title">{displayKashida("مذاكرة الثانوية، مرتّبة في مكان واحد")}</h1>
             <p className="hero-lead">
-              {justify("محاضرات وملازم وواجبات وامتحانات في شجرة واحدة، بتفتح بالترتيب — للثانوية العامة والأزهر والبكالوريا.")}
+              {justify("محاضرات وملازم وواجبات وامتحانات في شجرة واحدة بتفتح بالترتيب، للثانوية العامة والأزهر والبكالوريا.")}
             </p>
             <form className="hero-search" action="/courses" role="search">
               <Search size={17} className="hero-search-icon" aria-hidden />
@@ -90,7 +90,7 @@ export default async function Home() {
                 <span className="benefit-tag">{kashida("قريبًا")}</span>
                 <div className="feature-icon"><Ticket size={19} /></div>
                 <h4>{displayTitle("كتب المدرس وأدواتك توصل للبيت")}</h4>
-                <p className="small muted">{justify("كتب ومذكرات المدرس، وأكواد الكتب، والأدوات المدرسية — توصلك لحد باب البيت.")}</p>
+                <p className="small muted">{justify("كتب ومذكرات المدرس، وأكواد الكتب، والأدوات المدرسية توصلك لحد باب البيت.")}</p>
               </article>
               <article className="benefit">
                 <div className="feature-icon"><Wallet size={19} /></div>
@@ -154,7 +154,7 @@ export default async function Home() {
       <section className="section is-strip">
         <div className="container">
           <ul className="plain-list">
-            <li><GraduationCap size={17} /><span><b>{kashida("الإدارة بتراجع وبتقرر")}</b> — {justify("كل طلب بيتفتح بملفه كامل قبل القرار، والقرار متسجّل بمين وامتى.")}</span></li>
+            <li><GraduationCap size={17} /><span><b>{kashida("الإدارة بتراجع وبتقرر")}</b>، {justify("كل طلب بيتفتح بملفه كامل قبل القرار، والقرار متسجّل بمين وامتى.")}</span></li>
           </ul>
         </div>
       </section>
@@ -179,7 +179,7 @@ export default async function Home() {
           <div className="cta-band">
             <div>
               <h2>{kashida("جرّبها بحساب تجريبي")}</h2>
-              <p className="small">{justify("حسابات جاهزة لكل دور — تشوف المنصة من جوه في دقيقة.")}</p>
+              <p className="small">{justify("حسابات جاهزة لكل دور، تشوف المنصة من جوه في دقيقة.")}</p>
             </div>
             <div className="row gap-8 wrap">
               <Link href="/login" className="btn btn-primary btn-lg">{kashida("ادخل بحساب تجريبي")}</Link>

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 
-/** بيسجل شل الأوفلاين — في الإنتاج بس، ولو المتصفح بيدعم service worker. */
+/** بيسجل شل الأوفلاين، في الإنتاج بس، ولو المتصفح بيدعم service worker. */
 export function PwaRegister() {
   useEffect(() => {
     if (process.env.NODE_ENV !== "production") return;

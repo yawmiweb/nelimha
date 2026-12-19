@@ -3,7 +3,7 @@
  *
  * القواعد المتّفق عليها:
  * 1) كل اشتراك ميزة رسائل بيمنح دفعة رصيد (units_included) بصلاحية (validity_days).
- * 2) عند التجديد الباقي من الدفعة القديمة **بيتصفّر** — مش بيترحّل — والدفعة الجديدة بتبدأ كاملة.
+ * 2) عند التجديد الباقي من الدفعة القديمة **بيتصفّر**، مش بيترحّل، والدفعة الجديدة بتبدأ كاملة.
  * 3) بعد انتهاء الصلاحية أو استهلاك الرصيد، الإرسال بيتقفل برسالة عربية واضحة.
  * 4) كل تصفير أو إقفال بيتسجل (audit) عشان يبقى واضح حصل امتى وليه.
  */
@@ -43,7 +43,7 @@ export function creditsSummary(teacherUserId: string, channel: Channel) {
   };
 }
 
-/** منح دفعة رصيد جديدة — وتصفير الباقي من الدفعات القديمة. */
+/** منح دفعة رصيد جديدة، وتصفير الباقي من الدفعات القديمة. */
 export function grantCredits(opts: {
   teacherUserId: string; planId?: string | null; channel: Channel; units: number;
   validityDays: number; note?: string;
@@ -55,7 +55,7 @@ export function grantCredits(opts: {
   for (const row of old) {
     const leftover = Math.max(0, Number(row.units_total ?? 0) - Number(row.units_used ?? 0));
     run(`UPDATE message_credits SET status = 'replaced', closed_reason = ? WHERE id = ?`,
-      `اتصفّر عند التجديد — كان فاضل ${leftover}`, row.id);
+      `اتصفّر عند التجديد، كان فاضل ${leftover}`, row.id);
   }
   const newId = id("mcr");
   run(`INSERT INTO message_credits (id, teacher_user_id, plan_id, channel, units_total, units_used, starts_at, expires_at, status, created_at)

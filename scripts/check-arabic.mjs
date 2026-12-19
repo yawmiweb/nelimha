@@ -21,6 +21,16 @@ const ONE_SINGULAR = /(?<![\w$])1\s+(?:طلب|رسالة|كورس|اشتراك|�
 //    اللابل بيمر من agree() عشان المثنى والجمع يظبطوا مع العدد: «تذكرتان»، «تذاكر».
 // 6) أي صيغة عدّ لازم معاها unitOne: الواحد بييجي «طلب واحد» مش «1 طلب».
 //    count() بيرجّع unitOne لو موجود، فمن غيرها بيرجع رقم ملزوق باسم مفرد.
+// 10) ممنوع الشرطة الطويلة «—» أو «–» في أي نص: الجملة بتفصل بفاصلة «،» أو نقطة.
+//    الاستثناء الوحيد: شرطة لوحدها كقيمة فاضية في خانة ("—" أو >—<).
+const BAD_DASH = /[—–]/;
+function badDash(line) {
+  const stripped = line
+    .replace(/"[—–]"/g, '""').replace(/'[—–]'/g, "''").replace(/`[—–]`/g, "``")
+    .replace(/>\s*[—–]\s*</g, "><");
+  return BAD_DASH.test(stripped);
+}
+
 const COUNT_LINE = /count\([^;]*\bone:\s*"/;
 const UNIT_ONE = /unitOne:\s*"/;
 // 7) ممنوع رقم من متغير ملزوق باسم مفرد عربي جوه JSX: «{n} طالب»، «{n}</b> امتحان».
@@ -46,6 +56,8 @@ function walk(dir, out = []) {
 }
 
 const ALLOW = new Set(["lib/format.ts"]); // latinDigits: خريطة التحويل نفسها
+// الشرطة مسموحة هنا لأنها جزء من regex/تنظيف بيانات، مش نص واجهة.
+const DASH_ALLOW = new Set(["lib/nodeTitle.ts", "lib/schema-sync.ts"]);
 const problems = [];
 for (const file of walk(ROOT)) {
   const rel = file.slice(ROOT.length + 1);
@@ -60,6 +72,7 @@ for (const file of walk(ROOT)) {
     if (!ALLOW.has(rel) && !/plainGrade|shortGrade|gradeBadge/.test(line) && RAW_GRADE_JSX.test(line)) problems.push(`${rel}:${i + 1} اسم صف خام: استخدم plainGrade()`);
     if (!ALLOW.has(rel) && /\b(grades|gradeList|gradeOptions|gradeRows)\b/.test(line) && !/plainGrade|shortGrade|gradeBadge/.test(line) && GRADE_OPTION.test(line)) problems.push(`${rel}:${i + 1} اسم صف خام في قائمة: استخدم plainGrade()`);
     if (!ALLOW.has(rel) && SHORT_GRADE.test(line)) problems.push(`${rel}:${i + 1} بادج صف بشكل تاني: استخدم gradeBadge()`);
+    if (!ALLOW.has(rel) && !DASH_ALLOW.has(rel) && badDash(line)) problems.push(`${rel}:${i + 1} شرطة طويلة في النص: استخدم «،» أو نقطة`);
     if (COUNT_LINE.test(line) && !UNIT_ONE.test(line)) problems.push(`${rel}:${i + 1} عدّ من غير صيغة الواحد (unitOne): «1 طلب» مش «طلب واحد»`);
   });
 }
@@ -104,6 +117,18 @@ const CASES9 = [
 for (const [sample, shouldMatch, name] of CASES9) {
   if (SHORT_GRADE.test(sample) !== shouldMatch) {
     console.error(`اختبار الحارس فشل (9): ${name} — ${sample}`);
+    process.exit(1);
+  }
+}
+const CASES10 = [
+  ['<span>مسودة — مش ظاهر للطلاب</span>', true, "شرطة في نص"],
+  ['<td>{x ?? "—"}</td>', false, "قيمة فاضية"],
+  ['<option value="">—</option>', false, "خيار فاضي"],
+  ['<span>مسودة، مش ظاهر للطلاب</span>', false, "فاصلة عربية"],
+];
+for (const [sample, shouldMatch, name] of CASES10) {
+  if (badDash(sample) !== shouldMatch) {
+    console.error(`اختبار الحارس فشل (10): ${name} — ${sample}`);
     process.exit(1);
   }
 }

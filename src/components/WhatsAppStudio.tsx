@@ -45,7 +45,7 @@ export function WhatsAppStudio({
   queue: StudioQueueItem[];
   queueInfo: { total: number; whatsapp: number; inapp: number; quiet: boolean; killed: boolean };
 }) {
-  const [body, setBody] = useState("أهلًا {{student_name}}\nفاضل لك {{behind_lectures}} في {{course_name}}. تحب نرتبها مع بعض؟\n— {{teacher_name}}");
+  const [body, setBody] = useState("أهلًا {{student_name}}\nفاضل لك {{behind_lectures}} في {{course_name}}. تحب نرتبها مع بعض؟\n، {{teacher_name}}");
   const [title, setTitle] = useState("تنبيه متابعة");
   const [studentId, setStudentId] = useState(students[0]?.id ?? "");
   const preview = useMemo(() => renderMessage(body, SAMPLE), [body]);
@@ -117,7 +117,7 @@ export function WhatsAppStudio({
                   <span className="strong small">{q.studentName} · {q.templateTitle}</span>
                   <span className="xs muted">{q.body.slice(0, 90)}</span>
                   <span className="xs muted">
-                    {q.channel === "whatsapp" ? "واتساب" : `إشعار جوه التطبيق${q.reason ? ` — ${q.reason}` : ""}`}
+                    {q.channel === "whatsapp" ? "واتساب" : `إشعار جوه التطبيق${q.reason ? `، ${q.reason}` : ""}`}
                     {q.paced ? " · مستنية الصبح" : ""}
                   </span>
                 </span>
@@ -173,7 +173,7 @@ export function WhatsAppStudio({
                 </StyledSelect>
               </label>
               {risky ? (
-                <p className="wa-warn">الرسالة فيها كود أو باسورد. الأكواد ممنوعة تتبعت في رسالة حرة — بتوصل من شاشة الدخول بس.</p>
+                <p className="wa-warn">الرسالة فيها كود أو باسورد. الأكواد ممنوعة تتبعت في رسالة حرة، بتوصل من شاشة الدخول بس.</p>
               ) : null}
               {risky ? <button type="button" className="btn btn-primary btn-sm" disabled>حفظ الرسالة</button> : <SubmitButton className="btn btn-primary btn-sm">حفظ الرسالة</SubmitButton>}
             </form>
@@ -294,7 +294,7 @@ export function WhatsAppStudio({
             {automations.map((a) => (
               <div key={a.id} className={`wa-row ${a.is_on ? "" : "is-off"}`}>
                 <span className="wa-row-text">
-                  <span className="strong small">{TRIGGER_LABEL[a.trigger_key] ?? a.trigger_key}{a.timing ? ` — ${a.timing}` : ""}</span>
+                  <span className="strong small">{TRIGGER_LABEL[a.trigger_key] ?? a.trigger_key}{a.timing ? `, ${a.timing}` : ""}</span>
                   <span className="xs muted">
                     {templates.find((t) => t.id === a.message_id)?.title ?? "رسالة محذوفة"} · {RECIPIENT_LABEL[a.recipient] ?? a.recipient}
                   </span>

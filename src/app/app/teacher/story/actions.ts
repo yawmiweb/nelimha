@@ -11,7 +11,7 @@ const BACK = "/app/teacher/story";
 const back = (msg?: string, ok?: string) =>
   redirect(msg ? `${BACK}?error=${encodeURIComponent(msg)}` : `${BACK}?saved=${encodeURIComponent(ok ?? "1")}`);
 
-/** حد الستوري اليومي من الباقة — الرقم من الداتابيز، مش من الكود. */
+/** حد الستوري اليومي من الباقة، الرقم من الداتابيز، مش من الكود. */
 function dailyLimit(teacherId: string): number {
   const { plan } = teacherPlan(teacherId);
   return Number((plan as any)?.story_per_day ?? 0);
@@ -29,8 +29,8 @@ function todayCount(teacherId: string): number {
 export async function publishStoryAction(formData: FormData) {
   const user = await requireTeacherArea(BACK, ["teacher", "teacher_team"]);
   const body = String(formData.get("body") ?? "").trim();
-  if (body.length < 3) back("اكتب نص الستوري — 3 حروف على الأقل.");
-  if (body.length > 300) back("نص الستوري طويل — 300 حرف كحد أقصى.");
+  if (body.length < 3) back("اكتب نص الستوري، 3 حروف على الأقل.");
+  if (body.length > 300) back("نص الستوري طويل، 300 حرف كحد أقصى.");
   const limit = dailyLimit(user.id);
   if (limit <= 0) back("الستوري مش متاح في خطتك الحالية. شوف صفحة الخطط.");
   if (todayCount(user.id) >= limit) back(`وصلت لحد الستوري اليومي في خطتك (${limit}). جرّب بكرة.`);
@@ -51,7 +51,7 @@ export async function publishStoryAction(formData: FormData) {
   back(undefined, "published");
 }
 
-/** حذف ستوري — بيختفي فورًا من عند الطلاب. */
+/** حذف ستوري، بيختفي فورًا من عند الطلاب. */
 export async function deleteStoryAction(formData: FormData) {
   const user = await requireTeacherArea(BACK, ["teacher", "teacher_team"]);
   const storyId = String(formData.get("storyId") ?? "");

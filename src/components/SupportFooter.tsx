@@ -1,7 +1,7 @@
 import { footerParts, type SupportContact } from "@/lib/send-channel";
 
 /**
- * سطر دعم المدرس — بيتعرض مرة واحدة تحت قايمة المستلمين.
+ * سطر دعم المدرس، بيتعرض مرة واحدة تحت قايمة المستلمين.
  * الرقم والهاندل معزولين باتجاه LTR عشان مايقلبوش جوه نص عربي.
  */
 export function SupportFooter({ contact, className = "" }: { contact: SupportContact; className?: string }) {
@@ -13,7 +13,7 @@ export function SupportFooter({ contact, className = "" }: { contact: SupportCon
       {wa ? <> على واتساب <span {...cell}>{wa}</span></> : null}
       {wa && tg ? " أو تليجرام " : null}
       {tg ? <>على تليجرام <span {...cell}>{tg}</span></> : null}
-      {!wa && !tg ? " — كلّم دعم المنصة" : null}
+      {!wa && !tg ? " أو كلّم دعم المنصة" : null}
     </p>
   );
 }

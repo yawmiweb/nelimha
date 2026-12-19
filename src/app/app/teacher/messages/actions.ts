@@ -27,7 +27,7 @@ export async function openWhatsAppAction(formData: FormData) {
   redirect(outgoingUrl(phone, finalBody));
 }
 
-/** تسجيل رسالة خرجت فعلًا لطالب واحد — الرصيد بينقص واحد لكل رسالة. */
+/** تسجيل رسالة خرجت فعلًا لطالب واحد، الرصيد بينقص واحد لكل رسالة. */
 export async function markMessageSentAction(formData: FormData) {
   const user = await requireTeacherArea("/app/teacher/messages", ["teacher", "teacher_team"]);
   const studentId = String(formData.get("studentId") ?? "");
@@ -49,7 +49,7 @@ export async function markMessageSentAction(formData: FormData) {
   redirect(`/app/teacher/messages?${back.toString()}`);
 }
 
-/** حفظ رسايل مجدولة — بتظهر في الصفحة جاهزة أول ما ميعادها يجي. */
+/** حفظ رسايل مجدولة، بتظهر في الصفحة جاهزة أول ما ميعادها يجي. */
 export async function scheduleMessagesAction(formData: FormData) {
   const user = await requireTeacherArea("/app/teacher/messages", ["teacher", "teacher_team"]);
   const audience = String(formData.get("audience") ?? "");
@@ -99,7 +99,7 @@ export async function testWhatsAppNumberAction(formData: FormData) {
   const phoneNumberId = String(formData.get("phoneNumberId") ?? "").trim();
   const token = String(formData.get("accessToken") ?? "").trim();
   const test = await testConnection(phoneNumberId, token);
-  const msg = test.ok ? `الاتصال شغال${test.name ? ` — ${test.name}` : ""}.` : test.error ?? "الاتصال فشل.";
+  const msg = test.ok ? `الاتصال شغال${test.name ? `، ${test.name}` : ""}.` : test.error ?? "الاتصال فشل.";
   redirect(`/app/teacher/messages?tab=number&${test.ok ? "tested=1" : "error=" + encodeURIComponent(msg)}`);
 }
 
@@ -110,7 +110,7 @@ export async function clearWhatsAppNumberAction() {
   redirect("/app/teacher/messages?tab=number");
 }
 
-/** إنشاء مجموعة طلاب — مستوى الاحتراف فقط. */
+/** إنشاء مجموعة طلاب، مستوى الاحتراف فقط. */
 export async function createGroupAction(formData: FormData) {
   const user = await requireTeacherArea("/app/teacher/messages", ["teacher", "teacher_team"]);
   if (!canUse(user.id, "groups")) {

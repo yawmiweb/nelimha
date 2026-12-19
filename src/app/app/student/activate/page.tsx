@@ -23,7 +23,7 @@ export default async function ActivatePage({ searchParams }: {
   return (
     <div className="page stack gap-16" style={{ maxWidth: 720 }}>
       <PageHead title="فعّل كود السنتر" sub="اكتب الكود اللي واخده من المدرس، والكورس هيتضاف لحسابك على طول." />
-      {sp.done ? <Alert tone="success">تم التفعيل — اتضاف لك كورس «{sp.done}».</Alert> : null}
+      {sp.done ? <Alert tone="success">تم التفعيل، اتضاف لك كورس «{sp.done}».</Alert> : null}
       {sp.error ? <Alert tone="danger">{sp.error}</Alert> : null}
 
       <section className="card card-pad">

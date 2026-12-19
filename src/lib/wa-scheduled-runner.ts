@@ -7,7 +7,7 @@
  * الإرسال الفعلي على مرحلتين:
  * - مدرس رابط رقمه على ميتا: الرسالة بتتبعت من السيرفر عن طريق نفس دالة الإرسال.
  * - مدرس من غير رقم مربوط: مفيش أي طريقة تانية تبعت باسمه، فالسطر بيفضل مستني
- *   وبيوصل للمدرس إشعار مرة واحدة إن رسالته جاهزة للإرسال — مفيش وعد كاذب.
+ *   وبيوصل للمدرس إشعار مرة واحدة إن رسالته جاهزة للإرسال، مفيش وعد كاذب.
  */
 import { all, get, nowIso, run } from "./db";
 import { notify } from "./system";
@@ -19,7 +19,7 @@ import { formatTime } from "./format";
 
 export type ScheduledRunResult = { due: number; sent: number; waiting: number; failed: number; skipped: number; claimed_lost?: number };
 
-/** مفتاح حجز السطر: تينكين متزامنين على نفس الصف — واحد بس بيكسب. */
+/** مفتاح حجز السطر: تينكين متزامنين على نفس الصف، واحد بس بيكسب. */
 const CLAIM_TIMEOUT_MS = 10 * 60 * 1000;
 
 type Sender = typeof deliverMessage;
@@ -46,7 +46,7 @@ export async function runScheduledMessages(nowMs = Date.now(), sender: Sender = 
     return out;
   }
   if (!rows.length) return out;
-  // مفتاح الإيقاف العام بيوقف كل حاجة — الرسايل تفضل مستنية، مفيش إرسال ولا إشعار.
+  // مفتاح الإيقاف العام بيوقف كل حاجة، الرسايل تفضل مستنية، مفيش إرسال ولا إشعار.
   if (killSwitchOn()) { out.skipped = rows.length; return out; }
 
   for (const row of rows) {
@@ -77,7 +77,7 @@ export async function runScheduledMessages(nowMs = Date.now(), sender: Sender = 
       out.waiting++;
       continue;
     }
-    // رصيد الرسايل: نفس شرط الإرسال اليدوي — مفيش رصيد شغال = مفيش إرسال، والسطر يفضل مستني.
+    // رصيد الرسايل: نفس شرط الإرسال اليدوي، مفيش رصيد شغال = مفيش إرسال، والسطر يفضل مستني.
     const gate = canSend(teacherId, "whatsapp");
     if (!gate.ok) {
       run(`UPDATE wa_scheduled SET status = 'pending', claimed_at = NULL WHERE id = ?`, row.id);
@@ -105,7 +105,7 @@ export async function runScheduledMessages(nowMs = Date.now(), sender: Sender = 
       if (already) { out.skipped++; continue; }
       const body = renderFor(String(row.body), r.name ?? "طالبك", r.courseTitle ?? "", support);
       const res = await sender(r.phone, body, creds);
-      // الخصم بعد إرسال ناجح بس — والسطر اللي اتبعت خلاص مابيتخصمش تاني (شوف فحص التكرار فوق).
+      // الخصم بعد إرسال ناجح بس، والسطر اللي اتبعت خلاص مابيتخصمش تاني (شوف فحص التكرار فوق).
       if (res.ok) consumeCredit(teacherId, "whatsapp");
       addLog(teacherId, {
         studentId: r.userId, messageId: row.id, body,

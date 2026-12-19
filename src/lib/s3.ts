@@ -144,7 +144,7 @@ export function deleteFileSync(key: string): void {
   } catch { /* الحذف مش حرج: الصف هو اللي بيحدد الظهور */ }
 }
 
-/** رابط GET موقّع قصير العمر — بيستخدمه السيرفر نفسه (مش بيتسرّب للمتصفح) */
+/** رابط GET موقّع قصير العمر، بيستخدمه السيرفر نفسه (مش بيتسرّب للمتصفح) */
 export function getSignedUrl(key: string, expiresSeconds = 300): string {
   const { full, short } = amzDate();
   const scope = `${short}/${REGION}/${SERVICE}/aws4_request`;

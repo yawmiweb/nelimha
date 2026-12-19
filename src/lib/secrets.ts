@@ -1,5 +1,5 @@
 /**
- * تشفير الأسرار (توكنات المزوّدين) — AES-256-GCM بمفتاح من البيئة.
+ * تشفير الأسرار (توكنات المزوّدين)، AES-256-GCM بمفتاح من البيئة.
  *
  * القاعدة: لو SECRETS_KEY مش موجود في الإنتاج، بنرفض التشفير والتخزين خالص.
  * مفيش تخزين نص صريح ولا حل وسط، حتى لو ده وقف الميزة.
@@ -18,7 +18,7 @@ function readKey(): Buffer {
     if (buf.length !== 32) throw new Error("مفتاح التشفير لازم يكون 32 بايت بالظبط.");
     return buf;
   }
-  if (isProd()) throw new Error("مفتاح التشفير مش متظبط — تشفير الأسرار مقفول في الإنتاج.");
+  if (isProd()) throw new Error("مفتاح التشفير مش متظبط، تشفير الأسرار مقفول في الإنتاج.");
   // تطوير محلي بس: مفتاح في ملف متجاهل بالـgit
   const path = join(process.cwd(), KEY_FILE);
   if (existsSync(path)) {
@@ -30,7 +30,7 @@ function readKey(): Buffer {
   return fresh;
 }
 
-/** جاهزية التشفير — بتتستخدم في الواجهة عشان تقول للمشرف إن المفتاح ناقص. */
+/** جاهزية التشفير، بتتستخدم في الواجهة عشان تقول للمشرف إن المفتاح ناقص. */
 export function secretsReady(): boolean {
   try { readKey(); return true; } catch { return false; }
 }
@@ -44,7 +44,7 @@ export function encryptSecret(plain: string): string {
   return [iv.toString("base64"), tag.toString("base64"), enc.toString("base64")].join(".");
 }
 
-/** فك التشفير — بيرمي لو المفتاح اتغير أو البيانات اتلاعبت. */
+/** فك التشفير، بيرمي لو المفتاح اتغير أو البيانات اتلاعبت. */
 export function decryptSecret(payload: string): string {
   const [ivB64, tagB64, dataB64] = String(payload ?? "").split(".");
   if (!ivB64 || !tagB64 || !dataB64) throw new Error("السرّ المشفّر تالف.");
@@ -53,7 +53,7 @@ export function decryptSecret(payload: string): string {
   return Buffer.concat([decipher.update(Buffer.from(dataB64, "base64")), decipher.final()]).toString("utf8");
 }
 
-/** آخر 4 حروف بس — للعرض والتأكيد، من غير ما السرّ يظهر. */
+/** آخر 4 حروف بس، للعرض والتأكيد، من غير ما السرّ يظهر. */
 export function last4(value: string): string {
   const v = String(value ?? "");
   return v.length <= 4 ? "…" : v.slice(-4);

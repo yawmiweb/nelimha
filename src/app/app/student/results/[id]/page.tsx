@@ -37,7 +37,7 @@ export default async function StudentResult({ params, searchParams }: { params: 
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       {existingAppeal ? (
         <div style={{ marginBottom: 14 }}>
-          <Alert tone="info">اعتراضك: {existingAppeal.body} — الحالة: {existingAppeal.status === "open" ? "قيد المراجعة" : "تم الرد"}.</Alert>
+          <Alert tone="info">اعتراضك: {existingAppeal.body}، الحالة: {existingAppeal.status === "open" ? "قيد المراجعة" : "تم الرد"}.</Alert>
         </div>
       ) : null}
       <ResultView

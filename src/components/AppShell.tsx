@@ -5,7 +5,7 @@ import { AppFrame, NavGroup } from "./AppFrame";
 import { adminAllowedPaths, adminHomeFor, teacherAllowedPaths, teacherHomeFor } from "@/lib/team";
 import { pathAllowed } from "@/lib/specialties";
 
-/** بيصفّي القايمة على المسارات المسموحة لعضو الفريق — الباقي مش موجود أصلًا. */
+/** بيصفّي القايمة على المسارات المسموحة لعضو الفريق، الباقي مش موجود أصلًا. */
 function visibleGroups(groups: NavGroup[], allowed: string[] | null): NavGroup[] {
   if (!allowed) return groups;
   return groups
@@ -188,7 +188,7 @@ export function AppShell({ user, children, banner }: { user: SessionUser; childr
   const studentWallet = walletByRole[role]
     ? { points, walletHref: walletByRole[role], walletLabel: "المحفظة" }
     : {};
-  // الشريط العلوي كان بيعرض «المهمة الأولى» من أول عنصر في المنصة كلها — كلام مش صحيح
+  // الشريط العلوي كان بيعرض «المهمة الأولى» من أول عنصر في المنصة كلها، كلام مش صحيح
   // لكل طالب. اتشال لحد ما يبقى ليه مصدر حقيقي (آخر عنصر ناقص للطالب نفسه).
   const ticker = undefined;
   return (

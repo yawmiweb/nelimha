@@ -37,7 +37,7 @@ export function DemoLogin() {
           </form>
         ))}
       </div>
-      <p className="xs muted auth-demo-foot">حسابات تعليمية تجريبية فقط — لا بيانات أشخاص حقيقيين.</p>
+      <p className="xs muted auth-demo-foot">حسابات تعليمية تجريبية فقط، لا بيانات أشخاص حقيقيين.</p>
     </div>
   );
 }

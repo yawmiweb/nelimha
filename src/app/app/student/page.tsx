@@ -24,9 +24,9 @@ export default async function StudentHome() {
   const tasks = pendingTasks(user.id).slice(0, 4);
   const results = recentResults(user.id, 3);
   const notifications = all<any>(`SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 3`, user.id);
-  // ستوري المدرسين النشط (24 ساعة) — بيتعرض فوق الرئيسية زي الستوري المعروف.
+  // ستوري المدرسين النشط (24 ساعة)، بيتعرض فوق الرئيسية زي الستوري المعروف.
   const stories = activeStoriesForStudent(user.id);
-  // الاستكشاف: كورسات منشورة الطالب مش مشترك فيها — قسم منفصل تمامًا عن كورساته.
+  // الاستكشاف: كورسات منشورة الطالب مش مشترك فيها، قسم منفصل تمامًا عن كورساته.
   const discover = all<any>(
     `SELECT c.*, tp.display_name AS teacher_display
        FROM courses c LEFT JOIN teacher_profiles tp ON tp.user_id = c.teacher_user_id
@@ -208,7 +208,7 @@ export default async function StudentHome() {
           </div>
         </div>
         <div className="card-body stack gap-8">
-          <p className="small muted">ده حاجة برّه كورساتك — كورسات تانية تقدر تشترك فيها لو حبيت.</p>
+          <p className="small muted">ده حاجة برّه كورساتك، كورسات تانية تقدر تشترك فيها لو حبيت.</p>
           {discover.length === 0 ? (
             <Empty title="مفيش كورسات جديدة دلوقتي" hint="أول ما ينزل كورس جديد هتلاقيه هنا." icon={<Sparkles size={20} />} />
           ) : (

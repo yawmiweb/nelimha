@@ -68,7 +68,7 @@ export default async function TeacherHome() {
 
   const published = courses.filter((c) => c.status === "published").length;
   const segs = [
-    { href: "/app/teacher/students?seg=top", label: "الأوائل", hint: "متوسط عالي — من 65 وفوق", count: segCounts.top, icon: <TrendingUp size={16} /> },
+    { href: "/app/teacher/students?seg=top", label: "الأوائل", hint: "متوسط عالي، من 65 وفوق", count: segCounts.top, icon: <TrendingUp size={16} /> },
     { href: "/app/teacher/students?seg=behind", label: "متأخرون", hint: "متوسط أقل من 60", count: segCounts.behind, icon: <Clock size={16} /> },
     { href: "/app/teacher/students?seg=never", label: "لم يدخلوا", hint: "مشترك ولم يفتح أي محتوى", count: segCounts.never, icon: <UserX size={16} /> },
     { href: "/app/teacher/students?seg=unpaid", label: "غير مدفوعين", hint: "اشتراك غير مؤكد", count: segCounts.unpaid, icon: <BadgeDollarSign size={16} /> },
@@ -79,13 +79,13 @@ export default async function TeacherHome() {
       <PlatformCover variant="teacher" />
       <PageHead
         title={`أهلًا ${profile?.display_name ?? user.full_name}`}
-        sub={profile?.status === "approved" ? "حساب معتمد — يمكنك نشر الكورسات" : "حسابك غير معتمد بعد — لا يمكن نشر كورسات"}
+        sub={profile?.status === "approved" ? "حساب معتمد، يمكنك نشر الكورسات" : "حسابك غير معتمد بعد، لا يمكن نشر كورسات"}
         actions={<div className="page-tabs"><span className="ptab active">لوحة التحكم</span><Link href="/app/teacher/stats" className="ptab">الإحصائيات</Link><Link href="/app/teacher/courses" className="ptab">إدارة الكورسات</Link></div>}
       />
       {profile && profile.status !== "approved" ? (
         <div className="alert alert-warn">
           حالة الاعتماد: {profile.status === "pending" ? "قيد المراجعة" : profile.status === "needs_info" ? "يحتاج استكمال" : profile.status}
-          {profile.decision_note ? ` — ${profile.decision_note}` : ""}. تقدر تجهز الكورسات كمسودة، والنشر بعد الاعتماد.
+          {profile.decision_note ? `, ${profile.decision_note}` : ""}. تقدر تجهز الكورسات كمسودة، والنشر بعد الاعتماد.
         </div>
       ) : null}
 

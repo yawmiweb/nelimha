@@ -10,7 +10,7 @@ import { idOf } from "@/lib/account-id";
 
 const SEGS: { key: string; label: string; hint: string }[] = [
   { key: "all", label: "كل الطلاب", hint: "كل المشتركين في كورساتك" },
-  { key: "top", label: "الأوائل", hint: "متوسط عالي — من 65 وفوق" },
+  { key: "top", label: "الأوائل", hint: "متوسط عالي، من 65 وفوق" },
   { key: "behind", label: "متأخرون", hint: "سلّموا ومتوسطهم أقل من 60" },
   { key: "never", label: "لم يدخلوا", hint: "مشترك ومفتحش أي محتوى" },
   { key: "unpaid", label: "غير مدفوعين", hint: "لا يوجد اشتراك مؤكد" },
@@ -40,7 +40,7 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
   const courseFilter = myCourses.some((c) => c.id === sp.course) ? sp.course! : "all";
   const inCourse = courseFilter === "all" ? rows : rows.filter((r) => r.course_id === courseFilter);
 
-  // صف واحد لكل طالب — الأرقام كلها من نفس المصدر اللي الجدول بيعرضه.
+  // صف واحد لكل طالب، الأرقام كلها من نفس المصدر اللي الجدول بيعرضه.
   const groupedAll = (() => {
     const byStudent = new Map<string, any>();
     for (const r of inCourse) {
@@ -97,7 +97,7 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
     <div className="page">
       <PageHead
         title="طلابي"
-        sub={courseFilter === "all" ? (SEGS.find((s) => s.key === seg)?.hint ?? "الطلاب المشتركون في كورساتك فقط") : `${SEGS.find((s) => s.key === seg)?.hint ?? ""} — ${myCourses.find((c) => c.id === courseFilter)?.title ?? ""}`}
+        sub={courseFilter === "all" ? (SEGS.find((s) => s.key === seg)?.hint ?? "الطلاب المشتركون في كورساتك فقط") : `${SEGS.find((s) => s.key === seg)?.hint ?? ""}, ${myCourses.find((c) => c.id === courseFilter)?.title ?? ""}`}
       />
       <div className="filter-panel">
         {myCourses.length > 1 ? (

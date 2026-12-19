@@ -30,7 +30,7 @@ export default async function AdminTeamPage({ searchParams }: {
 
   return (
     <div className="page">
-      <PageHead title="حسابات الإدارة" sub="حسابات بصلاحيات محددة — كل حساب بيشوف صفحات تخصصه بس." />
+      <PageHead title="حسابات الإدارة" sub="حسابات بصلاحيات محددة، كل حساب بيشوف صفحات تخصصه بس." />
       {savedText ? <div style={{ marginBottom: 14 }}><Alert tone="success">{savedText}</Alert></div> : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
 
@@ -107,9 +107,9 @@ export default async function AdminTeamPage({ searchParams }: {
 
         <section className="card card-pad">
           <h3 style={{ fontSize: "1rem" }}>حساب إداري جديد</h3>
-          <p className="xs muted" style={{ marginTop: 4 }}>اسم دخول أو جيميل وكلمة سر وتخصصات — الحساب بيدخل على طول.</p>
+          <p className="xs muted" style={{ marginTop: 4 }}>اسم دخول أو جيميل وكلمة سر وتخصصات، الحساب بيدخل على طول.</p>
           <form noValidate action={createAdminAccountAction} className="form-grid-1" style={{ marginTop: 10 }}>
-            <label className="field"><span className="label">اسم الحساب</span><input className="input" name="fullName" required placeholder="مثال: سارة — متابعة" /></label>
+            <label className="field"><span className="label">اسم الحساب</span><input className="input" name="fullName" required placeholder="مثال: سارة، متابعة" /></label>
             <label className="field">
               <span className="label">يدخل بإيه؟</span>
               <select className="input" name="kind" defaultValue="username">
@@ -121,7 +121,7 @@ export default async function AdminTeamPage({ searchParams }: {
             <label className="field">
               <span className="label">كلمة السر</span>
               <input className="input" name="password" type="text" minLength={8} required placeholder="8 أحرف على الأقل" />
-              <span className="field-hint">اكتبها وابعتها للحساب — مش بتظهر تاني.</span>
+              <span className="field-hint">اكتبها وابعتها للحساب، مش بتظهر تاني.</span>
             </label>
             <fieldset className="field">
               <span className="label">التخصصات</span>

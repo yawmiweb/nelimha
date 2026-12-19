@@ -64,7 +64,7 @@ export function storyForStudent(studentId: string, storyId: string): StudentStor
   return row ?? null;
 }
 
-/** مشاهدة واحدة لكل طالب لكل ستوري — التكرار مايزوّدش العدد. */
+/** مشاهدة واحدة لكل طالب لكل ستوري، التكرار مايزوّدش العدد. */
 export function recordStoryView(storyId: string, userId: string) {
   run(`INSERT OR IGNORE INTO teacher_story_views (story_id, user_id, viewed_at) VALUES (?,?,?)`, storyId, userId, nowIso());
 }

@@ -90,7 +90,7 @@ export function courseLeaderboardRows(courseId: string, limit = 10, since?: stri
   return rows.filter((r) => !hidden.has(r.id));
 }
 
-/** «تقدّمي يتشارك مع ولي أمري» — الافتراضي مشارَك */
+/** «تقدّمي يتشارك مع ولي أمري»، الافتراضي مشارَك */
 export function sharesProgress(studentId: string): boolean {
   const v = get<any>(`SELECT value FROM user_privacy WHERE user_id = ? AND key = 'show_progress'`, studentId)?.value;
   return (v ?? "1") === "1";

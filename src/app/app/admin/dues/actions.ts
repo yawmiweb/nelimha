@@ -21,7 +21,7 @@ export async function duesAction(formData: FormData) {
     const check = canBlock(teacherId);
     // الحظر المبكر مسموح بس بتأكيد صريح + سبب مكتوب، وبيتسجل في التدقيق.
     if (!check.ok && !(force && reason)) {
-      redirect("/app/admin/dues?error=" + encodeURIComponent((check.reason ?? "الحظر مش مسموح") + " — لو لازم تحظر بدري اكتب السبب وحدد «حظر مبكر»"));
+      redirect("/app/admin/dues?error=" + encodeURIComponent((check.reason ?? "الحظر مش مسموح") + "، لو لازم تحظر بدري اكتب السبب وحدد «حظر مبكر»"));
     }
     blockTeacher(teacherId, days > 0 ? days : null);
     notify(teacherId, "dues", "تم إيقاف حسابك مؤقتًا", "عليك مستحقات متأخرة. تواصل مع الدعم بعد السداد.", "/app/teacher/wallet");

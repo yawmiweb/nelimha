@@ -332,7 +332,7 @@ export function settlePayout(args: {
   run(`INSERT INTO notifications (id, user_id, type, title, body, link, read_at, created_at)
        VALUES (?,?,?,?,?,?,NULL,?)`,
     id("ntf"), args.ownerId, "payout", "تم تسجيل تحويل مستحقاتك",
-    `الصافي ${Math.round(net / 100)} ج.م${deduction ? ` بعد خصم ${Math.round(deduction / 100)} ج.م مستحقة للمنصة` : ""} — ${args.method || "تحويل"}${args.reference ? ` · ${args.reference}` : ""}.`,
+    `الصافي ${Math.round(net / 100)} ج.م${deduction ? ` بعد خصم ${Math.round(deduction / 100)} ج.م مستحقة للمنصة` : ""}، ${args.method || "تحويل"}${args.reference ? ` · ${args.reference}` : ""}.`,
     "/app/teacher/wallet", nowIso());
   return { ok: true as const, payoutId: pid, net, deduction };
 }
@@ -371,7 +371,7 @@ const SUBS_SQL = `SELECT o.id, o.amount_cents, o.status, o.reference, o.created_
       WHERE o.status = 'confirmed'
       ORDER BY o.created_at DESC LIMIT ?`;
 
-/** حساب مستحقات المدرسين من صفوف مقروءة جاهزة — نفس أرقام ownerStatement بالحرف. */
+/** حساب مستحقات المدرسين من صفوف مقروءة جاهزة، نفس أرقام ownerStatement بالحرف. */
 function settleTeachers(teachers: any[], sales: any[], payouts: any[], moneyRows: any[], defaults: Record<string, number>) {
   // نفس حدود ownerStatement: آخر 300 عملية بيع وآخر 50 صرف لكل مدرس
   const byOwner = (rows: any[], id: string, cap: number) => rows.filter((r) => r.owner_user_id === id).slice(0, cap);

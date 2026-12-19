@@ -1,7 +1,7 @@
 /**
  * tick نزول المحاضرات: بيتشغّل من الخارج (مجدول مجاني) على endpoint محمي بسيكرت.
  * كل اللي بيعمله: يبص على المحاضرات اللي موعد نزولها عدّى في آخر نافذة زمنية،
- * ويعمل إشعار للطالب وولي الأمر من نفس المكان — بقيد unique يمنع التكرار.
+ * ويعمل إشعار للطالب وولي الأمر من نفس المكان، بقيد unique يمنع التكرار.
  * مفيش أي كتابة في مسار طلب الطالب، ومفيش اعتماد على الإشعار في فتح المحاضرة.
  */
 import { all, get, id, nowIso, run } from "./db";
@@ -27,7 +27,7 @@ export function runReleaseTick(nowMs = Date.now()): TickResult {
       lectures.forEach((lecture, index) => {
         const rel = releaseAtFor(course, lecture.id, index + 1);
         const when = rel.at ? parseWhen(rel.at) : null;
-        // أي محاضرة موعدها عدّى ولسه مااتعملهاش إشعار بتتعمل مرة واحدة — حتى لو الـtick
+        // أي محاضرة موعدها عدّى ولسه مااتعملهاش إشعار بتتعمل مرة واحدة، حتى لو الـtick
         // كان واقف ساعة أو يوم. التكرار بيمنعه قيد unique في release_notifications،
         // ومفيش نافذة زمنية بترمي اللي فات.
         if (!when || when.at > nowMs) return;
@@ -59,7 +59,7 @@ export function runReleaseTick(nowMs = Date.now()): TickResult {
   } catch (e) {
     out.error = e instanceof Error ? e.message : "فشل غير معروف";
   }
-  // نفس الـtick بيشغّل تنبيهات التخزين (80%/95%/انتهاء) — من غير مجدول تاني.
+  // نفس الـtick بيشغّل تنبيهات التخزين (80%/95%/انتهاء)، من غير مجدول تاني.
   try {
     const st = runStorageTick(nowMs);
     if (st.sent) out.notified += st.sent;

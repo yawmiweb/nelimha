@@ -10,7 +10,7 @@ import { deleteGroupFromPageAction, saveGroupAction } from "./actions";
 
 /**
  * جروبات الطلاب: نفس مجموعات الرسايل (نفس الجداول ونفس الدوال)، بس من صفحة
- * مخصصة لعضو فريق تخصصه «نشر الستوري والجروبات» — من غير ما يحتاج يفتح الرسايل.
+ * مخصصة لعضو فريق تخصصه «نشر الستوري والجروبات»، من غير ما يحتاج يفتح الرسايل.
  * الحد من الباقة، ولو مفيش حد بنقول كده بدل ما نخترع رقم.
  */
 export default async function GroupsPage({ searchParams }: {
@@ -37,7 +37,7 @@ export default async function GroupsPage({ searchParams }: {
     <div className="page">
       <PageHead
         title="جروبات الطلاب"
-        sub="مجموعة أسماء بتحفظها مرة وتستخدمها في الرسايل — التعديل هنا بيمشي على نفس المجموعة اللي في الرسايل."
+        sub="مجموعة أسماء بتحفظها مرة وتستخدمها في الرسايل، التعديل هنا بيمشي على نفس المجموعة اللي في الرسايل."
       />
       {savedText ? <div style={{ marginBottom: 14 }}><Alert tone="success">{savedText}</Alert></div> : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}

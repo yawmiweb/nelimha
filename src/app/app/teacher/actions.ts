@@ -33,7 +33,7 @@ function courseOrThrow(courseId: string) {
   return course;
 }
 
-/** بيحدّث وقت آخر تعديل على المحاضرة — ده اللي بيتعرض للمدرس كحالة حفظ. */
+/** بيحدّث وقت آخر تعديل على المحاضرة، ده اللي بيتعرض للمدرس كحالة حفظ. */
 function touchLecture(lectureId: string) {
   if (!lectureId) return;
   run(`UPDATE lectures SET updated_at = ? WHERE id = ?`, nowIso(), lectureId);
@@ -166,7 +166,7 @@ export async function updateCourseAction(formData: FormData) {
   const course = courseOrThrow(courseId);
   assertCourseManager(user, course, "manage");
   { const ro = readOnlyBlock(course.teacher_user_id, course.id); if (ro) redirect(`/app/teacher/courses?error=${encodeURIComponent(ro)}`); }
-  // الخصم نسبة مئوية بس (0–99)، والسعر النهائي بيتحسب مش بيتكتب.
+  // الخصم نسبة مئوية بس (0 إلى 99)، والسعر النهائي بيتحسب مش بيتكتب.
   const discountPct = Math.min(99, Math.max(0, Math.round(Number(String(formData.get("discount") ?? "0").replace(/[0-9]/g, (d) => String("0123456789".indexOf(d)))) || 0)));
   const wrote = run(`UPDATE courses SET title = ?, description = ?, pricing_type = ?, price_cents = ?, discount_pct = ?, theme_key = ?, subject_id = ?, grade_level_id = ?, branch_id = ? WHERE id = ?`,
     String(formData.get("title") ?? course.title), String(formData.get("description") ?? ""),
@@ -292,7 +292,7 @@ export async function deleteSectionAction(formData: FormData) {
   const items = all<any>(`SELECT id FROM content_items WHERE section_id = ?`, sectionId);
   const force = String(formData.get("force") ?? "") === "1";
   if (items.length > 0 && !force) {
-    redirect(`/app/teacher/lectures/${row.lecture_id}?error=${encodeURIComponent("القسم فيه عناصر — أكّد الحذف من إعدادات القسم")}`);
+    redirect(`/app/teacher/lectures/${row.lecture_id}?error=${encodeURIComponent("القسم فيه عناصر، أكّد الحذف من إعدادات القسم")}`);
   }
   let wrote = 0;
   tx(() => {
@@ -387,7 +387,7 @@ export async function addItemAction(formData: FormData) {
   redirect(`/app/teacher/lectures/${section.lecture_id}?saved=1`);
 }
 
-/** إنشاء واجب/امتحان من صفحة الكورس مباشرة — بعدها يرفع المدرس الـ PDF من داخل التقييم */
+/** إنشاء واجب/امتحان من صفحة الكورس مباشرة، بعدها يرفع المدرس الـ PDF من داخل التقييم */
 export async function createCourseAssessmentAction(formData: FormData) {
   const user = await teacherUser();
   const courseId = String(formData.get("courseId") ?? "");
@@ -404,7 +404,7 @@ export async function createCourseAssessmentAction(formData: FormData) {
   redirect(`/app/teacher/assessments/${created.assessmentId}?saved=1`);
 }
 
-/** «اقفل اللي بعده لحد ما الطالب يخلّصه» — على الواجب والامتحان بس. */
+/** «اقفل اللي بعده لحد ما الطالب يخلّصه»، على الواجب والامتحان بس. */
 export async function toggleItemGateAction(formData: FormData) {
   const user = await teacherUser();
   const itemId = String(formData.get("itemId") ?? "");
@@ -614,7 +614,7 @@ export async function pasteQuestionsAction(formData: FormData) {
   if (!assessment) throw new AppError("التقييم غير موجود", 404);
   assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
   const count = ingestPastedQuestions(assessment.current_version_id, text);
-  if (count === 0) redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("مفيش أسئلة واضحة في النص — كل سؤال يبدأ برقم، والاختيارات بحروف أ/ب/ج/د")}`);
+  if (count === 0) redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("مفيش أسئلة واضحة في النص، كل سؤال يبدأ برقم، والاختيارات بحروف أ/ب/ج/د")}`);
   audit(user.actorId, "assessment.paste_split", "assessment", assessmentId, { questions: count });
   revalidatePath(`/app/teacher/assessments/${assessmentId}`);
   redirect(`/app/teacher/assessments/${assessmentId}?saved=${count}`);
@@ -729,7 +729,7 @@ function combineDayTime(day: FormDataEntryValue | null, time: FormDataEntryValue
   const t = String(time ?? "").trim();
   // من غير ساعة: بنخزّن التاريخ نفسه (مش نص ليل UTC اللي بيطلع 2 ص محليًا).
   if (!t || !/^\d{2}:\d{2}$/.test(t)) return d;
-  // الساعة اللي المدرس كتبها بتوقيت مصر — مش UTC.
+  // الساعة اللي المدرس كتبها بتوقيت مصر، مش UTC.
   return cairoToIso(d, t);
 }
 
@@ -738,7 +738,7 @@ export async function saveAssessmentSettingsAction(formData: FormData) {
   const assessmentId = String(formData.get("assessmentId") ?? "");
   const assessment = getAssessment(assessmentId);
   assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
-  // الفتح لازم يبقى قبل الغلق — التحقق قبل أي كتابة.
+  // الفتح لازم يبقى قبل الغلق، التحقق قبل أي كتابة.
   const opensAt = combineDayTime(formData.get("opensAt"), formData.get("opensTime"));
   const closesAt = combineDayTime(formData.get("closesAt"), formData.get("closesTime"));
   if (opensAt && closesAt && new Date(closesAt).getTime() <= new Date(opensAt).getTime()) {
@@ -809,7 +809,7 @@ export async function manualGradeAction(formData: FormData) {
     points, points > 0 ? 1 : 0, attemptId, questionId).changes;
   // مفيش صف إجابة = الدرجة ماتسجلتش. بنوقف بدل ما نسجّل «تصحيح» على الهوا.
   if (graded === 0) {
-    redirect(`/app/teacher/assessments/${attempt.assessment_id}/attempts?error=` + encodeURIComponent("مفيش إجابة محفوظة للسؤال ده — الدرجة ماتسجلتش"));
+    redirect(`/app/teacher/assessments/${attempt.assessment_id}/attempts?error=` + encodeURIComponent("مفيش إجابة محفوظة للسؤال ده، الدرجة ماتسجلتش"));
   }
   run(`INSERT INTO grading_records (id, attempt_id, question_id, graded_by, kind, awarded_points, note, created_at) VALUES (?,?,?,?,?,?,?,?)`,
     id("grd"), attemptId, questionId, user.id, "manual", points, "تصحيح يدوي", nowIso());
@@ -858,7 +858,7 @@ export async function reviewOrderAction(formData: FormData) {
   }
   revalidatePath("/app/teacher/orders");
   revalidatePath(back);
-  if (confirmed === 0) redirect(`${back}?error=` + encodeURIComponent("الطلب مش موجود أو اتغيّر — مفيش حاجة اتسجلت"));
+  if (confirmed === 0) redirect(`${back}?error=` + encodeURIComponent("الطلب مش موجود أو اتغيّر، مفيش حاجة اتسجلت"));
   redirect(`${back}?saved=1`);
 }
 
@@ -894,7 +894,7 @@ function teamRedirect(msg?: string, ok?: string) {
   redirect("/app/teacher/team?saved=" + encodeURIComponent(ok ?? "1"));
 }
 
-/** إنشاء حساب عضو فريق بيوزر أو جيميل وكلمة سر وتخصصات — مفيش تسجيل ذاتي. */
+/** إنشاء حساب عضو فريق بيوزر أو جيميل وكلمة سر وتخصصات، مفيش تسجيل ذاتي. */
 export async function createTeamAccountAction(formData: FormData) {
   const user = await requireTeacherArea("/app/teacher/team", ["teacher"]);
   const kind = String(formData.get("kind") ?? "username") === "email" ? "email" : "username";
@@ -902,7 +902,7 @@ export async function createTeamAccountAction(formData: FormData) {
   const name = String(formData.get("fullName") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const specialties = normalizeSpecialties(formData.getAll("specialties").map(String));
-  if (name.length < 3) teamRedirect("اكتب اسم العضو — 3 حروف على الأقل.");
+  if (name.length < 3) teamRedirect("اكتب اسم العضو، 3 حروف على الأقل.");
   const pwErr = passwordError(password);
   if (pwErr) teamRedirect(pwErr);
   if (!specialties.length) teamRedirect("اختار تخصص واحد على الأقل للعضو.");
@@ -938,7 +938,7 @@ export async function createTeamAccountAction(formData: FormData) {
   redirect(`/app/teacher/team?created=${encodeURIComponent(userId)}`);
 }
 
-/** تعديل تخصصات عضو موجود — نفس الملف هو مصدر القايمة. */
+/** تعديل تخصصات عضو موجود، نفس الملف هو مصدر القايمة. */
 export async function updateTeamSpecialtiesAction(formData: FormData) {
   const user = await requireTeacherArea("/app/teacher/team", ["teacher"]);
   const memberId = String(formData.get("memberId") ?? "");
@@ -953,7 +953,7 @@ export async function updateTeamSpecialtiesAction(formData: FormData) {
   teamRedirect(undefined, "update");
 }
 
-/** كلمة سر جديدة لعضو الفريق — المدرس بيكتبها وبيبعتها له. */
+/** كلمة سر جديدة لعضو الفريق، المدرس بيكتبها وبيبعتها له. */
 export async function resetTeamPasswordAction(formData: FormData) {
   const user = await requireTeacherArea("/app/teacher/team", ["teacher"]);
   const memberId = String(formData.get("memberId") ?? "");
@@ -969,7 +969,7 @@ export async function resetTeamPasswordAction(formData: FormData) {
   teamRedirect(undefined, "password");
 }
 
-/** إيقاف أو رجوع عضو للشغل — الحساب بيفضل، الوصول بيتقفل. */
+/** إيقاف أو رجوع عضو للشغل، الحساب بيفضل، الوصول بيتقفل. */
 export async function setTeamMemberStatusAction(formData: FormData) {
   const user = await requireTeacherArea("/app/teacher/team", ["teacher"]);
   const memberId = String(formData.get("memberId") ?? "");
@@ -995,7 +995,7 @@ export async function addTeamMemberAction(formData: FormData) {
     id("tm"), user.id, member!.id, roleTitle, JSON.stringify(perms), nowIso());
   run(`INSERT INTO user_roles (user_id, role, scope_type, scope_id, granted_at) VALUES (?, 'teacher_team', 'teacher', ?, ?)
        ON CONFLICT(user_id, role, scope_type, scope_id) DO NOTHING`, member!.id, user.id, nowIso());
-  notify(member!.id, "welcome", "أضافك مدرس إلى فريقه", `${user.full_name} — ${roleTitle}`, "/app/teacher");
+  notify(member!.id, "welcome", "أضافك مدرس إلى فريقه", `${user.full_name}، ${roleTitle}`, "/app/teacher");
   revalidatePath("/app/teacher/team");
   redirect("/app/teacher/team?saved=1");
 }
@@ -1005,7 +1005,7 @@ export async function saveProfileAction(formData: FormData) {
   const exists = get<any>(`SELECT user_id FROM teacher_profiles WHERE user_id = ?`, user.id);
   if (!exists) throw new AppError("ملف المدرس غير موجود", 404);
   const displayName = String(formData.get("displayName") ?? "").trim();
-  if (displayName.length < 3) redirect("/app/teacher/profile?error=" + encodeURIComponent("اكتب الاسم الظاهر — 3 حروف على الأقل."));
+  if (displayName.length < 3) redirect("/app/teacher/profile?error=" + encodeURIComponent("اكتب الاسم الظاهر، 3 حروف على الأقل."));
   const years = Number(formData.get("years") ?? 0);
   if (!Number.isFinite(years) || years < 0 || years > 60) redirect("/app/teacher/profile?error=" + encodeURIComponent("سنين الخبرة لازم تكون رقم بين 0 و 60."));
   const qualYearRaw = String(formData.get("qualYear") ?? "").trim();
@@ -1043,7 +1043,7 @@ export async function saveProfileAction(formData: FormData) {
   if (!groupWa) clearGroup("group_whatsapp");
   if (!groupTg) clearGroup("group_telegram");
   revalidatePath("/app/teacher/profile");
-  if (wrote === 0) redirect("/app/teacher/profile?error=" + encodeURIComponent("ملف المدرس مش موجود — البيانات ماتحفظتش"));
+  if (wrote === 0) redirect("/app/teacher/profile?error=" + encodeURIComponent("ملف المدرس مش موجود، البيانات ماتحفظتش"));
   redirect("/app/teacher/profile?saved=1");
 }
 

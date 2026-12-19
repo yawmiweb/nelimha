@@ -162,7 +162,7 @@ export function studentProgress(studentId: string, lectures: LectureRow[]) {
     behind_from: behindFrom?.title ?? null,
     behind_from_id: behindFrom?.id ?? null,
     behind_count: behindCount,
-    last_exam: last ? `${last.title} — ${Math.round(last.score)} من ${Math.round(last.max_score)}` : null,
+    last_exam: last ? `${last.title}، ${Math.round(last.score)} من ${Math.round(last.max_score)}` : null,
     last_exam_grade: last ? Math.round(last.score) : null,
     last_exam_max: last ? Math.round(last.max_score) : null,
     watched: rows.filter((r) => r.watched).length,

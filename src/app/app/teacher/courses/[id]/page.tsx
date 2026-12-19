@@ -128,7 +128,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
             </form>)}
             <div className="card-body stack gap-8">
               <p className="xs muted">بعد الإنشاء ارفع ملف الـ PDF من داخل التقييم: كل صفحة تتحول لسؤال، وبعدها اضبط مفتاح الإجابة وانشر.</p>
-              {assessments.length === 0 ? <p className="small muted">لا تقييمات بعد — أنشئ أول واحد من الفورم فوق.</p> : assessments.map((a) => (
+              {assessments.length === 0 ? <p className="small muted">لا تقييمات بعد، أنشئ أول واحد من الفورم فوق.</p> : assessments.map((a) => (
                 <Link key={a.id} href={`/app/teacher/assessments/${a.id}`} className="soft-panel row between gap-8 hoverable">
                   <span className="small strong">{a.title}</span>
                   <StatusBadge value={a.status} />
@@ -151,12 +151,12 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
                     <form key={slot.id} action={removeScheduleSlotAction} className="row between gap-8 soft-panel">
                       <input type="hidden" name="courseId" value={course.id} />
                       <input type="hidden" name="slotId" value={slot.id} />
-                      <span className="small">{WEEKDAYS[slot.weekday]} — {formatTime(slot.time_hhmm)}</span>
+                      <span className="small">{WEEKDAYS[slot.weekday]}, {formatTime(slot.time_hhmm)}</span>
                       <SubmitButton className="btn btn-ghost btn-sm">حذف</SubmitButton>
                     </form>
                   ))}
                 </div>
-              ) : <p className="xs muted">مفيش جدول — المحاضرات مفتوحة على طول.</p>}
+              ) : <p className="xs muted">مفيش جدول، المحاضرات مفتوحة على طول.</p>}
               <form action={addScheduleSlotAction} className="row gap-8 wrap" style={{ alignItems: "end" }}>
                 <input type="hidden" name="courseId" value={course.id} />
                 <label className="field"><span className="label">اليوم</span>

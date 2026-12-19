@@ -1,7 +1,7 @@
 import { all, get, nowIso, run } from "@/lib/db";
 
 /**
- * إعدادات لوحة الشرف والنقاط — مفاتيح في app_settings تحت points.*
+ * إعدادات لوحة الشرف والنقاط، مفاتيح في app_settings تحت points.*
  * القراءة بس في مسار العرض، والكتابة من أكشن الأدمن.
  */
 export type PointsPeriod = "week" | "month" | "term";
@@ -51,7 +51,7 @@ export function savePointsSettings(next: PointsSettings) {
   run(`INSERT INTO app_settings (key, value) VALUES ('points.updated_at', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, now);
 }
 
-/** بداية الدورة الحالية — الأساس اللي بيتحسب عليه ترتيب الأوائل */
+/** بداية الدورة الحالية، الأساس اللي بيتحسب عليه ترتيب الأوائل */
 export function periodStart(period: PointsPeriod, now = new Date()): string {
   const d = new Date(now.getTime());
   if (period === "week") {
@@ -71,14 +71,14 @@ export function periodStart(period: PointsPeriod, now = new Date()): string {
   return t.toISOString();
 }
 
-/** الطلاب اللي قافلين ظهور اسمهم — الاسم بيتقنّع في لوحة الأوائل */
+/** الطلاب اللي قافلين ظهور اسمهم، الاسم بيتقنّع في لوحة الأوائل */
 export function hiddenNames(): Set<string> {
   return new Set(
     all<any>(`SELECT user_id FROM user_privacy WHERE key = 'show_name' AND value = '0'`).map((r) => r.user_id as string)
   );
 }
 
-/** الطلاب اللي قافلين ظهور نقاطهم — بيتشالوا من لوحة الأوائل */
+/** الطلاب اللي قافلين ظهور نقاطهم، بيتشالوا من لوحة الأوائل */
 export function hiddenFromBoard(): Set<string> {
   return new Set(
     all<any>(`SELECT user_id FROM user_privacy WHERE key = 'show_points' AND value = '0'`).map((r) => r.user_id as string)

@@ -3,7 +3,7 @@ import { all, get } from "./db";
 /**
  * ربط ولي الأمر بالطالب: الوصول بيتفتح بس لما الطرف التاني يوافق.
  * صف «active» من غير decided_at معناها ربط قديم اتعمل قبل ما نوضّب الموافقة،
- * ومفيش دليل إن الطالب وافق عليه — فما بيمنحش وصول لحد ما يتأكد تاني.
+ * ومفيش دليل إن الطالب وافق عليه، فما بيمنحش وصول لحد ما يتأكد تاني.
  */
 export const VALID_LINK_SQL = "status = 'active' AND decided_at IS NOT NULL";
 
@@ -35,7 +35,7 @@ export function childrenOf(parentUserId: string) {
   };
 }
 
-/** أولياء الأمور اللي ليهم وصول فعلي لطالب — بيتستخدموا في إشعارات النتايج. */
+/** أولياء الأمور اللي ليهم وصول فعلي لطالب، بيتستخدموا في إشعارات النتايج. */
 export function verifiedParentsOf(studentUserId: string): string[] {
   return all<any>(
     `SELECT parent_user_id FROM parent_student_links WHERE student_user_id = ? AND ${VALID_LINK_SQL}`,

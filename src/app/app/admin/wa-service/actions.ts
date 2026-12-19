@@ -27,7 +27,7 @@ export async function rejectServiceRequestAction(formData: FormData) {
   redirect(`${BACK}?saved=1`);
 }
 
-/** سعر المستوى ومدته — الأرقام من هنا بس، مفيش سعر في الكود. */
+/** سعر المستوى ومدته، الأرقام من هنا بس، مفيش سعر في الكود. */
 export async function saveLevelAction(formData: FormData) {
   const admin = await requireAdminArea(BACK, ["admin"]);
   const levelKey = String(formData.get("levelKey") ?? "");

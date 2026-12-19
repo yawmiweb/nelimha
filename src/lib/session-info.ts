@@ -1,6 +1,6 @@
 import { all, nowIso } from "@/lib/db";
 
-/** الجلسات السارية للمستخدم — للعرض في شاشة الأجهزة */
+/** الجلسات السارية للمستخدم، للعرض في شاشة الأجهزة */
 export function currentSessionInfo(userId: string) {
   return all<any>(
     `SELECT id, user_agent, created_at, last_seen_at, expires_at FROM sessions

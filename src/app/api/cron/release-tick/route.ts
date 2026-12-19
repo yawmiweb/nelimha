@@ -1,6 +1,6 @@
 /**
  * نقطة النزول: بينده عليها مجدول خارجي مجاني كل 10 دقايق.
- * محمية بسيكرت في الهيدر (`x-release-secret`) — من غيره 401، ومن غير ما السيكرت
+ * محمية بسيكرت في الهيدر (`x-release-secret`)، من غيره 401، ومن غير ما السيكرت
  * يكون متظبط في البيئة البوابة مقفولة خالص.
  */
 import { NextResponse } from "next/server";
@@ -20,10 +20,10 @@ async function handle(req: Request) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
   const result = runReleaseTick();
-  // الرسايل المجدولة بتخرج من هنا — من غير ما المدرس يفتح أي صفحة.
+  // الرسايل المجدولة بتخرج من هنا، من غير ما المدرس يفتح أي صفحة.
   let scheduled: any = null;
   try { scheduled = await runScheduledMessages(); } catch (e: any) { scheduled = { error: String(e?.message ?? e) }; }
-  // فحص أسعار المزودين مرة في اليوم: بيسجل الفرق وبيبعت تنبيه للأدمن — ومابيغيّرش أي سعر.
+  // فحص أسعار المزودين مرة في اليوم: بيسجل الفرق وبيبعت تنبيه للأدمن، ومابيغيّرش أي سعر.
   let prices: any[] = [];
   try { prices = await dailyProviderCheck(); } catch { prices = []; }
   const changed = prices.filter((p) => p && !p.skipped && Number(p.diff ?? 0) !== 0);
@@ -33,7 +33,7 @@ async function handle(req: Request) {
       const label = PROVIDER_LABELS[p.key as keyof typeof PROVIDER_LABELS] ?? p.key;
       for (const adminId of admins) {
         notify(adminId, "system", `سعر ${label} اتغير عند المزود`,
-          `الفرق ${Math.abs(Number(p.diff)) / 100} ${p.currency === "USD" ? "دولار" : p.currency === "EUR" ? "يورو" : "ج.م"} — راجع صفحة السعر: ${p.url ?? "مفيش لينك"}. مفيش تغيير تلقائي لحد ما تعتمد.`,
+          `الفرق ${Math.abs(Number(p.diff)) / 100} ${p.currency === "USD" ? "دولار" : p.currency === "EUR" ? "يورو" : "ج.م"}، راجع صفحة السعر: ${p.url ?? "مفيش لينك"}. مفيش تغيير تلقائي لحد ما تعتمد.`,
           "/app/admin/subscriptions");
       }
     }

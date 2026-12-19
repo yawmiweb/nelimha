@@ -117,7 +117,7 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
 
       <div className="card card-pad">
         <div className="row between wrap gap-8">
-          <span className="small muted">نسخة التقييم محفوظة كما كانت وقت الحل — أي تعديل من المدرس لا يغيّر هذه المحاولة.</span>
+          <span className="small muted">نسخة التقييم محفوظة كما كانت وقت الحل، أي تعديل من المدرس لا يغيّر هذه المحاولة.</span>
           <Link href={viewer === "student" ? "/app/student/results" : "/app/parent"} className="btn btn-outline btn-sm">رجوع</Link>
         </div>
       </div>

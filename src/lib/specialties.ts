@@ -12,7 +12,7 @@ export interface SpecialtyDef {
   paths: string[];
 }
 
-/** تخصصات عضو فريق المدرس — أربعة بس، زي ما المستخدم حددهم. */
+/** تخصصات عضو فريق المدرس، أربعة بس، زي ما المستخدم حددهم. */
 export const TEAM_SPECIALTIES: SpecialtyDef[] = [
   {
     key: "grading",
@@ -54,10 +54,10 @@ export const ADMIN_SPECIALTIES: SpecialtyDef[] = [
  * الرئيسية بالمطابقة التامة بس، عشان «/app/admin» ما تفتحش كل الإدارة.
  */
 export const SHARED_TEACHER_PATHS = ["/app/teacher/preview"];
-// الحساب الإداري الفرعي مابيفتحش لوحة الإدارة الكاملة (فيها فلوس وطلبات) — بيبدأ من تخصصه.
+// الحساب الإداري الفرعي مابيفتحش لوحة الإدارة الكاملة (فيها فلوس وطلبات)، بيبدأ من تخصصه.
 export const SHARED_ADMIN_PATHS: string[] = [];
 
-/** مفاتيح قديمة كانت بتتخزن في permissions_json — بتتقري زي الجديدة. */
+/** مفاتيح قديمة كانت بتتخزن في permissions_json، بتتقري زي الجديدة. */
 const LEGACY: Record<string, string> = {
   exams: "grading", students: "grading", grading: "grading",
   content: "content", support: "support", community: "publish", publish: "publish",

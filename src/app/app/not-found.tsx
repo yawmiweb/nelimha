@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-/** صفحة غير موجودة جوه التطبيق — بنفس شكل الصفحات ومعه طريق رجوع. */
+/** صفحة غير موجودة جوه التطبيق، بنفس شكل الصفحات ومعه طريق رجوع. */
 export default function AppNotFound() {
   return (
     <div className="page">

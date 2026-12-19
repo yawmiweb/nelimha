@@ -17,7 +17,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   const methods = all<any>(`SELECT * FROM teacher_payment_methods WHERE teacher_user_id = ? ORDER BY created_at`, user.id);
   return (
     <div className="page">
-      <PageHead title="طرق الدفع" sub="الطرق التي تظهر للطالب في صفحة الاشتراك — التحصيل يتم عليك مباشرة" />
+      <PageHead title="طرق الدفع" sub="الطرق التي تظهر للطالب في صفحة الاشتراك، التحصيل يتم عليك مباشرة" />
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ.</Alert></div> : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       <div className="grid-2">
@@ -48,7 +48,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
             <label className="field"><span className="label">النوع</span>
               <StyledSelect className="select" name="kind" defaultValue="instapay">{KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</StyledSelect>
             </label>
-            <label className="field"><span className="label">اسم صاحب الحساب</span><input className="input" name="label" required placeholder="مثال: أ. محمود الشريف — فودافون كاش" /></label>
+            <label className="field"><span className="label">اسم صاحب الحساب</span><input className="input" name="label" required placeholder="مثال: أ. محمود الشريف، فودافون كاش" /></label>
             <label className="field"><span className="label">رقم الاستقبال</span><input className="input" name="account" placeholder="رقم المحفظة أو حساب إنستاباي أو رقم الحساب البنكي" /></label>
             <label className="field"><span className="label">تعليمات للطالب</span><textarea className="textarea" name="instructions" placeholder="كيف يحوّل وماذا يرفع" /></label>
             <SubmitButton className="btn btn-primary">أضف الطريقة</SubmitButton>

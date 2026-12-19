@@ -109,15 +109,15 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
       const unanswered = questions.length - answeredCount;
       if (!confirmOpen) { setConfirmOpen(true); return; }
       // مفيش نافذة من المتصفح: لو فيه أسئلة بدون إجابة، بنكمّل التسليم وبنقول للطالب
-      // في نفس الشاشة إن فيه أسئلة فاضية — التأكيد الحقيقي هو زرار «تأكيد التسليم».
-      if (unanswered > 0) setNotice(`فيه ${countN(unanswered, "question")} بدون إجابة — هيتسلم زي ما هو.`);
+      // في نفس الشاشة إن فيه أسئلة فاضية، التأكيد الحقيقي هو زرار «تأكيد التسليم».
+      if (unanswered > 0) setNotice(`فيه ${countN(unanswered, "question")} بدون إجابة، هيتسلم زي ما هو.`);
     }
     submittedRef.current = true;
     setSubmitting(true);
     setError("");
     try {
       // لو السيرفر اتأخر في الرد، مش بنسيب الطالب على «جارٍ التسليم…» للأبد:
-      // بنسأل تاني بعد شوية، وبعد كده بنوديه صفحة نتائجه — التسليم بيكون وصل أو لأ، والصفحة تقول.
+      // بنسأل تاني بعد شوية، وبعد كده بنوديه صفحة نتائجه، التسليم بيكون وصل أو لأ، والصفحة تقول.
       const ctl = new AbortController();
       const guard = window.setTimeout(() => ctl.abort(), 20000);
       const res = await fetch(`/api/attempts/${attemptId}/submit`, { method: "POST", signal: ctl.signal }).finally(() => window.clearTimeout(guard));
@@ -221,7 +221,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
         <div className="card-body stack gap-8">
           {q?.manual ? (
             <div className="stack gap-8">
-              <p className="small muted">ارفع صور إجابتك على السؤال ده — تقدر ترفع كذا صورة، وبأي حجم مسموح لمساحتك.</p>
+              <p className="small muted">ارفع صور إجابتك على السؤال ده، تقدر ترفع كذا صورة، وبأي حجم مسموح لمساحتك.</p>
               {(answerImages[q.id] ?? []).length ? (
                 <div className="answer-thumbs">
                   {(answerImages[q.id] ?? []).map((assetId, i) => (
@@ -344,7 +344,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
           <div className="row between gap-8">
             <span className="strong">تأكيد التسليم</span>
             {questions.length - answeredCount > 0 ? (
-              <span className="xs muted">فيه {questions.length - answeredCount} سؤال بدون إجابة — هيتسلم زي ما هو.</span>
+              <span className="xs muted">فيه {questions.length - answeredCount} سؤال بدون إجابة، هيتسلم زي ما هو.</span>
             ) : null}
             <button className="btn btn-ghost btn-sm" onClick={() => setConfirmOpen(false)}><X size={16} /></button>
           </div>

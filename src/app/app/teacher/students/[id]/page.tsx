@@ -93,7 +93,7 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
     <div className="page">
       <PageHead
         title={student.full_name}
-        sub={`ملف الطالب عند المدرس — بيبان للطلبة المشتركين في كورساتك بس`}
+        sub={`ملف الطالب عند المدرس، بيبان للطلبة المشتركين في كورساتك بس`}
         actions={<Link href="/app/teacher/students" className="btn btn-outline btn-sm">رجوع لطلابي</Link>}
       />
 

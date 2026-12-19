@@ -17,7 +17,7 @@ export default async function AdminFinance({ searchParams }: { searchParams: Pro
 
   return (
     <div className="page">
-      <PageHead title="أرباح المنصة ومصروفاتها" sub="الإيراد من العمولات والاشتراكات، والتكلفة من الخطط والوحدات والفواتير — كل بند بمصدره" />
+      <PageHead title="أرباح المنصة ومصروفاتها" sub="الإيراد من العمولات والاشتراكات، والتكلفة من الخطط والوحدات والفواتير، كل بند بمصدره" />
       {sp.saved ? <Alert tone="success">اتحفظ.</Alert> : null}
       {sp.error ? <Alert tone="warn">{sp.error}</Alert> : null}
 
@@ -38,7 +38,7 @@ export default async function AdminFinance({ searchParams }: { searchParams: Pro
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <span className="strong">تسجيل مصروف فعلي</span>
-        <p className="xs muted" style={{ marginTop: 6 }}>سجّل الفاتورة اللي دفعتها فعلاً (استضافة، رسائل، أي حاجة) بتاريخها — بتدخل في حساب الربح على طول.</p>
+        <p className="xs muted" style={{ marginTop: 6 }}>سجّل الفاتورة اللي دفعتها فعلاً (استضافة، رسائل، أي حاجة) بتاريخها، بتدخل في حساب الربح على طول.</p>
         <form action={addExpenseAction} className="stack gap-10" style={{ marginTop: 10 }}>
           <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
             <label className="field"><span className="label">اسم المصروف</span><input className="input" name="label" placeholder="مثال: استضافة ديسمبر" required /></label>

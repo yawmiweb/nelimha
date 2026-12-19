@@ -89,7 +89,7 @@ export default async function TeacherWallet() {
               {METHOD_KINDS.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}
             </StyledSelect>
           </label>
-          <label className="field"><span className="label">الاسم الظاهر</span><input className="input" name="label" placeholder="فوري — أ. محمود" required /></label>
+          <label className="field"><span className="label">الاسم الظاهر</span><input className="input" name="label" placeholder="فوري، أ. محمود" required /></label>
           <label className="field"><span className="label">الرقم أو العنوان</span><input className="input" name="account_value" placeholder="010xxxxxxxx" /></label>
           <label className="field"><span className="label">تعليمات</span><input className="input" name="instructions" placeholder="حوّل وابعت المرجع" /></label>
           <SubmitButton className="btn btn-primary">أضف طريقة</SubmitButton>

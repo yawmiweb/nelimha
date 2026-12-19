@@ -12,7 +12,7 @@ import {
 /**
  * الفريق والصلاحيات: المدرس بيعمل حساب العضو بنفسه (يوزر أو جيميل + كلمة سر)
  * وبيديله تخصصاته. القايمة جاية من specialties.ts، وهي نفسها اللي الحارس
- * بيمشي عليها — فالفورم والحارس ما يختلفوش أبدًا.
+ * بيمشي عليها، فالفورم والحارس ما يختلفوش أبدًا.
  */
 export default async function TeamPage({ searchParams }: {
   searchParams: Promise<{ saved?: string; error?: string; created?: string }>;
@@ -35,7 +35,7 @@ export default async function TeamPage({ searchParams }: {
     <div className="page">
       <PageHead
         title="الفريق والصلاحيات"
-        sub="كل عضو بيدخل بحسابه، وبيشوف صفحات تخصصه بس — الباقي مش موجود في القايمة أصلًا."
+        sub="كل عضو بيدخل بحسابه، وبيشوف صفحات تخصصه بس، الباقي مش موجود في القايمة أصلًا."
       />
       {savedText ? <div style={{ marginBottom: 14 }}><Alert tone="success">{savedText}</Alert></div> : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
@@ -44,7 +44,7 @@ export default async function TeamPage({ searchParams }: {
         <div style={{ marginBottom: 14 }}>
           <Alert tone="success">
             <div className="stack gap-6">
-              <span className="strong">حساب {created.full_name} جاهز — ابعت له البيانات دي:</span>
+              <span className="strong">حساب {created.full_name} جاهز، ابعت له البيانات دي:</span>
               <span className="small">
                 اسم الدخول: <Copyable value={created.username ?? created.email} label="اسم الدخول" className="strong" />
                 {" · "}كلمة السر: اللي كتبتها في الفورم.
@@ -78,7 +78,7 @@ export default async function TeamPage({ searchParams }: {
                   <div className="row gap-4 wrap">
                     {specs.length ? specs.map((k) => (
                       <span key={k} className="badge badge-brand">{TEAM_SPECIALTIES.find((s) => s.key === k)?.label ?? k}</span>
-                    )) : <span className="xs muted">مفيش تخصصات — مش هيشوف أي صفحة</span>}
+                    )) : <span className="xs muted">مفيش تخصصات، مش هيشوف أي صفحة</span>}
                   </div>
                   <div className="row gap-6 wrap" style={{ alignItems: "flex-start" }}>
                     <form action={setTeamMemberStatusAction}>
@@ -118,7 +118,7 @@ export default async function TeamPage({ searchParams }: {
         <section className="card card-pad">
           <h3 style={{ fontSize: "1rem" }}>حساب عضو جديد</h3>
           <p className="xs muted" style={{ marginTop: 4 }}>
-            بتكتب له اسم دخول أو جيميل وكلمة سر وتخصصاته، وهو بيدخل بيها على طول — مفيش تسجيل ذاتي.
+            بتكتب له اسم دخول أو جيميل وكلمة سر وتخصصاته، وهو بيدخل بيها على طول، مفيش تسجيل ذاتي.
           </p>
           <form noValidate action={createTeamAccountAction} className="form-grid-1" style={{ marginTop: 10 }}>
             <label className="field">
@@ -140,7 +140,7 @@ export default async function TeamPage({ searchParams }: {
             <label className="field">
               <span className="label">كلمة السر</span>
               <input className="input" name="password" type="text" minLength={8} required placeholder="8 أحرف على الأقل" />
-              <span className="field-hint">اكتبها بنفسك وابعتها له — مش بتظهر تاني بعد الحفظ.</span>
+              <span className="field-hint">اكتبها بنفسك وابعتها له، مش بتظهر تاني بعد الحفظ.</span>
             </label>
             <fieldset className="field">
               <span className="label">التخصصات</span>

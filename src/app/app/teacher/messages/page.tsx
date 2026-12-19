@@ -110,7 +110,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
 
   const alerts = (<>
     {sp.saved ? <Alert tone="success">رقمك محفوظ، والإرسال بقى من رقمك انت.</Alert> : null}
-    {sp.tested ? <Alert tone="success">الاتصال بميتا شغال — البيانات صح.</Alert> : null}
+    {sp.tested ? <Alert tone="success">الاتصال بميتا شغال، البيانات صح.</Alert> : null}
     {sp.scheduled ? <Alert tone="success">الرسايل اتحفظت في المجدول، وبتظهر جاهزة أول ما ميعادها يجي.</Alert> : null}
     {sp.sent ? <Alert tone="success">الرسالة اتسجلت إنها خرجت.</Alert> : null}
     {sp.groupName ? <Alert tone="success">المجموعة «{sp.groupName}» اتحفظت، وبقت في قايمة المستلمين.</Alert> : null}
@@ -121,7 +121,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
   if (!live) {
     return (
       <div className="page stack gap-16">
-        <PageHead title="الرسايل" sub="خدمة رسايل واتساب لطلابك — اشتراك على الخدمة، ورسوم الرسايل على حسابك انت عند ميتا." />
+        <PageHead title="الرسايل" sub="خدمة رسايل واتساب لطلابك، اشتراك على الخدمة، ورسوم الرسايل على حسابك انت عند ميتا." />
         {alerts}
         <ServiceGate levels={levelsForSale()} current={svc} />
       </div>
@@ -184,7 +184,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
             <option value="">رسالة حرة</option>
             {MESSAGE_TEMPLATES.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
           </select>
-          <span className="hint">المتغيرات: {"{{student_name}}"} لاسم الطالب و{"{{course_name}}"} لاسم الكورس — بتتملي لوحدها.</span>
+          <span className="hint">المتغيرات: {"{{student_name}}"} لاسم الطالب و{"{{course_name}}"} لاسم الكورس، بتتملي لوحدها.</span>
         </label>
         <label className="field">
           <span className="label">نص الرسالة</span>
@@ -201,7 +201,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
                   {Array.from({ length: 24 }, (_, h) => <option key={h} value={String(h)}>{ar(h)}:00</option>)}
                 </select>
               </div>
-              <span className="hint">سيبه فاضي للإرسال دلوقتي. لو حددت يوم وساعة، الرسالة بتتحفظ في المجدول وبتخرج لوحدها في ميعادها — حتى لو الصفحة مقفولة. ولو رقمك مش مربوط بميتا، هيوصلك إشعار إنها مستنية تبعتها بنفسك.</span>
+              <span className="hint">سيبه فاضي للإرسال دلوقتي. لو حددت يوم وساعة، الرسالة بتتحفظ في المجدول وبتخرج لوحدها في ميعادها، حتى لو الصفحة مقفولة. ولو رقمك مش مربوط بميتا، هيوصلك إشعار إنها مستنية تبعتها بنفسك.</span>
             </div>
           </div>
         ) : (
@@ -223,7 +223,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
             {recipients.length === 0 ? <p className="small muted">مفيش حد في القايمة دي.</p> : null}
             {recipients.map((r) => {
               const g = gradeMap?.get(r.userId);
-              // المعاينة بنص الرسالة بس — سطر الدعم بيتعرض مرة واحدة تحت الكروت.
+              // المعاينة بنص الرسالة بس، سطر الدعم بيتعرض مرة واحدة تحت الكروت.
               const preview = renderBody(body, r.name, r.courseTitle, g ? { grade: String(g.score), max: String(g.max) } : {});
               const sent = sentToday.has(r.userId);
               return (
@@ -403,7 +403,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
             <label className="field">
               <span className="label">كود الوصول الدائم</span>
               <input className="input" name="accessToken" type="password" dir="ltr" autoComplete="off" placeholder={creds ? "اكتب كود جديد لو عايز تغيّره" : "الكود الطويل اللي بيبدأ بحروف إنجليزي وأرقام"} />
-              <span className="hint">بيتخزن مشفّر، ومش بيظهر تاني بعد الحفظ — بنعرض آخر 4 حروف بس.</span>
+              <span className="hint">بيتخزن مشفّر، ومش بيظهر تاني بعد الحفظ، بنعرض آخر 4 حروف بس.</span>
             </label>
             <div className="msg-actions">
               <SubmitButton className="btn btn-primary">احفظ الرقم</SubmitButton>

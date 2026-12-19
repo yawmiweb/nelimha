@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export default async function TeacherSupport({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   const sp = await searchParams;
-  // المحادثات المقفولة مش بتظهر للمدرس — بتروح لأرشيف الإدارة بس.
+  // المحادثات المقفولة مش بتظهر للمدرس، بتروح لأرشيف الإدارة بس.
   const f = "open";
   const user = await requireTeacherArea("/app/teacher/support", ["teacher", "teacher_team"]);
   const scopeWhere = `((t.scope = 'teacher' AND t.scope_id = ?) OR (t.scope = 'course' AND t.scope_id IN (SELECT id FROM courses WHERE teacher_user_id = ?)))`;
@@ -38,7 +38,7 @@ export default async function TeacherSupport({ searchParams }: { searchParams: P
     <div className="page">
       <PageHead
         title="دعم المدرس"
-        sub={openCount > 0 ? `${countPhrase(openCount, "ticket")} ${agree(openCount, { one: "مفتوحة", two: "مفتوحتان", few: "مفتوحة", many: "مفتوحة" })} من طلابك${totalUnread > 0 ? ` · ${countPhrase(totalUnread, "message")} غير مقروءة` : ""}` : "أسئلة طلابك في كورساتك — منفصلة عن دعم نِلِمّها"}
+        sub={openCount > 0 ? `${countPhrase(openCount, "ticket")} ${agree(openCount, { one: "مفتوحة", two: "مفتوحتان", few: "مفتوحة", many: "مفتوحة" })} من طلابك${totalUnread > 0 ? ` · ${countPhrase(totalUnread, "message")} غير مقروءة` : ""}` : "أسئلة طلابك في كورساتك، منفصلة عن دعم نِلِمّها"}
         actions={<Link href="/app/support" className="btn btn-outline btn-sm">تواصل مع دعم نِلِمّها</Link>}
       />
       <p className="xs muted">المحادثات المغلقة تُزال من هنا، وتحفظها الإدارة في أرشيفها.</p>

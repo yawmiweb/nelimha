@@ -2,7 +2,7 @@ import { all, get, id, nowIso, run, tx } from "./db";
 import { countN } from "@/lib/format";
 
 /**
- * إصلاح كتالوج المواد والتخصصات — بيتشغل بأمر من الإدارة (شاشة oneoff)، مش مع
+ * إصلاح كتالوج المواد والتخصصات، بيتشغل بأمر من الإدارة (شاشة oneoff)، مش مع
  * الإقلاع ولا أول طلب. آمن لو اتشغل أكتر من مرة: بيضيف الناقص بس، وبيحفظ نسخة
  * من أي صف بيتمسح في إعدادات التطبيق قبل الحذف.
  */
@@ -55,7 +55,7 @@ export type CatalogFixReport = {
   backupKey: string | null;
 };
 
-/** تشخيص للقراءة بس — الصفحة بتعرضه قبل ما حد يدوس. */
+/** تشخيص للقراءة بس، الصفحة بتعرضه قبل ما حد يدوس. */
 export function catalogFixPreview() {
   const systems = all<any>(`SELECT id, name_ar FROM education_systems ORDER BY sort`);
   const missing: { system: string; name: string }[] = [];
@@ -139,7 +139,7 @@ export function fixCatalog(): CatalogFixReport {
         if (!row) continue;
         const used = all<any>(`SELECT id, title FROM courses WHERE subject_id = ?`, row.id);
         if (used.length > 0) {
-          report.notes.push(`المادة التجريبية «${testName}» فيها ${countN(used.length, "course")} — متشالتش.`);
+          report.notes.push(`المادة التجريبية «${testName}» فيها ${countN(used.length, "course")}، متشالتش.`);
           continue;
         }
         backup.subjects.push(row);
@@ -166,7 +166,7 @@ export function fixCatalog(): CatalogFixReport {
     }
   });
 
-  // نسخة احتياطية من أي حاجة اتغيرت — بتتحفظ في إعدادات التطبيق.
+  // نسخة احتياطية من أي حاجة اتغيرت، بتتحفظ في إعدادات التطبيق.
   if (backup.subjects.length || backup.specialties.length || backup.courses.length) {
     const key = `backup_catalog_fix_${nowIso()}`;
     run(`INSERT INTO app_settings (key, value) VALUES (?,?)`, key, JSON.stringify(backup));

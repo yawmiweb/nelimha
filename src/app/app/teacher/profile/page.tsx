@@ -30,7 +30,7 @@ export default async function TeacherProfile({ searchParams }: { searchParams: P
           <label className="field"><span className="label">المحافظة</span><input className="input" name="governorate" defaultValue={profile?.governorate ?? ""} /></label>
           <label className="field"><span className="label">سنة التخرج</span><input className="input" type="number" name="qualYear" min={1950} max={2040} defaultValue={profile?.qualification_year ?? ""} /></label>
           <label className="field"><span className="label">سنوات الخبرة</span><input className="input" type="number" name="years" min={0} defaultValue={profile?.years_experience ?? 0} /></label>
-          <label className="field"><span className="label">المؤهل</span><input className="input" name="qualification" defaultValue={profile?.qualification ?? ""} placeholder="مثال: بكالوريوس علوم – قسم رياضيات" /></label>
+          <label className="field"><span className="label">المؤهل</span><input className="input" name="qualification" defaultValue={profile?.qualification ?? ""} placeholder="مثال: بكالوريوس علوم، قسم رياضيات" /></label>
           <label className="field"><span className="label">قناة يوتيوب</span><input className="input" name="youtube" dir="ltr" defaultValue={profile?.youtube_channel ?? ""} /></label>
           <label className="field"><span className="label">فيديو تعريفي (حتى 5 دقائق)</span><input className="input" name="sample" dir="ltr" defaultValue={profile?.sample_video_url ?? ""} /></label>
           <label className="field"><span className="label">قالب الصفحة</span>

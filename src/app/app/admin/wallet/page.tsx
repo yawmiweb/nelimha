@@ -19,7 +19,7 @@ export default async function AdminWallet() {
 
   return (
     <div className="page">
-      <PageHead title="الفلوس" sub="الشحن، طرق الدفع، العمولة، ومستحقات كل مدرس — كلها من هنا." />
+      <PageHead title="الفلوس" sub="الشحن، طرق الدفع، العمولة، ومستحقات كل مدرس، كلها من هنا." />
 
       <div className="grid-kpi" style={{ marginBottom: 14 }}>
         <div className="stat-tile"><div className="st-label">طلبات شحن مستنية</div><div className="st-value">{ar(topups.length)}</div></div>
@@ -74,7 +74,7 @@ export default async function AdminWallet() {
               {METHOD_KINDS.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}
             </StyledSelect>
           </label>
-          <label className="field"><span className="label">الاسم الظاهر</span><input className="input" name="label" placeholder="فودافون كاش — نِلِمّها" required /></label>
+          <label className="field"><span className="label">الاسم الظاهر</span><input className="input" name="label" placeholder="فودافون كاش، نِلِمّها" required /></label>
           <label className="field"><span className="label">الرقم أو العنوان</span><input className="input" name="account_value" placeholder="010xxxxxxxx" /></label>
           <label className="field"><span className="label">تعليمات للطالب</span><input className="input" name="instructions" placeholder="حوّل على الرقم ده واكتب المرجع" /></label>
           <SubmitButton className="btn btn-primary">أضف طريقة</SubmitButton>
@@ -85,8 +85,8 @@ export default async function AdminWallet() {
         <form action={saveMoneySettingsAction} className="form-grid-2">
           <label className="field"><span className="label">نسبة عمولة المنصة</span><input className="input" name="commission_default" type="number" step="0.5" defaultValue={money.commission_default} /></label>
           <label className="field"><span className="label">اشتراك شهري للاستلام المباشر (ج.م)</span><input className="input" name="direct_monthly_cents" type="number" step="1" defaultValue={money.direct_monthly_cents / 100} /></label>
-          <label className="field"><span className="label">الباقة المجانية — عدد كورسات</span><input className="input" name="plan_free_courses" type="number" defaultValue={money.plan_free_courses} /></label>
-          <label className="field"><span className="label">الباقة المجانية — عدد طلاب</span><input className="input" name="plan_free_students" type="number" defaultValue={money.plan_free_students} /></label>
+          <label className="field"><span className="label">الباقة المجانية، عدد كورسات</span><input className="input" name="plan_free_courses" type="number" defaultValue={money.plan_free_courses} /></label>
+          <label className="field"><span className="label">الباقة المجانية، عدد طلاب</span><input className="input" name="plan_free_students" type="number" defaultValue={money.plan_free_students} /></label>
           <label className="field"><span className="label">سعر الباقة المدفوعة (ج.م)</span><input className="input" name="plan_paid_price_cents" type="number" defaultValue={money.plan_paid_price_cents / 100} /></label>
           <label className="field"><span className="label">سعر باقة فريق المدرس (ج.م)</span><input className="input" name="plan_academy_price_cents" type="number" defaultValue={money.plan_academy_price_cents / 100} /></label>
           <SubmitButton className="btn btn-primary">احفظ الأرقام</SubmitButton>

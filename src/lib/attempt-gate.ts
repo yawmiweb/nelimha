@@ -21,13 +21,13 @@ export function attemptGate(
 ): Gate {
   const allowed = Number(settings.attempts_allowed ?? 1);
   const opensLabel = settings.opens_at ? whenLabel(settings.opens_at) : null;
-  if (status !== "published") return { canStart: false, reason: "التقييم مش منشور — مش متاح للحل دلوقتي.", opensLabel };
+  if (status !== "published") return { canStart: false, reason: "التقييم مش منشور، مش متاح للحل دلوقتي.", opensLabel };
   const opensAt = whenDeadline(settings.opens_at);
   if (opensAt !== null && now < opensAt) {
     return { canStart: false, reason: `التقييم هيفتح ${opensLabel}.`, opensLabel };
   }
   if (settings.closes_at && !settings.allow_late && whenPassed(settings.closes_at, now)) {
-    return { canStart: false, reason: "انتهى موعد التقييم — التسليم المتأخر مش مسموح.", opensLabel };
+    return { canStart: false, reason: "انتهى موعد التقييم، التسليم المتأخر مش مسموح.", opensLabel };
   }
   if (attemptsUsed >= allowed) {
     return { canStart: false, reason: `استهلكت عدد المحاولات المسموح (${allowed}).`, opensLabel };

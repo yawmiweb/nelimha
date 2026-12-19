@@ -1,4 +1,4 @@
-/** كورسات الطالب المفضّلة — صف لكل (طالب، كورس). */
+/** كورسات الطالب المفضّلة، صف لكل (طالب، كورس). */
 import { all, get, run, nowIso } from "./db";
 
 export function isFavorite(userId: string, courseId: string): boolean {

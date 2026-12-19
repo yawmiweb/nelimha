@@ -148,7 +148,7 @@ export async function markSentAction(formData: FormData) {
   revalidatePath(pathFor(kind));
 }
 
-/* طلاب صاحب الحساب — عشان الإرسال بضغطة يبقى لطالب حقيقي مش رقم مخترع */
+/* طلاب صاحب الحساب، عشان الإرسال بضغطة يبقى لطالب حقيقي مش رقم مخترع */
 export async function studentsForOwner(ownerId: string, kind: string) {
   if (kind === "admin") {
     return all<any>(`SELECT u.id, u.full_name, u.phone FROM users u

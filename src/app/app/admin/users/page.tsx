@@ -16,7 +16,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const admin = await requireAdminArea("/app/admin/users", ["admin"]);
   const q = sp.q?.trim();
-  // جلسة تجريبية: حسابات العرض بس — مفيش أي متقدم حقيقي في القايمة.
+  // جلسة تجريبية: حسابات العرض بس، مفيش أي متقدم حقيقي في القايمة.
   const where: string[] = [];
   const params: any[] = [];
   if (admin.is_demo) where.push("u.is_demo = 1");

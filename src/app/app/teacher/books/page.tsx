@@ -7,7 +7,7 @@ import { BOOK_ORDER_ACTION, BOOK_ORDER_STATUS, booksOf, ordersFor } from "@/lib/
 import { createBookAction, setOrderStatusAction, toggleBookAction } from "./actions";
 
 /**
- * كتب المدرس: بيضيف كتاب أو ملزمة ويحدد كورسها، والسعر اختياري — لو سيبه فاضي
+ * كتب المدرس: بيضيف كتاب أو ملزمة ويحدد كورسها، والسعر اختياري، لو سيبه فاضي
  * الصفحة بتقول «السعر يتحدد مع المدرس» ومفيش رقم من عندنا. وبيتابع طلبات
  * الطلاب ويغيّر حالتها (طلب جديد → اتأكد → اتسلّم، أو اتلغى).
  */
@@ -24,7 +24,7 @@ export default async function TeacherBooksPage({ searchParams }: {
 
   return (
     <div className="page stack gap-16">
-      <PageHead title="الكتب والملازم" sub="أضف كتبك وملازمك، وحدّد سعرها لو ليها سعر — وطلبات الطلاب بتوصلك هنا." />
+      <PageHead title="الكتب والملازم" sub="أضف كتبك وملازمك، وحدّد سعرها لو ليها سعر، وطلبات الطلاب بتوصلك هنا." />
       {sp.saved ? <Alert tone="success">تم الحفظ.</Alert> : null}
       {sp.error ? <Alert tone="danger">{sp.error}</Alert> : null}
 

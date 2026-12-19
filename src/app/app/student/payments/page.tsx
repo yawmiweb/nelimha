@@ -7,7 +7,7 @@ import { balanceOf } from "@/lib/wallet";
 import { badgeClass, label as statusLabel } from "@/lib/format";
 
 /**
- * مكان الدفع عند الطالب — صفحات وأماكن بس.
+ * مكان الدفع عند الطالب، صفحات وأماكن بس.
  * النمط (منصة / مدرس / مزيج) بيتقرأ من إعدادات المنصة (payment_mode)،
  * ومفيش هنا أي تحصيل ولا خصم ولا تحويل فلوس: كل زرار بيودي على صفحة موجودة أصلًا.
  */
@@ -31,7 +31,7 @@ export default async function StudentPayments() {
 
   return (
     <div className="page" style={{ maxWidth: 820 }}>
-      <PageHead title="الدفع" sub="من هنا بتدفع تمن الكورسات — الطريقة بتتحدد من المنصة" />
+      <PageHead title="الدفع" sub="من هنا بتدفع تمن الكورسات، الطريقة بتتحدد من المنصة" />
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <div className="row between wrap gap-8">

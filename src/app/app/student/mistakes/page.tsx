@@ -73,7 +73,7 @@ export default async function MistakesPage() {
                           ? <SafeImage
                               src={`/api/files/${r.page_asset}`}
                               alt={`سؤال ${ar(r.position)}`}
-                              note="صورة السؤال مش متاحة دلوقتي — افتح التقييم من «أعد التدريب»."
+                              note="صورة السؤال مش متاحة دلوقتي، افتح التقييم من «أعد التدريب»."
                               fallback={String(r.stem_text ?? "").trim() ? <p className="small" style={{ margin: 0 }}>{r.stem_text}</p> : undefined}
                               style={{ width: "100%", display: "block", borderRadius: 12 }} />
                           : <p className="small" style={{ margin: 0 }}>{r.stem_text}</p>}

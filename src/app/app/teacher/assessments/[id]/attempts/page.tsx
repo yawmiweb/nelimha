@@ -96,7 +96,7 @@ export default async function AttemptsPage({ params, searchParams }: { params: P
           <div className="card-body stack gap-8">
             {appeals.map((ap) => (
               <div key={ap.id} className="soft-panel">
-                <div className="row between"><span className="small strong">{ap.full_name} — سؤال {ap.position ?? "—"}</span><StatusBadge value={ap.status} /></div>
+                <div className="row between"><span className="small strong">{ap.full_name}، سؤال {ap.position ?? "—"}</span><StatusBadge value={ap.status} /></div>
                 <p className="small muted" style={{ marginTop: 4 }}>{ap.body}</p>
               </div>
             ))}

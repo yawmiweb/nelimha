@@ -66,7 +66,7 @@ export const SERVICE_LEVELS: LevelDef[] = [
   },
 ];
 
-/** أسماء الميزات بالعربي — للمسمّى اللي بيظهر في القفل. */
+/** أسماء الميزات بالعربي، للمسمّى اللي بيظهر في القفل. */
 export const FEATURE_LABELS: Record<ServiceFeature, string> = {
   manual: "الإرسال اليدوي",
   templates: "القوالب الجاهزة",
@@ -90,7 +90,7 @@ export function levelName(key: string | null | undefined): string {
   return levelDef(key)?.name_ar ?? "مفيش مستوى";
 }
 
-/** أقل مستوى بيفتح الميزة دي — بيتقال للمدرس عشان يعرف يرقّي لمين. */
+/** أقل مستوى بيفتح الميزة دي، بيتقال للمدرس عشان يعرف يرقّي لمين. */
 export function levelForFeature(feature: ServiceFeature): LevelDef {
   return SERVICE_LEVELS.find((l) => l.keys.includes(feature)) ?? SERVICE_LEVELS[SERVICE_LEVELS.length - 1];
 }
@@ -115,7 +115,7 @@ export function levelsForSale(): SaleLevel[] {
   return SERVICE_LEVELS.map((l) => ({ ...l, ...priceRow(l.key) }));
 }
 
-/** حفظ سعر ومدة مستوى — من لوحة الإدارة فقط. */
+/** حفظ سعر ومدة مستوى، من لوحة الإدارة فقط. */
 export function saveLevelPrice(key: string, priceCents: number, months: number, isActive: boolean, actorId: string) {
   const def = levelDef(key);
   if (!def) return { ok: false as const, error: "المستوى مش معروف" };
@@ -137,7 +137,7 @@ export type TeacherService = {
   starts_at: string; ends_at: string | null; days_left: number | null;
 };
 
-/** مستوى المدرس الحالي — الحالة محسوبة من التاريخ، مش مخزّنة. */
+/** مستوى المدرس الحالي، الحالة محسوبة من التاريخ، مش مخزّنة. */
 export function teacherService(teacherUserId: string): TeacherService | null {
   let row: any = null;
   try { row = get<any>(`SELECT * FROM wa_teacher_services WHERE teacher_user_id = ?`, teacherUserId); } catch { return null; }
@@ -151,7 +151,7 @@ export function teacherService(teacherUserId: string): TeacherService | null {
   return { level: def.key, level_name: def.name_ar, status, starts_at: row.starts_at, ends_at: row.ends_at ?? null, days_left };
 }
 
-/** الخدمة الشغالة فعلًا — أي حاجة تانية بتقفل الميزات. */
+/** الخدمة الشغالة فعلًا، أي حاجة تانية بتقفل الميزات. */
 export function activeService(teacherUserId: string): TeacherService | null {
   const s = teacherService(teacherUserId);
   return s && s.status === "active" ? s : null;
@@ -163,7 +163,7 @@ export function canUse(teacherUserId: string, feature: ServiceFeature): boolean 
   return levelDef(s.level)!.keys.includes(feature);
 }
 
-/** الميزات اللي المستوى الحالي بيفتحها — للعرض في الصفحة. */
+/** الميزات اللي المستوى الحالي بيفتحها، للعرض في الصفحة. */
 export function unlockedFeatures(level: LevelKey | null): ServiceFeature[] {
   return levelDef(level)?.keys ?? [];
 }
@@ -187,7 +187,7 @@ export function requestService(teacherUserId: string, levelKey: string, kind: "n
     const { notify } = require("./system") as typeof import("./system");
     for (const adminId of adminIds()) {
       notify(adminId, "whatsapp", "طلب خدمة رسايل",
-        `${teacher?.full_name ?? "مدرس"} (${teacher?.phone ?? "مفيش رقم"}) طلب مستوى «${def.name_ar}» — ${kind === "renew" ? "تجديد" : "اشتراك جديد"}`,
+        `${teacher?.full_name ?? "مدرس"} (${teacher?.phone ?? "مفيش رقم"}) طلب مستوى «${def.name_ar}»، ${kind === "renew" ? "تجديد" : "اشتراك جديد"}`,
         "/app/admin/wa-service");
     }
   } catch { /* الإشعار مش حرج */ }
@@ -211,7 +211,7 @@ function logEvent(teacherUserId: string, levelKey: string | null, kind: string, 
   } catch { /* السجل مش حرج */ }
 }
 
-/** تفعيل أو ترقية أو تجديد — كلهم بقرار إدارة. */
+/** تفعيل أو ترقية أو تجديد، كلهم بقرار إدارة. */
 export function setTeacherService(opts: {
   teacherUserId: string; levelKey: string; months: number; adminId: string; note?: string;
 }) {
@@ -263,7 +263,7 @@ export function approveServiceRequest(requestId: string, adminId: string, months
   try {
     run(`INSERT INTO teacher_charges (id, teacher_user_id, kind, title, amount_cents, status, ref_id, note, created_at)
          VALUES (?,?,'whatsapp',?,?,'unpaid',?,?,?)`,
-      id("tchg"), req.teacher_user_id, `اشتراك خدمة رسايل — ${levelName(req.level_key)}`,
+      id("tchg"), req.teacher_user_id, `اشتراك خدمة رسايل، ${levelName(req.level_key)}`,
       price.price_cents, requestId, null, nowIso());
   } catch { /* البند مش حرج */ }
   logEvent(String(req.teacher_user_id), String(req.level_key), "request_approved", adminId, null);
@@ -306,7 +306,7 @@ export type ServiceTeacherRow = {
   sends30: number; err30: number; last_send: string | null; pending: number;
 };
 
-/** كل المدرسين وحالة خدمتهم ورقمهم واستهلاكهم — لجدول الإدارة. */
+/** كل المدرسين وحالة خدمتهم ورقمهم واستهلاكهم، لجدول الإدارة. */
 export function serviceTeachers(): ServiceTeacherRow[] {
   const since = new Date(Date.now() - 30 * 864e5).toISOString();
   try {
@@ -327,7 +327,7 @@ export function serviceTeachers(): ServiceTeacherRow[] {
   } catch { return []; }
 }
 
-/** سجل عمليات الإرسال والأخطاء — آخر اللي حصل على المنصة كلها. */
+/** سجل عمليات الإرسال والأخطاء، آخر اللي حصل على المنصة كلها. */
 export function serviceSendLog(limit = 40) {
   try {
     return all<any>(
@@ -339,7 +339,7 @@ export function serviceSendLog(limit = 40) {
   } catch { return []; }
 }
 
-/** آخر قرارات الخدمة (تفعيل/إيقاف/تجديد) — عشان يبان مين عمل إيه وامتى. */
+/** آخر قرارات الخدمة (تفعيل/إيقاف/تجديد)، عشان يبان مين عمل إيه وامتى. */
 export function serviceEvents(limit = 20) {
   try {
     return all<any>(

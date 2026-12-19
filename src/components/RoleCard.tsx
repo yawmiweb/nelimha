@@ -32,7 +32,7 @@ export function RoleCard({ user }: { user: SessionUser }) {
         <div className="small strong">أنت الآن تستخدم لوحة {ROLE_AR[current] ?? current}</div>
         <div className="xs muted">
           {others.length
-            ? "حسابك فيه أكتر من دور — اختار اللوحة اللي تحب تشتغل منها."
+            ? "حسابك فيه أكتر من دور، اختار اللوحة اللي تحب تشتغل منها."
             : "كل الصفحات اللي بتفتحها من هنا بتخص دورك ده."}
         </div>
       </div>

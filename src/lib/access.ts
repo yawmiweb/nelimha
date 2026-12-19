@@ -63,7 +63,7 @@ export async function requireTeacherArea(next = "/app/teacher", roles: Role[] = 
 /** منطقة الإدارة: الأدمن الفرعي بيتحاسب بنفسه، فالـid بيفضل بتاعه. */
 export async function requireAdminArea(next = "/app/admin", roles: Role[] = ["admin", "support"]): Promise<AreaUser> {
   const user = await requireRoles(roles, next);
-  // الحساب الإداري الفرعي: كل أكشن بيتأكد إن صفحته من تخصصاته — مش إخفاء لينك وبس.
+  // الحساب الإداري الفرعي: كل أكشن بيتأكد إن صفحته من تخصصاته، مش إخفاء لينك وبس.
   if (adminMembershipOf(user.id)) {
     const allowed = adminAllowedPaths(user) ?? [];
     if (!pathAllowed(next, allowed)) throw new AppError("الصفحة غير موجودة", 404);
@@ -98,7 +98,7 @@ export function coursePermissions(user: SessionUser | null, course: CourseRow | 
   // الحساب الإداري الفرعي مش أدمن كامل: صلاحياته محصورة في صفحات تخصصه.
   const admin = hasRole(user, "admin") && !adminMembershipOf(user.id);
   const owner = course.teacher_user_id === user.id;
-  const academy = false; // دور الأكاديمية اتشال — العمود باقي في البيانات للرجوع له لاحقًا
+  const academy = false; // دور الأكاديمية اتشال، العمود باقي في البيانات للرجوع له لاحقًا
   let teamPerms: string[] = [];
   if (!owner && !academy && !admin) {
     const member = get<any>(`SELECT permissions_json, status FROM teacher_team_members WHERE teacher_user_id = ? AND user_id = ?`, course.teacher_user_id, user.id);
@@ -225,7 +225,7 @@ export function canAccessAsset(user: SessionUser | null, asset: AssetRow | undef
       if (c && coursePermissions(user, c).canManage) return true;
     }
   }
-  // صورة ستوري: صاحب الستوري، وفريقه، وطلاب كورساته — الستوري نفسه بيظهر للطلاب.
+  // صورة ستوري: صاحب الستوري، وفريقه، وطلاب كورساته، الستوري نفسه بيظهر للطلاب.
   {
     const story = get<any>(`SELECT teacher_user_id FROM teacher_stories WHERE asset_id = ? LIMIT 1`, asset.id);
     if (story?.teacher_user_id) {

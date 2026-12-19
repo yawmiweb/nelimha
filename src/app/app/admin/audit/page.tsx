@@ -9,7 +9,7 @@ import { countN, fmtDateTime } from "@/lib/format";
  * العملية بتبان بجملة عربية، والنوع بكلمة مفهومة، والمعرف باسم الشخص،
  * والتفاصيل بجملة زي «الدور: إدارة». أي حاجة مش معروفة بتتشال بدل ما تتطبع خام.
  */
-// أي عملية مش في القايمة بتتعرض بجملة مفهومة من بادئتها بدل «—».
+// أي عملية مش في القايمة بتتعرض بجملة مفهومة من بادئتها بدل ما نعرض شرطة فاضية.
 const PREFIXES: Record<string, string> = {
   auth: "عملية دخول", user: "عملية على حساب", course: "عملية على كورس", content: "عملية على محتوى",
   assessment: "عملية على تقييم", order: "عملية على طلب", review: "قرار مراجعة", ticket: "عملية على تذكرة",
@@ -73,7 +73,7 @@ export default async function AuditPage() {
   for (const id of ids) {
     const u = all<{ full_name: string }>(`SELECT full_name FROM users WHERE id = ?`, id)[0];
     if (u?.full_name) { owners.set(id as string, u.full_name); continue; }
-    // العنصر ممكن يكون كورس أو تقييم مش مستخدم — بنجيب اسمه بدل ما الخانة تفضل فاضية.
+    // العنصر ممكن يكون كورس أو تقييم مش مستخدم، بنجيب اسمه بدل ما الخانة تفضل فاضية.
     const c = all<{ title: string }>(`SELECT title FROM courses WHERE id = ?`, id)[0];
     if (c?.title) { owners.set(id as string, `كورس: ${c.title}`); continue; }
     const a = all<{ title: string }>(`SELECT title FROM assessments WHERE id = ?`, id)[0];
@@ -91,7 +91,7 @@ export default async function AuditPage() {
       ${staff.is_demo ? "WHERE target.is_demo = 1" : ""}
       ORDER BY a.created_at DESC LIMIT 100`
   );
-  // قرارات المحتوى: تغيير مفتاح الإجابة وإعادة التصحيح — قرارات لازم تبان.
+  // قرارات المحتوى: تغيير مفتاح الإجابة وإعادة التصحيح، قرارات لازم تبان.
   const keyChanges = all<any>(
     `SELECT h.*, u.full_name AS actor_name, asm.title AS assessment_title
        FROM answer_key_history h

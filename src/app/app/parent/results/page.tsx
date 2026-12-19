@@ -7,7 +7,7 @@ import { sharesProgress } from "@/lib/student";
 import { fmtDateTime } from "@/lib/format";
 import { ClipboardList } from "lucide-react";
 
-/** كل نتائج الأبناء — الصفحة اللي كانت بتفتح 404 قبل كده. */
+/** كل نتائج الأبناء، الصفحة اللي كانت بتفتح 404 قبل كده. */
 export default async function ParentResultsPage() {
   const user = await requireRoles(["parent"], "/app/parent/results");
   const { granted } = childrenOf(user.id);

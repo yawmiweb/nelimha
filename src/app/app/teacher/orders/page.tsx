@@ -20,7 +20,7 @@ export default async function TeacherOrders({ searchParams }: { searchParams: Pr
      WHERE c.teacher_user_id = ? ORDER BY o.created_at DESC`, user.id
   );
   const pending = orders.filter((o) => ["proof_uploaded", "under_review", "awaiting_payment"].includes(o.status));
-  // لو الخطة واقفة عند حد الطلاب، بنقولها للمدرس قبل ما يدوس — مش بعده.
+  // لو الخطة واقفة عند حد الطلاب، بنقولها للمدرس قبل ما يدوس، مش بعده.
   const blockFor = new Map<string, string>();
   for (const o of pending) {
     const block = studentLimitBlock(user.id, o.student_user_id);
@@ -30,14 +30,14 @@ export default async function TeacherOrders({ searchParams }: { searchParams: Pr
 
   return (
     <div className="page">
-      <PageHead title="طلبات الاشتراك" sub="راجع إثبات التحويل قبل تفعيل الكورس — لا تفعيل تلقائي" />
+      <PageHead title="طلبات الاشتراك" sub="راجع إثبات التحويل قبل تفعيل الكورس، لا تفعيل تلقائي" />
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم تحديث الطلب.</Alert></div> : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       <section className="stack gap-12">
         {pending.length === 0 ? <div className="card"><Empty title="لا طلبات معلقة" icon={<Wallet size={20} />} /></div> : pending.map((o) => (
           <div key={o.id} className="card card-pad stack gap-8">
             <div className="row between wrap gap-8">
-              <span className="strong">{o.full_name} — {o.course_title}</span>
+              <span className="strong">{o.full_name}, {o.course_title}</span>
               <StatusBadge value={o.status} />
             </div>
             <div className="meta-line small muted">
@@ -60,7 +60,7 @@ export default async function TeacherOrders({ searchParams }: { searchParams: Pr
             ) : null}
             <div className="row gap-8 wrap">
               {blockFor.get(o.id) ? (
-                <button type="button" className="btn btn-outline btn-sm" disabled>الحد مكتمل — التفعيل مقفول</button>
+                <button type="button" className="btn btn-outline btn-sm" disabled>الحد مكتمل، التفعيل مقفول</button>
               ) : (
               <form action={reviewOrderAction} className="row gap-6">
                 <input type="hidden" name="orderId" value={o.id} />

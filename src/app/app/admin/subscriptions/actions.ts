@@ -9,7 +9,7 @@ import { grantCredits } from "@/lib/credits";
 import { countN } from "@/lib/format";
 import { audit, notify } from "@/lib/system";
 
-/** حفظ خطة (جديدة أو تعديل) — كل الأسعار والمدد والمساحات من هنا، مفيش رقم في الكود. */
+/** حفظ خطة (جديدة أو تعديل)، كل الأسعار والمدد والمساحات من هنا، مفيش رقم في الكود. */
 export async function saveStoragePlanAction(formData: FormData) {
   const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const planId = String(formData.get("planId") ?? "");
@@ -79,7 +79,7 @@ export async function decideStorageAction(formData: FormData) {
   redirect("/app/admin/subscriptions?saved=1");
 }
 
-/** رصيد مساحة المنصة (اللي اشتريناها مقدمًا) — من لوحة الإدارة. */
+/** رصيد مساحة المنصة (اللي اشتريناها مقدمًا)، من لوحة الإدارة. */
 export async function savePoolAction(formData: FormData) {
   const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const gb = Number(formData.get("poolGb") ?? 0);
@@ -94,14 +94,14 @@ export async function deleteStoragePlanAction(formData: FormData) {
   const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const planId = String(formData.get("planId") ?? "");
   const used = get<any>(`SELECT COUNT(*) AS n FROM teacher_storage WHERE plan_id = ?`, planId);
-  if (Number(used?.n ?? 0) > 0) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("الخطة مستخدمة في اشتراك — أوقفها بدل ما تمسحها"));
+  if (Number(used?.n ?? 0) > 0) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("الخطة مستخدمة في اشتراك، أوقفها بدل ما تمسحها"));
   run(`UPDATE plans SET is_active = 0 WHERE id = ?`, planId);
   audit(user.id, "storage_plan.disable", "plan", planId, {});
   revalidatePath("/app/admin/subscriptions");
   redirect("/app/admin/subscriptions?saved=1");
 }
 
-/** روابط المزودين — بتظهر للأدمن بس جنب الميزات. */
+/** روابط المزودين، بتظهر للأدمن بس جنب الميزات. */
 export async function saveProviderLinksAction(formData: FormData) {
   const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   for (const key of ["provider_url_whatsapp", "provider_url_sms", "provider_url_hosting"]) {
@@ -113,7 +113,7 @@ export async function saveProviderLinksAction(formData: FormData) {
   redirect("/app/admin/subscriptions?saved=1");
 }
 
-/** نمط الدفع: صفحات وأماكن بس — مفيش منطق تحصيل في الكود لسه. */
+/** نمط الدفع: صفحات وأماكن بس، مفيش منطق تحصيل في الكود لسه. */
 export async function savePaymentModeAction(formData: FormData) {
   const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const mode = setPaymentMode(String(formData.get("mode") ?? "teacher"));
@@ -144,7 +144,7 @@ export async function savePlanCoverAction(formData: FormData) {
   redirect("/app/admin/subscriptions?saved=1");
 }
 
-/** قراءة سعر المزود دلوقتي — يدوي، ومابيغيّرش أي سعر. */
+/** قراءة سعر المزود دلوقتي، يدوي، ومابيغيّرش أي سعر. */
 export async function checkProviderNowAction(formData: FormData) {
   const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const key = String(formData.get("provider") ?? "");
@@ -156,7 +156,7 @@ export async function checkProviderNowAction(formData: FormData) {
   redirect("/app/admin/subscriptions?saved=1");
 }
 
-/** تطبيق سعر الأساس على خطة — بقرار الأدمن بس، مفيش تغيير تلقائي. */
+/** تطبيق سعر الأساس على خطة، بقرار الأدمن بس، مفيش تغيير تلقائي. */
 export async function applyBasePriceAction(formData: FormData) {
   const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const planId = String(formData.get("planId") ?? "");
@@ -170,7 +170,7 @@ export async function applyBasePriceAction(formData: FormData) {
   redirect("/app/admin/subscriptions?saved=1");
 }
 
-/** سعر بديل يدوي لمزود — بيتسجل مين دخّله وامتى، ومابيغيّرش سعر أي خطة. */
+/** سعر بديل يدوي لمزود، بيتسجل مين دخّله وامتى، ومابيغيّرش سعر أي خطة. */
 export async function setProviderFallbackAction(formData: FormData) {
   const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const key = String(formData.get("provider") ?? "");
@@ -185,7 +185,7 @@ export async function setProviderFallbackAction(formData: FormData) {
   redirect("/app/admin/subscriptions?saved=1");
 }
 
-/** زيادة رصيد رسايل مدرس يدويًا — الرصيد بيتقرأ ويتصرف من message_credits. */
+/** زيادة رصيد رسايل مدرس يدويًا، الرصيد بيتقرأ ويتصرف من message_credits. */
 export async function grantMessageCreditsAction(formData: FormData) {
   const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const teacherUserId = String(formData.get("teacherUserId") ?? "");

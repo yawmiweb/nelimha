@@ -24,7 +24,7 @@ export default async function CenterCodesPage({ searchParams }: {
   return (
     <div className="page stack gap-16">
       <PageHead title="أكواد السنتر" sub="ولّد كودات بكام كرسي، اطبعها، والطالب بيفعّلها من حسابه." />
-      {sp.made ? <Alert tone="success">اتولّد {countN(Number(sp.made), "code")} — انسخهم أو اطبعهم من تحت.</Alert> : null}
+      {sp.made ? <Alert tone="success">اتولّد {countN(Number(sp.made), "code")}، انسخهم أو اطبعهم من تحت.</Alert> : null}
       {sp.saved ? <Alert tone="success">تم الحفظ.</Alert> : null}
       {sp.error ? <Alert tone="danger">{sp.error}</Alert> : null}
 
@@ -41,7 +41,7 @@ export default async function CenterCodesPage({ searchParams }: {
             <label className="field"><span className="label">عدد الكودات</span><input className="input" name="count" type="number" min={1} max={100} defaultValue={5} required /></label>
             <label className="field"><span className="label">كراسي لكل كود</span><input className="input" name="seats" type="number" min={1} max={500} defaultValue={1} required /></label>
             <label className="field"><span className="label">صلاحية الكود (أيام)</span><input className="input" name="days" type="number" min={0} max={365} defaultValue={30} /><span className="field-hint">0 = من غير تاريخ انتهاء.</span></label>
-            <label className="field"><span className="label">ملاحظة (اختياري)</span><input className="input" name="note" placeholder="مثال: دفعة السبت — سنتر النور" /></label>
+            <label className="field"><span className="label">ملاحظة (اختياري)</span><input className="input" name="note" placeholder="مثال: دفعة السبت، سنتر النور" /></label>
             <div><SubmitButton className="btn btn-primary">ولّد الكودات</SubmitButton></div>
           </form>
         )}

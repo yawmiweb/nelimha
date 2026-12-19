@@ -8,8 +8,7 @@ export function emailSenderConfigured(): boolean {
 }
 
 /**
- * بيسجل طلب استعادة. لو الحساب مش موجود مفيش أي فرق في رد الواجهة —
- * الدالة بترجع نفس الشكل في الحالتين، والفرق بس إن مفيش صف بيتسجل.
+ * بيسجل طلب استعادة. لو الحساب مش موجود مفيش أي فرق في رد الواجهة، * الدالة بترجع نفس الشكل في الحالتين، والفرق بس إن مفيش صف بيتسجل.
  */
 export function createResetRequest(rawIdentifier: string, normalizedIdentifier: string): { recorded: boolean } {
   const user = get<any>(

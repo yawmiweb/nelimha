@@ -23,13 +23,13 @@ export function tidyDate(v: string) {
 const timeFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
   hour: "2-digit", minute: "2-digit", timeZone: "Africa/Cairo",
 });
-/** الساعة بس، بتوقيت مصر — عشان الرقم يبقى واحد في كل الصفحات. */
+/** الساعة بس، بتوقيت مصر، عشان الرقم يبقى واحد في كل الصفحات. */
 const clockFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
   hour: "2-digit", minute: "2-digit", timeZone: "UTC",
 });
 /**
  * الدالة الوحيدة لعرض الوقت في المنصة: بتاخد إما موعد كامل (ISO)
- * وإما وقت مخزّن "HH:MM" من الجدول، وترجّع «06:00 م» — مفيش 24 ساعة في الواجهة.
+ * وإما وقت مخزّن "HH:MM" من الجدول، وترجّع «06:00 م»، مفيش 24 ساعة في الواجهة.
  */
 export function formatTime(value?: string | null) {
   if (!value) return "—";
@@ -93,7 +93,7 @@ export function money(cents: number) {
   return `\u2067${egp.toLocaleString("en-US")}\u2002ج.م\u2069`;
 }
 
-/** مبلغ بالجنيه من رقم بالجنيه (مش سنتات) — نفس عزل money()، فالقراءة «190 ج.م» في أي اتجاه. */
+/** مبلغ بالجنيه من رقم بالجنيه (مش سنتات)، نفس عزل money()، فالقراءة «190 ج.م» في أي اتجاه. */
 /** الرقم بصيغة واحدة في المنصة كلها: فاصل ألوف واحد، والسالب علامته شمال الرقم. */
 export function moneyText(pounds: number) {
   const rounded = Math.round(pounds * 100) / 100;
@@ -109,19 +109,19 @@ export function poundsText(pounds: number) {
   return `\u2066${moneyText(pounds)}\u2069`;
 }
 
-/** «2026 / 2027» — ترتيب واحد للسنة الدراسية في كل مكان. */
+/** «2026 / 2027»، ترتيب واحد للسنة الدراسية في كل مكان. */
 export function yearRange(label?: string | null) {
   if (!label) return "";
   return `\u2066${String(label).replace(/\s*\/\s*/g, " / ")}\u2069`;
 }
 /**
- * الأرقام في المنصة كلها لاتينية 0123456789 — قرار يوسف (17 ديسمبر 2026).
+ * الأرقام في المنصة كلها لاتينية 0123456789، قرار يوسف (17 ديسمبر 2026).
  * num() هي المصدر الوحيد لأي رقم بيتعرض، والخط بيستخدم أرقام بعرض ثابت.
  */
 export function num(n: number | string) {
   return String(n);
 }
-/** اسم قديم لـ num — نفس المخرج اللاتيني. */
+/** اسم قديم لـ num، نفس المخرج اللاتيني. */
 export function ar(n: number | string) {
   return num(n);
 }
@@ -137,7 +137,7 @@ export function degreeText(awarded: number | string | null | undefined, total: n
 }
 
 export function pct(n: number) {
-  // «15%» — رقم لاتيني ثم علامة النسبة، معزولين LTR عشان مايتقلبوش في نص عربي.
+  // «15%»، رقم لاتيني ثم علامة النسبة، معزولين LTR عشان مايتقلبوش في نص عربي.
   return `\u2066${num(Math.round(n))}%\u2069`;
 }
 export const STATUS_LABELS: Record<string, string> = {
@@ -171,7 +171,7 @@ export function badgeClass(key?: string | null) {
 }
 
 /**
- * صيغ العدّ العربي: 1 كورس، 2 كورسان، 3–10 كورسات، 11+ كورسًا.
+ * صيغ العدّ العربي: 1 كورس، 2 كورسان، 3 إلى 10 كورسات، 11+ كورسًا.
  * أي صفحة بتعدّ حاجة تستخدم countN، مفيش أرقام ملزوقة في النص.
  */
 export type CountForms = { one: string; two: string; few: string; many: string; unitOne?: string; unitTwo?: string };
@@ -221,7 +221,7 @@ export function keep(text: string) {
   return String(text).replace(/ /g, "\u00a0");
 }
 
-/** «3 كورسات» — الرقم وصيغته الصح في نص واحد. */
+/** «3 كورسات»، الرقم وصيغته الصح في نص واحد. */
 export function count(n: number, forms: CountForms) {
   const r = Math.abs(n) % 100;
   // المثنى بييجي من غير رقم: «سؤالان»، مش «2 سؤالان».
@@ -280,7 +280,7 @@ export function discountedPrice(cents: number, pct?: number | null) {
 }
 
 /**
- * الاسم القصير للصف — للرؤوس والكروت الضيقة بس.
+ * الاسم القصير للصف، للرؤوس والكروت الضيقة بس.
  * «الصف الثالث الثانوي (الثانوية العامة)» → «الثالث الثانوي».
  * الاسم الكامل بيفضل في البروفايل والفلاتر وصفحات الإدارة.
  */
@@ -293,7 +293,7 @@ export function plainGrade(name?: string | null) {
 }
 
 /**
- * بادج الصف: شكل واحد في المنصة كلها — «الصف الثالث الثانوي».
+ * بادج الصف: شكل واحد في المنصة كلها، «الصف الثالث الثانوي».
  * ممنوع أي شاشة تعرض اسم الصف بصيغة تانية (shortGrade شكل تاني).
  */
 export function gradeBadge(name?: string | null) {
@@ -310,7 +310,7 @@ export function shortGrade(name?: string | null) {
     .trim();
 }
 
-/** مفتاح الاختيار بحرفه العربي — مصدر واحد لكل مكان بيعرض مفتاح (شاشة الحل، التصحيح، التحليل). */
+/** مفتاح الاختيار بحرفه العربي، مصدر واحد لكل مكان بيعرض مفتاح (شاشة الحل، التصحيح، التحليل). */
 const KEY_LETTERS = ["a", "b", "c", "d", "e", "f"];
 const KEY_ARABIC = ["أ", "ب", "ج", "د", "هـ", "و"];
 export function keyAr(key: string | null | undefined): string {

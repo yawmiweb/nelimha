@@ -46,7 +46,7 @@ export default async function StoryPage({ searchParams }: { searchParams: Promis
           <form action={publishStoryAction} className="form-grid-1" style={{ marginTop: 10 }}>
             <label className="field">
               <span className="label">نص الستوري</span>
-              <textarea className="input" name="body" rows={3} maxLength={300} required placeholder="مثال: مراجعة الليلة 9 بالليل — الباب مفتوح لأسئلتكم." />
+              <textarea className="input" name="body" rows={3} maxLength={300} required placeholder="مثال: مراجعة الليلة 9 بالليل، الباب مفتوح لأسئلتكم." />
             </label>
             <label className="field">
               <span className="label">صورة (اختياري)</span>
@@ -55,7 +55,7 @@ export default async function StoryPage({ searchParams }: { searchParams: Promis
             <SubmitButton className="btn btn-primary">انشر الستوري</SubmitButton>
           </form>
           <p className="xs muted" style={{ marginTop: 10 }}>
-            {limit > 0 ? `استخدمت النهاردة ${ar(usedToday)} من ${ar(limit)}.` : "الستوري مش متاح في باقتك الحالية — شوف صفحة الخطط."}
+            {limit > 0 ? `استخدمت النهاردة ${ar(usedToday)} من ${ar(limit)}.` : "الستوري مش متاح في باقتك الحالية، شوف صفحة الخطط."}
           </p>
         </section>
 

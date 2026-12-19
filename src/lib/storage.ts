@@ -43,10 +43,10 @@ export function poolStats() {
   return { totalBytes, allocated, used, free: Math.max(0, totalBytes - allocated) };
 }
 
-/** قوائم جاهزة للأيقونة واللون — الأدمن يختار منها، مفيش رفع صور. */
+/** قوائم جاهزة للأيقونة واللون، الأدمن يختار منها، مفيش رفع صور. */
 export const ICON_KEYS = ["storage", "domain", "search", "theme", "whatsapp", "verify"] as const;
 export const COLOR_KEYS = ["primary", "accent", "info", "warn", "danger"] as const;
-/** تسميات عربية للأيقونات والألوان — القيمة الداخلية إنجليزي وممنوع تظهر للمستخدم. */
+/** تسميات عربية للأيقونات والألوان، القيمة الداخلية إنجليزي وممنوع تظهر للمستخدم. */
 export const ICON_LABELS: Record<string, string> = {
   storage: "تخزين", domain: "بحث", search: "عدسة بحث", theme: "تصميم", whatsapp: "واتساب", verify: "توثيق", sms: "رسالة SMS",
 };
@@ -88,7 +88,7 @@ export function listStoragePlans(onlyActive = true): StoragePlan[] {
   } catch { return []; }
 }
 
-/** باقة تخزين واحدة بالمعرّف — لصفحة التعديل. */
+/** باقة تخزين واحدة بالمعرّف، لصفحة التعديل. */
 export function storagePlanById(planId: string) {
   try {
     return get<any>(
@@ -150,7 +150,7 @@ export function setSettingText(key: string, value: string) {
 export const PAYMENT_MODES = [
   { key: "platform", label: "الطالب يدفع للمنصة", hint: "المنصة تستلم، وبعدها بتسدد للمدرس" },
   { key: "teacher", label: "الطالب يدفع للمدرس مباشرة", hint: "على وسيلة الدفع اللي المدرس حاططها" },
-  { key: "mixed", label: "مزيج", hint: "جزء للمنصة وجزء للمدرس — التفاصيل تتظبط قبل التشغيل" },
+  { key: "mixed", label: "مزيج", hint: "جزء للمنصة وجزء للمدرس، التفاصيل تتظبط قبل التشغيل" },
 ] as const;
 
 export function paymentMode(): string {
@@ -183,7 +183,7 @@ export function freeAllowance() {
   };
 }
 
-/** استهلاك المدرس مقسّم على كورساته — عشان يقدر يوزّع مساحته زي ما يحب. */
+/** استهلاك المدرس مقسّم على كورساته، عشان يقدر يوزّع مساحته زي ما يحب. */
 export function usageByCourse(teacherUserId: string) {
   try {
     return all<any>(
@@ -206,8 +206,8 @@ export function gbText(bytes: number): string {
   return `${Math.round(mb)} ميجا`;
 }
 
-/** طلب اشتراك أو تجديد — بيتحوّل لاشتراك بس بقرار إدارة. */
-/** كل الأدمنيز — الطلب لازم يوصلهم كلهم لحظة ما يتقدم. */
+/** طلب اشتراك أو تجديد، بيتحوّل لاشتراك بس بقرار إدارة. */
+/** كل الأدمنيز، الطلب لازم يوصلهم كلهم لحظة ما يتقدم. */
 function adminIds(): string[] {
   try { return all<any>(`SELECT user_id FROM user_roles WHERE role = 'admin'`).map((r: any) => r.user_id); } catch { return []; }
 }
@@ -220,12 +220,12 @@ export function requestStorage(teacherUserId: string, planId: string, kind: "new
   run(`INSERT INTO storage_requests (id, teacher_user_id, plan_id, kind, status, amount_cents, note, created_at)
        VALUES (?,?,?,?,'pending',?,?,?)`,
     id("sreq"), teacherUserId, planId, kind, plan.price_cents ?? 0, null, nowIso());
-  // الإشعار بيفضل في قسم الطلبات لحد ما يترفض أو يتقبل — مش بيختفي لوحده.
+  // الإشعار بيفضل في قسم الطلبات لحد ما يترفض أو يتقبل، مش بيختفي لوحده.
   const teacher = get<any>(`SELECT full_name, phone FROM users WHERE id = ?`, teacherUserId);
   const { notify } = require("./system") as typeof import("./system");
   for (const adminId of adminIds()) {
     notify(adminId, "storage", "طلب اشتراك جديد",
-      `${teacher?.full_name ?? "مدرس"} (${teacher?.phone ?? "مفيش رقم"}) طلب «${plan.name_ar}» — ${kind === "renew" ? "تجديد" : "اشتراك جديد"}`,
+      `${teacher?.full_name ?? "مدرس"} (${teacher?.phone ?? "مفيش رقم"}) طلب «${plan.name_ar}»، ${kind === "renew" ? "تجديد" : "اشتراك جديد"}`,
       "/app/admin/subscriptions");
   }
   return { ok: true as const };
@@ -261,7 +261,7 @@ export function approveStorage(requestId: string, adminId: string, note = "") {
     id("tstor"), req.teacher_user_id, plan.id, starts, ends, quota, usedBytes(req.teacher_user_id), adminId, note || null, nowIso());
   run(`INSERT INTO teacher_charges (id, teacher_user_id, kind, title, amount_cents, status, ref_id, note, created_at)
        VALUES (?,?,'storage',?,?,'unpaid',?,?,?)`,
-    id("tchg"), req.teacher_user_id, `اشتراك تخزين — ${plan.name_ar}`, plan.price_cents ?? 0, requestId, null, nowIso());
+    id("tchg"), req.teacher_user_id, `اشتراك تخزين، ${plan.name_ar}`, plan.price_cents ?? 0, requestId, null, nowIso());
   // ميزة رسائل (واتساب/SMS): كل اشتراك بيمنح دفعة رصيد جديدة، والباقي القديم بيتصفّر.
   const channel = channelForFeature(plan.feature_key);
   const units = Number(plan.units_included ?? plan.whatsapp_messages ?? 0);
@@ -345,7 +345,7 @@ export function runStorageTick(nowMs = Date.now()) {
   return { sent };
 }
 
-/** كل البنود المستنية لكل المدرسين — عشان جدول الأدمن يفصّل السبب بدل «+1 بند كمان». */
+/** كل البنود المستنية لكل المدرسين، عشان جدول الأدمن يفصّل السبب بدل «+1 بند كمان». */
 export function unpaidTeacherCharges() {
   try {
     return all<any>(

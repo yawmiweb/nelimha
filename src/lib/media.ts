@@ -70,7 +70,7 @@ export function saveBuffer(buf: Buffer, opts: SaveOptions): AssetRow {
   // الملفات الصغيرة بتتخزن جوه قاعدة البيانات كمان، فبتفضل بعد إعادة النشر
   // (القرص على الاستضافة المجانية مؤقت). الملفات الكبيرة بتفضل على القرص بس.
   // لازم بعد صف media_assets: media_blobs عنده مفتاح خارجي عليه، والكتابة قبله
-  // كانت بتفشل بـ FOREIGN KEY constraint failed — وده كان بيضيّع كل ملف مرفوع
+  // كانت بتفشل بـ FOREIGN KEY constraint failed، وده كان بيضيّع كل ملف مرفوع
   // مع أول إعادة نشر.
   if (buf.length <= BLOB_MAX_BYTES && BLOB_KINDS.includes(sniffed)) {
     try { run(`INSERT OR REPLACE INTO media_blobs (asset_id, data) VALUES (?, ?)`, assetId, buf); }
@@ -95,7 +95,7 @@ export async function saveUpload(file: File | null, opts: SaveOptions): Promise<
 }
 
 /* ---------- مستند الهوية في التسجيل ---------- */
-// 5 ميجابايت: صورة موبايل عادية 1–3 ميجا، وسكان PDF أقل من 2 ميجا.
+// 5 ميجابايت: صورة موبايل عادية 1 إلى 3 ميجا، وسكان PDF أقل من 2 ميجا.
 // والحد ده أقل من حد التخزين في قاعدة البيانات (6 ميجا)، فالملف بيفضل موجود بعد أي إعادة نشر.
 export const ID_DOC_MAX_BYTES = 5 * 1024 * 1024;
 const ID_DOC_KINDS = ["pdf", "png", "jpg", "webp"];
@@ -152,7 +152,7 @@ export function ensureLocalFile(asset: AssetRow): string {
 
 /** يحول صفحات PDF إلى صور PNG ويحفظ كل صفحة كأصل مستقل */
 
-/** نسبة البكسلات الغامقة في صفحة PGM — بنستخدمها عشان نعرف الصفحة فاضية ولا فيها محتوى. */
+/** نسبة البكسلات الغامقة في صفحة PGM، بنستخدمها عشان نعرف الصفحة فاضية ولا فيها محتوى. */
 function pgmInkRatio(buf: Buffer): number {
   let pos = 0;
   const tokens: string[] = [];

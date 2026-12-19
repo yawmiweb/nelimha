@@ -27,7 +27,7 @@ export default async function AssessmentIntro({ params, searchParams }: { params
   const attempts = all<any>(`SELECT * FROM assessment_attempts WHERE assessment_id = ? AND student_user_id = ? ORDER BY attempt_no`, id, user.id);
   const inProgress = attempts.find((a) => a.status === "in_progress");
   const graded = attempts.filter((a) => a.status !== "in_progress");
-  // نفس القرار اللي السيرفر بياخده — الزرار مبيبقاش شغال لحاجة هتُرفض.
+  // نفس القرار اللي السيرفر بياخده، الزرار مبيبقاش شغال لحاجة هتُرفض.
   const gate = attemptGate(settings, attempts.length, assessment.status);
   const canStart = gate.canStart;
 
@@ -110,7 +110,7 @@ export default async function AssessmentIntro({ params, searchParams }: { params
                 `الامتحان ${countN(questions.length, "question")}، والدرجة الكاملة ${ar(questions.reduce((n, q) => n + q.points, 0))}.`,
                 settings.time_limit_min
                   ? `الوقت ${countN(settings.time_limit_min, "minute")} بتبدأ من أول ما تدوس «ابدأ الآن»، ولو الوقت خلص بيتسلّم اللي كتبته لوحده.`
-                  : "مفيش حد زمني — خد وقتك، والتسليم بإيدك.",
+                  : "مفيش حد زمني، خد وقتك، والتسليم بإيدك.",
                 `المسموح ${countN(settings.attempts_allowed, "attempt")}، واستخدمت ${ar(attempts.length)}.`,
                 settings.show_score === "immediate"
                   ? "درجتك بتظهر فور التسليم."

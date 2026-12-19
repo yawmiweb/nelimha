@@ -146,7 +146,7 @@ export default async function StudentCalendar({ searchParams }: { searchParams: 
                         <span className={when === "آخر موعد" ? "badge badge-warn" : "badge"} style={{ fontSize: ".6rem" }}>{when}</span>{" "}
                         {ev.title}
                         {(() => {
-                          // من غير ساعة محددة بنعرض اليوم بس — مفيش «12:00 ص» ولا تحويل توقيت.
+                          // من غير ساعة محددة بنعرض اليوم بس، مفيش «12:00 ص» ولا تحويل توقيت.
                           const dateOnly = allDay || (parseWhen(at)?.dateOnly ?? true);
                           return dateOnly ? null : <span className="muted"> · {fmtTime(at)}</span>;
                         })()}

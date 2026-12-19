@@ -30,7 +30,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
   const unread = unreadMap(user.id);
   // المدرسون المتاحين: كورسات الطالب نفسه، وكورسات أبنائه لو هو ولي أمر.
   const teacherScopes = relatedTeachers(user.id);
-  // العدّاد يعدّ اللي ظاهر في القائمة بس — تذكرة مقفولة مش بتظهر ومش بتتحسب.
+  // العدّاد يعدّ اللي ظاهر في القائمة بس، تذكرة مقفولة مش بتظهر ومش بتتحسب.
   const totalUnread = tickets.reduce((a: number, t: any) => a + (unread[t.id] ?? 0), 0);
 
   return (
@@ -79,7 +79,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
           <label className="field">
             <span className="label">مين اللي هيرد عليك؟</span>
             <StyledSelect className="select" name="target" defaultValue="platform">
-              <option value="platform">دعم نِلِمّها — حساب، تطبيق، خصوصية</option>
+              <option value="platform">دعم نِلِمّها، حساب، تطبيق، خصوصية</option>
               {teacherScopes.map((t) => (
                 <option key={t.teacher_user_id} value={`teacher:${t.teacher_user_id}`}>دعم المدرس: {t.display_name}</option>
               ))}

@@ -14,7 +14,7 @@ export async function requestStorageAction(formData: FormData) {
   redirect("/app/teacher/storage?saved=1");
 }
 
-/** طلب مستوى خدمة رسايل — بيتحوّل لاشتراك بقرار الإدارة. */
+/** طلب مستوى خدمة رسايل، بيتحوّل لاشتراك بقرار الإدارة. */
 export async function requestServiceAction(formData: FormData) {
   const user = await requireTeacherArea("/app/teacher/storage", ["teacher"]);
   const levelKey = String(formData.get("levelKey") ?? "");

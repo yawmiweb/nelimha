@@ -171,7 +171,7 @@ export function lockedIds(nodes: TreeNode[], ctx: LockCtx): Set<string> {
   for (const g of nodes) {
     if (!isGate(g) || gateOpen(g, ctx)) continue;
     // القفل بيمشي مع الترتيب في الكورس كله: كل اللي بعد البوابة في نفس المجلد،
-    // وكل اللي بعد المجلد اللي جواها، لحد آخر الكورس — بغض النظر عن المحاضرة.
+    // وكل اللي بعد المجلد اللي جواها، لحد آخر الكورس، بغض النظر عن المحاضرة.
     const sibs = childrenOf(nodes, g.parent_id);
     const idx = sibs.findIndex((x) => x.id === g.id);
     sibs.slice(idx + 1).forEach((x) => markSubtree(x.id));

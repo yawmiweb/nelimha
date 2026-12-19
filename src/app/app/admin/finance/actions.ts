@@ -5,7 +5,7 @@ import { requireAdminArea } from "@/lib/access";
 import { id, nowIso, run } from "@/lib/db";
 import { audit } from "@/lib/system";
 
-/** تسجيل مصروف فعلي للمنصة (فاتورة استضافة/رسائل…) — بيدخل في حساب الربح. */
+/** تسجيل مصروف فعلي للمنصة (فاتورة استضافة/رسائل…)، بيدخل في حساب الربح. */
 export async function addExpenseAction(formData: FormData) {
   const user = await requireAdminArea("/app/admin/finance", ["admin"]);
   const label = String(formData.get("label") ?? "").trim();

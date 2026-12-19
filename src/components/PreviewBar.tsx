@@ -7,7 +7,7 @@ export function PreviewBar({ label, exitHref }: { label: string; exitHref: strin
       <p className="preview-bar-text">
         <span className="badge"><Eye size={13} /> معاينة</span>
         {" "}
-        {label} — كده بالظبط اللي الطالب هيشوفه. التعديلات مش بتظهر للطلاب قبل النشر.
+        {label}، كده بالظبط اللي الطالب هيشوفه. التعديلات مش بتظهر للطلاب قبل النشر.
       </p>
       <div className="preview-bar-actions">
         <Link href={exitHref} className="btn btn-sm" style={{ background: "rgba(255,255,255,.16)", color: "#fff" }}>

@@ -22,7 +22,7 @@ export default function StatusPage() {
         <Link href="/" className="btn btn-outline btn-sm">الرئيسية</Link>
       </div>
       <p className="small muted" style={{ marginTop: 6 }}>
-        آخر تحديث: {fmtDateTime(STATUS_UPDATED_AT)} — خلص {done} من {total}.
+        آخر تحديث: {fmtDateTime(STATUS_UPDATED_AT)}، خلص {done} من {total}.
       </p>
       <div className="row gap-6 wrap" style={{ marginTop: 10 }}>
         <span className="badge badge-success">خلص</span>

@@ -1,5 +1,5 @@
 /**
- * بيانات الديمو وحساباته — إعداد، مش سكيما. بيتشغّل **بأمر المالك**، مش من التطبيق.
+ * بيانات الديمو وحساباته، إعداد، مش سكيما. بيتشغّل **بأمر المالك**، مش من التطبيق.
  */
 import { pipeline, toObjects } from "./db";
 
@@ -52,7 +52,7 @@ function ensureDemoIsolation() {
   } catch {}
 }
 
-/** حذف دور الأكاديمية وحسابها — بنسخة احتياطية في الملف قبل أي حذف. */
+/** حذف دور الأكاديمية وحسابها، بنسخة احتياطية في الملف قبل أي حذف. */
 export function removeAcademyRole(backup: Record<string, any>) {
   const report: string[] = [];
   const now = new Date().toISOString();
@@ -200,7 +200,7 @@ function ensureDemoLimitStudent() {
       pipeline([
         {
           sql: `INSERT OR IGNORE INTO users (id, phone, email, password_hash, full_name, status, created_at, is_demo)
-                SELECT 'usr_demo_limit', '01000000077', 'limit.demo@demo.nelimha.app', password_hash, 'طالب ديمو — حد الخطة', 'active', ?, 1
+                SELECT 'usr_demo_limit', '01000000077', 'limit.demo@demo.nelimha.app', password_hash, 'طالب ديمو، حد الخطة', 'active', ?, 1
                 FROM users WHERE id = 'usr_student'`,
           params: [now],
         },

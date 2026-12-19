@@ -41,7 +41,7 @@ export function PdfReader({
           </div>
           <div className="card-body row between wrap gap-8">
             <span className="xs muted">{pageCount ? countN(pageCount, "page") : "ملف PDF"}</span>
-            <span className="xs muted">للرسم على الملف: اختار «قلم وتظليل» — الرسم بيتحفظ على حسابك لوحده.</span>
+            <span className="xs muted">للرسم على الملف: اختار «قلم وتظليل»، الرسم بيتحفظ على حسابك لوحده.</span>
           </div>
         </div>
       ) : (

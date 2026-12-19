@@ -18,7 +18,7 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
   const child = get<any>(`SELECT u.full_name, u.phone, sp.status, g.name_ar AS grade_name, s.name_ar AS system_name FROM users u
     LEFT JOIN student_profiles sp ON sp.user_id = u.id LEFT JOIN grade_levels g ON g.id = sp.grade_level_id
     LEFT JOIN education_systems s ON s.id = sp.education_system_id WHERE u.id = ?`, id);
-  // «تقدّمي يتشارك مع ولي أمري» — لو الطالب قافلها، الصفحة بتقول كده بدل ما تعرض الأرقام.
+  // «تقدّمي يتشارك مع ولي أمري»، لو الطالب قافلها، الصفحة بتقول كده بدل ما تعرض الأرقام.
   const shareProgress = sharesProgress(id);
   const stats = studentStats(id);
   const courses = enrolledCourses(id);

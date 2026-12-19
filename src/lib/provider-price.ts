@@ -3,7 +3,7 @@
  *
  * قواعد متّفق عليها:
  * 1) كل خطة/ميزة لها سعر أساس (base_price_cents) وتاريخ آخر تحديث (base_updated_at).
- * 2) في فحص يومي بنقرأ صفحة سعر المزود، ونسجل نتيجة القراءة والفرق — **من غير أي تغيير تلقائي للسعر**.
+ * 2) في فحص يومي بنقرأ صفحة سعر المزود، ونسجل نتيجة القراءة والفرق، **من غير أي تغيير تلقائي للسعر**.
  * 3) لو القراءة فشلت، بنستخدم القيمة البديلة المحفوظة (base_fallback_cents) وبنسجل إنها بديلة.
  * 4) التطبيق بيحصل بزرار «طبّق السعر» من الأدمن بس، ومكتوب في الصفحة إن مفيش تغيير تلقائي.
  */
@@ -61,7 +61,7 @@ export function lastCheck(key: ProviderKey) {
   } catch { return null; }
 }
 
-/** فحص مزود واحد: بيقرأ الصفحة، بيسجل النتيجة، وبيرجّع الفرق — ومابيغيّرش أي سعر. */
+/** فحص مزود واحد: بيقرأ الصفحة، بيسجل النتيجة، وبيرجّع الفرق، ومابيغيّرش أي سعر. */
 export async function checkProvider(key: ProviderKey, opts: { triggeredBy?: string | null; fallbackCents?: number } = {}) {
   const url = providerUrl(key);
   const readAt = nowIso();
@@ -91,7 +91,7 @@ export async function checkProvider(key: ProviderKey, opts: { triggeredBy?: stri
       excerpt = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 240);
       if (price === null) {
         status = "country_unknown";
-        error = "مفيش سعر في الصفحة مكتوب عليه إنه لمصر — مابنحفظش سعر من غير دولة، حط السعر البديل.";
+        error = "مفيش سعر في الصفحة مكتوب عليه إنه لمصر، مابنحفظش سعر من غير دولة، حط السعر البديل.";
       }
     } catch (e: any) {
       status = "failed";
@@ -102,10 +102,10 @@ export async function checkProvider(key: ProviderKey, opts: { triggeredBy?: stri
   const effective = price ?? (fallback > 0 ? fallback : null);
   const current = Number(settingNumber(`provider_base_${key}`, 0));
   const baseCurrency = settingText(`provider_currency_${key}`, "EGP");
-  // المقارنة بتتم بس لو نفس العملة — مفيش مقارنة بين دولار وجنيه.
+  // المقارنة بتتم بس لو نفس العملة، مفيش مقارنة بين دولار وجنيه.
   const comparable = parsedCurrency ? parsedCurrency === baseCurrency : true;
   const diff = comparable && effective !== null && current > 0 ? effective - current : 0;
-  if (!comparable) { status = "currency_mismatch"; error = `الصفحة بعملة ${parsedCurrency} وأساسك محفوظ بعملة ${baseCurrency} — المقارنة محتاجة تحويل، وسعر الأساس مابتغيّرش.`; }
+  if (!comparable) { status = "currency_mismatch"; error = `الصفحة بعملة ${parsedCurrency} وأساسك محفوظ بعملة ${baseCurrency}، المقارنة محتاجة تحويل، وسعر الأساس مابتغيّرش.`; }
   run(`INSERT INTO provider_price_checks (id, provider_key, url, read_at, price_cents, status, error, excerpt, diff_cents, period_key, price_value, currency, unit_text)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     id("ppc"), key, url || null, readAt, effective, status, error, excerpt, diff, readAt.slice(0, 10), parsedValue, parsedCurrency, parsedUnit);
@@ -113,7 +113,7 @@ export async function checkProvider(key: ProviderKey, opts: { triggeredBy?: stri
   if (price === null && fallback > 0) {
     run(`INSERT INTO app_settings (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, `provider_fallback_${key}`, String(fallback));
   }
-  // أي فرق مقروء بيتبعت للأدمن كتنبيه — ومابيغيّرش السعر.
+  // أي فرق مقروء بيتبعت للأدمن كتنبيه، ومابيغيّرش السعر.
   if (diff !== 0) {
     try {
       const { notify } = require("./system") as typeof import("./system");
@@ -123,7 +123,7 @@ export async function checkProvider(key: ProviderKey, opts: { triggeredBy?: stri
       const label = PROVIDER_LABELS[key];
       for (const adminId of admins) {
         notify(adminId, "system", `سعر ${label} اتغير عند المزود`,
-          `الفرق ${diffText} — راجع صفحة أسعار ${label}. السعر مابيتغيّرش تلقائي.`,
+          `الفرق ${diffText}، راجع صفحة أسعار ${label}. السعر مابيتغيّرش تلقائي.`,
           "/app/admin/subscriptions");
       }
     } catch { /* التنبيه مش حرج */ }
@@ -131,7 +131,7 @@ export async function checkProvider(key: ProviderKey, opts: { triggeredBy?: stri
   return { ok: status === "ok", status, price: effective, value: parsedValue, currency: parsedCurrency, unit: parsedUnit, usedFallback: price === null && fallback > 0, diff, url, error, readAt };
 }
 
-/** الفحص اليومي لكل المزودين — مرة واحدة في اليوم لكل مزود. */
+/** الفحص اليومي لكل المزودين، مرة واحدة في اليوم لكل مزود. */
 export async function dailyProviderCheck() {
   const today = nowIso().slice(0, 10);
   const out: any[] = [];
@@ -143,7 +143,7 @@ export async function dailyProviderCheck() {
   return out;
 }
 
-/** تطبيق سعر الأساس على خطة — بقرار الأدمن بس. */
+/** تطبيق سعر الأساس على خطة، بقرار الأدمن بس. */
 export function applyBasePrice(planId: string, cents: number, adminId: string) {
   const plan = get<any>(`SELECT * FROM plans WHERE id = ?`, planId);
   if (!plan) return { ok: false as const, error: "الخطة مش موجودة" };
@@ -163,7 +163,7 @@ export function basePriceRows() {
   } catch { return []; }
 }
 
-/** سعر بديل يدوي للأدمن — بيتسجل مين دخّله وامتى، وبيتستخدم أساس لحد ما القراءة الآلية تشتغل. */
+/** سعر بديل يدوي للأدمن، بيتسجل مين دخّله وامتى، وبيتستخدم أساس لحد ما القراءة الآلية تشتغل. */
 export function setProviderFallback(key: ProviderKey, cents: number, adminId: string) {
   const now = nowIso();
   run(`INSERT INTO app_settings (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, `provider_fallback_${key}`, String(Math.max(0, Math.round(cents))));
@@ -180,7 +180,7 @@ export function providerFallback(key: ProviderKey) {
   };
 }
 
-/** نص عربي للسعر المقروء — بعملته ووحدته زي ما الصفحة بتقولهم. */
+/** نص عربي للسعر المقروء، بعملته ووحدته زي ما الصفحة بتقولهم. */
 export function priceText(row: { price_value?: string | null; currency?: string | null; unit_text?: string | null; price_cents?: number | null }) {
   const cur = row.currency === "USD" ? "دولار" : row.currency === "EUR" ? "يورو" : row.currency === "EGP" ? "ج.م" : "";
   const val = row.price_value ?? (row.price_cents ? String(Number(row.price_cents) / 100) : null);

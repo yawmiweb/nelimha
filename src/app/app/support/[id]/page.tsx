@@ -99,7 +99,7 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
           <ChatComposer action={replyTicketAction} ticketId={ticket.id} />
           <div className="chat-foot">
             <span className="xs muted">
-              {responder ? "أنت بترد على الطالب — ردك بيظهرله ويوصله إشعار." : "هنرد عليك هنا، وهيوصلك إشعار بالرد."}
+              {responder ? "أنت بترد على الطالب، ردك بيظهرله ويوصله إشعار." : "هنرد عليك هنا، وهيوصلك إشعار بالرد."}
             </span>
             <form action={setTicketStatusAction}>
               <input type="hidden" name="ticketId" value={ticket.id} />
@@ -114,7 +114,7 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
 
       {ticket.scope === "course" && ticket.scope_id ? (
         <div style={{ marginTop: 12 }}>
-          <Alert tone="info">السؤال متعلق بكورس — المدرس بيشوفه من صفحة دعم المدرس.</Alert>
+          <Alert tone="info">السؤال متعلق بكورس، المدرس بيشوفه من صفحة دعم المدرس.</Alert>
         </div>
       ) : null}
     </div>

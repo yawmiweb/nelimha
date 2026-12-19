@@ -10,7 +10,7 @@ import { createTopicAction } from "./actions";
 
 /**
  * منتدى الكورسات: كل كورس ليه أسئلته. الطالب بيسأل في كورساته، والمدرس بيرد
- * على أسئلة كورساته. مفيش أرقام هواتف ولا رسايل خاصة — كله على الموضوع.
+ * على أسئلة كورساته. مفيش أرقام هواتف ولا رسايل خاصة، كله على الموضوع.
  */
 export default async function ForumPage({ searchParams }: {
   searchParams: Promise<{ saved?: string; error?: string }>;

@@ -41,7 +41,7 @@ export default async function StudentItemPage({ params }: { params: Promise<{ id
   const myNode = leaves.find((n) => n.content_item_id === item.id);
   if (myNode?.locked) {
     const why = myNode.reason ?? "العنصر ده مقفول لحد ما تخلّص اللي قبله";
-    redirect(`/app/student/courses/${course.id}?error=${encodeURIComponent(`مش قادر تفتح «${item.title}» — ${why}`)}`);
+    redirect(`/app/student/courses/${course.id}?error=${encodeURIComponent(`مش قادر تفتح «${item.title}»، ${why}`)}`);
   }
   const pos = leaves.findIndex((n) => n.content_item_id === item.id);
   const prev = pos > 0 ? navItem(leaves[pos - 1]) : null;

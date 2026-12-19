@@ -16,7 +16,7 @@ export async function uploadAvatarAction(formData: FormData) {
 
   if (!(file instanceof File) || file.size === 0) fail("اختار صورة الأول.");
   const f = file as File;
-  if (f.size > MAX_AVATAR) fail("الصورة كبيرة — 4 ميجا كحد أقصى.");
+  if (f.size > MAX_AVATAR) fail("الصورة كبيرة، 4 ميجا كحد أقصى.");
   if (f.type && !/^image\/(png|jpe?g|webp)$/i.test(f.type)) fail("الصورة تكون PNG أو JPG أو WebP.");
 
   let assetId: string | null = null;

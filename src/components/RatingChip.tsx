@@ -2,7 +2,7 @@ import { Star } from "lucide-react";
 import { ar } from "@/lib/format";
 import { pl } from "@/components/ui";
 
-/** متوسط التقييم + عدده بصيغة عربية صحيحة: «★ 5 (تقييم واحد)» — مش «5 · 1» اللي بتتقرا كسر. */
+/** متوسط التقييم + عدده بصيغة عربية صحيحة: «★ 5 (تقييم واحد)»، مش «5 · 1» اللي بتتقرا كسر. */
 export function ratingCountText(count: number): string {
   return pl(count, "تقييم واحد", "تقييمان", "تقييمات");
 }
