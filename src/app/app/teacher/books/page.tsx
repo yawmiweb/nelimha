@@ -44,7 +44,7 @@ export default async function TeacherBooksPage({ searchParams }: {
           <label className="field"><span className="label">السعر بالجنيه (اختياري)</span><input className="input" name="price" type="number" min={0} step={1} placeholder="سيبه فاضي لو السعر مش محدد" /><span className="field-hint">لو سبته فاضي، الطالب بيطلب الكتاب والسعر بيتحدد معاك.</span></label>
           <label className="field"><span className="label">عدد النسخ (اختياري)</span><input className="input" name="stock" type="number" min={0} step={1} placeholder="سيبه فاضي لو مفيش حد" /></label>
           <label className="field"><span className="label">وصف (اختياري)</span><input className="input" name="description" placeholder="سطرين عن الكتاب" /></label>
-          <div><SubmitButton className="btn btn-primary">أضف الكتاب</SubmitButton></div>
+          <div style={{ gridColumn: "1 / -1" }}><SubmitButton className="btn btn-primary">أضف الكتاب</SubmitButton></div>
         </form>
       </section>
 

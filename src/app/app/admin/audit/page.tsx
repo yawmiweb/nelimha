@@ -23,7 +23,11 @@ const KINDS: Record<string, string> = {
   content_item: "عنصر محتوى", lecture: "محاضرة", unit: "وحدة", plan: "خطة", storage_plan: "باقة مساحة",
   message_group: "مجموعة رسايل", wa_campaign: "حملة واتساب", notification: "إشعار", settings: "إعدادات",
   password_reset: "استعادة كلمة مرور", enrollment: "اشتراك", subscription: "اشتراك", payout: "تحويل",
-  wallet: "محفظة", asset: "ملف", book: "كتاب", category: "تصنيف", specialty: "تخصص", system: "النظام",
+  wallet: "محفظة", asset: "ملف", book: "كتاب", books: "كتاب", book_orders: "طلب كتاب", category: "تصنيف", specialty: "تخصص", system: "النظام",
+};
+const STATUS_NAMES: Record<string, string> = {
+  requested: "طلب جديد", confirmed: "اتأكد", delivered: "اتسلّم", canceled: "اتلغى",
+  active: "نشط", inactive: "موقوف", published: "منشور", draft: "مسودة",
 };
 const ROLE_NAMES: Record<string, string> = {
   admin: "إدارة", support: "دعم", teacher: "مدرس", student: "طالب", parent: "ولي أمر", academy: "فريلانسر", freelancer: "فريلانسر", teacher_team: "فريق مدرس",
@@ -45,7 +49,7 @@ function readableMeta(json: string | null | undefined) {
       if (v == null || v === "") continue;
       if (k === "title") parts.push(String(v));
       else if (k === "role") parts.push(`الدور: ${ROLE_NAMES[String(v)] ?? String(v)}`);
-      else if (k === "status") parts.push(`الحالة: ${String(v)}`);
+      else if (k === "status") parts.push(`الحالة: ${STATUS_NAMES[String(v)] ?? String(v)}`);
       else if (k === "amount") parts.push(`المبلغ: ${String(v)}`);
       else if (k === "count") parts.push(`العدد: ${String(v)}`);
       else if (k === "seats") parts.push(`الكراسي: ${String(v)}`);
