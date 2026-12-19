@@ -3960,3 +3960,10 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
 .edit-actions { align-items: center; justify-content: flex-end; gap: 12px; }
 @media (max-width: 900px) { .edit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .edit-actions { grid-column: 1 / -1; justify-content: stretch; } }
 @media (max-width: 520px) { .edit-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* v72 — مفيش أي عنصر بيتقصّ أو بيفرض تمرير أفقي على الموبايل */
+@media (max-width: 560px) {
+  .card-head { flex-wrap: wrap; }
+  .card-head > .btn, .card-head > .card-actions { margin-inline-start: 0; }
+  .chips { flex-wrap: wrap; overflow-x: visible; }
+}
