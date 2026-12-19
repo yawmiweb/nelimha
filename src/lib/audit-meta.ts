@@ -36,7 +36,7 @@ export const META_LABELS: Record<string, string> = {
   count: "العدد", seats: "الكراسي", questions: "الأسئلة", units: "الوحدات",
   users: "عدد الحسابات", courses: "عدد الكورسات", diff: "عدد التغييرات",
   validity: "مدة الصلاحية", zeroed: "عدد اللي اتصفّر", specialties: "التخصصات",
-  active: "متاح", value: "القيمة", hasImage: "فيه صورة", byTeacher: "من المدرس",
+  active: "متاح", value: "القيمة", hasImage: "الغلاف", byTeacher: "من المدرس",
   flag: "العلامة", email: "البريد", note: "ملاحظة", reason: "السبب",
 };
 
@@ -60,6 +60,7 @@ function valueText(k: string, v: unknown): string {
   if (k === "status") return STATUS_NAMES[s] ?? s;
   if (k === "kind") return s === "buy" ? "شراء" : s === "request" ? "طلب" : s;
   if (k === "flag") return FLAG_NAMES[s] ?? "علامة على العنصر";
+  if (k === "hasImage") return s === "true" ? "مرفوع" : "مش مرفوع";
   if (k === "label") return STATUS_NAMES[s] ?? s;
   if (k === "validity") return countN(Number(s) || 0, "day");
   return s;

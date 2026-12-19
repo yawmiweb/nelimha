@@ -10,14 +10,16 @@ export interface Book {
   author: string | null; description: string | null; cover_asset_id: string | null;
   price_cents: number | null; currency: string; stock: number | null; is_active: number; created_at: string;
   course_title?: string | null;
+  teacher_name?: string | null;
+  subject?: string | null;
 }
 
 /** نص الحالة (وصف): بيظهر كشيب على الطلب. */
 export const BOOK_ORDER_STATUS: Record<string, string> = {
   requested: "طلب جديد",
-  confirmed: "اتأكد",
-  delivered: "اتسلّم",
-  canceled: "اتلغى",
+  confirmed: "تم التأكيد",
+  delivered: "تم التسليم",
+  canceled: "تم الإلغاء",
 };
 
 /** نص الزرار (أمر): «تأكيد الطلب» مش «اتأكد». الحالة تفضل وصف والحالة الزرار أمر. */
@@ -44,6 +46,23 @@ export function booksForStudent(studentUserId: string): Book[] {
          JOIN courses c ON c.id = b.course_id
          JOIN enrollments e ON e.course_id = c.id AND e.student_user_id = ? AND e.status = 'active'
         WHERE b.is_active = 1
+        ORDER BY b.created_at DESC LIMIT 200`, studentUserId
+    );
+  } catch { return []; }
+}
+
+/** متجر الطالب: الكتاب مع اسم المدرس والمادة، عشان الكارت يقول كل حاجة من غير ما تفتح. */
+export function storeBooksForStudent(studentUserId: string): Book[] {
+  try {
+    return all<Book>(
+      `SELECT b.*, c.title AS course_title, u.full_name AS teacher_name, s.name_ar AS subject
+         FROM books b
+         JOIN courses c ON c.id = b.course_id
+         JOIN enrollments e ON e.course_id = c.id AND e.student_user_id = ? AND e.status = 'active'
+         LEFT JOIN users u ON u.id = b.owner_user_id
+         LEFT JOIN subjects s ON s.id = c.subject_id
+        WHERE b.is_active = 1
+        GROUP BY b.id
         ORDER BY b.created_at DESC LIMIT 200`, studentUserId
     );
   } catch { return []; }

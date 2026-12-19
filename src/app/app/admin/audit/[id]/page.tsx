@@ -46,14 +46,8 @@ export default async function AuditEventPage({ params }: { params: Promise<{ id:
   const subject = subjectOf(row.entity_type, row.entity_id);
   const subjectName = subject.name;
   // العنوان بيتكتب مرة واحدة بس: لو المرجع هو نفسه الاسم (كود سنتر) مفيش سطر عنوان.
-  const subjectTitle = subjectName;
+  const subjectTitle = subjectName; // كود السنتر أو عنوان الكتاب/الحساب، ومفيش id خام على الشاشة
   const subjectHref = subject.href ?? "";
-  // لو العنصر ملوش اسم في أي جدول، بنعرض الكود اللي بيتعرف بيه بدل ما الخانة تفضل فاضية.
-  const subjectRef = (() => {
-    if (!row.entity_id) return "";
-    if (row.entity_type === "center_codes") return subjectName; // الكود نفسه هو المرجع
-    return String(row.entity_id).replace(/^[a-z]+_/, "").toUpperCase().slice(0, 10);
-  })();
 
   // آخر عمليات نفس الفاعل: بتوضح السياق من غير ما تفتح السجل كله.
   const nearby = row.actor_user_id
@@ -79,14 +73,13 @@ export default async function AuditEventPage({ params }: { params: Promise<{ id:
           <div className="audit-facts">
             <div className="audit-fact"><span className="audit-fact-k">الوقت</span><span className="audit-fact-v">{fmtDateTime(row.created_at)}</span></div>
             <div className="audit-fact"><span className="audit-fact-k">الفاعل</span><span className="audit-fact-v">{row.full_name ?? "النظام"}</span></div>
-            <div className="audit-fact"><span className="audit-fact-k">نوع العنصر</span><span className="audit-fact-v">{kindName}</span></div>
             <div className="audit-fact">
-              <span className="audit-fact-k">العنصر</span>
-              <span className="audit-fact-v">{subjectRef ? `${kindName} · ${subjectRef}` : kindName}</span>
+              <span className="audit-fact-k">نوع العنصر</span>
+              <span className="audit-fact-v">{kindName}</span>
             </div>
             {subjectTitle ? (
               <div className="audit-fact">
-                <span className="audit-fact-k">العنوان</span>
+                <span className="audit-fact-k">{row.entity_type === "center_codes" ? "كود السنتر" : "العنوان"}</span>
                 <span className="audit-fact-v">{subjectTitle}</span>
               </div>
             ) : null}

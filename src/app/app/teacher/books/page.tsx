@@ -69,7 +69,7 @@ export default async function TeacherBooksPage({ searchParams }: {
                 <span className="row gap-8" style={{ alignItems: "center" }}>
                   <span className="strong small">{o.title}</span>
                   <span className={`badge ${o.status === "delivered" ? "badge-success" : o.status === "canceled" ? "" : "badge-warn"}`}>{BOOK_ORDER_STATUS[o.status] ?? o.status}</span>
-                  <span className="xs muted">{o.kind === "buy" ? "شراء" : "طلب"}</span>
+                  {o.kind === "buy" ? <span className="xs muted">شراء</span> : null}
                 </span>
                 <span className="xs muted">{o.full_name} · {fmtDate(o.created_at)}</span>
               </div>
