@@ -101,6 +101,15 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       ORDER BY h.created_at DESC LIMIT 30`
   );
 
+  // ملخص النشاط: نفس الفلتر المطبّق على الجدول، أرقام من الداتابيز مش من الصفحة.
+  const summary = all<{ ops: number; actors: number; order_changes: number }>(
+    `SELECT count(*) AS ops,
+            count(DISTINCT a.actor_user_id) AS actors,
+            sum(CASE WHEN a.entity_type IN ('book_orders','order','orders') THEN 1 ELSE 0 END) AS order_changes
+       FROM audit_logs a LEFT JOIN users u ON u.id = a.actor_user_id ${whereSql}`,
+    ...params
+  )[0];
+
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
 
   const qs = (patch: Record<string, string | undefined>) => {
@@ -114,6 +123,12 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   return (
     <div className="page">
       <PageHead title="سجل التدقيق" sub="كل عملية حساسة: مين عملها، إمتى، وعلى أي عنصر" />
+
+      <div className="grid-3" style={{ marginBottom: 14 }}>
+        <div className="stat-card"><span className="stat-num">{num(summary?.ops ?? 0)}</span><span className="stat-lbl">عملية في السجل</span></div>
+        <div className="stat-card"><span className="stat-num">{num(summary?.actors ?? 0)}</span><span className="stat-lbl">شخص نفّذ عمليات</span></div>
+        <div className="stat-card"><span className="stat-num">{num(summary?.order_changes ?? 0)}</span><span className="stat-lbl">طلب اتغيّرت حالته</span></div>
+      </div>
 
       <div className="audit-bar">
         <div className="chips">
