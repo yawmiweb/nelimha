@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdminArea } from "@/lib/access";
 import { get, id, nowIso, run } from "@/lib/db";
-import { approveStorage, setPaymentMode, setSettingNumber, setSettingText } from "@/lib/storage";
+import { PAY_DETAIL_KEYS, approveStorage, setPaymentMode, setSettingNumber, setSettingText } from "@/lib/storage";
 import { trySaveUpload } from "@/lib/media";
 import { grantCredits } from "@/lib/credits";
 import { countN } from "@/lib/format";
@@ -119,6 +119,21 @@ export async function savePaymentModeAction(formData: FormData) {
   const mode = setPaymentMode(String(formData.get("mode") ?? "teacher"));
   audit(user.id, "payment_mode.save", "app_settings", mode, { mode });
   revalidatePath("/app/admin/subscriptions");
+  redirect("/app/admin/subscriptions?saved=1");
+}
+
+/** بيانات تحصيل المنصة: بتظهر للمدرس في صفحة المساحة. */
+export async function savePayDetailsAction(formData: FormData) {
+  const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
+  const saved: Record<string, string> = {};
+  for (const d of PAY_DETAIL_KEYS) {
+    const value = String(formData.get(d.key) ?? "").trim();
+    setSettingText(d.key, value);
+    saved[d.key] = value;
+  }
+  audit(user.id, "pay_details.save", "app_settings", "pay_details", saved);
+  revalidatePath("/app/admin/subscriptions");
+  revalidatePath("/app/teacher/storage");
   redirect("/app/admin/subscriptions?saved=1");
 }
 

@@ -119,6 +119,7 @@ export function currentStorage(teacherUserId: string): CurrentStorage {
       `SELECT s.*, p.name_ar AS plan_name FROM teacher_storage s
          LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.teacher_user_id = ? AND s.status = 'active'
+          AND (s.quota_bytes > 0 OR COALESCE(p.storage_gb, 0) > 0)
         ORDER BY s.created_at DESC LIMIT 1`, teacherUserId
     );
     if (!row) return null;
@@ -206,6 +207,24 @@ export function gbText(bytes: number): string {
   return `${Math.round(mb)} ميجا`;
 }
 
+/** بيانات تحصيل المنصة: الإدارة بتكتبها، والمدرس بيشوفها في صفحة المساحة. */
+export const PAY_DETAIL_KEYS = [
+  { key: "pay_wallet", label: "محفظة إلكترونية", hint: "رقم فودافون كاش أو إتصالات كاش" },
+  { key: "pay_instapay", label: "إنستاباي", hint: "العنوان أو رقم الموبايل" },
+  { key: "pay_bank", label: "تحويل بنكي", hint: "اسم البنك ورقم الحساب" },
+  { key: "pay_note", label: "ملاحظة", hint: "أي تعليمات قبل التحويل" },
+] as const;
+
+/** كل الحقول بقيمتها (للأدمن)، حتى الفاضي منها. */
+export function payDetailsAll() {
+  return PAY_DETAIL_KEYS.map((d) => ({ ...d, value: settingText(d.key) }));
+}
+
+/** الحقول اللي عليها بيانات بس (للمدرس). */
+export function payDetails() {
+  return payDetailsAll().filter((d) => d.value.trim().length > 0);
+}
+
 /** طلب اشتراك أو تجديد، بيتحوّل لاشتراك بس بقرار إدارة. */
 /** كل الأدمنيز، الطلب لازم يوصلهم كلهم لحظة ما يتقدم. */
 function adminIds(): string[] {
@@ -255,10 +274,13 @@ export function approveStorage(requestId: string, adminId: string, note = "") {
   const quota = Number(plan.storage_gb ?? 0) * 1024 * 1024 * 1024;
   run(`UPDATE storage_requests SET status = 'approved', decided_by = ?, decided_at = ?, decision_note = ? WHERE id = ?`,
     adminId, nowIso(), note || null, requestId);
-  run(`UPDATE teacher_storage SET status = 'renewed' WHERE teacher_user_id = ? AND status = 'active'`, req.teacher_user_id);
-  run(`INSERT INTO teacher_storage (id, teacher_user_id, plan_id, starts_at, ends_at, status, quota_bytes, used_bytes, granted_by, note, created_at)
-       VALUES (?,?,?,?,?,'active',?,?,?,?,?)`,
-    id("tstor"), req.teacher_user_id, plan.id, starts, ends, quota, usedBytes(req.teacher_user_id), adminId, note || null, nowIso());
+  // باقة مش تخزين (رسايل مثلًا) مالهاش صف مساحة، وإلا بيبان للمدرس «اشتراك مساحة» بصفر جيجا.
+  if (quota > 0) {
+    run(`UPDATE teacher_storage SET status = 'renewed' WHERE teacher_user_id = ? AND status = 'active'`, req.teacher_user_id);
+    run(`INSERT INTO teacher_storage (id, teacher_user_id, plan_id, starts_at, ends_at, status, quota_bytes, used_bytes, granted_by, note, created_at)
+         VALUES (?,?,?,?,?,'active',?,?,?,?,?)`,
+      id("tstor"), req.teacher_user_id, plan.id, starts, ends, quota, usedBytes(req.teacher_user_id), adminId, note || null, nowIso());
+  }
   run(`INSERT INTO teacher_charges (id, teacher_user_id, kind, title, amount_cents, status, ref_id, note, created_at)
        VALUES (?,?,'storage',?,?,'unpaid',?,?,?)`,
     id("tchg"), req.teacher_user_id, `اشتراك تخزين، ${plan.name_ar}`, plan.price_cents ?? 0, requestId, null, nowIso());

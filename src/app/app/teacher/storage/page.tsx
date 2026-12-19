@@ -2,9 +2,10 @@ import { Alert, PageHead, Price } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireTeacherArea } from "@/lib/access";
 import { all } from "@/lib/db";
-import { ar } from "@/lib/format";
+import { ar, countN, fmtDate } from "@/lib/format";
 import { requestServiceAction, requestStorageAction } from "./actions";
 import { levelsForSale, teacherService } from "@/lib/wa-service";
+import { currentStorage, freeAllowance, gbText, payDetails, storagePercent, usedBytes } from "@/lib/storage";
 
 type Pkg = {
   id: string; name_ar: string; price_cents: number; storage_gb: number; months: number;
@@ -54,6 +55,14 @@ export default async function TeacherStoragePage({ searchParams }: { searchParam
   // خدمة الرسايل بقت مستويات، مش باقات عدد رسايل، الباقات القديمة اتشالت من الصفحة.
   const levels = levelsForSale();
   const mine = teacherService(user.id);
+  const storageNow = currentStorage(user.id);
+  const used = usedBytes(user.id);
+  const freeBytes = freeAllowance().gb * 1024 * 1024 * 1024;
+  const quota = Number(storageNow?.quota_bytes ?? 0) || freeBytes;
+  const leftBytes = Math.max(0, quota - used);
+  const pct = storagePercent(quota, used);
+  const daysLeft = storageNow?.ends_at ? Math.ceil((new Date(storageNow.ends_at).getTime() - Date.now()) / 864e5) : null;
+  const pay = payDetails();
   const myActive = mine && mine.status === "active" ? mine : null;
 
   return (
@@ -62,6 +71,27 @@ export default async function TeacherStoragePage({ searchParams }: { searchParam
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">طلبك اتبعت، وهيظهر هنا أول ما الإدارة تعتمده.</Alert></div> : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="warn">{sp.error}</Alert></div> : null}
       <div className="planx-banner">كل طلب بيتراجع من إدارة المنصة وبيتفعّل خلال 24 ساعة بعد الموافقة. مساحة التخزين بتتضاف على حسابك الحالي، وخدمة الرسايل شغالة طول مدة الاشتراك.</div>
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <div className="row between wrap gap-8">
+          <span className="strong">مساحتك</span>
+          <span className={storageNow ? "badge badge-brand" : "badge"}>{storageNow ? "اشتراك نشط" : "مفيش اشتراك"}</span>
+        </div>
+        <div className="stor-meter" aria-hidden="true"><span style={{ width: `${used > 0 ? Math.max(pct, 2) : 0}%` }} /></div>
+        <div className="row between wrap gap-8" style={{ marginTop: 8 }}>
+          <span className="small">مستخدم <strong>{gbText(used)}</strong> من <strong>{gbText(quota)}</strong></span>
+          <span className="xs muted">فاضل {ar(Math.max(0, 100 - pct))}%</span>
+        </div>
+        <p className="xs muted" style={{ marginTop: 6, marginBottom: 0 }}>
+          {storageNow
+            ? (daysLeft !== null && daysLeft > 0
+              ? <>اشتراكك <strong>{storageNow.plan_name ?? "مساحة إضافية"}</strong> بينتهي في {fmtDate(storageNow.ends_at)}، فاضل {countN(daysLeft, "day")}.</>
+              : <>اشتراكك <strong>{storageNow.plan_name ?? "مساحة إضافية"}</strong> كان بينتهي في {fmtDate(storageNow.ends_at)}، وخلص. اطلب تجديد من تحت.</>)
+            : (freeBytes > 0
+              ? <>مفيش اشتراك مساحة على حسابك. عندك {gbText(freeBytes)} مساحة مجانية، ولو خلصت اطلب باقة من تحت.</>
+              : <>مفيش اشتراك مساحة على حسابك، والرفع مقفول لحد ما تطلب باقة من تحت.</>)}
+        </p>
+      </div>
 
       <div className="planx-sec"><h2>مساحة التخزين</h2></div>
       <p className="planx-sub">مساحة إضافية على حسابك الحالي، تختار الباقة اللي تناسبك.</p>
@@ -77,6 +107,23 @@ export default async function TeacherStoragePage({ searchParams }: { searchParam
             ]}
           />
         ))}
+      </div>
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <span className="strong">إزاي تدفع</span>
+        {pay.length ? (
+          <div className="stack gap-6" style={{ marginTop: 10 }}>
+            {pay.map((d) => (
+              <div key={d.key} className="row between wrap gap-8 soft-panel" style={{ padding: "8px 12px" }}>
+                <span className="small strong">{d.label}</span>
+                <span className="small" dir={d.key === "pay_note" ? undefined : "ltr"}>{d.value}</span>
+              </div>
+            ))}
+            <p className="xs muted" style={{ margin: 0 }}>بعد التحويل ابعت صورة التحويل في تذكرة دعم، والمساحة بتتفعّل بعد ما الإدارة تراجعها.</p>
+          </div>
+        ) : (
+          <p className="small muted" style={{ marginTop: 8 }}>بيانات التحصيل لسه مش متظبطة من الإدارة. اطلب الباقة، وهنبلّغك بطريقة الدفع.</p>
+        )}
       </div>
 
       <div className="planx-sec"><h2>خدمة رسايل واتساب</h2></div>

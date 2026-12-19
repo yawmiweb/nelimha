@@ -4,8 +4,8 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { requireAdminArea } from "@/lib/access";
 import { ar, fmtDate, poundsText } from "@/lib/format";
-import { COLOR_KEYS, COLOR_LABELS, FEATURE_KEYS, FEATURE_LABELS, ICON_KEYS, ICON_LABELS, PAYMENT_MODES, unitsSummary, gbText, listStoragePlans, paymentMode, pendingStorageRequests, poolStats, providerLinks, teachersStorageOverview, unpaidTeacherCharges } from "@/lib/storage";
-import { applyBasePriceAction, checkProviderNowAction, setProviderFallbackAction, decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction, grantMessageCreditsAction } from "./actions";
+import { COLOR_KEYS, COLOR_LABELS, FEATURE_KEYS, FEATURE_LABELS, ICON_KEYS, ICON_LABELS, PAYMENT_MODES, PAY_DETAIL_KEYS, payDetailsAll, unitsSummary, gbText, listStoragePlans, paymentMode, pendingStorageRequests, poolStats, providerLinks, teachersStorageOverview, unpaidTeacherCharges } from "@/lib/storage";
+import { applyBasePriceAction, checkProviderNowAction, setProviderFallbackAction, decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction, grantMessageCreditsAction, savePayDetailsAction } from "./actions";
 import { PROVIDER_LABELS, basePriceRows, lastCheck, priceText, providerFallback } from "@/lib/provider-price";
 import { creditsSummary } from "@/lib/credits";
 import { all } from "@/lib/db";
@@ -27,6 +27,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
   const pool = poolStats();
   const links = providerLinks();
   const mode = paymentMode();
+  const payRows = payDetailsAll();
   const baseRows = basePriceRows();
   const chargeRows = unpaidTeacherCharges();
   // لو المدرس مش عنده اشتراك مفعّل، اسم الخطة بيجي من بند الاستحقاق نفسه («اشتراك تخزين، تخزين أساسي»).
@@ -105,6 +106,25 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
           <a className="btn btn-outline btn-block" href="/app/student/payments">صفحة الدفع عند الطالب</a>
           <a className="btn btn-outline btn-block" href="/app/teacher/payments">وسائل دفع المدرس</a>
           <a className="btn btn-outline btn-block" href="/app/admin/money">حسابات المنصة</a>
+        </form>
+      </div>
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <div className="row between wrap gap-8">
+          <span className="strong">بيانات تحصيل المنصة</span>
+          <span className="xs muted">بتظهر للمدرس في صفحة المساحة</span>
+        </div>
+        <form action={savePayDetailsAction} className="stack gap-10" style={{ marginTop: 10 }}>
+          <div className="form-grid kpi-grid">
+            {PAY_DETAIL_KEYS.map((d) => (
+              <label key={d.key} className="field">
+                <span className="label">{d.label}</span>
+                <input className="input" name={d.key} defaultValue={payRows.find((r) => r.key === d.key)?.value ?? ""} placeholder={d.hint} />
+              </label>
+            ))}
+          </div>
+          <SubmitButton className="btn btn-primary btn-block">حفظ بيانات التحصيل</SubmitButton>
+          <span className="xs muted">أي خانة تسيبها فاضية مش هتظهر للمدرس.</span>
         </form>
       </div>
 

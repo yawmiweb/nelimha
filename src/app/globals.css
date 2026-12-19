@@ -4258,3 +4258,8 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
   background: var(--surface-2);
   padding: 6px;
 }
+
+/* شريط مساحة التخزين في صفحة المساحة عند المدرس */
+.stor-meter { height: 8px; border-radius: 999px; background: #F0E9DE; overflow: hidden; margin-top: 10px; }
+.stor-meter > span { display: block; height: 100%; background: var(--primary, #8859FF); border-radius: 999px; }
+html[data-theme="dark"] .stor-meter { background: rgba(255,255,255,.14); }
