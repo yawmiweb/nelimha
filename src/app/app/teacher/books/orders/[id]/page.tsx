@@ -9,14 +9,16 @@ import { fmtDate, fmtDateTime } from "@/lib/format";
 import { handOverAction, moveOrderAction, rejectOrderAction } from "./actions";
 
 /** الخطوة اللي بعدها في الطلب، ومن مين. الترتيب واحد ومكتوب مرة واحدة. */
+// الحالات هنا هي نفس الحالات المخزّنة فعلًا في book_orders، مفيش قاموس تاني.
 const NEXT: Record<string, string[]> = {
-  requested: ["accepted"],
-  confirmed: ["preparing"],
-  preparing: ["ready"],
+  pending_teacher: ["accepted", "cancelled"],
+  accepted: ["preparing", "cancelled"],
+  preparing: ["ready", "cancelled"],
   ready: ["delivered"],
+  out_for_delivery: ["delivered"],
 };
 const ACTION_LABEL: Record<string, string> = {
-  confirmed: "تأكيد الطلب", preparing: "ابدأ التجهيز", ready: "جاهز للتسليم", delivered: "سجّل التسليم", canceled: "إلغاء الطلب",
+  accepted: "اقبل الطلب", preparing: "ابدأ التجهيز", ready: "جاهز للاستلام", delivered: "سجّل التسليم", cancelled: "إلغاء الطلب",
 };
 
 /**
@@ -85,7 +87,7 @@ export default async function TeacherOrderPage({ params, searchParams }: {
           <div className="card-head"><h3>الخطوة اللي بعدها</h3></div>
           <div className="card-body stack gap-10">
             {next.length === 0 ? (
-              <p className="small muted">الطلب ده خلص، مفيش خطوة عليه.</p>
+              <p className="small muted">{o.status === "delivered" ? "الطلب اتسلّم وخلص." : o.status === "rejected" ? "الطلب مرفوض، مفيش خطوة عليه." : o.status === "cancelled" ? "الطلب اتلغى، مفيش خطوة عليه." : "مفيش خطوة متاحة للطلب في حالته الحالية."}</p>
             ) : (
               <div className="row gap-8 wrap">
                 {next.map((st) => (
