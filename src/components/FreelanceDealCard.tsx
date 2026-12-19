@@ -40,7 +40,7 @@ export function FreelanceDealCard({ deal, role, action, showTitle = true }: {
         </div>
       ) : (
         <span className="xs muted">
-          {deal.status === "released" ? "الاتفاق خلص والفلوس اتحرّرت." : "مستني خطوة من الطرف التاني."}
+          {deal.status === "released" ? "الاتفاق خلص والفلوس اتحررت للفريلانسر." : "مستني خطوة من الطرف التاني."}
         </span>
       )}
     </div>

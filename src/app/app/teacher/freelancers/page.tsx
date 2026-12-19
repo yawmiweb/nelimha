@@ -30,7 +30,7 @@ export default async function TeacherFreelancersPage({ searchParams }: {
       <section className="card card-pad">
         <h3 style={{ fontSize: "1rem" }}>طلب شغل جديد</h3>
         <form action={createRequestAction} className="form-grid" style={{ marginTop: 10 }}>
-          <label className="field"><span className="label">عنوان الطلب</span><input className="input" name="title" required placeholder="مثال: تصميم 6 بوستات لصفحة الكورس" /></label>
+          <label className="field"><span className="label">عنوان الطلب</span><input className="input" name="title" required placeholder="مثال: 6 بوستات للكورس" /></label>
           <label className="field">
             <span className="label">التخصص</span>
             <select className="input" name="specialtyId" defaultValue="">
@@ -50,8 +50,8 @@ export default async function TeacherFreelancersPage({ searchParams }: {
       </section>
 
       <section className="stack gap-12">
-        <div className="row between">
-          <h3 style={{ fontSize: "1rem" }}>طلباتي</h3>
+        <div className="row gap-8" style={{ alignItems: "baseline" }}>
+          <h3 style={{ fontSize: "1rem", margin: 0 }}>طلباتي</h3>
           <span className="xs muted">{countN(requests.length, "order")}</span>
         </div>
         {requests.length === 0 ? (

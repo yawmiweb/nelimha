@@ -35,7 +35,9 @@ export default async function FreelancerPage({ searchParams }: {
       <section className="card card-pad">
         <div className="row between wrap">
           <h3 style={{ fontSize: "1rem" }}>ملفي</h3>
-          {profile?.is_verified ? <Badge tone="success">موثّق</Badge> : <Badge tone="info">قيد المراجعة</Badge>}
+          {profile?.bio && profile?.portfolio_url
+            ? <Badge tone="success">ملفك مكتمل</Badge>
+            : <Badge tone="info">كمّل ملفك</Badge>}
         </div>
         <div className="xs muted" style={{ marginTop: 4 }}>
           {names.length ? `تخصصاتي: ${names.join(" · ")}` : "مفيش تخصصات مسجلة على حسابك."}
@@ -55,8 +57,8 @@ export default async function FreelancerPage({ searchParams }: {
       </section>
 
       <section className="stack gap-12">
-        <div className="row between">
-          <h3 style={{ fontSize: "1rem" }}>طلبات مفتوحة</h3>
+        <div className="row gap-8" style={{ alignItems: "baseline" }}>
+          <h3 style={{ fontSize: "1rem", margin: 0 }}>طلبات مفتوحة</h3>
           <span className="xs muted">{countN(requests.length, "order")}</span>
         </div>
         {requests.length === 0 ? (
@@ -111,8 +113,8 @@ export default async function FreelancerPage({ searchParams }: {
       </section>
 
       <section className="stack gap-8">
-        <div className="row between">
-          <h3 style={{ fontSize: "1rem" }}>عروضي</h3>
+        <div className="row gap-8" style={{ alignItems: "baseline" }}>
+          <h3 style={{ fontSize: "1rem", margin: 0 }}>عروضي</h3>
           <Link href="/app/freelancer/offers" className="small">كل العروض</Link>
         </div>
         {offers.length === 0 ? (

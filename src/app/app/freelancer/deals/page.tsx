@@ -10,7 +10,7 @@ export default async function FreelancerDealsPage() {
   const deals = dealsFor("freelancer_user_id", user.id);
   return (
     <div className="page stack gap-16">
-      <PageHead title="اتفاقاتي" sub="كل اتفاق مقبول، وحالته خطوة بخطوة: محجوز عند المنصة → شغال → اتسلّم → معتمد → اتحرّر." actions={<Link href="/app/freelancer" className="btn btn-outline">الطلبات</Link>} />
+      <PageHead title="اتفاقاتي" sub="كل اتفاق مقبول، وحالته خطوة بخطوة: محجوز عند المنصة → شغال → اتسلّم → معتمد → اتحرر." actions={<Link href="/app/freelancer" className="btn btn-outline">الطلبات</Link>} />
       {deals.length === 0 ? (
         <Empty title="مفيش اتفاقات لسه" hint="لما مدرس يقبل عرض من عروضك، الاتفاق هيتفتح هنا." />
       ) : (
