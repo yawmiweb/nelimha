@@ -247,3 +247,67 @@ export async function setAdminStatusAction(formData: FormData) {
   revalidatePath("/app/admin/team");
   adminTeamBack(undefined, next === "active" ? "active" : "stopped");
 }
+
+/** تحديث حالة الحساب: يقفل الاشتراكات المنتهية ويظبط رصيد المحفظة على حركاته. */
+export async function refreshAccountAction(formData: FormData) {
+  const admin = await requireAdminArea("/app/admin/users", ["admin"]);
+  const userId = String(formData.get("userId") ?? "");
+  const tab = String(formData.get("tab") ?? "students");
+  const target = get<any>(`SELECT id, full_name FROM users WHERE id = ?`, userId);
+  if (!target) throw new AppError("المستخدم غير موجود", 404);
+
+  const expired = run(
+    `UPDATE subscriptions SET status = 'expired' WHERE student_user_id = ? AND status = 'active' AND ends_at IS NOT NULL AND ends_at < ?`,
+    userId, nowIso()
+  ).changes;
+  const expiredEnrollments = run(
+    `UPDATE enrollments SET status = 'expired' WHERE student_user_id = ? AND status = 'active' AND expires_at IS NOT NULL AND expires_at < ?`,
+    userId, nowIso()
+  ).changes;
+  const sum = get<any>(`SELECT COALESCE(SUM(amount_cents),0) s FROM wallet_txns WHERE user_id = ? AND status = 'posted'`, userId)?.s ?? 0;
+  const wallet = get<any>(`SELECT balance_cents FROM wallets WHERE user_id = ?`, userId);
+  let walletFixed = false;
+  if (wallet && Number(wallet.balance_cents) !== Number(sum)) {
+    run(`UPDATE wallets SET balance_cents = ?, updated_at = ? WHERE user_id = ?`, Number(sum), nowIso(), userId);
+    walletFixed = true;
+  }
+  audit(admin.id, "user.refresh", "user", userId, { expiredSubscriptions: expired, expiredEnrollments, walletFixed });
+  revalidatePath("/app/admin/users");
+  redirect(`/app/admin/users?tab=${tab}&edit=${userId}&saved=refresh`);
+}
+
+/** تفعيل اشتراك كورس يدوي، واختياريًا تسجيل دفعة خارجية باسم الموظف. */
+export async function manualEnrollAction(formData: FormData) {
+  const admin = await requireAdminArea("/app/admin/users", ["admin"]);
+  const userId = String(formData.get("userId") ?? "");
+  const tab = String(formData.get("tab") ?? "students");
+  const courseId = String(formData.get("courseId") ?? "");
+  const amount = Math.round(Number(String(formData.get("amount") ?? "0").replace(/[^\d.]/g, "")) * 100);
+  const note = String(formData.get("note") ?? "").trim();
+  const fail = (m: string) => redirect(`/app/admin/users?tab=${tab}&edit=${userId}&error=` + encodeURIComponent(m));
+
+  const student = get<any>(`SELECT id FROM users WHERE id = ?`, userId);
+  if (!student) throw new AppError("المستخدم غير موجود", 404);
+  const course = get<any>(`SELECT id, title, teacher_user_id FROM courses WHERE id = ?`, courseId);
+  if (!course) fail("اختار الكورس الأول.");
+  if (amount && (!Number.isFinite(amount) || amount <= 0)) fail("المبلغ مش صحيح.");
+
+  const now = nowIso();
+  const ends = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+  run(`INSERT INTO enrollments (id, course_id, student_user_id, status, source, starts_at, expires_at, created_at)
+       VALUES (?,?,?, 'active', 'admin', ?,?,?)
+       ON CONFLICT(course_id, student_user_id) DO UPDATE SET status = 'active', expires_at = excluded.expires_at`,
+    id("enr"), courseId, userId, now, ends, now);
+  run(`INSERT INTO subscriptions (id, order_id, course_id, student_user_id, status, starts_at, ends_at, created_at)
+       VALUES (?, NULL, ?, ?, 'active', ?,?,?)`, id("sub"), courseId, userId, now, ends, now);
+  if (amount) {
+    const balance = get<any>(`SELECT balance_cents FROM wallets WHERE user_id = ?`, userId)?.balance_cents ?? 0;
+    run(`INSERT INTO wallet_txns (id, user_id, kind, amount_cents, balance_after, method_key, method_label, reference, course_id, order_id, status, actor_user_id, note, created_at)
+         VALUES (?,?, 'manual_payment', ?, ?, NULL, 'دفعة خارجية', NULL, ?, NULL, 'posted', ?, ?, ?)`,
+      id("wtx"), userId, amount, Number(balance), courseId, admin.id, note || "دفعة وصلت للإدارة وفعّلت الكورس يدويًا", now);
+  }
+  audit(admin.id, "user.manual_enroll", "user", userId, { courseId, courseTitle: course.title, amountCents: amount || null, note });
+  notify(userId, "approval", "تم تفعيل كورسك", `فعّلت الإدارة اشتراكك في «${course.title}».`, `/app/student/courses/${courseId}`);
+  revalidatePath("/app/admin/users");
+  redirect(`/app/admin/users?tab=${tab}&edit=${userId}&saved=enroll`);
+}

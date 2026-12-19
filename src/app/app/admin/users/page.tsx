@@ -3,7 +3,7 @@ import { Alert, PageHead, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireAdminArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
-import { renameUserAction } from "../actions";
+import { manualEnrollAction, refreshAccountAction, renameUserAction } from "../actions";
 import { AccountId } from "@/components/AccountId";
 import { idOf, looksLikeId, usersMatchingId } from "@/lib/account-id";
 import { ar, fmtDate } from "@/lib/format";
@@ -89,6 +89,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
   );
   const countFor = (roles: readonly string[]) => counts.filter((c) => roles.includes(c.role)).reduce((s, c) => s + Number(c.c), 0);
 
+  const courses = all<any>("SELECT id, title FROM courses WHERE status = 'published' ORDER BY title LIMIT 200");
   // الحساب المفتوح للتعديل: بنجيبه من نفس نطاق الصلاحية، مش أي id جاي في اللينك.
   const editing = sp.edit ? users.find((u) => u.id === sp.edit) ?? null : null;
   const shortNames = tab === "students" ? users.filter((u) => String(u.full_name ?? "").trim().split(/\s+/).length < 4).length : 0;
@@ -144,6 +145,39 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
               <SubmitButton className="btn btn-primary btn-sm">حفظ البيانات</SubmitButton>
             </div>
           </form>
+
+          <div className="stack gap-10" style={{ borderTop: "1px solid var(--line)", paddingTop: 12 }}>
+            <span className="strong">حل مشاكل الحساب</span>
+            <div className="row gap-8 wrap">
+              <form action={refreshAccountAction}>
+                <input type="hidden" name="userId" value={editing.id} />
+                <input type="hidden" name="tab" value={tab} />
+                <SubmitButton className="btn btn-outline btn-sm">تحديث حالة الحساب</SubmitButton>
+              </form>
+              <span className="xs muted">يقفل الاشتراكات المنتهية ويظبط رصيد المحفظة على حركاته.</span>
+            </div>
+            <form action={manualEnrollAction} className="stack gap-8" style={{ borderTop: "1px dashed var(--line)", paddingTop: 10 }}>
+              <input type="hidden" name="userId" value={editing.id} />
+              <input type="hidden" name="tab" value={tab} />
+              <span className="small strong">دفع فلوس وموصلتش، أو مش قادر يشترك</span>
+              <div className="edit-grid">
+                <label className="field"><span className="label">الكورس</span>
+                  <select className="input" name="courseId" defaultValue="">
+                    <option value="">اختار الكورس</option>
+                    {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+                  </select>
+                </label>
+                <label className="field"><span className="label">المبلغ المدفوع (اختياري)</span>
+                  <input className="input" name="amount" inputMode="numeric" placeholder="مثال: 200" dir="ltr" /></label>
+                <label className="field"><span className="label">ملاحظة</span>
+                  <input className="input" name="note" placeholder="مثال: تحويل إنستاباي بتاريخ اليوم" /></label>
+                <div className="row gap-10 edit-actions">
+                  <SubmitButton className="btn btn-primary btn-sm">فعّل الاشتراك يدوي</SubmitButton>
+                </div>
+              </div>
+              <span className="xs muted">الدفعة تتسجل باسمك في حركات المحفظة، والتفعيل يتسجل في سجل النشاط.</span>
+            </form>
+          </div>
         </section>
       ) : null}
 
