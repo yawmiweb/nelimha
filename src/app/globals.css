@@ -1685,7 +1685,7 @@ main, .page, .page-shell, .page-wrap, .container, .stack, .row, .grid-2, .grid-3
 main > *, .page > *, .page-shell > *, .page-wrap > *, .container > *, .card > *, .card-body > * { min-width: 0; }
 [style*="grid-template-columns"] > *, [style*="display: grid"] > * { min-width: 0; }
 [style*="display: grid"][style*="grid-template-columns"] { min-width: 0; }
-.card, .card-pad { overflow-wrap: anywhere; }
+.card, .card-pad { overflow-wrap: break-word; }
 
 /* v37 — الغلاف: كلام قليل، وشكل المحاضرة معاه، ومفيش زحمة */
 .hero-grid { display: grid; gap: 26px; grid-template-columns: repeat(auto-fit, minmax(min(320px,100%),1fr)); align-items: center; }
@@ -3192,7 +3192,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 /* v37 — بنّاء الأسئلة: الاختيارات الثابتة شكلها واضح، والنص مبيتقطعش */
 .opt-chip { display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--line-2, #ded4c6); background: var(--card); font-weight: 800; font-size: .9rem; color: var(--ink-2); }
 .opt-chip.on { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-600); }
-.card-body p.small, .card-body .small { overflow-wrap: anywhere; }
+.card-body p.small, .card-body .small { overflow-wrap: break-word; }
 .assessment-q-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* v38 — قفل المحاضرة ظاهر من غير ما تفتحها */
 .lec-lock { display: inline-flex; align-items: center; justify-content: center; color: #dc2626; flex: 0 0 auto; background: none; border: 0; padding: 0; }
@@ -4015,7 +4015,7 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
 .book-top{display:flex;gap:10px;align-items:flex-start}
 .book-title-wrap{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
 .book-title{line-height:1.45;overflow-wrap:break-word;word-break:normal;white-space:normal}
-.book-meta{overflow-wrap:anywhere}
+.book-meta{overflow-wrap:break-word}
 .book-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
 .order-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
 .order-title{overflow-wrap:break-word;word-break:normal;white-space:normal}
@@ -4033,3 +4033,6 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
   .order-foot{flex-direction:column;align-items:stretch}
   .order-foot .btn{width:100%;justify-content:center}
 }
+
+/* التاريخ ما يتكسرش وسط الرقم على الشاشات الضيقة */
+.xs.muted, .small.muted, .book-meta, .store-order, .order-foot { word-break: normal; }
