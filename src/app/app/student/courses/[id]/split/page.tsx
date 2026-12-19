@@ -124,6 +124,7 @@ export default async function SplitPage({ params, searchParams }: {
         paneB={pane(bOpt)}
         hasVideo={videos.length > 0}
         hasFile={files.length > 0}
+        skin={(course.player_skin as any) ?? "default"}
       />
     </div>
   );

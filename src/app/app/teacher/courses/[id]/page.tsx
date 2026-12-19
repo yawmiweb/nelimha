@@ -279,6 +279,20 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
                   <span className="xs muted">{(() => { const pr = discountedPrice(course.price_cents, course.discount_pct); return pr.hasDiscount ? <>الطالب بيدفع <Price cents={pr.final * 100} /> بدل <Price cents={pr.base * 100} /></> : "السعر النهائي بيتحسب من النسبة، مش بيتكتب."; })()}</span>
                 </label>
                 {planAllows(course.teacher_user_id, "course_colors") ? (
+                  <label className="field"><span className="label">شكل المشغّل</span>
+                    <StyledSelect className="select" name="player_skin" defaultValue={(course as any).player_skin ?? "default"}>
+                      <option value="default">الأساسي</option>
+                      <option value="cinema">سينما (شاشة داكنة)</option>
+                      <option value="paper">ورق (فاتح)</option>
+                    </StyledSelect>
+                    <span className="xs muted">الشكلين التانيين بيتفتحوا مع قوالب الكورسات.</span>
+                  </label>
+                ) : (
+                  <label className="field"><span className="label">شكل المشغّل</span>
+                    <span className="xs muted">الأساسي. «سينما» و«ورق» بيتفتحوا مع قوالب الكورسات.</span>
+                  </label>
+                )}
+                {planAllows(course.teacher_user_id, "course_colors") ? (
                   <label className="field"><span className="label">قالب الصفحة</span>
                     <StyledSelect className="select" name="theme_key" defaultValue={course.theme_key}>
                       <option value="clean">أبيض نظيف</option><option value="dark">داكن راقٍ</option><option value="fresh">أزرق تعليمي</option>

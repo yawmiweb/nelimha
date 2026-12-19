@@ -924,7 +924,7 @@ input.input[dir="ltr"] { text-align: left; }
   .vplayer-big { width: 52px; height: 52px; }
 }
 
-.lec { display: flex; flex-direction: column; gap: 14px; max-width: 980px; }
+.lec { display: flex; flex-direction: column; gap: 14px; max-width: 1120px; }
 .lec-top { display: flex; flex-direction: column; gap: 6px; }
 .crumbs { display: flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--muted); flex-wrap: wrap; }
 .crumbs a { color: var(--primary); font-weight: 700; }
@@ -3613,3 +3613,43 @@ h1, .page-title, .hero-title, .big-title { font-family: var(--font-display); }
 /* v48 — في الشاشة المقسومة عنوان الملف مكرر (القايمة فوق والكارت جوه)، فبيتشال جوه الشاشة بس */
 .split-doc .pdfa .card-head > .row:first-child { display: none; }
 .split-doc .pdfa .card-head { justify-content: flex-start; }
+
+/* v49 — أشكال المشغّل: الأساسي، «سينما» و«ورق».
+   الأساسي مفتوح للكل، والاتنين التانيين بيتفتحوا مع سمات وقوالب الكورسات. */
+.pp[data-skin="cinema"] { background: #07040d; border-radius: 22px; box-shadow: 0 26px 70px rgba(8, 4, 18, .5); }
+.pp[data-skin="cinema"] .pp-bar { background: linear-gradient(180deg, rgba(7,4,13,0), rgba(7,4,13,.94) 42%); border-top: 0; padding-top: 26px; }
+.pp[data-skin="cinema"] .pp-chapter { color: rgba(255,255,255,.72); letter-spacing: .01em; }
+.pp[data-skin="cinema"] .pp-line::before { height: 4px; background: rgba(255,255,255,.18); }
+.pp[data-skin="cinema"] .pp-fill { background: #fff; }
+.pp[data-skin="cinema"] .pp-thumb { background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.18); }
+.pp[data-skin="cinema"] .pp-btn { border-radius: 999px; }
+.pp[data-skin="cinema"] .pp-cover-btn { width: 74px; height: 74px; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+.pp[data-skin="paper"] { background: #FDFAF5; border: 1px solid #EAE2F8; border-radius: 22px; box-shadow: 0 18px 44px rgba(38, 16, 90, .10); }
+.pp[data-skin="paper"] .pp-stage { background: #F4EFFB; }
+.pp[data-skin="paper"] .pp-bar { background: #fff; border-top: 1px solid #EFE8FA; color: #1B1725; }
+.pp[data-skin="paper"] .pp-chapter { color: #6B6478; }
+.pp[data-skin="paper"] .pp-tip { color: #6D3FE0; }
+.pp[data-skin="paper"] .pp-line::before { background: #EDE7F8; }
+.pp[data-skin="paper"] .pp-fill { background: #8859FF; }
+.pp[data-skin="paper"] .pp-thumb { background: #8859FF; }
+.pp[data-skin="paper"] .pp-btn { color: #1B1725; }
+.pp[data-skin="paper"] .pp-btn:hover { background: #F3EDFF; }
+.pp[data-skin="paper"] .pp-time { color: #1B1725; }
+.pp[data-skin="paper"] .pp-pill { color: #1B1725; border-color: #EAE2F8; background: #fff; }
+.pp[data-skin="paper"] .pp-cover { background: #F4EFFB; }
+.pp[data-skin="paper"] .pp-cover-plain { background: radial-gradient(120% 90% at 70% 20%, rgba(136,89,255,.28), rgba(244,239,251,.98)); }
+.pp[data-skin="paper"] .pp-cover-title { color: #1B1725; text-shadow: none; }
+
+/* v50 — صفحة المشغّل: المشغّل جوه كارت بعنوانه ونوعه، والمسار تحته */
+.lec-stage-card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 12px; box-shadow: var(--shadow-sm); }
+.lec-stage-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 2px 4px 10px; }
+.lec-stage-title { font-size: .95rem; font-weight: 800; color: var(--ink); min-width: 0; }
+.lec-stage-tags { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .lec-stage-card { padding: 8px; border-radius: 18px; }
+}
+
+/* v51 — صفحة المشغّل: المشغّل بياخد العرض، والهيدر بلا تكرار لعنوان العنصر */
+.lec .pp { max-width: 100%; }
+.lec-head { margin-bottom: 4px; }
+.lec-now { display: none; }

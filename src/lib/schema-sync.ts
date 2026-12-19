@@ -159,6 +159,7 @@ function ensureColumns() {
   addColumn("wa_scheduled", "failed_count", "INTEGER NOT NULL DEFAULT 0");
   addColumn("wa_scheduled", "notified_at", "TEXT");
   addColumn("wa_scheduled", "claimed_at", "TEXT");
+  addColumn("courses", "player_skin", "TEXT");
   // خدمة رسايل واتساب: المستويات وأسعارها (من الإدارة)، اشتراك كل مدرس، وطلباته.
   // الشكل والميزات في الكود (lib/wa-service.ts)، والجدول ده للأسعار والتفعيل بس.
   try { runSql(`CREATE TABLE IF NOT EXISTS wa_service_levels (

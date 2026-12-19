@@ -78,6 +78,7 @@ export interface CourseRow {
   grade_level_id: string | null; education_system_id: string | null; branch_id: string | null;
   academic_year_id: string | null; description: string; slug: string | null; theme_key: string;
   cover_svg: string | null; created_at: string; published_at: string | null;
+  player_skin?: string | null;
   release_all_at?: string | null;
   schedule_enabled?: number;
 }

@@ -20,7 +20,7 @@ const QUALITY_LABEL: Record<string, string> = {
  * كل التحكم بتاعنا، الشريط والنقط، الأزرار، الاختفاء، الدبل كليك، الكيبورد، * والمصدر بيتغيّر من المحوّل من غير ما الواجهة تعرف.
  */
 export function PlatformPlayer({
-  source, poster, title = "", startAt = 0, chapters = [], courseId, nodeId, durationHint = 0,
+  source, poster, title = "", startAt = 0, chapters = [], courseId, nodeId, durationHint = 0, skin = "default",
 }: {
   source: PlayerSource | null;
   poster?: string;
@@ -30,6 +30,7 @@ export function PlatformPlayer({
   courseId?: string;
   nodeId?: string;
   durationHint?: number;
+  skin?: "default" | "cinema" | "paper";
 }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -220,6 +221,7 @@ export function PlatformPlayer({
   return (
     <div
       ref={wrapRef}
+      data-skin={skin}
       className={`pp${visible || !playing ? " is-awake" : ""}${full ? " is-full" : ""}${wide ? " is-wide" : ""}`}
       dir="rtl"
       style={{ ["--pp-ratio" as any]: ratio ?? 16 / 9, maxWidth: (ratio ?? 16 / 9) < 1 ? 420 : 980 }}

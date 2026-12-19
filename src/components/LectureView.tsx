@@ -63,10 +63,8 @@ export function LectureView(props: LectureViewProps) {
           <span className="lec-kicker">المحاضرة {ar(lectureNumber)}</span>
           <h1 className="lec-title">{lecture.title}</h1>
           <div className="lec-meta">
-            <span className="lec-now">{item.title}</span>
-            <span className="pill-soft">{TYPE_LABEL[item.type] ?? "محتوى"}</span>
-            {item.duration_sec ? <span className="pill-soft">{Math.round(item.duration_sec / 60)} دقيقة</span> : null}
-            {completion ? <span className="pill-ok"><Check size={12} /> تم تسجيل تقدمك</span> : null}
+            {completion ? <span className="pill-ok"><Check size={12} /> تم تسجيل تقدمك</span> : <span className="pill-soft">{TYPE_LABEL[item.type] ?? "محتوى"}</span>}
+            {doneCount && totalCount ? <span className="pill-soft">خلصت {ar(doneCount)} من {ar(totalCount)}</span> : null}
           </div>
         </div>
       </header>
@@ -80,7 +78,14 @@ export function LectureView(props: LectureViewProps) {
           <Link href={courseHref} className="btn btn-primary btn-sm">شوف شروط الفتح في الكورس</Link>
         </div>
       ) : (
-        <div className="lec-stage">
+        <div className="lec-stage lec-stage-card">
+          <div className="lec-stage-top">
+            <span className="lec-stage-title">{item.title}</span>
+            <span className="lec-stage-tags">
+              <span className="pill-soft">{TYPE_LABEL[item.type] ?? "محتوى"}</span>
+              {item.duration_sec ? <span className="pill-soft">{Math.round(Number(item.duration_sec) / 60)} دقيقة</span> : null}
+            </span>
+          </div>
           {item.type === "video_youtube" ? (
             <Protected watermark="" label="الفيديو محمي" note={false}>
               <PlatformPlayer
@@ -91,6 +96,7 @@ export function LectureView(props: LectureViewProps) {
                 courseId={course.id}
                 nodeId={item.id}
                 durationHint={Number(item.duration_sec ?? 0) || 0}
+                skin={(course.player_skin as any) ?? "default"}
               />
             </Protected>
           ) : null}
@@ -104,6 +110,7 @@ export function LectureView(props: LectureViewProps) {
                 courseId={course.id}
                 nodeId={item.id}
                 durationHint={Number(item.duration_sec ?? 0) || 0}
+                skin={(course.player_skin as any) ?? "default"}
               />
             </Protected>
           ) : null}

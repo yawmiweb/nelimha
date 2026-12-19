@@ -9,7 +9,7 @@ import { audit, notify } from "@/lib/system";
 import { checkCourse, emailError, firstError, passwordError } from "@/lib/validate";
 import { cairoToIso } from "@/lib/tz";
 import { saveUpload, saveBuffer, trySaveUpload } from "@/lib/media";
-import { planLimits, studentLimitBlock, readOnlyBlock } from "@/lib/plans";
+import { planAllows, planLimits, studentLimitBlock, readOnlyBlock } from "@/lib/plans";
 import { ar } from "@/lib/format";
 import { normalizeSpecialties, specialtyLabels } from "@/lib/specialties";
 import { hashPassword } from "@/lib/auth";
@@ -168,10 +168,14 @@ export async function updateCourseAction(formData: FormData) {
   { const ro = readOnlyBlock(course.teacher_user_id, course.id); if (ro) redirect(`/app/teacher/courses?error=${encodeURIComponent(ro)}`); }
   // الخصم نسبة مئوية بس (0 إلى 99)، والسعر النهائي بيتحسب مش بيتكتب.
   const discountPct = Math.min(99, Math.max(0, Math.round(Number(String(formData.get("discount") ?? "0").replace(/[0-9]/g, (d) => String("0123456789".indexOf(d)))) || 0)));
-  const wrote = run(`UPDATE courses SET title = ?, description = ?, pricing_type = ?, price_cents = ?, discount_pct = ?, theme_key = ?, subject_id = ?, grade_level_id = ?, branch_id = ? WHERE id = ?`,
+  // شكل المشغّل: الأساسي مفتوح للكل، والاتنين التانيين بيتفتحوا مع سمات/قوالب الكورسات.
+  const SKINS = ["default", "cinema", "paper"];
+  const wanted = String(formData.get("player_skin") ?? "default");
+  const skin = SKINS.includes(wanted) && (wanted === "default" || planAllows(course.teacher_user_id, "course_colors")) ? wanted : (course.player_skin ?? "default");
+  const wrote = run(`UPDATE courses SET title = ?, description = ?, pricing_type = ?, price_cents = ?, discount_pct = ?, theme_key = ?, player_skin = ?, subject_id = ?, grade_level_id = ?, branch_id = ? WHERE id = ?`,
     String(formData.get("title") ?? course.title), String(formData.get("description") ?? ""),
     String(formData.get("pricing_type") ?? course.pricing_type), Math.round(Number(formData.get("price") ?? 0) * 100), discountPct,
-    String(formData.get("theme_key") ?? course.theme_key), String(formData.get("subject_id") ?? "") || null,
+    String(formData.get("theme_key") ?? course.theme_key), skin, String(formData.get("subject_id") ?? "") || null,
     String(formData.get("grade_id") ?? "") || null, String(formData.get("branch_id") ?? "") || null, courseId).changes;
   audit(user.actorId, "course.update", "course", courseId, { title: String(formData.get("title") ?? course.title) });
   revalidatePath(`/app/teacher/courses/${courseId}`);
