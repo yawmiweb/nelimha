@@ -68,12 +68,33 @@ export default async function ApplicantFile({ params }: { params: Promise<{ id: 
   for (const row of all<any>(`SELECT id, name_ar FROM branches`)) lookups[row.id] = row.name_ar;
   for (const row of all<any>(`SELECT id, name_ar FROM education_systems`)) lookups[row.id] = row.name_ar;
   for (const row of all<any>(`SELECT id, name_ar FROM freelancer_specialties`)) lookups[row.id] = row.name_ar;
-  // الحقول اللي بتتعرض من ملف الطالب/المدرس نفسه مش بتتكرر من الطلب.
-  const shownFromProfile = new Set<string>([
-    ...(student ? ["الصف", "الشعبة", "النظام الدراسي", "رقم ولي الأمر"] : []),
-    ...(teacher ? ["التخصص", "سنين الخبرة", "المحافظة", "الاسم"] : []),
-  ]);
-  const rows = payloadRows(request.payload_json, lookups).filter(([k]) => !shownFromProfile.has(k));
+  /**
+   * حقل واحد لكل بيان: بنبدأ بالقيم الحالية من ملف الحساب (الأدق)، وبعدها نضيف
+   * اللي في الطلب اللي لسه مش موجود. لو نفس البيان جه من الاتنين بيتعرض مرة
+   * واحدة، ومكتوب جانبه مصدره. العدّاد بيعد الصفوف اللي على الشاشة بالظبط.
+   */
+  const fields: { label: string; value: string; source: string }[] = [];
+  const seen = new Set<string>();
+  const push = (label: string, value: unknown, source: string) => {
+    const text = value === null || value === undefined ? "" : String(value).trim();
+    if (!text || seen.has(label)) return;
+    seen.add(label);
+    fields.push({ label, value: text, source });
+  };
+  if (student) {
+    push("الصف", student.grade_name ? plainGrade(student.grade_name) : "", "ملف الحساب");
+    push("النظام الدراسي", student.system_name, "ملف الحساب");
+    push("الشعبة", student.branch_name, "ملف الحساب");
+    push("رقم ولي الأمر", student.guardian_phone, "ملف الحساب");
+  }
+  if (teacher) {
+    push("الاسم الظاهر", teacher.display_name, "ملف الحساب");
+    push("التخصص", teacher.specialty, "ملف الحساب");
+    push("سنين الخبرة", teacher.years_experience ? `${ar(teacher.years_experience)} سنة` : "", "ملف الحساب");
+    push("المحافظة", teacher.governorate, "ملف الحساب");
+  }
+  if (freelancer) push("تخصصات الفريلانسر", freelancer.specialties_json, "ملف الحساب");
+  for (const [label, value] of payloadRows(request.payload_json, lookups)) push(label, value, "الطلب");
 
   return (
     <div className="page stack gap-16">
@@ -98,30 +119,17 @@ export default async function ApplicantFile({ params }: { params: Promise<{ id: 
         </section>
 
         <section className="card">
-          <div className="card-head"><h3>البيانات اللي اتقدمت</h3><span className="xs muted">{rows.length ? `${ar(rows.length)} حقل` : "مفيش"}</span></div>
+          <div className="card-head"><h3>البيانات اللي اتقدمت</h3><span className="xs muted">{fields.length ? `${ar(fields.length)} حقل` : "مفيش"}</span></div>
           <div className="card-body stack gap-8">
-            {rows.length === 0 ? <span className="small muted">مفيش بيانات إضافية في الطلب.</span> : rows.map(([k, v]) => (
-              <div key={k} className="kv-row"><span className="small muted">{k}</span><span className="small">{v}</span></div>
+            {fields.length === 0 ? <span className="small muted">مفيش بيانات إضافية في الطلب.</span> : fields.map((f) => (
+              <div key={f.label} className="kv-row">
+                <span className="small muted">{f.label}</span>
+                <span className="row gap-6" style={{ alignItems: "center" }}>
+                  <span className="small">{f.value}</span>
+                  <span className="xs muted">· {f.source}</span>
+                </span>
+              </div>
             ))}
-            {student ? (
-              <>
-                <div className="kv-row"><span className="small muted">الصف</span><span className="small">{student.grade_name ? plainGrade(student.grade_name) : "—"}</span></div>
-                <div className="kv-row"><span className="small muted">النظام</span><span className="small">{student.system_name ?? "—"}</span></div>
-                <div className="kv-row"><span className="small muted">الشعبة</span><span className="small">{student.branch_name ?? "—"}</span></div>
-                <div className="kv-row"><span className="small muted">رقم ولي الأمر</span>{student.guardian_phone ? <Copyable value={student.guardian_phone} label="رقم ولي الأمر" /> : <span className="small muted">—</span>}</div>
-              </>
-            ) : null}
-            {teacher ? (
-              <>
-                <div className="kv-row"><span className="small muted">الاسم الظاهر</span><span className="small">{teacher.display_name ?? "—"}</span></div>
-                <div className="kv-row"><span className="small muted">التخصص</span><span className="small">{teacher.specialty ?? "—"}</span></div>
-                <div className="kv-row"><span className="small muted">خبرة</span><span className="small">{teacher.years_experience ? `${ar(teacher.years_experience)} سنة` : "—"}</span></div>
-                <div className="kv-row"><span className="small muted">المحافظة</span><span className="small">{teacher.governorate ?? "—"}</span></div>
-              </>
-            ) : null}
-            {freelancer ? (
-              <div className="kv-row"><span className="small muted">تخصصات الفريلانسر</span><span className="small">{freelancer.specialties_json ?? "—"}</span></div>
-            ) : null}
           </div>
         </section>
       </div>
