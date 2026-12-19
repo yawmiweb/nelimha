@@ -4218,3 +4218,12 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
 
 /* غلاف بديل في متجر كتب الطالب: شريط قصير بدل مربع كبير فاضي */
 .store-card .cover-fallback.book-cover-none { aspect-ratio: auto; height: 108px; padding: 0; }
+
+/* زرار الحفظ في فورم جواه صف لوحده على الموبايل: بعرض الفورم */
+@media (max-width: 640px) {
+  form > .row:has(> .btn:only-child) { display: block; }
+  form > .row:has(> .btn:only-child) > .btn { width: 100%; }
+  /* بلاطات المستحقات: صف مضغوط بدل أربع بلاطات طويلة */
+  .kpi-2 > .soft-panel { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; text-align: start; }
+  .kpi-2 > .soft-panel > .xs { margin: 0; }
+}
