@@ -4163,3 +4163,12 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
   .teacher-row > .money-cell { white-space: normal; overflow: visible; text-overflow: clip; }
   .teacher-row > .reason-cell { flex-direction: row; }
 }
+
+/* صف محادثة الدعم على الموبايل: العنوان ياخد العرض كله والشارات تحت */
+@media (max-width: 640px) {
+  .chat-row { flex-wrap: wrap; align-items: flex-start; }
+  .chat-row-avatar { display: none; }
+  .chat-row-main { flex: 1 1 100%; }
+  .chat-row-end { flex: 1 1 100%; justify-content: flex-start; margin-top: 4px; }
+  .chat-row-top { flex-wrap: wrap; }
+}
