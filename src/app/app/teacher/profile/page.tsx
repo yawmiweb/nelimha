@@ -1,4 +1,6 @@
 import { AvatarForm } from "@/components/AvatarForm";
+import { CoverForm } from "@/components/CoverForm";
+import { teacherCoverUrl } from "@/lib/teacher-cover";
 import { Alert, PageHead } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireTeacherArea } from "@/lib/access";
@@ -18,6 +20,10 @@ export default async function TeacherProfile({ searchParams }: { searchParams: P
       <PageHead title="صفحتي العامة" sub="ما يراه الطلاب في صفحتك وصفحة كورساتك" />
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم الحفظ.</Alert></div> : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
+      <div className="card card-pad stack gap-12" style={{ marginBottom: 16 }}>
+        <h3 style={{ fontSize: "1rem" }}>غلاف الصفحة</h3>
+        <CoverForm currentUrl={teacherCoverUrl(user.id)} />
+      </div>
       <div className="card card-pad stack gap-12" style={{ marginBottom: 16 }}>
         <h3 style={{ fontSize: "1rem" }}>صورة البروفايل</h3>
         <AvatarForm back="/app/teacher/profile" currentUrl={me?.avatar_asset_id ? `/api/files/${me.avatar_asset_id}` : null} />

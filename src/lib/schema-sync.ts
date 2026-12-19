@@ -210,6 +210,8 @@ function ensureColumns() {
   addColumn("verification_requests", "document_asset_id", "TEXT");
   // مسار الملف في التخزين الدائم (B2). NULL للملفات القديمة اللي كانت على القرص بس.
   addColumn("media_assets", "storage_key", "TEXT");
+  // غلاف صفحة المدرس: صورة مرفوعة من جهازه.
+  addColumn("teacher_profiles", "cover_asset_id", "TEXT");
   // جدول نزول المحاضرات + موعد شامل + تعديل فردي + مناسبات الإدارة.
   try {
     pipeline([

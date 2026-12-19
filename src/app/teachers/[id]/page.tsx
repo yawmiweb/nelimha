@@ -15,6 +15,7 @@ import { VerifiedName } from "@/components/VerifiedName";
 import { RatingChip } from "@/components/RatingChip";
 import { toggleFollowTeacherAction } from "@/app/app/student/actions";
 import { num } from "@/lib/format";
+import { teacherCoverUrl } from "@/lib/teacher-cover";
 
 export default async function TeacherPublicPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -40,29 +41,60 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
   const following = me ? isFollowing(me.id, id) : false;
   const groups = teacherGroups(id);
   const back = `/teachers/${id}`;
+  const cover = teacherCoverUrl(id);
   return (
     <>
       <PublicHeader />
-      <div className={`theme-${teacher.theme_key}`} style={{ background: "var(--t-bg, var(--bg))", minHeight: "60vh" }}>
-        <div className="theme-head">
-          <div className="container row gap-16 wrap" style={{ alignItems: "center" }}>
-            <Avatar name={teacher.display_name} size="lg" />
-            <div>
-              <h1 style={{ color: "inherit", fontSize: "1.7rem", margin: 0 }}>
-                <VerifiedName name={teacher.display_name} verified={!!teacher.is_verified} size={20} tone="onDark" />
-              </h1>
-              <p style={{ opacity: .9 }}>{teacher.headline}</p>
-              <div className="row gap-6 wrap" style={{ marginTop: 8 }}>
-                <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>مدرس معتمد</span>
-                <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>{ar(teacher.years_experience)} سنة خبرة</span>
-                {teacher.specialty ? <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}>{teacher.specialty}</span> : null}
-                <RatingChip avg={rating.avg} count={rating.count} className="badge" />
-                <span className="badge" style={{ background: "rgba(255,255,255,.2)", color: "#fff" }}><Users size={12} /> {num(followers)} متابع</span>
-                <AccountId id={publicId(teacher.id, ["teacher"])} />
-              </div>
+      <div className={`theme-${teacher.theme_key} teacher-public`} style={{ background: "var(--t-bg, var(--bg))", minHeight: "60vh" }}>
+        <div className="tp-cover" style={cover ? { backgroundImage: `url(${cover})` } : undefined}>
+          {cover ? null : <span className="tp-cover-fallback" aria-hidden="true" />}
+        </div>
+        <div className="container tp-identity">
+          <div className="tp-avatar"><Avatar name={teacher.display_name} size="lg" /></div>
+          <div className="tp-id-main">
+            <h1 className="tp-name">
+              <VerifiedName name={teacher.display_name} verified={!!teacher.is_verified} size={20} tone="onDark" />
+            </h1>
+            <p className="tp-headline">{teacher.headline}</p>
+            <div className="tp-stats">
+              <div><strong>{num(courses.length)}</strong><span>كورس منشور</span></div>
+              <div><strong>{num(followers)}</strong><span>متابع</span></div>
+              <div><strong>{rating.count ? num(rating.avg) : "—"}</strong><span>{rating.count ? `تقييم من ${num(rating.count)}` : "مفيش تقييمات"}</span></div>
+              <div><strong>{num(teacher.years_experience)}</strong><span>سنة خبرة</span></div>
             </div>
+            <div className="tp-idchip"><AccountId id={publicId(teacher.id, ["teacher"])} /></div>
+          </div>
+          <div className="tp-actions">
+            {me && me.id !== teacher.user_id ? (
+              <form action={toggleFollowTeacherAction}>
+                <input type="hidden" name="teacherId" value={teacher.user_id} />
+                <input type="hidden" name="back" value={back} />
+                <button className={`btn btn-sm ${following ? "btn-outline" : "btn-primary"}`} type="submit">
+                  {following ? "إلغاء المتابعة" : "متابعة"}
+                </button>
+              </form>
+            ) : null}
           </div>
         </div>
+        {channels.length > 0 || groups.length > 0 ? (
+          <div className="container">
+            <div className="tp-support-row">
+              {channels.filter((c) => c.kind === "whatsapp" || c.kind === "telegram").map((c) => (
+                <a key={c.id} href={c.value} target="_blank" rel="noreferrer" className="tp-chip">
+                  {c.kind === "whatsapp" ? <MessageCircle size={13} /> : <Send size={13} />} {c.label || (c.kind === "whatsapp" ? "واتساب" : "تليجرام")}
+                </a>
+              ))}
+              {channels.filter((c) => c.kind !== "whatsapp" && c.kind !== "telegram").map((c) => (
+                <span key={c.id} className="tp-chip tp-chip-static"><span className="xs muted">{c.label}</span> {latinDigits(c.value)}</span>
+              ))}
+              {groups.map((g: any) => (
+                <a key={g.id} href={g.value} target="_blank" rel="noreferrer" className="tp-chip">
+                  {g.kind === "group_whatsapp" ? <MessageCircle size={13} /> : <Send size={13} />} {g.kind === "group_whatsapp" ? "جروب واتساب" : "جروب تليجرام"}
+                </a>
+              ))}
+            </div>
+          </div>
+        ) : null}
         <main className="container" style={{ paddingBlock: 24, display: "grid", gap: 20, gridTemplateColumns: "repeat(auto-fit,minmax(min(300px,100%),1fr))" }}>
           <div className="stack gap-16">
             <section className="card card-pad">
@@ -101,27 +133,12 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
           </div>
           <aside className="stack gap-16">
             <section className="card card-pad">
-              <h3 style={{ fontSize: "1rem" }}>وسائل الدعم</h3>
-              <div className="stack gap-8" style={{ marginTop: 10 }}>
-                {channels.map((c) => (
-                  <div key={c.id} className="soft-panel">
-                    <div className="xs muted">{c.label}</div>
-                    <div className="small strong" style={{ wordBreak: "break-word" }}>{c.kind === "whatsapp" || c.kind === "telegram"
-                      ? <a href={c.value} target="_blank" rel="noreferrer" className="row gap-6" style={{ color: "var(--primary)" }}>{c.kind === "whatsapp" ? <MessageCircle size={14} /> : <Send size={14} />} فتح الرابط</a>
-                      : latinDigits(c.value)}</div>
-                  </div>
-                ))}
-                {groups.map((g: any) => (
-                  <div key={g.id} className="soft-panel">
-                    <div className="xs muted">{g.kind === "group_whatsapp" ? "جروب واتساب" : "جروب تليجرام"}</div>
-                    <a href={g.value} target="_blank" rel="noreferrer" className="small strong row gap-6" style={{ color: "var(--primary)" }}>
-                      {g.kind === "group_whatsapp" ? <MessageCircle size={14} /> : <Send size={14} />} انضم للجروب
-                    </a>
-                  </div>
-                ))}
-                {channels.length === 0 && groups.length === 0 ? <p className="small muted">لم يحدد المدرس وسائل دعم عامة.</p> : null}
+              <h3 style={{ fontSize: "1rem" }}>محتاج مساعدة؟</h3>
+              <p className="small muted" style={{ marginTop: 8 }}>مشاكل الحساب والدفع والتطبيق بيحلها فريق دعم نِلِمّها، ومشاكل الكورس بيسأل فيها المدرس من صفحة الدعم جوه حسابك.</p>
+              <div className="row gap-8 wrap" style={{ marginTop: 10 }}>
+                <Link href="/help" className="btn btn-outline btn-sm">دعم نِلِمّها</Link>
+                <Link href={`/courses?teacher=${teacher.user_id}`} className="btn btn-ghost btn-sm">كل كورسات المدرس</Link>
               </div>
-              <p className="xs muted" style={{ marginTop: 10 }}>مشاكل الحساب والتطبيق تذهب إلى <Link href="/help" style={{ color: "var(--primary)" }}>دعم نِلِمّها</Link>.</p>
             </section>
           </aside>
         </main>
