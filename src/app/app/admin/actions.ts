@@ -161,7 +161,8 @@ function adminTeamBack(msg?: string, ok?: string) {
 
 export async function createAdminAccountAction(formData: FormData) {
   const user = await requireAdminArea("/app/admin/team", ["admin"]);
-  const kind = String(formData.get("kind") ?? "username") === "email" ? "email" : "username";
+  const kindRaw = String(formData.get("kind") ?? "username");
+  const kind = kindRaw === "email" ? "email" : kindRaw === "phone" ? "phone" : "username";
   const raw = String(formData.get("identifier") ?? "").trim();
   const name = String(formData.get("fullName") ?? "").trim();
   const password = String(formData.get("password") ?? "");
@@ -172,31 +173,36 @@ export async function createAdminAccountAction(formData: FormData) {
   if (!specialties.length) adminTeamBack("اختار تخصص واحد على الأقل للحساب.");
   let username: string | null = null;
   let email: string | null = null;
+  let phone: string | null = null;
   if (kind === "email") {
     const eErr = emailError(raw);
     if (eErr) adminTeamBack(eErr);
     email = raw.toLowerCase();
+  } else if (kind === "phone") {
+    const pErr = phoneError(raw);
+    if (pErr) adminTeamBack("رقم الموبايل مش صحيح.");
+    phone = normalizePhone(raw);
   } else {
     if (!ADMIN_USERNAME_RE.test(raw)) adminTeamBack("اسم الدخول حروف إنجليزي وأرقام و . _ - بس، من 3 لـ 32 حرف.");
     username = raw.toLowerCase();
   }
   const dup = get<{ id: string }>(
-    `SELECT id FROM users WHERE (username IS NOT NULL AND lower(username) = ?) OR (email IS NOT NULL AND lower(email) = ?) LIMIT 1`,
-    username ?? "__none__", email ?? "__none__"
+    `SELECT id FROM users WHERE (username IS NOT NULL AND lower(username) = ?) OR (email IS NOT NULL AND lower(email) = ?) OR (phone IS NOT NULL AND phone = ?) LIMIT 1`,
+    username ?? "__none__", email ?? "__none__", phone ?? "__none__"
   );
   if (dup) adminTeamBack("الاسم ده مستخدم بالفعل. اختار اسم دخول تاني.");
   const userId = id("usr");
   const labels = specialtyLabels(specialties, ADMIN_SPECIALTIES);
   run(`INSERT INTO users (id, phone, email, username, password_hash, full_name, status, created_at)
-       VALUES (?, NULL, ?, ?, ?, ?, 'active', ?)`,
-    userId, email, username, hashPassword(password), name, nowIso());
+       VALUES (?, ?, ?, ?, ?, ?, 'active', ?)`,
+    userId, phone, email, username, hashPassword(password), name, nowIso());
   run(`INSERT INTO user_roles (user_id, role, scope_type, scope_id, granted_at) VALUES (?, 'admin', 'global', NULL, ?)
        ON CONFLICT(user_id, role, scope_type, scope_id) DO NOTHING`, userId, nowIso());
   run(`INSERT INTO admin_team_members (id, admin_user_id, user_id, role_title, permissions_json, status, created_at)
        VALUES (?,?,?,?,?, 'active', ?)
        ON CONFLICT(admin_user_id, user_id) DO UPDATE SET permissions_json = excluded.permissions_json, status = 'active'`,
     id("atm"), user.id, userId, labels.join(" · ").slice(0, 120), JSON.stringify(specialties), nowIso());
-  audit(user.id, "admin.team_create", "user", userId, { username, email, specialties });
+  audit(user.id, "admin.team_create", "user", userId, { username, email, phone, specialties });
   revalidatePath("/app/admin/team");
   redirect(`/app/admin/team?created=${encodeURIComponent(userId)}`);
 }

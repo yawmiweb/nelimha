@@ -1,6 +1,7 @@
 import { Alert, PageHead, StatusBadge, pl } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Copyable } from "@/components/Copyable";
+import { SuggestPassword } from "@/components/SuggestPassword";
 import { requireTeacherArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { ar } from "@/lib/format";
@@ -130,18 +131,15 @@ export default async function TeamPage({ searchParams }: {
               <select className="input" name="kind" defaultValue="username">
                 <option value="username">اسم دخول (يوزر)</option>
                 <option value="email">جيميل</option>
+                <option value="phone">رقم موبايل</option>
               </select>
             </label>
             <label className="field">
-              <span className="label">اسم الدخول أو الجيميل</span>
+              <span className="label">اسم الدخول أو الجيميل أو رقم الموبايل</span>
               <input className="input mono" name="identifier" required placeholder="mahmoud.grade" />
               <span className="field-hint">اليوزر حروف إنجليزي وأرقام و . _ - من 3 لـ 32 حرف.</span>
             </label>
-            <label className="field">
-              <span className="label">كلمة السر</span>
-              <input className="input" name="password" type="text" minLength={8} required placeholder="8 أحرف على الأقل" />
-              <span className="field-hint">اكتبها بنفسك وابعتها له، مش بتظهر تاني بعد الحفظ.</span>
-            </label>
+                          <SuggestPassword />
             <fieldset className="field">
               <span className="label">التخصصات</span>
               <div className="stack gap-6">

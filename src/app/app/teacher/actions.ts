@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { AppError, assertCourseManager, getCourseRow, requireTeacherArea } from "@/lib/access";
 import { all, get, id, nowIso, run, tx } from "@/lib/db";
 import { audit, notify } from "@/lib/system";
-import { checkCourse, emailError, firstError, passwordError } from "@/lib/validate";
+import { checkCourse, emailError, firstError, passwordError, normalizePhone, phoneError } from "@/lib/validate";
 import { cairoToIso } from "@/lib/tz";
 import { saveUpload, saveBuffer, trySaveUpload } from "@/lib/media";
 import { planAllows, planLimits, studentLimitBlock, readOnlyBlock } from "@/lib/plans";
@@ -901,7 +901,8 @@ function teamRedirect(msg?: string, ok?: string) {
 /** إنشاء حساب عضو فريق بيوزر أو جيميل وكلمة سر وتخصصات، مفيش تسجيل ذاتي. */
 export async function createTeamAccountAction(formData: FormData) {
   const user = await requireTeacherArea("/app/teacher/team", ["teacher"]);
-  const kind = String(formData.get("kind") ?? "username") === "email" ? "email" : "username";
+  const kindRaw = String(formData.get("kind") ?? "username");
+  const kind = kindRaw === "email" ? "email" : kindRaw === "phone" ? "phone" : "username";
   const raw = String(formData.get("identifier") ?? "").trim();
   const name = String(formData.get("fullName") ?? "").trim();
   const password = String(formData.get("password") ?? "");
@@ -912,31 +913,36 @@ export async function createTeamAccountAction(formData: FormData) {
   if (!specialties.length) teamRedirect("اختار تخصص واحد على الأقل للعضو.");
   let username: string | null = null;
   let email: string | null = null;
+  let phone: string | null = null;
   if (kind === "email") {
     const eErr = emailError(raw);
     if (eErr) teamRedirect(eErr);
     email = raw.toLowerCase();
+  } else if (kind === "phone") {
+    const pErr = phoneError(raw);
+    if (pErr) teamRedirect("رقم الموبايل مش صحيح.");
+    phone = normalizePhone(raw);
   } else {
     if (!USERNAME_RE.test(raw)) teamRedirect("اسم الدخول حروف إنجليزي وأرقام و . _ - بس، من 3 لـ 32 حرف.");
     username = raw.toLowerCase();
   }
   const dup = get<{ id: string }>(
-    `SELECT id FROM users WHERE (username IS NOT NULL AND lower(username) = ?) OR (email IS NOT NULL AND lower(email) = ?) LIMIT 1`,
-    username ?? "__none__", email ?? "__none__"
+    `SELECT id FROM users WHERE (username IS NOT NULL AND lower(username) = ?) OR (email IS NOT NULL AND lower(email) = ?) OR (phone IS NOT NULL AND phone = ?) LIMIT 1`,
+    username ?? "__none__", email ?? "__none__", phone ?? "__none__"
   );
   if (dup) teamRedirect("الاسم ده مستخدم بالفعل. اختار اسم دخول تاني.");
   const userId = id("usr");
   const labels = specialtyLabels(specialties);
   run(`INSERT INTO users (id, phone, email, username, password_hash, full_name, status, created_at)
-       VALUES (?, NULL, ?, ?, ?, ?, 'active', ?)`,
-    userId, email, username, hashPassword(password), name, nowIso());
+       VALUES (?, ?, ?, ?, ?, ?, 'active', ?)`,
+    userId, phone, email, username, hashPassword(password), name, nowIso());
   run(`INSERT INTO user_roles (user_id, role, scope_type, scope_id, granted_at) VALUES (?, 'teacher_team', 'teacher', ?, ?)
        ON CONFLICT(user_id, role, scope_type, scope_id) DO NOTHING`, userId, user.id, nowIso());
   run(`INSERT INTO teacher_team_members (id, teacher_user_id, user_id, role_title, permissions_json, status, created_at)
        VALUES (?,?,?,?,?, 'active', ?)
        ON CONFLICT(teacher_user_id, user_id) DO UPDATE SET permissions_json = excluded.permissions_json, status = 'active'`,
     id("tm"), user.id, userId, labels.join(" · ").slice(0, 120), JSON.stringify(specialties), nowIso());
-  audit(user.actorId, "team.account_create", "user", userId, { username, email, specialties });
+  audit(user.actorId, "team.account_create", "user", userId, { username, email, phone, specialties });
   notify(userId, "welcome", "حسابك على نِلِمّها جاهز", `أضافك ${user.full_name} لفريقه: ${labels.join(" · ")}`, "/app/teacher");
   revalidatePath("/app/teacher/team");
   redirect(`/app/teacher/team?created=${encodeURIComponent(userId)}`);

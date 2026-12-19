@@ -1,6 +1,7 @@
 import { Alert, PageHead, StatusBadge, pl } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Copyable } from "@/components/Copyable";
+import { SuggestPassword } from "@/components/SuggestPassword";
 import { requireAdminArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { ADMIN_SPECIALTIES, normalizeSpecialties } from "@/lib/specialties";
@@ -115,14 +116,11 @@ export default async function AdminTeamPage({ searchParams }: {
               <select className="input" name="kind" defaultValue="username">
                 <option value="username">اسم دخول (يوزر)</option>
                 <option value="email">جيميل</option>
+                <option value="phone">رقم موبايل</option>
               </select>
             </label>
-            <label className="field"><span className="label">اسم الدخول أو الجيميل</span><input className="input mono" name="identifier" required placeholder="sara.ops" /></label>
-            <label className="field">
-              <span className="label">كلمة السر</span>
-              <input className="input" name="password" type="text" minLength={8} required placeholder="8 أحرف على الأقل" />
-              <span className="field-hint">اكتبها وابعتها للحساب، مش بتظهر تاني.</span>
-            </label>
+            <label className="field"><span className="label">اسم الدخول أو الجيميل أو رقم الموبايل</span><input className="input mono" name="identifier" required placeholder="sara.ops" /></label>
+                          <SuggestPassword />
             <fieldset className="field">
               <span className="label">التخصصات</span>
               <div className="stack gap-6">
