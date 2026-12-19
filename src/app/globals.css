@@ -3680,17 +3680,24 @@ h1, .page-title, .hero-title, .big-title { font-family: var(--font-display); }
 .pdfa-full .pdfa-pages { max-width: none; }
 
 /* v55 — صفحة أكواد السنتر: أرقام فوق، توليد على جنب، وجدول كودات بحالات */
-.codes-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; align-items: start; }
+.codes-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
 .codes-tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 14px 12px; }
 .codes-tab { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: .78rem; font-weight: 700; color: var(--ink-2); }
 .codes-tab.is-on { background: var(--primary); border-color: var(--primary); color: #fff; }
-.codes-table td { vertical-align: top; }
+.codes-table td { vertical-align: middle; }
+.codes-table th:first-child, .codes-table td:first-child { white-space: nowrap; }
+.codes-table .copyable { white-space: nowrap; }
+.codes-table td:nth-child(2) { min-width: 140px; }
+.codes-table td:nth-child(5) { white-space: nowrap; }
+.codes-table .copyable { max-width: none; }
+.codes-table .copyable > span { overflow: visible; text-overflow: clip; }
 .codes-seats { display: flex; flex-direction: column; gap: 4px; min-width: 92px; }
 .codes-bar { display: block; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
 .codes-bar i { display: block; height: 100%; background: var(--primary); border-radius: 999px; }
 .codes-log summary { list-style: none; cursor: pointer; }
 .codes-log summary::-webkit-details-marker { display: none; }
-.codes-log-list { margin-top: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.codes-log { position: relative; }
+.codes-log-list { position: absolute; inset-inline-end: 0; top: calc(100% + 6px); min-width: 232px; white-space: nowrap; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); box-shadow: 0 12px 32px rgba(20,12,40,.16); z-index: 8; }
 @media (max-width: 980px) {
   .codes-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -3709,4 +3716,10 @@ h1, .page-title, .hero-title, .big-title { font-family: var(--font-display); }
 @media (max-width: 720px) {
   .pdfa-zoom { display: none; }
   .pdfa-full .pdfa-canvas { width: auto; }
+}
+
+/* v57 — هيدر بيظهر في الطباعة بس */
+.print-only { display: none; }
+@media print {
+  .print-only { display: flex !important; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 2px solid #6b3fe0; padding-bottom: 8px; margin-bottom: 4px; }
 }

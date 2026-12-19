@@ -80,8 +80,13 @@ export default async function CenterCodesPage({ searchParams }: {
         </div>
       </div>
 
+      <div className="print-only codes-print-head">
+        <span className="strong">أكواد السنتر</span>
+        <span className="xs muted">{ar(codes.length)} كود · {countN(courses.length, "course")} على حسابك</span>
+      </div>
+
       <div className="codes-grid">
-        <section className="card card-pad stack gap-10">
+        <section className="card card-pad stack gap-10 no-print">
           <div className="stack gap-2">
             <h3 style={{ fontSize: "1rem" }}>توليد كودات</h3>
             <p className="xs muted">اختار الكورس وعدد الكودات، وكل كود بكام كرسي.</p>
@@ -131,7 +136,6 @@ export default async function CenterCodesPage({ searchParams }: {
                     <th>الكراسي</th>
                     <th>الحالة</th>
                     <th>الانتهاء</th>
-                    <th>اتولّد</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -157,7 +161,6 @@ export default async function CenterCodesPage({ searchParams }: {
                         </td>
                         <td><span className={`badge ${st.badge}`}>{st.label}</span></td>
                         <td className="xs muted">{c.expires_at ? fmtDate(c.expires_at) : "من غير انتهاء"}</td>
-                        <td className="xs muted">{fmtDate(c.created_at)}</td>
                         <td>
                           <div className="row gap-6 wrap" style={{ justifyContent: "flex-end" }}>
                             {list.length ? (
