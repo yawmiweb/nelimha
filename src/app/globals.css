@@ -3738,3 +3738,15 @@ h1, .hero-title, .big-title { font-family: var(--font-display); }
 .code-step-n { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; background: var(--primary-soft); color: var(--accent-ink); font-weight: 800; font-size: .78rem; display: inline-flex; align-items: center; justify-content: center; margin-top: 3px; }
 .code-joined { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
 .code-done { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-color: var(--pos); background: #F2FBF5; }
+
+/* v59 — صفحة التقييم للطالب: أرقام في صف واحد، زرار واحد، ومحاولات في جدول */
+.asm-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+@media (max-width: 980px) { .asm-grid { grid-template-columns: minmax(0, 1fr); } }
+.asm-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 720px) { .asm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.asm-stat { border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.asm-stat-k { display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 700; color: var(--muted); }
+.asm-stat-v { font-size: 1.05rem; font-weight: 800; color: var(--ink); }
+.asm-cta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.asm-rules { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 10px; }
+.asm-table td { vertical-align: middle; }

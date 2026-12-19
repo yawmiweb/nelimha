@@ -1,18 +1,22 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { AlertTriangle, ClipboardList, Clock, RefreshCw, Trophy } from "lucide-react";
+import { ChevronRight, Clock, FileText, RefreshCw, Target, Trophy } from "lucide-react";
 import { Alert, PageHead, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { canAccessCourseContent, getCourseRow, requireUser } from "@/lib/access";
 import { getAssessment, getVersion, parseSettings, questionsOf } from "@/lib/assessment";
 import { all } from "@/lib/db";
 import { startAttemptAction } from "../../actions";
-import { fmtDateTime, label, pct, countN } from "@/lib/format";
-import { ar, degreeText } from "@/lib/format";
+import { ar, countN, degreeText, fmtDateTime, label, pct } from "@/lib/format";
 import { whenLabel } from "@/lib/when";
 import { attemptGate } from "@/lib/attempt-gate";
 import { PhotoTrial } from "./PhotoTrial";
 
+/**
+ * صفحة التقييم للطالب: كل اللي محتاجه يعرفه قبل ما يبدأ في مكان واحد.
+ * الأرقام فوق (أسئلة، درجة، وقت، محاولات)، وتحتها زرار واحد واضح، وبعده
+ * محاولاته، وقواعد قصيرة مش مكرّرة. الصفحة كلها بالمصري زي باقي المنصة.
+ */
 export default async function AssessmentIntro({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
@@ -27,109 +31,107 @@ export default async function AssessmentIntro({ params, searchParams }: { params
   const attempts = all<any>(`SELECT * FROM assessment_attempts WHERE assessment_id = ? AND student_user_id = ? ORDER BY attempt_no`, id, user.id);
   const inProgress = attempts.find((a) => a.status === "in_progress");
   const graded = attempts.filter((a) => a.status !== "in_progress");
+  const last = graded.length ? graded[graded.length - 1] : null;
+  const fullMark = questions.reduce((n, q) => n + q.points, 0);
   // نفس القرار اللي السيرفر بياخده، الزرار مبيبقاش شغال لحاجة هتُرفض.
   const gate = attemptGate(settings, attempts.length, assessment.status);
   const canStart = gate.canStart;
 
+  const scoreWhen = settings.show_score === "immediate"
+    ? "درجتك بتظهر أول ما تسلّم."
+    : settings.show_score === "scheduled" && settings.result_at
+      ? `درجتك بتظهر ${whenLabel(settings.result_at)}.`
+      : "درجتك بتظهر بعد ما المدرس يصحّح.";
+
   return (
-    <div className="page">
-      <PageHead title={assessment.title} sub={`${course.title} · ${label(assessment.kind)}`} actions={<Link href={`/app/student/courses/${course.id}`} className="btn btn-outline btn-sm">الكورس</Link>} />
-      {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
-      {assessment.status !== "published" ? <div style={{ marginBottom: 14 }}><Alert tone="warn">هذا التقييم غير منشور حاليًا.</Alert></div> : null}
+    <div className="page stack gap-16">
+      <div className="row between wrap gap-8">
+        <div className="stack gap-2">
+          <Link href={`/app/student/courses/${course.id}`} className="xs muted row gap-4"><ChevronRight size={13} /> {course.title}</Link>
+          <h1 className="page-title">{assessment.title}</h1>
+          <span className="small muted">{label(assessment.kind)}</span>
+        </div>
+        <Link href={`/app/student/courses/${course.id}`} className="btn btn-outline btn-sm">الكورس</Link>
+      </div>
 
-      <div className="grid-2" style={{ alignItems: "start" }}>
+      {sp.error ? <Alert tone="danger">{sp.error}</Alert> : null}
+      {assessment.status !== "published" ? <Alert tone="warn">التقييم ده مش منشور دلوقتي.</Alert> : null}
+
+      <div className="asm-grid">
         <div className="stack gap-16">
-        <div className="card card-pad stack gap-12">
-          <p className="muted small">{assessment.description}</p>
-          <div className="grid-kpi">
-            {([
-              ["عدد الأسئلة", ar(questions.length), "عدد أسئلة التقييم في النسخة المنشورة."],
-              ["الدرجة الكاملة", ar(questions.reduce((n, q) => n + q.points, 0)), "مجموع درجات كل الأسئلة."],
-              ["المحاولات", `${ar(attempts.length)} من ${ar(settings.attempts_allowed)}`, "المحاولات اللي استخدمتها من المسموح."],
-              ["النجاح", pct(settings.pass_percent), "النسبة اللي لازم توصلها عشان التقييم يتحسب ناجح."],
-              ["الوقت", settings.time_limit_min ? countN(settings.time_limit_min, "minute") : "بدون حد", "المدة المتاحة للحل من لحظة البدء."],
-              ["ظهور النتيجة", settings.show_score === "immediate" ? "فورًا" : settings.show_score === "scheduled" && settings.result_at ? whenLabel(settings.result_at) : "بعد التصحيح", "إمتى هتقدر تشوف درجتك."],
-            ] as [string, string, string][]).map(([labelText, value, hint]) => (
-              <div className="soft-panel" key={labelText} title={hint}>
-                <div className="xs muted row gap-6">{labelText} <span aria-hidden="true" className="badge" style={{ fontSize: ".65rem", padding: "0 4px" }}>؟</span></div>
-                <div className="strong">{value}</div>
-              </div>
-            ))}
-          </div>
-          <div className="row gap-8 wrap" style={{ marginTop: 6 }}>
-            {inProgress ? (
-              <Link href={`/app/student/attempts/${inProgress.id}`} className="btn btn-primary btn-lg">متابعة الحل</Link>
-            ) : canStart ? (
-              <form action={startAttemptAction}>
-                <input type="hidden" name="assessmentId" value={assessment.id} />
-                <SubmitButton className="btn btn-primary btn-lg" pendingText="جارٍ التجهيز…">ابدأ الآن</SubmitButton>
-              </form>
-            ) : (
-              <span className="stack gap-6">
-                <button type="button" className="btn btn-primary btn-lg" disabled aria-describedby="start-blocked">ابدأ الآن</button>
-                <span id="start-blocked" className="xs muted">
-                  {gate.reason ?? "مش متاح للحل دلوقتي."}
-                </span>
-              </span>
-            )}
-            {graded.length > 0 ? (
-              <Link href={`/app/student/results/${graded[graded.length - 1].id}`} className="btn btn-outline btn-lg">
-                <RefreshCw size={16} /> نتيجة آخر محاولة
-              </Link>
-            ) : null}
-          </div>
-          <p className="xs muted">إجاباتك تُحفظ تلقائيًا أثناء الحل. بعد التسليم تُثبَّت المحاولة على نسخة التقييم الحالية.</p>
-        </div>
+          <section className="card card-pad stack gap-14">
+            {assessment.description ? <p className="small muted" style={{ margin: 0 }}>{assessment.description}</p> : null}
 
-        <div className="card">
-          <div className="card-head"><h3>محاولاتك</h3></div>
-          <div className="card-body stack gap-8">
-            {attempts.length === 0 ? <p className="small muted">لم تبدأ أي محاولة بعد.</p> : attempts.map((a) => (
-              <div key={a.id} className="soft-panel row between gap-8">
-                <span>
-                  <div className="small strong">محاولة {a.attempt_no}</div>
-                  <div className="xs muted">{fmtDateTime(a.submitted_at ?? a.started_at)}</div>
-                </span>
-                <span className="row gap-6">
-                  <StatusBadge value={a.status} />
-                  {a.status === "in_progress"
-                    ? <Link href={`/app/student/attempts/${a.id}`} className="btn btn-ghost btn-sm">متابعة</Link>
-                    : <Link href={`/app/student/results/${a.id}`} className="btn btn-ghost btn-sm"><span>{degreeText(a.score, a.max_score, false)}</span></Link>}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-        </div>
+            <div className="asm-stats">
+              <div className="asm-stat"><span className="asm-stat-k"><FileText size={14} /> الأسئلة</span><span className="asm-stat-v">{ar(questions.length)}</span></div>
+              <div className="asm-stat"><span className="asm-stat-k"><Trophy size={14} /> الدرجة الكاملة</span><span className="asm-stat-v">{ar(fullMark)}</span></div>
+              <div className="asm-stat"><span className="asm-stat-k"><Clock size={14} /> الوقت</span><span className="asm-stat-v">{settings.time_limit_min ? countN(settings.time_limit_min, "minute") : "من غير حد"}</span></div>
+              <div className="asm-stat"><span className="asm-stat-k"><Target size={14} /> محاولاتك</span><span className="asm-stat-v">{ar(attempts.length)} من {ar(settings.attempts_allowed)}</span></div>
+            </div>
 
-        <div className="stack gap-16">
-          <section className="card">
-            <div className="card-head"><h3>قواعد الامتحان</h3></div>
-            <div className="card-body stack gap-8">
-              {([
-                `الامتحان ${countN(questions.length, "question")}، والدرجة الكاملة ${ar(questions.reduce((n, q) => n + q.points, 0))}.`,
-                settings.time_limit_min
-                  ? `الوقت ${countN(settings.time_limit_min, "minute")} بتبدأ من أول ما تدوس «ابدأ الآن»، ولو الوقت خلص بيتسلّم اللي كتبته لوحده.`
-                  : "مفيش حد زمني، خد وقتك، والتسليم بإيدك.",
-                `المسموح ${countN(settings.attempts_allowed, "attempt")}، واستخدمت ${ar(attempts.length)}.`,
-                settings.show_score === "immediate"
-                  ? "درجتك بتظهر فور التسليم."
-                  : settings.show_score === "scheduled" && settings.result_at
-                    ? `النتيجة بتظهر ${whenLabel(settings.result_at)}.`
-                    : "الدرجة بتظهر بعد التصحيح.",
-                "إجاباتك بتتحفظ تلقائيًا وانت بتحل، فلو النت قطع مش هتضيع.",
-                "التسليم نهائي: بعد ما تسلّم مش هتقدر تعدّل إجاباتك في المحاولة دي.",
-              ]).map((rule, i) => (
-                <div key={i} className="row gap-8" style={{ alignItems: "flex-start" }}>
-                  <span className="badge" style={{ flex: "0 0 auto" }}>{ar(i + 1)}</span>
-                  <span className="small">{rule}</span>
-                </div>
-              ))}
+            <div className="asm-cta">
+              {inProgress ? (
+                <Link href={`/app/student/attempts/${inProgress.id}`} className="btn btn-primary btn-lg">كمّل اللي بدأته</Link>
+              ) : canStart ? (
+                <form action={startAttemptAction}>
+                  <input type="hidden" name="assessmentId" value={assessment.id} />
+                  <SubmitButton className="btn btn-primary btn-lg" pendingText="بيتجهّز…">ابدأ الآن</SubmitButton>
+                </form>
+              ) : (
+                <button type="button" className="btn btn-primary btn-lg" disabled>ابدأ الآن</button>
+              )}
+              {!inProgress && !canStart ? <span className="small muted">{gate.reason ?? "مش متاح للحل دلوقتي."}</span> : null}
+              {last ? (
+                <Link href={`/app/student/results/${last.id}`} className="btn btn-outline btn-lg">
+                  <RefreshCw size={16} /> نتيجة آخر محاولة: {degreeText(last.score, last.max_score, false)}
+                </Link>
+              ) : null}
+            </div>
+
+            <div className="asm-rules">
+              <span className="xs muted">إجاباتك بتتحفظ لوحدها وانت بتحل، فلو النت قطع مش هتضيع.</span>
+              <span className="xs muted">التسليم نهائي: بعد ما تسلّم مش هتقدر تعدّل في المحاولة دي.</span>
+              <span className="xs muted">{scoreWhen} النجاح من {pct(settings.pass_percent)}.</span>
             </div>
           </section>
-          <PhotoTrial />
+
+          <section className="card">
+            <div className="card-head">
+              <h3>محاولاتك</h3>
+              <span className="xs muted">{attempts.length ? countN(attempts.length, "attempt") : "لسه مبدأنش"}</span>
+            </div>
+            {attempts.length === 0 ? (
+              <div className="card-body"><p className="small muted" style={{ margin: 0 }}>لسه مبدأنش التقييم ده. أول ما تدوس «ابدأ الآن» هتلاقي محاولتك هنا.</p></div>
+            ) : (
+              <div className="table-wrap" style={{ border: 0 }}>
+                <table className="table asm-table">
+                  <thead>
+                    <tr><th>المحاولة</th><th>الحالة</th><th>الدرجة</th><th>الوقت</th><th></th></tr>
+                  </thead>
+                  <tbody>
+                    {attempts.map((a) => (
+                      <tr key={a.id}>
+                        <td className="strong">محاولة {ar(a.attempt_no)}</td>
+                        <td><StatusBadge value={a.status} /></td>
+                        <td className="small">{a.status === "in_progress" ? "لسه بتحل" : degreeText(a.score, a.max_score, false)}</td>
+                        <td className="xs muted">{fmtDateTime(a.submitted_at ?? a.started_at)}</td>
+                        <td style={{ textAlign: "end" }}>
+                          <Link href={a.status === "in_progress" ? `/app/student/attempts/${a.id}` : `/app/student/results/${a.id}`} className="btn btn-outline btn-sm">
+                            {a.status === "in_progress" ? "كمّل" : "النتيجة"}
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
         </div>
 
+        <aside className="stack gap-16">
+          <PhotoTrial />
+        </aside>
       </div>
     </div>
   );
