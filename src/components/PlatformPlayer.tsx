@@ -195,6 +195,9 @@ export function PlatformPlayer({
   }, [begin, bump, muted, play, started, toggleFull]);
 
   const onSurfaceClick = () => {
+    // السطح الشفاف بيغطي الغلاف، فلازم الضغطة الأولى تبدأ التشغيل
+    // وإلا زرار التشغيل تحت الغلاف عمره ما بيتوصل له بالماوس.
+    if (!started) { begin(); return; }
     if (lastTap.current && Date.now() - lastTap.current < 300) return;
     tapTimer.current = window.setTimeout(() => {
       setVisible((v) => !v);
