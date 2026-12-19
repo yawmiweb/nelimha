@@ -151,7 +151,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
             ) : null}
             <div className="kv-row"><span className="small muted">الهاتف</span><span className="small mono">{me?.phone ?? "—"}</span></div>
             <div className="kv-row"><span className="small muted">تاريخ الانضمام</span><span className="small">{fmtDate(me?.created_at)}</span></div>
-            <div><SubmitButton className="btn btn-primary btn-sm">حفظ البيانات</SubmitButton></div>
+            <SubmitButton className="btn btn-primary btn-block">حفظ البيانات</SubmitButton>
           </form>
           <p className="xs muted" style={{ marginTop: 10 }}>رقم الهاتف بيتغيّر من تذكرة دعم لأنه محتاج تحقق.</p>
       </SectionCard>
@@ -168,7 +168,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
             <label className="pref-row"><span className="small">نقاطي تظهر للزمايل</span><input className="switch" type="checkbox" name="pv_show_points" defaultChecked={pv("show_points")} /></label>
             <label className="pref-row"><span className="small">تقدّمي يتشارك مع ولي أمري</span><input className="switch" type="checkbox" name="pv_show_progress" defaultChecked={pv("show_progress")} /></label>
             <label className="pref-row"><span className="small">المدرس يقدر يتواصل معايا</span><input className="switch" type="checkbox" name="pv_teacher_contact" defaultChecked={pv("teacher_contact")} /></label>
-            <div style={{ marginTop: 6 }}><SubmitButton className="btn btn-primary btn-sm">حفظ الخصوصية</SubmitButton></div>
+            <SubmitButton className="btn btn-primary btn-block">حفظ الخصوصية</SubmitButton>
           </form>
       </SectionCard>
       ) : null}
@@ -185,7 +185,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
           ))}
           <p className="xs muted" style={{ margin: 0 }}>المنصة بتسمح بجهاز واحد في نفس الوقت، الدخول من جهاز تاني بيقفل الجلسة دي.</p>
           <form action={endSessionAction}>
-            <SubmitButton className="btn btn-outline btn-sm"><LogOut size={14} /> إنهاء الجلسة</SubmitButton>
+            <SubmitButton className="btn btn-outline btn-block"><LogOut size={14} /> إنهاء الجلسة</SubmitButton>
           </form>
       </SectionCard>
 
@@ -195,14 +195,14 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
               لو مدرسك بيبعت متابعة على واتساب، محتاج موافقتك الأول. لو قافل، الرسائل بتوصلك إشعار جوه التطبيق
               ومش بتتبعت على واتساب خالص.
             </p>
-            <div className="row between gap-12 soft-panel" style={{ alignItems: "center", padding: "12px 14px" }}>
-              <span className="row gap-8">
+            <div className="stack gap-10 soft-panel" style={{ padding: "12px 14px" }}>
+              <span className="row gap-8 wrap">
                 <span className={`badge ${waOn ? "badge-success" : ""}`}>{waOn ? "مفعّل" : "مقفول"}</span>
                 <span className="small strong">{waOn ? "موافق على رسائل واتساب" : "مش موافق على رسائل واتساب"}</span>
               </span>
               <form action={setOptinAction}>
                 <input type="hidden" name="on" value={waOn ? "0" : "1"} />
-                <SubmitButton className={`btn btn-sm ${waOn ? "btn-outline" : "btn-primary"}`}>{waOn ? "أوقف واتساب" : "أوافق على واتساب"}</SubmitButton>
+                <SubmitButton className={`btn btn-block ${waOn ? "btn-outline" : "btn-primary"}`}>{waOn ? "أوقف واتساب" : "أوافق على واتساب"}</SubmitButton>
               </form>
             </div>
             <p className="xs muted" style={{ margin: 0 }}>الرقم اللي بيتبعت عليه: <span className="mono">{me?.phone ?? "—"}</span></p>
