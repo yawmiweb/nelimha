@@ -30,9 +30,9 @@ export default async function AdminFinance({ searchParams }: { searchParams: Pro
         <p className="xs muted" style={{ marginTop: 8 }}>
           الربح = إيراد المنصة (عمولات + اشتراكات) − التكلفة (تكلفة الخطط + تكلفة وحدات الرسائل المستهلكة).
         </p>
-        <div className="row between wrap gap-8" style={{ marginTop: 10 }}>
+        <div className="stack gap-8" style={{ marginTop: 10 }}>
           <span className="small">مستحق لسه ماتحصلش: <span className="strong"><Price cents={f.unpaidTotal} /></span></span>
-          <Link className="btn btn-outline btn-sm" href="/app/admin/dues">تابع المستحقات</Link>
+          <div className="row"><Link className="btn btn-outline btn-sm" href="/app/admin/dues">تابع المستحقات</Link></div>
         </div>
       </div>
 
@@ -40,7 +40,7 @@ export default async function AdminFinance({ searchParams }: { searchParams: Pro
         <span className="strong">تسجيل مصروف فعلي</span>
         <p className="xs muted" style={{ marginTop: 6 }}>سجّل الفاتورة اللي دفعتها فعلاً (استضافة، رسائل، أي حاجة) بتاريخها، بتدخل في حساب الربح على طول.</p>
         <form action={addExpenseAction} className="stack gap-10" style={{ marginTop: 10 }}>
-          <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
+          <div className="form-grid">
             <label className="field"><span className="label">اسم المصروف</span><input className="input" name="label" placeholder="مثال: استضافة ديسمبر" required /></label>
             <label className="field"><span className="label">المبلغ (ج.م)</span><ArabicNumberInput name="amount" placeholder="المبلغ بالجنيه" /></label>
             <div className="field"><span className="label">التاريخ</span><DateField name="spentAt" placeholder="اختار تاريخ المصروف" /></div>
