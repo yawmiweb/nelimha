@@ -88,9 +88,13 @@ export default async function TeacherBooksPage({ searchParams }: {
           </form>
         <div className="stack gap-8">
           {shown.length === 0 ? <Empty title={books.length ? "مفيش كتاب بالفلتر ده" : "لسه مفيش كتب"} hint={books.length ? "جرّب فلتر تاني أو امسح البحث." : "أول كتاب تضيفه هيظهر هنا، وكل الطلاب هيشوفوه في المتجر."} /> : shown.map((b) => (
-            <div key={b.id} className="soft-panel stack gap-8 book-row">
+            <div key={b.id} className="soft-panel book-row">
+              {/* الغلاف بنفس نسبة غلاف الكورس (16:9) وفي أول الكارت */}
+              {b.cover_asset_id
+                ? <img src={`/api/files/${b.cover_asset_id}`} alt="" className="cover" />
+                : <span className="cover cover-fallback">{b.title.slice(0, 2)}</span>}
+              <div className="book-row-body">
               <div className="book-top">
-                {b.cover_asset_id ? <img src={`/api/files/${b.cover_asset_id}`} alt="" className="book-thumb" /> : null}
                 <div className="book-title-wrap">
                   <span className="strong book-title">{b.title}</span>
                   <div className="row gap-6 wrap">
@@ -115,6 +119,7 @@ export default async function TeacherBooksPage({ searchParams }: {
                     <SubmitButton className={`btn btn-sm ${b.is_active ? "btn-danger-soft" : "btn-outline"}`}>{b.is_active ? "وقف الكتاب" : "رجّعه متاح"}</SubmitButton>
                   </form>
                 </span>
+              </div>
               </div>
             </div>
           ))}

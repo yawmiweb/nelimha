@@ -22,7 +22,7 @@ export default async function AdminFinance({ searchParams }: { searchParams: Pro
       {sp.error ? <Alert tone="warn">{sp.error}</Alert> : null}
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
-        <div className="form-grid" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
+        <div className="form-grid kpi-grid">
           <div className="soft-panel"><div className="xs muted">إيراد المنصة</div><div className="strong"><Price cents={f.revenue} /></div></div>
           <div className="soft-panel"><div className="xs muted">التكلفة</div><div className="strong"><Price cents={f.cost} /></div></div>
           <div className="soft-panel"><div className="xs muted">الربح</div><div className="strong"><Price cents={f.profit} /></div></div>

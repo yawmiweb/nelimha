@@ -91,7 +91,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
           <span className="xs muted">صفحات وأماكن بس، منطق التحصيل لسه مش متبني</span>
         </div>
         <form action={savePaymentModeAction} className="stack gap-10" style={{ marginTop: 10 }}>
-          <div className="form-grid" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
+          <div className="form-grid kpi-grid">
             {PAYMENT_MODES.map((m) => (
               <label key={m.key} className="soft-panel" style={{ padding: "10px 12px", display: "block" }}>
                 <span className="row gap-8" style={{ alignItems: "center" }}>
@@ -272,7 +272,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
           <span className="xs muted">للأدمن بس، بتفتح في تاب جديد</span>
         </div>
         <form action={saveProviderLinksAction} className="stack gap-10" style={{ marginTop: 10 }}>
-          <div className="form-grid" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
+          <div className="form-grid kpi-grid">
             {links.map((l) => (
               <label key={l.key} className="field">
                 <span className="label">{l.label}</span>

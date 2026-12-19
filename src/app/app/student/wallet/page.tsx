@@ -42,7 +42,7 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
       {sp.ok ? <div style={{ marginBottom: 12 }}><Alert tone="success">طلب الشحن وصل، وهيتأكد ويتضاف للرصيد.</Alert></div> : null}
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
-        <div className="form-grid" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
+        <div className="form-grid kpi-grid">
           <div className="row gap-12 soft-panel" style={{ alignItems: "center", padding: "10px 12px" }}>
             <span className="bal-ico" aria-hidden="true"><Wallet size={18} /></span>
             <div>

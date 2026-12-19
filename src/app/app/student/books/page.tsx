@@ -89,11 +89,12 @@ export default async function StudentBooksPage({ searchParams }: {
                 const soldOut = b.stock != null && Number(b.stock) <= 0;
                 return (
                   <section key={b.id} className="card store-card">
+                    {/* الغلاف بنفس نسبة غلاف الكورس (16:9) وبنفس القص والزوايا، وفي أول الكارت */}
+                    {b.cover_asset_id
+                      ? <img src={`/api/files/${b.cover_asset_id}`} alt="" className="cover" />
+                      : <span className="cover cover-fallback"><BookOpen size={26} /></span>}
                     <div className="card-body stack gap-10">
                       <div className="store-head">
-                        {b.cover_asset_id
-                          ? <img src={`/api/files/${b.cover_asset_id}`} alt="" className="store-thumb" />
-                          : <span className="store-thumb store-thumb-none"><BookOpen size={18} /></span>}
                         <div className="stack gap-2" style={{ minWidth: 0 }}>
                           <h3 className="store-title">{b.title}</h3>
                           <span className="small muted book-meta">{[b.teacher_name ?? "مدرس", b.subject ?? b.course_title].filter(Boolean).join(" · ")}</span>
