@@ -1,4 +1,5 @@
 import { countN, moneyText } from "@/lib/format";
+import { all } from "@/lib/db";
 
 /**
  * ترجمة تفاصيل العملية (meta_json) لكلام عربي مقروء.
@@ -91,4 +92,86 @@ export function metaLines(json: string | null | undefined): MetaLine[] {
 /** سطر واحد مختصر لجدول السجل. */
 export function metaSummary(json: string | null | undefined): string {
   return metaLines(json).map((l) => (l.kind === "money" ? `${l.label}: ${moneyText((l.cents ?? 0) / 100)}` : `${l.label}: ${l.text}`)).join(" · ");
+}
+
+/**
+ * اسم العنصر اللي العملية أثرت عليه: أي عملية لازم تقول على أنهي حاجة حصلت،
+ * مش نوعها بس. كل نوع بيتقرأ من جدوله، واللي ملوش اسم بيتعرض بالكود بتاعه.
+ */
+export function subjectOf(entityType: string | null | undefined, entityId: string | null | undefined): { name: string; href?: string } {
+  if (!entityId) return { name: "" };
+  const one = <T,>(sql: string, ...args: any[]) => all<T>(sql, ...args)[0];
+  switch (entityType) {
+    case "user": {
+      const u = one<{ full_name: string; phone: string }>(`SELECT full_name, phone FROM users WHERE id = ?`, entityId);
+      return u ? { name: u.full_name, href: `/app/admin/users?q=${encodeURIComponent(u.full_name)}` } : { name: "" };
+    }
+    case "course":
+    case "courses": {
+      const c = one<{ title: string }>(`SELECT title FROM courses WHERE id = ?`, entityId);
+      return c ? { name: c.title, href: "/app/admin/courses" } : { name: "" };
+    }
+    case "assessment": {
+      const a = one<{ title: string }>(`SELECT title FROM assessments WHERE id = ?`, entityId);
+      return a ? { name: a.title } : { name: "" };
+    }
+    case "books":
+    case "book": {
+      const b = one<{ title: string }>(`SELECT title FROM books WHERE id = ?`, entityId);
+      return b ? { name: b.title } : { name: "" };
+    }
+    case "book_orders": {
+      const o = one<{ title: string; full_name: string }>(
+        `SELECT b.title, u.full_name FROM book_orders o JOIN books b ON b.id = o.book_id JOIN users u ON u.id = o.student_user_id WHERE o.id = ?`, entityId);
+      return o ? { name: `${o.title} · ${o.full_name}` } : { name: "" };
+    }
+    case "center_codes": {
+      const c = one<{ code: string; seats: number; used: number }>(`SELECT code, seats, used FROM center_codes WHERE id = ?`, entityId);
+      return c ? { name: c.code } : { name: "" };
+    }
+    case "center_code_uses": {
+      const c = one<{ code: string; full_name: string }>(
+        `SELECT c.code, u.full_name FROM center_code_uses cu JOIN center_codes c ON c.id = cu.code_id JOIN users u ON u.id = cu.user_id WHERE cu.id = ?`, entityId);
+      return c ? { name: `${c.code} · ${c.full_name}` } : { name: "" };
+    }
+    case "forum_topics": {
+      const t = one<{ title: string }>(`SELECT title FROM forum_topics WHERE id = ?`, entityId);
+      return t ? { name: t.title, href: `/app/forum/${entityId}` } : { name: "" };
+    }
+    case "forum_replies": {
+      const t = one<{ title: string }>(
+        `SELECT t.title FROM forum_replies r JOIN forum_topics t ON t.id = r.topic_id WHERE r.id = ?`, entityId);
+      return t ? { name: t.title } : { name: "" };
+    }
+    case "plan":
+    case "storage_plan": {
+      const p = one<{ name_ar: string }>(`SELECT name_ar FROM plans WHERE id = ?`, entityId);
+      return p ? { name: p.name_ar } : { name: "" };
+    }
+    case "teacher_story": {
+      const t = one<{ full_name: string }>(
+        `SELECT u.full_name FROM teacher_stories s JOIN users u ON u.id = s.teacher_user_id WHERE s.id = ?`, entityId);
+      return t ? { name: t.full_name } : { name: "" };
+    }
+    case "platform_expenses": {
+      const e = one<{ label: string }>(`SELECT label FROM platform_expenses WHERE id = ?`, entityId);
+      return e ? { name: e.label } : { name: "" };
+    }
+    case "freelance_requests": {
+      const r = one<{ title: string }>(`SELECT title FROM freelance_requests WHERE id = ?`, entityId);
+      return r ? { name: r.title } : { name: "" };
+    }
+    case "freelance_deals": {
+      const d = one<{ title: string }>(
+        `SELECT r.title FROM freelance_deals d JOIN freelance_requests r ON r.id = d.request_id WHERE d.id = ?`, entityId);
+      return d ? { name: d.title } : { name: "" };
+    }
+    case "freelance_offers": {
+      const o = one<{ title: string }>(
+        `SELECT r.title FROM freelance_offers f JOIN freelance_requests r ON r.id = f.request_id WHERE f.id = ?`, entityId);
+      return o ? { name: o.title } : { name: "" };
+    }
+    default:
+      return { name: "" };
+  }
 }

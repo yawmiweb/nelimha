@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Alert, Empty, PageHead, Price } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireTeacherArea } from "@/lib/access";
@@ -24,29 +25,13 @@ export default async function TeacherBooksPage({ searchParams }: {
 
   return (
     <div className="page stack gap-16">
-      <PageHead title="الكتب والملازم" sub="أضف كتبك وملازمك، وحدّد سعرها لو ليها سعر، وطلبات الطلاب بتوصلك هنا." />
+      <PageHead
+        title="الكتب والملازم"
+        sub="أضف كتبك وملازمك، وحدّد سعرها لو ليها سعر، وطلبات الطلاب بتوصلك هنا."
+        actions={<Link href="/app/teacher/books/new" className="btn btn-primary btn-sm">إضافة كتاب</Link>}
+      />
       {sp.saved ? <Alert tone="success">تم الحفظ.</Alert> : null}
       {sp.error ? <Alert tone="danger">{sp.error}</Alert> : null}
-
-      <section className="card card-pad">
-        <h3 style={{ fontSize: "1rem" }}>إضافة كتاب</h3>
-        <form action={createBookAction} className="form-grid" style={{ marginTop: 10 }}>
-          <label className="field"><span className="label">اسم الكتاب</span><input className="input" name="title" required placeholder="مثال: ملزمة التفاضل والتكامل" /></label>
-          <label className="field">
-            <span className="label">الكورس</span>
-            <select className="input" name="courseId" defaultValue="">
-              <option value="">من غير كورس (مش هيظهر للطلاب)</option>
-              {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-            </select>
-            <span className="field-hint">الكتاب بيظهر لطلاب الكورس المشتركين بس.</span>
-          </label>
-          <label className="field"><span className="label">المؤلف (اختياري)</span><input className="input" name="author" placeholder="اسم المؤلف" /></label>
-          <label className="field"><span className="label">السعر بالجنيه (اختياري)</span><input className="input" name="price" type="number" min={0} step={1} placeholder="سيبه فاضي لو السعر مش محدد" /><span className="field-hint">لو سبته فاضي، الطالب بيطلب الكتاب والسعر بيتحدد معاك.</span></label>
-          <label className="field"><span className="label">عدد النسخ (اختياري)</span><input className="input" name="stock" type="number" min={0} step={1} placeholder="سيبه فاضي لو مفيش حد" /></label>
-          <label className="field"><span className="label">وصف (اختياري)</span><input className="input" name="description" placeholder="سطرين عن الكتاب" /></label>
-          <div style={{ gridColumn: "1 / -1" }}><SubmitButton className="btn btn-primary">أضف الكتاب</SubmitButton></div>
-        </form>
-      </section>
 
       <section className="card">
         <div className="card-head"><h3>كتبك</h3><span className="xs muted">{books.length ? countN(books.length, "book") : "مفيش"}</span></div>

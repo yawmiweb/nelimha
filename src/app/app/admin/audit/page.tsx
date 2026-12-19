@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Empty, PageHead } from "@/components/ui";
 import { actionLabel } from "@/lib/audit-labels";
-import { metaSummary } from "@/lib/audit-meta";
+import { metaSummary, subjectOf } from "@/lib/audit-meta";
 import { requireAdminArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { countN, fmtDateTime, num } from "@/lib/format";
@@ -39,18 +39,6 @@ const SCOPES: Record<string, { label: string; where: string }> = {
 const DECISION: Record<string, string> = { submit: "تم الإرسال", approved: "اعتماد", rejected: "رفض", needs_info: "طلب استكمال بيانات" };
 const ACCOUNT_KIND: Record<string, string> = { student: "طالب", teacher: "مدرس", academy: "فريلانسر", freelancer: "فريلانسر" };
 
-function nameOf(id: string | null | undefined): string {
-  if (!id) return "";
-  const u = all<{ full_name: string }>(`SELECT full_name FROM users WHERE id = ?`, id)[0];
-  if (u?.full_name) return u.full_name;
-  const c = all<{ title: string }>(`SELECT title FROM courses WHERE id = ?`, id)[0];
-  if (c?.title) return `كورس: ${c.title}`;
-  const a = all<{ title: string }>(`SELECT title FROM assessments WHERE id = ?`, id)[0];
-  if (a?.title) return `تقييم: ${a.title}`;
-  const v = all<{ full_name: string }>(`SELECT u.full_name FROM verification_requests vr JOIN users u ON u.id = vr.user_id WHERE vr.id = ?`, id)[0];
-  return v?.full_name ?? "";
-}
-
 const PER_PAGE = 20;
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<{ q?: string; scope?: string; type?: string; page?: string }> }) {
@@ -84,9 +72,12 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
     ...params
   ).filter((t) => KINDS[t.entity_type]);
 
-  const owners = new Map<string, string>();
+  // اسم العنصر اللي العملية أثرت عليه في كل سطر (كود سنتر، كتاب، حساب...)،
+  // عشان العمود يقول الحاجة نفسها مش نوعها بس.
+  const subjects = new Map<string, string>();
   for (const r of rows) {
-    if (r.entity_id && !owners.has(r.entity_id)) owners.set(r.entity_id, nameOf(r.entity_id));
+    if (!r.entity_id || subjects.has(r.entity_id)) continue;
+    subjects.set(r.entity_id, subjectOf(r.entity_type, r.entity_id).name);
   }
 
   // قرارات اعتماد الحسابات وقرارات المحتوى: كانت بتتكتب ومحدش بيقراها.
@@ -139,7 +130,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
       {typeRows.length > 1 ? (
         <div className="chips" style={{ marginBottom: 12 }}>
-          <Link href={qs({ type: undefined })} className={`chip${!typeKey ? " active" : ""}`}>كل الأنواع</Link>
+          <Link href={qs({ type: undefined })} className={`chip${!typeKey ? " active" : ""}`}>كل الأنواع ({num(total)})</Link>
           {typeRows.map((t) => (
             <Link key={t.entity_type} href={qs({ type: t.entity_type })} className={`chip${typeKey === t.entity_type ? " active" : ""}`}>
               {KINDS[t.entity_type]} ({num(t.n)})
@@ -161,12 +152,12 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           <table className="table">
             <thead>
               <tr>
-                <th>الوقت</th><th>العملية</th><th>الفاعل</th><th>على العنصر</th><th className="audit-col-meta">تفاصيل</th><th aria-label="تفاصيل العملية" />
+                <th>الوقت</th><th>العملية</th><th>الفاعل</th><th>على العنصر</th><th className="audit-col-meta">ملخص</th><th className="audit-col-go">التفاصيل</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => {
-                const who = owners.get(r.entity_id) ?? "";
+                const who = subjects.get(r.entity_id) ?? "";
                 const summary = metaSummary(r.meta_json);
                 return (
                   <tr key={r.id}>

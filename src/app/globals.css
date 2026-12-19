@@ -3797,3 +3797,24 @@ h1, .hero-title, .big-title { font-family: var(--font-display); }
 
 /* v64 — تقييم من غير كارت الرفع: المحتوى ياخد العرض كله بدل ما يفضل فراغ على الشمال */
 .asm-grid-solo { grid-template-columns: minmax(0, 1fr); }
+
+/* v65 — صفحة إضافة كتاب */
+.booknew { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .booknew { grid-template-columns: minmax(0, 1fr); } }
+.booknew-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 620px) { .booknew-row { grid-template-columns: minmax(0, 1fr); } }
+.booknew-h { margin: 0; font-size: .95rem; }
+.opt { font-size: .72rem; font-weight: 600; color: var(--muted); }
+.booknew-cover { position: relative; display: block; cursor: pointer; }
+.booknew-file { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.booknew-cover-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; aspect-ratio: 1 / 1; border: 1.5px dashed var(--line-2); border-radius: 16px; background: var(--surface-2); color: var(--muted); }
+.booknew-cover { display: block; }
+.booknew-cover-plus { font-size: 1.6rem; font-weight: 700; color: var(--primary); line-height: 1; }
+.booknew-cover-t { font-size: .84rem; font-weight: 700; }
+.booknew-cover:focus-within .booknew-cover-box { border-color: var(--primary); }
+
+/* v66 — اصطفاف أعمدة سجل التدقيق فوق عناصرها */
+.audit-col-go { width: 168px; }
+.audit-col-go, .audit-col-go + td { text-align: left; }
+.booknew > aside { position: sticky; top: 16px; }
+@media (max-width: 900px) { .booknew > aside { position: static; } }

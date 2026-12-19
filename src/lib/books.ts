@@ -67,14 +67,14 @@ export function ordersFor(ownerUserId: string) {
 
 export function createBook(ownerUserId: string, input: {
   title: string; courseId?: string | null; author?: string | null; description?: string | null;
-  priceCents?: number | null; stock?: number | null;
+  priceCents?: number | null; stock?: number | null; coverAssetId?: string | null;
 }) {
   const now = nowIso();
   const bookId = id("bok");
   run(`INSERT INTO books (id, owner_user_id, course_id, title, author, description, cover_asset_id, price_cents, currency, stock, is_active, created_at)
-       VALUES (?,?,?,?,?,?,NULL,?,?,?,1,?)`,
+       VALUES (?,?,?,?,?,?,?,?,?,?,1,?)`,
     bookId, ownerUserId, input.courseId ?? null, input.title.trim(), input.author ?? null,
-    input.description ?? null, input.priceCents ?? null, "EGP", input.stock ?? null, now);
+    input.description ?? null, input.coverAssetId ?? null, input.priceCents ?? null, "EGP", input.stock ?? null, now);
   return bookId;
 }
 

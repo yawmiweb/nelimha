@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHead } from "@/components/ui";
 import { actionLabel } from "@/lib/audit-labels";
-import { metaLines } from "@/lib/audit-meta";
+import { metaLines, subjectOf } from "@/lib/audit-meta";
 import { requireAdminArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { fmtDateTime, moneyText } from "@/lib/format";
@@ -42,21 +42,12 @@ export default async function AuditEventPage({ params }: { params: Promise<{ id:
   const action = actionLabel(row.action, kindName);
   const lines = metaLines(row.meta_json);
 
-  // اسم العنصر اللي العملية أثرت عليه، لو كان حساب أو كورس أو تقييم.
-  let subjectName = "";
-  let subjectHref = "";
-  if (row.entity_id) {
-    const u = all<{ full_name: string; phone: string }>(`SELECT full_name, phone FROM users WHERE id = ?`, row.entity_id)[0];
-    if (u) { subjectName = u.full_name; subjectHref = `/app/admin/users?q=${encodeURIComponent(u.full_name)}`; }
-    else {
-      const c = all<{ title: string }>(`SELECT title FROM courses WHERE id = ?`, row.entity_id)[0];
-      if (c) { subjectName = c.title; subjectHref = "/app/admin/courses"; }
-      else {
-        const a = all<{ title: string }>(`SELECT title FROM assessments WHERE id = ?`, row.entity_id)[0];
-        if (a) { subjectName = a.title; subjectHref = "/app/admin/queue"; }
-      }
-    }
-  }
+  // اسم العنصر اللي العملية أثرت عليه، من جدوله، وأي كود/رقم بيعرّفه.
+  const subject = subjectOf(row.entity_type, row.entity_id);
+  const subjectName = subject.name;
+  const subjectHref = subject.href ?? "";
+  // لو العنصر ملوش اسم في أي جدول، بنعرض الكود اللي بيتعرف بيه بدل ما الخانة تفضل فاضية.
+  const subjectCode = row.entity_id ? String(row.entity_id).replace(/^[a-z]+_/, "").toUpperCase().slice(0, 12) : "";
 
   // آخر عمليات نفس الفاعل: بتوضح السياق من غير ما تفتح السجل كله.
   const nearby = row.actor_user_id
@@ -83,12 +74,10 @@ export default async function AuditEventPage({ params }: { params: Promise<{ id:
             <div className="audit-fact"><span className="audit-fact-k">الوقت</span><span className="audit-fact-v">{fmtDateTime(row.created_at)}</span></div>
             <div className="audit-fact"><span className="audit-fact-k">الفاعل</span><span className="audit-fact-v">{row.full_name ?? "النظام"}</span></div>
             <div className="audit-fact"><span className="audit-fact-k">نوع العنصر</span><span className="audit-fact-v">{kindName}</span></div>
-            {subjectName ? (
-              <div className="audit-fact">
-                <span className="audit-fact-k">العنصر</span>
-                <span className="audit-fact-v">{subjectName}</span>
-              </div>
-            ) : null}
+            <div className="audit-fact">
+              <span className="audit-fact-k">العنصر</span>
+              <span className="audit-fact-v">{subjectName || subjectCode || "مش محدد"}</span>
+            </div>
             {lines.map((l) => (
               <div className="audit-fact" key={l.key}>
                 <span className="audit-fact-k">{l.label}</span>
@@ -96,7 +85,7 @@ export default async function AuditEventPage({ params }: { params: Promise<{ id:
               </div>
             ))}
           </div>
-          {lines.length === 0 && !subjectName ? (
+          {lines.length === 0 ? (
             <p className="small muted" style={{ margin: "10px 0 0" }}>العملية دي متسجلة من غير تفاصيل إضافية، الوقت والفاعل والنوع بس.</p>
           ) : null}
           {subjectHref ? (
