@@ -98,7 +98,9 @@ export function money(cents: number) {
 export function moneyText(pounds: number) {
   const rounded = Math.round(pounds * 100) / 100;
   const sign = rounded < 0 ? "-" : "";
-  const body = Math.abs(rounded).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  // من غير فاصل ألوف: الأرقام في المنصة كلها تتقري بنفس الشكل (1200 ج.م).
+  const abs = Math.abs(rounded);
+  const body = Number.isInteger(abs) ? String(abs) : abs.toFixed(2).replace(/\.?0+$/, "");
   return `${sign}${body}\u2002ج.م`;
 }
 

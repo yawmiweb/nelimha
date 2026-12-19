@@ -91,7 +91,7 @@ export default async function TeacherStoragePage({ searchParams }: { searchParam
               <p className="planx-desc">{l.tagline}</p>
               <div className="planx-price">
                 {l.price_cents > 0 ? <Price cents={l.price_cents} className="planx-amount" /> : null}
-                {l.price_cents > 0 ? <i>{l.months === 1 ? "كل شهر" : `كل ${ar(l.months)} شهور`}</i> : <i className="is-missing">السعر لسه متحدد</i>}
+                {l.price_cents > 0 ? <i>{l.months === 1 ? "شهريًا" : `كل ${ar(l.months)} شهور`}</i> : <i className="is-missing">السعر لسه متحدد</i>}
               </div>
               {isMine ? (
                 <div className="planx-default">مستواك الحالي{myActive?.days_left !== null && myActive?.days_left !== undefined ? ` · فاضل ${ar(myActive.days_left)} يوم` : ""}</div>

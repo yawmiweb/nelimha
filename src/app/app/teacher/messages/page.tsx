@@ -19,7 +19,7 @@ function ServiceGate({ levels, current }: { levels: ReturnType<typeof levelsForS
   return (
     <div className="svc-gate">
       <div className="card card-pad stack gap-8">
-        <span className="strong">{state === "paused" ? "خدمة الرسايل موقوفة على حسابك" : state === "expired" ? "اشتراك خدمة الرسايل انتهى" : "خدمة رسايل واتساب مش مفعّلة على حسابك"}</span>
+        <span className="strong">{state === "paused" ? "خدمة الرسايل موقوفة على حسابك" : state === "expired" ? "اشتراك خدمة الرسايل انتهى" : "خدمة رسايل واتساب مش شغالة على حسابك"}</span>
         <p className="small muted" style={{ margin: 0 }}>
           {state === "expired" || state === "paused"
             ? "جدّد الاشتراك من صفحة المساحة والرسائل، وهيشتغل تاني أول ما الإدارة تعتمده."
@@ -34,7 +34,7 @@ function ServiceGate({ levels, current }: { levels: ReturnType<typeof levelsForS
             <p className="planx-desc">{l.tagline}</p>
             <div className="planx-price">
               {l.price_cents > 0 ? <Price cents={l.price_cents} className="planx-amount" /> : null}
-              {l.price_cents > 0 ? <i>{l.months === 1 ? "كل شهر" : `كل ${ar(l.months)} شهور`}</i> : <i className="is-missing">السعر لسه متحدد</i>}
+              {l.price_cents > 0 ? <i>{l.months === 1 ? "شهريًا" : `كل ${ar(l.months)} شهور`}</i> : <i className="is-missing">السعر لسه متحدد</i>}
             </div>
             <a className="btn btn-primary btn-block" href="/app/teacher/storage">اختار المستوى</a>
             <div className="planx-list-title">اللي فيه</div>
@@ -274,11 +274,15 @@ export default async function TeacherMessagesPage({ searchParams }: {
       {stats ? (
         <div className="card">
           <div className="card-head"><h3>إحصائيات الاستخدام</h3><span className="xs muted">آخر 30 يوم</span></div>
-          <div className="card-body row between wrap gap-16">
-            <span className="stack gap-2"><span className="strong">{ar(stats.last30)}</span><span className="xs muted">رسالة خرجت في آخر 30 يوم</span></span>
-            <span className="stack gap-2"><span className="strong">{ar(stats.total)}</span><span className="xs muted">إجمالي الرسايل من الأول</span></span>
-            <span className="stack gap-2"><span className="strong">{ar(stats.people)}</span><span className="xs muted">طالب وولي أمر وصلك</span></span>
-          </div>
+          {stats.total === 0 ? (
+            <div className="card-body"><p className="small muted" style={{ margin: 0 }}>لسه مبعتش ولا رسالة، وأول ما تبعت هتشوف أرقامك هنا.</p></div>
+          ) : (
+            <div className="card-body row between wrap gap-16">
+              <span className="stack gap-2"><span className="strong">{ar(stats.last30)}</span><span className="xs muted">رسالة خرجت في آخر 30 يوم</span></span>
+              <span className="stack gap-2"><span className="strong">{ar(stats.total)}</span><span className="xs muted">إجمالي الرسايل من الأول</span></span>
+              <span className="stack gap-2"><span className="strong">{ar(stats.people)}</span><span className="xs muted">طالب وولي أمر متاحين</span></span>
+            </div>
+          )}
         </div>
       ) : null}
 
@@ -295,12 +299,12 @@ export default async function TeacherMessagesPage({ searchParams }: {
                 </form>
               </div>
             ))}
-            <form action={createGroupAction} className="stack gap-10">
-              <label className="field" style={{ maxWidth: 320 }}>
+            <form action={createGroupAction} className="stack gap-12" style={{ gap: 12 }}>
+              <label className="field" style={{ margin: 0 }}>
                 <span className="label">اسم المجموعة الجديدة</span>
                 <input className="input" name="groupName" placeholder="مثال: دفعة السبت" />
               </label>
-              <div className="field">
+              <div className="field" style={{ margin: 0 }}>
                 <span className="label">طلابك</span>
                 <div className="soft-panel" style={{ padding: "10px 12px", maxHeight: 240, overflowY: "auto" }}>
                   <div className="stack gap-6">
@@ -313,7 +317,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
                     ))}
                   </div>
                 </div>
-                <span className="hint">المجموعة بتتحفظ بأعضائها، وبتظهر في قايمة «مين يوصله؟».</span>
+                <span className="hint">المجموعة بتتحفظ بأعضائها، وبتظهر في قايمة المستلمين زي باقي القوايم.</span>
               </div>
               <div><SubmitButton className="btn btn-primary">احفظ المجموعة</SubmitButton></div>
             </form>
@@ -325,7 +329,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
         <div className="card card-pad row between wrap gap-10" style={{ alignItems: "center" }}>
           <span className="stack gap-2">
             <span className="strong">مساعدين وتقارير</span>
-            <span className="xs muted">تضيف مساعد وتحدد صلاحياته، وتشوف تقارير مفصلة عن الرسايل والطلاب.</span>
+            <span className="xs muted">ضيّف مساعد وحدد صلاحياته، وشوف تقارير مفصلة عن الرسايل والطلاب.</span>
           </span>
           <span className="row gap-8 wrap">
             <a className="btn btn-outline btn-sm" href="/app/teacher/team">المساعدين</a>

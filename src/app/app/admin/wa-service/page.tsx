@@ -1,17 +1,12 @@
 import { Alert, PageHead } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
-import { ar, fmtDate, poundsText } from "@/lib/format";
+import { ar, fmtDate } from "@/lib/format";
 import {
   EVENT_LABELS, SERVICE_LEVELS, levelName, levelsForSale, pendingServiceRequests,
   serviceEvents, serviceSendLog, serviceSummary, serviceTeachers,
 } from "@/lib/wa-service";
 import { approveServiceRequestAction, pauseServiceAction, rejectServiceRequestAction, resumeServiceAction, saveLevelAction, setTeacherLevelAction } from "./actions";
-
-function egp(cents: number) {
-  const pounds = Math.round((cents ?? 0) / 100);
-  return pounds === 0 ? "لسه متحدد" : poundsText(pounds);
-}
 
 const STATUS_TEXT: Record<string, string> = { active: "شغالة", expired: "منتهية", paused: "موقوفة" };
 
@@ -35,7 +30,7 @@ export default async function AdminWaService({ searchParams }: { searchParams: P
         <div className="row between wrap gap-16">
           <span className="stack gap-2"><span className="strong">{ar(summary.teachers)}</span><span className="xs muted">مدرس على المنصة</span></span>
           <span className="stack gap-2"><span className="strong">{ar(summary.active)}</span><span className="xs muted">خدمة شغالة</span></span>
-          <span className="stack gap-2"><span className="strong">{ar(summary.connected)}</span><span className="xs muted">رقم مربوط بميتا</span></span>
+          <span className="stack gap-2"><span className="strong">{ar(summary.connected)}</span><span className="xs muted">رقم مربوط</span></span>
           <span className="stack gap-2"><span className="strong">{ar(summary.pending)}</span><span className="xs muted">طلب مستني</span></span>
           <span className="stack gap-2"><span className="strong">{ar(summary.sends30)}</span><span className="xs muted">رسالة خرجت في 30 يوم</span></span>
           <span className="stack gap-2"><span className="strong">{ar(summary.err30)}</span><span className="xs muted">مرتدة في 30 يوم</span></span>
@@ -75,22 +70,25 @@ export default async function AdminWaService({ searchParams }: { searchParams: P
         <p className="small muted" style={{ margin: "6px 0 0" }}>الميزات ثابتة في كل مستوى، واللي بتحدده هنا السعر والمدة والإتاحة.</p>
         <div className="stack gap-8" style={{ marginTop: 10 }}>
           {levels.map((l) => (
-            <form key={l.key} action={saveLevelAction} className="soft-panel stack gap-8" style={{ padding: "12px 14px" }}>
+            <form key={l.key} action={saveLevelAction} className="soft-panel stack gap-12" style={{ padding: "12px 14px" }}>
               <input type="hidden" name="levelKey" value={l.key} />
-              <div className="row between wrap gap-8">
-                <span className="stack gap-2">
-                  <span className="small strong">{l.name_ar}</span>
-                  <span className="xs muted">{l.features.length} ميزة · {l.price_cents > 0 ? egp(l.price_cents) : "السعر لسه متحدد"}</span>
-                </span>
-                <span className="row gap-6 wrap" style={{ alignItems: "center" }}>
-                  <input className="input" name="price" placeholder="السعر (ج.م)" defaultValue={l.price_cents > 0 ? String(l.price_cents / 100) : ""} style={{ maxWidth: 130 }} />
-                  <input className="input" name="months" placeholder="شهور" defaultValue={String(l.months)} style={{ maxWidth: 90 }} />
-                  <label className="row gap-6" style={{ alignItems: "center", fontSize: 13 }}>
-                    <input type="checkbox" name="isActive" value="1" defaultChecked={!!l.is_active} />
-                    <span>متاح للبيع</span>
-                  </label>
-                  <SubmitButton className="btn btn-outline btn-sm">حفظ</SubmitButton>
-                </span>
+              <div className="row wrap gap-10" style={{ alignItems: "center" }}>
+                <span className="small strong">{l.name_ar}</span>
+                <label className="row gap-6" style={{ alignItems: "center", fontSize: 13 }}>
+                  <input type="checkbox" name="isActive" value="1" defaultChecked={!!l.is_active} />
+                  <span>متاح للبيع</span>
+                </label>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr) auto", gap: 12, alignItems: "end" }}>
+                <label className="field" style={{ margin: 0 }}>
+                  <span className="label">السعر (ج.م)</span>
+                  <input className="input" name="price" inputMode="numeric" defaultValue={l.price_cents > 0 ? String(l.price_cents / 100) : ""} />
+                </label>
+                <label className="field" style={{ margin: 0 }}>
+                  <span className="label">المدة (شهر)</span>
+                  <input className="input" name="months" inputMode="numeric" defaultValue={String(l.months)} />
+                </label>
+                <SubmitButton className="btn btn-outline btn-sm">حفظ</SubmitButton>
               </div>
               <ul className="planx-feats">{l.features.map((f) => <li key={f}>{f}</li>)}</ul>
             </form>
@@ -117,12 +115,18 @@ export default async function AdminWaService({ searchParams }: { searchParams: P
                   </span>
                 </div>
                 <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
-                  <form action={setTeacherLevelAction} className="row gap-6 wrap" style={{ alignItems: "center" }}>
+                  <form action={setTeacherLevelAction} className="row gap-8 wrap" style={{ alignItems: "flex-end" }}>
                     <input type="hidden" name="teacherId" value={t.id} />
-                    <select className="input" name="levelKey" defaultValue={t.level_key ?? "basic"} style={{ maxWidth: 150 }}>
-                      {SERVICE_LEVELS.map((l) => <option key={l.key} value={l.key}>{l.name_ar}</option>)}
-                    </select>
-                    <input className="input" name="months" placeholder="شهور" defaultValue="1" style={{ maxWidth: 90 }} />
+                    <label className="field" style={{ margin: 0, maxWidth: 170, flex: "0 0 170px" }}>
+                      <span className="label">المستوى</span>
+                      <select className="input" name="levelKey" defaultValue={t.level_key ?? "basic"}>
+                        {SERVICE_LEVELS.map((l) => <option key={l.key} value={l.key}>{l.name_ar}</option>)}
+                      </select>
+                    </label>
+                    <label className="field" style={{ margin: 0, maxWidth: 130, flex: "0 0 130px" }}>
+                      <span className="label">المدة (شهر)</span>
+                      <input className="input" name="months" inputMode="numeric" defaultValue="1" />
+                    </label>
                     <SubmitButton className="btn btn-outline btn-sm">{t.level_key ? "جدّد / غيّر" : "فعّل"}</SubmitButton>
                   </form>
                   {t.level_key ? (
