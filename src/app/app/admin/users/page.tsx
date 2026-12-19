@@ -118,7 +118,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
       </form>
 
       {shortNames > 0 ? (
-        <Alert tone="info">{ar(shortNames)} حساب اسمه أقل من أربع كلمات. اضغط «تصحيح» جنب الاسم لتعديله.</Alert>
+        <Alert tone="info">{ar(shortNames)} حساب اسمه أقل من أربع كلمات. اضغط «تعديل» جنب الاسم لتعديله.</Alert>
       ) : null}
 
       {editing ? (
