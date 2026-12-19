@@ -9,11 +9,13 @@ import { ImagePlus, Mic, Send, Square, X } from "lucide-react";
  * فالسيرفر بيستقبله زي أي مرفق تاني.
  */
 export function ChatComposer({
-  action, ticketId, placeholder = "اكتب رسالتك…",
+  action, ticketId, placeholder = "اكتب رسالتك…", seed = "",
 }: {
   action: (fd: FormData) => void | Promise<void>;
   ticketId: string;
   placeholder?: string;
+  /** نص بيبدأ بيه المربع، زي سؤال شائع الطالب ضغط عليه «ابعت كرسالة». */
+  seed?: string;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -108,7 +110,7 @@ export function ChatComposer({
         </div>
       ) : null}
       <div className="chat-input-row">
-        <textarea className="textarea chat-textarea" name="body" rows={2} placeholder={placeholder} />
+        <textarea className="textarea chat-textarea" name="body" rows={2} placeholder={placeholder} defaultValue={seed} />
         <div className="chat-tools">
           <input
             ref={fileRef}

@@ -3975,3 +3975,11 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
 .faq-item>summary::-webkit-details-marker{display:none}
 .faq-item>summary::after{content:"+";color:var(--muted);font-weight:700}
 .faq-item[open]>summary::after{content:"−"}
+/* --- قالب الشات الثابت في صفحة الدعم --- */
+.faq-before-write{border:1px dashed var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:var(--surface)}
+.faq-before-write>summary{cursor:pointer;font-size:.86rem;font-weight:600;color:var(--brand-700,#1e40af);list-style:none}
+.faq-before-write>summary::-webkit-details-marker{display:none}
+.support-chat-page .chat{max-height:none;min-height:0;padding:14px 14px 4px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.support-chat-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.support-chat-title>span{min-width:0}
+@media (min-width:900px){.support-chat-page .chat{min-height:300px}}
