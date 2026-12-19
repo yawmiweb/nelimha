@@ -281,6 +281,12 @@ function ensureColumns() {
   try { runSql(`CREATE TABLE IF NOT EXISTS teacher_stories (
       id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, body TEXT NOT NULL, asset_id TEXT,
       audience TEXT NOT NULL DEFAULT 'students', created_by TEXT, created_at TEXT NOT NULL, expires_at TEXT NOT NULL)`); } catch {}
+  // تعليقات الطالب على PDF: قلم وتظليل لكل طالب لكل ملف.
+  try { runSql(`CREATE TABLE IF NOT EXISTS pdf_annotations (
+      id TEXT PRIMARY KEY, user_id TEXT NOT NULL, asset_id TEXT NOT NULL, page INTEGER NOT NULL,
+      kind TEXT NOT NULL DEFAULT 'pen', color TEXT NOT NULL DEFAULT '#6d3fe0', width REAL NOT NULL DEFAULT 3,
+      points_json TEXT NOT NULL DEFAULT '[]', created_at TEXT NOT NULL)`); } catch {}
+  try { runSql(`CREATE INDEX IF NOT EXISTS idx_pdfnotes_user_asset ON pdf_annotations(user_id, asset_id)`); } catch {}
   try { runSql(`CREATE TABLE IF NOT EXISTS teacher_story_views (
       story_id TEXT NOT NULL, user_id TEXT NOT NULL, viewed_at TEXT NOT NULL,
       PRIMARY KEY (story_id, user_id))`); } catch {}

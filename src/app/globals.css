@@ -2094,12 +2094,13 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="dat
 /* ===== v72: مشغّل المنصة ===== */
 /* المشغّل جوّه الصفحة: إطار عمودي صغير في وسط المحتوى، ومابياخدش عرض الشاشة كله.
    التكبير (زر التكبير أو F) بيفتحه ملء الشاشة أفقي زي أي مشغل عادي. */
-.pp { position: relative; width: min(360px, 100%); margin-inline: auto; border-radius: var(--r-lg); overflow: hidden; background: #0c0912; isolation: isolate; }
-.pp.is-full { border-radius: 0; width: 100%; margin-inline: 0; height: 100vh; display: flex; flex-direction: column; }
-.pp.is-wide { width: min(100%, 720px); margin-inline: auto; }
+.pp { position: relative; width: 100%; max-width: 980px; margin-inline: auto; border-radius: var(--r-lg); overflow: hidden; background: #0c0912; isolation: isolate; }
+.pp.is-full { border-radius: 0; max-width: none; width: 100%; margin-inline: 0; height: 100vh; display: flex; flex-direction: column; }
+.pp.is-wide { max-width: 1200px; margin-inline: auto; }
 
 /* منطقة الفيديو لوحدها — التحكم مش فوقها */
-.pp-stage { position: relative; width: 100%; aspect-ratio: 9/16; max-height: 560px; background: #0c0912; }
+/* الإطار بياخد نسبة الفيديو نفسه (16:9 أفقي افتراضيًا، 9:16 للعمودي) بحد أقصى 70% من الشاشة. */
+.pp-stage { position: relative; width: 100%; aspect-ratio: var(--pp-ratio, 16/9); max-height: 70vh; background: #0c0912; }
 .pp.is-full .pp-stage { flex: 1; aspect-ratio: auto; max-height: none; }
 /* الفيديو الأفقي بيتعرض كامل جوه الإطار العمودي (شرايط سودة) بدل ما يتقص. */
 .pp-host video { object-fit: contain; }
@@ -3557,3 +3558,10 @@ h1, .page-title, .hero-title, .big-title { font-family: var(--font-display); }
 .story-view { max-width: 560px; }
 .story-body { font-size: 1.05rem; line-height: 1.9; margin: 0; white-space: pre-wrap; }
 .story-image { width: 100%; border-radius: 12px; display: block; }
+
+/* ===== عارض PDF بالقلم والتظليل ===== */
+.pdfa-stage { background: var(--surface-2); padding: 12px; display: grid; place-items: center; min-height: 320px; }
+.pdfa-pages { position: relative; line-height: 0; box-shadow: 0 6px 24px rgba(20,12,40,.12); border-radius: 6px; overflow: hidden; }
+.pdfa-canvas { display: block; max-width: 100%; height: auto; }
+.pdfa-layer { position: absolute; inset: 0; touch-action: none; cursor: crosshair; }
+.pdfa-note { color: var(--muted); font-size: .9rem; }

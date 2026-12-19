@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Download, File
 import { Alert } from "@/components/ui";
 import { WatchPlayer } from "@/components/WatchPlayer";
 import { PlatformPlayer } from "@/components/PlatformPlayer";
+import { PdfBlock } from "@/components/PdfBlock";
 import { detectSource } from "@/lib/playerSource";
 import { PdfViewer } from "@/components/PdfViewer";
 import { NodeRows } from "@/components/NodeRows";
@@ -49,13 +50,8 @@ export function LectureView(props: LectureViewProps) {
 
   return (
     <div className="lec">
-      {/* رجوع واضح للكورس باسمه: على الموبايل مفيش شريط جانبي، فالطالب جوّه المحاضرة
-          لازم يلاقي باب خروج ظاهر بدل ما يدوّر. بيرجع لصفحة الكورس مش لقايمة الكورسات. */}
-      <div className="lec-back-row">
-        <Link href={courseHref} className="btn btn-outline btn-sm lec-back">
-          <ChevronRight size={15} aria-hidden /> رجوع لكورس {course.title}
-        </Link>
-      </div>
+      {/* باب الخروج من المحاضرة هو الـbreadcrumb نفسه — زرار كبير تاني فوق المشغّل
+          كان بيكرر نفس المسار ويدفع الفيديو لتحت. */}
       <nav className="crumbs" aria-label="مسار المحاضرة">
         <Link href={courseHref}>{course.title}</Link>
         <ChevronLeft size={13} />
@@ -115,7 +111,7 @@ export function LectureView(props: LectureViewProps) {
             const assetId = item.media_asset_id;
             return assetId ? (
               <Protected watermark={watermark} label="الملف محمي">
-                <PdfViewer assetId={assetId} title={item.title} pages={pages ?? item.page_count ?? 0} />
+                <PdfBlock assetId={assetId} title={item.title} pageCount={pages ?? item.page_count ?? 0} />
                 <div className="row gap-8 wrap" style={{ marginTop: 10 }}>
                   <a className="btn btn-outline btn-sm" href={`/api/files/${assetId}?download=1`} download>
                     <Download size={15} /> تحميل الملف

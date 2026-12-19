@@ -56,6 +56,9 @@ export function PlatformPlayer({
   const [flash, setFlash] = useState<{ dir: 1 | -1; id: number } | null>(null);
   const [scrubbing, setScrubbing] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  // نسبة الفيديو نفسه: أفقي 16:9، عمودي 9:16. بنقراها من عنصر الفيديو أول ما يشتغل،
+  // والافتراضي 16:9 لأن أغلب المحاضرات تسجيل شاشة أو كاميرا أفقية.
+  const [ratio, setRatio] = useState<number | null>(null);
 
   const fmt = useCallback((sec: number) => {
     const t = Math.max(0, Math.floor(sec || 0));
@@ -156,6 +159,18 @@ export function PlatformPlayer({
   }, [courseId, duration, nodeId, started]);
 
   useEffect(() => {
+    if (!started) return;
+    const t = window.setInterval(() => {
+      const v = hostRef.current?.querySelector("video") as HTMLVideoElement | null;
+      if (v && v.videoWidth && v.videoHeight) {
+        setRatio(v.videoWidth / v.videoHeight);
+        window.clearInterval(t);
+      }
+    }, 400);
+    return () => window.clearInterval(t);
+  }, [started]);
+
+  useEffect(() => {
     const onFs = () => setFull(Boolean(document.fullscreenElement));
     document.addEventListener("fullscreenchange", onFs);
     return () => document.removeEventListener("fullscreenchange", onFs);
@@ -208,6 +223,7 @@ export function PlatformPlayer({
       ref={wrapRef}
       className={`pp${visible || !playing ? " is-awake" : ""}${full ? " is-full" : ""}${wide ? " is-wide" : ""}`}
       dir="rtl"
+      style={{ ["--pp-ratio" as any]: ratio ?? 16 / 9, maxWidth: (ratio ?? 16 / 9) < 1 ? 420 : 980 }}
     >
       <div className="pp-stage">
         {started ? <div ref={hostRef} className="pp-host" /> : (
