@@ -8,7 +8,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { respondParentLinkAction } from "./actions";
 import { get, all } from "@/lib/db";
 import { courseProgress, enrolledCourses, nextUp, pendingTasks, recentResults, studentStats } from "@/lib/student";
-import { agree, ar, fmtDateTime, label, money, pct, plainGrade, degreeText } from "@/lib/format";
+import { agree, ar, fmtDateTime, label, money, pct, plainGrade, degreeText, latinDigits } from "@/lib/format";
 import { StoryStrip } from "@/components/StoryStrip";
 import { activeStoriesForStudent } from "@/lib/stories";
 
@@ -107,8 +107,8 @@ export default async function StudentHome() {
       {next ? (
         <div className="lecture-hero">
           <span className="badge" style={{ background: "rgba(255,255,255,.22)", color: "#fff" }}>أكمل من حيث توقفت</span>
-          <h2 style={{ marginTop: 10, color: "#fff", fontSize: "1.25rem" }}>{next.item_title}</h2>
-          <p className="small" style={{ opacity: .9, marginTop: 4 }}>{next.course_title} · {next.lecture_title}</p>
+          <h2 style={{ marginTop: 10, color: "#fff", fontSize: "1.25rem" }}>{latinDigits(next.item_title)}</h2>
+          <p className="small" style={{ opacity: .9, marginTop: 4 }}>{latinDigits(next.course_title)} · {latinDigits(next.lecture_title)}</p>
           <div className="row gap-8 wrap" style={{ marginTop: 16 }}>
             <Link href={`/app/student/items/${next.item_id}`} className="btn btn-lg btn-on-hero">
               <PlayCircle size={18} /> تابع الآن
@@ -133,7 +133,7 @@ export default async function StudentHome() {
                   <Link key={c.id} href={`/app/student/courses/${c.id}`} className="cover-card">
                     <CourseCoverBox course={c} className="cover" />
                     <div className="cover-body">
-                      <h3 style={{ fontSize: ".95rem", lineHeight: 1.5 }}>{c.title}</h3>
+                      <h3 style={{ fontSize: ".95rem", lineHeight: 1.5 }}>{latinDigits(c.title)}</h3>
                       <div className="cover-meta"><span>{c.teacher_name}</span></div>
                       <Progress value={p.percent} />
                       <div className="row between"><span className="xs muted"><Pct value={p.percent} /> مكتمل</span><span className="ccard-cta">دخول الكورس</span></div>
@@ -154,7 +154,7 @@ export default async function StudentHome() {
                 <Link key={t.id} href={`/app/student/assessments/${t.id}`} className="soft-panel row between gap-8 hoverable">
                   <span className="row gap-8 task-main">
                     <span className="badge badge-warn">{label(t.kind)}</span>
-                    <span className="small strong task-title">{t.title}</span>
+                    <span className="small strong task-title">{latinDigits(t.title)}</span>
                   </span>
                   <span className="task-course">{t.course_title}</span>
                 </Link>
@@ -167,7 +167,7 @@ export default async function StudentHome() {
               {results.length === 0 ? <Empty title="لسه مفيش نتائج" hint="حل أول واجب وهتشوف تصحيحك هنا فورًا." icon={<Award size={20} />} /> : results.map((r) => (
                 <Link key={r.id} href={`/app/student/results/${r.id}`} className="soft-panel row between gap-8 hoverable">
                   <span>
-                    <div className="small strong">{r.title}</div>
+                    <div className="small strong">{latinDigits(r.title)}</div>
                     <div className="xs muted">{fmtDateTime(r.submitted_at)}</div>
                   </span>
                   <span className="badge badge-success">{degreeText(r.score, r.max_score, false)}</span>
@@ -217,7 +217,7 @@ export default async function StudentHome() {
                 <Link key={c.id} href={`/courses/${c.id}`} className="cover-card">
                   <CourseCoverBox course={c} className="cover" />
                   <div className="cover-body">
-                    <h3 style={{ fontSize: ".9rem", lineHeight: 1.5 }}>{c.title}</h3>
+                    <h3 style={{ fontSize: ".9rem", lineHeight: 1.5 }}>{latinDigits(c.title)}</h3>
                     <div className="cover-meta"><span>{c.teacher_display ?? "مدرس"}</span></div>
                     <span className="st-go" style={{ marginTop: 0 }}>اعرف أكتر</span>
                   </div>

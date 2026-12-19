@@ -1,7 +1,7 @@
 /**
  * بيانات الديمو وحساباته، إعداد، مش سكيما. بيتشغّل **بأمر المالك**، مش من التطبيق.
  */
-import { pipeline, toObjects } from "./db";
+import { pipeline, run, toObjects, nowIso } from "./db";
 
 
 /* ===== عزل النسخة التجريبية ===== */
@@ -219,6 +219,16 @@ function ensureDemoLimitStudent() {
 }
 
 /** كل بيانات الديمو، بالترتيب، مرة واحدة بأمر المالك. */
+
+/** تقرير متابعة تجريبي: عشان صفحة /r/[token] تبقى قابلة للتجربة من غير توكن يدوي. */
+function ensureDemoReportToken() {
+  try {
+    run(`INSERT INTO wa_report_tokens (token, student_user_id, course_id, note, created_at, period_days)
+         VALUES ('rpt_demo_math3', 'usr_student', 'crs_math3', 'تقرير متابعة أسبوعي', ?, 7)
+         ON CONFLICT(token) DO NOTHING`, nowIso());
+  } catch { /* التوكن مش حرج */ }
+}
+
 export function runSeedDemo(backup: Record<string, any> = {}) {
   const report: string[] = [];
   ensureDemoIsolation();
@@ -228,6 +238,8 @@ export function runSeedDemo(backup: Record<string, any> = {}) {
   report.push("شجرة الدرس التجريبية: تمت");
   ensureDemoLimitStudent();
   report.push("طالب حد الخطة التجريبي: تم");
+  ensureDemoReportToken();
+  report.push("تقرير المتابعة التجريبي: تم (/r/rpt_demo_math3)");
   for (const line of report) console.log("  " + line);
   return report;
 }

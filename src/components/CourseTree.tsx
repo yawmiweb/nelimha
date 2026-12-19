@@ -6,7 +6,7 @@ import Link from "next/link";
 import { SubmitButton } from "@/components/SubmitButton";
 import { StyledSelect } from "@/components/StyledSelect";
 import { FilePick } from "@/components/FilePick";
-import { ar, countN } from "@/lib/format";
+import { ar, countN, latinDigits } from "@/lib/format";
 import { KIND_HINT, KIND_LABEL, LEAF_ACTION, NODE_KINDS, leafHref, type TreeNode } from "@/lib/contentTreeShared";
 import { addNodeAction, deleteNodeAction, moveNodeToAction, setNodeLockAction, toggleGateAction, togglePublishAction } from "@/app/app/teacher/actions";
 import {
@@ -158,7 +158,7 @@ export function CourseTree({
       <>
         <span className={`tree-ico${isFolder ? " is-folder" : ""}`}><KindIcon kind={n.kind} big={isFolder && isOpen(n.id)} /></span>
         <span className="tree-main">
-          <span className="tree-title">{n.title}</span>
+          <span className="tree-title">{latinDigits(n.title)}</span>
           <span className="tree-meta">
             <span className="tree-type">{KIND_LABEL[n.kind] ?? "عنصر"}</span>
             {line ? <span className="tree-dot" aria-hidden>·</span> : null}
@@ -261,7 +261,7 @@ export function CourseTree({
         {isFolder && isOpen(n.id) ? (
           <div className="tree-kids">
             <div className="tree-kids-head">
-              <span className="tree-kids-label"><FolderOpen size={13} color="var(--accent)" aria-hidden /> داخل «{n.title}»</span>
+              <span className="tree-kids-label"><FolderOpen size={13} color="var(--accent)" aria-hidden /> داخل «{latinDigits(n.title)}»</span>
               <button type="button" className="tree-close" onClick={() => toggle(n.id)}><X size={13} aria-hidden /> إغلاق</button>
             </div>
             {kids.length === 0 ? (
