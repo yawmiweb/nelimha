@@ -3848,6 +3848,12 @@ h1, .hero-title, .big-title { font-family: var(--font-display); }
    ما عدا اللي جوه فورم أو جدول أو صف أرقام/تواريخ — دي بتفضل على ناحية القراءة. */
 .card-body :is(h2, h3, h4, p, .small, .xs, .strong, .muted):not(form *):not(table *):not(.row *) { text-align: center; }
 .card-body .store-desc, .card-body .book-meta { margin-inline: auto; }
+/* السعر رقم لوحده: بيتوسّط هو كمان. الاستثناء الحقيقي هو الجداول بس */
+.card-body .price, .card-body .money { text-align: center; }
+.card-body .store-foot, .card-body .book-foot, .card-body .store-order { justify-content: center; }
+/* الغلاف البديل لما مفيش صورة: أيقونة كتاب على خلفية فاتحة، مفيش حروف ولا مربع منقّط */
+.cover-fallback.book-cover-none { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.book-row .cover-fallback.book-cover-none { border-radius: 0; border-width: 0 0 1px 0; }
 
 /* غلاف الكتاب = غلاف الكورس بالظبط: نفس النسبة (16:9)، نفس القص، نفس الزوايا، ونفس مكانه أول الكارت */
 .book-row { padding: 0; overflow: hidden; }

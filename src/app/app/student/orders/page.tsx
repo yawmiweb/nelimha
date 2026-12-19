@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BookOpen } from "lucide-react";
 import { requireRoles } from "@/lib/access";
 import { Empty, PageHead, Price } from "@/components/ui";
 import { BOOK_ORDER_STATUS, ordersForStudent } from "@/lib/books";
@@ -42,7 +43,7 @@ export default async function StudentOrdersPage() {
             <div key={o.id} className="soft-panel stack gap-8 order-card">
               <div className="order-top">
                 <span className="row gap-10" style={{ alignItems: "center", minWidth: 0 }}>
-                  {o.cover_asset_id ? <img src={`/api/files/${o.cover_asset_id}`} alt="" className="book-thumb" /> : null}
+                  {o.cover_asset_id ? <img src={`/api/files/${o.cover_asset_id}`} alt="" className="book-thumb" /> : <span className="book-thumb store-thumb-none"><BookOpen size={18} /></span>}
                   <span className="stack gap-2" style={{ minWidth: 0 }}>
                     <Link href={`/app/student/orders/${o.id}`} className="strong order-title">{o.title}</Link>
                     <span className="xs muted">{o.teacher_name ?? "مدرس"} · {o.kind === "buy" ? "شراء" : "طلب"} · {fmtDate(o.created_at)}</span>

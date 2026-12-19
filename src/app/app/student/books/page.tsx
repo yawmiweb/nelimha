@@ -92,7 +92,7 @@ export default async function StudentBooksPage({ searchParams }: {
                     {/* الغلاف بنفس نسبة غلاف الكورس (16:9) وبنفس القص والزوايا، وفي أول الكارت */}
                     {b.cover_asset_id
                       ? <img src={`/api/files/${b.cover_asset_id}`} alt="" className="cover" />
-                      : <span className="cover cover-fallback"><BookOpen size={26} /></span>}
+                      : <span className="cover cover-fallback book-cover-none"><BookOpen size={26} /></span>}
                     <div className="card-body stack gap-10">
                       <div className="store-head">
                         <div className="stack gap-2" style={{ minWidth: 0 }}>
