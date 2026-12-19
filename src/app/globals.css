@@ -3565,3 +3565,9 @@ h1, .page-title, .hero-title, .big-title { font-family: var(--font-display); }
 .pdfa-canvas { display: block; max-width: 100%; height: auto; }
 .pdfa-layer { position: absolute; inset: 0; touch-action: none; cursor: crosshair; }
 .pdfa-note { color: var(--muted); font-size: .9rem; }
+
+/* v45 — شريط الفلاتر بيلف على الكمبيوتر بدل ما يتقص عند الحرف.
+   على الموبايل بيفضل سحب أفقي زي ما هو. */
+@media (min-width: 900px) {
+  .d-chips-scroll { flex-wrap: wrap; overflow-x: visible; padding-inline-end: 0; }
+}

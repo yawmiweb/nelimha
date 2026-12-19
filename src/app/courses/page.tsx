@@ -14,7 +14,9 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
   const courses = publishedCourses({ system: sp.system, grade: sp.grade, subject: sp.subject, price: sp.price, q: sp.q });
   const systemList = systems();
   const gradeList = grades().filter((g: any) => !sp.system || g.system_id === sp.system);
-  const subjectList = subjects().filter((s: any) => !sp.system || s.system_id === sp.system);
+  // مادة من غير ولا كورس منشور = فلتر بيوصل لصفحة فاضية، فمابنعرضهاش.
+  const usedSubjects = new Set(publishedCourses({}).map((c: any) => String(c.subject_id ?? "")).filter(Boolean));
+  const subjectList = subjects().filter((s: any) => (!sp.system || s.system_id === sp.system) && (usedSubjects.has(s.id) || sp.subject === s.id));
 
   const href = (patch: Record<string, string | undefined>) => {
     const next: Record<string, string | undefined> = { system: sp.system, grade: sp.grade, subject: sp.subject, price: sp.price, q: sp.q, ...patch };
