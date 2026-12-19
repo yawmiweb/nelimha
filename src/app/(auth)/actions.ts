@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { createSession, destroySession, requestOtp, verifyOtp, verifyPassword, hashPassword, OTP_SANDBOX } from "@/lib/auth";
 import { all, get, id, nowIso, run, tx } from "@/lib/db";
 import { readIdDocument, saveIdDocument } from "@/lib/media";
-import { emailError, fieldError, nameError, normalizePhone, passwordError, phoneError, requiredError } from "@/lib/validate";
+import { USERNAME_RE, emailError, fieldError, nameError, normalizePhone, passwordError, phoneError, requiredError } from "@/lib/validate";
 import { DEMO_ACCOUNTS_ENABLED } from "@/lib/flags";
 import { createResetRequest } from "@/lib/password-reset";
 import { reviewState } from "@/lib/review";
@@ -34,7 +34,12 @@ function noteLoginFail(key: string) {
 
 export async function loginAction(formData: FormData) {
   const rawIdentifier = String(formData.get("identifier") ?? "").trim();
-  const identifier = rawIdentifier.includes("@") ? rawIdentifier : normalizePhone(rawIdentifier);
+  // البريد واسم الدخول بيتسابوا زي ما هم؛ الأرقام بس هي اللي بتتظبط لصيغة 01.
+  const identifier = rawIdentifier.includes("@")
+    ? rawIdentifier
+    : USERNAME_RE.test(rawIdentifier) && !/[0-9]{11}/.test(rawIdentifier)
+      ? rawIdentifier.toLowerCase()
+      : normalizePhone(rawIdentifier);
   const password = String(formData.get("password") ?? "");
   const next = String(formData.get("next") ?? "");
   const loginErrors: Record<string, string> = {};
@@ -52,7 +57,11 @@ export async function loginAction(formData: FormData) {
   if (loginBlocked(identifier)) {
     redirect(errsUrl(loginBack(), { identifier: "محاولات دخول كتير على الحساب ده. جرّب تاني بعد ربع ساعة." }));
   }
-  const row = get<any>(`SELECT * FROM users WHERE phone = ? OR email = ?`, identifier, identifier);
+  // الدخول بثلاث طرق: رقم الموبايل، البريد، أو اسم الدخول اللي المدرس/الإدارة بيديه للعضو.
+  const row = get<any>(
+    `SELECT * FROM users WHERE phone = ? OR lower(email) = lower(?) OR (username IS NOT NULL AND lower(username) = lower(?))`,
+    identifier, identifier, identifier
+  );
   // رسالة واحدة للرقم الغلط ولكلمة المرور الغلط: مفيش أي إشارة إذا كان الحساب موجود.
   if (!row || !verifyPassword(password, row.password_hash)) {
     noteLoginFail(identifier);
@@ -90,7 +99,8 @@ function noteForgot(key: string) {
 
 export async function forgotPasswordAction(formData: FormData) {
   const raw = String(formData.get("identifier") ?? "").trim();
-  const normalized = raw.includes("@") ? raw : normalizePhone(raw);
+  // اسم الدخول بيتساب زي ما هو، والرقم بيتظبط، والبريد بيتساب.
+  const normalized = raw.includes("@") ? raw : /[a-z]/i.test(raw) && USERNAME_RE.test(raw) ? raw.toLowerCase() : normalizePhone(raw);
   const idError = fieldError("identifier", raw);
   if (idError) redirect(errsUrl("/forgot-password", { identifier: idError }));
   if (forgotBlocked(normalized)) {
@@ -203,6 +213,10 @@ export async function signupAction(formData: FormData) {
 
   // فحص التكرار على استعلامين صريحين بدل شرط OR واحد: الطالب اللي لسه بيتسجل
   // مالوش بريد غالبًا، والشرط القديم كان بيرجّع تكرار وهمي ويمنع التسجيل.
+  // الموافقة على الشروط: مربع إلزامي، ووقتها بيتحفظ مع الحساب.
+  if (String(formData.get("terms") ?? "") !== "1") {
+    redirect(errsUrl(back, { terms: "لازم توافق على شروط الاستخدام وسياسة الخصوصية قبل إرسال الطلب." }));
+  }
   const dupPhone = get<{ id: string }>(`SELECT id FROM users WHERE phone = ? LIMIT 1`, phone);
   const dupEmail = email ? get<{ id: string }>(`SELECT id FROM users WHERE email = ? LIMIT 1`, email) : undefined;
   if (dupPhone || dupEmail) {
@@ -248,8 +262,8 @@ export async function signupAction(formData: FormData) {
   tx(() => {
     // مفيش حساب بيتفعّل لوحده: الطالب والمدرس والفريلانسر بيبدأوا «قيد المراجعة»
     // لحد ما الإدارة تعتمد. ولي الأمر بس هو اللي بيتعمل جاهز مع ابنه.
-    run(`INSERT INTO users (id, phone, email, password_hash, full_name, status, created_at) VALUES (?,?,?,?,?,?,?)`,
-      userId, phone, email || null, hashPassword(password), fullName, role === "parent" ? "active" : "pending", nowIso());
+    run(`INSERT INTO users (id, phone, email, password_hash, full_name, status, created_at, terms_accepted_at) VALUES (?,?,?,?,?,?,?,?)`,
+      userId, phone, email || null, hashPassword(password), fullName, role === "parent" ? "active" : "pending", nowIso(), nowIso());
     const map: Record<string, string> = { student: "student", parent: "parent", teacher: "teacher", academy: "academy", freelancer: "freelancer" };
     run(`INSERT INTO user_roles (user_id, role, scope_type, scope_id, granted_at) VALUES (?,?,?,?,?)`,
       userId, map[role] ?? "student", "global", null, nowIso());

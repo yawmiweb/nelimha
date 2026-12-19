@@ -1,11 +1,11 @@
-import { requireRoles } from "@/lib/access";
+import { requireTeacherArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { PreviewBar } from "@/components/PreviewBar";
 import { ar, latinDigits } from "@/lib/format";
 import { CourseArt, courseArt } from "@/components/CourseCard";
 
 export default async function PreviewProfile() {
-  const user = await requireRoles(["teacher", "teacher_team", "academy", "admin"], "/app/teacher/preview/profile");
+  const user = await requireTeacherArea("/app/teacher/preview/profile", ["teacher", "teacher_team", "academy", "admin"]);
   const profile = get<any>(`SELECT tp.*, u.full_name, u.phone FROM teacher_profiles tp JOIN users u ON u.id = tp.user_id WHERE tp.user_id = ?`, user.id);
   const courses = all<any>(
     `SELECT c.*, sub.name_ar AS subject_name FROM courses c LEFT JOIN subjects sub ON sub.id = c.subject_id

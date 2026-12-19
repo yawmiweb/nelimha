@@ -1,4 +1,4 @@
-import { requireRoles } from "@/lib/access";
+import { requireTeacherArea } from "@/lib/access";
 import { planAllows } from "@/lib/plans";
 import { redirect } from "next/navigation";
 import { ownerCourses, ownerLectures, listPresets } from "@/lib/wa-campaign";
@@ -7,7 +7,7 @@ import { WaCampaign } from "@/components/WaCampaign";
 export const metadata = { title: "حملة واتساب | نِلِمّها" };
 
 export default async function Page() {
-  const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/whatsapp/send");
+  const user = await requireTeacherArea("/app/teacher/whatsapp/send", ["teacher", "teacher_team"]);
   // حملات الواتساب ميزة في الخطة، والقرار بيتقرا في كل طلب.
   if (!planAllows(user.id, "wa_campaigns")) {
     redirect(`/app/teacher/whatsapp?error=${encodeURIComponent("حملات الواتساب مش مفعّلة على حسابك. تواصل مع إدارة المنصة لتفعيلها.")}`);

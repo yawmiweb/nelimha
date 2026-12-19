@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Empty, PageHead, Progress, StatusBadge } from "@/components/ui";
-import { requireRoles } from "@/lib/access";
+import { requireTeacherArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { courseProgress } from "@/lib/student";
 import { fmtDate, pct, ar } from "@/lib/format";
@@ -19,7 +19,7 @@ const SEGS: { key: string; label: string; hint: string }[] = [
 export default async function TeacherStudents({ searchParams }: { searchParams: Promise<{ seg?: string; course?: string }> }) {
   const sp = await searchParams;
   const seg = SEGS.some((s) => s.key === sp.seg) ? sp.seg! : "all";
-  const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], "/app/teacher/students");
+  const user = await requireTeacherArea("/app/teacher/students", ["teacher", "teacher_team", "admin", "academy"]);
   const rows = all<any>(
     `SELECT u.id, u.full_name, u.phone, c.id AS course_id, c.title AS course_title, e.starts_at, e.expires_at, e.status,
             (SELECT COUNT(*) FROM assessment_attempts at JOIN assessments a ON a.id = at.assessment_id

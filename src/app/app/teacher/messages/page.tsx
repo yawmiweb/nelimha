@@ -2,7 +2,7 @@ import { Alert, PageHead, Price } from "@/components/ui";
 import { SupportFooter } from "@/components/SupportFooter";
 import { SubmitButton } from "@/components/SubmitButton";
 import { DateField } from "@/components/DateField";
-import { requireRoles } from "@/lib/access";
+import { requireTeacherArea } from "@/lib/access";
 import { ar, countN, fmtDate } from "@/lib/format";
 import { creditsSummary } from "@/lib/credits";
 import { AUDIENCES, MESSAGE_TEMPLATES, audienceFor, audienceLabel, createGroup, deleteGroup, gradesFor, groupMembers, listScheduled, renderBody, sendStats, teacherAssessments, teacherCourses, teacherGroups, teacherSupport } from "@/lib/wa-outreach";
@@ -51,7 +51,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
   searchParams: Promise<{ tested?: string; saved?: string; scheduled?: string; tab?: string; audience?: string; courseId?: string; template?: string; body?: string; sent?: string; error?: string; assessment?: string; groupName?: string; edit?: string }>;
 }) {
   const sp = await searchParams;
-  const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
+  const user = await requireTeacherArea("/app/teacher/messages", ["teacher", "teacher_team"]);
   const courses = teacherCourses(user.id);
   const credits = creditsSummary(user.id, "whatsapp");
   // القوايم الجاهزة + المجموعات المخصصة (group:<id>) كلهم مستلمين صالحين.
@@ -65,7 +65,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
   const creds = connectionCredentials(user.id);
   const mode = sendMode(creds);
   const tokenTail = connectionTokenTail(user.id);
-  const tab = ["send", "templates", "log", "number"].includes(sp.tab ?? "") ? String(sp.tab) : "send";
+  const tab = ["send", "templates", "log", "scheduled", "number"].includes(sp.tab ?? "") ? String(sp.tab) : "send";
   // مستوى الخدمة: كل ميزة بتتفتح بمستوى، والقفل بيقول المستوى اللي بيفتحها.
   const svc = teacherService(user.id);
   const live = activeService(user.id);
@@ -90,7 +90,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
     `SELECT DISTINCT u.id, u.full_name, u.phone FROM enrollments e
        JOIN courses c ON c.id = e.course_id JOIN users u ON u.id = e.student_user_id
       WHERE c.teacher_user_id = ? ORDER BY u.full_name LIMIT 200`, user.id);
-  const studio = tab === "send" || tab === "number" ? null : (
+  const studio = tab === "send" || tab === "number" || tab === "scheduled" ? null : (
     <div className="wa-wrap" data-tab={tab}>
       <WhatsAppStudio
         kind="teacher"
@@ -141,6 +141,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
       <div className="wa-tabs">
         <a href="/app/teacher/messages?tab=send" className={tab === "send" ? "is-on" : ""}>إرسال</a>
         <a href="/app/teacher/messages?tab=templates" className={tab === "templates" ? "is-on" : ""}>القوالب</a>
+        <a href="/app/teacher/messages?tab=scheduled" className={tab === "scheduled" ? "is-on" : ""}>الجدولة{scheduled.length ? ` (${scheduled.length})` : ""}</a>
         <a href="/app/teacher/messages?tab=log" className={tab === "log" ? "is-on" : ""}>السجل</a>
         <a href="/app/teacher/messages?tab=number" className={tab === "number" ? "is-on" : ""}>إعدادات الرقم</a>
       </div>
@@ -253,31 +254,6 @@ export default async function TeacherMessagesPage({ searchParams }: {
           </div>
         </div>
       ) : null}
-      {scheduled.length ? (
-        <div className="card">
-          <div className="card-head"><h3>المجدول</h3><span className="xs muted">{countN(scheduled.length, "message")}</span></div>
-          <div className="card-body stack gap-8">
-            {scheduled.map((row) => {
-              const due = new Date(row.send_at).getTime() <= Date.now();
-              return (
-                <div key={row.id} className="soft-panel row between wrap gap-8" style={{ padding: "10px 12px", alignItems: "center" }}>
-                  <span className="stack gap-2">
-                    <span className="small strong">{audienceLabel(row.audience, user.id)} · {due ? "جاهزة للإرسال" : "مستنية ميعادها"}</span>
-                    <span className="xs muted">{row.body.slice(0, 70)}…</span>
-                  </span>
-                  <span className="row gap-6 wrap">
-                    <a className="btn btn-outline btn-sm" href={`/app/teacher/messages?audience=${row.audience}${row.course_id ? `&courseId=${row.course_id}` : ""}&body=${encodeURIComponent(row.body)}`}>افتح القايمة</a>
-                    <form action={cancelScheduleAction}>
-                      <input type="hidden" name="scheduleId" value={row.id} />
-                      <SubmitButton className="btn btn-ghost btn-sm">إلغاء</SubmitButton>
-                    </form>
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
       {lockedAudiences.length ? (
         <div className="svc-lock">
           <span><b>{lockedAudiences.map((a) => a.label).join(" · ")}</b> {lockedAudiences.length === 1 ? "متاحة" : "متاحين"} في مستوى {levelForFeature("performance").name_ar}</span>
@@ -364,7 +340,36 @@ export default async function TeacherMessagesPage({ searchParams }: {
         </div>
       )}
 
-      </>) : tab === "number" ? (
+      </>) : tab === "scheduled" ? (
+        scheduled.length ? (
+
+        <div className="card">
+          <div className="card-head"><h3>المجدول</h3><span className="xs muted">{countN(scheduled.length, "message")}</span></div>
+          <div className="card-body stack gap-8">
+            {scheduled.map((row) => {
+              const due = new Date(row.send_at).getTime() <= Date.now();
+              return (
+                <div key={row.id} className="soft-panel row between wrap gap-8" style={{ padding: "10px 12px", alignItems: "center" }}>
+                  <span className="stack gap-2">
+                    <span className="small strong">{audienceLabel(row.audience, user.id)} · {due ? "جاهزة للإرسال" : "مستنية ميعادها"}</span>
+                    <span className="xs muted">{row.body.slice(0, 70)}…</span>
+                  </span>
+                  <span className="row gap-6 wrap">
+                    <a className="btn btn-outline btn-sm" href={`/app/teacher/messages?audience=${row.audience}${row.course_id ? `&courseId=${row.course_id}` : ""}&body=${encodeURIComponent(row.body)}`}>افتح القايمة</a>
+                    <form action={cancelScheduleAction}>
+                      <input type="hidden" name="scheduleId" value={row.id} />
+                      <SubmitButton className="btn btn-ghost btn-sm">إلغاء</SubmitButton>
+                    </form>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        ) : (
+          <div className="card card-pad"><p className="small muted">مفيش رسايل مجدولة. حدد يوم وساعة في تبويب «إرسال» وهتلاقيها هنا مستنية ميعادها.</p></div>
+        )
+      ) : tab === "number" ? (
         <div className="card card-pad stack gap-8 msg-number">
           <div className="row between gap-8" style={{ alignItems: "center" }}>
             <span className="row gap-8" style={{ alignItems: "center" }}>

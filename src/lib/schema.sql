@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   phone TEXT UNIQUE,
   email TEXT UNIQUE,
+  username TEXT,
+  terms_accepted_at TEXT,
   password_hash TEXT NOT NULL,
   full_name TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'active',      -- active | suspended
@@ -165,6 +167,35 @@ CREATE TABLE IF NOT EXISTS teacher_team_members (
   created_at TEXT NOT NULL,
   UNIQUE (teacher_user_id, user_id)
 );
+CREATE TABLE IF NOT EXISTS admin_team_members (
+  id TEXT PRIMARY KEY,
+  admin_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  role_title TEXT NOT NULL,
+  permissions_json TEXT NOT NULL DEFAULT '[]',  -- users | catalog | money | comms | system
+  status TEXT NOT NULL DEFAULT 'active',
+  created_at TEXT NOT NULL,
+  UNIQUE (admin_user_id, user_id)
+);
+
+-- ستوري المدرس: صورة/نص بيظهر للطلاب، وبيتقفل بعد المدة. الحد اليومي من الباقة.
+CREATE TABLE IF NOT EXISTS teacher_stories (
+  id TEXT PRIMARY KEY,
+  teacher_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  asset_id TEXT,
+  audience TEXT NOT NULL DEFAULT 'students',
+  created_by TEXT,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS teacher_story_views (
+  story_id TEXT NOT NULL REFERENCES teacher_stories(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL,
+  viewed_at TEXT NOT NULL,
+  PRIMARY KEY (story_id, user_id)
+);
+
 CREATE TABLE IF NOT EXISTS teacher_support_channels (
   id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   kind TEXT NOT NULL,                        -- whatsapp | telegram | hours | rules | forum

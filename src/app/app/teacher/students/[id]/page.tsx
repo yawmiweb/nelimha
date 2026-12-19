@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Empty, PageHead, Pct, Progress, SectionCard, StatusBadge } from "@/components/ui";
-import { requireRoles } from "@/lib/access";
+import { requireTeacherArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { courseProgress } from "@/lib/student";
 import { ar, fmtDate, fmtDateTime, money, pct, plainGrade } from "@/lib/format";
@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 export default async function TeacherStudentFile({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], "/app/teacher/students");
+  const user = await requireTeacherArea("/app/teacher/students", ["teacher", "teacher_team", "admin", "academy"]);
 
   // المدرس يشوف الطلبة المشتركين في كورساته بس
   const owns = get<any>(

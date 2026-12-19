@@ -1,6 +1,6 @@
 import { Alert, Empty, PageHead, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { requireRoles } from "@/lib/access";
+import { requireTeacherArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { reviewOrderAction } from "../actions";
 import { fmtDateTime, money } from "@/lib/format";
@@ -10,7 +10,7 @@ import { studentLimitBlock } from "@/lib/plans";
 
 export default async function TeacherOrders({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
-  const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], "/app/teacher/orders");
+  const user = await requireTeacherArea("/app/teacher/orders", ["teacher", "teacher_team", "admin", "academy"]);
   const orders = all<any>(
     `SELECT o.*, u.full_name, u.phone, c.title AS course_title, pm.label AS method_label,
             (SELECT asset_id FROM payment_proofs p WHERE p.order_id = o.id ORDER BY created_at DESC LIMIT 1) AS proof_asset,

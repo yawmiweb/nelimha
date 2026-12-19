@@ -4,6 +4,9 @@ import { revalidatePath } from "next/cache";
 import { AppError, requireRoles } from "@/lib/access";
 import { get, id, nowIso, run, tx } from "@/lib/db";
 import { audit, notify } from "@/lib/system";
+import { hashPassword } from "@/lib/auth";
+import { emailError, passwordError } from "@/lib/validate";
+import { ADMIN_SPECIALTIES, normalizeSpecialties, specialtyLabels } from "@/lib/specialties";
 
 export async function reviewVerificationAction(formData: FormData) {
   const user = await requireRoles(["admin"], "/app/admin/queue");
@@ -101,4 +104,95 @@ export async function updateTicketStatusAction(formData: FormData) {
   revalidatePath("/app/admin/tickets");
   if (wrote === 0) redirect("/app/admin/tickets?error=" + encodeURIComponent("التذكرة مش موجودة — الحالة ماتغيّرتش"));
   redirect("/app/admin/tickets?saved=1");
+}
+
+/* ---------- حسابات الإدارة: الأدمن بيعمل حساب إداري بتخصصات ---------- */
+const ADMIN_USERNAME_RE = /^[a-z0-9._-]{3,32}$/i;
+
+function adminTeamBack(msg?: string, ok?: string) {
+  if (msg) redirect("/app/admin/team?error=" + encodeURIComponent(msg));
+  redirect("/app/admin/team?saved=" + encodeURIComponent(ok ?? "1"));
+}
+
+export async function createAdminAccountAction(formData: FormData) {
+  const user = await requireRoles(["admin"], "/app/admin/team");
+  const kind = String(formData.get("kind") ?? "username") === "email" ? "email" : "username";
+  const raw = String(formData.get("identifier") ?? "").trim();
+  const name = String(formData.get("fullName") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  const specialties = normalizeSpecialties(formData.getAll("specialties").map(String), ADMIN_SPECIALTIES);
+  if (name.length < 3) adminTeamBack("اكتب اسم الحساب — 3 حروف على الأقل.");
+  const pwErr = passwordError(password);
+  if (pwErr) adminTeamBack(pwErr);
+  if (!specialties.length) adminTeamBack("اختار تخصص واحد على الأقل للحساب.");
+  let username: string | null = null;
+  let email: string | null = null;
+  if (kind === "email") {
+    const eErr = emailError(raw);
+    if (eErr) adminTeamBack(eErr);
+    email = raw.toLowerCase();
+  } else {
+    if (!ADMIN_USERNAME_RE.test(raw)) adminTeamBack("اسم الدخول حروف إنجليزي وأرقام و . _ - بس، من 3 لـ 32 حرف.");
+    username = raw.toLowerCase();
+  }
+  const dup = get<{ id: string }>(
+    `SELECT id FROM users WHERE (username IS NOT NULL AND lower(username) = ?) OR (email IS NOT NULL AND lower(email) = ?) LIMIT 1`,
+    username ?? "__none__", email ?? "__none__"
+  );
+  if (dup) adminTeamBack("الاسم ده مستخدم بالفعل. اختار اسم دخول تاني.");
+  const userId = id("usr");
+  const labels = specialtyLabels(specialties, ADMIN_SPECIALTIES);
+  run(`INSERT INTO users (id, phone, email, username, password_hash, full_name, status, created_at)
+       VALUES (?, NULL, ?, ?, ?, ?, 'active', ?)`,
+    userId, email, username, hashPassword(password), name, nowIso());
+  run(`INSERT INTO user_roles (user_id, role, scope_type, scope_id, granted_at) VALUES (?, 'admin', 'global', NULL, ?)
+       ON CONFLICT(user_id, role, scope_type, scope_id) DO NOTHING`, userId, nowIso());
+  run(`INSERT INTO admin_team_members (id, admin_user_id, user_id, role_title, permissions_json, status, created_at)
+       VALUES (?,?,?,?,?, 'active', ?)
+       ON CONFLICT(admin_user_id, user_id) DO UPDATE SET permissions_json = excluded.permissions_json, status = 'active'`,
+    id("atm"), user.id, userId, labels.join(" · ").slice(0, 120), JSON.stringify(specialties), nowIso());
+  audit(user.id, "admin.team_create", "user", userId, { username, email, specialties });
+  revalidatePath("/app/admin/team");
+  redirect(`/app/admin/team?created=${encodeURIComponent(userId)}`);
+}
+
+export async function updateAdminSpecialtiesAction(formData: FormData) {
+  const user = await requireRoles(["admin"], "/app/admin/team");
+  const memberId = String(formData.get("memberId") ?? "");
+  const row = get<any>(`SELECT * FROM admin_team_members WHERE id = ?`, memberId);
+  if (!row) adminTeamBack("الحساب مش موجود.");
+  const specialties = normalizeSpecialties(formData.getAll("specialties").map(String), ADMIN_SPECIALTIES);
+  if (!specialties.length) adminTeamBack("سيب تخصص واحد على الأقل.");
+  run(`UPDATE admin_team_members SET permissions_json = ?, role_title = ? WHERE id = ?`,
+    JSON.stringify(specialties), specialtyLabels(specialties, ADMIN_SPECIALTIES).join(" · ").slice(0, 120), memberId);
+  audit(user.id, "admin.team_update", "user", row.user_id, { specialties });
+  revalidatePath("/app/admin/team");
+  adminTeamBack(undefined, "update");
+}
+
+export async function resetAdminPasswordAction(formData: FormData) {
+  const user = await requireRoles(["admin"], "/app/admin/team");
+  const memberId = String(formData.get("memberId") ?? "");
+  const password = String(formData.get("password") ?? "");
+  const row = get<any>(`SELECT * FROM admin_team_members WHERE id = ?`, memberId);
+  if (!row) adminTeamBack("الحساب مش موجود.");
+  const pwErr = passwordError(password);
+  if (pwErr) adminTeamBack(pwErr);
+  run(`UPDATE users SET password_hash = ? WHERE id = ?`, hashPassword(password), row.user_id);
+  run(`DELETE FROM sessions WHERE user_id = ?`, row.user_id);
+  audit(user.id, "admin.team_password", "user", row.user_id, {});
+  revalidatePath("/app/admin/team");
+  adminTeamBack(undefined, "password");
+}
+
+export async function setAdminStatusAction(formData: FormData) {
+  const user = await requireRoles(["admin"], "/app/admin/team");
+  const memberId = String(formData.get("memberId") ?? "");
+  const row = get<any>(`SELECT * FROM admin_team_members WHERE id = ?`, memberId);
+  if (!row) adminTeamBack("الحساب مش موجود.");
+  const next = row.status === "active" ? "stopped" : "active";
+  run(`UPDATE admin_team_members SET status = ? WHERE id = ?`, next, memberId);
+  audit(user.id, "admin.team_status", "user", row.user_id, { status: next });
+  revalidatePath("/app/admin/team");
+  adminTeamBack(undefined, next === "active" ? "active" : "stopped");
 }

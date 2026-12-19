@@ -261,6 +261,24 @@ function ensureColumns() {
   try { runSql(`CREATE INDEX IF NOT EXISTS idx_saimages_q ON student_answer_images(attempt_id, question_id, position)`); } catch {}
   try { pipeline([{ sql: "CREATE TABLE IF NOT EXISTS password_reset_requests (id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id) ON DELETE CASCADE, identifier TEXT NOT NULL, channel TEXT NOT NULL DEFAULT 'support', status TEXT NOT NULL DEFAULT 'open', handled_by TEXT REFERENCES users(id), handled_at TEXT, note TEXT, created_at TEXT NOT NULL)", params: [] }]); } catch {}
   try { pipeline([{ sql: "CREATE TABLE IF NOT EXISTS media_blobs (asset_id TEXT PRIMARY KEY, data BLOB NOT NULL)", params: [] }]); } catch {}
+  // اسم الدخول (يوزر) لحسابات الفريق والإدارة: المدرس بيدّي العضو يوزر بدل رقم موبايل.
+  addColumn("users", "username", "TEXT");
+  // وقت الموافقة على الشروط عند التسجيل — بيتحفظ مع الحساب.
+  addColumn("users", "terms_accepted_at", "TEXT");
+  try { runSql(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username ON users(username)`); } catch {}
+  // حسابات الإدارة الفرعية وتخصصاتها.
+  try { runSql(`CREATE TABLE IF NOT EXISTS admin_team_members (
+      id TEXT PRIMARY KEY, admin_user_id TEXT NOT NULL, user_id TEXT NOT NULL,
+      role_title TEXT NOT NULL, permissions_json TEXT NOT NULL DEFAULT '[]',
+      status TEXT NOT NULL DEFAULT 'active', created_at TEXT NOT NULL,
+      UNIQUE (admin_user_id, user_id))`); } catch {}
+  // الستوري ومشاهداتها.
+  try { runSql(`CREATE TABLE IF NOT EXISTS teacher_stories (
+      id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, body TEXT NOT NULL, asset_id TEXT,
+      audience TEXT NOT NULL DEFAULT 'students', created_by TEXT, created_at TEXT NOT NULL, expires_at TEXT NOT NULL)`); } catch {}
+  try { runSql(`CREATE TABLE IF NOT EXISTS teacher_story_views (
+      story_id TEXT NOT NULL, user_id TEXT NOT NULL, viewed_at TEXT NOT NULL,
+      PRIMARY KEY (story_id, user_id))`); } catch {}
   try { pipeline([{ sql: `CREATE TABLE IF NOT EXISTS content_nodes (
       id TEXT PRIMARY KEY, course_id TEXT NOT NULL, parent_id TEXT, kind TEXT NOT NULL, title TEXT NOT NULL,
       position INTEGER NOT NULL DEFAULT 0, payload_json TEXT NOT NULL DEFAULT '{}', media_asset_id TEXT,

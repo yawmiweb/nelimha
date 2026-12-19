@@ -1,14 +1,14 @@
 import { AvatarForm } from "@/components/AvatarForm";
 import { Alert, PageHead } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { requireRoles } from "@/lib/access";
+import { requireTeacherArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { saveProfileAction } from "../actions";
 import { StyledSelect } from "@/components/StyledSelect";
 
 export default async function TeacherProfile({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
-  const user = await requireRoles(["teacher"], "/app/teacher/profile");
+  const user = await requireTeacherArea("/app/teacher/profile", ["teacher"]);
   const me = get<any>(`SELECT avatar_asset_id FROM users WHERE id = ?`, user.id);
   const profile = get<any>(`SELECT * FROM teacher_profiles WHERE user_id = ?`, user.id);
   const channels = all<any>(`SELECT * FROM teacher_support_channels WHERE teacher_user_id = ?`, user.id);

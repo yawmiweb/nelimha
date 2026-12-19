@@ -1,6 +1,6 @@
 import { Alert, PageHead, StatusBadge, pl } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { requireRoles } from "@/lib/access";
+import { requireTeacherArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { addPaymentMethodAction, togglePaymentMethodAction } from "../actions";
 import { StyledSelect } from "@/components/StyledSelect";
@@ -13,7 +13,7 @@ const KINDS: [string, string][] = [
 
 export default async function PaymentsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
-  const user = await requireRoles(["teacher", "academy"], "/app/teacher/payments");
+  const user = await requireTeacherArea("/app/teacher/payments", ["teacher", "academy"]);
   const methods = all<any>(`SELECT * FROM teacher_payment_methods WHERE teacher_user_id = ? ORDER BY created_at`, user.id);
   return (
     <div className="page">

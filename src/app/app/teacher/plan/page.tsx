@@ -1,6 +1,6 @@
 import { Alert, PageHead, Price } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { requireRoles } from "@/lib/access";
+import { requireTeacherArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { teacherPlan, seedPlans } from "@/lib/plans";
 import { ar } from "@/lib/format";
@@ -52,7 +52,7 @@ function rowsFor(p: PlanRow, feats: Set<string>): Row[] {
 
 export default async function TeacherPlansPage({ searchParams }: { searchParams: Promise<{ period?: string; sent?: string; error?: string }> }) {
   const sp = await searchParams;
-  const user = await requireRoles(["teacher"], "/app/teacher/plan");
+  const user = await requireTeacherArea("/app/teacher/plan", ["teacher"]);
   seedPlans();
   const yearly = sp.period === "yearly";
   const ids = yearly ? YEARLY : MONTHLY;

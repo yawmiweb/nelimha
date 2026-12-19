@@ -3499,7 +3499,7 @@ h1, .page-title, .hero-title, .big-title { font-family: var(--font-display); }
 .msg-actions > * { height: 44px; display: inline-flex; align-items: center; justify-content: center; min-width: 170px; }
 
 /* v67 — تبويبات الرسايل بتتوزع على العرض، وبلوك «إزاي تجيب البيانات» */
-.wa-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+.wa-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; }
 .wa-tabs a { justify-content: center; }
 .wa-how { border: 1px dashed var(--line-2); border-radius: 12px; padding: 10px 14px; }
 .wa-how summary { cursor: pointer; font-weight: 700; font-size: 13.5px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; list-style: none; }

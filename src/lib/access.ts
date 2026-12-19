@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { SESSION_COOKIE, getSessionUser, hasRole, Role, SessionUser } from "./auth";
 import { get } from "./db";
+import { accountOwnerId, adminOwnerId } from "./team";
 
 export class AppError extends Error {
   status: number;
@@ -37,6 +38,26 @@ export async function requireRoles(roles: Role[], next = "/app"): Promise<Sessio
     redirect("/app?denied=1");
   }
   return u;
+}
+
+/**
+ * منطقة المدرس: نفس requireRoles بس بترجع «صاحب الحساب» في user.id.
+ * عضو فريق المدرس بيشتغل على حساب المدرس اللي ضافه، فكل صفحة بتستخدم user.id
+ * زي ما هي وبتلاقي الحساب الصح. actorId بيفضل الشخص الحقيقي اللي عمل الحركة،
+ * عشان سجل التدقيق يفضل بيقول مين اللي عملها.
+ */
+export type AreaUser = SessionUser & { actorId: string; is_team: boolean };
+
+export async function requireTeacherArea(next = "/app/teacher", roles: Role[] = ["teacher", "teacher_team", "admin", "academy"]): Promise<AreaUser> {
+  const user = await requireRoles(roles, next);
+  const ownerId = accountOwnerId(user);
+  return { ...user, id: ownerId, actorId: user.id, is_team: ownerId !== user.id };
+}
+
+/** منطقة الإدارة: الأدمن الفرعي بيتحاسب بنفسه، فالـid بيفضل بتاعه. */
+export async function requireAdminArea(next = "/app/admin", roles: Role[] = ["admin", "support"]): Promise<AreaUser> {
+  const user = await requireRoles(roles, next);
+  return { ...user, id: adminOwnerId(user), actorId: user.id, is_team: adminOwnerId(user) !== user.id };
 }
 
 export interface CourseRow {

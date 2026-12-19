@@ -6,7 +6,7 @@ import { Alert, PageHead, StatusBadge } from "@/components/ui";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { SubmitButton } from "@/components/SubmitButton";
 import { DateField } from "@/components/DateField";
-import { coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
+import { coursePermissions, getCourseRow, requireTeacherArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { getRule } from "@/lib/content";
 import {
@@ -85,7 +85,7 @@ function ruleSentence(rule: ReturnType<typeof getRule>) {
 export default async function LectureEditor({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string; add?: string; sec?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
-  const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], `/app/teacher/lectures/${id}`);
+  const user = await requireTeacherArea(`/app/teacher/lectures/${id}`, ["teacher", "teacher_team", "admin", "academy"]);
   const lecture = get<any>(`SELECT l.*, u.course_id FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE l.id = ?`, id);
   if (!lecture) notFound();
   const course = getCourseRow(lecture.course_id);

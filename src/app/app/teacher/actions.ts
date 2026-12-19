@@ -3,14 +3,16 @@ import { recordSale } from "@/lib/wallet";
 import { redirect } from "next/navigation";
 import { savedParam } from "@/lib/save";
 import { revalidatePath } from "next/cache";
-import { AppError, assertCourseManager, getCourseRow, requireRoles } from "@/lib/access";
+import { AppError, assertCourseManager, getCourseRow, requireTeacherArea } from "@/lib/access";
 import { all, get, id, nowIso, run, tx } from "@/lib/db";
 import { audit, notify } from "@/lib/system";
-import { checkCourse, firstError } from "@/lib/validate";
+import { checkCourse, emailError, firstError, passwordError } from "@/lib/validate";
 import { cairoToIso } from "@/lib/tz";
 import { saveUpload, saveBuffer, trySaveUpload } from "@/lib/media";
 import { planLimits, studentLimitBlock, readOnlyBlock } from "@/lib/plans";
 import { ar } from "@/lib/format";
+import { normalizeSpecialties, specialtyLabels } from "@/lib/specialties";
+import { hashPassword } from "@/lib/auth";
 import { courseNodes } from "@/lib/contentTree";
 import { createNode, deleteNode, moveNode } from "@/lib/contentTree";
 import { ensureItemNode } from "@/lib/nodes";
@@ -22,7 +24,7 @@ import {
 } from "@/lib/assessment";
 
 async function teacherUser() {
-  return requireRoles(["teacher", "teacher_team", "admin", "academy"], "/app/teacher");
+  return requireTeacherArea("/app/teacher", ["teacher", "teacher_team", "admin", "academy"]);
 }
 
 function courseOrThrow(courseId: string) {
@@ -64,7 +66,7 @@ export async function createCourseAction(formData: FormData) {
     String(formData.get("branch_id") ?? "") || null, String(formData.get("subject_id") ?? "") || null,
     String(formData.get("pricing_type") ?? "one_time"), Math.round(Number(formData.get("price") ?? 0) * 100),
     "draft", String(formData.get("theme_key") ?? "clean"), nowIso());
-  audit(user.id, "course.create", "course", courseId, { title });
+  audit(user.actorId, "course.create", "course", courseId, { title });
   redirect(`/app/teacher/courses/${courseId}`);
 }
 
@@ -79,7 +81,7 @@ export async function saveCourseCoverAction(formData: FormData) {
   const preset = key === "none" ? null : coverByKey(key);
   if (key !== "none" && !preset) redirect(`/app/teacher/courses/${courseId}?error=` + encodeURIComponent("اختار غلاف من المعروض"));
   const wrote = run(`UPDATE courses SET cover_svg = ? WHERE id = ?`, preset ? preset.svg : null, courseId).changes;
-  audit(user.id, "course.cover", "course", courseId, { title: course.title, cover: preset?.key ?? "بدون" });
+  audit(user.actorId, "course.cover", "course", courseId, { title: course.title, cover: preset?.key ?? "بدون" });
   revalidatePath(`/app/teacher/courses/${courseId}`);
   revalidatePath("/courses");
   redirect(`/app/teacher/courses/${courseId}?${savedParam(wrote)}`);
@@ -97,7 +99,7 @@ export async function addScheduleSlotAction(formData: FormData) {
   if (!/^\d{2}:\d{2}$/.test(time)) redirect(`/app/teacher/courses/${courseId}?error=` + encodeURIComponent("اكتب الوقت بصيغة الساعة:الدقيقة"));
   run(`INSERT INTO course_schedule_slots (id, course_id, weekday, time_hhmm, created_at) VALUES (?,?,?,?,?)`, id("slot"), courseId, weekday, time, nowIso());
   run(`UPDATE courses SET schedule_enabled = 1 WHERE id = ?`, courseId);
-  audit(user.id, "course.schedule", "course", courseId, { title: course.title });
+  audit(user.actorId, "course.schedule", "course", courseId, { title: course.title });
   revalidatePath(`/app/teacher/courses/${courseId}`);
   redirect(`/app/teacher/courses/${courseId}?saved=1`);
 }
@@ -124,7 +126,7 @@ export async function saveReleaseAllAction(formData: FormData) {
   const time = String(formData.get("releaseAllTime") ?? "").trim();
   const value = day ? (/^\d{2}:\d{2}$/.test(time) ? `${day}T${time}:00` : day) : null;
   run(`UPDATE courses SET release_all_at = ? WHERE id = ?`, value, courseId);
-  audit(user.id, "course.release_all", "course", courseId, { title: course.title });
+  audit(user.actorId, "course.release_all", "course", courseId, { title: course.title });
   revalidatePath(`/app/teacher/courses/${courseId}`);
   redirect(`/app/teacher/courses/${courseId}?saved=1`);
 }
@@ -142,7 +144,7 @@ export async function setLectureReleaseAction(formData: FormData) {
   const value = day ? (/^\d{2}:\d{2}$/.test(time) ? `${day}T${time}:00` : day) : null;
   run(`INSERT INTO lecture_release_overrides (lecture_id, release_at, created_at) VALUES (?,?,?)
        ON CONFLICT(lecture_id) DO UPDATE SET release_at = excluded.release_at`, lectureId, value, nowIso());
-  audit(user.id, "lecture.release", "lecture", lectureId, { title: course.title });
+  audit(user.actorId, "lecture.release", "lecture", lectureId, { title: course.title });
   revalidatePath(`/app/teacher/courses/${courseId}`);
   redirect(`/app/teacher/courses/${courseId}?saved=1`);
 }
@@ -171,7 +173,7 @@ export async function updateCourseAction(formData: FormData) {
     String(formData.get("pricing_type") ?? course.pricing_type), Math.round(Number(formData.get("price") ?? 0) * 100), discountPct,
     String(formData.get("theme_key") ?? course.theme_key), String(formData.get("subject_id") ?? "") || null,
     String(formData.get("grade_id") ?? "") || null, String(formData.get("branch_id") ?? "") || null, courseId).changes;
-  audit(user.id, "course.update", "course", courseId, { title: String(formData.get("title") ?? course.title) });
+  audit(user.actorId, "course.update", "course", courseId, { title: String(formData.get("title") ?? course.title) });
   revalidatePath(`/app/teacher/courses/${courseId}`);
   redirect(`/app/teacher/courses/${courseId}?${savedParam(wrote)}`);
 }
@@ -185,7 +187,7 @@ export async function toggleCoursePublishAction(formData: FormData) {
   let wrote = 1;
   if (course.status === "published") {
     wrote = run(`UPDATE courses SET status = 'draft' WHERE id = ?`, courseId).changes;
-    audit(user.id, "course.unpublish", "course", courseId, {});
+    audit(user.actorId, "course.unpublish", "course", courseId, {});
   } else {
     const teacherProfile = get<any>(`SELECT status FROM teacher_profiles WHERE user_id = ?`, course.teacher_user_id);
     const academyProfile = course.academy_user_id ? get<any>(`SELECT status FROM academy_profiles WHERE user_id = ?`, course.academy_user_id) : null;
@@ -194,7 +196,7 @@ export async function toggleCoursePublishAction(formData: FormData) {
     const lectures = get<any>(`SELECT COUNT(*) c FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE u.course_id = ? AND l.is_published = 1`, courseId)?.c ?? 0;
     if (lectures === 0) redirect(`/app/teacher/courses/${courseId}?error=${encodeURIComponent("أضف محاضرة منشورة واحدة على الأقل قبل النشر.")}`);
     wrote = run(`UPDATE courses SET status = 'published', published_at = ? WHERE id = ?`, nowIso(), courseId).changes;
-    audit(user.id, "course.publish", "course", courseId, { lectures });
+    audit(user.actorId, "course.publish", "course", courseId, { lectures });
   }
   revalidatePath(`/app/teacher/courses/${courseId}`);
   redirect(`/app/teacher/courses/${courseId}?${savedParam(wrote)}`);
@@ -380,7 +382,7 @@ export async function addItemAction(formData: FormData) {
   run(`INSERT INTO content_items (id, section_id, type, title, position, is_visible, payload_json, media_asset_id, created_at)
        VALUES (?,?,?,?,?,1,?,?,?)`, newItemId, sectionId, type, title, pos, JSON.stringify(payload), assetId, nowIso());
   ensureItemNode(sectionId, newItemId);
-  audit(user.id, "content.add", "section", sectionId, { type, title });
+  audit(user.actorId, "content.add", "section", sectionId, { type, title });
   revalidatePath(`/app/teacher/lectures/${section.lecture_id}`);
   redirect(`/app/teacher/lectures/${section.lecture_id}?saved=1`);
 }
@@ -397,7 +399,7 @@ export async function createCourseAssessmentAction(formData: FormData) {
     courseId, teacherId: course.teacher_user_id, title,
     kind: String(formData.get("kind") ?? "homework"),
   });
-  audit(user.id, "assessment.create", "assessment", created.assessmentId, { title });
+  audit(user.actorId, "assessment.create", "assessment", created.assessmentId, { title });
   revalidatePath(`/app/teacher/courses/${courseId}`);
   redirect(`/app/teacher/assessments/${created.assessmentId}?saved=1`);
 }
@@ -528,7 +530,7 @@ export async function setUnlockRuleAction(formData: FormData) {
   }
   if (scopeType === "section") run(`UPDATE lecture_sections SET unlock_rule_id = ? WHERE id = ?`, ruleId, scopeId);
   else run(`UPDATE content_items SET unlock_rule_id = ? WHERE id = ?`, ruleId, scopeId);
-  audit(user.id, "content.unlock_rule", scopeType, scopeId, { ruleType });
+  audit(user.actorId, "content.unlock_rule", scopeType, scopeId, { ruleType });
   const lectureId = String(formData.get("lectureId") ?? "");
   touchLecture(lectureId);
   revalidatePath(`/app/teacher/lectures/${lectureId}`);
@@ -548,7 +550,7 @@ export async function manualUnlockAction(formData: FormData) {
   run(`INSERT INTO manual_unlocks (id, user_id, scope_type, scope_id, granted_by, note, created_at) VALUES (?,?,?,?,?,?,?)
        ON CONFLICT(user_id, scope_type, scope_id) DO NOTHING`, id("mun"), student!.id, scopeType, scopeId, user.id, "فتح يدوي", nowIso());
   notify(student!.id, "reminder", "تم فتح محتوى لك", "فتح المدرس لك عنصرًا في الكورس يدويًا.", `/app/student/courses/${courseId}`);
-  audit(user.id, "content.manual_unlock", scopeType, scopeId, { phone });
+  audit(user.actorId, "content.manual_unlock", scopeType, scopeId, { phone });
   revalidatePath(`/app/teacher/courses/${courseId}`);
   redirect(`/app/teacher/courses/${courseId}?saved=1`);
 }
@@ -572,7 +574,7 @@ export async function uploadAssessmentPdfAction(formData: FormData) {
   if (!asset) redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("ارفع ملف PDF")}`);
   if (asset!.kind !== "pdf") redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("الملف لازم يكون PDF")}`);
   const res = ingestPdfAsQuestions(assessment.current_version_id, asset!.id);
-  audit(user.id, "assessment.pdf_ingest", "assessment", assessmentId, { pages: res.created, skipped: res.skipped });
+  audit(user.actorId, "assessment.pdf_ingest", "assessment", assessmentId, { pages: res.created, skipped: res.skipped });
   revalidatePath(`/app/teacher/assessments/${assessmentId}`);
   if (res.created === 0) {
     redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("الملف ده مش بيتقرأ عندنا، جرّب تصدّره من المتصفح أو الصق النص.")}`);
@@ -599,7 +601,7 @@ export async function uploadAssessmentImagesAction(formData: FormData) {
     addBlankQuestion(assessment.current_version_id, { assetId: asset.id });
     made += 1;
   }
-  audit(user.id, "assessment.pages_ingest", "assessment", assessmentId, { pages: made, files: files.length });
+  audit(user.actorId, "assessment.pages_ingest", "assessment", assessmentId, { pages: made, files: files.length });
   revalidatePath(`/app/teacher/assessments/${assessmentId}`);
   redirect(`/app/teacher/assessments/${assessmentId}?saved=${made}`);
 }
@@ -613,7 +615,7 @@ export async function pasteQuestionsAction(formData: FormData) {
   assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
   const count = ingestPastedQuestions(assessment.current_version_id, text);
   if (count === 0) redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("مفيش أسئلة واضحة في النص — كل سؤال يبدأ برقم، والاختيارات بحروف أ/ب/ج/د")}`);
-  audit(user.id, "assessment.paste_split", "assessment", assessmentId, { questions: count });
+  audit(user.actorId, "assessment.paste_split", "assessment", assessmentId, { questions: count });
   revalidatePath(`/app/teacher/assessments/${assessmentId}`);
   redirect(`/app/teacher/assessments/${assessmentId}?saved=${count}`);
 }
@@ -632,7 +634,7 @@ export async function replaceQuestionImageAction(formData: FormData) {
   run(`INSERT INTO assessment_question_pages (id, question_id, asset_id, page_no, position) VALUES (?,?,?,?,?)`,
     id("qpg"), questionId, asset!.id, null, 0);
   run(`UPDATE assessment_questions SET media_asset_id = ?, source_kind = 'image' WHERE id = ?`, asset!.id, questionId);
-  audit(user.id, "assessment.question_image", "assessment", assessmentId, { questionId });
+  audit(user.actorId, "assessment.question_image", "assessment", assessmentId, { questionId });
   revalidatePath(`/app/teacher/assessments/${assessmentId}`);
   redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
 }
@@ -780,7 +782,7 @@ export async function unpublishAssessmentAction(formData: FormData) {
   const assessment = getAssessment(assessmentId);
   assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
   const wrote = run(`UPDATE assessments SET status = 'draft' WHERE id = ?`, assessmentId).changes;
-  audit(user.id, "assessment.unpublish", "assessment", assessmentId, {});
+  audit(user.actorId, "assessment.unpublish", "assessment", assessmentId, {});
   revalidatePath(`/app/teacher/assessments/${assessmentId}`);
   redirect(`/app/teacher/assessments/${assessmentId}?${savedParam(wrote)}`);
 }
@@ -847,12 +849,12 @@ export async function reviewOrderAction(formData: FormData) {
     });
     recordSale({ ownerId: course.teacher_user_id, courseId: order.course_id, orderId, studentId: order.student_user_id, amountCents: Number(order.amount_cents ?? 0), source: "direct" });
     notify(order.student_user_id, "order", "تم تفعيل اشتراكك", `طلبك ${order.reference} تم تأكيده. الكورس متاح الآن في مكتبتك.`, `/app/student/courses/${order.course_id}`);
-    audit(user.id, "order.confirm", "order", orderId, {});
+    audit(user.actorId, "order.confirm", "order", orderId, {});
   } else {
     confirmed = run(`UPDATE subscription_orders SET status = 'rejected', reject_reason = ?, reviewed_by = ?, reviewed_at = ?, updated_at = ? WHERE id = ?`,
       String(formData.get("reason") ?? "لم يتم التحقق من التحويل"), user.id, nowIso(), nowIso(), orderId);
     notify(order.student_user_id, "order", "تم رفض طلب الاشتراك", String(formData.get("reason") ?? "لم يتم التحقق من التحويل"), `/app/student/orders/${orderId}`);
-    audit(user.id, "order.reject", "order", orderId, {});
+    audit(user.actorId, "order.reject", "order", orderId, {});
   }
   revalidatePath("/app/teacher/orders");
   revalidatePath(back);
@@ -862,7 +864,7 @@ export async function reviewOrderAction(formData: FormData) {
 
 /* ---------- طرق الدفع والفريق والملف ---------- */
 export async function addPaymentMethodAction(formData: FormData) {
-  const user = await requireRoles(["teacher", "academy"], "/app/teacher/payments");
+  const user = await requireTeacherArea("/app/teacher/payments", ["teacher", "academy"]);
   const label = String(formData.get("label") ?? "").trim();
   if (!label) redirect("/app/teacher/payments?error=" + encodeURIComponent("اكتب اسم طريقة الدفع"));
   run(`INSERT INTO teacher_payment_methods (id, teacher_user_id, kind, label, instructions, account_value, link_url, is_active, created_at)
@@ -875,7 +877,7 @@ export async function addPaymentMethodAction(formData: FormData) {
 }
 
 export async function togglePaymentMethodAction(formData: FormData) {
-  const user = await requireRoles(["teacher", "academy"], "/app/teacher/payments");
+  const user = await requireTeacherArea("/app/teacher/payments", ["teacher", "academy"]);
   const pmId = String(formData.get("pmId") ?? "");
   const pm = get<any>(`SELECT * FROM teacher_payment_methods WHERE id = ? AND teacher_user_id = ?`, pmId, user.id);
   if (!pm) throw new AppError("طريقة الدفع غير موجودة", 404);
@@ -884,8 +886,104 @@ export async function togglePaymentMethodAction(formData: FormData) {
   redirect("/app/teacher/payments?${savedParam(wrote)}");
 }
 
+/* ---------- حسابات الفريق: المدرس بيعمل الحساب بنفسه ---------- */
+const USERNAME_RE = /^[a-z0-9._-]{3,32}$/i;
+
+function teamRedirect(msg?: string, ok?: string) {
+  if (msg) redirect("/app/teacher/team?error=" + encodeURIComponent(msg));
+  redirect("/app/teacher/team?saved=" + encodeURIComponent(ok ?? "1"));
+}
+
+/** إنشاء حساب عضو فريق بيوزر أو جيميل وكلمة سر وتخصصات — مفيش تسجيل ذاتي. */
+export async function createTeamAccountAction(formData: FormData) {
+  const user = await requireTeacherArea("/app/teacher/team", ["teacher"]);
+  const kind = String(formData.get("kind") ?? "username") === "email" ? "email" : "username";
+  const raw = String(formData.get("identifier") ?? "").trim();
+  const name = String(formData.get("fullName") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  const specialties = normalizeSpecialties(formData.getAll("specialties").map(String));
+  if (name.length < 3) teamRedirect("اكتب اسم العضو — 3 حروف على الأقل.");
+  const pwErr = passwordError(password);
+  if (pwErr) teamRedirect(pwErr);
+  if (!specialties.length) teamRedirect("اختار تخصص واحد على الأقل للعضو.");
+  let username: string | null = null;
+  let email: string | null = null;
+  if (kind === "email") {
+    const eErr = emailError(raw);
+    if (eErr) teamRedirect(eErr);
+    email = raw.toLowerCase();
+  } else {
+    if (!USERNAME_RE.test(raw)) teamRedirect("اسم الدخول حروف إنجليزي وأرقام و . _ - بس، من 3 لـ 32 حرف.");
+    username = raw.toLowerCase();
+  }
+  const dup = get<{ id: string }>(
+    `SELECT id FROM users WHERE (username IS NOT NULL AND lower(username) = ?) OR (email IS NOT NULL AND lower(email) = ?) LIMIT 1`,
+    username ?? "__none__", email ?? "__none__"
+  );
+  if (dup) teamRedirect("الاسم ده مستخدم بالفعل. اختار اسم دخول تاني.");
+  const userId = id("usr");
+  const labels = specialtyLabels(specialties);
+  run(`INSERT INTO users (id, phone, email, username, password_hash, full_name, status, created_at)
+       VALUES (?, NULL, ?, ?, ?, ?, 'active', ?)`,
+    userId, email, username, hashPassword(password), name, nowIso());
+  run(`INSERT INTO user_roles (user_id, role, scope_type, scope_id, granted_at) VALUES (?, 'teacher_team', 'teacher', ?, ?)
+       ON CONFLICT(user_id, role, scope_type, scope_id) DO NOTHING`, userId, user.id, nowIso());
+  run(`INSERT INTO teacher_team_members (id, teacher_user_id, user_id, role_title, permissions_json, status, created_at)
+       VALUES (?,?,?,?,?, 'active', ?)
+       ON CONFLICT(teacher_user_id, user_id) DO UPDATE SET permissions_json = excluded.permissions_json, status = 'active'`,
+    id("tm"), user.id, userId, labels.join(" · ").slice(0, 120), JSON.stringify(specialties), nowIso());
+  audit(user.actorId, "team.account_create", "user", userId, { username, email, specialties });
+  notify(userId, "welcome", "حسابك على نِلِمّها جاهز", `أضافك ${user.full_name} لفريقه: ${labels.join(" · ")}`, "/app/teacher");
+  revalidatePath("/app/teacher/team");
+  redirect(`/app/teacher/team?created=${encodeURIComponent(userId)}`);
+}
+
+/** تعديل تخصصات عضو موجود — نفس الملف هو مصدر القايمة. */
+export async function updateTeamSpecialtiesAction(formData: FormData) {
+  const user = await requireTeacherArea("/app/teacher/team", ["teacher"]);
+  const memberId = String(formData.get("memberId") ?? "");
+  const row = get<any>(`SELECT * FROM teacher_team_members WHERE id = ? AND teacher_user_id = ?`, memberId, user.id);
+  if (!row) teamRedirect("العضو مش موجود في فريقك.");
+  const specialties = normalizeSpecialties(formData.getAll("specialties").map(String));
+  if (!specialties.length) teamRedirect("سيب تخصص واحد على الأقل للعضو.");
+  run(`UPDATE teacher_team_members SET permissions_json = ?, role_title = ? WHERE id = ?`,
+    JSON.stringify(specialties), specialtyLabels(specialties).join(" · ").slice(0, 120), memberId);
+  audit(user.actorId, "team.account_update", "user", row.user_id, { specialties });
+  revalidatePath("/app/teacher/team");
+  teamRedirect(undefined, "update");
+}
+
+/** كلمة سر جديدة لعضو الفريق — المدرس بيكتبها وبيبعتها له. */
+export async function resetTeamPasswordAction(formData: FormData) {
+  const user = await requireTeacherArea("/app/teacher/team", ["teacher"]);
+  const memberId = String(formData.get("memberId") ?? "");
+  const password = String(formData.get("password") ?? "");
+  const row = get<any>(`SELECT * FROM teacher_team_members WHERE id = ? AND teacher_user_id = ?`, memberId, user.id);
+  if (!row) teamRedirect("العضو مش موجود في فريقك.");
+  const pwErr = passwordError(password);
+  if (pwErr) teamRedirect(pwErr);
+  run(`UPDATE users SET password_hash = ? WHERE id = ?`, hashPassword(password), row.user_id);
+  run(`DELETE FROM sessions WHERE user_id = ?`, row.user_id);
+  audit(user.actorId, "team.password_reset", "user", row.user_id, {});
+  revalidatePath("/app/teacher/team");
+  teamRedirect(undefined, "password");
+}
+
+/** إيقاف أو رجوع عضو للشغل — الحساب بيفضل، الوصول بيتقفل. */
+export async function setTeamMemberStatusAction(formData: FormData) {
+  const user = await requireTeacherArea("/app/teacher/team", ["teacher"]);
+  const memberId = String(formData.get("memberId") ?? "");
+  const row = get<any>(`SELECT * FROM teacher_team_members WHERE id = ? AND teacher_user_id = ?`, memberId, user.id);
+  if (!row) teamRedirect("العضو مش موجود في فريقك.");
+  const next = row.status === "active" ? "stopped" : "active";
+  run(`UPDATE teacher_team_members SET status = ? WHERE id = ?`, next, memberId);
+  audit(user.actorId, "team.status", "user", row.user_id, { status: next });
+  revalidatePath("/app/teacher/team");
+  teamRedirect(undefined, next === "active" ? "active" : "stopped");
+}
+
 export async function addTeamMemberAction(formData: FormData) {
-  const user = await requireRoles(["teacher"], "/app/teacher/team");
+  const user = await requireTeacherArea("/app/teacher/team", ["teacher"]);
   const phone = String(formData.get("phone") ?? "").trim();
   const roleTitle = String(formData.get("roleTitle") ?? "عضو فريق").trim();
   const perms = formData.getAll("perms").map(String);
@@ -903,7 +1001,7 @@ export async function addTeamMemberAction(formData: FormData) {
 }
 
 export async function saveProfileAction(formData: FormData) {
-  const user = await requireRoles(["teacher"], "/app/teacher/profile");
+  const user = await requireTeacherArea("/app/teacher/profile", ["teacher"]);
   const exists = get<any>(`SELECT user_id FROM teacher_profiles WHERE user_id = ?`, user.id);
   if (!exists) throw new AppError("ملف المدرس غير موجود", 404);
   const displayName = String(formData.get("displayName") ?? "").trim();
@@ -968,7 +1066,7 @@ export async function saveCourseSupportAction(formData: FormData) {
     run(`INSERT INTO course_support_settings (course_id, is_enabled, reply_hours, reply_note, whatsapp, updated_at) VALUES (?,?,?,?,?,?)`,
       courseId, enabled, replyHours, replyNote, whatsapp, nowIso());
   }
-  audit(user.id, "course.support.update", "course", courseId, { enabled });
+  audit(user.actorId, "course.support.update", "course", courseId, { enabled });
   revalidatePath(`/app/teacher/courses/${courseId}`);
   revalidatePath(`/app/student/courses/${courseId}`);
   redirect(`/app/teacher/courses/${courseId}?${savedParam(wrote)}`);
@@ -1007,7 +1105,7 @@ export async function addNodeAction(formData: FormData) {
   }
 
   const nodeId = createNode({ courseId, parentId, kind, title, description, payload, mediaAssetId: assetId, assessmentId });
-  audit(user.id, "content.node.add", "course", courseId, { kind, title });
+  audit(user.actorId, "content.node.add", "course", courseId, { kind, title });
   revalidatePath(`/app/teacher/courses/${courseId}/content`);
   if (assessmentId) redirect(`/app/teacher/assessments/${assessmentId}?saved=1`);
   redirect(`/app/teacher/courses/${courseId}/content?saved=1${folderQs}`);
@@ -1020,7 +1118,7 @@ export async function deleteNodeAction(formData: FormData) {
   assertCourseManager(user, course, "content");
   const nodeId = String(formData.get("nodeId") ?? "");
   deleteNode(nodeId);
-  audit(user.id, "content.node.delete", "course", courseId, { nodeId });
+  audit(user.actorId, "content.node.delete", "course", courseId, { nodeId });
   revalidatePath(`/app/teacher/courses/${courseId}/content`);
   const folderId = String(formData.get("folderId") ?? "") || null;
   redirect(`/app/teacher/courses/${courseId}/content${folderId ? `?folder=${folderId}` : ""}`);
@@ -1051,7 +1149,7 @@ export async function setNodeLockAction(formData: FormData) {
   const on = lockOn === "submitted" || lockOn === "completed" ? lockOn : null;
   const wrote = run(`UPDATE content_nodes SET lock_on = ?, lock_ref = ? WHERE id = ? AND course_id = ?`,
     on, on && lockRef ? lockRef : null, nodeId, courseId).changes;
-  audit(user.id, "content.node.lock", "course", courseId, { nodeId, lockOn: on, lockRef });
+  audit(user.actorId, "content.node.lock", "course", courseId, { nodeId, lockOn: on, lockRef });
   revalidatePath(`/app/teacher/courses/${courseId}/content`);
   redirect(`/app/teacher/courses/${courseId}/content?${savedParam(wrote)}${folderId ? `&open=${folderId}` : ""}`);
 }
@@ -1065,7 +1163,7 @@ export async function togglePublishAction(formData: FormData) {
   const nodeId = String(formData.get("nodeId") ?? "");
   const next = String(formData.get("next") ?? "0") === "1" ? 1 : 0;
   run(`UPDATE content_nodes SET is_published = ? WHERE id = ? AND course_id = ?`, next, nodeId, courseId);
-  audit(user.id, "content.node.publish", "course", courseId, { nodeId, published: next });
+  audit(user.actorId, "content.node.publish", "course", courseId, { nodeId, published: next });
   revalidatePath(`/app/teacher/courses/${courseId}/content`);
   revalidatePath(`/app/student/courses/${courseId}/content`);
 }
@@ -1085,7 +1183,7 @@ export async function moveNodeToAction(courseId: string, nodeId: string, beforeN
   const at = beforeNodeId ? rest.findIndex((s) => s.id === beforeNodeId) : rest.length;
   rest.splice(at < 0 ? rest.length : at, 0, node);
   rest.forEach((s, i) => run(`UPDATE content_nodes SET position = ? WHERE id = ?`, i + 1, s.id));
-  audit(user.id, "content.node.reorder", "course", courseId, { nodeId, beforeNodeId });
+  audit(user.actorId, "content.node.reorder", "course", courseId, { nodeId, beforeNodeId });
   revalidatePath(`/app/teacher/courses/${courseId}/content`);
 }
 
@@ -1098,7 +1196,7 @@ export async function toggleGateAction(formData: FormData) {
   const nodeId = String(formData.get("nodeId") ?? "");
   const next = String(formData.get("next") ?? "0") === "1" ? 1 : 0;
   run(`UPDATE content_nodes SET gate_after = ? WHERE id = ? AND course_id = ?`, next, nodeId, courseId);
-  audit(user.id, "content.node.gate", "course", courseId, { nodeId, gate: next });
+  audit(user.actorId, "content.node.gate", "course", courseId, { nodeId, gate: next });
   revalidatePath(`/app/teacher/courses/${courseId}/content`);
   revalidatePath(`/app/student/courses/${courseId}/content`);
 }

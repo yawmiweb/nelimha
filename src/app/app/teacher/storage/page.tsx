@@ -1,6 +1,6 @@
 import { Alert, PageHead, Price } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { requireRoles } from "@/lib/access";
+import { requireTeacherArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { ar } from "@/lib/format";
 import { requestServiceAction, requestStorageAction } from "./actions";
@@ -46,7 +46,7 @@ function Card({ p, rows, period }: { p: Pkg; rows: { label: string; value: strin
 
 export default async function TeacherStoragePage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
-  const user = await requireRoles(["teacher"], "/app/teacher/storage");
+  const user = await requireTeacherArea("/app/teacher/storage", ["teacher"]);
   const storage = all<Pkg>(
     `SELECT id, name_ar, price_cents, storage_gb, months, whatsapp_messages, units_included, validity_days, plan_kind, feature_key
        FROM plans WHERE plan_kind = 'storage' AND is_active = 1 ORDER BY position, price_cents`

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PageHead, Tabs } from "@/components/ui";
-import { requireRoles } from "@/lib/access";
+import { requireTeacherArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { agree, countPhrase, latinDigits } from "@/lib/format";
 import { SupportInbox } from "@/components/SupportInbox";
@@ -12,7 +12,7 @@ export default async function TeacherSupport({ searchParams }: { searchParams: P
   const sp = await searchParams;
   // المحادثات المقفولة مش بتظهر للمدرس — بتروح لأرشيف الإدارة بس.
   const f = "open";
-  const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/support");
+  const user = await requireTeacherArea("/app/teacher/support", ["teacher", "teacher_team"]);
   const scopeWhere = `((t.scope = 'teacher' AND t.scope_id = ?) OR (t.scope = 'course' AND t.scope_id IN (SELECT id FROM courses WHERE teacher_user_id = ?)))`;
   const filterWhere = "AND t.status NOT IN ('closed','resolved')";
 

@@ -3,7 +3,7 @@ import { ImagePreview } from "@/components/ImagePreview";
 import { notFound, redirect } from "next/navigation";
 import { Alert, Empty, PageHead, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
+import { coursePermissions, getCourseRow, requireTeacherArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { getAssessment, questionsOf } from "@/lib/assessment";
 import { manualGradeAction } from "../../../actions";
@@ -14,7 +14,7 @@ import { ar, degreeText } from "@/lib/format";
 export default async function AttemptsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
-  const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], `/app/teacher/assessments/${id}/attempts`);
+  const user = await requireTeacherArea(`/app/teacher/assessments/${id}/attempts`, ["teacher", "teacher_team", "admin", "academy"]);
   const assessment = getAssessment(id);
   if (!assessment) notFound();
   const course = getCourseRow(assessment.course_id);

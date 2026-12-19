@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Alert, PageHead } from "@/components/ui";
 import { CourseTree } from "@/components/CourseTree";
-import { coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
+import { coursePermissions, getCourseRow, requireTeacherArea } from "@/lib/access";
 import { courseNodes, lockCtxFor, lockedIds } from "@/lib/contentTree";
 
 export default async function CourseContentPage({ params, searchParams }: {
@@ -11,7 +11,7 @@ export default async function CourseContentPage({ params, searchParams }: {
 }) {
   const { id } = await params;
   const sp = await searchParams;
-  const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], `/app/teacher/courses/${id}/content`);
+  const user = await requireTeacherArea(`/app/teacher/courses/${id}/content`, ["teacher", "teacher_team", "admin", "academy"]);
   const course = getCourseRow(id);
   if (!course) notFound();
   if (!coursePermissions(user, course).canManage) redirect(`/app/teacher/courses/${id}`);

@@ -1,5 +1,5 @@
 import { PageHead } from "@/components/ui";
-import { requireRoles } from "@/lib/access";
+import { requireTeacherArea } from "@/lib/access";
 import { Price } from "@/components/ui";
 import { ar, fmtDate } from "@/lib/format";
 import { teacherFinance } from "@/lib/finance";
@@ -8,7 +8,7 @@ import { paymentMode } from "@/lib/storage";
 export const metadata = { title: "أرباحي ومصروفاتي | نِلِمّها" };
 
 export default async function TeacherFinance() {
-  const user = await requireRoles(["teacher"], "/app/teacher/finance");
+  const user = await requireTeacherArea("/app/teacher/finance", ["teacher"]);
   const f = teacherFinance(user.id);
   const mode = paymentMode();
   // في وضع «الطالب يدفع للمنصة»: المنصة ماسكة فلوس المبيعات، فالمستحق بيتخصم منها.

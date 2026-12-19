@@ -8,7 +8,7 @@ import { notFound, redirect } from "next/navigation";
 import { SaveBanner } from "@/components/SaveBanner";
 import { Alert, PageHead, Price, StatusBadge, pl } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { assertCourseManager, coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
+import { assertCourseManager, coursePermissions, getCourseRow, requireTeacherArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { courseTree } from "@/lib/content";
 import { branches, grades, subjects, systems } from "@/lib/catalog";
@@ -25,7 +25,7 @@ import { planAllows, readOnlyBlock } from "@/lib/plans";
 export default async function CourseBuilder({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
-  const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], `/app/teacher/courses/${id}`);
+  const user = await requireTeacherArea(`/app/teacher/courses/${id}`, ["teacher", "teacher_team", "admin", "academy"]);
   const course = getCourseRow(id);
   if (!course) notFound();
   const perms = coursePermissions(user, course);

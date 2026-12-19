@@ -249,6 +249,17 @@ export default async function SignupRolePage({ params, searchParams }: { params:
           </label>
         </section>
 
+        <section className="form-section">
+          <h2 className="form-section-title">{kashida("الموافقة")}</h2>
+          <label className="pref-row">
+            <span className="stack gap-2">
+              <span className="small">{kashida("أوافق على شروط استخدام نِلِمّها وسياسة الخصوصية")}</span>
+              <span className="field-hint">{kashida("محتاج توافق قبل ما الطلب يتبعت — بنحفظ وقت الموافقة مع الحساب.")}</span>
+            </span>
+            <input className="switch" type="checkbox" name="terms" value="1" required />
+          </label>
+        </section>
+
         <SubmitButton className="btn btn-primary btn-lg btn-block" pendingText="بيتبعت…">{kashida("إرسال طلب إنشاء الحساب")}</SubmitButton>
       </form>
       <p className="small" style={{ marginTop: 14, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>

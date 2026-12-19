@@ -6,7 +6,7 @@ import { Alert, PageHead, StatusBadge } from "@/components/ui";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { BackLink } from "@/components/BackLink";
 import { SubmitButton } from "@/components/SubmitButton";
-import { coursePermissions, getCourseRow, requireRoles } from "@/lib/access";
+import { coursePermissions, getCourseRow, requireTeacherArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import {
   getAssessment, getVersion, parseSettings, questionPages, questionsOf, validateForPublish,
@@ -34,7 +34,7 @@ const KEYS = [["a", "أ"], ["b", "ب"], ["c", "ج"], ["d", "د"]];
 export default async function AssessmentEditor({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string; published?: string; skipped?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
-  const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], `/app/teacher/assessments/${id}`);
+  const user = await requireTeacherArea(`/app/teacher/assessments/${id}`, ["teacher", "teacher_team", "admin", "academy"]);
   const assessment = getAssessment(id);
   if (!assessment) notFound();
   const course = getCourseRow(assessment.course_id);

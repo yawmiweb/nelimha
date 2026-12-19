@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/access";
 import { hasRole } from "@/lib/auth";
+import { adminHomeFor, teacherHomeFor } from "@/lib/team";
 
 /**
  * الصفحة الرئيسية للـ app: كل دور بيروح لبيته.
@@ -12,9 +13,12 @@ export default async function AppIndex() {
   if (user.primary_role === "academy") redirect("/app/retired");
   if (user.primary_role === "freelancer") redirect("/app/retired");
 
-  if (hasRole(user, "admin")) redirect("/app/admin");
+  // الحساب الإداري الفرعي بيروح لأول صفحة في تخصصه، مش للوحة الإدارة الكاملة.
+  if (user.primary_role === "admin") redirect(adminHomeFor(user));
   if (hasRole(user, "support")) redirect("/app/admin/tickets");
-  if (hasRole(user, "teacher", "teacher_team")) redirect("/app/teacher");
+  // عضو فريق المدرس بيروح لأول صفحة في تخصصه، مش للوحة المدرس الكاملة.
+  if (user.primary_role === "teacher_team") redirect(teacherHomeFor(user));
+  if (hasRole(user, "teacher")) redirect("/app/teacher");
   if (hasRole(user, "parent")) redirect("/app/parent");
   redirect("/app/student");
 }

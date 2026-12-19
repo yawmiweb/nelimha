@@ -1,6 +1,6 @@
 import { Empty, Money, PageHead, Price, SectionCard, Alert } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { requireRoles } from "@/lib/access";
+import { requireTeacherArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { pendingTopups, METHOD_KINDS, ownerStatement, teacherMoneySettings } from "@/lib/wallet";
 import { saveTeacherMethodAction, deleteTeacherMethodAction, teacherApproveTopupAction, teacherRejectTopupAction, confirmPayoutAction } from "./actions";
@@ -10,7 +10,7 @@ import { Copyable } from "@/components/Copyable";
 export const metadata = { title: "فلوسي | نِلِمّها" };
 
 export default async function TeacherWallet() {
-  const user = await requireRoles(["teacher"], "/app/teacher/wallet");
+  const user = await requireTeacherArea("/app/teacher/wallet", ["teacher"]);
   const methods = all<any>(`SELECT * FROM wallet_methods WHERE owner_user_id = ? ORDER BY created_at`, user.id);
   const topups = pendingTopups({ kind: "teacher", ownerId: user.id });
   const led = ownerStatement(user.id);

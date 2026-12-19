@@ -3,12 +3,12 @@ import { BookOpen, ClipboardCheck, Users, Wallet, TrendingUp, UserX, Clock, Badg
 import { PageHead, StatusBadge, Empty } from "@/components/ui";
 import { PlatformCover } from "@/components/PlatformCover";
 import { StatTile } from "@/components/StatTile";
-import { requireRoles } from "@/lib/access";
+import { requireTeacherArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { agree, ar, count, countN, fmtDateTime, fmtRelative, money, pct } from "@/lib/format";
 
 export default async function TeacherHome() {
-  const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], "/app/teacher");
+  const user = await requireTeacherArea("/app/teacher", ["teacher", "teacher_team", "admin", "academy"]);
   const profile = get<any>(`SELECT * FROM teacher_profiles WHERE user_id = ?`, user.id);
   const courses = all<any>(`SELECT * FROM courses WHERE teacher_user_id = ? ORDER BY created_at DESC`, user.id);
   const courseIds = courses.map((c) => c.id);

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getAsset, requireRoles } from "@/lib/access";
+import { getAsset, requireTeacherArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { LectureView, type NavItem } from "@/components/LectureView";
 import { lectureTree, type LNode } from "@/lib/nodes";
@@ -7,7 +7,7 @@ import { PreviewBar } from "@/components/PreviewBar";
 
 export default async function PreviewLecture({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const user = await requireRoles(["teacher", "teacher_team", "academy", "admin"], `/app/teacher/preview/lecture/${id}`);
+  const user = await requireTeacherArea(`/app/teacher/preview/lecture/${id}`, ["teacher", "teacher_team", "academy", "admin"]);
   const item = get<any>(`SELECT * FROM content_items WHERE id = ?`, id);
   if (!item) notFound();
   const section = get<any>(`SELECT * FROM lecture_sections WHERE id = ?`, item.section_id);

@@ -52,6 +52,8 @@ export function normalizePhone(input: string): string {
 }
 
 export const PHONE_RE = /^01[0125][0-9]{8}$/;
+/** اسم الدخول: حروف إنجليزي وأرقام و . _ - من 3 لـ 32 حرف. */
+export const USERNAME_RE = /^[a-z0-9._-]{3,32}$/i;
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function phoneError(raw: string): string | null {
@@ -102,8 +104,11 @@ export function fieldError(
       return phoneError(value);
     case "identifier": {
       const v = String(value ?? "").trim();
-      if (!v) return "اكتب رقم الموبايل أو البريد الإلكتروني.";
-      return v.includes("@") ? emailError(v) : phoneError(v);
+      if (!v) return "اكتب رقم الموبايل أو البريد الإلكتروني أو اسم الدخول.";
+      if (v.includes("@")) return emailError(v);
+      // اسم الدخول (يوزر) لحسابات الفريق والإدارة: حروف إنجليزي وأرقام ورموز بسيطة.
+      if (USERNAME_RE.test(v) && !PHONE_RE.test(normalizePhone(v))) return null;
+      return phoneError(v);
     }
     case "email":
       return emailError(value);

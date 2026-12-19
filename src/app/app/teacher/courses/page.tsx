@@ -3,7 +3,7 @@ import { CourseCoverBox } from "@/components/CourseCard";
 import Link from "next/link";
 import { Alert, Empty, PageHead, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { requireRoles } from "@/lib/access";
+import { requireTeacherArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { branches, grades, subjects, systems } from "@/lib/catalog";
 import { createCourseAction } from "../actions";
@@ -15,7 +15,7 @@ import { planLimits, readOnlyCourseIds } from "@/lib/plans";
 
 export default async function TeacherCourses({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string; field?: string }> }) {
   const sp = await searchParams;
-  const user = await requireRoles(["teacher", "teacher_team", "admin", "academy"], "/app/teacher/courses");
+  const user = await requireTeacherArea("/app/teacher/courses", ["teacher", "teacher_team", "admin", "academy"]);
   const courses = all<any>(
     `SELECT c.*, s.name_ar AS subject_name, g.name_ar AS grade_name,
        (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id AND e.status='active') AS students

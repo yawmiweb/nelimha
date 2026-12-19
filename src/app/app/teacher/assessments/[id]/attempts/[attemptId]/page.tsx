@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { PageHead, StatusBadge } from "@/components/ui";
 import { BackLink } from "@/components/BackLink";
-import { requireRoles } from "@/lib/access";
+import { requireTeacherArea } from "@/lib/access";
 import { attemptDetail } from "@/lib/assessment";
 import { get } from "@/lib/db";
 import { ar, fmtDateTime, pct, keyAr, degreeText } from "@/lib/format";
@@ -9,7 +9,7 @@ import { ar, fmtDateTime, pct, keyAr, degreeText } from "@/lib/format";
 /** تفاصيل محاولة من ناحية المدرس: كل سؤال، إجابة الطالب، والمفتاح. */
 export default async function TeacherAttempt({ params }: { params: Promise<{ id: string; attemptId: string }> }) {
   const { id, attemptId } = await params;
-  await requireRoles(["teacher", "teacher_team", "admin", "support"], `/app/teacher/assessments/${id}/attempts/${attemptId}`);
+  await requireTeacherArea(`/app/teacher/assessments/${id}/attempts/${attemptId}`, ["teacher", "teacher_team", "admin", "support"]);
   const detail = attemptDetail(attemptId);
   if (!detail || detail.assessment.id !== id) notFound();
   const student = get<any>(`SELECT full_name, phone FROM users WHERE id = ?`, detail.attempt.student_user_id);

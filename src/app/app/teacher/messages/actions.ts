@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { requireRoles } from "@/lib/access";
+import { requireTeacherArea } from "@/lib/access";
 import { addLog, clearConnectionCredentials, connectionCredentials, saveConnectionCredentials, testConnection } from "@/lib/whatsapp-store";
 import { deliverMessage, outgoingUrl, withFooter } from "@/lib/send-channel";
 import { cancelSchedule, createGroup, createSchedule, deleteGroup, teacherSupport, updateGroup } from "@/lib/wa-outreach";
@@ -12,7 +12,7 @@ import { activeService, canUse } from "@/lib/wa-service";
  * على نفس الرقم بنص الرسالة كامل (بالسطر بتاع الدعم). الحالة «اتبعت» بعدها بتتقرا من السجل.
  */
 export async function openWhatsAppAction(formData: FormData) {
-  const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
+  const user = await requireTeacherArea("/app/teacher/messages", ["teacher", "teacher_team"]);
   const studentId = String(formData.get("studentId") ?? "");
   const phone = String(formData.get("phone") ?? "");
   const body = String(formData.get("body") ?? "").trim();
@@ -29,7 +29,7 @@ export async function openWhatsAppAction(formData: FormData) {
 
 /** تسجيل رسالة خرجت فعلًا لطالب واحد — الرصيد بينقص واحد لكل رسالة. */
 export async function markMessageSentAction(formData: FormData) {
-  const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
+  const user = await requireTeacherArea("/app/teacher/messages", ["teacher", "teacher_team"]);
   const studentId = String(formData.get("studentId") ?? "");
   const body = String(formData.get("body") ?? "").trim();
   const audience = String(formData.get("audience") ?? "");
@@ -51,7 +51,7 @@ export async function markMessageSentAction(formData: FormData) {
 
 /** حفظ رسايل مجدولة — بتظهر في الصفحة جاهزة أول ما ميعادها يجي. */
 export async function scheduleMessagesAction(formData: FormData) {
-  const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
+  const user = await requireTeacherArea("/app/teacher/messages", ["teacher", "teacher_team"]);
   const audience = String(formData.get("audience") ?? "");
   const courseId = String(formData.get("courseId") ?? "");
   const body = String(formData.get("body") ?? "").trim();
@@ -71,7 +71,7 @@ export async function scheduleMessagesAction(formData: FormData) {
 }
 
 export async function cancelScheduleAction(formData: FormData) {
-  const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
+  const user = await requireTeacherArea("/app/teacher/messages", ["teacher", "teacher_team"]);
   const scheduleId = String(formData.get("scheduleId") ?? "");
   if (scheduleId) cancelSchedule(user.id, scheduleId);
   revalidatePath("/app/teacher/messages");
@@ -80,7 +80,7 @@ export async function cancelScheduleAction(formData: FormData) {
 
 /** حفظ رقم واتساب المدرس: اختبار مع ميتا الأول، وبعدين تخزين مشفّر. */
 export async function saveWhatsAppNumberAction(formData: FormData) {
-  const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
+  const user = await requireTeacherArea("/app/teacher/messages", ["teacher", "teacher_team"]);
   const phoneNumberId = String(formData.get("phoneNumberId") ?? "").trim();
   const token = String(formData.get("accessToken") ?? "").trim();
   if (!phoneNumberId || !token) {
@@ -95,7 +95,7 @@ export async function saveWhatsAppNumberAction(formData: FormData) {
 
 /** اختبار الاتصال من غير حفظ. */
 export async function testWhatsAppNumberAction(formData: FormData) {
-  const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
+  const user = await requireTeacherArea("/app/teacher/messages", ["teacher", "teacher_team"]);
   const phoneNumberId = String(formData.get("phoneNumberId") ?? "").trim();
   const token = String(formData.get("accessToken") ?? "").trim();
   const test = await testConnection(phoneNumberId, token);
@@ -104,7 +104,7 @@ export async function testWhatsAppNumberAction(formData: FormData) {
 }
 
 export async function clearWhatsAppNumberAction() {
-  const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
+  const user = await requireTeacherArea("/app/teacher/messages", ["teacher", "teacher_team"]);
   clearConnectionCredentials(user.id);
   revalidatePath("/app/teacher/messages");
   redirect("/app/teacher/messages?tab=number");
@@ -112,7 +112,7 @@ export async function clearWhatsAppNumberAction() {
 
 /** إنشاء مجموعة طلاب — مستوى الاحتراف فقط. */
 export async function createGroupAction(formData: FormData) {
-  const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
+  const user = await requireTeacherArea("/app/teacher/messages", ["teacher", "teacher_team"]);
   if (!canUse(user.id, "groups")) {
     redirect("/app/teacher/messages?error=" + encodeURIComponent("المجموعات في مستوى الاحتراف. رقّي مستواك من صفحة المساحة والرسائل."));
   }
@@ -127,7 +127,7 @@ export async function createGroupAction(formData: FormData) {
 }
 
 export async function deleteGroupAction(formData: FormData) {
-  const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
+  const user = await requireTeacherArea("/app/teacher/messages", ["teacher", "teacher_team"]);
   const groupId = String(formData.get("groupId") ?? "");
   if (groupId) deleteGroup(user.id, groupId);
   revalidatePath("/app/teacher/messages");

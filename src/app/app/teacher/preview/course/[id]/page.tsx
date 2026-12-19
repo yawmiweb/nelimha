@@ -2,7 +2,7 @@ import { pl } from "@/components/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, FileText, PlayCircle } from "lucide-react";
-import { requireRoles } from "@/lib/access";
+import { requireTeacherArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { PreviewBar } from "@/components/PreviewBar";
 import { money } from "@/lib/format";
@@ -10,7 +10,7 @@ import { CourseArt, courseArt } from "@/components/CourseCard";
 
 export default async function PreviewCourse({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const user = await requireRoles(["teacher", "teacher_team", "academy", "admin"], `/app/teacher/preview/course/${id}`);
+  const user = await requireTeacherArea(`/app/teacher/preview/course/${id}`, ["teacher", "teacher_team", "academy", "admin"]);
   const course = get<any>(`SELECT c.*, u.full_name AS teacher_name, tp.display_name FROM courses c JOIN users u ON u.id = c.teacher_user_id
     LEFT JOIN teacher_profiles tp ON tp.user_id = c.teacher_user_id WHERE c.id = ?`, id);
   if (!course) notFound();

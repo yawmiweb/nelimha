@@ -2,6 +2,16 @@ import { SessionUser } from "@/lib/auth";
 import { get } from "@/lib/db";
 import { planAllows } from "@/lib/plans";
 import { AppFrame, NavGroup } from "./AppFrame";
+import { adminAllowedPaths, adminHomeFor, teacherAllowedPaths, teacherHomeFor } from "@/lib/team";
+import { pathAllowed } from "@/lib/specialties";
+
+/** بيصفّي القايمة على المسارات المسموحة لعضو الفريق — الباقي مش موجود أصلًا. */
+function visibleGroups(groups: NavGroup[], allowed: string[] | null): NavGroup[] {
+  if (!allowed) return groups;
+  return groups
+    .map((g) => ({ ...g, items: g.items.filter((i) => pathAllowed(i.href, allowed)) }))
+    .filter((g) => g.items.length > 0);
+}
 
 const ROLE_LABELS: Record<string, string> = {
   student: "طالب", parent: "ولي أمر", teacher: "مدرس", teacher_team: "فريق مدرس",
@@ -50,7 +60,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
       ],
     };
   }
-  if (role === "teacher") {
+  if (role === "teacher" || role === "teacher_team") {
     const orders = get<any>(
       `SELECT COUNT(*) c FROM subscription_orders o JOIN courses c2 ON c2.id = o.course_id
        WHERE c2.teacher_user_id = ? AND o.status IN ('proof_uploaded','under_review')`, user.id
@@ -58,7 +68,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
     const tickets = get<any>(
       `SELECT COUNT(*) c FROM support_tickets WHERE scope = 'teacher' AND scope_id = ? AND status IN ('new','in_review')`, user.id
     )?.c ?? 0;
-    return {
+    const nav = {
       home: "/app/teacher",
       groups: [
         { label: "الكورسات", items: [
@@ -75,6 +85,8 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
           { href: "/app/teacher/wallet", label: "فلوسي", icon: "orders" },
           { href: "/app/teacher/messages", label: "الرسايل", icon: "tickets" },
           ...(planAllows(user.id, "wa_campaigns") ? [{ href: "/app/teacher/whatsapp/send", label: "حملة إرسال", icon: "tickets" }] : []),
+          { href: "/app/teacher/story", label: "الستوري", icon: "notifications" },
+          { href: "/app/teacher/groups", label: "الجروبات", icon: "users" },
           { href: "/app/teacher/team", label: "الفريق والصلاحيات", icon: "team" },
           { href: "/app/teacher/plan", label: "الخطط", icon: "orders" },
           { href: "/app/teacher/storage", label: "المساحة والرسائل", icon: "receipts" },
@@ -87,6 +99,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         ]},
       ],
     };
+    return { home: teacherHomeFor(user), groups: visibleGroups(nav.groups, teacherAllowedPaths(user)) };
   }
   const queue = get<any>(`SELECT COUNT(*) c FROM verification_requests WHERE status = 'pending'`)?.c ?? 0;
   const tickets = get<any>(`SELECT COUNT(*) c FROM support_tickets WHERE scope = 'platform' AND status IN ('new','in_review')`)?.c ?? 0;
@@ -95,7 +108,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
   const topupsPending = get<any>(`SELECT COUNT(*) c FROM wallet_topups WHERE status = 'pending'`)?.c ?? 0;
   const ordersPending = get<any>(`SELECT COUNT(*) c FROM subscription_orders WHERE status IN ('proof_uploaded','under_review')`)?.c ?? 0;
   const moneyPending = Number(topupsPending) + Number(ordersPending);
-  return {
+  const adminNav = {
     home: "/app/admin",
     groups: [
       { label: "الإدارة", items: [
@@ -124,12 +137,14 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
       ]},
       { label: "النظام", items: [
         { href: "/app/admin/audit", label: "سجل التدقيق", icon: "audit" },
+        { href: "/app/admin/team", label: "حسابات الإدارة", icon: "team" },
         { href: "/app/admin/settings/points", label: "إعدادات النقاط", icon: "points" },
         { href: "/app/settings", label: "الإعدادات", icon: "settings" },
         { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
       ]},
     ],
   };
+  return { home: adminHomeFor(user), groups: visibleGroups(adminNav.groups, adminAllowedPaths(user)) };
 }
 
 export function AppShell({ user, children, banner }: { user: SessionUser; children: React.ReactNode; banner?: React.ReactNode }) {
