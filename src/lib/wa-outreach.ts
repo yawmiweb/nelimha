@@ -39,13 +39,17 @@ export function teacherSupport(teacherUserId: string): SupportContact {
   };
 }
 
-export function renderFor(body: string, name: string, courseTitle: string, support: SupportContact = {}, extra: { grade?: string; max?: string } = {}) {
-  const withVars = String(body ?? "")
+/** نص الرسالة بالمتغيرات بس، من غير سطر الدعم — للمعاينة جوه كارت المستلم. */
+export function renderBody(body: string, name: string, courseTitle: string, extra: { grade?: string; max?: string } = {}) {
+  return String(body ?? "")
     .replace(/\{\{\s*student_name\s*\}\}/g, name)
-    .replace(/\{\{\s*course_name\s*\}\}/g, courseTitle)
+    .replace(/\{\{\s*course_name\s*\}\}/g, courseTitle || "كورسك")
     .replace(/\{\{\s*grade\s*\}\}/g, extra.grade ?? "—")
     .replace(/\{\{\s*max\s*\}\}/g, extra.max ?? "—");
-  return withFooter(withVars, support);
+}
+
+export function renderFor(body: string, name: string, courseTitle: string, support: SupportContact = {}, extra: { grade?: string; max?: string } = {}) {
+  return withFooter(renderBody(body, name, courseTitle, extra), support);
 }
 
 /** المستلمون المسموح لهم: موافقة صريحة مطلوبة، وأي رفض بيشيله من أي قايمة. */
@@ -131,7 +135,7 @@ export function audienceFor(teacherUserId: string, key: string, courseId?: strin
     const own = get<any>(`SELECT id FROM wa_groups WHERE id = ? AND teacher_user_id = ?`, groupId, teacherUserId);
     if (!own) return [];
     const rows = all<Recipient>(
-      `SELECT u.id AS userId, u.full_name AS name, u.phone AS phone, 'مجموعة' AS courseTitle
+      `SELECT u.id AS userId, u.full_name AS name, u.phone AS phone, '' AS courseTitle
          FROM wa_group_members m JOIN users u ON u.id = m.student_user_id
         WHERE m.group_id = ? ORDER BY u.full_name LIMIT 300`, groupId);
     return allowed(rows);

@@ -45,7 +45,7 @@ export default async function AdminWaService({ searchParams }: { searchParams: P
               <div key={r.id} className="soft-panel row between wrap gap-10" style={{ padding: "10px 12px", alignItems: "center" }}>
                 <span className="stack gap-2">
                   <span className="small strong">{r.full_name} · {levelName(r.level_key)}</span>
-                  <span className="xs muted">{r.phone ?? "مفيش رقم"} · {r.kind === "renew" ? "تجديد" : "اشتراك جديد"} · {fmtDate(r.created_at)}</span>
+                  <span className="xs muted"><span dir="ltr" style={{ unicodeBidi: "isolate" }}>{r.phone ?? "مفيش رقم"}</span> · {r.kind === "renew" ? "تجديد" : "اشتراك جديد"} · {fmtDate(r.created_at)}</span>
                 </span>
                 <span className="row gap-6 wrap">
                   <form action={approveServiceRequestAction} className="row gap-6" style={{ alignItems: "center" }}>
@@ -107,10 +107,10 @@ export default async function AdminWaService({ searchParams }: { searchParams: P
                 <div className="row between wrap gap-8">
                   <span className="stack gap-2">
                     <span className="small strong">{t.full_name}</span>
-                    <span className="xs muted">{t.phone ?? "مفيش رقم"} · {t.level_key ? levelName(t.level_key) : "من غير مستوى"} · {state}{t.ends_at ? ` لحد ${fmtDate(t.ends_at)}` : ""}</span>
+                    <span className="xs muted"><span dir="ltr" style={{ unicodeBidi: "isolate" }}>{t.phone ?? "مفيش رقم"}</span> · {t.level_key ? levelName(t.level_key) : "من غير مستوى"} · {state}{t.ends_at ? ` لحد ${fmtDate(t.ends_at)}` : ""}</span>
                   </span>
                   <span className="stack gap-2" style={{ textAlign: "left" }}>
-                    <span className="xs muted">{t.phone_number_id ? `رقم مربوط ••••${t.token_tail ?? ""}` : "مفيش رقم مربوط"}</span>
+                    <span className="xs muted">{t.phone_number_id ? <>رقم مربوط <span dir="ltr" style={{ unicodeBidi: "isolate" }}>••••{t.token_tail ?? ""}</span></> : "مفيش رقم مربوط"}</span>
                     <span className="xs muted">{ar(Number(t.sends30))} رسالة في 30 يوم · {ar(Number(t.err30))} مرتدة · {t.last_send ? `آخر إرسال ${fmtDate(t.last_send)}` : "مفيش إرسال"}</span>
                   </span>
                 </div>

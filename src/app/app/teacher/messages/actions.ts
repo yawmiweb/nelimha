@@ -3,9 +3,29 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireRoles } from "@/lib/access";
 import { addLog, clearConnectionCredentials, connectionCredentials, saveConnectionCredentials, testConnection } from "@/lib/whatsapp-store";
-import { deliverMessage, withFooter } from "@/lib/send-channel";
+import { deliverMessage, outgoingUrl, withFooter } from "@/lib/send-channel";
 import { cancelSchedule, createGroup, createSchedule, deleteGroup, teacherSupport } from "@/lib/wa-outreach";
 import { activeService, canUse } from "@/lib/wa-service";
+
+/**
+ * الأكشن الوحيد في كارت المستلم: بيسجل إن الرسالة خرجت لده الطالب، وبعدها بيفتح واتساب
+ * على نفس الرقم بنص الرسالة كامل (بالسطر بتاع الدعم). الحالة «اتبعت» بعدها بتتقرا من السجل.
+ */
+export async function openWhatsAppAction(formData: FormData) {
+  const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
+  const studentId = String(formData.get("studentId") ?? "");
+  const phone = String(formData.get("phone") ?? "");
+  const body = String(formData.get("body") ?? "").trim();
+  if (!studentId || !body) redirect("/app/teacher/messages?error=" + encodeURIComponent("مفيش رسالة تتبعت."));
+  if (!activeService(user.id)) {
+    redirect("/app/teacher/messages?error=" + encodeURIComponent("خدمة الرسايل مش مفعّلة على حسابك. فعّلها من صفحة المساحة والرسائل."));
+  }
+  if (!phone) redirect("/app/teacher/messages?error=" + encodeURIComponent("الطالب ده مفيش رقم واتساب على حسابه."));
+  const finalBody = withFooter(body, teacherSupport(user.id));
+  addLog(user.id, { studentId, messageId: null, body: finalBody, status: "sent" });
+  revalidatePath("/app/teacher/messages");
+  redirect(outgoingUrl(phone, finalBody));
+}
 
 /** تسجيل رسالة خرجت فعلًا لطالب واحد — الرصيد بينقص واحد لكل رسالة. */
 export async function markMessageSentAction(formData: FormData) {

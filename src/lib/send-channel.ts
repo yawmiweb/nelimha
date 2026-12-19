@@ -8,7 +8,14 @@
 export type SendMode = "manual" | "api";
 
 /** سطر المتابعة في آخر كل رسالة — بيتبني من بيانات دعم المدرس نفسها. */
-export const MESSAGE_FOOTER_BASE = "ده رقم متابعة، وللاستفسار كلّم دعم المستر";
+export const MESSAGE_FOOTER_BASE = "ده رقم المتابعة، وللاستفسار كلّم دعم المدرس";
+
+/** عزل اتجاه: بيخلي الرقم والهاندل والإيميل قطعة واحدة مايتبدلش ترتيبها جوه نص عربي. */
+const LRI = "\u2066";
+const PDI = "\u2069";
+export function isoLtr(value: string): string {
+  return `${LRI}${value}${PDI}`;
+}
 
 export type SupportContact = { whatsapp?: string | null; telegram?: string | null };
 
@@ -32,12 +39,18 @@ export function tgDisplay(raw?: string | null): string {
 }
 
 /** السطر بيتغيّر حسب اللي المدرس مسجّله: رقم واتساب، هاندل تليجرام، الاتنين، ولا حاجة. */
+export type FooterParts = { base: string; wa: string; tg: string };
+
+/** أجزاء السطر منفصلة — الواجهة بتعرض الهاندل والرقم معزولين، والنص بيتبعت معزول برضه. */
+export function footerParts(c: SupportContact): FooterParts {
+  return { base: MESSAGE_FOOTER_BASE, wa: waDisplay(c.whatsapp), tg: tgDisplay(c.telegram) };
+}
+
 export function footerLine(c: SupportContact): string {
-  const wa = waDisplay(c.whatsapp);
-  const tg = tgDisplay(c.telegram);
-  if (wa && tg) return `${MESSAGE_FOOTER_BASE} على واتساب ${wa} أو تليجرام ${tg}`;
-  if (wa) return `${MESSAGE_FOOTER_BASE} على واتساب ${wa}`;
-  if (tg) return `${MESSAGE_FOOTER_BASE} على تليجرام ${tg}`;
+  const { wa, tg } = footerParts(c);
+  if (wa && tg) return `${MESSAGE_FOOTER_BASE} على واتساب ${isoLtr(wa)} أو تليجرام ${isoLtr(tg)}`;
+  if (wa) return `${MESSAGE_FOOTER_BASE} على واتساب ${isoLtr(wa)}`;
+  if (tg) return `${MESSAGE_FOOTER_BASE} على تليجرام ${isoLtr(tg)}`;
   return `${MESSAGE_FOOTER_BASE} — كلّم دعم المنصة`;
 }
 

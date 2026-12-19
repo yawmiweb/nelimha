@@ -1,13 +1,14 @@
 import { Alert, PageHead, Price } from "@/components/ui";
+import { SupportFooter } from "@/components/SupportFooter";
 import { SubmitButton } from "@/components/SubmitButton";
 import { DateField } from "@/components/DateField";
 import { requireRoles } from "@/lib/access";
 import { ar, countN, fmtDate } from "@/lib/format";
 import { creditsSummary } from "@/lib/credits";
-import { AUDIENCES, MESSAGE_TEMPLATES, audienceFor, audienceLabel, createGroup, deleteGroup, gradesFor, listScheduled, renderFor, sendStats, teacherAssessments, teacherCourses, teacherGroups, teacherSupport } from "@/lib/wa-outreach";
+import { AUDIENCES, MESSAGE_TEMPLATES, audienceFor, audienceLabel, createGroup, deleteGroup, gradesFor, listScheduled, renderBody, sendStats, teacherAssessments, teacherCourses, teacherGroups, teacherSupport } from "@/lib/wa-outreach";
 import { activeService, canUse, levelDef, levelForFeature, levelName, levelsForSale, teacherService } from "@/lib/wa-service";
 import { sendMode, outgoingUrl } from "@/lib/send-channel";
-import { cancelScheduleAction, clearWhatsAppNumberAction, createGroupAction, deleteGroupAction, markMessageSentAction, saveWhatsAppNumberAction, scheduleMessagesAction, testWhatsAppNumberAction } from "./actions";
+import { cancelScheduleAction, clearWhatsAppNumberAction, createGroupAction, deleteGroupAction, openWhatsAppAction, saveWhatsAppNumberAction, scheduleMessagesAction, testWhatsAppNumberAction } from "./actions";
 import { WhatsAppStudio } from "@/components/WhatsAppStudio";
 import { buildQueue, queueCounts } from "@/lib/wa-sender";
 import { connectionCredentials, connectionTokenTail, getConnection, killSwitchOn, listAutomations, listLog, listTemplates } from "@/lib/whatsapp-store";
@@ -74,6 +75,11 @@ export default async function TeacherMessagesPage({ searchParams }: {
   const assessmentId = sp.assessment ?? "";
   const gradeMap = assessmentId && on("results") ? gradesFor(user.id, assessmentId) : null;
   const stats = on("stats") ? sendStats(user.id) : null;
+  // «اتبعت» حالة مش زرار: بنقراها من سجل الرسايل نفسه لآخر يوم.
+  const sentToday = new Set(
+    all<any>(`SELECT DISTINCT student_user_id AS id FROM wa_log WHERE owner_user_id = ? AND status = 'sent' AND sent_at >= ?`,
+      user.id, new Date(Date.now() - 864e5).toISOString()).map((r: any) => String(r.id))
+  );
   const AUD_FEATURE = { low_scores: "performance", inactive: "followup", missing_homework: "followup" } as const;
   const audienceOptions = AUDIENCES.filter((a) => !a.level || on(AUD_FEATURE[a.key as keyof typeof AUD_FEATURE] ?? "manual"));
   const lockedAudiences = AUDIENCES.filter((a) => a.level && !audienceOptions.includes(a));
@@ -213,30 +219,34 @@ export default async function TeacherMessagesPage({ searchParams }: {
             {recipients.length === 0 ? <p className="small muted">مفيش حد في القايمة دي.</p> : null}
             {recipients.map((r) => {
               const g = gradeMap?.get(r.userId);
-              const text = renderFor(body, r.name, r.courseTitle, support, g ? { grade: String(g.score), max: String(g.max) } : {});
+              // المعاينة بنص الرسالة بس — سطر الدعم بيتعرض مرة واحدة تحت الكروت.
+              const preview = renderBody(body, r.name, r.courseTitle, g ? { grade: String(g.score), max: String(g.max) } : {});
+              const sent = sentToday.has(r.userId);
               return (
                 <div key={`${r.userId}-${r.courseTitle}`} className="soft-panel stack gap-8" style={{ padding: "12px 14px" }}>
                   <div className="row between wrap gap-8">
                     <span className="stack gap-2">
-                      <span className="small strong">{r.name}</span>
-                      <span className="xs muted">{r.courseTitle}</span>
+                      <span className="row gap-8 wrap" style={{ alignItems: "center" }}>
+                        <span className="small strong">{r.name}</span>
+                        {sent ? <span className="badge badge-success">اتبعت</span> : null}
+                      </span>
+                      <span className="small" dir="ltr" style={{ unicodeBidi: "isolate", fontWeight: 600, letterSpacing: ".02em" }}>{r.phone || "مفيش رقم"}</span>
+                      {r.courseTitle ? <span className="xs muted">{r.courseTitle}</span> : null}
                     </span>
-                    <span className="row gap-6 wrap">
-                      <a className="btn btn-outline btn-sm" href={outgoingUrl(r.phone, text)} target="_blank" rel="noreferrer">افتح واتساب</a>
-                      <form action={markMessageSentAction}>
-                        <input type="hidden" name="studentId" value={r.userId} />
-                        <input type="hidden" name="phone" value={r.phone} />
-                        <input type="hidden" name="body" value={text} />
-                        <input type="hidden" name="audience" value={audience} />
-                        <input type="hidden" name="courseId" value={courseId} />
-                        <SubmitButton className="btn btn-primary btn-sm">تم الإرسال</SubmitButton>
-                      </form>
-                    </span>
+                    <form action={openWhatsAppAction}>
+                      <input type="hidden" name="studentId" value={r.userId} />
+                      <input type="hidden" name="phone" value={r.phone} />
+                      <input type="hidden" name="body" value={preview} />
+                      <input type="hidden" name="audience" value={audience} />
+                      <input type="hidden" name="courseId" value={courseId} />
+                      <SubmitButton className="btn btn-primary btn-sm">افتح واتساب</SubmitButton>
+                    </form>
                   </div>
-                  <p className="xs muted" style={{ margin: 0 }}>{text}</p>
+                  {preview ? <p className="xs muted" style={{ margin: 0 }}>{preview}</p> : null}
                 </div>
               );
             })}
+            <SupportFooter contact={support} className="xs muted" />
           </div>
         </div>
       ) : null}

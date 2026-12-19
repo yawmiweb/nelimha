@@ -44,8 +44,8 @@ export default async function TeacherProfile({ searchParams }: { searchParams: P
         <div className="divider" />
         <h3 style={{ fontSize: "1rem" }}>وسائل الدعم</h3>
         <div className="form-grid">
-          <label className="field"><span className="label">واتساب</span><input className="input" name="whatsapp" defaultValue={ch("whatsapp")} /></label>
-          <label className="field"><span className="label">تليجرام</span><input className="input" name="telegram" defaultValue={ch("telegram")} /></label>
+          <label className="field"><span className="label">واتساب</span><input className="input" name="whatsapp" dir="ltr" defaultValue={ch("whatsapp")} /></label>
+          <label className="field"><span className="label">تليجرام</span><input className="input" name="telegram" dir="ltr" defaultValue={ch("telegram")} placeholder="@nelimha" /></label>
           <label className="field"><span className="label">مواعيد الدعم</span><input className="input" name="hours" defaultValue={ch("hours")} /></label>
           <label className="field"><span className="label">قواعد التواصل</span><input className="input" name="rules" defaultValue={ch("rules")} /></label>
           <label className="field"><span className="label">جروب واتساب</span><input className="input" name="groupWhatsapp" dir="ltr" defaultValue={ch("group_whatsapp")} placeholder="https://chat.whatsapp.com/..." /></label>
