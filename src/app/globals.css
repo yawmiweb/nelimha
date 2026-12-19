@@ -3844,6 +3844,11 @@ h1, .hero-title, .big-title { font-family: var(--font-display); }
 .book-meta { font-size: .88rem; line-height: 1.7; }
 
 /* v68 — غلاف الكتاب في القوايم */
+/* التووسيط: النصوص جوه الكروت بتتوسّط أفقياً (عناوين، وصف، ميتا، عناوين فرعية)،
+   ما عدا اللي جوه فورم أو جدول أو صف أرقام/تواريخ — دي بتفضل على ناحية القراءة. */
+.card-body :is(h2, h3, h4, p, .small, .xs, .strong, .muted):not(form *):not(table *):not(.row *) { text-align: center; }
+.card-body .store-desc, .card-body .book-meta { margin-inline: auto; }
+
 /* غلاف الكتاب = غلاف الكورس بالظبط: نفس النسبة (16:9)، نفس القص، نفس الزوايا، ونفس مكانه أول الكارت */
 .book-row { padding: 0; overflow: hidden; }
 .book-row-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
