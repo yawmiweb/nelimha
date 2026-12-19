@@ -4102,7 +4102,12 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
 /* مستحقات المنصة: 4 أرقام في شبكة 2×2 على الموبايل */
 .kpi-2 { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
 .kpi-2 > .soft-panel { min-width: 0; text-align: center; }
-.kpi-2 > .soft-panel > .strong { font-size: .95rem; overflow-wrap: anywhere; }
+.kpi-2 > .soft-panel > .strong { font-size: .95rem; overflow-wrap: normal; }
+/* أرقام وتواريخ الطواقي: على الموبايل عمود واحد بدل ما التاريخ يتقطع نصّه */
+@media (max-width: 640px) {
+  .kpi-2 { grid-template-columns: minmax(0, 1fr); }
+  .kpi-2 > .soft-panel { text-align: start; }
+}
 .review-actions > select.input { width: 100%; max-width: none; }
 
 .avatar-preview svg { color: var(--muted, #8b8398); }
