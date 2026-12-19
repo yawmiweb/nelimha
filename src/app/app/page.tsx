@@ -11,7 +11,7 @@ import { adminHomeFor, teacherHomeFor } from "@/lib/team";
 export default async function AppIndex() {
   const user = await requireUser("/app");
   if (user.primary_role === "academy") redirect("/app/retired");
-  if (user.primary_role === "freelancer") redirect("/app/retired");
+  if (user.primary_role === "freelancer") redirect("/app/freelancer");
 
   // الحساب الإداري الفرعي بيروح لأول صفحة في تخصصه، مش للوحة الإدارة الكاملة.
   if (user.primary_role === "admin") redirect(adminHomeFor(user));

@@ -7,6 +7,7 @@ const ACCOUNTS: [string, string, string][] = [
   ["parent", "ولي أمـر", "سامي حمدي"],
   ["admin", "إدارة", "مراجعة واعتماد"],
   ["team", "فريق مدرس", "أ. أحمد فؤاد"],
+  ["freelancer", "فريلانسر", "نور الشريف"],
 ];
 
 export function DemoLogin() {

@@ -380,6 +380,7 @@ export async function signupAction(formData: FormData) {
 const DEMO_USERS: Record<string, string> = {
   student: "usr_student", teacher: "usr_teacher", parent: "usr_parent",
   admin: "usr_admin", academy: "usr_academy", team: "usr_team", support: "usr_support",
+  freelancer: "usr_fl1",
 };
 
 /** كلمة مرور الحسابات التجريبية: مش بتتعرض في الواجهة، وبتتأكد هنا قبل أي دخول. */
