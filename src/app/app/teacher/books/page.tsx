@@ -3,7 +3,7 @@ import { Alert, Empty, PageHead, Price } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireTeacherArea } from "@/lib/access";
 import { all } from "@/lib/db";
-import { ar, countN, fmtDate } from "@/lib/format";
+import { agree, ar, countN, fmtDate } from "@/lib/format";
 import { BOOK_ORDER_ACTION, BOOK_ORDER_STATUS, booksOf, ordersFor } from "@/lib/books";
 import { createBookAction, setOrderStatusAction, setStockAction, toggleBookAction } from "./actions";
 import ClearDraft from "./ClearDraft";
@@ -36,6 +36,7 @@ export default async function TeacherBooksPage({ searchParams }: {
   });
   const pendingOrders = orders.filter((o) => o.status === "pending_teacher");
   const totalCopies = books.reduce((a, b) => a + (b.stock == null ? 0 : Number(b.stock)), 0);
+  const published = books.filter((b) => statusOf(b) === "published").length;
 
   return (
     <div className="page stack gap-16">
@@ -49,9 +50,9 @@ export default async function TeacherBooksPage({ searchParams }: {
       {sp.error ? <Alert tone="danger">{sp.error}</Alert> : null}
 
       <div className="grid-3">
-        <div className="stat-card"><span className="stat-num">{ar(books.filter((b) => statusOf(b) === "published").length)}</span><span className="stat-lbl">كتب منشورة</span></div>
-        <div className="stat-card"><span className="stat-num">{ar(pendingOrders.length)}</span><span className="stat-lbl">طلبات محتاجة إجراء</span></div>
-        <div className="stat-card"><span className="stat-num">{ar(totalCopies)}</span><span className="stat-lbl">نسخ متاحة</span></div>
+        <div className="stat-card"><span className="stat-num">{ar(published)}</span><span className="stat-lbl">{agree(published, { one: "كتاب منشور", two: "كتابان منشوران", few: "كتب منشورة", many: "كتاب منشور" })}</span></div>
+        <div className="stat-card"><span className="stat-num">{ar(pendingOrders.length)}</span><span className="stat-lbl">{agree(pendingOrders.length, { one: "طلب محتاج إجراء", two: "طلبان محتاجان إجراء", few: "طلبات محتاجة إجراء", many: "طلب محتاج إجراء" })}</span></div>
+        <div className="stat-card"><span className="stat-num">{ar(totalCopies)}</span><span className="stat-lbl">{agree(totalCopies, { one: "نسخة متاحة", two: "نسختان متاحتان", few: "نسخ متاحة", many: "نسخة متاحة" })}</span></div>
       </div>
 
       {pendingOrders.length > 0 ? (
