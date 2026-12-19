@@ -73,7 +73,7 @@ export default async function NewBookPage({ searchParams }: { searchParams: Prom
           <section className="card card-pad stack gap-10">
             <h3 className="booknew-h">الغلاف</h3>
             <label className="booknew-cover">
-              <input type="file" name="cover" accept="image/png,image/jpeg,image/webp" className="booknew-file" />
+              <input type="file" name="cover" accept="image/png,image/jpeg,image/webp" className="booknew-file sr-only" />
               <span className="booknew-cover-box">
                 <span className="booknew-cover-plus">+</span>
                 <span className="booknew-cover-t">صورة الغلاف</span>

@@ -63,7 +63,7 @@ export default async function AuditEventPage({ params }: { params: Promise<{ id:
     <div className="page">
       <PageHead
         title={action}
-        sub={`${kindName} · ${fmtDateTime(row.created_at)}`}
+        sub={fmtDateTime(row.created_at)}
         actions={<Link href="/app/admin/audit" className="btn btn-outline btn-sm">رجوع للسجل</Link>}
       />
 

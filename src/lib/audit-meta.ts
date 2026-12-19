@@ -51,6 +51,7 @@ const MONEY = new Set(["price", "priceCents", "cents", "amount"]);
 export interface MetaLine { key: string; label: string; kind: "money" | "text"; text?: string; cents?: number }
 
 function valueText(k: string, v: unknown): string {
+  if (k === "hasImage") return v === true || v === "true" ? "مرفوع" : "مش مرفوع";
   if (v === true) return "أيوه";
   if (v === false) return "لأ";
   if (Array.isArray(v)) return v.map((x) => valueText(k, x)).filter(Boolean).join(" · ");
@@ -60,7 +61,6 @@ function valueText(k: string, v: unknown): string {
   if (k === "status") return STATUS_NAMES[s] ?? s;
   if (k === "kind") return s === "buy" ? "شراء" : s === "request" ? "طلب" : s;
   if (k === "flag") return FLAG_NAMES[s] ?? "علامة على العنصر";
-  if (k === "hasImage") return s === "true" ? "مرفوع" : "مش مرفوع";
   if (k === "label") return STATUS_NAMES[s] ?? s;
   if (k === "validity") return countN(Number(s) || 0, "day");
   return s;

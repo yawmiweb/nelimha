@@ -81,7 +81,7 @@ export default async function StudentBooksPage({ searchParams }: {
           ) : null}
 
           {books.length === 0 ? (
-            <Empty title="مفيش كتاب بالاسم ده" hint="جرّب كلمة تانية أو اختار «كل المواد»." action={<Link href="/app/student/books" className="btn btn-outline btn-sm">امسح البحث</Link>} />
+            <Empty title="مفيش كتاب بالاسم ده" hint="جرّب كلمة تانية أو اختار «كل المواد» من الفلاتر فوق." />
           ) : (
             <div className="store-grid">
               {books.map((b) => {
@@ -96,7 +96,7 @@ export default async function StudentBooksPage({ searchParams }: {
                           : <span className="store-thumb store-thumb-none"><BookOpen size={18} /></span>}
                         <div className="stack gap-2" style={{ minWidth: 0 }}>
                           <h3 className="store-title">{b.title}</h3>
-                          <span className="small muted book-meta">{b.teacher_name ?? "مدرس"} · {b.subject ?? b.course_title}</span>
+                          <span className="small muted book-meta">{[b.teacher_name ?? "مدرس", b.subject ?? b.course_title].filter(Boolean).join(" · ")}</span>
                         </div>
                         {soldOut ? <span className="badge">النسخ خلصت</span> : null}
                       </div>
@@ -110,25 +110,16 @@ export default async function StudentBooksPage({ searchParams }: {
                           <span className={`badge ${order.status === "delivered" ? "badge-success" : order.status === "canceled" ? "" : "badge-warn"}`}>
                             {BOOK_ORDER_STATUS[order.status] ?? order.status}
                           </span>
-                          <span className="xs muted">{order.kind === "buy" ? "شريت" : "طلبت"} في {fmtDate(order.created_at)}</span>
+                          <span className="xs muted">{order.status === "delivered" ? "استلمت في" : order.status === "canceled" ? "اتلغى في" : "طلبك من"} {fmtDate(order.created_at)}</span>
                         </div>
                       ) : soldOut ? (
                         <span className="xs muted">مش متاح للطلب دلوقتي.</span>
                       ) : (
-                        <div className="row gap-8 wrap">
-                          {b.price_cents ? (
-                            <form action={placeOrderAction}>
-                              <input type="hidden" name="bookId" value={b.id} />
-                              <input type="hidden" name="kind" value="buy" />
-                              <SubmitButton className="btn btn-primary btn-sm">اشتري الكتاب</SubmitButton>
-                            </form>
-                          ) : null}
-                          <form action={placeOrderAction}>
-                            <input type="hidden" name="bookId" value={b.id} />
-                            <input type="hidden" name="kind" value="request" />
-                            <SubmitButton className={`btn btn-sm ${b.price_cents ? "btn-outline" : "btn-primary"}`}>اطلب الكتاب</SubmitButton>
-                          </form>
-                        </div>
+                        <form action={placeOrderAction}>
+                          <input type="hidden" name="bookId" value={b.id} />
+                          <input type="hidden" name="kind" value={b.price_cents ? "buy" : "request"} />
+                          <SubmitButton className="btn btn-primary btn-sm">{b.price_cents ? "اشتري الكتاب" : "اطلب الكتاب"}</SubmitButton>
+                        </form>
                       )}
                     </div>
                   </section>

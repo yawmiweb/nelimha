@@ -61,7 +61,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
   const rest = section && pathname.startsWith(section.href + "/") ? pathname.slice(section.href.length + 1).split("/") : [];
   const deepLabel = rest.length ? SEG_LABEL[rest[0]] : null;
   // عنوان الصفحة في المسار، بيسبق اسم القسم لما الاتنين ما يتطابقوش
-  const PAGE_LABEL: Record<string, string> = { "/app/teacher/students": "طلابي" };
+  const PAGE_LABEL: Record<string, string> = { "/app/teacher/students": "طلابي", "/app/student/orders": "طلباتي", "/app/student/books": "متجر الكتب", "/app/teacher/books/new": "إضافة كتاب" };
   const here = PAGE_LABEL[pathname] ?? deepLabel ?? section?.label ?? "الرئيسية";
 
   function submitSearch(e: React.FormEvent) {

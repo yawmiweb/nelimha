@@ -55,10 +55,11 @@ export function booksForStudent(studentUserId: string): Book[] {
 export function storeBooksForStudent(studentUserId: string): Book[] {
   try {
     return all<Book>(
-      `SELECT b.*, c.title AS course_title, u.full_name AS teacher_name, s.name_ar AS subject
+      `SELECT b.*, c.title AS course_title, u.full_name AS teacher_name, s.name_ar AS subject,
+              (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = b.course_id
+                 AND e.student_user_id = ? AND e.status = 'active') AS enrolled
          FROM books b
-         JOIN courses c ON c.id = b.course_id
-         JOIN enrollments e ON e.course_id = c.id AND e.student_user_id = ? AND e.status = 'active'
+         LEFT JOIN courses c ON c.id = b.course_id
          LEFT JOIN users u ON u.id = b.owner_user_id
          LEFT JOIN subjects s ON s.id = c.subject_id
         WHERE b.is_active = 1
@@ -127,4 +128,17 @@ export function setOrderStatus(ownerUserId: string, orderId: string, status: str
   const row = get<any>(`SELECT o.id FROM book_orders o JOIN books b ON b.id = o.book_id WHERE o.id = ? AND b.owner_user_id = ?`, orderId, ownerUserId);
   if (!row) return 0;
   return run(`UPDATE book_orders SET status = ?, updated_at = ? WHERE id = ?`, status, nowIso(), orderId).changes;
+}
+
+/** طلبات الطالب على الكتب: الكتاب ومدرسه والسعر والحالة والتاريخ، الأحدث الأول. */
+export function ordersForStudent(studentUserId: string) {
+  try {
+    return all<any>(
+      `SELECT o.*, b.title, b.price_cents AS book_price_cents, b.cover_asset_id, u.full_name AS teacher_name
+         FROM book_orders o
+         JOIN books b ON b.id = o.book_id
+         LEFT JOIN users u ON u.id = b.owner_user_id
+        WHERE o.student_user_id = ? ORDER BY o.created_at DESC LIMIT 200`, studentUserId
+    );
+  } catch { return []; }
 }
