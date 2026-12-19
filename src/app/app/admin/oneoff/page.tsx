@@ -256,7 +256,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
           <div className="row between"><span className="small muted">عليها storage_key (مرفوعة على B2)</span><strong>{ar(assetsKeyed)}</strong></div>
           <div className="row between"><span className="small muted">من غير storage_key</span><strong>{ar(legacy.length)}</strong></div>
           {legacy.length ? (
-            <div className="table-wrap" style={{ maxHeight: "62vh", overflowY: "auto" }}><table className="table">
+            <div className="scroll-box"><div className="table-wrap"><table className="table">
               <thead><tr><th>الأصل</th><th>النوع</th><th>الاسم</th><th>الحجم</th><th>صاحبه</th><th>مستخدم في</th><th>تاريخ</th></tr></thead>
               <tbody>
                 {legacy.map((a) => (
@@ -271,7 +271,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
                   </tr>
                 ))}
               </tbody>
-            </table></div>
+            </table></div></div>
           ) : <p className="small muted">كل الأصول ليها نسخة في التخزين الدائم.</p>}
         </div>
       </SectionCard>

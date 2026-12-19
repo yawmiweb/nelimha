@@ -4248,3 +4248,13 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
 
 /* مساحة لمس أوسع لزرار «عرض المزيد» من غير ما الشكل يتغيّر */
 .lec-desc-more { padding-block: 7px; margin-block: -7px; }
+
+/* قايمة تشخيص طويلة: صندوق بيسحب لوحده وباين إنه صندوق */
+.scroll-box {
+  max-height: 62vh;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+  padding: 6px;
+}
