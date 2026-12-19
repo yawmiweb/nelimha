@@ -141,7 +141,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
               const Icon = ICON_SET[it.icon] ?? LayoutDashboard;
               const active = pathname === it.href || (it.href !== homeHref && pathname.startsWith(it.href + "/"));
               return (
-                <Link key={it.href} href={it.href} className={`rail-item ${active ? "active" : ""}`} onClick={() => setOpen(false)}>
+                <Link key={it.href} href={it.href} className={`rail-item ${active ? "active" : ""}`} title={it.label} aria-label={it.label} onClick={() => setOpen(false)}>
                   <Icon size={17} />
                   <span>{it.label}</span>
                   {it.count ? <span className="count">{ar(it.count)}</span> : null}

@@ -1,7 +1,7 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { requireUser } from "@/lib/access";
-import { adminAllowedPaths } from "@/lib/team";
+import { adminAllowedPaths, adminHomeFor } from "@/lib/team";
 import { pathAllowed } from "@/lib/specialties";
 
 /**
@@ -15,7 +15,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const allowed = adminAllowedPaths(user);
   if (allowed) {
     const pathname = (await headers()).get("x-pathname") ?? "";
-    if (pathname && !pathAllowed(pathname, allowed)) notFound();
+    if (pathname && !pathAllowed(pathname, allowed)) {
+      // لوحة الإدارة نفسها مش صفحة للحساب الإداري الفرعي: بنوديه لتخصصه بدل 404.
+      if ((pathname.split("?")[0].replace(/\/+$/, "") || "/") === "/app/admin") redirect(adminHomeFor(user));
+      notFound();
+    }
   }
   return <>{children}</>;
 }
