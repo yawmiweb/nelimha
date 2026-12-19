@@ -231,6 +231,14 @@ export function count(n: number, forms: CountForms) {
     : forms.many;
   return `${ar(n)} ${form}`;
 }
+/**
+ * «1 من 6» كوحدة واحدة معزولة (RLI…PDI): الأرقام والكلمة بيتقفلوا في مقطع واحد
+ * فما بيتقلبوش لما يتحطوا جنب نص عربي في سطر RTL.
+ */
+export function ofPair(first: string | number, second: string | number, sep = "من") {
+  return `\u2067${first} ${sep} ${second}\u2069`;
+}
+
 export function countN(n: number, noun: keyof typeof COUNTED) {
   return count(n, COUNTED[noun]);
 }

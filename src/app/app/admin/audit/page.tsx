@@ -18,6 +18,12 @@ const PREFIXES: Record<string, string> = {
 };
 const KINDS: Record<string, string> = {
   user: "حساب", course: "كورس", order: "طلب", ticket: "تذكرة", attempt: "محاولة", payment: "دفعة",
+  center_codes: "كود سنتر", center_code_uses: "استخدام كود سنتر", teacher_story: "ستوري",
+  admin_team_members: "حساب إداري", teacher_team_members: "عضو فريق", assessment: "تقييم",
+  content_item: "عنصر محتوى", lecture: "محاضرة", unit: "وحدة", plan: "خطة", storage_plan: "باقة مساحة",
+  message_group: "مجموعة رسايل", wa_campaign: "حملة واتساب", notification: "إشعار", settings: "إعدادات",
+  password_reset: "استعادة كلمة مرور", enrollment: "اشتراك", subscription: "اشتراك", payout: "تحويل",
+  wallet: "محفظة", asset: "ملف", book: "كتاب", category: "تصنيف", specialty: "تخصص", system: "النظام",
 };
 const ROLE_NAMES: Record<string, string> = {
   admin: "إدارة", support: "دعم", teacher: "مدرس", student: "طالب", parent: "ولي أمر", academy: "فريلانسر", freelancer: "فريلانسر", teacher_team: "فريق مدرس",

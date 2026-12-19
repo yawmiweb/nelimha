@@ -8,9 +8,10 @@ import { getAssessment, getVersion, parseSettings, questionsOf } from "@/lib/ass
 import { all } from "@/lib/db";
 import { startAttemptAction } from "../../actions";
 import { fmtDateTime, label, pct, countN } from "@/lib/format";
-import { ar, degreeText } from "@/lib/format";
+import { ar, degreeText, ofPair } from "@/lib/format";
 import { whenLabel } from "@/lib/when";
 import { attemptGate } from "@/lib/attempt-gate";
+import { PhotoTrial } from "./PhotoTrial";
 
 export default async function AssessmentIntro({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
   const { id } = await params;
@@ -36,14 +37,15 @@ export default async function AssessmentIntro({ params, searchParams }: { params
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       {assessment.status !== "published" ? <div style={{ marginBottom: 14 }}><Alert tone="warn">هذا التقييم غير منشور حاليًا.</Alert></div> : null}
 
-      <div className={attempts.length > 0 ? "grid-2" : "stack gap-16"}>
+      <div className="grid-2" style={{ alignItems: "start" }}>
+        <div className="stack gap-16">
         <div className="card card-pad stack gap-12">
           <p className="muted small">{assessment.description}</p>
           <div className="grid-kpi">
             {([
               ["عدد الأسئلة", ar(questions.length), "عدد أسئلة التقييم في النسخة المنشورة."],
               ["الدرجة الكاملة", ar(questions.reduce((n, q) => n + q.points, 0)), "مجموع درجات كل الأسئلة."],
-              ["المحاولات", `${ar(attempts.length)} من ${ar(settings.attempts_allowed)}`, "المحاولات اللي استخدمتها من المسموح."],
+              ["المحاولات", ofPair(ar(attempts.length), ar(settings.attempts_allowed)), "المحاولات اللي استخدمتها من المسموح."],
               ["النجاح", pct(settings.pass_percent), "النسبة اللي لازم توصلها عشان التقييم يتحسب ناجح."],
               ["الوقت", settings.time_limit_min ? countN(settings.time_limit_min, "minute") : "بدون حد", "المدة المتاحة للحل من لحظة البدء."],
               ["ظهور النتيجة", settings.show_score === "immediate" ? "فورًا" : settings.show_score === "scheduled" && settings.result_at ? whenLabel(settings.result_at) : "بعد التصحيح", "إمتى هتقدر تشوف درجتك."],
@@ -53,17 +55,6 @@ export default async function AssessmentIntro({ params, searchParams }: { params
                 <div className="strong">{value}</div>
               </div>
             ))}
-          </div>
-          <div className="stack gap-6 small muted">
-            <span className="row gap-6"><Clock size={14} /> {settings.time_limit_min ? countN(settings.time_limit_min, "minute") : "بدون حد زمني"}</span>
-            <span className="row gap-6"><ClipboardList size={14} /> {settings.show_score === "immediate"
-              ? "الدرجة تظهر فور التسليم"
-              : settings.show_score === "scheduled" && settings.result_at
-                ? `النتيجة هتظهر ${fmtDateTime(settings.result_at)}`
-                : "الدرجة تظهر بعد التصحيح"}</span>
-            <span className="row gap-6"><Trophy size={14} /> {settings.show_answers ? "الإجابات الصحيحة تظهر في التحليل" : "التحليل هيتاح بعد التصحيح"}</span>
-            {settings.opens_at ? <span>يفتح: {whenLabel(settings.opens_at)}</span> : null}
-            {settings.closes_at ? <span>يغلق: {whenLabel(settings.closes_at)}</span> : null}
           </div>
           <div className="row gap-8 wrap" style={{ marginTop: 6 }}>
             {inProgress ? (
@@ -109,6 +100,36 @@ export default async function AssessmentIntro({ params, searchParams }: { params
             ))}
           </div>
         </div>
+        </div>
+
+        <div className="stack gap-16">
+          <section className="card">
+            <div className="card-head"><h3>قواعد الامتحان</h3></div>
+            <div className="card-body stack gap-8">
+              {([
+                `الامتحان ${countN(questions.length, "question")}، والدرجة الكاملة ${ar(questions.reduce((n, q) => n + q.points, 0))}.`,
+                settings.time_limit_min
+                  ? `الوقت ${countN(settings.time_limit_min, "minute")} بتبدأ من أول ما تدوس «ابدأ الآن»، ولو الوقت خلص بيتسلّم اللي كتبته لوحده.`
+                  : "مفيش حد زمني — خد وقتك، والتسليم بإيدك.",
+                `المسموح ${countN(settings.attempts_allowed, "attempt")}، واستخدمت ${ofPair(ar(attempts.length), ar(settings.attempts_allowed))}.`,
+                settings.show_score === "immediate"
+                  ? "درجتك بتظهر فور التسليم."
+                  : settings.show_score === "scheduled" && settings.result_at
+                    ? `النتيجة بتظهر ${whenLabel(settings.result_at)}.`
+                    : "الدرجة بتظهر بعد التصحيح.",
+                "إجاباتك بتتحفظ تلقائيًا وانت بتحل، فلو النت قطع مش هتضيع.",
+                "التسليم نهائي: بعد ما تسلّم مش هتقدر تعدّل إجاباتك في المحاولة دي.",
+              ]).map((rule, i) => (
+                <div key={i} className="row gap-8" style={{ alignItems: "flex-start" }}>
+                  <span className="badge" style={{ flex: "0 0 auto" }}>{ar(i + 1)}</span>
+                  <span className="small">{rule}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+          <PhotoTrial />
+        </div>
+
       </div>
     </div>
   );

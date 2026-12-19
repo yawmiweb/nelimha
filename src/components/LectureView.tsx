@@ -9,6 +9,7 @@ import { PdfViewer } from "@/components/PdfViewer";
 import { NodeRows } from "@/components/NodeRows";
 import { Protected } from "@/components/Protect";
 import type { LNode } from "@/lib/nodes";
+import { ofPair } from "@/lib/format";
 
 export type NavItem = { id: string; title: string; href: string };
 
@@ -145,8 +146,8 @@ export function LectureView(props: LectureViewProps) {
               <h2>المحتوى</h2>
             </div>
             <div className="lec-map-progress">
-              <span className="lec-map-count">{ar(doneCount)} من {ar(totalCount)}</span>
               <span className="lec-map-label">خلصت</span>
+              <span className="lec-map-count">{ofPair(ar(doneCount), ar(totalCount))}</span>
               <span className="lec-meter" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
             </div>
           </div>
