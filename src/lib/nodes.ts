@@ -296,6 +296,8 @@ export function lectureLockReason(lectureId: string, studentId?: string | null):
   if (!lastPrev || lastPrev.done) return null;
   // السبب بيذكر المحاضرة اللي قبلها، مش عنصر جواها
   const prevTitle = String(get<any>(`SELECT title FROM lectures WHERE id = ?`, order[myIdx - 1])?.title ?? "").replace(/\s+/g, " ").trim();
+  // جملة واحدة قصيرة: سبب القفل بس، من غير شرح.
   const what = lastPrev.type === "exam" ? "امتحان" : lastPrev.type === "homework" ? "واجب" : "آخر عنصر";
-  return `حل ${what} «${prevTitle}» الأول عشان تفتح`;
+  const short = prevTitle.length > 42 ? `${prevTitle.slice(0, 42)}…` : prevTitle;
+  return `لسه ما خلّصتش ${what} «${short}»`;
 }

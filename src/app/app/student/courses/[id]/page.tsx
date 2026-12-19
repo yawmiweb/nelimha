@@ -193,7 +193,7 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
                         {lecLock ? <span className="lec-lock-line"><Lock size={12} /> {lecLock}</span> : null}
                         {l.summary && !lecLock ? <LectureDesc text={l.summary} /> : null}
                       </span>
-                      {lecLock ? <span className="lec-lock" title={lecLock}><Lock size={13} /> مقفولة</span> : null}
+                      {lecLock ? <span className="lec-lock" title={lecLock} aria-label="مقفولة"><Lock size={13} /></span> : null}
                       {l.id === nextLectureId && !lecLock ? <span className="nrow-next lec-next">كمّل من هنا</span> : null}
                       <ChevronDown size={16} className="lec-acc-chev" />
                     </summary>
