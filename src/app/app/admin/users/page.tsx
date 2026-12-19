@@ -111,7 +111,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
         ))}
       </div>
 
-      <form className="card card-pad row gap-8">
+      <form className="card card-pad row gap-8 search-card">
         <input type="hidden" name="tab" value={tab} />
         <input className="input" name="q" defaultValue={q ?? ""} placeholder="بحث بالاسم أو الهاتف أو كود الحساب" />
         <SubmitButton className="btn btn-outline btn-sm">بحث</SubmitButton>

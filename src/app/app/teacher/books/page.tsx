@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
 import { Alert, Empty, PageHead, Price } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireTeacherArea } from "@/lib/access";
@@ -94,7 +93,7 @@ export default async function TeacherBooksPage({ searchParams }: {
               {/* الغلاف بنفس نسبة غلاف الكورس (16:9) وفي أول الكارت */}
               {b.cover_asset_id
                 ? <img src={`/api/files/${b.cover_asset_id}`} alt="" className="cover" />
-                : <span className="cover cover-fallback book-cover-none"><BookOpen size={26} /></span>}
+                : null}
               <div className="book-row-body">
               <div className="book-top">
                 <div className="book-title-wrap">

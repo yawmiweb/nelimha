@@ -4174,3 +4174,30 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
   .chat-row-end { flex: 1 1 100%; justify-content: flex-start; margin-top: 4px; }
   .chat-row-top { flex-wrap: wrap; }
 }
+
+/* صف البحث على الموبايل: الخانة بعرض الصف والزرار تحتها بعرض الصف */
+@media (max-width: 640px) {
+  .search-card { flex-direction: column; align-items: stretch; }
+  .search-card .field { min-width: 0; }
+  .search-card .btn { width: 100%; }
+  .audit-search { flex-wrap: wrap; }
+  .audit-search .input { width: 100%; }
+  .audit-search .btn { width: 100%; }
+}
+
+/* بلاطات أكواد السنتر على الموبايل: صف مضغوط بدل كارت طويل بنصه فاضي */
+@media (max-width: 640px) {
+  .kpi-compact > .kpi {
+    flex: 1 1 100%;
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label value" "hint value";
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 1px;
+  }
+  .kpi-compact > .kpi > .kpi-label { grid-area: label; }
+  .kpi-compact > .kpi > .kpi-value { grid-area: value; font-size: 1.3rem; }
+  .kpi-compact > .kpi > .xs { grid-area: hint; }
+}

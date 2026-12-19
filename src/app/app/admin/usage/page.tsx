@@ -46,7 +46,7 @@ export default async function AdminUsage({ searchParams }: { searchParams: Promi
       <PageHead title="إحصائيات الاستهلاك" sub="كل بند بيتحسب على المدرس: المستهلك، الحد الأقصى، المتاح، وآخر 30 يوم" />
 
       <form className="card card-pad" style={{ marginBottom: 14 }}>
-        <div className="row gap-8 wrap" style={{ alignItems: "flex-end" }}>
+        <div className="row gap-8 wrap search-card" style={{ alignItems: "flex-end" }}>
           <label className="field" style={{ flex: 1, minWidth: 220 }}><span className="label">ابحث بالاسم أو رقم الموبايل أو الكود</span>
             <input className="input" name="q" defaultValue={q} placeholder="اسم المدرس أو رقم الموبايل أو كود الحساب" />
           </label>
