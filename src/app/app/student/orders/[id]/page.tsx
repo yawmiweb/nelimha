@@ -5,7 +5,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { BOOK_ORDER_MODE, BOOK_ORDER_MODE_HINT, BOOK_ORDER_STATUS, orderDetail, orderEvents } from "@/lib/books";
 import { fmtDate, fmtDateTime } from "@/lib/format";
-import { orderMoney } from "@/lib/book-money";
+import { carrierEnabled, orderMoney } from "@/lib/book-money";
 import { cancelOrderAction, saveModeAction } from "./actions";
 
 /**
@@ -25,6 +25,7 @@ export default async function StudentOrderPage({ params, searchParams }: {
   const mode = String(o.mode ?? "centre");
   const open = !["ready", "delivered", "canceled"].includes(String(o.status));
   const money = orderMoney(o);
+  const carrierOpen = carrierEnabled();
 
   return (
     <div className="stack gap-16">
@@ -63,15 +64,18 @@ export default async function StudentOrderPage({ params, searchParams }: {
             {open ? (
               <form action={saveModeAction} className="stack gap-10">
                 <input type="hidden" name="orderId" value={id} />
-                {(["centre", "local", "carrier"] as const).map((m) => (
-                  <label key={m} className="row gap-8" style={{ alignItems: "flex-start" }}>
-                    <input type="radio" name="mode" value={m} defaultChecked={mode === m} />
-                    <span className="stack" style={{ gap: 2 }}>
-                      <span className="small strong">{BOOK_ORDER_MODE[m]}</span>
-                      <span className="xs muted">{BOOK_ORDER_MODE_HINT[m]}</span>
-                    </span>
-                  </label>
-                ))}
+                {(["centre", "local", "carrier"] as const).map((m) => {
+                  const off = m === "carrier" && !carrierOpen;
+                  return (
+                    <label key={m} className="row gap-8" style={{ alignItems: "flex-start", opacity: off ? 0.6 : 1 }}>
+                      <input type="radio" name="mode" value={m} defaultChecked={mode === m} disabled={off} />
+                      <span className="stack" style={{ gap: 2 }}>
+                        <span className="small strong">{BOOK_ORDER_MODE[m]}{off ? <span className="badge" style={{ marginInlineStart: 8 }}>مقفول دلوقتي</span> : null}</span>
+                        <span className="xs muted">{off ? "هيتفتح لما سعر التوصيل يتحدد." : BOOK_ORDER_MODE_HINT[m]}</span>
+                      </span>
+                    </label>
+                  );
+                })}
                 <div className="form-grid-1">
                   <label className="field">
                     <span className="label">المحافظة</span>
@@ -87,7 +91,7 @@ export default async function StudentOrderPage({ params, searchParams }: {
                   </label>
                 </div>
                 <SubmitButton className="btn btn-primary btn-sm">احفظ طريقة الاستلام</SubmitButton>
-                <span className="xs muted">العنوان والمحافظة بيتقروا بس لو اخترت توصيل.</span>
+                <span className="xs muted">العنوان والمحافظة بنستخدمهم في التوصيل بس. لو بتستلم من السنتر مش هتحتاجهم.</span>
               </form>
             ) : (
               <div className="stack gap-6">

@@ -1,3 +1,4 @@
+import { get } from "@/lib/db";
 /**
  * حساب فلوس الطلب في مكان واحد. أي رقم بيتغيّر في الإعدادات بيتحرك من هنا،
  * ومفيش سعر مكتوب في صفحتين. سعر التوصيل بيتقرا من الطلب، ولو فاضي يبقى
@@ -20,4 +21,36 @@ export function orderMoney(o: { price_cents?: number | null; delivery_cents?: nu
   const deliveryKnown = deliveryCents != null;
   const totalCents = bookCents == null || !deliveryKnown ? null : bookCents + (deliveryCents as number);
   return { bookCents, deliveryCents, totalCents, deliveryKnown, deliveryFree, totalKnown: totalCents != null };
+}
+
+/**
+ * أسعار التوصيل لكل محافظة بتيجي من الإعدادات (JSON: { "القاهرة": 12000, ... }).
+ * طول ما الإعدادات فاضية، مفيش سعر: الصفحات بتقول «مش متحدد» وشركة الشحن بتفضل مقفولة.
+ */
+export function deliveryPrices(): Record<string, number> {
+  try {
+    const row = get<any>(`SELECT value FROM app_settings WHERE key = 'book_delivery_prices'`);
+    if (!row?.value) return {};
+    const parsed = JSON.parse(String(row.value));
+    if (!parsed || typeof parsed !== "object") return {};
+    const out: Record<string, number> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      const n = Number(v);
+      if (Number.isFinite(n) && n >= 0) out[String(k)] = Math.round(n);
+    }
+    return out;
+  } catch { return {}; }
+}
+
+/** سعر التوصيل لمحافظة، أو null لو المحافظة مش في الجدول (مفيش رقم من عندنا). */
+export function deliveryCentsFor(gov?: string | null): number | null {
+  const key = String(gov ?? "").trim();
+  if (!key) return null;
+  const prices = deliveryPrices();
+  return Object.prototype.hasOwnProperty.call(prices, key) ? prices[key] : null;
+}
+
+/** شركة الشحن مش بتتفتح غير لما يكون فيه سعر توصيل معتمد. */
+export function carrierEnabled(): boolean {
+  return Object.keys(deliveryPrices()).length > 0;
 }

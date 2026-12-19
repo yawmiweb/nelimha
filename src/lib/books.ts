@@ -1,4 +1,5 @@
 import { all, get, id, nowIso, run } from "./db";
+import { carrierEnabled, deliveryCentsFor } from "@/lib/book-money";
 
 /**
  * الكتب: المدرس بيعرض كتاب أو ملزمة (بكورس أو من غير كورس)، والطالب بيطلبه
@@ -32,7 +33,7 @@ export const BOOK_ORDER_MODE: Record<string, string> = {
 };
 
 export const BOOK_ORDER_MODE_HINT: Record<string, string> = {
-  centre: "بتروح السنتر وتستلم بكود بيوصلك على الصفحة دي.",
+  centre: "الكتاب بيروح السنتر، وبيوصلك كود على الصفحة دي تستلم بيه.",
   local: "المدرس بيوصّل بنفسه، وبتدفع له وقت الاستلام.",
   carrier: "شركة الشحن بتستلم من المدرس وتوصّل لك، وسعر التوصيل لسه مش متحدد.",
 };
@@ -176,9 +177,11 @@ export function setOrderMode(orderId: string, studentUserId: string, input: { mo
   if (!row) return 0;
   if (["ready", "delivered", "canceled"].includes(String(row.status))) return 0;
   const mode = ["centre", "local", "carrier"].includes(input.mode) ? input.mode : "centre";
-  const changed = run(`UPDATE book_orders SET mode = ?, gov = ?, address = ?, phone = ?, updated_at = ? WHERE id = ?`,
+  if (mode === "carrier" && !carrierEnabled()) return 0;
+  const delivery = mode === "centre" ? 0 : deliveryCentsFor(input.gov);
+  const changed = run(`UPDATE book_orders SET mode = ?, gov = ?, address = ?, phone = ?, delivery_cents = ?, updated_at = ? WHERE id = ?`,
     mode, mode === "centre" ? null : input.gov ?? null, mode === "centre" ? null : input.address ?? null,
-    mode === "centre" ? null : input.phone ?? null, nowIso(), orderId).changes;
+    mode === "centre" ? null : input.phone ?? null, delivery, nowIso(), orderId).changes;
   return changed;
 }
 

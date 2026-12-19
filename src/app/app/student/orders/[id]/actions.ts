@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireRoles } from "@/lib/access";
 import { cancelOrderByStudent, setOrderMode } from "@/lib/books";
 import { audit } from "@/lib/system";
+import { carrierEnabled } from "@/lib/book-money";
 
 function back(id: string, msg: string) {
   return `/app/student/orders/${id}?${msg}`;
@@ -18,6 +19,7 @@ export async function saveModeAction(formData: FormData) {
   const phone = String(formData.get("phone") ?? "").trim() || null;
   if (mode !== "centre" && (!address || address.length < 8)) redirect(back(orderId, "error=" + encodeURIComponent("اكتب العنوان بالتفصيل عشان المدرس يوصّل.")));
   if (mode !== "centre" && !gov) redirect(back(orderId, "error=" + encodeURIComponent("اختار المحافظة.")));
+  if (mode === "carrier" && !carrierEnabled()) redirect(back(orderId, "error=" + encodeURIComponent("شركة الشحن هتتفتح لما سعر التوصيل يتحدد.")));
   const changed = setOrderMode(orderId, user.id, { mode, gov, address, phone });
   if (!changed) redirect(back(orderId, "error=" + encodeURIComponent("مش متاح تغيير طريقة الاستلام بعد ما الطلب يبقى جاهز.")));
   audit((user as any).actorId ?? user.id, "books.mode", "book_orders", orderId, { mode });
