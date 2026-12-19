@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdminArea } from "@/lib/access";
 import { get, id, nowIso, run } from "@/lib/db";
 import { PAY_DETAIL_KEYS, approveStorage, setPaymentMode, setSettingNumber, setSettingText } from "@/lib/storage";
+import { listPlanRequests } from "@/lib/plans";
 import { trySaveUpload } from "@/lib/media";
 import { grantCredits } from "@/lib/credits";
 import { countN } from "@/lib/format";
@@ -119,6 +120,20 @@ export async function savePaymentModeAction(formData: FormData) {
   const mode = setPaymentMode(String(formData.get("mode") ?? "teacher"));
   audit(user.id, "payment_mode.save", "app_settings", mode, { mode });
   revalidatePath("/app/admin/subscriptions");
+  redirect("/app/admin/subscriptions?saved=1");
+}
+
+/** قرار على طلب خطة مدرس: موافقة تفعّل الخطة، رفض بيسجل السبب. */
+export async function decidePlanRequestAction(formData: FormData) {
+  const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
+  const requestId = String(formData.get("requestId") ?? "");
+  const decision = String(formData.get("decision") ?? "") === "approve" ? "approve" : "reject";
+  const note = String(formData.get("note") ?? "").trim();
+  const { decidePlanRequest } = await import("@/lib/plans");
+  const res = decidePlanRequest(requestId, user.id, decision, note || undefined);
+  audit(user.id, decision === "approve" ? "plan.approve" : "plan.reject", "plan_request", requestId, { ok: res.ok });
+  revalidatePath("/app/admin/subscriptions");
+  revalidatePath("/app/teacher/plan");
   redirect("/app/admin/subscriptions?saved=1");
 }
 

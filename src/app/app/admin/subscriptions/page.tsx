@@ -3,9 +3,10 @@ import { Alert, PageHead } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { requireAdminArea } from "@/lib/access";
+import { listPlanRequests } from "@/lib/plans";
 import { ar, fmtDate, poundsText } from "@/lib/format";
 import { COLOR_KEYS, COLOR_LABELS, FEATURE_KEYS, FEATURE_LABELS, ICON_KEYS, ICON_LABELS, PAYMENT_MODES, PAY_DETAIL_KEYS, payDetailsAll, unitsSummary, gbText, listStoragePlans, paymentMode, pendingStorageRequests, poolStats, providerLinks, teachersStorageOverview, unpaidTeacherCharges } from "@/lib/storage";
-import { applyBasePriceAction, checkProviderNowAction, setProviderFallbackAction, decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction, grantMessageCreditsAction, savePayDetailsAction } from "./actions";
+import { applyBasePriceAction, checkProviderNowAction, setProviderFallbackAction, decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction, grantMessageCreditsAction, savePayDetailsAction, decidePlanRequestAction } from "./actions";
 import { PROVIDER_LABELS, basePriceRows, lastCheck, priceText, providerFallback } from "@/lib/provider-price";
 import { creditsSummary } from "@/lib/credits";
 import { all } from "@/lib/db";
@@ -28,6 +29,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
   const links = providerLinks();
   const mode = paymentMode();
   const payRows = payDetailsAll();
+  const planReqs = listPlanRequests("open");
   const baseRows = basePriceRows();
   const chargeRows = unpaidTeacherCharges();
   // لو المدرس مش عنده اشتراك مفعّل، اسم الخطة بيجي من بند الاستحقاق نفسه («اشتراك تخزين، تخزين أساسي»).
@@ -126,6 +128,30 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
           <SubmitButton className="btn btn-primary btn-block">حفظ بيانات التحصيل</SubmitButton>
           <span className="xs muted">أي خانة تسيبها فاضية مش هتظهر للمدرس.</span>
         </form>
+      </div>
+
+      <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <div className="row between wrap gap-8">
+          <span className="strong">طلبات خطط المدرسين</span>
+          <span className="badge">{ar(planReqs.length)}</span>
+        </div>
+        {planReqs.length === 0 ? (
+          <p className="small muted" style={{ marginTop: 8 }}>مفيش طلبات خطط مفتوحة.</p>
+        ) : (
+          <div className="stack gap-8" style={{ marginTop: 10 }}>
+            {planReqs.map((r: any) => (
+              <form key={r.id} action={decidePlanRequestAction} className="stack gap-8 soft-panel" style={{ padding: "10px 12px" }}>
+                <input type="hidden" name="requestId" value={r.id} />
+                <span className="small"><span className="strong">{r.full_name ?? "مدرس"}</span> · {r.plan_name ?? "خطة"} · {r.phone ?? ""}</span>
+                <input className="input input-sm" name="note" placeholder="ملاحظة (اختياري)" />
+                <span className="duo" style={{ width: "100%" }}>
+                  <button className="btn btn-primary" type="submit" name="decision" value="approve">موافقة وتفعيل</button>
+                  <button className="btn btn-outline" type="submit" name="decision" value="reject">رفض</button>
+                </span>
+              </form>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>

@@ -135,6 +135,18 @@ export function openPlanRequest(teacherUserId: string, planId: string, note?: st
   return reqId;
 }
 
+/** قرار الإدارة على طلب خطة: موافقة بتفعّل الخطة، ورفض بيسجّل السبب. */
+export function decidePlanRequest(requestId: string, adminId: string, decision: "approve" | "reject", note?: string) {
+  const req = get<any>(`SELECT * FROM plan_requests WHERE id = ? AND status = 'open'`, requestId);
+  if (!req) return { ok: false as const, error: "الطلب مش موجود أو اتعالج" };
+  if (decision === "approve") {
+    grantPlan({ teacherUserId: req.teacher_user_id, planId: req.plan_id, grantedBy: adminId, note: note });
+  }
+  run(`UPDATE plan_requests SET status = ?, handled_by = ?, handled_at = ?, note = COALESCE(?, note) WHERE id = ?`,
+    decision === "approve" ? "approved" : "rejected", adminId, nowIso(), note ?? null, requestId);
+  return { ok: true as const };
+}
+
 export function listPlanRequests(status = "open") {
   return all<any>(
     `SELECT r.*, u.full_name, u.phone, p.name_ar AS plan_name
