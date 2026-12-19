@@ -9,6 +9,8 @@ import { respondParentLinkAction } from "./actions";
 import { get, all } from "@/lib/db";
 import { courseProgress, enrolledCourses, nextUp, pendingTasks, recentResults, studentStats } from "@/lib/student";
 import { agree, ar, fmtDateTime, label, money, pct, plainGrade, degreeText } from "@/lib/format";
+import { StoryStrip } from "@/components/StoryStrip";
+import { activeStoriesForStudent } from "@/lib/stories";
 
 export default async function StudentHome() {
   const user = await requireRoles(["student"], "/app/student");
@@ -22,6 +24,8 @@ export default async function StudentHome() {
   const tasks = pendingTasks(user.id).slice(0, 4);
   const results = recentResults(user.id, 3);
   const notifications = all<any>(`SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 3`, user.id);
+  // ستوري المدرسين النشط (24 ساعة) — بيتعرض فوق الرئيسية زي الستوري المعروف.
+  const stories = activeStoriesForStudent(user.id);
   // الاستكشاف: كورسات منشورة الطالب مش مشترك فيها — قسم منفصل تمامًا عن كورساته.
   const discover = all<any>(
     `SELECT c.*, tp.display_name AS teacher_display
@@ -67,6 +71,8 @@ export default async function StudentHome() {
         title={`أهلًا ${user.full_name.split(" ")[0]} 👋`}
         sub={`${profile?.grade_name ? `${profile.system_name} · ${plainGrade(profile.grade_name)}${profile.branch_name ? ` · ${profile.branch_name}` : ""}\n` : ""}جاهز لمذاكرة النهارده؟`}
       />
+
+      <StoryStrip stories={stories} />
 
       {parentRequests.length > 0 ? (
         <section className="card">
