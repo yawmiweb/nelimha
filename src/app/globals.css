@@ -3851,6 +3851,8 @@ h1, .hero-title, .big-title { font-family: var(--font-display); }
 /* السعر رقم لوحده: بيتوسّط هو كمان. الاستثناء الحقيقي هو الجداول بس */
 .card-body .price, .card-body .money { text-align: center; }
 .card-body .store-foot, .card-body .book-foot, .card-body .store-order { justify-content: center; }
+/* زرار واحد لوحده جوه كارت: بيتوسّط هو كمان */
+.store-card .card-body > form { display: flex; justify-content: center; }
 /* الغلاف البديل لما مفيش صورة: أيقونة كتاب على خلفية فاتحة، مفيش حروف ولا مربع منقّط */
 .cover-fallback.book-cover-none { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
 .book-row .cover-fallback.book-cover-none { border-radius: 0; border-width: 0 0 1px 0; }

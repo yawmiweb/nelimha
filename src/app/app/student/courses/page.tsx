@@ -36,7 +36,7 @@ export default async function MyCourses() {
                   {p.total > 0 ? <Progress value={p.percent} /> : null}
                 </div>
                 {c.expires_at ? <p className="xs muted">ينتهي في {fmtDate(c.expires_at)}</p> : <p className="xs muted">مفتوح من غير تاريخ انتهاء</p>}
-                <div className="row"><span className="ccard-cta">دخول الكورس</span></div>
+                <div className="row" style={{ justifyContent: "center" }}><span className="ccard-cta">دخول الكورس</span></div>
                 </div>
               </Link>
             );
