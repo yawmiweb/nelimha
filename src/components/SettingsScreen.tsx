@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Bell, IdCard, Image as ImageIcon, MessageCircle, Compass, Palette, ShieldCheck, MonitorSmartphone, LogOut } from "lucide-react";
 import { AvatarForm } from "@/components/AvatarForm";
-import { Alert, PageHead } from "@/components/ui";
+import { Alert, PageHead, SectionCard } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireUser } from "@/lib/access";
 import { all, get } from "@/lib/db";
@@ -103,16 +103,11 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
       <section className="set-sec">
         <h2 className="set-sec-title">حسابك</h2>
         <p className="set-sec-sub">صورتك وبياناتك الأساسية اللي بتظهر للمدرس والطلاب.</p>
-      <div className="card">
-        <div className="card-head"><h3>صورة البروفايل</h3><ImageIcon size={16} color="var(--accent)" /></div>
-        <div className="card-body">
+      <SectionCard title="صورة البروفايل" action={<ImageIcon size={16} color="var(--accent)" />} pad>
           <AvatarForm back="/app/settings" currentUrl={me?.avatar_asset_id ? `/api/files/${me.avatar_asset_id}` : null} />
-        </div>
-      </div>
+      </SectionCard>
 
-      <div className="card">
-        <div className="card-head"><h3>بياناتي</h3><IdCard size={16} color="var(--accent)" /></div>
-        <div className="card-body">
+      <SectionCard title="بياناتي" action={<IdCard size={16} color="var(--accent)" />} pad>
           <form action={saveProfileAction} className="stack gap-10">
             <label className="field">
               <span className="label">الاسم بالكامل</span>
@@ -151,8 +146,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
             <div><SubmitButton className="btn btn-primary btn-sm">حفظ البيانات</SubmitButton></div>
           </form>
           <p className="xs muted" style={{ marginTop: 10 }}>رقم الهاتف بيتغيّر من تذكرة دعم لأنه محتاج تحقق.</p>
-        </div>
-      </div>
+      </SectionCard>
 
       </section>
 
@@ -160,9 +154,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
         <h2 className="set-sec-title">الخصوصية والأمان</h2>
         <p className="set-sec-sub">مين يشوف إيه عنك، والأجهزة اللي داخلة على حسابك، وموافقتك على رسايل واتساب.</p>
       {isStudent ? (
-      <div className="card">
-        <div className="card-head"><h3>الخصوصية</h3><ShieldCheck size={16} color="var(--accent)" /></div>
-        <div className="card-body">
+      <SectionCard title="الخصوصية" action={<ShieldCheck size={16} color="var(--accent)" />} pad>
           <form action={savePrivacyAction} className="stack gap-8">
             <label className="pref-row"><span className="small">اسمي يظهر في لوحة الشرف</span><input className="switch" type="checkbox" name="pv_show_name" defaultChecked={pv("show_name")} /></label>
             <label className="pref-row"><span className="small">نقاطي تظهر للزمايل</span><input className="switch" type="checkbox" name="pv_show_points" defaultChecked={pv("show_points")} /></label>
@@ -170,13 +162,10 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
             <label className="pref-row"><span className="small">المدرس يقدر يتواصل معايا</span><input className="switch" type="checkbox" name="pv_teacher_contact" defaultChecked={pv("teacher_contact")} /></label>
             <div style={{ marginTop: 6 }}><SubmitButton className="btn btn-primary btn-sm">حفظ الخصوصية</SubmitButton></div>
           </form>
-        </div>
-      </div>
+      </SectionCard>
       ) : null}
 
-      <div className="card">
-        <div className="card-head"><h3>الأجهزة والجلسات</h3><MonitorSmartphone size={16} color="var(--accent)" /></div>
-        <div className="card-body stack gap-10">
+      <SectionCard title="الأجهزة والجلسات" action={<MonitorSmartphone size={16} color="var(--accent)" />} pad>
           {sessions.map((s2) => (
             <div key={s2.id} className="soft-panel row between gap-12" style={{ alignItems: "center", padding: "10px 12px" }}>
               <span className="stack gap-2">
@@ -190,13 +179,10 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
           <form action={endSessionAction}>
             <SubmitButton className="btn btn-outline btn-sm"><LogOut size={14} /> إنهاء الجلسة</SubmitButton>
           </form>
-        </div>
-      </div>
+      </SectionCard>
 
       {showWhatsApp ? (
-        <div className="card">
-          <div className="card-head"><h3>رسائل واتساب</h3><MessageCircle size={16} color="var(--accent)" /></div>
-          <div className="card-body stack gap-12">
+        <SectionCard title="رسائل واتساب" action={<MessageCircle size={16} color="var(--accent)" />} pad>
             <p className="small muted" style={{ margin: 0 }}>
               لو مدرسك بيبعت متابعة على واتساب، محتاج موافقتك الأول. لو قافل، الرسائل بتوصلك إشعار جوه التطبيق
               ومش بتتبعت على واتساب خالص.
@@ -212,8 +198,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
               </form>
             </div>
             <p className="xs muted" style={{ margin: 0 }}>الرقم اللي بيتبعت عليه: <span className="mono">{me?.phone ?? "—"}</span></p>
-          </div>
-        </div>
+        </SectionCard>
       ) : null}
 
       </section>
@@ -221,9 +206,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
       <section className="set-sec">
         <h2 className="set-sec-title">التفضيلات</h2>
         <p className="set-sec-sub">شكل المنصة، والإشعارات اللي توصلك، واختصارات دورك.</p>
-      <div className="card">
-        <div className="card-head"><h3>الوضع</h3><Palette size={16} color="var(--accent)" /></div>
-        <div className="card-body stack gap-8">
+      <SectionCard title="الوضع" action={<Palette size={16} color="var(--accent)" />} pad>
           <p className="small muted">الوضع بيفضل زي ما تختاره على كل أجهزتك. الافتراضي فاتح، وتقدر تخليه يتبع إعداد جهازك.</p>
           <form action={setThemeAction} className="stack gap-8">
             <label className="pref-row"><span className="small">فاتح</span><input type="radio" name="theme" value="light" defaultChecked={theme !== "dark" && theme !== "system"} /></label>
@@ -231,12 +214,9 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
             <label className="pref-row"><span className="small">يتبع النظام</span><input type="radio" name="theme" value="system" defaultChecked={theme === "system"} /></label>
             <div style={{ marginTop: 6 }}><SubmitButton className="btn btn-primary btn-sm">حفظ الوضع</SubmitButton></div>
           </form>
-        </div>
-      </div>
+      </SectionCard>
 
-      <div className="card">
-        <div className="card-head"><h3>الإشعارات داخل التطبيق</h3><Bell size={16} color="var(--accent)" /></div>
-        <div className="card-body">
+      <SectionCard title="الإشعارات داخل التطبيق" action={<Bell size={16} color="var(--accent)" />} pad>
           <form action={saveMyPrefsAction} className="stack gap-8">
             {TYPES.map(([key, label]) => {
               const pref = prefs.find((p) => p.type === key);
@@ -258,13 +238,10 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
             <div style={{ marginTop: 6 }}><SubmitButton className="btn btn-primary">حفظ التفضيلات</SubmitButton></div>
           </form>
           <p className="xs muted" style={{ marginTop: 10 }}>الإشعارات الحالية داخل التطبيق فقط. Push/SMS/Email تحتاج مزودًا خارجيًا ومفاتيحه.</p>
-        </div>
-      </div>
+      </SectionCard>
 
       {shortcuts.length ? (
-        <div className="card">
-          <div className="card-head"><h3>اختصارات دورك</h3><Compass size={16} color="var(--accent)" /></div>
-          <div className="card-body stack gap-8">
+        <SectionCard title="اختصارات دورك" action={<Compass size={16} color="var(--accent)" />} pad>
             {shortcuts.map((s) => (
               <Link key={s.href} href={s.href} className="soft-panel row between gap-8 hoverable">
                 <span>
@@ -274,8 +251,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
                 <span className="st-go" style={{ marginTop: 0 }}>افتح</span>
               </Link>
             ))}
-          </div>
-        </div>
+        </SectionCard>
       ) : null}
       </section>
 
