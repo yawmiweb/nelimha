@@ -15,8 +15,8 @@ const ROLE_AR: Record<string, string> = { student: "طالب", parent: "ولي �
 const TABS = [
   { key: "students", label: "الطلاب", roles: ["student"] },
   { key: "teachers", label: "المدرسين", roles: ["teacher"] },
-  { key: "team", label: "الفريق والإدارة", roles: ["admin", "support", "teacher_team", "freelancer"] },
-  { key: "parents", label: "أولياء الأمور", roles: ["parent"] },
+  { key: "admin", label: "الإدارة", roles: ["admin", "support", "teacher_team"] },
+  { key: "freelancer", label: "الفريلانسر", roles: ["freelancer"] },
 ] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
@@ -36,14 +36,13 @@ const SELECT: Record<TabKey, string> = {
     FROM users u
     LEFT JOIN user_roles r ON r.user_id = u.id
     LEFT JOIN teacher_profiles tp ON tp.user_id = u.id`,
-  team: `SELECT u.*, GROUP_CONCAT(DISTINCT r.role) AS roles,
+  admin: `SELECT u.*, GROUP_CONCAT(DISTINCT r.role) AS roles,
       (SELECT GROUP_CONCAT(tm.role_title, ' · ') FROM admin_team_members tm WHERE tm.user_id = u.id AND tm.status = 'active') AS admin_titles,
       (SELECT GROUP_CONCAT(DISTINCT tm2.admin_user_id) FROM admin_team_members tm2 WHERE tm2.user_id = u.id AND tm2.status = 'active') AS reports_to
     FROM users u
     LEFT JOIN user_roles r ON r.user_id = u.id`,
-  parents: `SELECT u.*, GROUP_CONCAT(DISTINCT r.role) AS roles,
-      (SELECT GROUP_CONCAT(cu.full_name, ' · ') FROM parent_student_links l JOIN users cu ON cu.id = l.student_user_id
-        WHERE l.parent_user_id = u.id) AS children
+  freelancer: `SELECT u.*, GROUP_CONCAT(DISTINCT r.role) AS roles,
+      (SELECT GROUP_CONCAT(fr.title, ' · ') FROM freelance_deals fd JOIN freelance_requests fr ON fr.id = fd.request_id WHERE fd.freelancer_user_id = u.id) AS deals
     FROM users u
     LEFT JOIN user_roles r ON r.user_id = u.id`,
 };
@@ -51,37 +50,18 @@ const SELECT: Record<TabKey, string> = {
 const WHERE_ROLE: Record<TabKey, string> = {
   students: `u.id IN (SELECT user_id FROM user_roles WHERE role = 'student')`,
   teachers: `u.id IN (SELECT user_id FROM user_roles WHERE role = 'teacher')`,
-  team: `u.id IN (SELECT user_id FROM user_roles WHERE role IN ('admin','support','teacher_team','freelancer'))`,
-  parents: `u.id IN (SELECT user_id FROM user_roles WHERE role = 'parent')`,
+  admin: `u.id IN (SELECT user_id FROM user_roles WHERE role IN ('admin','support','teacher_team'))`,
+  freelancer: `u.id IN (SELECT user_id FROM user_roles WHERE role = 'freelancer')`,
 };
 
-/** تعديل بيانات الحساب: الاسم والهاتف ورقم ولي الأمر. مفيش أدوار هنا خالص. */
-function NameCell({ user, tab }: { user: any; tab: string }) {
+/** تعديل بيانات الحساب: لينك بيفتح فورم بعرض الصفحة فوق الجدول، مش جوه خلية ضيقة. */
+function EditPill({ user, tab }: { user: any; tab: string }) {
   return (
-    <details className="rename">
-      <summary>
-        <span className="strong">{user.full_name}</span>
-        <span className="rename-hint">تعديل</span>
-      </summary>
-      <form action={renameUserAction} className="stack gap-6 rename-form">
-        <input type="hidden" name="userId" value={user.id} />
-        <input type="hidden" name="tab" value={tab} />
-        <input className="input" name="full_name" defaultValue={user.full_name ?? ""} aria-label="الاسم الرباعي" placeholder="الاسم رباعي" />
-        <input className="input" name="phone" defaultValue={user.phone ?? ""} aria-label="رقم الهاتف" placeholder="رقم الهاتف" dir="ltr" />
-        {tab === "students" ? (
-          <input className="input" name="guardian_phone" defaultValue={user.guardian_phone ?? ""} aria-label="رقم ولي الأمر" placeholder="رقم ولي الأمر" dir="ltr" />
-        ) : null}
-        <input className="input" name="password" type="password" autoComplete="new-password" aria-label="كلمة سر جديدة" placeholder="كلمة سر جديدة (اختياري)" dir="ltr" />
-        {user.status !== "active" ? (
-          <label className="row gap-6 xs"><input type="checkbox" name="activate" value="1" /> فعّل الحساب</label>
-        ) : null}
-        <SubmitButton className="btn btn-primary btn-sm">حفظ البيانات</SubmitButton>
-      </form>
-    </details>
+    <Link href={`/app/admin/users?tab=${tab}&edit=${user.id}`} className="rename-hint">تعديل</Link>
   );
 }
 
-export default async function AdminUsers({ searchParams }: { searchParams: Promise<{ saved?: string; q?: string; error?: string; tab?: string }> }) {
+export default async function AdminUsers({ searchParams }: { searchParams: Promise<{ saved?: string; q?: string; error?: string; tab?: string; edit?: string }> }) {
   const sp = await searchParams;
   const admin = await requireAdminArea("/app/admin/users", ["admin"]);
   const tab: TabKey = (TABS.find((t) => t.key === sp.tab)?.key ?? "students") as TabKey;
@@ -109,6 +89,8 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
   );
   const countFor = (roles: readonly string[]) => counts.filter((c) => roles.includes(c.role)).reduce((s, c) => s + Number(c.c), 0);
 
+  // الحساب المفتوح للتعديل: بنجيبه من نفس نطاق الصلاحية، مش أي id جاي في اللينك.
+  const editing = sp.edit ? users.find((u) => u.id === sp.edit) ?? null : null;
   const shortNames = tab === "students" ? users.filter((u) => String(u.full_name ?? "").trim().split(/\s+/).length < 4).length : 0;
   const tabHref = (k: TabKey) => `/app/admin/users?tab=${k}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
 
@@ -138,6 +120,33 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
         <Alert tone="info">{ar(shortNames)} حساب اسمه أقل من أربع كلمات. اضغط «تصحيح» جنب الاسم لتعديله.</Alert>
       ) : null}
 
+      {editing ? (
+        <section className="card card-pad stack gap-10">
+          <div className="row between wrap gap-8">
+            <h3 className="strong" style={{ margin: 0 }}>بيانات حساب {editing.full_name}</h3>
+            <Link href={`/app/admin/users?tab=${tab}`} className="btn btn-ghost btn-sm">إغلاق</Link>
+          </div>
+          <form action={renameUserAction} className="edit-grid">
+            <input type="hidden" name="userId" value={editing.id} />
+            <input type="hidden" name="tab" value={tab} />
+            <label className="field"><span className="label">الاسم الرباعي</span>
+              <input className="input" name="full_name" defaultValue={editing.full_name ?? ""} required /></label>
+            <label className="field"><span className="label">هاتف الطالب</span>
+              <input className="input" name="phone" defaultValue={editing.phone ?? ""} dir="ltr" /></label>
+            <label className="field"><span className="label">هاتف ولي الأمر</span>
+              <input className="input" name="guardian_phone" defaultValue={editing.guardian_phone ?? ""} dir="ltr" placeholder="لو الحساب طالب" /></label>
+            <label className="field"><span className="label">كلمة سر جديدة</span>
+              <input className="input" name="password" type="password" autoComplete="new-password" dir="ltr" placeholder="اتركها فاضية لو مش عايز تغيّرها" /></label>
+            <div className="row gap-10 edit-actions">
+              {editing.status !== "active" ? (
+                <label className="row gap-6 xs"><input type="checkbox" name="activate" value="1" /> فعّل الحساب</label>
+              ) : null}
+              <SubmitButton className="btn btn-primary btn-sm">حفظ البيانات</SubmitButton>
+            </div>
+          </form>
+        </section>
+      ) : null}
+
       <div className="table-wrap">
         <table className="table">
           {tab === "students" ? (
@@ -146,7 +155,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id}>
-                    <td><NameCell user={u} tab={tab} /></td>
+                    <td><span className="row gap-8"><span className="strong">{u.full_name}</span><EditPill user={u} tab={tab} /></span></td>
                     <td><AccountId id={idOf(u)} /></td>
                     <td className="mono small">{u.phone}</td>
                     <td className="small">{u.grade_name ? plainGrade(u.grade_name) : <span className="xs muted">مش محدد</span>}</td>
@@ -165,7 +174,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id}>
-                    <td><NameCell user={u} tab={tab} /></td>
+                    <td><span className="row gap-8"><span className="strong">{u.full_name}</span><EditPill user={u} tab={tab} /></span></td>
                     <td><AccountId id={idOf(u)} /></td>
                     <td className="mono small">{u.phone}</td>
                     <td className="small">{u.specialty || <span className="xs muted">مش محددة</span>}</td>
@@ -178,13 +187,13 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
             </>
           ) : null}
 
-          {tab === "team" ? (
+          {tab === "admin" ? (
             <>
               <thead><tr><th>الاسم</th><th>الكود</th><th>الهاتف</th><th>الدور</th><th>المسؤولية</th><th>الحالة</th><th>البيانات</th></tr></thead>
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id}>
-                    <td><NameCell user={u} tab={tab} /></td>
+                    <td><span className="row gap-8"><span className="strong">{u.full_name}</span><EditPill user={u} tab={tab} /></span></td>
                     <td><AccountId id={idOf(u)} /></td>
                     <td className="mono small">{u.phone}</td>
                     <td className="small">{(u.roles ?? "").split(",").filter(Boolean).map((r: string) => ROLE_AR[r] ?? r).join(" · ")}</td>
@@ -197,16 +206,16 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
             </>
           ) : null}
 
-          {tab === "parents" ? (
+          {tab === "freelancer" ? (
             <>
               <thead><tr><th>الاسم</th><th>الكود</th><th>الهاتف</th><th>الطالب المرتبط</th><th>الحالة</th><th>البيانات</th></tr></thead>
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id}>
-                    <td><NameCell user={u} tab={tab} /></td>
+                    <td><span className="row gap-8"><span className="strong">{u.full_name}</span><EditPill user={u} tab={tab} /></span></td>
                     <td><AccountId id={idOf(u)} /></td>
                     <td className="mono small">{u.phone}</td>
-                    <td className="small">{u.children || <span className="xs muted">مفيش طالب مرتبط</span>}</td>
+                    <td className="small">{u.deals || <span className="xs muted">مفيش اتفاقات</span>}</td>
                     <td><StatusBadge value={u.status} /></td>
                     <td className="xs muted">الاسم والهاتف</td>
                   </tr>

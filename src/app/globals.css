@@ -3954,3 +3954,9 @@ h1, .hero-title, .big-title { font-family: var(--font-display); }
 .crs-card .ccard-cta, .cover-card .ccard-cta { margin-top: 6px; }
 html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff, #8859ff) !important; color: #fff !important; }
 @media (max-width: 420px) { .ccard-cta { font-size: .68rem; padding: 5px 10px !important; } }
+
+/* فورم تعديل بيانات الحساب: سطر واحد على الديسكتوب، عمودين على الموبايل */
+.edit-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }
+.edit-actions { align-items: center; justify-content: flex-end; gap: 12px; }
+@media (max-width: 900px) { .edit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .edit-actions { grid-column: 1 / -1; justify-content: stretch; } }
+@media (max-width: 520px) { .edit-grid { grid-template-columns: minmax(0, 1fr); } }
