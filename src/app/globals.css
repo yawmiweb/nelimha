@@ -3856,8 +3856,9 @@ h1, .hero-title, .big-title { font-family: var(--font-display); }
 .card-body > form:not(:has(input:not([type="hidden"]), select, textarea)) { display: flex; justify-content: center; }
 .card-body > form:has(input:not([type="hidden"]), select, textarea) > .btn:only-of-type { width: 100%; }
 .card-body > .btn:only-child, .card-body > div > .btn:only-child { display: block; margin-inline: auto; width: fit-content; }
-.card-body .row > .btn:only-child { margin-inline: auto; }
-.card-body .row:has(> .btn:only-child), .card-body .row:has(> form:only-child) { justify-content: center; }
+:is(.card, .card-body) .row > .btn:only-child { margin-inline: auto; }
+:is(.card, .card-body) .row:has(> .btn:only-child), :is(.card, .card-body) .row:has(> form:only-child) { justify-content: center; }
+:is(.card, .card-body) .row:has(> .btn:only-child):has(> span, > div, > p) { justify-content: flex-start; }
 .card-body .store-foot, .card-body .book-foot, .card-body .store-order { justify-content: center; }
 /* زرار واحد لوحده جوه كارت: بيتوسّط هو كمان */
 .store-card .card-body > form { display: flex; justify-content: center; }

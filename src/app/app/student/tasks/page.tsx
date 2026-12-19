@@ -81,7 +81,7 @@ export default async function StudentTasks({ searchParams }: { searchParams: Pro
         <div className="stack gap-10 tasks-list">
           {shown.map((t) => (
             <section key={t.id} className="card card-pad">
-              <div className="row between gap-10 wrap">
+              <div className="stack gap-10">
                 <div style={{ minWidth: 220 }}>
                   <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
                     <span className="badge">{label(t.kind)}</span>
@@ -97,7 +97,7 @@ export default async function StudentTasks({ searchParams }: { searchParams: Pro
                     {t.settings?.time_limit_min ? <> · المدة {ar(t.settings.time_limit_min)} دقيقة</> : null}
                   </div>
                 </div>
-                <div className="row gap-10 wrap" style={{ alignItems: "center" }}>
+                <div className="row gap-10 wrap" style={{ alignItems: "center", justifyContent: "center" }}>
                   {t.attempt_status === "graded" ? (
                     <span className="strong" style={{ fontSize: "1.1rem", fontVariantNumeric: "tabular-nums" }}>
                       {ar(Math.round(t.score ?? 0))} من {ar(Math.round(t.max_score ?? 0))}
