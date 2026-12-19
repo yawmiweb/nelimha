@@ -4215,3 +4215,6 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
   .act-stack > .btn, .act-stack > form, .act-stack > form > .btn { width: 100%; }
   .act-stack > .btn { justify-content: center; }
 }
+
+/* غلاف بديل في متجر كتب الطالب: شريط قصير بدل مربع كبير فاضي */
+.store-card .cover-fallback.book-cover-none { aspect-ratio: auto; height: 108px; padding: 0; }
