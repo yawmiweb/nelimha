@@ -880,7 +880,7 @@ input.input[dir="ltr"] { text-align: left; }
   .rail-foot { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
   .app-frame { display: block; }
   .app-body { width: 100%; }
-  .page-wrap { padding: 14px 12px 22px; }
+  .page-wrap { padding: 14px 12px calc(88px + env(safe-area-inset-bottom)); }
   .appbar-inner { gap: 8px; }
   .appbar-search { min-width: 0; }
   .grid-kpi > * { flex: 1 1 46%; min-width: 0; }
