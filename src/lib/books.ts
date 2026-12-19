@@ -20,6 +20,9 @@ export interface Book {
 /** نص الحالة (وصف): بيظهر كشيب على الطلب. */
 /** حالات الطلب من المواصفات: الحالة نصها وصف، والزرار أمر. */
 export const BOOK_ORDER_STATUS: Record<string, string> = {
+  // حالات الحركة في سجل الطلب: نفس الأسماء اللي بتتكتب في book_order_events
+  requested: "طلب جديد",
+  confirmed: "مؤكد",
   pending_teacher: "مستني موافقة المدرس",
   accepted: "تم قبول الطلب",
   preparing: "جاري التجهيز",

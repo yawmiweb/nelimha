@@ -6,7 +6,7 @@ import { ProofUpload } from "@/components/ProofUpload";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { balanceOf, visibleMethods, walletHistory, myTopups } from "@/lib/wallet";
-import { ar, fmtDate, money } from "@/lib/format";
+import { ar, badgeClass, fmtDate, label, money } from "@/lib/format";
 import { History, Receipt, Wallet } from "lucide-react";
 import { topupRequestAction } from "./actions";
 import { Copyable } from "@/components/Copyable";
@@ -25,6 +25,9 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
     `SELECT o.id, o.reference, o.status, o.amount_cents, o.created_at, c.title AS course_title
      FROM subscription_orders o LEFT JOIN courses c ON c.id = o.course_id
      WHERE o.student_user_id = ? ORDER BY o.created_at DESC LIMIT 20`, user.id);
+  // طلب الاشتراك مالوش صفحة تفاصيل؛ لينك التفاصيل كان بيوّدي على 404. بنعرض حالته هنا
+  // وبنوديه على صفحة الدفع بس لو لسه محتاج يدفع.
+  const PAYABLE = ["awaiting_payment", "proof_uploaded", "under_review"];
   const topups = myTopups(user.id);
   const pending = topups.filter((t) => t.status === "pending");
   const confirmedTotal = topups.filter((t) => t.status === "approved" || t.status === "confirmed").reduce((a: number, t: any) => a + Number(t.amount_cents ?? 0), 0);
@@ -131,7 +134,12 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
                   {o.course_title ?? "كورس"}
                   <span className="xs muted" style={{ display: "block" }}>{fmtDate(String(o.created_at))} · {money(o.amount_cents)}</span>
                 </span>
-                <Link href={`/app/student/orders/${o.id}`} className="btn btn-outline btn-sm">تفاصيل الطلب</Link>
+                <span className="row gap-8" style={{ alignItems: "center" }}>
+                  <span className={`badge ${badgeClass(String(o.status))}`}>{label(String(o.status))}</span>
+                  {PAYABLE.includes(String(o.status)) && o.course_id
+                    ? <Link href={`/app/student/subscribe/${o.course_id}`} className="btn btn-outline btn-sm">كمّل الدفع</Link>
+                    : null}
+                </span>
               </div>
             ))}
           </div>

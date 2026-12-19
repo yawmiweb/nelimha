@@ -1,7 +1,7 @@
 /**
  * بيانات الديمو وحساباته، إعداد، مش سكيما. بيتشغّل **بأمر المالك**، مش من التطبيق.
  */
-import { pipeline, run, toObjects, nowIso } from "./db";
+import { get, pipeline, run, toObjects, nowIso } from "./db";
 
 
 /* ===== عزل النسخة التجريبية ===== */
@@ -229,6 +229,38 @@ function ensureDemoReportToken() {
   } catch { /* التوكن مش حرج */ }
 }
 
+
+/**
+ * 5 مدرسين ديمو معتمدين بكورسات منشورة، عشان دليل المدرسين يبان حقيقي
+ * (كلهم is_demo = 1، وبيتشالوا مع تنضيف الديمو).
+ */
+function ensureDemoTeachers() {
+  const teachers = [
+    ["usr_teacher3", "01000000021", "أ. سارة عبد الرحمن", "مدرسة الكيمياء للثانوية العامة", "الكيمياء العضوية والتحليلية بأسلوب مبني على التجربة، ومراجعات قصيرة كل أسبوع.", "الجيزة", "الكيمياء", 8, "sub_chemistry", "chemistry", "كيمياء الثانوية العامة، من الصفر للامتحان", 30000],
+    ["usr_teacher4", "01000000022", "أ. كريم مصطفى", "مدرس الأحياء والعلوم الحيوية", "شرح الأحياء بالرسومات والتفاعل، وتدريب على أسئلة النظام الجديد وامتحانات الأعوام السابقة.", "الإسكندرية", "الأحياء", 6, "sub_biology", "biology", "الأحياء، الفصل الأول كامل", 25000],
+    ["usr_teacher5", "01000000023", "أ. هدى سالم", "مدرسة اللغة الإنجليزية", "قواعد وقطع وكلمات في مسار واحد، مع تدريب مستمر على أسئلة الامتحان.", "القاهرة", "اللغة الإنجليزية", 9, "sub_english", "english", "اللغة الإنجليزية، تأسيس وامتحانات", 28000],
+    ["usr_teacher6", "01000000024", "أ. عمر فتحي", "مدرس الفيزياء", "فيزياء بالفهم والتجربة، ومسائل مرتبة من الأسهل للأصعب، مع متابعة أسبوعية.", "المنصورة", "الفيزياء", 5, "sub_physics", "physics", "الفيزياء، الكهربية والمغناطيسية", 32000],
+    ["usr_teacher7", "01000000025", "أ. نهى إبراهيم", "مدرسة الرياضيات", "رياضيات بخطوات واضحة وواجبات قصيرة، وتقارير متابعة لولي الأمر.", "أسيوط", "الرياضيات", 7, "sub_math", "math", "الرياضيات، الجبر والهندسة", 26000],
+  ] as const;
+  // نفس هاش حساب المدرس التجريبي، عشان المدرسين دول يقدروا يدخلوا بنفس كلمة الديمو
+  let passwordHash = "$demo$";
+  try { passwordHash = String(get<any>(`SELECT password_hash FROM users WHERE id = 'usr_teacher'`)?.password_hash ?? "$demo$"); } catch { /* */ }
+  for (const [userId, phone, name, headline, bio, gov, specialty, years, subjectId, theme, courseTitle, price] of teachers) {
+    try {
+      run(`INSERT INTO users (id, phone, email, password_hash, full_name, status, phone_verified_at, created_at, is_demo)
+           VALUES (?,?,?,?,?,'active',?,?,1) ON CONFLICT(id) DO NOTHING`,
+        userId, phone, `${userId}@demo.nelimha.app`, passwordHash, name, nowIso(), nowIso());
+      run(`INSERT INTO user_roles (user_id, role, granted_at) VALUES (?, 'teacher', ?) ON CONFLICT DO NOTHING`, userId, nowIso());
+      run(`INSERT INTO teacher_profiles (user_id, display_name, headline, bio, governorate, specialty, years_experience, status, is_verified, theme_key, submitted_at, reviewed_at, reviewed_by)
+           VALUES (?,?,?,?,?,?,?,'approved',1,?,?,?,'usr_admin') ON CONFLICT(user_id) DO NOTHING`,
+        userId, name, headline, bio, gov, specialty, years, theme, nowIso(), nowIso());
+      run(`INSERT INTO courses (id, teacher_user_id, title, slug, description, education_system_id, grade_level_id, subject_id, pricing_type, price_cents, status, theme_key, created_at, published_at)
+           VALUES (?,?,?,?,?, 'sys_general_secondary', 'grd_sys_general_secondary_3', ?, 'paid', ?, 'published', ?, ?, ?) ON CONFLICT(id) DO NOTHING`,
+        `crs_${theme}_demo`, userId, courseTitle, `crs-${theme}-demo`, `${courseTitle} مع ${name}.`, subjectId, price, theme, nowIso(), nowIso());
+    } catch { /* المدرس مش حرج */ }
+  }
+}
+
 export function runSeedDemo(backup: Record<string, any> = {}) {
   const report: string[] = [];
   ensureDemoIsolation();
@@ -240,6 +272,8 @@ export function runSeedDemo(backup: Record<string, any> = {}) {
   report.push("طالب حد الخطة التجريبي: تم");
   ensureDemoReportToken();
   report.push("تقرير المتابعة التجريبي: تم (/r/rpt_demo_math3)");
+  ensureDemoTeachers();
+  report.push("مدرسين الديمو: تم (5 مدرسين + كورس لكل واحد)");
   for (const line of report) console.log("  " + line);
   return report;
 }
