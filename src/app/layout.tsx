@@ -4,12 +4,18 @@ import "./fonts.css";
 import "./globals.css";
 import { CopyLock } from "@/components/CopyLock";
 import { KashidaText } from "@/components/KashidaText";
+import { PwaRegister } from "@/components/PwaRegister";
 
 export const metadata: Metadata = {
   title: `${BRAND.nameAr} | ${BRAND.tagline}`,
   description: "منصة تعليمية للثانوية المصرية: كورسات، محاضرات، واجبات وامتحانات مصورة، تصحيح ونتائج، ومتابعة لولي الأمر.",
   applicationName: BRAND.nameAr,
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  appleWebApp: { capable: true, title: BRAND.nameAr, statusBarStyle: "default" },
 };
 export const viewport: Viewport = {
   themeColor: "#8859FF",
@@ -25,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head>
-      <body><CopyLock /><KashidaText />{children}</body>
+      <body><CopyLock /><KashidaText /><PwaRegister />{children}</body>
     </html>
   );
 }
