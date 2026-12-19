@@ -4085,3 +4085,9 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
   .chips{flex-wrap:wrap;overflow-x:visible;mask-image:none;-webkit-mask-image:none}
   .chips .chip{flex:0 0 auto}
 }
+
+/* كارت العضو: كل الأزرار بعرض الكارت وبشكل واحد */
+.team-actions > form, .team-actions > details, .team-actions > a.btn, .team-actions > div { width: 100%; }
+.team-actions .btn, .team-actions summary.btn { width: 100%; justify-content: center; }
+.team-actions details > form { width: 100%; }
+.team-actions details[open] { padding-bottom: 4px; }

@@ -79,10 +79,10 @@ export default async function TeamPage({ searchParams }: {
                   </div>
                   <div className="row gap-4 wrap">
                     {specs.length ? specs.map((k) => (
-                      <span key={k} className="badge badge-brand">{TEAM_SPECIALTIES.find((s) => s.key === k)?.label ?? k}</span>
+                      <span key={k} className="badge">{TEAM_SPECIALTIES.find((s) => s.key === k)?.label ?? k}</span>
                     )) : <span className="xs muted">مفيش تخصصات، مش هيشوف أي صفحة</span>}
                   </div>
-                  <div className="row gap-6 wrap" style={{ alignItems: "flex-start" }}>
+                  <div className="stack gap-8 team-actions">
                     <form action={setTeamMemberStatusAction}>
                       <input type="hidden" name="memberId" value={m.id} />
                       <SubmitButton className={`btn btn-sm ${m.status === "active" ? "btn-danger-soft" : "btn-outline"}`} confirm={m.status === "active" ? "توقف العضو عن الشغل؟ حسابه بيفضل، بس مش هيقدر يفتح حاجة." : undefined}>{m.status === "active" ? "إيقاف العضو" : "رجّعه يشتغل"}</SubmitButton>
