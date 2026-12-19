@@ -39,7 +39,7 @@ export default async function NewBookPage({ searchParams }: { searchParams: Prom
                   <option value="">من غير كورس</option>
                   {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
                 </select>
-                <span className="field-hint">من غير كورس يعني الكتاب مش هيظهر لطلاب.</span>
+                <span className="field-hint">من غير كورس يعني الكتاب بيظهر لكل الطلاب في المتجر، من غير مادة.</span>
               </label>
               <label className="field">
                 <span className="label">المؤلف <span className="opt">اختياري</span></span>
@@ -48,7 +48,7 @@ export default async function NewBookPage({ searchParams }: { searchParams: Prom
             </div>
             <label className="field">
               <span className="label">وصف قصير <span className="opt">اختياري</span></span>
-              <textarea className="input" name="description" rows={3} placeholder="سطرين يقولوا الكتاب فيه إيه" />
+              <textarea className="textarea" name="description" rows={3} placeholder="سطرين يقولوا الكتاب فيه إيه" />
             </label>
           </section>
 

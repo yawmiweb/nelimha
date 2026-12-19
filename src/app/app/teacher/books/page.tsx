@@ -36,7 +36,7 @@ export default async function TeacherBooksPage({ searchParams }: {
       <section className="card">
         <div className="card-head"><h3>كتبك</h3><span className="xs muted">{books.length ? countN(books.length, "book") : "مفيش"}</span></div>
         <div className="card-body stack gap-8">
-          {books.length === 0 ? <Empty title="لسه مفيش كتب" hint="أول كتاب تضيفه هيظهر هنا، وطلاب كورسه هيشوفوه في صفحة الكتب." /> : books.map((b) => (
+          {books.length === 0 ? <Empty title="لسه مفيش كتب" hint="أول كتاب تضيفه هيظهر هنا، وكل الطلاب هيشوفوه في المتجر." /> : books.map((b) => (
             <div key={b.id} className="soft-panel stack gap-6">
               <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
                 <span className="row gap-8" style={{ alignItems: "center" }}>
