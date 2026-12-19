@@ -3,6 +3,7 @@ import { useState } from "react";
 import { FileText, PenLine, ExternalLink } from "lucide-react";
 import { PdfAnnotator } from "./PdfAnnotator";
 import type { PdfNote } from "@/lib/pdf-notes";
+import { countN } from "@/lib/format";
 
 type Point = [number, number];
 
@@ -39,7 +40,7 @@ export function PdfReader({
             <iframe src={`/api/files/${assetId}#view=FitH`} title={title} style={{ width: "100%", height: "70vh", border: 0 }} />
           </div>
           <div className="card-body row between wrap gap-8">
-            <span className="xs muted">{pageCount ? `${pageCount} صفحة` : "ملف PDF"}</span>
+            <span className="xs muted">{pageCount ? countN(pageCount, "page") : "ملف PDF"}</span>
             <span className="xs muted">للرسم على الملف: اختار «قلم وتظليل» — الرسم بيتحفظ على حسابك لوحده.</span>
           </div>
         </div>

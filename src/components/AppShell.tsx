@@ -29,6 +29,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { label: "التعلم", items: [
           { href: "/app/student", label: "الرئيسية", icon: "dashboard" },
           { href: "/app/student/courses", label: "كورساتي", icon: "courses" },
+          { href: "/app/student/activate", label: "فعّل كود", icon: "tickets" },
           { href: "/app/student/wallet", label: "المحفظة", icon: "payments" },
           { href: "/app/student/payments", label: "الدفع", icon: "wallet" },
           { href: "/courses", label: "اكتشف كورسات", icon: "discover" },
@@ -87,6 +88,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
           ...(planAllows(user.id, "wa_campaigns") ? [{ href: "/app/teacher/whatsapp/send", label: "حملة إرسال", icon: "tickets" }] : []),
           { href: "/app/teacher/story", label: "الستوري", icon: "notifications" },
           { href: "/app/teacher/groups", label: "الجروبات", icon: "users" },
+          { href: "/app/teacher/codes", label: "أكواد السنتر", icon: "tickets" },
           { href: "/app/teacher/team", label: "الفريق والصلاحيات", icon: "team" },
           { href: "/app/teacher/plan", label: "الخطط", icon: "orders" },
           { href: "/app/teacher/storage", label: "المساحة والرسائل", icon: "receipts" },

@@ -6,9 +6,12 @@ import type { PdfNote } from "@/lib/pdf-notes";
 type Point = [number, number];
 
 /**
- * عارض PDF بقلم وتظليل. الصفحة بتترسم على canvas، وفوقها canvas تانية للرسم،
- * والإحداثيات بتتخزن نسبة (0–1) فالتعليق بيرجع في نفس مكانه على أي شاشة.
- * كل خط بيتحفظ على السيرفر أول ما القلم يتشال.
+ * عارض PDF بقلم وتظليل. الصفحة بتتجي من السيرفر كصورة مرسومة بـ poppler
+ * (`/api/pdf-page/...`)، مش بجليفات pdf.js — عشان ملفات العربية المتولّدة من
+ * Chromium بتطلع في pdf.js حروفها مقلوبة، وpoppler بيرسمها صح. يعني اللي
+ * الطالب بيشوفه هو نفس اللي أي قارئ PDF بيشوفه.
+ * وفوق الصورة canvas للرسم، والإحداثيات نسبة (0–1) فالتعليق بيرجع في نفس
+ * مكانه على أي شاشة، وكل خط بيتحفظ على السيرفر أول ما القلم يتشال.
  */
 export function PdfAnnotator({
   assetId, title, pageCount, initialNotes, onAdd, onDelete, onClearPage,
@@ -21,7 +24,6 @@ export function PdfAnnotator({
   onDelete: (noteId: string) => Promise<{ ok?: boolean }>;
   onClearPage: (assetId: string, page: number) => Promise<{ ok?: boolean }>;
 }) {
-  const pdfRef = useRef<any>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const layerRef = useRef<HTMLCanvasElement | null>(null);
   const drawing = useRef(false);
@@ -33,41 +35,54 @@ export function PdfAnnotator({
   const [error, setError] = useState<string | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
 
-  // تحميل الملف مرة واحدة
+  // عدد الصفحات: من قاعدة البيانات، ولو مش مسجّل بنسأل السيرفر.
   useEffect(() => {
+    if (pageCount && pageCount > 0) { setTotal(pageCount); return; }
     let alive = true;
     (async () => {
       try {
-        const pdfjs: any = await import("pdfjs-dist/build/pdf.mjs" as any);
-        pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-        const doc = await pdfjs.getDocument({ url: `/api/files/${assetId}` }).promise;
-        if (!alive) return;
-        pdfRef.current = doc;
-        setTotal(doc.numPages);
-        setLoading(false);
-      } catch (e: any) {
-        setError("مش قادر أفتح الملف. جرّب تحديث الصفحة.");
-        setLoading(false);
-      }
+        const res = await fetch(`/api/pdf-page/${assetId}/info`);
+        const data = await res.json();
+        if (alive && Number(data?.pages) > 0) setTotal(Number(data.pages));
+      } catch {}
     })();
     return () => { alive = false; };
-  }, [assetId]);
+  }, [assetId, pageCount]);
 
+  // رسم صفحة واحدة: الصورة بتيجي من السيرفر، والكانفس بياخد مقاسها الطبيعي.
   const draw = useCallback(async () => {
-    const doc = pdfRef.current;
     const canvas = canvasRef.current;
-    if (!doc || !canvas) return;
-    const p = await doc.getPage(page);
-    const viewport = p.getViewport({ scale: 1.5 });
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
-    setSize({ w: viewport.width, h: viewport.height });
+    if (!canvas) return;
+    setLoading(true);
+    const img = new Image();
+    img.decoding = "async";
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("load"));
+      img.src = `/api/pdf-page/${assetId}/${page}`;
+    }).catch(() => {
+      setError("مش قادر أفتح الصفحة دي. جرّب تحديث الصفحة.");
+      setLoading(false);
+      throw new Error("load");
+    });
+    const w = img.naturalWidth || 909;
+    const h = img.naturalHeight || 1286;
+    canvas.width = w;
+    canvas.height = h;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    await p.render({ canvasContext: ctx, viewport }).promise;
-  }, [page]);
+    if (ctx) {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+    }
+    const layer = layerRef.current;
+    if (layer) { layer.width = w; layer.height = h; }
+    setSize({ w, h });
+    setError(null);
+    setLoading(false);
+  }, [assetId, page]);
 
-  useEffect(() => { if (!loading) void draw(); }, [loading, draw]);
+  useEffect(() => { void draw().catch(() => {}); }, [draw]);
 
   const paint = useCallback(() => {
     const layer = layerRef.current;
@@ -174,9 +189,7 @@ export function PdfAnnotator({
           <canvas
             ref={layerRef}
             className="pdfa-layer"
-            width={size.w}
-            height={size.h}
-            style={{ width: size.w, height: size.h }}
+            style={{ width: "100%", height: "100%" }}
             onPointerDown={start}
             onPointerMove={move}
             onPointerUp={end}

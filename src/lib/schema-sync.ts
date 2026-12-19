@@ -281,6 +281,14 @@ function ensureColumns() {
   try { runSql(`CREATE TABLE IF NOT EXISTS teacher_stories (
       id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, body TEXT NOT NULL, asset_id TEXT,
       audience TEXT NOT NULL DEFAULT 'students', created_by TEXT, created_at TEXT NOT NULL, expires_at TEXT NOT NULL)`); } catch {}
+  // أكواد السنتر: المدرس بيولّد كودات، والطالب بيفعّل بيها اشتراكه في كورس.
+  try { runSql(`CREATE TABLE IF NOT EXISTS center_codes (
+      id TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, teacher_user_id TEXT NOT NULL,
+      course_id TEXT, seats INTEGER NOT NULL DEFAULT 1, used INTEGER NOT NULL DEFAULT 0,
+      expires_at TEXT, is_active INTEGER NOT NULL DEFAULT 1, note TEXT, created_at TEXT NOT NULL)`); } catch {}
+  try { runSql(`CREATE TABLE IF NOT EXISTS center_code_uses (
+      id TEXT PRIMARY KEY, code_id TEXT NOT NULL, student_user_id TEXT NOT NULL, used_at TEXT NOT NULL,
+      UNIQUE (code_id, student_user_id))`); } catch {}
   // تعليقات الطالب على PDF: قلم وتظليل لكل طالب لكل ملف.
   try { runSql(`CREATE TABLE IF NOT EXISTS pdf_annotations (
       id TEXT PRIMARY KEY, user_id TEXT NOT NULL, asset_id TEXT NOT NULL, page INTEGER NOT NULL,
