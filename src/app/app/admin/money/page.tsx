@@ -194,7 +194,7 @@ export default async function PendingMoney({ searchParams }: { searchParams: Pro
                   </div>
                   <div className="xs muted">{o.course_title} · <bdi>{o.reference}</bdi> · <bdi>{fmtDate(String(o.created_at))}</bdi></div>
                   <div className="xs muted">{STATUS_LABEL[o.status] ?? o.status}{o.tx_ref ? ` · مرجع التحويل: ${o.tx_ref}` : ""}</div>
-                  <div className="row gap-8" style={{ flexWrap: "wrap", alignItems: "center" }}>
+                  <div className="stack gap-8 review-actions">
                     {o.proof_asset ? (
                       <a href={`/api/files/${o.proof_asset}`} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">افتح الصورة</a>
                     ) : <span className="xs muted">مفيش صورة مرفوعة</span>}
@@ -204,7 +204,7 @@ export default async function PendingMoney({ searchParams }: { searchParams: Pro
                       <input type="hidden" name="returnTo" value={P} />
                       <SubmitButton className="btn btn-primary btn-sm">أكّد وافتح الكورس</SubmitButton>
                     </form>
-                    <form action={reviewOrderAction} className="row gap-8">
+                    <form action={reviewOrderAction}>
                       <input type="hidden" name="orderId" value={o.id} />
                       <input type="hidden" name="decision" value="reject" />
                       <input type="hidden" name="returnTo" value={P} />
