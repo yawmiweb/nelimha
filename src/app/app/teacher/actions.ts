@@ -415,7 +415,6 @@ export async function toggleItemGateAction(formData: FormData) {
   const next = String(formData.get("next") ?? "0") === "1" ? 1 : 0;
   const item = get<any>(`SELECT * FROM content_items WHERE id = ?`, itemId);
   if (!item) throw new AppError("العنصر غير موجود", 404);
-  if (item.type !== "assessment") throw new AppError("القفل على الواجب والامتحان بس", 400);
   const section = get<any>(`SELECT * FROM lecture_sections WHERE id = ?`, item.section_id);
   const lecture = get<any>(`SELECT * FROM lectures WHERE id = ?`, section?.lecture_id);
   const unit = get<any>(`SELECT * FROM course_units WHERE id = ?`, lecture?.unit_id);

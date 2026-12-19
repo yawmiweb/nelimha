@@ -303,17 +303,18 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                                 </form>
                               </div>
                             ) : null}
-                            {it.type === "assessment" ? (
-                              <form action={toggleItemGateAction} className="stack gap-6" style={{ borderTop: "1px solid var(--line)", paddingTop: 10 }}>
-                                <input type="hidden" name="itemId" value={it.id} />
-                                <input type="hidden" name="next" value={Number(it.gate_next ?? 0) === 1 ? "0" : "1"} />
-                                <span className="sec-title">قفل اللي بعده</span>
-                                <span className="xs muted">{Number(it.gate_next ?? 0) === 1 ? "العنصر اللي بعده مقفول لحد ما الطالب يخلص ده." : "الطالب يقدر يفتح اللي بعده من غير ما يخلص ده."}</span>
-                                <SubmitButton className={`btn btn-sm ${Number(it.gate_next ?? 0) === 1 ? "btn-primary" : "btn-outline"}`}>
-                                  {Number(it.gate_next ?? 0) === 1 ? "بيقفل اللي بعده لحد ما يخلصه ✓" : "اقفل اللي بعده لحد ما يخلصه"}
-                                </SubmitButton>
-                              </form>
-                            ) : null}
+                            <form action={toggleItemGateAction} className="stack gap-6" style={{ borderTop: "1px solid var(--line)", paddingTop: 10 }}>
+                              <input type="hidden" name="itemId" value={it.id} />
+                              <input type="hidden" name="next" value={Number(it.gate_next ?? 0) === 1 ? "0" : "1"} />
+                              <div className="row between gap-8 wrap">
+                                <span className="sec-title">لازم يتعدى</span>
+                                <span className={`badge ${Number(it.gate_next ?? 0) === 1 ? "badge-ok" : ""}`}>{Number(it.gate_next ?? 0) === 1 ? "مفعّل" : "مقفول"}</span>
+                              </div>
+                              <span className="xs muted">{Number(it.gate_next ?? 0) === 1 ? "الطالب مش هيفتح اللي بعده غير لما يخلّص ده." : "الطالب يقدر يفتح اللي بعده من غير ما يخلّص ده."}</span>
+                              <SubmitButton className={`btn btn-sm ${Number(it.gate_next ?? 0) === 1 ? "btn-outline" : "btn-primary"}`}>
+                                {Number(it.gate_next ?? 0) === 1 ? "شيل الشرط" : "خلّيه لازم يتعدى"}
+                              </SubmitButton>
+                            </form>
                             <form action={deleteItemAction} className="stack gap-6" style={{ borderTop: "1px solid var(--line)", paddingTop: 10 }}>
                               <input type="hidden" name="itemId" value={it.id} />
                               <span className="sec-title">حذف العنصر</span>

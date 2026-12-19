@@ -188,7 +188,9 @@ export function lectureTree(lectureId: string, studentId: string | null): LNode[
   const courseId = get<any>(
     `SELECT u.course_id FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE l.id = ?`, lectureId
   )?.course_id as string | undefined;
-  const isGateRow = (r: any) => (r.type === "homework" || r.type === "exam") && Number(r.unlocks_next ?? 1) === 1;
+  // «لازم يتعدى»: العنصر بيقفل اللي بعده لحد ما الطالب يخلصه. المفتاح لكل عنصر،
+  // وأي نوع (فيديو، ملف، واجب، امتحان) مش الواجب والامتحان بس.
+  const isGateRow = (r: any) => Number(r.unlocks_next ?? 1) === 1;
   // أقرب بوابة قبل المحاضرة دي في ترتيب الكورس، ولسه الطالب مخلصهاش
   let beforeBlocker: any = null;
   if (studentId && courseId) {
@@ -248,8 +250,8 @@ export function lectureTree(lectureId: string, studentId: string | null): LNode[
         });
         seal(children);
       }
-      // القاعدة: كل عنصر مقفول لحد ما اللي قبله يخلص، مش البوابات بس.
-      if (!done) prevIncomplete = node;
+      // العنصر اللي عليه «لازم يتعدى» ولسه ما اتعداش بيقفل اللي بعده.
+      if (!done && isGateRow(r)) prevIncomplete = node;
       return node;
     });
   };
