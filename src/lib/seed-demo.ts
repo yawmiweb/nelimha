@@ -234,6 +234,32 @@ function ensureDemoReportToken() {
  * 5 مدرسين ديمو معتمدين بكورسات منشورة، عشان دليل المدرسين يبان حقيقي
  * (كلهم is_demo = 1، وبيتشالوا مع تنضيف الديمو).
  */
+
+/** حسابين فريلانسر ديمو بتخصصين مختلفين، عشان مساحة الفريلانسر تتجرب من الطرفين. */
+function ensureDemoFreelancers() {
+  const people = [
+    ["usr_fl1", "01000000030", "نور الشريف", ["fs_graphic", "fs_video"], 4,
+      "مصمم جرافيك ومنتج فيديو للمدرسين.", "https://example.com/portfolio"],
+    ["usr_fl2", "01000000031", "منى عبد الرحمن", ["fs_books", "fs_print"], 6,
+      "تصميم وتجهيز الملازم والامتحانات للطباعة، وتسليم في المواعيد.", "https://example.com/mona-portfolio"],
+  ] as const;
+  let passwordHash = "$demo$";
+  try { passwordHash = String(get<any>(`SELECT password_hash FROM users WHERE id = 'usr_student'`)?.password_hash ?? "$demo$"); } catch { /* */ }
+  const now = nowIso();
+  for (const [userId, phone, name, specialties, years, bio, portfolio] of people) {
+    try {
+      run(`INSERT INTO users (id, phone, email, password_hash, full_name, status, phone_verified_at, created_at, is_demo)
+           VALUES (?,?,NULL,?,?,'active',?,?,1)
+           ON CONFLICT(id) DO UPDATE SET full_name = excluded.full_name`,
+        userId, phone, passwordHash, name, now, now);
+      run(`INSERT OR IGNORE INTO user_roles (user_id, role, scope_type, scope_id, granted_at) VALUES (?, 'freelancer', 'global', '', ?)`, userId, now);
+      run(`INSERT OR REPLACE INTO freelancer_profiles (user_id, country, specialties_json, years_experience, bio, portfolio_url, status, submitted_at, reviewed_at, is_verified)
+           VALUES (?, 'EG', ?, ?, ?, ?, 'approved', ?, ?, 1)`,
+        userId, JSON.stringify(specialties), years, bio, portfolio, now, now);
+    } catch { /* الفريلانسر مش حرج */ }
+  }
+}
+
 function ensureDemoTeachers() {
   const teachers = [
     ["usr_teacher3", "01000000021", "أ. سارة عبد الرحمن", "مدرسة الكيمياء للثانوية العامة", "الكيمياء العضوية والتحليلية بأسلوب مبني على التجربة، ومراجعات قصيرة كل أسبوع.", "الجيزة", "الكيمياء", 8, "sub_chemistry", "chemistry", "كيمياء الثانوية العامة، من الصفر للامتحان", 30000],
@@ -273,6 +299,7 @@ export function runSeedDemo(backup: Record<string, any> = {}) {
   ensureDemoReportToken();
   report.push("تقرير المتابعة التجريبي: تم (/r/rpt_demo_math3)");
   ensureDemoTeachers();
+  ensureDemoFreelancers();
   report.push("مدرسين الديمو: تم (5 مدرسين + كورس لكل واحد)");
   for (const line of report) console.log("  " + line);
   return report;

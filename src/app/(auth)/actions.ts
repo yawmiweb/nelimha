@@ -392,6 +392,7 @@ const DEMO_USERS: Record<string, string> = {
   adminteam: "usr_7571eccd24924ee098c9ad",
   teacherbio: "usr_teacher4",
   freelancer: "usr_fl1",
+  freelancer2: "usr_fl2",
 };
 
 /** كلمة مرور الحسابات التجريبية: مش بتتعرض في الواجهة، وبتتأكد هنا قبل أي دخول. */

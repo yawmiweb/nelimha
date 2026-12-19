@@ -10,7 +10,8 @@ const ACCOUNTS: [string, string, string][] = [
   ["team", "فريق مدرس", "أ. أحمد فؤاد"],
   ["support", "دعــم", "فريق دعم نِلِمّها"],
   ["adminteam", "فريق الإدارة", "سارة متابعة"],
-  ["freelancer", "فريلانسر", "نور الشريف"],
+  ["freelancer", "فريلانسر (جرافيك وفيديو)", "نور الشريف"],
+  ["freelancer2", "فريلانسر (ملازم وطباعة)", "منى عبد الرحمن"],
 ];
 
 export function DemoLogin() {
