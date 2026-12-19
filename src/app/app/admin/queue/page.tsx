@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Alert, Empty, PageHead, StatusBadge } from "@/components/ui";
 import { requireAdminArea } from "@/lib/access";
 import { all } from "@/lib/db";
@@ -33,6 +34,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
               <span className="mono">{r.phone ?? "—"}</span>
             </div>
             <div className="row gap-8 wrap">
+              <Link href={`/app/admin/queue/${r.id}`} className="btn btn-primary btn-sm">الملف الكامل</Link>
               {r.document_asset_id ? (
                 <a className="btn btn-outline btn-sm" href={`/api/files/${r.document_asset_id}`} target="_blank" rel="noopener">
                   عرض مستند الهوية
