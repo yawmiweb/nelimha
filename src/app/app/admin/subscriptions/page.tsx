@@ -16,7 +16,7 @@ function egp(cents: number) {
   return pounds === 0 ? "مجاني" : poundsText(pounds);
 }
 
-export default async function AdminSubscriptions({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
+export default async function AdminSubscriptions({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string; decided?: string }> }) {
   const sp = await searchParams;
   await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const plans = listStoragePlans(false).filter((p) => p.plan_kind !== "teacher");
@@ -69,6 +69,8 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
   return (
     <div className="page">
       <PageHead title="اشتراكات التخزين" sub="الخطط والأسعار من هنا، والاشتراك بيتفعّل بقرارك" />
+      {sp.decided === "approve" ? <Alert tone="success">اتعتمد الطلب واتفعّل اشتراك التخزين للمدرس، ووصلته رسالة.</Alert> : null}
+      {sp.decided === "reject" ? <Alert tone="warn">اترفض الطلب، والمدرس وصله السبب.</Alert> : null}
       {sp.saved ? <Alert tone="success">اتحفظ.</Alert> : null}
       {sp.error ? <Alert tone="warn">{sp.error}</Alert> : null}
 

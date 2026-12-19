@@ -10,9 +10,18 @@ import { createResetRequest } from "@/lib/password-reset";
 import { reviewState } from "@/lib/review";
 import { audit, notify } from "@/lib/system";
 
-const err = (msg: string, path: string) => `${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(msg)}`;
-const errsUrl = (path: string, errors: Record<string, string>) =>
-  `${path}${path.includes("?") ? "&" : "?"}errs=${encodeURIComponent(JSON.stringify(errors))}`;
+const err = async (msg: string, path: string) => {
+  const { setAuthFlash } = await import("@/lib/auth-flash");
+  await setAuthFlash({ error: msg });
+  return path.split("?")[0];
+};
+// رسايل الخطأ بتتحفظ في كوكي ومبتتحطش في الـURL، فمفيش نص خطأ في شريط العنوان.
+const errsUrl = async (path: string, errors: Record<string, string>, extra?: { id?: string; next?: string }) => {
+  const { setAuthFlash } = await import("@/lib/auth-flash");
+  await setAuthFlash({ errs: errors, ...extra });
+  const base = path.split("?")[0];
+  return base;
+};
 
 /* حد بسيط لمحاولات الدخول: 8 محاولات فاشلة لكل معرّف كل ربع ساعة.
    العدّاد في الذاكرة (كل حاوية ليها عدّادها)، كافي لإبطاء التخمين،
@@ -46,7 +55,7 @@ export async function loginAction(formData: FormData) {
   const idErr = fieldError("identifier", rawIdentifier);
   if (idErr) loginErrors.identifier = idErr;
   if (!password) loginErrors.password = "اكتب كلمة المرور.";
-  if (Object.keys(loginErrors).length) redirect(errsUrl("/login", loginErrors));
+  if (Object.keys(loginErrors).length) redirect(await errsUrl("/login", loginErrors));
   // رابط رجوع واحد بيتضاف عليه ? أو & بشكل صحيح، ومش بيفقد المعرّف اللي كتبه.
   const loginBack = () => {
     const qs = new URLSearchParams();
@@ -55,7 +64,7 @@ export async function loginAction(formData: FormData) {
     return `/login?${qs.toString()}`;
   };
   if (loginBlocked(identifier)) {
-    redirect(errsUrl(loginBack(), { identifier: "محاولات دخول كتير على الحساب ده. جرّب تاني بعد ربع ساعة." }));
+    redirect(await errsUrl(loginBack(), { identifier: "محاولات دخول كتير على الحساب ده. جرّب تاني بعد ربع ساعة." }));
   }
   // الدخول بثلاث طرق: رقم الموبايل، البريد، أو اسم الدخول اللي المدرس/الإدارة بيديه للعضو.
   const row = get<any>(
@@ -65,10 +74,10 @@ export async function loginAction(formData: FormData) {
   // رسالة واحدة للرقم الغلط ولكلمة المرور الغلط: مفيش أي إشارة إذا كان الحساب موجود.
   if (!row || !verifyPassword(password, row.password_hash)) {
     noteLoginFail(identifier);
-    redirect(errsUrl(loginBack(), { identifier: "بيانات الدخول غير صحيحة. راجع البيانات وحاول مرة أخرى." }));
+    redirect(await errsUrl(loginBack(), { identifier: "بيانات الدخول غير صحيحة. راجع البيانات وحاول مرة أخرى." }));
   }
   if (row.status !== "active" && row.status !== "pending") {
-    redirect(errsUrl(loginBack(), { identifier: "الحساب ده موقوف. تواصل مع الدعم لو محتاج مساعدة." }));
+    redirect(await errsUrl(loginBack(), { identifier: "الحساب ده موقوف. تواصل مع الدعم لو محتاج مساعدة." }));
   }
   loginFails.delete(identifier);
   await createSession(row.id);
@@ -102,9 +111,9 @@ export async function forgotPasswordAction(formData: FormData) {
   // اسم الدخول بيتساب زي ما هو، والرقم بيتظبط، والبريد بيتساب.
   const normalized = raw.includes("@") ? raw : /[a-z]/i.test(raw) && USERNAME_RE.test(raw) ? raw.toLowerCase() : normalizePhone(raw);
   const idError = fieldError("identifier", raw);
-  if (idError) redirect(errsUrl("/forgot-password", { identifier: idError }));
+  if (idError) redirect(await errsUrl("/forgot-password", { identifier: idError }));
   if (forgotBlocked(normalized)) {
-    redirect(errsUrl("/forgot-password", { identifier: "طلبات كتير على نفس البيانات. جرّب تاني بعد ربع ساعة." }));
+    redirect(await errsUrl("/forgot-password", { identifier: "طلبات كتير على نفس البيانات. جرّب تاني بعد ربع ساعة." }));
   }
   noteForgot(normalized);
   // نفس النتيجة سواء الحساب موجود أو لأ: الصفحة بتقول إن الطلب اتسجل، مش إن الحساب موجود.
@@ -121,7 +130,7 @@ export async function requestOtpAction(formData: FormData) {
   const phone = String(formData.get("phone") ?? "").trim();
   const next = String(formData.get("next") ?? "/app");
   const res = requestOtp(phone);
-  if (!res.ok) redirect(err(res.error, `/verify?phone=${encodeURIComponent(phone)}&next=${encodeURIComponent(next)}`));
+  if (!res.ok) redirect(await err(res.error, `/verify?phone=${encodeURIComponent(phone)}&next=${encodeURIComponent(next)}`));
   redirect(`/verify?phone=${encodeURIComponent(phone)}&next=${encodeURIComponent(next)}&sent=1`);
 }
 
@@ -130,7 +139,7 @@ export async function verifyOtpAction(formData: FormData) {
   const code = String(formData.get("code") ?? "").trim();
   const next = String(formData.get("next") ?? "/app");
   const res = verifyOtp(phone, code);
-  if (!res.ok) redirect(err(res.error, `/verify?phone=${encodeURIComponent(phone)}&next=${encodeURIComponent(next)}`));
+  if (!res.ok) redirect(await err(res.error, `/verify?phone=${encodeURIComponent(phone)}&next=${encodeURIComponent(next)}`));
   const user = get<any>(`SELECT id FROM users WHERE phone = ?`, phone);
   if (user) {
     run(`UPDATE users SET phone_verified_at = ? WHERE id = ?`, nowIso(), user.id);
@@ -174,7 +183,7 @@ export async function signupAction(formData: FormData) {
   const add = (key: string, message: string | null) => { if (message && !errors[key]) errors[key] = message; };
   add("full_name", nameError(fullName));
   add("phone", phoneError(phone));
-  if (role === "student") add("guardian_phone", phoneError(guardianPhone));
+  if (role === "student") add("guardian_phone", phoneError(guardianPhone, "رقم موبايل ولي الأمر"));
   add("email", emailError(email));
   add("password", passwordError(password));
   add(
@@ -209,18 +218,18 @@ export async function signupAction(formData: FormData) {
     if (specialty === "fs_free" && !other) add("specialty_other", "اكتب تخصصك لما تختار فريلانسر حر.");
   }
   if (role === "academy") add("academy_name", requiredError(academyName, "اسم الأكاديمية"));
-  if (Object.keys(errors).length) redirect(errsUrl(back, errors));
+  if (Object.keys(errors).length) redirect(await errsUrl(back, errors));
 
   // فحص التكرار على استعلامين صريحين بدل شرط OR واحد: الطالب اللي لسه بيتسجل
   // مالوش بريد غالبًا، والشرط القديم كان بيرجّع تكرار وهمي ويمنع التسجيل.
   // الموافقة على الشروط: مربع إلزامي، ووقتها بيتحفظ مع الحساب.
   if (String(formData.get("terms") ?? "") !== "1") {
-    redirect(errsUrl(back, { terms: "لازم توافق على شروط الاستخدام وسياسة الخصوصية قبل إرسال الطلب." }));
+    redirect(await errsUrl(back, { terms: "لازم توافق على شروط الاستخدام وسياسة الخصوصية قبل إرسال الطلب." }));
   }
   const dupPhone = get<{ id: string }>(`SELECT id FROM users WHERE phone = ? LIMIT 1`, phone);
   const dupEmail = email ? get<{ id: string }>(`SELECT id FROM users WHERE email = ? LIMIT 1`, email) : undefined;
   if (dupPhone || dupEmail) {
-    redirect(errsUrl(back, { phone: "يوجد حساب مسجل بنفس الرقم أو البريد." }));
+    redirect(await errsUrl(back, { phone: "يوجد حساب مسجل بنفس الرقم أو البريد." }));
   }
 
   // مستند الهوية مطلوب في الطالب والمدرس والفريلانسر، وبيتقرا ويتفحص قبل أي كتابة.
@@ -229,7 +238,7 @@ export async function signupAction(formData: FormData) {
   if (needsDoc) {
     const raw = formData.get("document");
     if (!raw || typeof raw === "string" || raw.size === 0) {
-      redirect(errsUrl(back, { document: "ارفع صورة بطاقة الرقم القومي أو شهادة الميلاد." }));
+      redirect(await errsUrl(back, { document: "ارفع صورة بطاقة الرقم القومي أو شهادة الميلاد." }));
     }
     let docError: string | null = null;
     try {
@@ -237,7 +246,7 @@ export async function signupAction(formData: FormData) {
     } catch (e: any) {
       docError = e?.message ?? "تعذر قراءة المستند. جرّب تاني.";
     }
-    if (docError || !doc) redirect(errsUrl(back, { document: docError ?? "ارفع صورة بطاقة الرقم القومي أو شهادة الميلاد." }));
+    if (docError || !doc) redirect(await errsUrl(back, { document: docError ?? "ارفع صورة بطاقة الرقم القومي أو شهادة الميلاد." }));
   }
 
   const input: SignupInput = {

@@ -56,9 +56,9 @@ export const PHONE_RE = /^01[0125][0-9]{8}$/;
 export const USERNAME_RE = /^[a-z0-9._-]{3,32}$/i;
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export function phoneError(raw: string): string | null {
+export function phoneError(raw: string, label = "رقم الموبايل"): string | null {
   const v = normalizePhone(raw);
-  if (!v) return "اكتب رقم الموبايل.";
+  if (!v) return `اكتب ${label}.`;
   if (/[^0-9]/.test(v)) return "رقم الموبايل أرقام بس، من غير حروف.";
   if (v.length !== 11) return "رقم الموبايل لازم يكون 11 رقم.";
   if (!v.startsWith("01")) return "رقم الموبايل لازم يبدأ بـ 01.";
@@ -100,8 +100,10 @@ export function fieldError(
     case "full_name":
       return nameError(value);
     case "phone":
-    case "guardian_phone":
       return phoneError(value);
+    case "guardian_phone":
+      // رسالة الحقل بتقول أنهي رقم ناقص، مش نفس نص رقم الطالب.
+      return phoneError(value, "رقم موبايل ولي الأمر");
     case "identifier": {
       const v = String(value ?? "").trim();
       if (!v) return "اكتب رقم الموبايل أو البريد الإلكتروني أو اسم الدخول.";

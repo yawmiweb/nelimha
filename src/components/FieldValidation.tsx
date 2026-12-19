@@ -7,7 +7,11 @@ import { fieldError } from "@/lib/validate";
  * وحدّ أحمر بلون اللوحة، مع aria-invalid و aria-describedby، ونقل التركيز
  * لأول حقل فيه خطأ. رسائل السيرفر بترجع بنفس الشكل وبتتحط على نفس الحقول.
  */
-export function FieldValidation({ initialErrors = {} }: { initialErrors?: Record<string, string> }) {
+export function FieldValidation({ initialErrors = {}, clearFlash = false }: { initialErrors?: Record<string, string>; clearFlash?: boolean }) {
+  // رسالة الخطأ بتتقري من كوكي، وبنمسحها بعد أول عرض عشان متفضلش تظهر مع كل تحديث.
+  useEffect(() => {
+    if (clearFlash) document.cookie = "nelimha_auth_flash=; path=/; max-age=0";
+  }, [clearFlash]);
   useEffect(() => {
     const form = document.querySelector("form[data-validate]") as HTMLFormElement | null;
     if (!form) return;

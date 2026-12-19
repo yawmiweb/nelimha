@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { readAuthFlash } from "@/lib/auth-flash";
 import { notFound } from "next/navigation";
 import { signupAction } from "../../actions";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -30,10 +31,11 @@ function parseErrs(raw?: string): Record<string, string> {
   try { return JSON.parse(raw) as Record<string, string>; } catch { return {}; }
 }
 
-export default async function SignupRolePage({ params, searchParams }: { params: Promise<{ role: string }>; searchParams: Promise<{ error?: string; errs?: string }> }) {
+export default async function SignupRolePage({ params, searchParams }: { params: Promise<{ role: string }>; searchParams: Promise<{ error?: string }> }) {
   const { role } = await params;
   const sp = await searchParams;
-  const errs = parseErrs(sp.errs);
+  const flash = await readAuthFlash();
+  const errs = flash.errs ?? {};
   if (!TITLES[role]) notFound();
   // مساحة الفريلانسر لسه بتتبني، فمفيش فورم تسجيل ليه لحد ما تفتح.
   if (role === "freelancer") {
@@ -57,10 +59,10 @@ export default async function SignupRolePage({ params, searchParams }: { params:
     <div className="card card-pad" style={{ width: "100%", maxWidth: 720, padding: 26 }}>
       <h1 style={{ fontSize: "1.45rem" }}>{kashida(TITLES[role])}</h1>
       <p className="muted small" style={{ marginTop: 4, marginBottom: 18 }}>{kashida(SUBS[role])}</p>
-      {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
+      {flash.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{flash.error}</Alert></div> : null}
 
       <form action={signupAction} className="form-grid-1" encType="multipart/form-data" data-validate noValidate>
-        <FieldValidation initialErrors={errs} />
+        <FieldValidation initialErrors={errs} clearFlash />
         <input type="hidden" name="role" value={role} />
         <p className="field-note">{kashida("كل الحقول مطلوبة إلا اللي مكتوب جنبها اختياري.")}</p>
 

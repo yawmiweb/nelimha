@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { readAuthFlash } from "@/lib/auth-flash";
 import { forgotPasswordAction } from "../actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FieldValidation } from "@/components/FieldValidation";
@@ -11,9 +12,10 @@ function parseErrs(raw?: string): Record<string, string> {
   try { return JSON.parse(raw) as Record<string, string>; } catch { return {}; }
 }
 
-export default async function ForgotPasswordPage({ searchParams }: { searchParams: Promise<{ sent?: string; errs?: string }> }) {
+export default async function ForgotPasswordPage({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
   const sp = await searchParams;
-  const errs = parseErrs(sp.errs);
+  const flash = await readAuthFlash();
+  const errs = flash.errs ?? {};
   const sent = Boolean(sp.sent);
 
   return (
@@ -40,7 +42,7 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
             {justify("اكتب رقم الموبايل أو البريد الإلكتروني اللي على حسابك، وهنراجع الطلب ونساعدك تدخل تاني.")}
           </p>
           <form action={forgotPasswordAction} className="form-grid-1" data-validate noValidate>
-            <FieldValidation initialErrors={errs} />
+            <FieldValidation initialErrors={errs} clearFlash />
             <label className="field">
               <span className="label">{kashida("رقم الهاتف أو البريد الإلكتروني")}</span>
               <input className="input" name="identifier" placeholder="رقم الموبايل أو البريد" required autoComplete="username" />

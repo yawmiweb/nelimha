@@ -77,7 +77,7 @@ export async function decideStorageAction(formData: FormData) {
     notify(req.teacher_user_id, "approval", "طلب التخزين اترفض", note || "تواصل مع الدعم لو محتاج تفاصيل.", "/app/teacher");
   }
   revalidatePath("/app/admin/subscriptions");
-  redirect("/app/admin/subscriptions?saved=1");
+  redirect(`/app/admin/subscriptions?decided=${decision === "approve" ? "approve" : "reject"}`);
 }
 
 /** رصيد مساحة المنصة (اللي اشتريناها مقدمًا)، من لوحة الإدارة. */
