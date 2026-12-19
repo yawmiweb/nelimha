@@ -388,6 +388,17 @@ export function submitAttempt(attemptId: string, studentId: string) {
   const late = (deadline !== null && Date.now() > deadline) || pastClose;
   if (late && !settings.allow_late) throw new Error(pastClose ? "انتهى موعد التقييم ولم يُسمح بالتسليم المتأخر." : "انتهى وقت الحل ولم يُسمح بالتسليم المتأخر.");
   run(`UPDATE assessment_attempts SET submitted_at = ?, is_late = ? WHERE id = ?`, nowIso(), late ? 1 : 0, attemptId);
+  // السؤال المقالي اللي الطالب مسلّمش فيه صورة: بنسجّل صف إجابة فاضي،
+  // عشان المدرس يقدر يحفظ له صفر، والمحاولة تقفل بدل ما تفضل «تم التسليم» للأبد.
+  const manualQs = all<any>(
+    `SELECT id FROM assessment_questions WHERE version_id = ? AND requires_manual = 1`, attempt.version_id);
+  for (const q of manualQs) {
+    const has = get<any>(`SELECT id FROM student_answers WHERE attempt_id = ? AND question_id = ?`, attemptId, q.id);
+    if (!has) {
+      run(`INSERT INTO student_answers (id, attempt_id, question_id, selected_json, is_correct, awarded_points, updated_at)
+           VALUES (?,?,?,'[]',NULL,NULL,?)`, id("ans"), attemptId, q.id, nowIso());
+    }
+  }
   const result = gradeAttempt(attemptId);
   const assessment = getAssessment(attempt.assessment_id);
   const percent = result.max ? (result.score / result.max) * 100 : 0;
