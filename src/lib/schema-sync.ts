@@ -212,6 +212,10 @@ function ensureColumns() {
   addColumn("media_assets", "storage_key", "TEXT");
   // غلاف صفحة المدرس: صورة مرفوعة من جهازه.
   addColumn("teacher_profiles", "cover_asset_id", "TEXT");
+  addColumn("teacher_profiles", "qualification", "TEXT");
+  addColumn("teacher_profiles", "qualification_year", "INTEGER");
+  addColumn("courses", "schedule_enabled", "INTEGER NOT NULL DEFAULT 0");
+  addColumn("courses", "release_all_at", "TEXT");
   // جدول نزول المحاضرات + موعد شامل + تعديل فردي + مناسبات الإدارة.
   try {
     pipeline([

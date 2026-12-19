@@ -98,7 +98,8 @@ export async function addScheduleSlotAction(formData: FormData) {
   if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6) redirect(`/app/teacher/courses/${courseId}?error=` + encodeURIComponent("اختار يوم صحيح"));
   if (!/^\d{2}:\d{2}$/.test(time)) redirect(`/app/teacher/courses/${courseId}?error=` + encodeURIComponent("اكتب الوقت بصيغة الساعة:الدقيقة"));
   run(`INSERT INTO course_schedule_slots (id, course_id, weekday, time_hhmm, created_at) VALUES (?,?,?,?,?)`, id("slot"), courseId, weekday, time, nowIso());
-  run(`UPDATE courses SET schedule_enabled = 1 WHERE id = ?`, courseId);
+  // العمود بيتضاف بالترحيل؛ لو لسه مش موجود الحفظ مايقفش
+  try { run(`UPDATE courses SET schedule_enabled = 1 WHERE id = ?`, courseId); } catch { /* */ }
   audit(user.actorId, "course.schedule", "course", courseId, { title: course.title });
   revalidatePath(`/app/teacher/courses/${courseId}`);
   redirect(`/app/teacher/courses/${courseId}?saved=1`);
@@ -125,7 +126,7 @@ export async function saveReleaseAllAction(formData: FormData) {
   const day = String(formData.get("releaseAll") ?? "").trim();
   const time = String(formData.get("releaseAllTime") ?? "").trim();
   const value = day ? (/^\d{2}:\d{2}$/.test(time) ? `${day}T${time}:00` : day) : null;
-  run(`UPDATE courses SET release_all_at = ? WHERE id = ?`, value, courseId);
+  try { run(`UPDATE courses SET release_all_at = ? WHERE id = ?`, value, courseId); } catch { /* */ }
   audit(user.actorId, "course.release_all", "course", courseId, { title: course.title });
   revalidatePath(`/app/teacher/courses/${courseId}`);
   redirect(`/app/teacher/courses/${courseId}?saved=1`);
@@ -1022,12 +1023,19 @@ export async function saveProfileAction(formData: FormData) {
   if (qualYear !== null && (!Number.isFinite(qualYear) || qualYear < 1950 || qualYear > 2040)) {
     redirect("/app/teacher/profile?error=" + encodeURIComponent("سنة التخرج لازم تكون رقم بين 1950 و 2040."));
   }
-  const wrote = run(`UPDATE teacher_profiles SET display_name = ?, headline = ?, bio = ?, governorate = ?, years_experience = ?, youtube_channel = ?, sample_video_url = ?, theme_key = ?, accent_color = ?, qualification = ?, qualification_year = ? WHERE user_id = ?`,
+  // عمودا المؤهل بيتضافوا بالترحيل؛ لو لسه مش موجودين الحفظ مايقفش.
+  const hasQual = all<any>(`SELECT name FROM pragma_table_info('teacher_profiles')`).some((c: any) => String(c.name) === "qualification");
+  const base = `UPDATE teacher_profiles SET display_name = ?, headline = ?, bio = ?, governorate = ?, years_experience = ?, youtube_channel = ?, sample_video_url = ?, theme_key = ?, accent_color = ?`;
+  const params: any[] = [
     String(formData.get("displayName") ?? ""), String(formData.get("headline") ?? ""), String(formData.get("bio") ?? ""),
     String(formData.get("governorate") ?? ""), Number(formData.get("years") ?? 0),
     String(formData.get("youtube") ?? ""), String(formData.get("sample") ?? ""),
     String(formData.get("theme") ?? "clean"), String(formData.get("accent") ?? "#0B6B57"),
-    String(formData.get("qualification") ?? "").trim().slice(0, 160), qualYear, user.id).changes;
+  ];
+  const wrote = hasQual
+    ? run(`${base}, qualification = ?, qualification_year = ? WHERE user_id = ?`,
+        ...params, String(formData.get("qualification") ?? "").trim().slice(0, 160), qualYear, user.id).changes
+    : run(`${base} WHERE user_id = ?`, ...params, user.id).changes;
   const channels = all<any>(`SELECT * FROM teacher_support_channels WHERE teacher_user_id = ?`, user.id);
   const upsert = (kind: string, label: string, value: string) => {
     if (!value) return;

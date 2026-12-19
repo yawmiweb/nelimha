@@ -144,6 +144,8 @@ CREATE TABLE IF NOT EXISTS teacher_profiles (
   years_experience INTEGER NOT NULL DEFAULT 0,
   youtube_channel TEXT,
   sample_video_url TEXT,
+  qualification TEXT,
+  qualification_year INTEGER,
   status TEXT NOT NULL DEFAULT 'draft',      -- draft | pending | needs_info | approved | rejected | suspended
   is_verified INTEGER NOT NULL DEFAULT 0,
   theme_key TEXT NOT NULL DEFAULT 'clean',   -- clean | dark | fresh
@@ -222,6 +224,9 @@ CREATE TABLE IF NOT EXISTS courses (
   theme_key TEXT NOT NULL DEFAULT 'clean',
   cover_svg TEXT,
   created_at TEXT NOT NULL, published_at TEXT
+,
+  schedule_enabled INTEGER NOT NULL DEFAULT 0,
+  release_all_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_courses_teacher ON courses(teacher_user_id, status);
 CREATE TABLE IF NOT EXISTS course_units (id TEXT PRIMARY KEY, course_id TEXT NOT NULL REFERENCES courses(id) ON DELETE CASCADE, title TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0);
