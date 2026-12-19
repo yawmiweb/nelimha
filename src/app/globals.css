@@ -2092,13 +2092,17 @@ input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-i
 input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .6; }
 
 /* ===== v72: مشغّل المنصة ===== */
-.pp { position: relative; width: 100%; border-radius: var(--r-lg); overflow: hidden; background: #0c0912; isolation: isolate; }
-.pp.is-full { border-radius: 0; height: 100vh; display: flex; flex-direction: column; }
-.pp.is-wide { width: calc(100% + 32px); margin-inline: -16px; }
+/* المشغّل جوّه الصفحة: إطار عمودي صغير في وسط المحتوى، ومابياخدش عرض الشاشة كله.
+   التكبير (زر التكبير أو F) بيفتحه ملء الشاشة أفقي زي أي مشغل عادي. */
+.pp { position: relative; width: min(360px, 100%); margin-inline: auto; border-radius: var(--r-lg); overflow: hidden; background: #0c0912; isolation: isolate; }
+.pp.is-full { border-radius: 0; width: 100%; margin-inline: 0; height: 100vh; display: flex; flex-direction: column; }
+.pp.is-wide { width: min(100%, 720px); margin-inline: auto; }
 
 /* منطقة الفيديو لوحدها — التحكم مش فوقها */
-.pp-stage { position: relative; width: 100%; aspect-ratio: 16/9; background: #0c0912; }
-.pp.is-full .pp-stage { flex: 1; aspect-ratio: auto; }
+.pp-stage { position: relative; width: 100%; aspect-ratio: 9/16; max-height: 560px; background: #0c0912; }
+.pp.is-full .pp-stage { flex: 1; aspect-ratio: auto; max-height: none; }
+/* الفيديو الأفقي بيتعرض كامل جوه الإطار العمودي (شرايط سودة) بدل ما يتقص. */
+.pp-host video { object-fit: contain; }
 .pp-host { position: absolute; inset: 0; }
 .pp-host iframe, .pp-host video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
