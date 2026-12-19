@@ -37,31 +37,60 @@ export async function createBookAction(formData: FormData) {
 /** إضافة كتاب من صفحة الإضافة: نفس التحقق، وغلاف اختياري، ورسالة الخطأ بترجّع لنفس الصفحة. */
 export async function createBookPageAction(formData: FormData) {
   const user = await requireTeacherArea(NEW, ["teacher", "teacher_team"]);
+  const intent = String(formData.get("intent") ?? "publish") === "draft" ? "draft" : "publish";
+  const fail = (msg: string) => redirect(`${NEW}?error=` + encodeURIComponent(msg));
+
   const title = String(formData.get("title") ?? "").trim();
-  if (title.length < 3) redirect(`${NEW}?error=` + encodeURIComponent("اكتب اسم الكتاب (3 حروف على الأقل)."));
+  if (title.length < 3) fail("اكتب اسم الكتاب (3 حروف على الأقل).");
+
   const courseId = String(formData.get("courseId") ?? "") || null;
   if (courseId) {
     const course = getCourseRow(courseId);
-    if (!course || course.teacher_user_id !== user.id) redirect(`${NEW}?error=` + encodeURIComponent("اختار كورس من كورساتك."));
+    if (!course || course.teacher_user_id !== user.id) fail("اختار كورس من كورساتك.");
   }
+  const subjectId = String(formData.get("subjectId") ?? "") || null;
+  const gradeLevelId = String(formData.get("gradeId") ?? "") || null;
+  const branchId = String(formData.get("branchId") ?? "") || null;
+  const term = String(formData.get("term") ?? "") || null;
+  const academicYearId = String(formData.get("academicYearId") ?? "") || null;
+
   const priceRaw = String(formData.get("price") ?? "").trim();
   const priceCents = priceRaw ? Math.round(Number(priceRaw) * 100) : null;
-  if (priceRaw && (!Number.isFinite(priceCents) || (priceCents as number) < 0)) redirect(`${NEW}?error=` + encodeURIComponent("السعر مش رقم صحيح."));
+  if (priceRaw && (!Number.isFinite(priceCents) || (priceCents as number) <= 0)) fail("السعر لازم يكون رقم أكبر من صفر.");
   const stockRaw = String(formData.get("stock") ?? "").trim();
+  const stock = stockRaw ? Math.round(Number(stockRaw)) : null;
+  if (stockRaw && (!Number.isFinite(stock) || (stock as number) < 0)) fail("عدد النسخ لازم يكون عدد صحيح صفر أو أكبر.");
+  const lowRaw = String(formData.get("lowStock") ?? "").trim();
+  const lowStock = lowRaw ? Math.max(0, Math.round(Number(lowRaw))) : null;
+
   const coverFile = formData.get("cover");
-  const { asset, error } = await trySaveUpload(coverFile instanceof File ? coverFile : null, {
+  const hasCover = coverFile instanceof File && coverFile.size > 0;
+  if (hasCover && coverFile.size > 5 * 1024 * 1024) fail("الصورة أكبر من الحجم المسموح (5 ميجا).");
+  if (intent === "publish") {
+    if (!subjectId) fail("اختار المادة قبل النشر.");
+    if (!gradeLevelId) fail("اختار الصف الدراسي قبل النشر.");
+    if (!term) fail("اختار الترم قبل النشر.");
+    if (!academicYearId) fail("اختار العام الدراسي قبل النشر.");
+    if (!priceCents) fail("حدد سعر النسخة قبل النشر.");
+    if (stock == null) fail("اكتب عدد النسخ المتاحة قبل النشر.");
+    if (!hasCover) fail("ارفع صورة غلاف الكتاب قبل النشر، أو احفظه كمسودة.");
+  }
+
+  const { asset, error } = await trySaveUpload(hasCover ? (coverFile as File) : null, {
     ownerId: user.id, policy: "public", kindHint: "image", courseId: courseId ?? undefined,
   });
-  if (error) redirect(`${NEW}?error=` + encodeURIComponent(error));
+  if (error) fail(error);
+
   const bookId = createBook(user.id, {
-    title, courseId, subjectId: String(formData.get("subjectId") ?? "") || null,
-    author: String(formData.get("author") ?? "").trim() || null,
+    title, courseId, subjectId, gradeLevelId, branchId, term, academicYearId,
     description: String(formData.get("description") ?? "").trim() || null,
     priceCents: priceCents as number | null,
-    stock: stockRaw ? Math.max(0, Math.round(Number(stockRaw))) : null,
+    stock: stock as number | null,
+    lowStockThreshold: lowStock,
     coverAssetId: asset?.id ?? null,
+    status: intent,
   });
-  audit(user.actorId, "books.create", "books", bookId, { title, hasImage: !!asset });
+  audit(user.actorId, intent === "draft" ? "books.draft" : "books.create", "books", bookId, { title, hasImage: !!asset });
   revalidatePath(BACK);
   revalidatePath(NEW);
   redirect(`${BACK}?saved=1`);

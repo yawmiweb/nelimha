@@ -6,6 +6,7 @@ import { all } from "@/lib/db";
 import { ar, countN, fmtDate } from "@/lib/format";
 import { BOOK_ORDER_ACTION, BOOK_ORDER_STATUS, booksOf, ordersFor } from "@/lib/books";
 import { createBookAction, setOrderStatusAction, setStockAction, toggleBookAction } from "./actions";
+import ClearDraft from "./ClearDraft";
 
 /**
  * كتب المدرس: بيضيف كتاب أو ملزمة ويحدد كورسها، والسعر اختياري، لو سيبه فاضي
@@ -31,6 +32,7 @@ export default async function TeacherBooksPage({ searchParams }: {
         actions={<Link href="/app/teacher/books/new" className="btn btn-primary btn-sm">إضافة كتاب</Link>}
       />
       {sp.saved ? <Alert tone="success">تم الحفظ.</Alert> : null}
+      {sp.saved ? <ClearDraft /> : null}
       {sp.error ? <Alert tone="danger">{sp.error}</Alert> : null}
 
       <section className="card">

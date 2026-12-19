@@ -304,6 +304,12 @@ function ensureColumns() {
   addColumn("book_orders", "reject_reason", "TEXT");
   addColumn("books", "subject_id", "TEXT");
   addColumn("books", "reserved", "INTEGER NOT NULL DEFAULT 0");
+  addColumn("books", "grade_level_id", "TEXT");
+  addColumn("books", "branch_id", "TEXT");
+  addColumn("books", "term", "TEXT");
+  addColumn("books", "academic_year_id", "TEXT");
+  addColumn("books", "status", "TEXT NOT NULL DEFAULT 'published'");
+  addColumn("books", "low_stock_threshold", "INTEGER");
   try { runSql(`CREATE TABLE IF NOT EXISTS book_order_events (
       id TEXT PRIMARY KEY, order_id TEXT NOT NULL, status TEXT NOT NULL,
       actor_user_id TEXT, note TEXT, created_at TEXT NOT NULL)`); } catch {}

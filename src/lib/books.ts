@@ -10,7 +10,8 @@ export interface Book {
   id: string; owner_user_id: string; course_id: string | null; title: string;
   author: string | null; description: string | null; cover_asset_id: string | null;
   price_cents: number | null; currency: string; stock: number | null; is_active: number; created_at: string;
-  subject_id?: string | null;
+  subject_id?: string | null; grade_level_id?: string | null; branch_id?: string | null;
+  term?: string | null; academic_year_id?: string | null; status?: string | null; low_stock_threshold?: number | null;
   course_title?: string | null;
   teacher_name?: string | null;
   subject?: string | null;
@@ -64,9 +65,14 @@ export const BOOK_ORDER_ACTION: Record<string, string> = {
 export function booksOf(ownerUserId: string): Book[] {
   try {
     return all<Book>(
-      `SELECT b.*, c.title AS course_title, s.name_ar AS subject FROM books b
+      `SELECT b.*, c.title AS course_title, s.name_ar AS subject, g.name_ar AS grade_name,
+              br.name_ar AS branch_name, y.label AS year_label
+         FROM books b
          LEFT JOIN courses c ON c.id = b.course_id
          LEFT JOIN subjects s ON s.id = COALESCE(b.subject_id, c.subject_id)
+         LEFT JOIN grade_levels g ON g.id = b.grade_level_id
+         LEFT JOIN branches br ON br.id = b.branch_id
+         LEFT JOIN academic_years y ON y.id = b.academic_year_id
         WHERE b.owner_user_id = ? ORDER BY b.created_at DESC LIMIT 200`, ownerUserId
     );
   } catch { return []; }
@@ -96,7 +102,7 @@ export function storeBooksForStudent(studentUserId: string): Book[] {
          LEFT JOIN courses c ON c.id = b.course_id
          LEFT JOIN users u ON u.id = b.owner_user_id
          LEFT JOIN subjects s ON s.id = COALESCE(b.subject_id, c.subject_id)
-        WHERE b.is_active = 1
+        WHERE b.is_active = 1 AND COALESCE(b.status, 'published') = 'published'
         GROUP BY b.id
         ORDER BY b.created_at DESC LIMIT 200`, studentUserId
     );
@@ -122,13 +128,19 @@ export function ordersFor(ownerUserId: string) {
 export function createBook(ownerUserId: string, input: {
   title: string; courseId?: string | null; subjectId?: string | null; author?: string | null; description?: string | null;
   priceCents?: number | null; stock?: number | null; coverAssetId?: string | null;
+  gradeLevelId?: string | null; branchId?: string | null; term?: string | null; academicYearId?: string | null;
+  status?: string | null; lowStockThreshold?: number | null;
 }) {
   const now = nowIso();
   const bookId = id("bok");
-  run(`INSERT INTO books (id, owner_user_id, course_id, subject_id, title, author, description, cover_asset_id, price_cents, currency, stock, is_active, created_at)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,1,?)`,
-    bookId, ownerUserId, input.courseId ?? null, input.subjectId ?? null, input.title.trim(), input.author ?? null,
-    input.description ?? null, input.coverAssetId ?? null, input.priceCents ?? null, "EGP", input.stock ?? null, now);
+  run(`INSERT INTO books (id, owner_user_id, course_id, subject_id, grade_level_id, branch_id, term, academic_year_id,
+        title, author, description, cover_asset_id, price_cents, currency, stock, low_stock_threshold, status, is_active, created_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?)`,
+    bookId, ownerUserId, input.courseId ?? null, input.subjectId ?? null, input.gradeLevelId ?? null,
+    input.branchId ?? null, input.term ?? null, input.academicYearId ?? null,
+    input.title.trim(), input.author ?? null, input.description ?? null, input.coverAssetId ?? null,
+    input.priceCents ?? null, "EGP", input.stock ?? null, input.lowStockThreshold ?? null,
+    input.status === "draft" ? "draft" : "published", now);
   return bookId;
 }
 
@@ -315,4 +327,10 @@ export function ordersForStudent(studentUserId: string) {
         WHERE o.student_user_id = ? ORDER BY o.created_at DESC LIMIT 200`, studentUserId
     );
   } catch { return []; }
+}
+
+/** نشر أو تحويل الكتاب لمسودة من صفحة الكتب. */
+export function setBookStatus(ownerUserId: string, bookId: string, status: "draft" | "published") {
+  return run(`UPDATE books SET status = ?, is_active = ? WHERE id = ? AND owner_user_id = ?`,
+    status, status === "published" ? 1 : 0, bookId, ownerUserId).changes;
 }
