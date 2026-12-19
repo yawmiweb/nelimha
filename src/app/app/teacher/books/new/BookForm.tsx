@@ -101,7 +101,6 @@ export default function BookForm({ action, teacherName, courses, subjects, grade
               </span>
             </label>
             <div className="stack gap-6">
-              <span className="strong">ارفع صورة غلاف الكتاب</span>
               <span className="xs muted">صورة بنسبة 3 عرض إلى 4 ارتفاع، وأقل من 5 ميجا، بصيغة JPG أو PNG أو WebP.</span>
               <span className="xs muted">الغلاف مطلوب قبل النشر، ومش مطلوب لو بتحفظ الكتاب كمسودة.</span>
             </div>
