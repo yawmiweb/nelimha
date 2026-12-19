@@ -4245,3 +4245,6 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
 @media (max-width: 640px) {
   .duo > .btn, .duo > form > .btn { white-space: nowrap; font-size: 13px; padding-inline: 8px; }
 }
+
+/* مساحة لمس أوسع لزرار «عرض المزيد» من غير ما الشكل يتغيّر */
+.lec-desc-more { padding-block: 7px; margin-block: -7px; }

@@ -26,7 +26,6 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
   const student = get<any>(
     `SELECT u.id, u.full_name, u.phone, u.created_at, u.status AS account_status,
             p.governorate, p.guardian_phone, p.status AS file_status, p.submitted_at,
-            p.gender,
             g.name_ar AS grade_name, b.name_ar AS branch_name, s.name_ar AS system_name,
             ay.label AS year_label
        FROM users u
@@ -75,6 +74,11 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
   const avgProgress = rows.length ? rows.reduce((n, c) => n + Number(c.progress.percent ?? 0), 0) / rows.length : 0;
 
   // الطالب اللي قافل «المدرس يقدر يتواصل معايا» مايتعرضش رقمه للمدرس.
+  // عمود النوع بيتضاف بإجراء oneoff، فلو لسه مش موجود الصفحة ماتقفش
+  let gender: string | null = null;
+  try {
+    gender = get<any>(`SELECT gender FROM student_profiles WHERE user_id = ?`, id)?.gender ?? null;
+  } catch { gender = null; }
   const canContact = (get<any>(`SELECT value FROM user_privacy WHERE user_id = ? AND key = 'teacher_contact'`, id)?.value ?? "1") === "1";
   const hiddenPhone = "قافل التواصل";
   const facts: { label: string; value: string }[] = [
@@ -84,7 +88,7 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
     { label: "الشعبة", value: student.branch_name ?? "—" },
     { label: "المحافظة", value: student.governorate ?? "—" },
     { label: "موبايل ولي الأمر", value: canContact ? (student.guardian_phone ?? "—") : hiddenPhone },
-    { label: "النوع", value: pick(student.gender, { male: "ذكر", female: "أنثى" }) },
+    ...(gender ? [{ label: "النوع", value: pick(gender, { male: "ذكر", female: "أنثى" }) }] : []),
     { label: "السنة الدراسية", value: student.year_label ? `\u2066${ar(student.year_label)}\u2069` : "—" },
     { label: "ملف الطالب", value: student.file_status ? labelOfFile(String(student.file_status)) : "—" },
   ];

@@ -31,7 +31,8 @@ export default async function AdminTickets({ searchParams }: { searchParams: Pro
       WHERE t.scope = 'platform' AND t.subject NOT LIKE 'RETENTION-CHECK%' ${demoWhere} AND t.status IN ('closed','resolved')`
   )?.c ?? 0);
   const unread = unreadMap(staff.id);
-  const totalUnread = Object.values(unread).reduce((a, b) => a + b, 0);
+  // الرقم فوق لازم يطابق اللي ظاهر في القائمة، مش كل المحادثات
+  const totalUnread = rows.reduce((a, r) => a + (unread[r.id] ?? 0), 0);
 
   return (
     <div className="page">

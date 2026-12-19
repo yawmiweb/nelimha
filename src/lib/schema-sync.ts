@@ -266,6 +266,9 @@ function ensureColumns() {
       PRIMARY KEY (user_id, course_id))`, params: [] }]); } catch {}
   // صورة إجابة السؤال المقالي: الملف في التخزين والسطر في student_answers.
   addColumn("student_answers", "answer_asset_id", "TEXT");
+  addColumn("student_profiles", "gender", "TEXT");
+  addColumn("student_profiles", "religion", "TEXT");
+  addColumn("student_profiles", "second_language", "TEXT");
   // صور إجابة متعددة للسؤال المقالي: صف لكل صورة بترتيب الرفع (position).
   // answer_asset_id بيفضل موجود كأول صورة، للتوافق مع التصحيح القديم.
   try { runSql(`CREATE TABLE IF NOT EXISTS student_answer_images (

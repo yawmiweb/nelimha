@@ -80,6 +80,9 @@ CREATE TABLE IF NOT EXISTS student_profiles (
   grade_level_id TEXT REFERENCES grade_levels(id),
   branch_id TEXT REFERENCES branches(id),
   guardian_phone TEXT,
+  gender TEXT,                               -- male | female
+  religion TEXT,
+  second_language TEXT,
   status TEXT NOT NULL DEFAULT 'draft',      -- draft | pending | needs_info | approved | rejected | suspended
   submitted_at TEXT,
   reviewed_at TEXT,

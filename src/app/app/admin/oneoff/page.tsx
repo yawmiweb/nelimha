@@ -256,7 +256,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
           <div className="row between"><span className="small muted">عليها storage_key (مرفوعة على B2)</span><strong>{ar(assetsKeyed)}</strong></div>
           <div className="row between"><span className="small muted">من غير storage_key</span><strong>{ar(legacy.length)}</strong></div>
           {legacy.length ? (
-            <table className="tbl">
+            <div className="table-wrap" style={{ maxHeight: "62vh", overflowY: "auto" }}><table className="table">
               <thead><tr><th>الأصل</th><th>النوع</th><th>الاسم</th><th>الحجم</th><th>صاحبه</th><th>مستخدم في</th><th>تاريخ</th></tr></thead>
               <tbody>
                 {legacy.map((a) => (
@@ -271,13 +271,13 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           ) : <p className="small muted">كل الأصول ليها نسخة في التخزين الدائم.</p>}
         </div>
       </SectionCard>
 
       <SectionCard title="الصفوف في الداتا (تشخيص قراءة بس)">
-        <table className="tbl">
+        <div className="table-wrap"><table className="table">
           <thead><tr><th>الصف</th><th>النظام</th><th>الترتيب</th><th>كورسات</th><th>طلبة</th><th>المعرّف</th></tr></thead>
           <tbody>
             {gradeRows.map((g) => (
@@ -291,11 +291,11 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </SectionCard>
 
       <SectionCard title="الكورسات وصفّها (تشخيص قراءة بس)">
-        <table className="tbl">
+        <div className="table-wrap"><table className="table">
           <thead><tr><th>الكورس</th><th>الحالة</th><th>الصف المسجّل</th><th>مشتركين</th><th>المعرّف</th></tr></thead>
           <tbody>
             {courseRows.map((c) => (
@@ -308,11 +308,11 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </SectionCard>
 
       <SectionCard title="حسابات اسمها يوسف (تشخيص قراءة بس)">
-        <table className="tbl">
+        <div className="table-wrap"><table className="table">
           <thead><tr><th>الاسم</th><th>الموبايل</th><th>الأدوار</th><th>الصف</th><th>الشعبة</th><th>حالة الملف</th><th>المعرّف</th></tr></thead>
           <tbody>
             {youssefRows.map((u) => (
@@ -327,7 +327,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </SectionCard>
     </div>
   );
