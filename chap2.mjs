@@ -1,0 +1,27 @@
+import { chromium } from 'playwright';
+const B = 'http://localhost:3999';
+const b = await chromium.launch();
+const c = await b.newContext({ viewport: { width: 1440, height: 900 } });
+const p = await c.newPage();
+await p.goto(B + '/login', { waitUntil: 'domcontentloaded' });
+await p.fill('form.auth-demo-form:has(input[name="role"][value="student"]) input[type=password]', 'Nelimha!2026');
+await p.click('form.auth-demo-form:has(input[name="role"][value="student"]) button[type=submit]');
+await p.waitForTimeout(1700);
+await p.goto(B + '/app/student/items/itm_demo_video', { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(800);
+const stage = p.locator('.pp-stage').first();
+const box = await stage.boundingBox();
+await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+await p.waitForTimeout(1500);
+const bar = p.locator('.pp-bar').first();
+await bar.screenshot({ path: '/downloads/bar-before.png' });
+const dots = p.locator('.pp-dot');
+console.log('dots:', await dots.count());
+const before = await p.evaluate(() => ({ label: document.querySelector('.pp-chapter')?.textContent?.trim(), t: document.querySelector('video')?.currentTime }));
+// click second chapter dot
+await dots.nth(1).click({ force: true });
+await p.waitForTimeout(1500);
+const after = await p.evaluate(() => ({ label: document.querySelector('.pp-chapter')?.textContent?.trim(), t: Math.round((document.querySelector('video')?.currentTime ?? 0) * 10) / 10 }));
+await bar.screenshot({ path: '/downloads/bar-after.png' });
+console.log('before:', JSON.stringify(before), 'after:', JSON.stringify(after));
+await b.close();
