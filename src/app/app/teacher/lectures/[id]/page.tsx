@@ -14,7 +14,7 @@ import {
   addChapterAction, deleteChapterAction, moveChapterAction,
   renameSectionAction, moveSectionAction, deleteSectionAction,
 } from "../../actions";
-import { ar, countN, fmtDate, fmtDateTime, fmtRelative, pct } from "@/lib/format";
+import { latinDigits, ar, countN, fmtDate, fmtDateTime, fmtRelative, pct } from "@/lib/format";
 import { StyledSelect } from "@/components/StyledSelect";
 import { SettingsSheet } from "@/components/SettingsSheet";
 import {
@@ -154,7 +154,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
               <div className="card-head sec-folder-head">
                 <span className="sec-folder-ic" aria-hidden><FolderPlus size={16} /></span>
                 <div className="stack gap-2 sec-folder-title">
-                  <h3 style={{ fontSize: "1rem" }}>{s.title}</h3>
+                  <h3 style={{ fontSize: "1rem" }}>{latinDigits(s.title)}</h3>
                   <span className="xs muted">{sectionItems.length === 0 ? "من غير عناصر" : countN(sectionItems.length, "element")}</span>
                 </div>
                 <div className="row gap-6" style={{ alignItems: "center", flexWrap: "wrap" }}>
@@ -172,13 +172,13 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                     </form>
                     <SettingsSheet
                       label="إعدادات القسم"
-                      title={`إعدادات القسم: ${s.title}`}
+                      title={`إعدادات القسم: ${latinDigits(s.title)}`}
                       sub="التسمية، شرط الفتح، والحذف"
                     >
                         <form action={renameSectionAction} className="stack gap-6">
                           <input type="hidden" name="sectionId" value={s.id} />
                           <label className="field"><span className="label">اسم القسم</span>
-                            <input className="input input-sm" name="title" defaultValue={s.title} required />
+                            <input className="input input-sm" name="title" defaultValue={latinDigits(s.title)} required />
                           </label>
                           <SubmitButton className="btn btn-outline btn-sm">حفظ الاسم</SubmitButton>
                         </form>

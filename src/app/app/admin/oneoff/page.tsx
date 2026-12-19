@@ -185,7 +185,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
           <div className="row between"><span className="small muted">منها واجب/امتحان (اللي القاعدة بتخصها)</span><strong>{ar(assess)}</strong></div>
           <div className="row between"><span className="small muted">منها فيديو/ملف/قسم (المفروض متقفلش)</span><strong>{ar(media)}</strong></div>
           <p className="small muted">
-            الضغطة دي بتقفل القفل عن كل العُقد (unlocks_next = 0)، وبتنسخ القيم القديمة في إعدادات التطبيق قبل أي تعديل.
+            الضغطة دي بتقفل القفل عن كل العُقد، وبتنسخ القيم القديمة في إعدادات التطبيق قبل أي تعديل.
             مفيش أي كتابة بتحصل وانت بتفتح الصفحة، الكتابة بضغطتك بس.
           </p>
           {lastBackup ? <p className="xs muted">آخر نسخة محفوظة: {lastBackup.key}</p> : null}
@@ -207,7 +207,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
 
       <SectionCard title="أعمدة ملف الطالب (النوع / الديانة / اللغة التانية)">
         <div className="stack gap-10">
-          <p className="small muted">بتضيف 3 أعمدة نصية لـstudent_profiles لو مش موجودة. إضافة بس، مفيش تعديل ولا حذف لأي بيانات. التسجيل بيكتب فيهم بعد كده، ولو الأعمدة لسه مش موجودة التسجيل مش بيتأثر.</p>
+          <p className="small muted">بتضيف 3 أعمدة نصية لملف الطالب لو مش موجودة. إضافة بس، مفيش تعديل ولا حذف لأي بيانات. التسجيل بيكتب فيهم بعد كده، ولو الأعمدة لسه مش موجودة التسجيل مش بيتأثر.</p>
           <form action={addStudentProfileColumnsAction}>
             <SubmitButton className="btn btn-outline btn-sm" confirm="هيتضافوا 3 أعمدة لملف الطالب. متأكد؟">أضف أعمدة ملف الطالب</SubmitButton>
           </form>
@@ -216,7 +216,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
 
       <SectionCard title="إضافات بروفايل المدرس (المؤهل / التقييمات / المتابعة)">
         <div className="stack gap-10">
-          <p className="small muted">بتضيف عمودين لـteacher_profiles (`qualification` و`qualification_year`) وجدولين جديدين: `teacher_ratings` (تقييم واحد لكل طالب لكل كورس، مش بيتعدل) و`teacher_follows`. إضافة بس، مفيش تعديل ولا حذف لأي حقل أو صف موجود.</p>
+          <p className="small muted">بتضيف للمدرس مؤهله وسنة المؤهل، وجدولين جديدين: تقييمات المدرس (تقييم واحد لكل طالب لكل كورس، مش بيتعدل) ومتابعة المدرس. إضافة بس، مفيش تعديل ولا حذف لأي حقل أو صف موجود.</p>
           <form action={addTeacherProfileExtrasAction}>
             <SubmitButton className="btn btn-outline btn-sm" confirm="هيتضافوا عمودين وجدولين جداد. متأكد؟">أضف إضافات بروفايل المدرس</SubmitButton>
           </form>

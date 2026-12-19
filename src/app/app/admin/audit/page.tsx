@@ -44,7 +44,8 @@ const PER_PAGE = 20;
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<{ q?: string; scope?: string; type?: string; page?: string }> }) {
   const sp = await searchParams;
-  const staff = await requireAdminArea("/app/admin/audit", ["admin", "support"]);
+  // سجل التدقيق للأدمن الكامل بس: دور الدعم كان بيوصله لوحده وسط باقي صفحات الإدارة المقفولة عليه.
+  const staff = await requireAdminArea("/app/admin/audit", ["admin"]);
   const scopeKey = sp.scope && SCOPES[sp.scope] ? sp.scope : "ops";
   const typeKey = sp.type && KINDS[sp.type] ? sp.type : "";
   const q = sp.q?.trim() ?? "";

@@ -248,7 +248,7 @@ function item(sectionId: string, type: string, title: string, position: number, 
 }
 
 const lec1 = lecture(unit1, "المحاضرة الأولى: النهايات والاتصال", 1, true, "تعريف النهاية، قواعد حسابها، والاتصال.");
-const s1 = section(lec1, "١. الشرح", 1);
+const s1 = section(lec1, "1. الشرح", 1);
 const ytItem = item(s1, "video_youtube", "شرح النهايات والاتصال", 1, {
   payload: { video_id: "WUvTyaaNkzM", url: "https://www.youtube.com/watch?v=WUvTyaaNkzM" }, duration: 1260,
 });
@@ -258,7 +258,7 @@ const ytItem = item(s1, "video_youtube", "شرح النهايات والاتصا
 const notesAsset = saveBuffer(notesPdf, { ownerId: uTeacher, policy: "course", courseId, originalName: "ملزمة المحاضرة الأولى.pdf" });
 item(s1, "pdf", "ملزمة المحاضرة الأولى (PDF)", 2, { assetId: notesAsset.id, payload: { pages: notesAsset.page_count } });
 
-const s2 = section(lec1, "٢. التطبيق التفاعلي", 2);
+const s2 = section(lec1, "2. التطبيق التفاعلي", 2);
 const examPdfAsset = saveBuffer(examPdf, { ownerId: uTeacher, policy: "course", courseId, originalName: "واجب المحاضرة الأولى.pdf" });
 
 const hw = createAssessment({
@@ -278,7 +278,7 @@ const solVideoAsset = saveBuffer(sampleVideo, { ownerId: uTeacher, policy: "cour
 const ruleAfterSubmit = rule("all", [{ type: "submission", assessment_id: hw.assessmentId, label: "سلّم واجب المحاضرة الأولى أولًا ليفتح فيديو الحل" }]);
 item(s2, "video_file", "فيديو حل الواجب", 2, { assetId: solVideoAsset.id, ruleId: ruleAfterSubmit, payload: { duration: 18 } });
 
-const s3 = section(lec1, "٣. الامتحان", 3);
+const s3 = section(lec1, "3. الامتحان", 3);
 const exam = createAssessment({
   courseId, teacherId: uTeacher, lectureId: lec1, title: "امتحان المحاضرة الأولى",
   description: "٤ أسئلة قصيرة على النهايات والاتصال. الدرجة من ٤، والنجاح من ٦٠٪.",
@@ -310,16 +310,16 @@ item(s3, "video_youtube", "فيديو حل الامتحان", 2, {
 });
 
 const lec2 = lecture(unit1, "المحاضرة الثانية: قواعد الاشتقاق", 2, true, "مشتقة المجموع والضرب والقسمة، وقاعدة السلسلة.");
-const l2s1 = section(lec2, "١. الشرح", 1, ruleAfterExam);
+const l2s1 = section(lec2, "1. الشرح", 1, ruleAfterExam);
 item(l2s1, "video_youtube", "قواعد الاشتقاق، الشرح الكامل", 1, {
   payload: { video_id: "WUvTyaaNkzM", url: "https://www.youtube.com/watch?v=WUvTyaaNkzM" },
 });
 item(l2s1, "pdf", "ملزمة قواعد الاشتقاق", 2, { assetId: notesAsset.id });
-const l2s2 = section(lec2, "٢. التطبيق", 2);
+const l2s2 = section(lec2, "2. التطبيق", 2);
 item(l2s2, "announcement", "تعليمات التطبيق", 1, { payload: { body: "حل الأمثلة في الملزمة قبل الحصة القادمة، وسيتم رفع واجب المحاضرة الثانية بعد الحصة." } });
 
 const lec3 = lecture(unit2, "المحاضرة الثالثة: القيم العظمى والصغرى", 1, false, "قيد الإعداد.");
-const l3s1 = section(lec3, "١. الشرح", 1);
+const l3s1 = section(lec3, "1. الشرح", 1);
 item(l3s1, "announcement", "قريبًا", 1, { payload: { body: "المحاضرة قيد التسجيل." } });
 
 /* كورس مجاني للمدرس (كان باسم الأكاديمية قبل إلغائها) */
@@ -344,7 +344,7 @@ run(`INSERT INTO teacher_search_keywords (teacher_user_id, keywords, username, s
 const u2 = id("unt");
 run(`INSERT INTO course_units (id, course_id, title, position) VALUES (?,?,?,1)`, u2, course2, "المراجعة النهائية");
 const lecF = lecture(u2, "مراجعة القوانين الأساسية", 1, true);
-const sF = section(lecF, "١. الفيديو", 1);
+const sF = section(lecF, "1. الفيديو", 1);
 item(sF, "video_youtube", "أهم ١٠ قوانين في الفيزياء", 1, { payload: { video_id: "2ZgBJxT9pbU", url: "https://www.youtube.com/watch?v=2ZgBJxT9pbU" } });
 
 /* ---------- طرق الدفع والاشتراكات ---------- */

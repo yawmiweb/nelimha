@@ -93,16 +93,21 @@ export interface CoursePerms {
   canStudents: boolean; canPayments: boolean;
 }
 
-export function coursePermissions(user: SessionUser | null, course: CourseRow | undefined): CoursePerms {
+export function coursePermissions(user: (SessionUser & { is_team?: boolean }) | null, course: CourseRow | undefined): CoursePerms {
   const none: CoursePerms = { owner: false, admin: false, academy: false, teamPerms: [], canManage: false, canContent: false, canExams: false, canGrade: false, canStudents: false, canPayments: false };
   if (!user || !course) return none;
   // الحساب الإداري الفرعي مش أدمن كامل: صلاحياته محصورة في صفحات تخصصه.
-  const admin = hasRole(user, "admin") && !adminMembershipOf(user.id);
-  const owner = course.teacher_user_id === user.id;
+  // عضو الفريق بيوصل بـid صاحب الحساب، فبنقرا عضويته بالـactorId الحقيقي.
+  const actorId = (user as any).actorId ?? user.id;
+  const admin = hasRole(user, "admin") && !adminMembershipOf(actorId);
+  // عضو الفريق بيوصل الصفحة بـid صاحب الحساب، فالمقارنة لوحدها كانت بتخليه «صاحب الكورس»
+  // وبيشوف أزرار النشر والحذف. العلم is_team هو اللي بيفرّق.
+  const teamMember = Boolean(user.is_team);
+  const owner = !teamMember && course.teacher_user_id === user.id;
   const academy = false; // دور الأكاديمية اتشال، العمود باقي في البيانات للرجوع له لاحقًا
   let teamPerms: string[] = [];
   if (!owner && !academy && !admin) {
-    const member = get<any>(`SELECT permissions_json, status FROM teacher_team_members WHERE teacher_user_id = ? AND user_id = ?`, course.teacher_user_id, user.id);
+    const member = get<any>(`SELECT permissions_json, status FROM teacher_team_members WHERE teacher_user_id = ? AND user_id = ?`, course.teacher_user_id, actorId);
     if (member && member.status === "active") {
       try { teamPerms = JSON.parse(member.permissions_json); } catch { teamPerms = []; }
     }
@@ -152,6 +157,15 @@ export function assertCourseManager(user: SessionUser, course: CourseRow | undef
     perm === "grading" ? p.canGrade :
     perm === "students" ? p.canStudents : p.canPayments;
   if (!ok) throw new AppError("لا تملك صلاحية تنفيذ هذا الإجراء.", 403);
+}
+
+/**
+ * قرارات الكورس نفسه (نشر / إلغاء نشر / إخفاء / حذف) لصاحب الكورس أو الإدارة بس.
+ * عضو الفريق بصلاحية المحتوى بيضيف ويعدّل جوه الكورس، لكنه مش بيقرر يطلّعه للناس.
+ */
+export function assertCourseOwner(user: SessionUser, course: CourseRow | undefined) {
+  const p = coursePermissions(user, course);
+  if (!p.owner && !p.admin) throw new AppError("نشر الكورس وإلغاء نشره وحذفه قرار صاحب الكورس.", 403);
 }
 
 export function assertEnrolled(user: SessionUser, courseId: string) {

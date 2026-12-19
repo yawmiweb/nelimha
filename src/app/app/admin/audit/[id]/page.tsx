@@ -30,7 +30,7 @@ const KINDS: Record<string, string> = {
 
 export default async function AuditEventPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const staff = await requireAdminArea(`/app/admin/audit/${id}`, ["admin", "support"]);
+  const staff = await requireAdminArea(`/app/admin/audit/${id}`, ["admin"]);
   const row = all<any>(
     `SELECT a.*, u.full_name, u.is_demo FROM audit_logs a LEFT JOIN users u ON u.id = a.actor_user_id WHERE a.id = ?`,
     id

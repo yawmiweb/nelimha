@@ -11,7 +11,7 @@ import { getSessionUser } from "@/lib/auth";
 import { get, all } from "@/lib/db";
 import { isEnrolled } from "@/lib/access";
 import { courseTree } from "@/lib/content";
-import { money, discountedPrice, ar, countN, poundsText, plainGrade } from "@/lib/format";
+import { money, discountedPrice, ar, countN, poundsText, plainGrade, latinDigits, num } from "@/lib/format";
 
 export default async function CoursePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -141,10 +141,10 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
                     <div className="xs muted">{teacher.headline}</div>
                   </div>
                 </div>
-                <p className="small muted" style={{ marginTop: 10 }}>{teacher.bio}</p>
+                <p className="small muted" style={{ marginTop: 10 }}>{latinDigits(teacher.bio)}</p>
                 <div className="row gap-8 wrap" style={{ marginTop: 10 }}>
                   <span className="badge badge-success">مدرس معتمد</span>
-                  <span className="badge">{teacher.years_experience} سنة خبرة</span>
+                  <span className="badge">{num(Number(latinDigits(teacher.years_experience)) || 0)} سنة خبرة</span>
                   {teacher.governorate ? <span className="badge">{teacher.governorate}</span> : null}
                 </div>
                 <Link href={`/teachers/${teacher.user_id}`} className="btn btn-outline btn-sm btn-block" style={{ marginTop: 12 }}>صفحة المدرس</Link>

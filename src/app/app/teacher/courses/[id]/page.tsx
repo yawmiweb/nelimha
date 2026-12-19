@@ -58,7 +58,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
           <>
             <Link href={`/app/teacher/preview/course/${course.id}`} className="btn btn-secondary btn-sm">معاينة كطالب</Link>
             {course.status === "published" ? <Link href={`/courses/${course.id}`} className="btn btn-outline btn-sm" target="_blank">الصفحة العامة <ExternalLink size={14} /></Link> : null}
-            {readOnlyNote ? null : <form action={toggleCoursePublishAction}>
+            {readOnlyNote || (!perms.owner && !perms.admin) ? null : <form action={toggleCoursePublishAction}>
               <input type="hidden" name="courseId" value={course.id} />
               <SubmitButton className={course.status === "published" ? "btn btn-outline btn-sm" : "btn btn-primary btn-sm"}>
                 {course.status === "published" ? "إلغاء النشر" : "نشر الكورس"}

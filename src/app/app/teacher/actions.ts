@@ -3,7 +3,7 @@ import { recordSale } from "@/lib/wallet";
 import { redirect } from "next/navigation";
 import { savedParam } from "@/lib/save";
 import { revalidatePath } from "next/cache";
-import { AppError, assertCourseManager, getCourseRow, requireTeacherArea } from "@/lib/access";
+import { AppError, assertCourseManager, assertCourseOwner, getCourseRow, requireTeacherArea } from "@/lib/access";
 import { all, get, id, nowIso, run, tx } from "@/lib/db";
 import { audit, notify } from "@/lib/system";
 import { checkCourse, emailError, firstError, passwordError, normalizePhone, phoneError } from "@/lib/validate";
@@ -187,7 +187,8 @@ export async function toggleCoursePublishAction(formData: FormData) {
   const user = await teacherUser();
   const courseId = String(formData.get("courseId") ?? "");
   const course = courseOrThrow(courseId);
-  assertCourseManager(user, course, "manage");
+  // النشر/إلغاء النشر لصاحب الكورس أو الإدارة، مش لعضو الفريق بصلاحية المحتوى.
+  assertCourseOwner(user, course);
   { const ro = readOnlyBlock(courseOrThrow(String(formData.get("courseId") ?? "")).teacher_user_id, String(formData.get("courseId") ?? "")); if (ro) redirect(`/app/teacher/courses?error=${encodeURIComponent(ro)}`); }
   let wrote = 1;
   if (course.status === "published") {
