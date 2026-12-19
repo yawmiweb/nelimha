@@ -206,7 +206,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
         <form action={saveStoragePlanAction} className="stack gap-14" style={{ marginTop: 10 }}>
           <div>
             <div className="xs muted" style={{ marginBottom: 6 }}>الباقة</div>
-            <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
+            <div className="form-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))" }}>
               <label className="field"><span className="label">النوع</span>
                 <select className="input" name="kind" defaultValue="storage">
                   <option value="storage">خطة تشغيل (مساحة + مدة)</option>
@@ -220,7 +220,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
           </div>
           <div>
             <div className="xs muted" style={{ marginBottom: 6 }}>السعر والشكل</div>
-            <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
+            <div className="form-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))" }}>
               <label className="field"><span className="label">سعر التكلفة (ج.م)</span><ArabicNumberInput name="cost" /></label>
               <label className="field"><span className="label">هامش الربح (ج.م)</span><ArabicNumberInput name="margin" /></label>
               <label className="field"><span className="label">الأيقونة</span>
@@ -238,7 +238,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
           <details>
             <summary className="small" style={{ cursor: "pointer" }}>مميزات إضافية (اختياري)، رسائل، أولوية بحث، اسم مستخدم</summary>
             <div className="stack gap-12" style={{ marginTop: 10 }}>
-              <div className="form-grid" style={{ gridTemplateColumns: "repeat(5, minmax(0,1fr))" }}>
+              <div className="form-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))" }}>
                 <label className="field"><span className="label">الميزة</span>
                   <select className="input" name="featureKey" defaultValue="">
                     <option value="">مفيش (باقة تشغيل)</option>
@@ -286,7 +286,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
               </label>
             ))}
           </div>
-          <div><SubmitButton className="btn btn-outline">حفظ اللينكات</SubmitButton></div>
+          <SubmitButton className="btn btn-primary btn-block">حفظ اللينكات</SubmitButton>
         </form>
       </div>
 
@@ -323,7 +323,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                 </form>
                 <form action={setProviderFallbackAction} className="row gap-6" style={{ alignItems: "center" }}>
                   <input type="hidden" name="provider" value={k} />
-                  <input className="input input-sm" name="fallback" placeholder="سعر بديل (ج.م)" style={{ maxWidth: 150 }} />
+                  <input className="input input-sm" name="fallback" placeholder="سعر بديل (ج.م)" />
                   <SubmitButton className="btn btn-outline btn-sm">احفظ البديل</SubmitButton>
                 </form>
               </span>
@@ -362,21 +362,21 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
         <div className="stack gap-6" style={{ marginTop: 6 }}>
           {teachers.length === 0 ? <p className="small muted">مفيش مدرسين.</p> : teachers.map((t: any) => (
             <div key={t.id} className="teacher-row" style={{ padding: "10px 12px" }}>
-              <span className="small strong">{t.full_name}</span>
-              <span className="small">{(t.plan_name ?? t.pending_plan_name ?? chargePlanName(t) ?? "مفيش خطة")}</span>
-              <span className="small nowrap">
+              <span className="small strong" data-label="المدرس">{t.full_name}</span>
+              <span className="small" data-label="الخطة">{(t.plan_name ?? t.pending_plan_name ?? chargePlanName(t) ?? "مفيش خطة")}</span>
+              <span className="small nowrap" data-label="المساحة">
                 {Number(t.used_bytes ?? 0) > 0 ? gbText(Number(t.used_bytes ?? 0)) : "مفيش ملفات"}
                 {t.quota_bytes ? ` من ${gbText(Number(t.quota_bytes))}` : ""}
               </span>
-              <span className="small status-cell">
+              <span className="small status-cell" data-label="الحالة">
                 {t.ends_at ? (
                   <><span className="strong">مفعّل</span><span className="xs muted">لحد {fmtDate(t.ends_at)}</span></>
                 ) : (t.pending_plan_name || t.has_unpaid_storage) ? (
                   <><span className="strong">مستني الدفع</span><span className="xs muted">مش مفعّل لسه</span></>
                 ) : "مفيش خطة"}
               </span>
-              <span className="small money-cell">{Number(t.due_cents ?? 0) > 0 ? egp(Number(t.due_cents)) : "مفيش"}</span>
-              <span className="small reason-cell" style={{ alignItems: "flex-start" }}>
+              <span className="small money-cell" data-label="المستحق">{Number(t.due_cents ?? 0) > 0 ? egp(Number(t.due_cents)) : "مفيش"}</span>
+              <span className="small reason-cell" data-label="السبب" style={{ alignItems: "flex-start" }}>
                 {Number(t.due_cents ?? 0) > 0 ? (
                   (chargesByTeacher.get(String(t.id)) ?? []).map((c: any, i: number) => (
                     <span key={i} style={{ textAlign: "start" }}>

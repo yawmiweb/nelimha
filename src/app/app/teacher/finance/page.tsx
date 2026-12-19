@@ -35,7 +35,7 @@ export default async function TeacherFinance() {
       <>
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
-        <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
+        <div className="form-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))" }}>
           <div className="soft-panel"><div className="xs muted">إيراد المبيعات</div><div className="strong"><Price cents={f.revenue} /></div></div>
           <div className="soft-panel"><div className="xs muted">عمولة المنصة</div><div className="strong"><Price cents={f.commission} /></div></div>
           <div className="soft-panel"><div className="xs muted">اشتراكاتك وباقاتك</div><div className="strong"><Price cents={f.expenses} /></div></div>

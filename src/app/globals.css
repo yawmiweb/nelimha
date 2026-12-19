@@ -3385,6 +3385,8 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 @media (max-width: 900px) {
   .provider-row { grid-template-columns: 1fr; }
   .provider-actions { justify-self: stretch; }
+  .provider-actions .btn, .provider-actions .input, .provider-actions form { width: 100%; max-width: 100%; }
+  .provider-actions form { display: flex; flex-direction: column; gap: 6px; }
 }
 
 /* ---- أحداث التقويم العام: صف إضافة مستوي ---- */
@@ -4100,7 +4102,7 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
 /* مستحقات المنصة: 4 أرقام في شبكة 2×2 على الموبايل */
 .kpi-2 { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
 .kpi-2 > .soft-panel { min-width: 0; text-align: center; }
-.kpi-2 > .soft-panel > .strong { font-size: .95rem; overflow-wrap: normal; word-break: keep-all; }
+.kpi-2 > .soft-panel > .strong { font-size: .95rem; overflow-wrap: anywhere; }
 .review-actions > select.input { width: 100%; max-width: none; }
 
 .avatar-preview svg { color: var(--muted, #8b8398); }
@@ -4132,4 +4134,27 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
   .credit-form { width: 100% }
   .credit-form .input { width: 100% !important }
   .credit-form .btn { width: 100% }
+}
+
+/* جداول التشخيص والأرقام الطويلة على الموبايل: تسحب أفقي بدل ما تتشرشر */
+@media (max-width: 700px) {
+  .tbl { display: block; overflow-x: auto; white-space: nowrap; max-width: 100% }
+}
+.soft-panel .strong, .soft-panel .xs { overflow-wrap: anywhere }
+
+/* جدول المدرسين في اشتراكات التخزين: كارت مقروء على الموبايل بدل 6 أعمدة مضغوطة */
+@media (max-width: 700px) {
+  .teacher-head { display: none; }
+  .teacher-row { display: block; }
+  .teacher-row > span { display: flex; gap: 6px; align-items: baseline; padding: 2px 0; }
+  .teacher-row > span::before {
+    content: attr(data-label);
+    flex: 0 0 62px;
+    color: var(--muted);
+    font-size: .72rem;
+    font-weight: 700;
+  }
+  .teacher-row > .status-cell { flex-direction: row; }
+  .teacher-row > .money-cell { white-space: normal; overflow: visible; text-overflow: clip; }
+  .teacher-row > .reason-cell { flex-direction: row; }
 }
