@@ -53,7 +53,8 @@ export default async function TeacherMessagesPage({ searchParams }: {
   const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
   const courses = teacherCourses(user.id);
   const credits = creditsSummary(user.id, "whatsapp");
-  const audience = sp.audience && AUDIENCES.some((a) => a.key === sp.audience) ? sp.audience : "";
+  // القوايم الجاهزة + المجموعات المخصصة (group:<id>) كلهم مستلمين صالحين.
+  const audience = sp.audience && (AUDIENCES.some((a) => a.key === sp.audience) || sp.audience.startsWith("group:")) ? sp.audience : "";
   const courseId = sp.courseId ?? "";
   const template = MESSAGE_TEMPLATES.find((t) => t.key === sp.template);
   const body = sp.body ?? template?.body ?? "";
@@ -248,7 +249,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
               return (
                 <div key={row.id} className="soft-panel row between wrap gap-8" style={{ padding: "10px 12px", alignItems: "center" }}>
                   <span className="stack gap-2">
-                    <span className="small strong">{audienceLabel(row.audience)} · {due ? "جاهزة للإرسال" : "مستنية ميعادها"}</span>
+                    <span className="small strong">{audienceLabel(row.audience, user.id)} · {due ? "جاهزة للإرسال" : "مستنية ميعادها"}</span>
                     <span className="xs muted">{row.body.slice(0, 70)}…</span>
                   </span>
                   <span className="row gap-6 wrap">
