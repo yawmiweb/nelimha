@@ -201,7 +201,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
                   {Array.from({ length: 24 }, (_, h) => <option key={h} value={String(h)}>{ar(h)}:00</option>)}
                 </select>
               </div>
-              <span className="hint">سيبه فاضي للإرسال دلوقتي. لو حددت يوم وساعة، الرسايل بتتحفظ في المجدول وتظهر جاهزة في ميعادها.</span>
+              <span className="hint">سيبه فاضي للإرسال دلوقتي. لو حددت يوم وساعة، الرسالة بتتحفظ في المجدول وبتخرج لوحدها في ميعادها — حتى لو الصفحة مقفولة. ولو رقمك مش مربوط بميتا، هيوصلك إشعار إنها مستنية تبعتها بنفسك.</span>
             </div>
           </div>
         ) : (

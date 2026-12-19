@@ -153,6 +153,11 @@ function ensureColumns() {
     status TEXT NOT NULL DEFAULT 'pending',
     created_at TEXT NOT NULL
   )`);
+  // الجدولة في الخلفية: وقت الإرسال الفعلي، عدّاد اللي خرج وفشل، وإشعار المدرس مرة واحدة.
+  addColumn("wa_scheduled", "sent_at", "TEXT");
+  addColumn("wa_scheduled", "sent_count", "INTEGER NOT NULL DEFAULT 0");
+  addColumn("wa_scheduled", "failed_count", "INTEGER NOT NULL DEFAULT 0");
+  addColumn("wa_scheduled", "notified_at", "TEXT");
   // خدمة رسايل واتساب: المستويات وأسعارها (من الإدارة)، اشتراك كل مدرس، وطلباته.
   // الشكل والميزات في الكود (lib/wa-service.ts)، والجدول ده للأسعار والتفعيل بس.
   try { runSql(`CREATE TABLE IF NOT EXISTS wa_service_levels (
