@@ -10,10 +10,12 @@ import { handOverAction, moveOrderAction, rejectOrderAction } from "./actions";
 
 /** الخطوة اللي بعدها في الطلب، ومن مين. الترتيب واحد ومكتوب مرة واحدة. */
 // الحالات هنا هي نفس الحالات المخزّنة فعلًا في book_orders، مفيش قاموس تاني.
+// الإلغاء مش من ناحية المدرس: عنده «رفض الطلب» بسبب وبيرجّع النسخة للمخزون.
+// الإلغاء بيفضل من ناحية الطالب، وحالته بتتعرض زي ما هي في سجل الطلب وصفحته.
 const NEXT: Record<string, string[]> = {
-  pending_teacher: ["accepted", "cancelled"],
-  accepted: ["preparing", "cancelled"],
-  preparing: ["ready", "cancelled"],
+  pending_teacher: ["accepted"],
+  accepted: ["preparing"],
+  preparing: ["ready"],
   ready: ["delivered"],
   out_for_delivery: ["delivered"],
 };

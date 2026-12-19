@@ -1312,7 +1312,9 @@ html, body { max-width: 100%; overflow-x: hidden; }
 @media (max-width: 700px) {
   .appbar-inner { --ab-h: 56px; }
   .appbar .appbar-chip { display: none; }
-  .appbar .appbar-crumb { display: flex; }
+  /* اسم الصفحة على الموبايل: خط أصغر درجة ويلف سطرين بدل ما يتقطع بحروف نقط */
+  .appbar .appbar-crumb { display: flex; flex: 0 0 auto; font-size: .74rem; line-height: 1.25; white-space: nowrap; }
+  .appbar-crumb .crumb-here { overflow: visible; text-overflow: clip; white-space: nowrap; }
   .appbar-crumb .crumb-root, .appbar-crumb .crumb-sep { display: none; }
   .appbar .alert-text { display: none; }
   .appbar-alert { padding: 0 6px; }
