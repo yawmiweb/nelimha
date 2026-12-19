@@ -10,6 +10,7 @@
     "db:schema": "tsx scripts/schema-sync.ts",
     "db:seed-demo": "tsx scripts/seed-demo.ts",
     "db:purge-demo": "node scripts/purge-demo.mjs",
+    "db:create-admin": "tsx scripts/create-admin.ts",
     "seed": "tsx scripts/seed.ts",
     "test:e2e": "playwright test",
     "boot": "node scripts/boot.mjs",
