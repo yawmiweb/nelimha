@@ -17,7 +17,7 @@ import { ensureLocalFile, UPLOAD_DIR } from "@/lib/media";
  * الصلاحية بتتفحص زي مسار الملفات بالظبط: مفيش صورة صفحة من غير حق الوصول للأصل.
  * والصور بتتخزن في الكاش على القرص بعد أول توليد.
  */
-const DPI = 110;
+const DPI = 144;
 
 function renderPage(assetId: string, sourcePath: string, page: number): string {
   const dir = path.join(UPLOAD_DIR, "renders", `${assetId}-pages`);

@@ -1,4 +1,5 @@
-import { Alert, Empty, PageHead } from "@/components/ui";
+import Link from "next/link";
+import { Alert, Empty, PageHead, Pct } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Copyable } from "@/components/Copyable";
 import { requireTeacherArea } from "@/lib/access";
@@ -11,15 +12,48 @@ import { PrintCodes } from "./PrintCodes";
 /**
  * أكواد السنتر: المدرس بيولّد كودات بكام كرسي، بيطبعها ويدّيها للطلاب،
  * والطالب بيفعّلها من صفحته. السجل بيقول مين فعّل وأنهي كود وامتى.
+ *
+ * الصفحة بنظام واحد: أرقام فوق، توليد على جنب، وجدول كودات واضح بحالة لكل كود
+ * (متاح / مكتمل / موقوف / منتهي) وإجراءين بس: السجل وإيقاف/تشغيل.
  */
+type Filter = "all" | "open" | "used" | "off";
+
+function statusOf(c: any): { key: "open" | "used" | "off" | "expired"; label: string; badge: string } {
+  const expired = c.expires_at ? new Date(c.expires_at).getTime() <= Date.now() : false;
+  if (!Number(c.is_active)) return { key: "off", label: "موقوف", badge: "badge-warn" };
+  if (expired) return { key: "expired", label: "منتهي", badge: "badge-warn" };
+  if (Number(c.used) >= Number(c.seats)) return { key: "used", label: "مكتمل", badge: "badge" };
+  return { key: "open", label: "متاح", badge: "badge-success" };
+}
+
 export default async function CenterCodesPage({ searchParams }: {
-  searchParams: Promise<{ made?: string; saved?: string; error?: string }>;
+  searchParams: Promise<{ made?: string; saved?: string; error?: string; show?: string }>;
 }) {
   const sp = await searchParams;
   const user = await requireTeacherArea("/app/teacher/codes", ["teacher", "teacher_team"]);
   const courses = all<any>(`SELECT id, title FROM courses WHERE teacher_user_id = ? ORDER BY created_at DESC`, user.id);
   const codes = codesFor(user.id);
   const uses = Object.fromEntries(codes.map((c) => [c.id, usesFor(c.id)]));
+
+  const seatsTotal = codes.reduce((n: number, c: any) => n + Number(c.seats ?? 0), 0);
+  const seatsUsed = codes.reduce((n: number, c: any) => n + Number(c.used ?? 0), 0);
+  const activeCount = codes.filter((c: any) => statusOf(c).key === "open").length;
+
+  const show: Filter = (["all", "open", "used", "off"] as Filter[]).includes(sp.show as Filter) ? (sp.show as Filter) : "all";
+  const shown = codes.filter((c: any) => {
+    const k = statusOf(c).key;
+    if (show === "open") return k === "open";
+    if (show === "used") return k === "used" || k === "expired";
+    if (show === "off") return k === "off";
+    return true;
+  });
+
+  const tabs: { key: Filter; label: string; count: number }[] = [
+    { key: "all", label: "كل الكودات", count: codes.length },
+    { key: "open", label: "متاح", count: activeCount },
+    { key: "used", label: "مستخدم أو منتهي", count: codes.filter((c: any) => ["used", "expired"].includes(statusOf(c).key)).length },
+    { key: "off", label: "موقوف", count: codes.filter((c: any) => statusOf(c).key === "off").length },
+  ];
 
   return (
     <div className="page stack gap-16">
@@ -28,64 +62,130 @@ export default async function CenterCodesPage({ searchParams }: {
       {sp.saved ? <Alert tone="success">تم الحفظ.</Alert> : null}
       {sp.error ? <Alert tone="danger">{sp.error}</Alert> : null}
 
-      <section className="card card-pad">
-        <h3 style={{ fontSize: "1rem" }}>توليد كودات</h3>
-        {courses.length === 0 ? <p className="small muted">مفيش كورسات على حسابك لسه.</p> : (
-          <form action={generateCodesAction} className="form-grid" style={{ marginTop: 10 }}>
-            <label className="field">
-              <span className="label">الكورس</span>
-              <select className="input" name="courseId" required defaultValue={courses[0].id}>
-                {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-              </select>
-            </label>
-            <label className="field"><span className="label">عدد الكودات</span><input className="input" name="count" type="number" min={1} max={100} defaultValue={5} required /></label>
-            <label className="field"><span className="label">كراسي لكل كود</span><input className="input" name="seats" type="number" min={1} max={500} defaultValue={1} required /></label>
-            <label className="field"><span className="label">صلاحية الكود (أيام)</span><input className="input" name="days" type="number" min={0} max={365} defaultValue={30} /><span className="field-hint">0 = من غير تاريخ انتهاء.</span></label>
-            <label className="field"><span className="label">ملاحظة (اختياري)</span><input className="input" name="note" placeholder="مثال: دفعة السبت، سنتر النور" /></label>
-            <div><SubmitButton className="btn btn-primary">ولّد الكودات</SubmitButton></div>
-          </form>
-        )}
-      </section>
-
-      <section className="card">
-        <div className="card-head"><h3>الكودات</h3><span className="row gap-8" style={{ alignItems: "center" }}><span className="xs muted">{codes.length ? countN(codes.length, "code") : "مفيش"}</span><PrintCodes /></span></div>
-        <div className="card-body stack gap-8">
-          {codes.length === 0 ? <Empty title="لسه مفيش كودات" hint="أول ما تولّد كودات هتلاقيها هنا مع عدد الكراسي اللي اتاخدت." /> : codes.map((c) => {
-            const list = uses[c.id] ?? [];
-            return (
-              <div key={c.id} className="soft-panel stack gap-6">
-                <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
-                  <span className="row gap-8" style={{ alignItems: "center" }}>
-                    <Copyable value={c.code} label="الكود" className="strong" />
-                    <span className={`badge ${Number(c.used) >= Number(c.seats) ? "badge-warn" : "badge-success"}`}>
-                      فاضي {ar(Number(c.seats) - Number(c.used))} من {ar(c.seats)}
-                    </span>
-                  </span>
-                  <span className="xs muted">{c.course_title ?? "كورس محذوف"} · {c.expires_at ? `صلاحيته لحد ${fmtDate(c.expires_at)}` : "من غير انتهاء"}</span>
-                </div>
-                <div className="row between wrap gap-8">
-                  <span className="xs muted">{c.note ? c.note : "مفيش ملاحظة"} · اتولّد {fmtDate(c.created_at)}</span>
-                  <form action={toggleCodeAction}>
-                    <input type="hidden" name="codeId" value={c.id} />
-                    <input type="hidden" name="active" value={c.is_active ? "0" : "1"} />
-                    <SubmitButton className={`btn btn-sm ${c.is_active ? "btn-danger-soft" : "btn-outline"}`}>{c.is_active ? "وقف الكود" : "رجّعه شغال"}</SubmitButton>
-                  </form>
-                </div>
-                {list.length ? (
-                  <details>
-                    <summary className="btn btn-outline btn-sm" style={{ display: "inline-flex", listStyle: "none" }}>سجل الاستخدام ({ar(list.length)})</summary>
-                    <div className="stack gap-4" style={{ marginTop: 8 }}>
-                      {list.map((u) => (
-                        <span key={`${u.student_user_id}-${u.used_at}`} className="xs muted">{u.full_name} · {fmtDate(u.used_at)}</span>
-                      ))}
-                    </div>
-                  </details>
-                ) : <span className="xs muted">محدش استخدم الكود ده لسه.</span>}
-              </div>
-            );
-          })}
+      <div className="row gap-12 wrap kpi-compact">
+        <div className="kpi">
+          <span className="kpi-label">كل الكودات</span>
+          <span className="kpi-value">{ar(codes.length)}</span>
+          <span className="xs muted">{countN(courses.length, "course")} على حسابك</span>
         </div>
-      </section>
+        <div className="kpi">
+          <span className="kpi-label">كراسي متفعلة</span>
+          <span className="kpi-value">{ar(seatsUsed)}<span className="muted" style={{ fontSize: ".95rem", fontWeight: 700 }}> / {ar(seatsTotal)}</span></span>
+          <span className="xs muted">{seatsTotal ? <><Pct value={Math.round((seatsUsed / seatsTotal) * 100)} /> من الكراسي</> : "لسه مفيش كراسي"}</span>
+        </div>
+        <div className="kpi">
+          <span className="kpi-label">كودات لسه متاحة</span>
+          <span className="kpi-value">{ar(activeCount)}</span>
+          <span className="xs muted">جاهزة تدّيها للطلاب</span>
+        </div>
+      </div>
+
+      <div className="codes-grid">
+        <section className="card card-pad stack gap-10">
+          <div className="stack gap-2">
+            <h3 style={{ fontSize: "1rem" }}>توليد كودات</h3>
+            <p className="xs muted">اختار الكورس وعدد الكودات، وكل كود بكام كرسي.</p>
+          </div>
+          {courses.length === 0 ? <p className="small muted">مفيش كورسات على حسابك لسه.</p> : (
+            <form action={generateCodesAction} className="stack gap-10">
+              <label className="field">
+                <span className="label">الكورس</span>
+                <select className="input" name="courseId" required defaultValue={courses[0].id}>
+                  {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+                </select>
+              </label>
+              <div className="row gap-10 wrap">
+                <label className="field" style={{ flex: "1 1 120px" }}><span className="label">عدد الكودات</span><input className="input" name="count" type="number" min={1} max={100} defaultValue={5} required /></label>
+                <label className="field" style={{ flex: "1 1 120px" }}><span className="label">كراسي لكل كود</span><input className="input" name="seats" type="number" min={1} max={500} defaultValue={1} required /></label>
+              </div>
+              <label className="field"><span className="label">صلاحية الكود (أيام)</span><input className="input" name="days" type="number" min={0} max={365} defaultValue={30} /><span className="field-hint">0 = من غير تاريخ انتهاء.</span></label>
+              <label className="field"><span className="label">ملاحظة (اختياري)</span><input className="input" name="note" placeholder="مثال: دفعة السبت، سنتر النور" /></label>
+              <SubmitButton className="btn btn-primary">ولّد الكودات</SubmitButton>
+            </form>
+          )}
+        </section>
+
+        <section className="card">
+          <div className="card-head">
+            <h3>الكودات</h3>
+            <PrintCodes />
+          </div>
+          <div className="codes-tabs">
+            {tabs.map((t) => (
+              <Link key={t.key} href={`/app/teacher/codes${t.key === "all" ? "" : `?show=${t.key}`}`} className={`codes-tab${show === t.key ? " is-on" : ""}`}>
+                {t.label}{t.count ? ` (${ar(t.count)})` : ""}
+              </Link>
+            ))}
+          </div>
+          {shown.length === 0 ? (
+            <div className="card-body">
+              <Empty title="مفيش كودات هنا" hint={show === "all" ? "أول ما تولّد كودات هتلاقيها هنا مع عدد الكراسي اللي اتاخدت." : "مفيش كودات في الحالة دي."} />
+            </div>
+          ) : (
+            <div className="table-wrap" style={{ border: 0, borderRadius: 0 }}>
+              <table className="table codes-table">
+                <thead>
+                  <tr>
+                    <th>الكود</th>
+                    <th>الكورس</th>
+                    <th>الكراسي</th>
+                    <th>الحالة</th>
+                    <th>الانتهاء</th>
+                    <th>اتولّد</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {shown.map((c: any) => {
+                    const st = statusOf(c);
+                    const list = uses[c.id] ?? [];
+                    const seats = Number(c.seats ?? 0);
+                    const used = Number(c.used ?? 0);
+                    const fill = seats ? Math.min(100, Math.round((used / seats) * 100)) : 0;
+                    return (
+                      <tr key={c.id}>
+                        <td>
+                          <Copyable value={c.code} label="الكود" className="strong mono" />
+                          {c.note ? <div className="xs muted">{c.note}</div> : null}
+                        </td>
+                        <td className="small">{c.course_title ?? "كورس محذوف"}</td>
+                        <td>
+                          <div className="codes-seats">
+                            <span className="small strong">{ar(used)} من {ar(seats)}</span>
+                            <span className="codes-bar" aria-hidden><i style={{ width: `${fill}%` }} /></span>
+                          </div>
+                        </td>
+                        <td><span className={`badge ${st.badge}`}>{st.label}</span></td>
+                        <td className="xs muted">{c.expires_at ? fmtDate(c.expires_at) : "من غير انتهاء"}</td>
+                        <td className="xs muted">{fmtDate(c.created_at)}</td>
+                        <td>
+                          <div className="row gap-6 wrap" style={{ justifyContent: "flex-end" }}>
+                            {list.length ? (
+                              <details className="codes-log">
+                                <summary className="btn btn-outline btn-sm">السجل ({ar(list.length)})</summary>
+                                <div className="codes-log-list stack gap-4">
+                                  {list.map((u: any) => (
+                                    <span key={`${u.student_user_id}-${u.used_at}`} className="xs muted">{u.full_name} · {fmtDate(u.used_at)}</span>
+                                  ))}
+                                </div>
+                              </details>
+                            ) : null}
+                            <form action={toggleCodeAction}>
+                              <input type="hidden" name="codeId" value={c.id} />
+                              <input type="hidden" name="active" value={c.is_active ? "0" : "1"} />
+                              <SubmitButton className={`btn btn-sm ${c.is_active ? "btn-danger-soft" : "btn-outline"}`}>{c.is_active ? "وقف" : "شغّل"}</SubmitButton>
+                            </form>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

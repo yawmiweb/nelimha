@@ -35,6 +35,8 @@ export function PdfAnnotator({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
+  // التكبير في وضع الصفحة الكاملة: 100% = الصفحة تاخد عرض المساحة كلها.
+  const [zoom, setZoom] = useState(100);
 
   // عدد الصفحات الحقيقي من الملف نفسه (pdfinfo). رقم قاعدة البيانات تقدير أولي
   // للعرض بس، ممكن يكون قديم أو غلط، والتنقل لازم يمشي على عدد الملف الفعلي.
@@ -180,12 +182,20 @@ export function PdfAnnotator({
           </button>
           <button type="button" className="btn btn-outline btn-sm" onClick={undo}><Eraser size={14} /> امسح آخر خط</button>
           <button type="button" className="btn btn-danger-soft btn-sm" onClick={clearPage}><Trash2 size={14} /> امسح الصفحة</button>
+          {full ? (
+            <span className="pdfa-zoom">
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setZoom((z) => Math.max(100, z - 25))} disabled={zoom <= 100} aria-label="تصغير">−</button>
+              <span className="small mono">{zoom}%</span>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setZoom((z) => Math.min(300, z + 25))} disabled={zoom >= 300} aria-label="تكبير">+</button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setZoom(100)} disabled={zoom === 100}>ملء العرض</button>
+            </span>
+          ) : null}
         </span>
       </div>
       <div className="pdfa-stage">
         {loading ? <span className="pdfa-note">بيحمّل الملف…</span> : null}
         {error ? <span className="pdfa-note">{error}</span> : null}
-        <div className="pdfa-pages" style={{ display: loading || error ? "none" : "block" }}>
+        <div className="pdfa-pages" style={{ display: loading || error ? "none" : "block", width: full ? `${zoom}%` : undefined }}>
           <canvas ref={canvasRef} className="pdfa-canvas" />
           <canvas
             ref={layerRef}
