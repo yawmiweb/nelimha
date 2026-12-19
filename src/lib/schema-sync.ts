@@ -217,8 +217,8 @@ function ensureColumns() {
   addColumn("courses", "schedule_enabled", "INTEGER NOT NULL DEFAULT 0");
   addColumn("courses", "release_all_at", "TEXT");
   // جدول نزول المحاضرات + موعد شامل + تعديل فردي + مناسبات الإدارة.
-  try {
-    pipeline([
+  // كل أمر لوحده: لو أمر فشل (عمود موجود مثلًا) الباقي بيكمّل.
+  const scheduleStatements: { sql: string; params: any[] }[] = [
       { sql: `CREATE TABLE IF NOT EXISTS course_schedule_slots (
           id TEXT PRIMARY KEY, course_id TEXT NOT NULL, weekday INTEGER NOT NULL,
           time_hhmm TEXT NOT NULL, created_at TEXT NOT NULL)`, params: [] },
@@ -262,8 +262,10 @@ function ensureColumns() {
           status TEXT NOT NULL DEFAULT 'unpaid', ref_id TEXT, note TEXT,
           created_at TEXT NOT NULL, paid_at TEXT)`, params: [] },
       { sql: `CREATE INDEX IF NOT EXISTS idx_tcharges_user ON teacher_charges(teacher_user_id, status)`, params: [] },
-    ]);
-  } catch {}
+  ];
+  for (const st of scheduleStatements) {
+    try { runSql(st.sql); } catch { /* موجود بالفعل أو مش لازم */ }
+  }
   // كورسات الطالب المفضّلة.
   try { pipeline([{ sql: `CREATE TABLE IF NOT EXISTS student_favorites (
       user_id TEXT NOT NULL, course_id TEXT NOT NULL, created_at TEXT NOT NULL,
