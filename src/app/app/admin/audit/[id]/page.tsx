@@ -45,9 +45,15 @@ export default async function AuditEventPage({ params }: { params: Promise<{ id:
   // اسم العنصر اللي العملية أثرت عليه، من جدوله، وأي كود/رقم بيعرّفه.
   const subject = subjectOf(row.entity_type, row.entity_id);
   const subjectName = subject.name;
+  // العنوان بيتكتب مرة واحدة بس: لو المرجع هو نفسه الاسم (كود سنتر) مفيش سطر عنوان.
+  const subjectTitle = subjectName;
   const subjectHref = subject.href ?? "";
   // لو العنصر ملوش اسم في أي جدول، بنعرض الكود اللي بيتعرف بيه بدل ما الخانة تفضل فاضية.
-  const subjectCode = row.entity_id ? String(row.entity_id).replace(/^[a-z]+_/, "").toUpperCase().slice(0, 12) : "";
+  const subjectRef = (() => {
+    if (!row.entity_id) return "";
+    if (row.entity_type === "center_codes") return subjectName; // الكود نفسه هو المرجع
+    return String(row.entity_id).replace(/^[a-z]+_/, "").toUpperCase().slice(0, 10);
+  })();
 
   // آخر عمليات نفس الفاعل: بتوضح السياق من غير ما تفتح السجل كله.
   const nearby = row.actor_user_id
@@ -76,9 +82,15 @@ export default async function AuditEventPage({ params }: { params: Promise<{ id:
             <div className="audit-fact"><span className="audit-fact-k">نوع العنصر</span><span className="audit-fact-v">{kindName}</span></div>
             <div className="audit-fact">
               <span className="audit-fact-k">العنصر</span>
-              <span className="audit-fact-v">{subjectName || subjectCode || "مش محدد"}</span>
+              <span className="audit-fact-v">{subjectRef ? `${kindName} · ${subjectRef}` : kindName}</span>
             </div>
-            {lines.map((l) => (
+            {subjectTitle ? (
+              <div className="audit-fact">
+                <span className="audit-fact-k">العنوان</span>
+                <span className="audit-fact-v">{subjectTitle}</span>
+              </div>
+            ) : null}
+            {lines.filter((l) => !(l.key === "title" && l.text === subjectName)).map((l) => (
               <div className="audit-fact" key={l.key}>
                 <span className="audit-fact-k">{l.label}</span>
                 <span className="audit-fact-v">{l.kind === "money" ? moneyText((l.cents ?? 0) / 100) : l.text}</span>

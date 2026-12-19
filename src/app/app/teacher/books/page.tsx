@@ -40,11 +40,12 @@ export default async function TeacherBooksPage({ searchParams }: {
             <div key={b.id} className="soft-panel stack gap-6">
               <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
                 <span className="row gap-8" style={{ alignItems: "center" }}>
+                  {b.cover_asset_id ? <img src={`/api/files/${b.cover_asset_id}`} alt="" className="book-thumb" /> : null}
                   <span className="strong">{b.title}</span>
                   {b.price_cents ? <Price cents={b.price_cents} /> : <span className="badge badge-warn">السعر يتحدد مع المدرس</span>}
                   {b.is_active ? null : <span className="badge">موقوف</span>}
                 </span>
-                <span className="xs muted">{b.course_title ?? "من غير كورس"} · {b.stock == null ? "من غير حد للنسخ" : `${ar(b.stock)} نسخة`}</span>
+                <span className="small muted book-meta">{b.course_title ?? "من غير كورس"} · {b.stock == null ? "من غير حد للنسخ" : `${ar(b.stock)} نسخة`}</span>
               </div>
               <div className="row between wrap gap-8">
                 <span className="xs muted">{b.author ? `${b.author} · ` : ""}{byBook.get(b.id) ? `${ar(byBook.get(b.id) as number)} طلب` : "مفيش طلبات"} · اتضاف {fmtDate(b.created_at)}</span>

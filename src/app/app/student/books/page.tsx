@@ -39,9 +39,9 @@ export default async function StudentBooksPage({ searchParams }: {
             const soldOut = b.stock != null && Number(b.stock) <= 0;
             return (
               <section key={b.id} className="card">
-                <div className="card-head"><h3 className="row gap-8" style={{ alignItems: "center" }}><BookOpen size={16} /> {b.title}</h3>{b.price_cents ? <Price cents={b.price_cents} /> : <span className="badge badge-warn">السعر يتحدد مع المدرس</span>}</div>
+                <div className="card-head"><h3 className="row gap-8" style={{ alignItems: "center" }}>{b.cover_asset_id ? <img src={`/api/files/${b.cover_asset_id}`} alt="" className="book-thumb" /> : <BookOpen size={16} />} {b.title}</h3>{b.price_cents ? <Price cents={b.price_cents} /> : <span className="badge badge-warn">السعر يتحدد مع المدرس</span>}</div>
                 <div className="card-body stack gap-8">
-                  <span className="xs muted">{b.course_title}{b.author ? ` · ${b.author}` : ""}{soldOut ? " · النسخ خلصت" : b.stock != null ? ` · ${b.stock} نسخة` : ""}</span>
+                  <span className="small muted book-meta">{b.course_title}{b.author ? ` · ${b.author}` : ""}{soldOut ? " · النسخ خلصت" : b.stock != null ? ` · ${b.stock} نسخة` : ""}</span>
                   {b.description ? <p className="small" style={{ margin: 0 }}>{b.description}</p> : null}
                   {order ? (
                     <div className="soft-panel row between wrap gap-8" style={{ alignItems: "center" }}>

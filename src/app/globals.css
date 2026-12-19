@@ -3818,3 +3818,11 @@ h1, .hero-title, .big-title { font-family: var(--font-display); }
 .audit-col-go, .audit-col-go + td { text-align: left; }
 .booknew > aside { position: sticky; top: 16px; }
 @media (max-width: 900px) { .booknew > aside { position: static; } }
+
+/* v67 — سطر بيانات الكتاب: 14px لأن خط النصوص بيسقط نقط الياء في «الفيزياء» تحت كده */
+.book-meta { font-size: .88rem; line-height: 1.7; }
+
+/* v68 — غلاف الكتاب في القوايم */
+.book-thumb { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex: 0 0 auto; border: 1px solid var(--line); background: var(--surface-2); }
+.book-thumb-none { display: inline-block; }
+.book-meta { font-weight: 600; }
