@@ -52,7 +52,7 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
             <div key={m.id} className={`chat-msg${mine ? " mine" : ""}`}>
               <div className="chat-meta">
                 <span className="chat-who">{who.name}</span>
-                {who.role ? <span className="chat-role">{CHAT_ROLE[who.role] ?? "مستخدم"}</span> : null}
+                {who.role && who.role !== who.name ? <span className="chat-role">{CHAT_ROLE[who.role] ?? who.role}</span> : null}
                 <span className="chat-time">{fmtDateTime(m.created_at)}</span>
               </div>
               {m.body ? <div className="bubble">{m.body}</div> : null}

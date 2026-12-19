@@ -161,6 +161,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
       ]},
       { label: "النظام", items: [
         { href: "/app/admin/audit", label: "سجل التدقيق", icon: "audit" },
+        { href: "/app/admin/support", label: "نصوص الدعم", icon: "help" },
         { href: "/app/admin/team", label: "حسابات الإدارة", icon: "team" },
         { href: "/app/admin/settings/points", label: "إعدادات النقاط", icon: "points" },
         { href: "/app/settings", label: "الإعدادات", icon: "settings" },

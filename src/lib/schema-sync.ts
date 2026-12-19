@@ -219,6 +219,10 @@ function ensureColumns() {
       { sql: `CREATE INDEX IF NOT EXISTS idx_sched_course ON course_schedule_slots(course_id, weekday)`, params: [] },
       { sql: `CREATE TABLE IF NOT EXISTS lecture_release_overrides (
           lecture_id TEXT PRIMARY KEY, release_at TEXT, created_at TEXT NOT NULL)`, params: [] },
+      { sql: `CREATE TABLE IF NOT EXISTS support_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT)`, params: [] },
+      { sql: `CREATE TABLE IF NOT EXISTS support_faqs (
+          id TEXT PRIMARY KEY, question TEXT NOT NULL, answer TEXT NOT NULL,
+          sort INTEGER NOT NULL DEFAULT 0, is_active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL)`, params: [] },
       { sql: `CREATE TABLE IF NOT EXISTS platform_events (
           id TEXT PRIMARY KEY, day TEXT NOT NULL, title TEXT NOT NULL, note TEXT,
           created_by TEXT, created_at TEXT NOT NULL)`, params: [] },

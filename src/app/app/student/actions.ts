@@ -7,6 +7,7 @@ import { canReachTeacher, counterpartIds } from "@/lib/support";
 import { all, get, id, nowIso, run } from "@/lib/db";
 import { startAttempt } from "@/lib/assessment";
 import { notify } from "@/lib/system";
+import { supportText } from "@/lib/support-content";
 import { firstNameOnly } from "@/lib/profile-extras";
 import { audit } from "@/lib/system";
 
@@ -170,6 +171,11 @@ export async function createTicketAction(formData: FormData) {
   run(`INSERT INTO ticket_messages (id, ticket_id, author_user_id, body, is_staff, created_at) VALUES (?,?,?,?,0,?)`,
     messageId, ticketId, user.id, body, nowIso());
   await saveTicketAttachments(ticketId, messageId, user.id, formData);
+  // رد تلقائي واحد بس في أول المحادثة، نصه من إعدادات الدعم في الداتابيز.
+  if (scope === "platform") {
+    run(`INSERT INTO ticket_messages (id, ticket_id, author_user_id, body, is_staff, created_at) VALUES (?,?,NULL,?,1,?)`,
+      id("tmsg"), ticketId, supportText("auto_reply"), nowIso());
+  }
   if (scope === "platform") {
     all<any>(`SELECT user_id FROM user_roles WHERE role IN ('support','admin')`).forEach((s) => notify(s.user_id, "ticket", "محادثة دعم جديدة", subject, "/app/admin/tickets"));
   } else if (scope === "teacher" && scopeId) {

@@ -9,6 +9,7 @@ import { fmtRelative, ar } from "@/lib/format";
 import { LifeBuoy, Paperclip } from "lucide-react";
 import { StyledSelect } from "@/components/StyledSelect";
 import { relatedTeachers, unreadMap } from "@/lib/support";
+import { listFaqs, supportText } from "@/lib/support-content";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,8 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
       ORDER BY COALESCE(last_at, t.updated_at) DESC`, user.id
   );
   const unread = unreadMap(user.id);
+  const faqs = listFaqs(true);
+  const welcome = supportText("welcome");
   // المدرسون المتاحين: كورسات الطالب نفسه، وكورسات أبنائه لو هو ولي أمر.
   const teacherScopes = relatedTeachers(user.id);
   // العدّاد يعدّ اللي ظاهر في القائمة بس، تذكرة مقفولة مش بتظهر ومش بتتحسب.
@@ -39,7 +42,23 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
         title="الدعم"
         sub="عندك مشكلة؟ ابعتلنا"
       />
-      <div style={{ marginBottom: 16 }}><PlatformCover variant="support" compact /></div>
+      <div className="support-welcome" style={{ marginBottom: 14 }}>
+        <span className="support-welcome-dot" aria-hidden="true"><LifeBuoy size={15} /></span>
+        <p className="small" style={{ margin: 0 }}>{welcome}</p>
+      </div>
+      {faqs.length > 0 ? (
+        <section className="card card-pad" style={{ marginBottom: 14 }}>
+          <h3 style={{ fontSize: "1rem", marginTop: 0 }}>أسئلة شائعة</h3>
+          <div className="stack gap-6">
+            {faqs.map((f) => (
+              <details key={f.id} className="faq-item">
+                <summary>{f.question}</summary>
+                <p className="small muted" style={{ margin: "6px 0 0" }}>{f.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      ) : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
 
       <section className="card">
