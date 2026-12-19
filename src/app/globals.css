@@ -4227,3 +4227,11 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
   .kpi-2 > .soft-panel { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; text-align: start; }
   .kpi-2 > .soft-panel > .xs { margin: 0; }
 }
+
+/* نص الزرار الطويل بيلف بدل ما يخرج بره الشاشة على الموبايل */
+@media (max-width: 640px) {
+  .btn { white-space: normal; text-align: center; }
+}
+
+/* فورم فيه زرار لوحده جوه أي كارت: بيتوسّط زي قاعدة الزرار الواحد */
+.card form:not(:has(input:not([type="hidden"]), select, textarea)) { display: flex; justify-content: center; flex-wrap: wrap; }
