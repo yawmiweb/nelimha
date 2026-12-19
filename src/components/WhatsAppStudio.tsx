@@ -96,56 +96,6 @@ export function WhatsAppStudio({
         </div>
       </section>
 
-      <section data-sec="queue" className="card">
-        <div className="card-head">
-          <h2>قائمة الإرسال</h2>
-          <span className="xs muted">
-            {countPhrase(queueInfo.total, "message")} جاهزة · {ar(queueInfo.whatsapp)} على واتساب · {countN(queueInfo.inapp, "notice")} جوه التطبيق
-          </span>
-        </div>
-        <div className="card-body">
-          <p className="small muted">
-            دي الرسائل اللي مستحقة النهاردة من أتمتتك. اللي عنده واتساب بياخدها بضغطة منك، واللي مش موافق
-            على واتساب أو الرسائل موقوفة بياخدها إشعار جوه التطبيق بدل ما تضيع.
-            {queueInfo.quiet ? " دلوقتي وقت هادي (9 مساءً لـ 8 صباحًا)، فالرسائل بتتجهز وتستنى الصبح." : ""}
-          </p>
-          <div className="wa-list">
-            {queue.length === 0 ? <p className="small muted">مفيش رسائل مستحقة دلوقتي.</p> : null}
-            {queue.map((q) => (
-              <div key={q.key} className={`wa-row ${q.paced ? "is-paused" : ""}`}>
-                <span className="wa-row-text">
-                  <span className="strong small">{q.studentName} · {q.templateTitle}</span>
-                  <span className="xs muted">{q.body.slice(0, 90)}</span>
-                  <span className="xs muted">
-                    {q.channel === "whatsapp" ? "واتساب" : `إشعار جوه التطبيق${q.reason ? `، ${q.reason}` : ""}`}
-                    {q.paced ? " · مستنية الصبح" : ""}
-                  </span>
-                </span>
-                {q.channel === "whatsapp" ? (
-                  <>
-                    <a className="btn btn-sm btn-outline" href={`https://wa.me/${q.phone.replace(/\D/g, "")}?text=${encodeURIComponent(q.body)}`} target="_blank" rel="noreferrer">افتح واتساب</a>
-                    <form action={queueSentAction}>
-                      <input type="hidden" name="student_id" value={q.studentId} />
-                      <input type="hidden" name="template_id" value={q.templateId} />
-                      <input type="hidden" name="body" value={q.body} />
-                      <SubmitButton className="btn btn-sm btn-ghost">تم الإرسال</SubmitButton>
-                    </form>
-                  </>
-                ) : (
-                  <form action={queueInAppAction}>
-                    <input type="hidden" name="student_id" value={q.studentId} />
-                    <input type="hidden" name="template_id" value={q.templateId} />
-                    <input type="hidden" name="body" value={q.body} />
-                    <input type="hidden" name="title" value={q.templateTitle} />
-                    <SubmitButton className="btn btn-sm btn-primary">ابعت كإشعار</SubmitButton>
-                  </form>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <div className="wa-grid">
         <section data-sec="templates" className="card" id="wa-compose">
           <div className="card-head"><h2>الرسالة</h2><span className="xs muted">اكتب مرة، وتستخدمها في كل الأتمتة</span></div>

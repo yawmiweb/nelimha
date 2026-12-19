@@ -10,6 +10,7 @@ import { activeService, canUse, levelDef, levelForFeature, levelName, levelsForS
 import { sendMode, outgoingUrl } from "@/lib/send-channel";
 import { cancelScheduleAction, clearWhatsAppNumberAction, createGroupAction, deleteGroupAction, openWhatsAppAction, saveWhatsAppNumberAction, scheduleMessagesAction, testWhatsAppNumberAction } from "./actions";
 import { WhatsAppStudio } from "@/components/WhatsAppStudio";
+import { WaQueueCard } from "@/components/WaQueueCard";
 import { buildQueue, queueCounts } from "@/lib/wa-sender";
 import { connectionCredentials, connectionTokenTail, getConnection, killSwitchOn, listAutomations, listLog, listTemplates } from "@/lib/whatsapp-store";
 import { all } from "@/lib/db";
@@ -148,6 +149,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
       {alerts}
 
       {tab === "send" ? (<>
+      <WaQueueCard queue={buildQueue(user.id, "teacher")} info={queueCounts(user.id, "teacher")} />
 
       <form className="card card-pad stack gap-12" method="get">
         <div className="form-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0,1fr))" }}>
