@@ -4266,3 +4266,96 @@ html[data-theme="dark"] .stor-meter { background: rgba(255,255,255,.14); }
 
 /* نصوص طرق الدفع: تتلف بدل ما تعدّي حدود الصندوق */
 .pm-wrap { overflow-wrap: anywhere; word-break: break-word; }
+
+/* ===== نظام السمات (ألوان) — مستقل عن القوالب ===== */
+/* كل سمة بتغيّر لون الهوية والحدود والكروت بس، والقالب بيشتغل معاها زي ما هو. */
+html[data-palette="nile"] {
+  --bg: #f3f7fc; --bg-2: #e9f0f9; --surface-2: #f6f9fd;
+  --line: #dfe8f3; --line-2: #cbd9ea;
+  --primary: #1f4e8c; --primary-600: #163b6b; --primary-soft: #e7eefb;
+  --accent: #8ed3e6; --accent-soft: #e4f4f9; --accent-ink: #155e75;
+  --r: 10px; --r-lg: 14px; --r-xl: 18px;
+}
+html[data-palette="sand"] {
+  --bg: #faf6ef; --bg-2: #f3ece0; --surface-2: #fbf7f1;
+  --line: #ece1d1; --line-2: #ddcdb6;
+  --primary: #8a5a2b; --primary-600: #6f4720; --primary-soft: #f6ece0;
+  --accent: #e8c78a; --accent-soft: #faf1de; --accent-ink: #7c4a03;
+  --r: 14px; --r-lg: 20px; --r-xl: 26px;
+}
+html[data-palette="ink"] {
+  --bg: #f6f5f9; --bg-2: #eeeaf5; --surface-2: #f8f6fc;
+  --line: #e5e1ee; --line-2: #d3cce4;
+  --primary: #3b2f63; --primary-600: #2b2249; --primary-soft: #ece7f8;
+  --accent: #e7a7c4; --accent-soft: #fbeef4; --accent-ink: #7a2f52;
+  --r: 12px; --r-lg: 16px; --r-xl: 22px;
+}
+html[data-theme="dark"][data-palette="nile"] {
+  --bg: #0e1520; --bg-2: #121b28; --surface: #16202e; --surface-2: #1b2738;
+  --line: #26344a; --line-2: #33455f; --primary: #7fb2f0; --primary-600: #6a9ee0;
+  --primary-soft: #1b2a3d; --accent: #8ed3e6; --accent-soft: #17303a; --accent-ink: #a5e3f2;
+}
+html[data-theme="dark"][data-palette="sand"] {
+  --bg: #191410; --bg-2: #1f1913; --surface: #241d16; --surface-2: #2b231a;
+  --line: #3a2f22; --line-2: #4b3d2c; --primary: #e0b072; --primary-600: #c99a5d;
+  --primary-soft: #33281a; --accent: #e8c78a; --accent-soft: #352a1b; --accent-ink: #f2dcb2;
+}
+html[data-theme="dark"][data-palette="ink"] {
+  --bg: #121019; --bg-2: #171420; --surface: #1d1927; --surface-2: #241f30;
+  --line: #2f2940; --line-2: #3e3552; --primary: #b8a6ef; --primary-600: #a291e0;
+  --primary-soft: #26203a; --accent: #e7a7c4; --accent-soft: #32222c; --accent-ink: #f0bcd4;
+}
+
+/* ===== نظام القوالب (بنية) — مستقل عن السمات ===== */
+/* شريط التنقل الأفقي: بيظهر في قالب «أفقي» بس. */
+.topnav { display: none; }
+.topnav-inner { display: flex; align-items: center; gap: 6px; padding: 8px 16px; overflow-x: auto; scrollbar-width: none; }
+.topnav-inner::-webkit-scrollbar { display: none; }
+.topnav-item { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-size: .82rem; font-weight: 700; white-space: nowrap; flex: 0 0 auto; }
+.topnav-item:hover { border-color: var(--primary); color: var(--primary); }
+.topnav-item.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.topnav-item .count { background: var(--accent); color: #241703; }
+
+/* قالب «أفقي»: مفيش قائمة جانبية على الشاشات الكبيرة، التنقل فوق المحتوى. */
+@media (min-width: 901px) {
+  html[data-template="split"] .rail { display: none; }
+  html[data-template="split"] .topnav { display: block; background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 64px; z-index: 25; }
+  html[data-template="split"] .page-wrap { padding: 20px 22px; max-width: 1400px; }
+  html[data-template="split"] .bottom-nav { display: none; }
+}
+@media (max-width: 900px) {
+  html[data-template="split"] .bottom-nav { display: none; }
+  html[data-template="split"] .topnav { display: block; background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 56px; z-index: 25; }
+  html[data-template="split"] .page-wrap { padding-bottom: 28px; }
+}
+
+/* قالب «مركّز»: شريط أيقونات ضيق + عمود قراءة أوسط. */
+@media (min-width: 901px) {
+  html[data-template="focus"] .rail { width: 78px; flex: 0 0 78px; padding: 16px 10px; align-items: center; }
+  html[data-template="focus"] .rail .brand span,
+  html[data-template="focus"] .rail-group,
+  html[data-template="focus"] .rail-item span:not(.count) { display: none; }
+  html[data-template="focus"] .rail-item { justify-content: center; padding: 10px; }
+  html[data-template="focus"] .rail-item .count { position: absolute; margin: 0; transform: translate(14px, -12px); }
+  html[data-template="focus"] .rail-item { position: relative; }
+  html[data-template="focus"] .page-wrap { max-width: 1040px; }
+  html[data-template="focus"] .page { max-width: 940px; }
+}
+@media (max-width: 900px) {
+  html[data-template="focus"] .bottom-nav { display: none; }
+  html[data-template="focus"] .page { padding-bottom: 28px; max-width: 720px; }
+}
+
+/* قالب «مركّز» على الموبايل: زرار قائمة عايم، وشريط علوي أهدى من غير بحث */
+.focus-fab {
+  position: fixed; inset-inline-end: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 55; width: 52px; height: 52px; border-radius: 999px; border: 0;
+  background: var(--primary); color: #fff; display: none; place-items: center;
+  box-shadow: var(--shadow-md); cursor: pointer;
+}
+@media (max-width: 900px) {
+  html[data-template="focus"] .focus-fab { display: grid; }
+  html[data-template="focus"] .appbar-search { display: none; }
+  html[data-template="focus"] .page { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  html[data-template="focus"] .page-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+}

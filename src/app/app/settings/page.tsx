@@ -1,8 +1,12 @@
 import { SettingsScreen } from "@/components/SettingsScreen";
 import { cookies } from "next/headers";
+import { PALETTE_COOKIE, TEMPLATE_COOKIE, normalizePalette, normalizeTemplate } from "@/lib/appearance";
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
-  const theme = (await cookies()).get("nelimha_theme")?.value ?? "light";
-  return <SettingsScreen saved={!!sp.saved} error={sp.error} theme={theme} />;
+  const jar = await cookies();
+  const theme = jar.get("nelimha_theme")?.value ?? "light";
+  const template = normalizeTemplate(jar.get(TEMPLATE_COOKIE)?.value);
+  const palette = normalizePalette(jar.get(PALETTE_COOKIE)?.value);
+  return <SettingsScreen saved={!!sp.saved} error={sp.error} theme={theme} template={template} palette={palette} />;
 }

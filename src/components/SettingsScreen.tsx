@@ -7,7 +7,9 @@ import { requireUser } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { optinFor } from "@/lib/whatsapp-store";
 import { ar, countN, fmtDate, latinDigits, plainGrade } from "@/lib/format";
-import { saveMyPrefsAction, setThemeAction, saveProfileAction, savePrivacyAction, endSessionAction } from "@/app/app/settings/actions";
+import { saveMyPrefsAction, setThemeAction, saveProfileAction, savePrivacyAction, endSessionAction, setAppearanceAction } from "@/app/app/settings/actions";
+import { TEMPLATES, PALETTES } from "@/lib/appearance";
+import { AppearanceSync } from "@/components/AppearanceSync";
 import { currentSessionInfo, deviceLabel } from "@/lib/session-info";
 import { setOptinAction } from "@/app/app/whatsapp/actions";
 import { notificationTypesFor } from "@/lib/notification-types";
@@ -48,7 +50,7 @@ const ROLE_SHORTCUTS: Record<string, { href: string; label: string; hint: string
   ],
 };
 
-export async function SettingsScreen({ saved, error, theme = "light" }: { saved?: boolean; error?: string; theme?: string }) {
+export async function SettingsScreen({ saved, error, theme = "light", template = "classic", palette = "nelimha" }: { saved?: boolean; error?: string; theme?: string; template?: string; palette?: string }) {
   const user = await requireUser("/app/settings");
   const prefs = all<any>(`SELECT * FROM notification_preferences WHERE user_id = ? AND channel = 'in_app'`, user.id);
   const me = get<any>(`SELECT full_name, phone, email, avatar_asset_id, created_at FROM users WHERE id = ?`, user.id);
@@ -94,7 +96,9 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
       : role === "parent" ? "صلة القرابة والابن المرتبط"
         : "دورك في المنصة";
 
-  return (
+  return (<>
+      <AppearanceSync template={template} palette={palette} />
+      
     <div className="page stack gap-16">
       <PageHead title="الإعدادات والخصوصية" sub="بياناتك وتفضيلات الإشعارات" />
       {saved ? <Alert tone="success">تم حفظ التفضيلات.</Alert> : null}
@@ -214,6 +218,37 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
       <section className="set-sec">
         <h2 className="set-sec-title">التفضيلات</h2>
         <p className="set-sec-sub">شكل المنصة، والإشعارات اللي توصلك، واختصارات دورك.</p>
+      <SectionCard title="القالب والسمة" action={<Palette size={16} color="var(--accent)" />} pad>
+          <p className="small muted">القالب بيغيّر شكل التنقل وترتيب القوايم وأيقوناتها. السمة بتغيّر الألوان بس، وبتشتغل مع أي قالب.</p>
+          <form action={setAppearanceAction} className="stack gap-12">
+            <div className="stack gap-6">
+              <span className="label">القالب</span>
+              {TEMPLATES.map((t) => (
+                <label key={t.key} className="pref-row">
+                  <span className="stack gap-2">
+                    <span className="small strong">{t.name}</span>
+                    <span className="xs muted">{t.hint}</span>
+                  </span>
+                  <input type="radio" name="template" value={t.key} defaultChecked={template === t.key} />
+                </label>
+              ))}
+            </div>
+            <div className="stack gap-6">
+              <span className="label">السمة</span>
+              {PALETTES.map((p) => (
+                <label key={p.key} className="pref-row">
+                  <span className="stack gap-2">
+                    <span className="small strong">{p.name}</span>
+                    <span className="xs muted">{p.hint}</span>
+                  </span>
+                  <input type="radio" name="palette" value={p.key} defaultChecked={palette === p.key} />
+                </label>
+              ))}
+            </div>
+            <SubmitButton className="btn btn-primary btn-block">حفظ الشكل</SubmitButton>
+          </form>
+      </SectionCard>
+
       <SectionCard title="الوضع" action={<Palette size={16} color="var(--accent)" />} pad>
           <p className="small muted">الوضع بيفضل زي ما تختاره على كل أجهزتك. الافتراضي فاتح، وتقدر تخليه يتبع إعداد جهازك.</p>
           <form action={setThemeAction} className="stack gap-8">
@@ -306,5 +341,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
         </div>
       </section>
     </div>
+  </>
   );
+
 }

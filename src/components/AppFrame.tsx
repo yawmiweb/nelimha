@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { ar } from "@/lib/format";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TableCards } from "./TableCards";
 import { BackButton } from "./BackButton";
 import { ThemeToggle } from "./ThemeToggle";
@@ -12,6 +12,8 @@ import {
   LayoutDashboard, BookOpen, Search as SearchIcon, Trophy, ClipboardList, Headphones, NotebookPen,
   Users, UserCog, CreditCard, Settings, ShieldCheck, Library, MessageSquare, ClipboardCheck,
   ScrollText, GraduationCap, GitBranch, Receipt, School, BellRing, BarChart3, KeyRound,
+  Home, Medal, FileCheck2, BookMarked, Compass, Star, ListChecks, PenLine, UsersRound, Banknote,
+  Package, SlidersHorizontal, MessagesSquare, FileClock, ChartColumn, Gauge,
 } from "lucide-react";
 
 export interface NavItem { href: string; label: string; icon: string; count?: number }
@@ -30,23 +32,65 @@ const ICONS: Record<string, any> = {
   user: UserRound, eye: Eye, clipboard: ClipboardCheck, stats: BarChart3, key: KeyRound,
 };
 
+// أيقونات بديلة: كل قالب ليه طقمه، فالتغيير بيبان في الشكل مش في اللون بس.
+const ICONS_SPLIT: Record<string, any> = {
+  dashboard: Home, courses: Library, discover: Search, points: Medal, results: FileCheck2,
+  support: LifeBuoy, mistakes: NotebookPen, students: Users, team: UserCog, payments: CreditCard,
+  orders: Receipt, settings: Settings, queue: ShieldCheck, users: Users, catalog: Library,
+  tickets: MessageSquare, audit: ScrollText, help: LifeBuoy, academy: School, branches: GitBranch,
+  receipts: Receipt, notifications: BellRing, parent: Users, graduation: GraduationCap,
+  user: UserRound, eye: Eye, clipboard: ClipboardCheck, stats: BarChart3, key: KeyRound,
+};
+const ICONS_FOCUS: Record<string, any> = {
+  dashboard: Gauge, courses: BookMarked, discover: Compass, points: Star, results: ListChecks,
+  support: Headphones, mistakes: PenLine, students: UsersRound, team: Users, payments: Banknote,
+  orders: Package, settings: SlidersHorizontal, queue: ShieldCheck, users: UsersRound, catalog: BookMarked,
+  tickets: MessagesSquare, audit: FileClock, help: Headphones, academy: School, branches: GitBranch,
+  receipts: Banknote, notifications: Bell, parent: UsersRound, graduation: GraduationCap,
+  user: UserRound, eye: Eye, clipboard: ListChecks, stats: ChartColumn, key: KeyRound,
+};
+const ICON_SETS: Record<string, Record<string, any>> = { classic: ICONS, split: ICONS_SPLIT, focus: ICONS_FOCUS };
+// ترتيب الأقسام مختلف لكل قالب: «أفقي» بيقدّم شغل اليوم، و«مركّز» بيقدّم التعلّم.
+const GROUP_ORDER: Record<string, string[]> = {
+  classic: [],
+  split: ["الرئيسية", "الكورسات", "التشغيل", "الطلاب", "المتابعة", "الفلوس", "التواصل", "النظام", "الحساب", "التعلم", "الدعم"],
+  focus: ["التعلم", "الكورسات", "المتابعة", "الرئيسية", "الطلاب", "التشغيل", "الفلوس", "التواصل", "النظام", "الحساب", "الدعم"],
+};
+
 const ROLE_CLASS: Record<string, string> = {
   student: "role-student", teacher: "role-teacher", teacher_team: "role-teacher",
   academy: "role-academy", admin: "role-admin", support: "role-admin", parent: "role-parent",
 };
 
 export function AppFrame({
-  groups, user, children, homeHref, ticker, banner,
-}: { groups: NavGroup[]; user: FrameUser; children: React.ReactNode; homeHref: string; ticker?: string; banner?: React.ReactNode }) {
+  groups: groupsIn, user, children, homeHref, ticker, banner, template = "classic",
+}: { groups: NavGroup[]; user: FrameUser; children: React.ReactNode; homeHref: string; ticker?: string; banner?: React.ReactNode; template?: string }) {
+  // ترتيب الأقسام حسب القالب، وأي قسم مش في القايمة بيفضل في مكانه في الآخر.
+  const order = GROUP_ORDER[template] ?? [];
+  const groups = order.length
+    ? [...groupsIn].sort((a, b) => {
+        const ia = order.indexOf(a.label), ib = order.indexOf(b.label);
+        return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+      })
+    : groupsIn;
+  const ICON_SET = ICON_SETS[template] ?? ICONS;
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const [q, setQ] = useState("");
+  const topnavRef = useRef<HTMLDivElement>(null);
   const all = groups.flatMap((g) => g.items);
   const bottom = all.slice(0, 4);
   const initials = user.name.split(" ").slice(0, 2).map((w) => w[0]).join("");
   // اسم الصفحة الحالية: بنجيب أعمق قسم من القائمة، وبعد كده بنسمّي آخر جزء
   // في المسار من خريطة واحدة، عشان صفحة محاضرة أو تقييم ما تتسمّاش «لوحة التحكم».
+  // الشريط الأفقي: بنزحزح العنصر النشط للنص عشان المستخدم يلاقي مكانه فورًا.
+  useEffect(() => {
+    const box = topnavRef.current;
+    if (!box) return;
+    const active = box.querySelector<HTMLElement>(".topnav-item.active");
+    if (active) box.scrollTo({ left: active.offsetLeft - box.clientWidth / 2 + active.clientWidth / 2, behavior: "smooth" });
+  }, [pathname]);
   const section = all
     .filter((i) => pathname === i.href || pathname.startsWith(i.href + "/"))
     .sort((a, b) => b.href.length - a.href.length)[0];
@@ -94,7 +138,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
           <div key={g.label}>
             <div className="rail-group">{g.label}</div>
             {g.items.map((it) => {
-              const Icon = ICONS[it.icon] ?? LayoutDashboard;
+              const Icon = ICON_SET[it.icon] ?? LayoutDashboard;
               const active = pathname === it.href || (it.href !== homeHref && pathname.startsWith(it.href + "/"));
               return (
                 <Link key={it.href} href={it.href} className={`rail-item ${active ? "active" : ""}`} onClick={() => setOpen(false)}>
@@ -169,12 +213,36 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
           ) : null}
         </header>
 
+        {/* شريط تنقل أفقي — بيظهر في قالب «أفقي» بس (CSS بيتحكم) */}
+        <nav className="topnav" aria-label="تنقل أفقي">
+          <div className="topnav-inner" ref={topnavRef}>
+            {all.map((it) => {
+              const Icon = ICON_SET[it.icon] ?? LayoutDashboard;
+              const active = pathname === it.href || (it.href !== homeHref && pathname.startsWith(it.href + "/"));
+              return (
+                <Link key={it.href} href={it.href} className={`topnav-item ${active ? "active" : ""}`}>
+                  <Icon size={16} aria-hidden />
+                  <span>{it.label}</span>
+                  {it.count ? <span className="count">{ar(it.count)}</span> : null}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+
         <main className="page-wrap"><TableCards /><KashidaText />{banner}<div key={pathname} className="page-shell">{children}</div></main>
       </div>
 
+      {/* قالب «مركّز» على الموبايل: زرار قائمة عايم بدل الشريط السفلي */}
+      {template === "focus" ? (
+        <button type="button" className="focus-fab" onClick={() => setOpen(true)} aria-label="فتح القائمة">
+          <Menu size={22} />
+        </button>
+      ) : null}
+
       <nav className="bottom-nav" aria-label="تنقل سريع">
         {bottom.map((it) => {
-          const Icon = ICONS[it.icon] ?? LayoutDashboard;
+          const Icon = ICON_SET[it.icon] ?? LayoutDashboard;
           const active = pathname === it.href;
           return (
             <Link key={it.href} href={it.href} className={active ? "active" : ""}>

@@ -25,12 +25,15 @@ export const viewport: Viewport = {
 };
 
 // بيحدد الوضع قبل أول رسم عشان ما يحصلش وميض بين الفاتح والغامق.
+import { APPEARANCE_SCRIPT } from "@/lib/appearance";
+
 const THEME_SCRIPT = `(function(){try{var m=document.cookie.match(/(?:^|; )nelimha_theme=([^;]+)/);var t=m?decodeURIComponent(m[1]):"light";var sys=(t==="system");var mq=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;if(sys){t=(mq&&mq.matches)?"dark":"light";}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");if(sys&&mq){var f=function(e){document.documentElement.setAttribute("data-theme",e.matches?"dark":"light");};try{mq.addEventListener("change",f);}catch(e){mq.addListener(f);}}}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} /></head>
       <body><CopyLock /><KashidaText /><PwaRegister />{children}</body>
     </html>
   );

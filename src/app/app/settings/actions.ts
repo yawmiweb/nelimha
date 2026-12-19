@@ -37,6 +37,18 @@ export async function setThemeAction(formData: FormData) {
   redirect("/app/settings?saved=1");
 }
 
+/** القالب والسمة: نظامين منفصلين، بيتحفظوا في كوكي وبيتقراوا قبل أول رسم. */
+export async function setAppearanceAction(formData: FormData) {
+  const { TEMPLATE_COOKIE, PALETTE_COOKIE, normalizeTemplate, normalizePalette } = await import("@/lib/appearance");
+  const template = normalizeTemplate(String(formData.get("template") ?? ""));
+  const palette = normalizePalette(String(formData.get("palette") ?? ""));
+  const jar = await cookies();
+  jar.set(TEMPLATE_COOKIE, template, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  jar.set(PALETTE_COOKIE, palette, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  revalidatePath("/app/settings");
+  redirect("/app/settings?saved=1");
+}
+
 /** بيانات الحساب: الاسم + الصف والنظام (لو الطالب)، بتحقق من الكتالوج المعتمد */
 export async function saveProfileAction(formData: FormData) {
   const user = await requireUser("/app/settings");

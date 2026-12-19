@@ -3,6 +3,8 @@ import { get } from "@/lib/db";
 import { planAllows } from "@/lib/plans";
 import { AppFrame, NavGroup } from "./AppFrame";
 import { adminAllowedPaths, adminHomeFor, teacherAllowedPaths, teacherHomeFor } from "@/lib/team";
+import { TEMPLATE_COOKIE, normalizeTemplate } from "@/lib/appearance";
+import { cookies } from "next/headers";
 import { pathAllowed } from "@/lib/specialties";
 
 /** بيصفّي القايمة على المسارات المسموحة لعضو الفريق، الباقي مش موجود أصلًا. */
@@ -192,7 +194,8 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
   return { home: adminHomeFor(user), groups: visibleGroups(adminNav.groups, adminAllowedPaths(user)) };
 }
 
-export function AppShell({ user, children, banner }: { user: SessionUser; children: React.ReactNode; banner?: React.ReactNode }) {
+export async function AppShell({ user, children, banner }: { user: SessionUser; children: React.ReactNode; banner?: React.ReactNode }) {
+  const template = normalizeTemplate((await cookies()).get(TEMPLATE_COOKIE)?.value);
   const { groups, home } = buildNav(user);
   const unread = get<any>(`SELECT COUNT(*) c FROM notifications WHERE user_id = ? AND read_at IS NULL`, user.id)?.c ?? 0;
   const role = user.primary_role;
@@ -217,6 +220,7 @@ export function AppShell({ user, children, banner }: { user: SessionUser; childr
     <AppFrame
       groups={groups}
       homeHref={home}
+      template={template}
       banner={banner}
       ticker={ticker}
       user={{
