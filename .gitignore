@@ -12,3 +12,14 @@ playwright-report/
 
 # مفتاح تشفير الأسرار في التطوير المحلي فقط
 .secrets-key
+
+# سكربتات التصوير والفحص المؤقتة مش جزء من المشروع
+/dbg-*.mjs
+/shots-*.mjs
+/shot-*.mjs
+/test-*.mjs
+/measure-*.mjs
+/dump-*.mjs
+/verify*.mjs
+/audit*.mjs
+/cp.mjs
