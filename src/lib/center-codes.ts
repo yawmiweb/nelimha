@@ -61,7 +61,7 @@ export function setCodeActive(teacherUserId: string, codeId: string, active: boo
 }
 
 export type RedeemResult =
-  | { ok: true; courseId: string; courseTitle: string }
+  | { ok: true; courseId: string; courseTitle: string; codeId: string }
   | { ok: false; error: string };
 
 /** تفعيل كود من الطالب: فحص الكود والكراسي والصلاحية، وبعدها اشتراك في الكورس. */
@@ -85,5 +85,5 @@ export function redeemCode(studentUserId: string, rawCode: string): RedeemResult
     id("enr"), course.id, studentUserId, "active", "center_code", now, null, now);
   run(`INSERT INTO center_code_uses (id, code_id, student_user_id, used_at) VALUES (?,?,?,?)`, id("ccu"), row.id, studentUserId, now);
   run(`UPDATE center_codes SET used = used + 1 WHERE id = ?`, row.id);
-  return { ok: true, courseId: course.id, courseTitle: course.title };
+  return { ok: true, courseId: course.id, courseTitle: course.title, codeId: row.id };
 }

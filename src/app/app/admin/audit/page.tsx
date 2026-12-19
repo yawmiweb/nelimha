@@ -47,6 +47,10 @@ function readableMeta(json: string | null | undefined) {
       else if (k === "role") parts.push(`الدور: ${ROLE_NAMES[String(v)] ?? String(v)}`);
       else if (k === "status") parts.push(`الحالة: ${String(v)}`);
       else if (k === "amount") parts.push(`المبلغ: ${String(v)}`);
+      else if (k === "count") parts.push(`العدد: ${String(v)}`);
+      else if (k === "seats") parts.push(`الكراسي: ${String(v)}`);
+      else if (k === "kind") parts.push(`النوع: ${String(v) === "buy" ? "شراء" : "طلب"}`);
+      else if (k === "active") parts.push(String(v) === "true" ? "متاح" : "موقوف");
       else continue;
     }
     return parts.join(" · ");

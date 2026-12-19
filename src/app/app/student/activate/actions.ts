@@ -16,7 +16,7 @@ export async function activateCodeAction(formData: FormData) {
     run(`INSERT INTO notifications (id, user_id, title, body, kind, is_read, created_at) VALUES (?,?,?,?,?,0,?)`,
       id("ntf"), user.id, "اتفعّل كود السنتر", `اتضاف لك كورس «${res.courseTitle}» بكود السنتر. تقدر تبدأ منه دلوقتي.`, "success", nowIso());
   } catch {}
-  audit(user.id, "codes.redeem", "courses", res.courseId, {});
+  audit(user.id, "codes.redeem", "center_codes", res.codeId, { course: res.courseTitle });
   revalidatePath("/app/student/courses");
   redirect(`${BACK}?done=` + encodeURIComponent(res.courseTitle));
 }

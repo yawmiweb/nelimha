@@ -8,7 +8,7 @@ import { getAssessment, getVersion, parseSettings, questionsOf } from "@/lib/ass
 import { all } from "@/lib/db";
 import { startAttemptAction } from "../../actions";
 import { fmtDateTime, label, pct, countN } from "@/lib/format";
-import { ar, degreeText, ofPair } from "@/lib/format";
+import { ar, degreeText } from "@/lib/format";
 import { whenLabel } from "@/lib/when";
 import { attemptGate } from "@/lib/attempt-gate";
 import { PhotoTrial } from "./PhotoTrial";
@@ -45,7 +45,7 @@ export default async function AssessmentIntro({ params, searchParams }: { params
             {([
               ["عدد الأسئلة", ar(questions.length), "عدد أسئلة التقييم في النسخة المنشورة."],
               ["الدرجة الكاملة", ar(questions.reduce((n, q) => n + q.points, 0)), "مجموع درجات كل الأسئلة."],
-              ["المحاولات", ofPair(ar(attempts.length), ar(settings.attempts_allowed)), "المحاولات اللي استخدمتها من المسموح."],
+              ["المحاولات", `${ar(attempts.length)} من ${ar(settings.attempts_allowed)}`, "المحاولات اللي استخدمتها من المسموح."],
               ["النجاح", pct(settings.pass_percent), "النسبة اللي لازم توصلها عشان التقييم يتحسب ناجح."],
               ["الوقت", settings.time_limit_min ? countN(settings.time_limit_min, "minute") : "بدون حد", "المدة المتاحة للحل من لحظة البدء."],
               ["ظهور النتيجة", settings.show_score === "immediate" ? "فورًا" : settings.show_score === "scheduled" && settings.result_at ? whenLabel(settings.result_at) : "بعد التصحيح", "إمتى هتقدر تشوف درجتك."],
@@ -111,7 +111,7 @@ export default async function AssessmentIntro({ params, searchParams }: { params
                 settings.time_limit_min
                   ? `الوقت ${countN(settings.time_limit_min, "minute")} بتبدأ من أول ما تدوس «ابدأ الآن»، ولو الوقت خلص بيتسلّم اللي كتبته لوحده.`
                   : "مفيش حد زمني — خد وقتك، والتسليم بإيدك.",
-                `المسموح ${countN(settings.attempts_allowed, "attempt")}، واستخدمت ${ofPair(ar(attempts.length), ar(settings.attempts_allowed))}.`,
+                `المسموح ${countN(settings.attempts_allowed, "attempt")}، واستخدمت ${ar(attempts.length)}.`,
                 settings.show_score === "immediate"
                   ? "درجتك بتظهر فور التسليم."
                   : settings.show_score === "scheduled" && settings.result_at

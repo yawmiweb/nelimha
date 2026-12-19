@@ -3,7 +3,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { Copyable } from "@/components/Copyable";
 import { requireTeacherArea } from "@/lib/access";
 import { all } from "@/lib/db";
-import { ar, countN, fmtDate, ofPair } from "@/lib/format";
+import { ar, countN, fmtDate } from "@/lib/format";
 import { codesFor, usesFor } from "@/lib/center-codes";
 import { generateCodesAction, toggleCodeAction } from "./actions";
 import { PrintCodes } from "./PrintCodes";
@@ -58,7 +58,7 @@ export default async function CenterCodesPage({ searchParams }: {
                   <span className="row gap-8" style={{ alignItems: "center" }}>
                     <Copyable value={c.code} label="الكود" className="strong" />
                     <span className={`badge ${Number(c.used) >= Number(c.seats) ? "badge-warn" : "badge-success"}`}>
-                      فاضي {ofPair(ar(Number(c.seats) - Number(c.used)), ar(c.seats))}
+                      فاضي {ar(Number(c.seats) - Number(c.used))} من {ar(c.seats)}
                     </span>
                   </span>
                   <span className="xs muted">{c.course_title ?? "كورس محذوف"} · {c.expires_at ? `صلاحيته لحد ${fmtDate(c.expires_at)}` : "من غير انتهاء"}</span>
