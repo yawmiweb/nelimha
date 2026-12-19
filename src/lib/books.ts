@@ -18,8 +18,23 @@ export interface Book {
 export const BOOK_ORDER_STATUS: Record<string, string> = {
   requested: "طلب جديد",
   confirmed: "تم التأكيد",
+  preparing: "بيتجهّز",
+  ready: "جاهز للتسليم",
   delivered: "تم التسليم",
   canceled: "تم الإلغاء",
+};
+
+/** طريقة استلام الطلب: السنتر (مجاني ومدفوع قبل التسليم)، توصيل من المدرس، أو شركة شحن. */
+export const BOOK_ORDER_MODE: Record<string, string> = {
+  centre: "استلام من السنتر",
+  local: "توصيل من المدرس",
+  carrier: "شركة شحن",
+};
+
+export const BOOK_ORDER_MODE_HINT: Record<string, string> = {
+  centre: "بتروح السنتر وتستلم بكود بيوصلك على الصفحة دي.",
+  local: "المدرس بيوصّل بنفسه، وبتدفع له وقت الاستلام.",
+  carrier: "شركة الشحن بتستلم من المدرس وتوصّل لك، وسعر التوصيل لسه مش متحدد.",
 };
 
 /** نص الزرار (أمر): «تأكيد الطلب» مش «اتأكد». الحالة تفضل وصف والحالة الزرار أمر. */
@@ -108,18 +123,87 @@ export type OrderResult = { ok: true; status: string } | { ok: false; error: str
 export function placeOrder(studentUserId: string, bookId: string, kind: "request" | "buy", note?: string | null): OrderResult {
   const book = bookById(bookId);
   if (!book || !book.is_active) return { ok: false, error: "الكتاب مش متاح دلوقتي." };
-  if (!book.course_id) return { ok: false, error: "الكتاب مش مربوط بكورس. كلّم المدرس." };
-  const enrolled = get<any>(`SELECT 1 AS x FROM enrollments WHERE course_id = ? AND student_user_id = ? AND status = 'active'`, book.course_id, studentUserId);
-  if (!enrolled) return { ok: false, error: "الكتاب ده لمشتركي الكورس بس." };
   if (kind === "buy" && !book.price_cents) return { ok: false, error: "السعر لسه مش محدد. اطلب الكتاب والمدرس هيكلّمك." };
   if (kind === "buy" && book.stock != null && Number(book.stock) <= 0) return { ok: false, error: "النسخ خلصت. اطلبه والمدرس هيبلّغك لما يوصل." };
   const existing = orderOf(bookId, studentUserId, kind);
   if (existing) return { ok: false, error: "عندك طلب على الكتاب ده بالفعل." };
   const now = nowIso();
-  run(`INSERT INTO book_orders (id, book_id, student_user_id, kind, status, note, price_cents, currency, created_at, updated_at)
-       VALUES (?,?,?,?,?,?,?,?,?,?)`,
-    id("bko"), bookId, studentUserId, kind, "requested", note ?? null, book.price_cents ?? null, book.currency, now, now);
+  const orderId = id("bko");
+  run(`INSERT INTO book_orders (id, book_id, student_user_id, kind, status, note, price_cents, currency, mode, handover_code, created_at, updated_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+    orderId, bookId, studentUserId, kind, "requested", note ?? null, book.price_cents ?? null, book.currency, "centre", handoverCode(), now, now);
+  addOrderEvent(orderId, "requested", studentUserId, null);
   return { ok: true, status: "requested" };
+}
+
+/** كود التسليم: 6 أرقام بيقولها الطالب للمدرس في السنتر. */
+function handoverCode() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+export function addOrderEvent(orderId: string, status: string, actorUserId?: string | null, note?: string | null) {
+  try {
+    run(`INSERT INTO book_order_events (id, order_id, status, actor_user_id, note, created_at) VALUES (?,?,?,?,?,?)`,
+      id("boe"), orderId, status, actorUserId ?? null, note ?? null, nowIso());
+  } catch { /* السجل مش بيمنع الطلب */ }
+}
+
+export function orderEvents(orderId: string) {
+  try {
+    return all<any>(`SELECT e.*, u.full_name AS actor_name FROM book_order_events e
+                        LEFT JOIN users u ON u.id = e.actor_user_id
+                       WHERE e.order_id = ? ORDER BY e.created_at ASC LIMIT 100`, orderId);
+  } catch { return []; }
+}
+
+/** تفاصيل طلب واحد: الكتاب ومدرسه والطالب، عشان الصفحتين (الطالب والمدرس) تقراها من مكان واحد. */
+export function orderDetail(orderId: string) {
+  return get<any>(
+    `SELECT o.*, b.title, b.description, b.cover_asset_id, b.price_cents AS book_price_cents,
+            b.owner_user_id AS teacher_id, t.full_name AS teacher_name,
+            s.full_name AS student_name, s.phone AS student_phone, c.title AS course_title
+       FROM book_orders o
+       JOIN books b ON b.id = o.book_id
+       LEFT JOIN users t ON t.id = b.owner_user_id
+       LEFT JOIN users s ON s.id = o.student_user_id
+       LEFT JOIN courses c ON c.id = b.course_id
+      WHERE o.id = ?`, orderId);
+}
+
+/** الطالب بيغيّر طريقة الاستلام والعنوان، وده مسموح قبل ما الطلب يبقى جاهز. */
+export function setOrderMode(orderId: string, studentUserId: string, input: { mode: string; gov?: string | null; address?: string | null; phone?: string | null }) {
+  const row = get<any>(`SELECT status FROM book_orders WHERE id = ? AND student_user_id = ?`, orderId, studentUserId);
+  if (!row) return 0;
+  if (["ready", "delivered", "canceled"].includes(String(row.status))) return 0;
+  const mode = ["centre", "local", "carrier"].includes(input.mode) ? input.mode : "centre";
+  const changed = run(`UPDATE book_orders SET mode = ?, gov = ?, address = ?, phone = ?, updated_at = ? WHERE id = ?`,
+    mode, mode === "centre" ? null : input.gov ?? null, mode === "centre" ? null : input.address ?? null,
+    mode === "centre" ? null : input.phone ?? null, nowIso(), orderId).changes;
+  return changed;
+}
+
+/** الطالب بيلغي طلبه بنفسه قبل ما يبقى جاهز للتسليم. */
+export function cancelOrderByStudent(orderId: string, studentUserId: string, reason?: string | null) {
+  const row = get<any>(`SELECT status FROM book_orders WHERE id = ? AND student_user_id = ?`, orderId, studentUserId);
+  if (!row) return 0;
+  if (["ready", "delivered", "canceled"].includes(String(row.status))) return 0;
+  const changed = run(`UPDATE book_orders SET status = 'canceled', cancel_reason = ?, updated_at = ? WHERE id = ?`,
+    reason ?? null, nowIso(), orderId).changes;
+  if (changed) addOrderEvent(orderId, "canceled", studentUserId, reason ?? null);
+  return changed;
+}
+
+/** تسليم في السنتر: المدرس بيكتب كود الطالب، والطلب بيقفل لما الكود يطابق. */
+export function handOverWithCode(ownerUserId: string, orderId: string, code: string) {
+  const row = get<any>(
+    `SELECT o.id, o.handover_code, o.mode, o.status FROM book_orders o JOIN books b ON b.id = o.book_id
+      WHERE o.id = ? AND b.owner_user_id = ?`, orderId, ownerUserId);
+  if (!row) return { ok: false as const, error: "الطلب مش موجود." };
+  if (String(row.status) === "delivered") return { ok: false as const, error: "الطلب متسلّم بالفعل." };
+  if (String(row.handover_code ?? "") !== code.trim()) return { ok: false as const, error: "الكود مش مطابق لكود الطالب." };
+  run(`UPDATE book_orders SET status = 'delivered', updated_at = ? WHERE id = ?`, nowIso(), orderId);
+  addOrderEvent(orderId, "delivered", ownerUserId, "تسليم في السنتر بالكود");
+  return { ok: true as const };
 }
 
 export function setOrderStatus(ownerUserId: string, orderId: string, status: string) {
@@ -127,7 +211,9 @@ export function setOrderStatus(ownerUserId: string, orderId: string, status: str
   if (!allowed.includes(status)) return 0;
   const row = get<any>(`SELECT o.id FROM book_orders o JOIN books b ON b.id = o.book_id WHERE o.id = ? AND b.owner_user_id = ?`, orderId, ownerUserId);
   if (!row) return 0;
-  return run(`UPDATE book_orders SET status = ?, updated_at = ? WHERE id = ?`, status, nowIso(), orderId).changes;
+  const changed = run(`UPDATE book_orders SET status = ?, updated_at = ? WHERE id = ?`, status, nowIso(), orderId).changes;
+  if (changed) addOrderEvent(orderId, status, ownerUserId, null);
+  return changed;
 }
 
 /** طلبات الطالب على الكتب: الكتاب ومدرسه والسعر والحالة والتاريخ، الأحدث الأول. */

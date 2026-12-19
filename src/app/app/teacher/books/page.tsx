@@ -67,7 +67,7 @@ export default async function TeacherBooksPage({ searchParams }: {
             <div key={o.id} className="soft-panel stack gap-6">
               <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
                 <span className="row gap-8" style={{ alignItems: "center" }}>
-                  <span className="strong small">{o.title}</span>
+                  <Link href={`/app/teacher/books/orders/${o.id}`} className="strong small">{o.title}</Link>
                   <span className={`badge ${o.status === "delivered" ? "badge-success" : o.status === "canceled" ? "" : "badge-warn"}`}>{BOOK_ORDER_STATUS[o.status] ?? o.status}</span>
                   {o.kind === "buy" ? <span className="xs muted">شراء</span> : null}
                 </span>

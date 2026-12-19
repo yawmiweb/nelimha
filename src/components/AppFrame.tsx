@@ -61,8 +61,12 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
   const rest = section && pathname.startsWith(section.href + "/") ? pathname.slice(section.href.length + 1).split("/") : [];
   const deepLabel = rest.length ? SEG_LABEL[rest[0]] : null;
   // عنوان الصفحة في المسار، بيسبق اسم القسم لما الاتنين ما يتطابقوش
-  const PAGE_LABEL: Record<string, string> = { "/app/teacher/students": "طلابي", "/app/student/orders": "طلباتي", "/app/student/books": "متجر الكتب", "/app/teacher/books/new": "إضافة كتاب" };
-  const here = PAGE_LABEL[pathname] ?? deepLabel ?? section?.label ?? "الرئيسية";
+  const PAGE_LABEL: Record<string, string> = { "/app/teacher/students": "طلابي", "/app/student/orders": "طلباتي", "/app/student/books": "متجر الكتب", "/app/teacher/books/new": "إضافة كتاب", "/app/teacher/books/orders/": "طلب كتاب" };
+  // اسم الصفحة: مطابقة كاملة، وبعدها أطول بادئة معروفة (صفحة طلب جوه طلباتي مثلًا).
+  const pageEntry = Object.keys(PAGE_LABEL)
+    .sort((a, b) => b.length - a.length)
+    .find((k) => { const t = k.replace(/\/$/, ""); return pathname === t || pathname.startsWith(t + "/"); });
+  const here = (pageEntry ? PAGE_LABEL[pageEntry] : null) ?? deepLabel ?? section?.label ?? "الرئيسية";
 
   function submitSearch(e: React.FormEvent) {
     e.preventDefault();

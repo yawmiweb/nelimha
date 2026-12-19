@@ -30,7 +30,7 @@ export default async function StudentOrdersPage() {
               <span className="row gap-10" style={{ alignItems: "center", minWidth: 0 }}>
                 {o.cover_asset_id ? <img src={`/api/files/${o.cover_asset_id}`} alt="" className="book-thumb" /> : null}
                 <span className="stack gap-2" style={{ minWidth: 0 }}>
-                  <span className="strong">{o.title}</span>
+                  <Link href={`/app/student/orders/${o.id}`} className="strong">{o.title}</Link>
                   <span className="xs muted">{o.teacher_name ?? "مدرس"} · {o.kind === "buy" ? "شراء" : "طلب"} · {fmtDate(o.created_at)}</span>
                 </span>
               </span>

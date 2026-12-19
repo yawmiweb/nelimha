@@ -292,6 +292,22 @@ function ensureColumns() {
       id TEXT PRIMARY KEY, book_id TEXT NOT NULL, student_user_id TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'request',
       status TEXT NOT NULL DEFAULT 'requested', note TEXT, price_cents INTEGER, currency TEXT NOT NULL DEFAULT 'EGP',
       created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE (book_id, student_user_id, kind))`); } catch {}
+  // مسار الطلب والتوصيل: طريقة الاستلام، العنوان، سعر التوصيل (فاضي = مش متحدد)،
+  // كود التسليم اللي الطالب بيقوله للمدرس في السنتر، وسجل حالات الطلب.
+  addColumn("book_orders", "mode", "TEXT NOT NULL DEFAULT 'centre'");
+  addColumn("book_orders", "gov", "TEXT");
+  addColumn("book_orders", "address", "TEXT");
+  addColumn("book_orders", "phone", "TEXT");
+  addColumn("book_orders", "delivery_cents", "INTEGER");
+  addColumn("book_orders", "handover_code", "TEXT");
+  addColumn("book_orders", "cancel_reason", "TEXT");
+  try { runSql(`CREATE TABLE IF NOT EXISTS book_order_events (
+      id TEXT PRIMARY KEY, order_id TEXT NOT NULL, status TEXT NOT NULL,
+      actor_user_id TEXT, note TEXT, created_at TEXT NOT NULL)`); } catch {}
+  try { runSql(`CREATE INDEX IF NOT EXISTS idx_border_events ON book_order_events(order_id, created_at)`); } catch {}
+  // الطلبات القديمة ملهاش كود تسليم: بنولّد واحد لكل طلب ناقص، مرة واحدة.
+  try { runSql(`UPDATE book_orders SET handover_code = CAST(100000 + ABS(RANDOM()) % 900000 AS TEXT)
+                 WHERE handover_code IS NULL OR handover_code = ''`); } catch {}
   // منتدى الكورس: أسئلة وأجوبة جوه الكورس، والردود بتتحذف حذف ناعم.
   try { runSql(`CREATE TABLE IF NOT EXISTS forum_topics (
       id TEXT PRIMARY KEY, course_id TEXT NOT NULL, author_user_id TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL,
