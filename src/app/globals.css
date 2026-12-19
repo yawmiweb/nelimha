@@ -1139,7 +1139,13 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .ann-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface-2); font-size: .78rem; font-weight: 700; cursor: pointer; }
 .ann-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .ann-chip:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-600); }
-.ann-swatch { width: 16px; height: 16px; border-radius: 6px; display: inline-block; }
+.ann-swatch { width: 16px; height: 16px; border-radius: 6px; display: inline-block; flex: 0 0 auto; }
+/* نقطة الشكل في الاختيار: لازم لونها يبان، ولازم ما تاخدش تنسيق البانر نفسه
+   (.ann-glow بيبقى position:absolute للبانر، وكان بيطلّع النقطة بره الشاشة). */
+.ann-swatch.ann-glow { position: static; inset: auto; z-index: auto; width: 16px; height: 16px; border-radius: 6px; background: linear-gradient(135deg, #5b2ee0, #8859ff 70%, #a98bff); }
+.ann-swatch.ann-cream { background: linear-gradient(135deg, #fff8ee, #f9e3d5); border: 1px solid #f0d9c6; }
+.ann-swatch.ann-night { background: linear-gradient(135deg, #1b1430, #33235c); }
+.ann-swatch.ann-peach { background: linear-gradient(135deg, #f9e3d5, #ffd3c2); }
 .ann-n { max-width: 180px; }
 .ann-dates { display: flex; gap: 10px; flex-wrap: wrap; }
 .ann-dates .field { flex: 1 1 160px; }

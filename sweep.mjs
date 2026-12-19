@@ -10,7 +10,9 @@ const PAGES = {
 fs.mkdirSync('/downloads/sweep2', { recursive: true });
 const out = [];
 const b = await chromium.launch();
+const ROLES = process.argv.slice(2);
 for (const [role, list] of Object.entries(PAGES)) {
+  if (ROLES.length && !ROLES.includes(role)) continue;
   for (const width of [390, 1440]) {
     const ctx = await b.newContext({ viewport: { width, height: width === 390 ? 844 : 900 } });
     const p = await ctx.newPage();
@@ -21,7 +23,7 @@ for (const [role, list] of Object.entries(PAGES)) {
     await p.waitForTimeout(1800);
     for (const [slug, path] of list) {
       const res = await p.goto(BASE + path, { waitUntil: 'networkidle' });
-      await p.waitForTimeout(700);
+      await p.waitForTimeout(400);
       const m = await p.evaluate(() => {
         const de = document.documentElement;
         const over = [...document.querySelectorAll('body *')].filter(el => {
@@ -40,4 +42,4 @@ for (const [role, list] of Object.entries(PAGES)) {
   }
 }
 await b.close();
-fs.writeFileSync('/tmp/sweep2.json', JSON.stringify(out, null, 1));
+fs.writeFileSync('/tmp/sweep2-' + (process.argv.slice(2).join('-') || 'all') + '.json', JSON.stringify(out, null, 1));
