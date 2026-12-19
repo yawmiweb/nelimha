@@ -3,14 +3,11 @@ import { Alert, PageHead, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireAdminArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
-import { addRoleAction, renameUserAction } from "../actions";
-import { StyledSelect } from "@/components/StyledSelect";
+import { renameUserAction } from "../actions";
 import { AccountId } from "@/components/AccountId";
 import { idOf, looksLikeId, usersMatchingId } from "@/lib/account-id";
 import { ar, fmtDate } from "@/lib/format";
 import { plainGrade } from "@/lib/format";
-
-const ROLES = [["student", "طالب"], ["parent", "ولي أمر"], ["teacher", "مدرس"], ["teacher_team", "فريق مدرس"], ["freelancer", "فريلانسر"], ["support", "دعم"], ["admin", "إدارة"]];
 
 const ROLE_AR: Record<string, string> = { student: "طالب", parent: "ولي أمر", teacher: "مدرس", teacher_team: "فريق مدرس", freelancer: "فريلانسر", academy: "فريلانسر", admin: "إدارة", support: "دعم", team: "فريق" };
 
@@ -29,7 +26,7 @@ const SUB_QUERY = `(SELECT s.ends_at FROM subscriptions s WHERE s.student_user_i
 
 const SELECT: Record<TabKey, string> = {
   students: `SELECT u.*, GROUP_CONCAT(DISTINCT r.role) AS roles, ${SUB_QUERY} AS sub_ends,
-      g.name_ar AS grade_name
+      g.name_ar AS grade_name, sp.guardian_phone
     FROM users u
     LEFT JOIN user_roles r ON r.user_id = u.id
     LEFT JOIN student_profiles sp ON sp.user_id = u.id
@@ -58,34 +55,29 @@ const WHERE_ROLE: Record<TabKey, string> = {
   parents: `u.id IN (SELECT user_id FROM user_roles WHERE role = 'parent')`,
 };
 
-function NameCell({ name, userId }: { name: string; userId: string }) {
+/** تعديل بيانات الحساب: الاسم والهاتف ورقم ولي الأمر. مفيش أدوار هنا خالص. */
+function NameCell({ user, tab }: { user: any; tab: string }) {
   return (
     <details className="rename">
       <summary>
-        <span className="strong">{name}</span>
-        <span className="rename-hint">تصحيح</span>
+        <span className="strong">{user.full_name}</span>
+        <span className="rename-hint">تعديل</span>
       </summary>
-      <form action={renameUserAction} className="row gap-4 rename-form">
-        <input type="hidden" name="userId" value={userId} />
-        <input className="input" name="full_name" defaultValue={name} aria-label="الاسم الرباعي" placeholder="الاسم رباعي" />
-        <SubmitButton className="btn btn-ghost btn-sm">حفظ</SubmitButton>
+      <form action={renameUserAction} className="stack gap-6 rename-form">
+        <input type="hidden" name="userId" value={user.id} />
+        <input type="hidden" name="tab" value={tab} />
+        <input className="input" name="full_name" defaultValue={user.full_name ?? ""} aria-label="الاسم الرباعي" placeholder="الاسم رباعي" />
+        <input className="input" name="phone" defaultValue={user.phone ?? ""} aria-label="رقم الهاتف" placeholder="رقم الهاتف" dir="ltr" />
+        {tab === "students" ? (
+          <input className="input" name="guardian_phone" defaultValue={user.guardian_phone ?? ""} aria-label="رقم ولي الأمر" placeholder="رقم ولي الأمر" dir="ltr" />
+        ) : null}
+        <input className="input" name="password" type="password" autoComplete="new-password" aria-label="كلمة سر جديدة" placeholder="كلمة سر جديدة (اختياري)" dir="ltr" />
+        {user.status !== "active" ? (
+          <label className="row gap-6 xs"><input type="checkbox" name="activate" value="1" /> فعّل الحساب</label>
+        ) : null}
+        <SubmitButton className="btn btn-primary btn-sm">حفظ البيانات</SubmitButton>
       </form>
     </details>
-  );
-}
-
-function RoleForm({ userId, current }: { userId: string; current?: string }) {
-  // القايمة بتبدأ من دور الحساب نفسه، مش من «طالب» لكل الناس.
-  const first = (current ?? "").split(",").filter(Boolean)[0] ?? "";
-  return (
-    <form action={addRoleAction} className="row gap-4">
-      <input type="hidden" name="userId" value={userId} />
-      <StyledSelect className="select" name="role" defaultValue={first} aria-label="الدور المطلوب منحه" style={{ minHeight: 34, fontSize: ".78rem" }}>
-        <option value="" disabled>اختر دورًا</option>
-        {ROLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-      </StyledSelect>
-      <SubmitButton className="btn btn-ghost btn-sm">إضافة</SubmitButton>
-    </form>
   );
 }
 
@@ -150,17 +142,17 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
         <table className="table">
           {tab === "students" ? (
             <>
-              <thead><tr><th>الاسم</th><th>الكود</th><th>الهاتف</th><th>الصف</th><th>الاشتراك</th><th>الحالة</th><th>منح دور</th></tr></thead>
+              <thead><tr><th>الاسم</th><th>الكود</th><th>الهاتف</th><th>الصف</th><th>الاشتراك</th><th>الحالة</th></tr></thead>
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id}>
-                    <td><NameCell name={u.full_name} userId={u.id} /></td>
+                    <td><NameCell user={u} tab={tab} /></td>
                     <td><AccountId id={idOf(u)} /></td>
                     <td className="mono small">{u.phone}</td>
                     <td className="small">{u.grade_name ? plainGrade(u.grade_name) : <span className="xs muted">مش محدد</span>}</td>
                     <td className="xs muted" style={{ whiteSpace: "nowrap" }}>{u.sub_ends ? `نشط حتى ${fmtDate(u.sub_ends)}` : "مفيش اشتراك"}</td>
                     <td><StatusBadge value={u.status} /></td>
-                    <td><RoleForm userId={u.id} current={u.roles} /></td>
+                    
                   </tr>
                 ))}
               </tbody>
@@ -169,17 +161,17 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
 
           {tab === "teachers" ? (
             <>
-              <thead><tr><th>الاسم</th><th>الكود</th><th>الهاتف</th><th>المادة</th><th>حالة الطلب</th><th>الحالة</th><th>منح دور</th></tr></thead>
+              <thead><tr><th>الاسم</th><th>الكود</th><th>الهاتف</th><th>المادة</th><th>حالة الطلب</th><th>الحالة</th><th>البيانات</th></tr></thead>
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id}>
-                    <td><NameCell name={u.full_name} userId={u.id} /></td>
+                    <td><NameCell user={u} tab={tab} /></td>
                     <td><AccountId id={idOf(u)} /></td>
                     <td className="mono small">{u.phone}</td>
                     <td className="small">{u.specialty || <span className="xs muted">مش محددة</span>}</td>
                     <td>{u.teacher_status ? <StatusBadge value={u.teacher_status} /> : <span className="xs muted">مفيش ملف</span>}</td>
                     <td><StatusBadge value={u.status} /></td>
-                    <td><RoleForm userId={u.id} current={u.roles} /></td>
+                    <td className="xs muted">الاسم والهاتف</td>
                   </tr>
                 ))}
               </tbody>
@@ -188,17 +180,17 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
 
           {tab === "team" ? (
             <>
-              <thead><tr><th>الاسم</th><th>الكود</th><th>الهاتف</th><th>الدور</th><th>المسؤولية</th><th>الحالة</th><th>منح دور</th></tr></thead>
+              <thead><tr><th>الاسم</th><th>الكود</th><th>الهاتف</th><th>الدور</th><th>المسؤولية</th><th>الحالة</th><th>البيانات</th></tr></thead>
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id}>
-                    <td><NameCell name={u.full_name} userId={u.id} /></td>
+                    <td><NameCell user={u} tab={tab} /></td>
                     <td><AccountId id={idOf(u)} /></td>
                     <td className="mono small">{u.phone}</td>
                     <td className="small">{(u.roles ?? "").split(",").filter(Boolean).map((r: string) => ROLE_AR[r] ?? r).join(" · ")}</td>
                     <td className="small">{u.admin_titles || <span className="xs muted">حساب كامل</span>}</td>
                     <td><StatusBadge value={u.status} /></td>
-                    <td><RoleForm userId={u.id} current={u.roles} /></td>
+                    <td className="xs muted">الاسم والهاتف</td>
                   </tr>
                 ))}
               </tbody>
@@ -207,16 +199,16 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
 
           {tab === "parents" ? (
             <>
-              <thead><tr><th>الاسم</th><th>الكود</th><th>الهاتف</th><th>الطالب المرتبط</th><th>الحالة</th><th>منح دور</th></tr></thead>
+              <thead><tr><th>الاسم</th><th>الكود</th><th>الهاتف</th><th>الطالب المرتبط</th><th>الحالة</th><th>البيانات</th></tr></thead>
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id}>
-                    <td><NameCell name={u.full_name} userId={u.id} /></td>
+                    <td><NameCell user={u} tab={tab} /></td>
                     <td><AccountId id={idOf(u)} /></td>
                     <td className="mono small">{u.phone}</td>
                     <td className="small">{u.children || <span className="xs muted">مفيش طالب مرتبط</span>}</td>
                     <td><StatusBadge value={u.status} /></td>
-                    <td><RoleForm userId={u.id} current={u.roles} /></td>
+                    <td className="xs muted">الاسم والهاتف</td>
                   </tr>
                 ))}
               </tbody>

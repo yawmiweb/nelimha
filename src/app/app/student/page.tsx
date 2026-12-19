@@ -136,7 +136,7 @@ export default async function StudentHome() {
                       <h3 style={{ fontSize: ".95rem", lineHeight: 1.5 }}>{c.title}</h3>
                       <div className="cover-meta"><span>{c.teacher_name}</span></div>
                       <Progress value={p.percent} />
-                      <div className="row between"><span className="xs muted"><Pct value={p.percent} /> مكتمل</span><span className="st-go" style={{ marginTop: 0 }}>ادخل الكورس</span></div>
+                      <div className="row between"><span className="xs muted"><Pct value={p.percent} /> مكتمل</span><span className="ccard-cta">دخول الكورس</span></div>
                     </div>
                   </Link>
                 );

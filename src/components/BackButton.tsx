@@ -23,14 +23,16 @@ export function BackButton({ fallback, className = "btn btn-outline btn-sm", lab
   );
 }
 
-/** نسخة الهيدر العام: «حسابي» في المستوى الأول، «رجوع» في أي صفحة أعمق. */
+/**
+ * نسخة الهيدر العام: «رجوع» في أي صفحة أعمق، ومفيش «حسابي» خالص في أي صفحة.
+ * المستوى الأول للزائر لسه فيه دخول/إنشاء حساب لأنه مش داخل أصلًا.
+ */
 export function PublicHeaderAction({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
   const depth = (pathname ?? "/").split("/").filter(Boolean).length;
   if (depth >= 2) return <BackButton fallback="/courses" />;
-  return signedIn ? (
-    <Link href="/app" className="btn btn-primary btn-sm">حسابي</Link>
-  ) : (
+  if (signedIn) return null;
+  return (
     <>
       <Link href="/login" className="btn btn-ghost btn-sm">دخول</Link>
       <Link href="/signup" className="btn btn-primary btn-sm">إنشاء حساب</Link>

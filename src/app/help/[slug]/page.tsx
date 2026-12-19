@@ -25,7 +25,7 @@ export default async function HelpArticle({ params }: { params: Promise<{ slug: 
           <p className="small muted" style={{ marginTop: 4 }}>
             افتح تذكرة من داخل حسابك: مشاكل الحساب والتطبيق → دعم نِلِمّها. الأسئلة العلمية ومحتوى الكورس → دعم المدرس.
           </p>
-          <Link href="/app" className="btn btn-primary btn-sm" style={{ marginTop: 10 }}>الدخول إلى حسابي</Link>
+          <Link href="/app" className="btn btn-primary btn-sm" style={{ marginTop: 10 }}>الدخول إلى المنصة</Link>
         </div>
       </main>
       <PublicFooter />

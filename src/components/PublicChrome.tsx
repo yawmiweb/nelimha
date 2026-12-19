@@ -42,7 +42,7 @@ export async function PublicFooter() {
           <Link href="/courses">{kashida("الكورسات")}</Link>
           <Link href="/teachers">{kashida("المدرسون")}</Link>
           <Link href="/help">{kashida("مركز المساعدة")}</Link>
-          <Link href={user ? "/app" : "/login"}>{kashida(user ? "حسابي" : "تسجيل الدخول")}</Link>
+          <Link href={user ? "/app" : "/login"}>{kashida(user ? "مساحتي" : "تسجيل الدخول")}</Link>
         </div>
         <p className="xs" style={{ maxWidth: 420 }}>نسخة تجريبية للعرض، البيانات تعليمية تجريبية وليست بيانات أشخاص حقيقيين. الدفع يدوي عبر طرق الدفع التي يحددها المدرس.</p>
       </div>

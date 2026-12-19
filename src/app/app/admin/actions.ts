@@ -5,7 +5,7 @@ import { AppError, requireAdminArea } from "@/lib/access";
 import { get, id, nowIso, run, tx } from "@/lib/db";
 import { audit, notify } from "@/lib/system";
 import { hashPassword } from "@/lib/auth";
-import { emailError, nameError, passwordError } from "@/lib/validate";
+import { emailError, nameError, normalizePhone, passwordError, phoneError } from "@/lib/validate";
 import { ADMIN_SPECIALTIES, normalizeSpecialties, specialtyLabels } from "@/lib/specialties";
 
 export async function reviewVerificationAction(formData: FormData) {
@@ -51,17 +51,45 @@ export async function reviewVerificationAction(formData: FormData) {
 export async function renameUserAction(formData: FormData) {
   const admin = await requireAdminArea("/app/admin/users", ["admin"]);
   const userId = String(formData.get("userId") ?? "");
-  const target = get<any>(`SELECT id, full_name FROM users WHERE id = ?`, userId);
+  const target = get<any>(`SELECT id, full_name, phone FROM users WHERE id = ?`, userId);
   if (!target) throw new AppError("المستخدم غير موجود", 404);
+  const back = String(formData.get("tab") ?? "students");
+  const fail = (m: string) => redirect(`/app/admin/users?tab=${back}&error=` + encodeURIComponent(m));
+
   const name = String(formData.get("full_name") ?? "").replace(/\s+/g, " ").trim();
-  const problem = nameError(name);
-  if (problem) redirect("/app/admin/users?error=" + encodeURIComponent(problem));
-  if (name === target.full_name) redirect("/app/admin/users?saved=1");
-  run(`UPDATE users SET full_name = ? WHERE id = ?`, name, userId);
-  audit(admin.id, "user.rename", "user", userId, { from: target.full_name, to: name });
-  notify(userId, "account", "اتصحح اسمك", "الإدارة عدّلت اسمك على المنصة. لو في حاجة غلط كلم الدعم.", "/app/settings");
+  const nameProblem = nameError(name);
+  if (nameProblem) fail(nameProblem);
+
+  const phoneRaw = String(formData.get("phone") ?? "").trim();
+  const phone = phoneRaw ? normalizePhone(phoneRaw) : target.phone;
+  if (phoneRaw && phoneError(phoneRaw)) fail("رقم الموبايل مش صحيح.");
+
+  const guardianRaw = String(formData.get("guardian_phone") ?? "").trim();
+  const guardian = guardianRaw ? normalizePhone(guardianRaw) : "";
+  if (guardianRaw && phoneError(guardianRaw)) fail("رقم ولي الأمر مش صحيح.");
+
+  if (phone && phone !== target.phone) {
+    const taken = get<any>(`SELECT id FROM users WHERE phone = ? AND id <> ?`, phone, userId);
+    if (taken) fail("الرقم ده مستخدم في حساب تاني.");
+  }
+
+  const password = String(formData.get("password") ?? "").trim();
+  if (password && passwordError(password)) fail("كلمة السر لازم تكون 8 أحرف على الأقل.");
+  const activate = String(formData.get("activate") ?? "") === "1";
+
+  run(`UPDATE users SET full_name = ?, phone = COALESCE(?, phone) WHERE id = ?`, name, phone, userId);
+  if (password) run(`UPDATE users SET password_hash = ? WHERE id = ?`, hashPassword(password), userId);
+  if (activate) run(`UPDATE users SET status = 'active' WHERE id = ?`, userId);
+  if (guardian) {
+    run(`INSERT INTO student_profiles (user_id, guardian_phone) VALUES (?, ?)
+         ON CONFLICT(user_id) DO UPDATE SET guardian_phone = excluded.guardian_phone`, userId, guardian);
+  }
+  audit(admin.id, "user.edit", "user", userId, { from: target.full_name, to: name, phoneChanged: phone !== target.phone, passwordReset: Boolean(password), activated: activate });
+  if (name !== target.full_name) {
+    notify(userId, "account", "اتعدلت بياناتك", "الإدارة عدّلت بيانات حسابك. لو في حاجة غلط كلم الدعم.", "/app/settings");
+  }
   revalidatePath("/app/admin/users");
-  redirect("/app/admin/users?saved=1");
+  redirect(`/app/admin/users?tab=${back}&saved=1`);
 }
 
 export async function addRoleAction(formData: FormData) {
