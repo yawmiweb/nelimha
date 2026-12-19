@@ -12,11 +12,19 @@ export interface Book {
   course_title?: string | null;
 }
 
+/** نص الحالة (وصف): بيظهر كشيب على الطلب. */
 export const BOOK_ORDER_STATUS: Record<string, string> = {
   requested: "طلب جديد",
   confirmed: "اتأكد",
   delivered: "اتسلّم",
   canceled: "اتلغى",
+};
+
+/** نص الزرار (أمر): «تأكيد الطلب» مش «اتأكد». الحالة تفضل وصف والحالة الزرار أمر. */
+export const BOOK_ORDER_ACTION: Record<string, string> = {
+  confirmed: "تأكيد الطلب",
+  delivered: "تسليم الطلب",
+  canceled: "إلغاء الطلب",
 };
 
 export function booksOf(ownerUserId: string): Book[] {

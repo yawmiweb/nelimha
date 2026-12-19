@@ -3,7 +3,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireTeacherArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { ar, countN, fmtDate } from "@/lib/format";
-import { BOOK_ORDER_STATUS, booksOf, ordersFor } from "@/lib/books";
+import { BOOK_ORDER_ACTION, BOOK_ORDER_STATUS, booksOf, ordersFor } from "@/lib/books";
 import { createBookAction, setOrderStatusAction, toggleBookAction } from "./actions";
 
 /**
@@ -94,7 +94,7 @@ export default async function TeacherBooksPage({ searchParams }: {
                   <form key={st} action={setOrderStatusAction}>
                     <input type="hidden" name="orderId" value={o.id} />
                     <input type="hidden" name="status" value={st} />
-                    <SubmitButton className={`btn btn-sm ${st === "canceled" ? "btn-danger-soft" : "btn-outline"}`}>{BOOK_ORDER_STATUS[st]}</SubmitButton>
+                    <SubmitButton className={`btn btn-sm ${st === "canceled" ? "btn-danger-soft" : "btn-outline"}`}>{BOOK_ORDER_ACTION[st] ?? BOOK_ORDER_STATUS[st]}</SubmitButton>
                   </form>
                 ))}
               </div>
