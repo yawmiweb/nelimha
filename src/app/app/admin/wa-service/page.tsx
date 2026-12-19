@@ -42,21 +42,21 @@ export default async function AdminWaService({ searchParams }: { searchParams: P
         {requests.length === 0 ? <p className="small muted" style={{ marginTop: 6 }}>مفيش طلبات مستنية.</p> : (
           <div className="stack gap-8" style={{ marginTop: 10 }}>
             {requests.map((r) => (
-              <div key={r.id} className="soft-panel row between wrap gap-10" style={{ padding: "10px 12px", alignItems: "center" }}>
+              <div key={r.id} className="soft-panel stack gap-10" style={{ padding: "10px 12px" }}>
                 <span className="stack gap-2">
                   <span className="small strong">{r.full_name} · {levelName(r.level_key)}</span>
                   <span className="xs muted"><span dir="ltr" style={{ unicodeBidi: "isolate" }}>{r.phone ?? "مفيش رقم"}</span> · {r.kind === "renew" ? "تجديد" : "اشتراك جديد"} · {fmtDate(r.created_at)}</span>
                 </span>
-                <span className="row gap-6 wrap">
-                  <form action={approveServiceRequestAction} className="row gap-6" style={{ alignItems: "center" }}>
+                <span className="stack gap-10">
+                  <form action={approveServiceRequestAction} className="stack gap-8">
                     <input type="hidden" name="requestId" value={r.id} />
-                    <input className="input" name="months" placeholder="شهور" defaultValue="1" style={{ maxWidth: 90 }} />
-                    <SubmitButton className="btn btn-primary btn-sm">اعتمد وفعّل</SubmitButton>
+                    <input className="input" name="months" placeholder="شهور" defaultValue="1" />
+                    <SubmitButton className="btn btn-primary btn-block">اعتمد وفعّل</SubmitButton>
                   </form>
-                  <form action={rejectServiceRequestAction} className="row gap-6" style={{ alignItems: "center" }}>
+                  <form action={rejectServiceRequestAction} className="stack gap-8">
                     <input type="hidden" name="requestId" value={r.id} />
-                    <input className="input" name="note" placeholder="سبب الرفض" style={{ maxWidth: 160 }} />
-                    <SubmitButton className="btn btn-ghost btn-sm">ارفض</SubmitButton>
+                    <input className="input" name="note" placeholder="سبب الرفض" />
+                    <SubmitButton className="btn btn-outline btn-block">ارفض</SubmitButton>
                   </form>
                 </span>
               </div>
@@ -79,7 +79,7 @@ export default async function AdminWaService({ searchParams }: { searchParams: P
                   <input type="checkbox" name="isActive" value="1" defaultChecked={!!l.is_active} />
                 </label>
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr) auto", gap: 12, alignItems: "end" }}>
+              <div className="stack gap-10">
                 <label className="field" style={{ margin: 0 }}>
                   <span className="label">السعر (ج.م)</span>
                   <input className="input" name="price" inputMode="numeric" defaultValue={l.price_cents > 0 ? String(l.price_cents / 100) : ""} />
@@ -88,7 +88,7 @@ export default async function AdminWaService({ searchParams }: { searchParams: P
                   <span className="label">المدة (شهر)</span>
                   <input className="input" name="months" inputMode="numeric" defaultValue={String(l.months)} />
                 </label>
-                <SubmitButton className="btn btn-outline btn-sm">حفظ</SubmitButton>
+                <SubmitButton className="btn btn-primary btn-block">حفظ</SubmitButton>
               </div>
               <ul className="planx-feats">{l.features.map((f) => <li key={f}>{f}</li>)}</ul>
             </form>
@@ -114,36 +114,34 @@ export default async function AdminWaService({ searchParams }: { searchParams: P
                     <span className="xs muted">{ar(Number(t.sends30))} رسالة في 30 يوم · {ar(Number(t.err30))} مرتدة · {t.last_send ? `آخر إرسال ${fmtDate(t.last_send)}` : "مفيش إرسال"}</span>
                   </span>
                 </div>
-                <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
-                  <form action={setTeacherLevelAction} className="row gap-8 wrap" style={{ alignItems: "flex-end" }}>
+                <div className="stack gap-10">
+                  <form action={setTeacherLevelAction} className="stack gap-8">
                     <input type="hidden" name="teacherId" value={t.id} />
-                    <label className="field" style={{ margin: 0, maxWidth: 170, flex: "0 0 170px" }}>
+                    <label className="field" style={{ margin: 0 }}>
                       <span className="label">المستوى</span>
                       <select className="input" name="levelKey" defaultValue={t.level_key ?? "basic"}>
                         {SERVICE_LEVELS.map((l) => <option key={l.key} value={l.key}>{l.name_ar}</option>)}
                       </select>
                     </label>
-                    <label className="field" style={{ margin: 0, maxWidth: 130, flex: "0 0 130px" }}>
+                    <label className="field" style={{ margin: 0 }}>
                       <span className="label">المدة (شهر)</span>
                       <input className="input" name="months" inputMode="numeric" defaultValue="1" />
                     </label>
-                    <SubmitButton className="btn btn-outline btn-sm">{t.level_key ? "جدّد / غيّر" : "فعّل"}</SubmitButton>
+                    <SubmitButton className="btn btn-primary btn-block">{t.level_key ? "جدّد / غيّر" : "فعّل"}</SubmitButton>
                   </form>
                   {t.level_key ? (
-                    <span className="row gap-6 wrap">
-                      {String(t.svc_status) === "paused" ? (
-                        <form action={resumeServiceAction}>
-                          <input type="hidden" name="teacherId" value={t.id} />
-                          <SubmitButton className="btn btn-outline btn-sm">رجّع الخدمة</SubmitButton>
-                        </form>
-                      ) : (
-                        <form action={pauseServiceAction} className="row gap-6" style={{ alignItems: "center" }}>
-                          <input type="hidden" name="teacherId" value={t.id} />
-                          <input className="input" name="note" placeholder="سبب الإيقاف" style={{ maxWidth: 150 }} />
-                          <SubmitButton className="btn btn-ghost btn-sm">أوقف الخدمة</SubmitButton>
-                        </form>
-                      )}
-                    </span>
+                    String(t.svc_status) === "paused" ? (
+                      <form action={resumeServiceAction}>
+                        <input type="hidden" name="teacherId" value={t.id} />
+                        <SubmitButton className="btn btn-outline btn-block">رجّع الخدمة</SubmitButton>
+                      </form>
+                    ) : (
+                      <form action={pauseServiceAction} className="stack gap-8">
+                        <input type="hidden" name="teacherId" value={t.id} />
+                        <input className="input" name="note" placeholder="سبب الإيقاف" />
+                        <SubmitButton className="btn btn-danger-soft btn-block">أوقف الخدمة</SubmitButton>
+                      </form>
+                    )
                   ) : null}
                 </div>
               </div>
