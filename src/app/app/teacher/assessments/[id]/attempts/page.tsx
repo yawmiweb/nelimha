@@ -9,7 +9,7 @@ import { getAssessment, questionsOf } from "@/lib/assessment";
 import { manualGradeAction } from "../../../actions";
 import { countN, fmtDateTime } from "@/lib/format";
 import { ClipboardList } from "lucide-react";
-import { ar } from "@/lib/format";
+import { ar, degreeText } from "@/lib/format";
 
 export default async function AttemptsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
   const { id } = await params;
@@ -45,7 +45,7 @@ export default async function AttemptsPage({ params, searchParams }: { params: P
                   <td className="strong">{a.full_name}</td>
                   <td>{a.attempt_no}</td>
                   <td className="small muted">{fmtDateTime(a.submitted_at ?? a.started_at)}</td>
-                  <td className="strong">{a.status === "in_progress" ? "—" : <span dir="ltr">{Math.round(a.score ?? 0)} / {Math.round(a.max_score ?? 0)}</span>}</td>
+                  <td className="strong">{a.status === "in_progress" ? "—" : <span>{degreeText(a.score, a.max_score, false)}</span>}</td>
                   <td className="small">{a.correct_count ?? 0} صح · {a.wrong_count ?? 0} خطأ · {a.unanswered_count ?? 0} فراغ</td>
                   <td><StatusBadge value={a.status} /></td>
                   <td className="small"><Link href={`/app/teacher/assessments/${id}/attempts/${a.id}`} className="link-quiet">تفاصيل المحاولة</Link></td>

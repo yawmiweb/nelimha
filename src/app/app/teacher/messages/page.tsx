@@ -301,7 +301,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
       ) : null}
 
       {on("groups") ? (
-        <div className="card">
+        <div className="card" id="groups">
           <div className="card-head"><h3>مجموعاتي</h3><span className="xs muted">{groups.length ? countN(groups.length, "group") : "مفيش مجموعات"}</span></div>
           <div className="card-body stack gap-10">
             {groups.map((g) => (
@@ -339,7 +339,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
               </div>
               <div className="row gap-8 wrap">
                 <SubmitButton className="btn btn-primary">{editGroup ? "احفظ التعديل" : "احفظ المجموعة"}</SubmitButton>
-                {editGroup ? <a className="btn btn-ghost" href="/app/teacher/messages">إلغاء</a> : null}
+                {editGroup ? <a className="btn btn-ghost" href="/app/teacher/messages#groups">إلغاء التعديل</a> : null}
               </div>
             </form>
           </div>

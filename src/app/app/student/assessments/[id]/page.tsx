@@ -8,7 +8,7 @@ import { getAssessment, getVersion, parseSettings, questionsOf } from "@/lib/ass
 import { all } from "@/lib/db";
 import { startAttemptAction } from "../../actions";
 import { fmtDateTime, label, pct, countN } from "@/lib/format";
-import { ar } from "@/lib/format";
+import { ar, degreeText } from "@/lib/format";
 import { whenLabel } from "@/lib/when";
 import { attemptGate } from "@/lib/attempt-gate";
 
@@ -103,7 +103,7 @@ export default async function AssessmentIntro({ params, searchParams }: { params
                   <StatusBadge value={a.status} />
                   {a.status === "in_progress"
                     ? <Link href={`/app/student/attempts/${a.id}`} className="btn btn-ghost btn-sm">متابعة</Link>
-                    : <Link href={`/app/student/results/${a.id}`} className="btn btn-ghost btn-sm"><span dir="ltr">{Math.round(a.score ?? 0)} / {Math.round(a.max_score ?? 0)}</span></Link>}
+                    : <Link href={`/app/student/results/${a.id}`} className="btn btn-ghost btn-sm"><span>{degreeText(a.score, a.max_score, false)}</span></Link>}
                 </span>
               </div>
             ))}

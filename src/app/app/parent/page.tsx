@@ -5,7 +5,7 @@ import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { courseProgress, enrolledCourses, sharesProgress, studentStats } from "@/lib/student";
 import { childrenOf } from "@/lib/parent-links";
-import { agree, countPhrase, fmtDateTime } from "@/lib/format";
+import { agree, countPhrase, fmtDateTime, degreeText } from "@/lib/format";
 import { BookOpen, ClipboardList, Flame, Percent, Users } from "lucide-react";
 
 export default async function ParentHome() {
@@ -79,7 +79,7 @@ export default async function ParentHome() {
                       {results.map((r) => (
                         <Link key={r.id} href={`/app/parent/results/${r.id}`} className="soft-panel row between gap-8 hoverable">
                           <span className="small">{r.title}</span>
-                          <span className="row gap-8"><DateText className="xs muted" value={r.submitted_at} /><span className="badge badge-success" dir="ltr">{Math.round(r.score ?? 0)} / {Math.round(r.max_score ?? 0)}</span></span>
+                          <span className="row gap-8"><DateText className="xs muted" value={r.submitted_at} /><span className="badge badge-success">{degreeText(r.score, r.max_score, false)}</span></span>
                         </Link>
                       ))}
                     </div>

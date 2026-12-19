@@ -126,6 +126,16 @@ export function ar(n: number | string) {
   return num(n);
 }
 
+/**
+ * درجة السؤال بالعربي: «0 من 1 درجة» بدل الكسر «0 / 1».
+ * الشرطة المائلة في وسط نص عربي بتتقلب في العرض، فالدرجة بتتكتب بكلمة «من».
+ */
+export function degreeText(awarded: number | string | null | undefined, total: number | string | null | undefined, unit = true) {
+  const a = ar(Math.round(Number(awarded ?? 0)));
+  const t = ar(Math.round(Number(total ?? 0)));
+  return unit ? `${a} من ${t} درجة` : `${a} من ${t}`;
+}
+
 export function pct(n: number) {
   // «15%» — رقم لاتيني ثم علامة النسبة، معزولين LTR عشان مايتقلبوش في نص عربي.
   return `\u2066${num(Math.round(n))}%\u2069`;

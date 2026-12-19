@@ -4,7 +4,7 @@ import { BackLink } from "@/components/BackLink";
 import { requireRoles } from "@/lib/access";
 import { attemptDetail } from "@/lib/assessment";
 import { get } from "@/lib/db";
-import { ar, fmtDateTime, pct, keyAr } from "@/lib/format";
+import { ar, fmtDateTime, pct, keyAr, degreeText } from "@/lib/format";
 
 /** تفاصيل محاولة من ناحية المدرس: كل سؤال، إجابة الطالب، والمفتاح. */
 export default async function TeacherAttempt({ params }: { params: Promise<{ id: string; attemptId: string }> }) {
@@ -25,7 +25,7 @@ export default async function TeacherAttempt({ params }: { params: Promise<{ id:
       <div className="grid-kpi" style={{ marginBottom: 14 }}>
         <div className="soft-panel"><div className="xs muted">المحاولة</div><div className="strong">{ar(detail.attempt.attempt_no)}</div></div>
         <div className="soft-panel"><div className="xs muted">الحالة</div><div><StatusBadge value={detail.attempt.status} /></div></div>
-        <div className="soft-panel"><div className="xs muted">الدرجة</div><div className="strong" dir="ltr">{ar(Math.round(detail.attempt.score ?? 0))} / {ar(Math.round(detail.attempt.max_score ?? 0))} · {pct(percent)}</div></div>
+        <div className="soft-panel"><div className="xs muted">الدرجة</div><div className="strong">{degreeText(detail.attempt.score, detail.attempt.max_score, false)} · {pct(percent)}</div></div>
         <div className="soft-panel"><div className="xs muted">التسليم</div><div className="small">{fmtDateTime(detail.attempt.submitted_at ?? detail.attempt.started_at)}</div></div>
       </div>
 

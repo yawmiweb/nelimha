@@ -4,7 +4,7 @@ import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { childrenOf } from "@/lib/parent-links";
 import { enrolledCourses, sharesProgress } from "@/lib/student";
-import { plainGrade } from "@/lib/format";
+import { countN, plainGrade } from "@/lib/format";
 import { Users } from "lucide-react";
 
 /** قايمة الأبناء — الصفحة اللي كانت بتفتح 404 قبل كده. */
@@ -51,7 +51,7 @@ export default async function ParentChildrenPage() {
                 <div className="card-body">
                   {share ? (
                     <p className="small" style={{ margin: 0 }}>
-                      {courses.length ? `${courses.length} كورس مشترك` : "مشترك في كورس لحد الآن"}
+                      {courses.length ? countN(courses.length, "course") + " مشترك" : "مشترك في كورس لحد الآن"}
                     </p>
                   ) : (
                     <p className="small muted" style={{ margin: 0 }}>{l.full_name} قافل مشاركة تقدّمه، فالتفاصيل مش ظاهرة.</p>

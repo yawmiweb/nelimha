@@ -8,7 +8,7 @@ import { courseProgress, enrolledCourses, sharesProgress, studentStats } from "@
 import { parentCanSee } from "@/lib/parent-links";
 import { agree, fmtDateTime, label, plainGrade } from "@/lib/format";
 import { BookOpen, ClipboardList, Percent, ShieldCheck } from "lucide-react";
-import { ar } from "@/lib/format";
+import { ar, degreeText } from "@/lib/format";
 
 export default async function ChildPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -57,7 +57,7 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
                   <div className="small strong">{r.title}</div>
                   <div className="xs muted">{r.course_title} · <DateText value={r.submitted_at} /></div>
                 </span>
-                <span className="row gap-6"><span className="badge">{label(r.kind)}</span><span className="badge badge-success" dir="ltr">{Math.round(r.score ?? 0)} / {Math.round(r.max_score ?? 0)}</span></span>
+                <span className="row gap-6"><span className="badge">{label(r.kind)}</span><span className="badge badge-success">{degreeText(r.score, r.max_score, false)}</span></span>
               </Link>
             ))}
           </div>
@@ -69,7 +69,7 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
               const p = courseProgress(id, c.id);
               return (
                 <div key={c.id} className="stack gap-4">
-                  <div className="row between small"><span>{c.title}</span><span className="xs muted"><span className="num-ltr"><span>{ar(p.completed)}</span><span aria-hidden>/</span><span>{ar(p.total)}</span></span></span></div>
+                  <div className="row between small"><span>{c.title}</span><span className="xs muted"><span>{ar(p.completed)} من {ar(p.total)}</span></span></div>
                   <Progress value={p.percent} />
                 </div>
               );

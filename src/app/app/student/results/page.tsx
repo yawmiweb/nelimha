@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PageHead, Empty, StatusBadge, Pct } from "@/components/ui";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
-import { agree, ar, countPhrase, fmtDateTime, label, pct } from "@/lib/format";
+import { agree, ar, countPhrase, fmtDateTime, label, pct, degreeText } from "@/lib/format";
 import { ClipboardList } from "lucide-react";
 
 export default async function ResultsList() {
@@ -36,7 +36,7 @@ export default async function ResultsList() {
                 <div className="res-score">
                   {open ? <span className="badge badge-warn">مفتوح</span> : (
                     <>
-                      <span className="res-score-num">{ar(Math.round(r.score ?? 0))}<span className="res-score-max">/{ar(Math.round(r.max_score ?? 0))}</span></span>
+                      <span className="res-score-num">{ar(Math.round(r.score ?? 0))}<span className="res-score-max"> من {ar(Math.round(r.max_score ?? 0))}</span></span>
                       <span className={`badge ${pctv >= 50 ? "badge-success" : "badge-warn"}`}><Pct value={pctv} /></span>
                     </>
                   )}

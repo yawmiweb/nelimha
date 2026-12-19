@@ -2,7 +2,7 @@ import Link from "next/link";
 import { resultVisibility } from "@/lib/result-visibility";
 import { whenDeadline, whenLabel } from "@/lib/when";
 import { CheckCircle2, XCircle, MinusCircle } from "lucide-react";
-import { fmtDateTime, ar, pct, keyAr } from "@/lib/format";
+import { fmtDateTime, ar, pct, keyAr, degreeText } from "@/lib/format";
 import { StatusBadge } from "./ui";
 
 
@@ -24,7 +24,7 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
           </div>
           <div style={{ textAlign: "center" }}>
             <div style={{ fontSize: "2.4rem", fontWeight: 900, lineHeight: 1, color: "var(--role, var(--primary))" }}>
-              {showScore ? <span dir="ltr">{`${ar(Math.round(attempt.score))} / ${ar(Math.round(attempt.max_score))}`}</span> : "—"}
+              {showScore ? <span>{degreeText(attempt.score, attempt.max_score, false)}</span> : "—"}
             </div>
             <div style={{ marginTop: 6 }}>
               {showScore
@@ -70,7 +70,7 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
                 <span className="badge">سؤال {q.shown_no ?? q.position}</span>
                 {unanswered ? <span className="badge badge-warn">لم تجب</span> : correct ? <span className="badge badge-success">صحيحة</span> : <span className="badge badge-danger">خطأ</span>}
               </span>
-              <span className="xs muted">{ar(q.awarded_points ?? 0)} / {ar(q.points)} درجة</span>
+              <span className="xs muted">{degreeText(q.awarded_points, q.points)}</span>
             </div>
             <div className="card-body stack gap-12">
               {q.pages?.length ? (

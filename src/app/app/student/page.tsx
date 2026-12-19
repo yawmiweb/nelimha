@@ -8,7 +8,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { respondParentLinkAction } from "./actions";
 import { get, all } from "@/lib/db";
 import { courseProgress, enrolledCourses, nextUp, pendingTasks, recentResults, studentStats } from "@/lib/student";
-import { agree, ar, fmtDateTime, label, money, pct, plainGrade } from "@/lib/format";
+import { agree, ar, fmtDateTime, label, money, pct, plainGrade, degreeText } from "@/lib/format";
 
 export default async function StudentHome() {
   const user = await requireRoles(["student"], "/app/student");
@@ -164,7 +164,7 @@ export default async function StudentHome() {
                     <div className="small strong">{r.title}</div>
                     <div className="xs muted">{fmtDateTime(r.submitted_at)}</div>
                   </span>
-                  <span className="badge badge-success" dir="ltr"><span className="num-ltr"><span>{Math.round(r.score)}</span><span aria-hidden>/</span><span>{Math.round(r.max_score)}</span></span></span>
+                  <span className="badge badge-success">{degreeText(r.score, r.max_score, false)}</span>
                 </Link>
               ))}
             </div>
