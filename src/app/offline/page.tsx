@@ -16,7 +16,7 @@ export default function OfflinePage() {
         </svg>
         <h1 style={{ margin: 0, fontSize: "1.15rem" }}>مفيش اتصال بالإنترنت</h1>
         <p className="muted" style={{ margin: 0, lineHeight: 1.9 }}>
-          النت فصل عندك دلوقتي. أول ما يرجع، افتح الصفحة تاني وكل حاجة هتظهر زي ما هي — محاضراتك وواجباتك ونتايجك محفوظة.
+          النت فصل عندك دلوقتي. أول ما يرجع، افتح الصفحة تاني وكل حاجة هتظهر زي ما هي. محاضراتك وواجباتك ونتايجك محفوظة.
         </p>
         <Link href="/app" className="btn btn-primary" style={{ justifySelf: "center" }}>جرّب تاني</Link>
       </div>
