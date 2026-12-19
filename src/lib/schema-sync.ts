@@ -153,6 +153,31 @@ function ensureColumns() {
     status TEXT NOT NULL DEFAULT 'pending',
     created_at TEXT NOT NULL
   )`);
+  // خدمة رسايل واتساب: المستويات وأسعارها (من الإدارة)، اشتراك كل مدرس، وطلباته.
+  // الشكل والميزات في الكود (lib/wa-service.ts)، والجدول ده للأسعار والتفعيل بس.
+  try { runSql(`CREATE TABLE IF NOT EXISTS wa_service_levels (
+      level_key TEXT PRIMARY KEY, price_cents INTEGER NOT NULL DEFAULT 0,
+      months INTEGER NOT NULL DEFAULT 1, is_active INTEGER NOT NULL DEFAULT 1,
+      note TEXT, updated_at TEXT NOT NULL)`); } catch {}
+  try { runSql(`CREATE TABLE IF NOT EXISTS wa_teacher_services (
+      teacher_user_id TEXT PRIMARY KEY, level_key TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'active', starts_at TEXT NOT NULL, ends_at TEXT,
+      decided_by TEXT, note TEXT, updated_at TEXT NOT NULL)`); } catch {}
+  try { runSql(`CREATE TABLE IF NOT EXISTS wa_service_requests (
+      id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, level_key TEXT NOT NULL,
+      kind TEXT NOT NULL DEFAULT 'new', status TEXT NOT NULL DEFAULT 'pending',
+      note TEXT, decided_by TEXT, decided_at TEXT, created_at TEXT NOT NULL)`); } catch {}
+  try { runSql(`CREATE INDEX IF NOT EXISTS idx_wasrq_status ON wa_service_requests(status, created_at)`); } catch {}
+  try { runSql(`CREATE TABLE IF NOT EXISTS wa_service_events (
+      id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, level_key TEXT, kind TEXT NOT NULL,
+      note TEXT, actor_id TEXT, created_at TEXT NOT NULL)`); } catch {}
+  // مجموعات الطلاب المخصصة (مستوى الاحتراف): مجموعة باسم، وأعضاؤها طلاب المدرس.
+  try { runSql(`CREATE TABLE IF NOT EXISTS wa_groups (
+      id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, name TEXT NOT NULL,
+      created_at TEXT NOT NULL)`); } catch {}
+  try { runSql(`CREATE TABLE IF NOT EXISTS wa_group_members (
+      group_id TEXT NOT NULL, student_user_id TEXT NOT NULL, added_at TEXT NOT NULL,
+      PRIMARY KEY (group_id, student_user_id))`); } catch {}
   // ميزات الرسائل: تكلفة الوحدة + هامش الوحدة + عدد الوحدات + صلاحية الرصيد
   addColumn("plans", "unit_cost_cents", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "unit_margin_cents", "INTEGER NOT NULL DEFAULT 0");

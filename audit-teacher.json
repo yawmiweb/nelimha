@@ -1,0 +1,2583 @@
+{
+ "nav": [
+  {
+   "href": "/app/teacher",
+   "label": "لوحة التحكم"
+  },
+  {
+   "href": "/app/teacher/courses",
+   "label": "كورساتي"
+  },
+  {
+   "href": "/app/teacher/students",
+   "label": "الطلاب"
+  },
+  {
+   "href": "/app/teacher/stats",
+   "label": "الإحصائيات"
+  },
+  {
+   "href": "/app/teacher/orders",
+   "label": "طلبات الاشتراك1"
+  },
+  {
+   "href": "/app/teacher/finance",
+   "label": "أرباحي"
+  },
+  {
+   "href": "/app/teacher/payments",
+   "label": "طرق الدفع"
+  },
+  {
+   "href": "/app/teacher/announcements",
+   "label": "الإعلانات"
+  },
+  {
+   "href": "/app/teacher/wallet",
+   "label": "فلوسي"
+  },
+  {
+   "href": "/app/teacher/whatsapp",
+   "label": "واتساب"
+  },
+  {
+   "href": "/app/teacher/team",
+   "label": "الفريق والصلاحيات"
+  },
+  {
+   "href": "/app/teacher/profile",
+   "label": "صفحتي العامة"
+  },
+  {
+   "href": "/app/teacher/preview/profile",
+   "label": "معاينة صفحتي"
+  },
+  {
+   "href": "/app/notifications",
+   "label": "الإشعارات2"
+  },
+  {
+   "href": "/app/settings",
+   "label": "الإعدادات"
+  },
+  {
+   "href": "/help",
+   "label": "مركز المساعدة"
+  }
+ ],
+ "pages": {
+  "/app/teacher": {
+   "status": 200,
+   "label": "لوحة التحكم",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "طلبات الاشتراك1"
+    },
+    {
+     "h": "/app/teacher/finance",
+     "t": "أرباحي"
+    },
+    {
+     "h": "/app/teacher/payments",
+     "t": "طرق الدفع"
+    },
+    {
+     "h": "/app/teacher/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": "فلوسي"
+    },
+    {
+     "h": "/app/teacher/whatsapp",
+     "t": "واتساب"
+    },
+    {
+     "h": "/app/teacher/team",
+     "t": "الفريق والصلاحيات"
+    },
+    {
+     "h": "/app/teacher/profile",
+     "t": "صفحتي العامة"
+    },
+    {
+     "h": "/app/teacher/preview/profile",
+     "t": "معاينة صفحتي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "نلمها/لوحة التحكم"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/teacher",
+     "t": "أم"
+    },
+    {
+     "h": "/app/teacher/preview/profile",
+     "t": "شوف صفحتك"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "إدارة الكورسات"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "2كورساتيكورسان منشوران"
+    },
+    {
+     "h": "/app/teacher/students?seg=all",
+     "t": "3طلاب مشتركونعلى كورسين"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "1طلب يحتاج مراجعةاشتراكات بانتظا"
+    },
+    {
+     "h": "/app/teacher/orders?status=confirmed",
+     "t": "⁧700 ج.م⁩إجمالي المؤكد⁧350 ج.م⁩ "
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "كل الطلاب"
+    },
+    {
+     "h": "/app/teacher/students?seg=top",
+     "t": "1الأوائلمتوسط عالي — من 65 وفوق"
+    },
+    {
+     "h": "/app/teacher/students?seg=behind",
+     "t": "0متأخرونمتوسط أقل من 60"
+    },
+    {
+     "h": "/app/teacher/students?seg=never",
+     "t": "3لم يدخلوامشترك ولم يفتح أي محتو"
+    },
+    {
+     "h": "/app/teacher/students?seg=unpaid",
+     "t": "1غير مدفوعيناشتراك غير مؤكد"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "الكل"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "مريم ساميالرياضيات — التفاضل وال"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    }
+   ]
+  },
+  "/app/teacher/courses": {
+   "status": 200,
+   "label": "كورساتي",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "اختار النظام",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "اختار الصف",
+     "type": "button",
+     "disabled": true,
+     "inForm": true
+    },
+    {
+     "t": "اختار المادة",
+     "type": "button",
+     "disabled": true,
+     "inForm": true
+    },
+    {
+     "t": "دفعة واحدة",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "أبيض نظيف",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إنشاء كورس (مسودة)",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "طلبات الاشتراك1"
+    },
+    {
+     "h": "/app/teacher/finance",
+     "t": "أرباحي"
+    },
+    {
+     "h": "/app/teacher/payments",
+     "t": "طرق الدفع"
+    },
+    {
+     "h": "/app/teacher/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": "فلوسي"
+    },
+    {
+     "h": "/app/teacher/whatsapp",
+     "t": "واتساب"
+    },
+    {
+     "h": "/app/teacher/team",
+     "t": "الفريق والصلاحيات"
+    },
+    {
+     "h": "/app/teacher/profile",
+     "t": "صفحتي العامة"
+    },
+    {
+     "h": "/app/teacher/preview/profile",
+     "t": "معاينة صفحتي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "نلمها/كورساتي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/teacher",
+     "t": "أم"
+    },
+    {
+     "h": "/app/teacher/courses/crs_physics_free",
+     "t": "االفيزياء — مراجعة ليلة الامتحان"
+    },
+    {
+     "h": "/app/teacher/courses/crs_math3",
+     "t": "االرياضيات — التفاضل والتكاملالص"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    }
+   ]
+  },
+  "/app/teacher/students": {
+   "status": 200,
+   "label": "الطلاب",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "طلبات الاشتراك1"
+    },
+    {
+     "h": "/app/teacher/finance",
+     "t": "أرباحي"
+    },
+    {
+     "h": "/app/teacher/payments",
+     "t": "طرق الدفع"
+    },
+    {
+     "h": "/app/teacher/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": "فلوسي"
+    },
+    {
+     "h": "/app/teacher/whatsapp",
+     "t": "واتساب"
+    },
+    {
+     "h": "/app/teacher/team",
+     "t": "الفريق والصلاحيات"
+    },
+    {
+     "h": "/app/teacher/profile",
+     "t": "صفحتي العامة"
+    },
+    {
+     "h": "/app/teacher/preview/profile",
+     "t": "معاينة صفحتي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "نلمها/طلابي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/teacher",
+     "t": "أم"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "كل الكورسات (3)"
+    },
+    {
+     "h": "/app/teacher/students?course=crs_physics_free",
+     "t": "الفيزياء — مراجعة ليلة الامتحان "
+    },
+    {
+     "h": "/app/teacher/students?course=crs_math3",
+     "t": "الرياضيات — التفاضل والتكامل (3)"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "كل الطلاب (3)"
+    },
+    {
+     "h": "/app/teacher/students?seg=top",
+     "t": "الأوائل (1)"
+    },
+    {
+     "h": "/app/teacher/students?seg=behind",
+     "t": "متأخرون (0)"
+    },
+    {
+     "h": "/app/teacher/students?seg=never",
+     "t": "لم يدخلوا (3)"
+    },
+    {
+     "h": "/app/teacher/students?seg=unpaid",
+     "t": "غير مدفوعين (1)"
+    },
+    {
+     "h": "/app/teacher/students/usr_student3",
+     "t": "كريم فتحي"
+    },
+    {
+     "h": "/app/teacher/students/usr_student2",
+     "t": "مريم سامي"
+    },
+    {
+     "h": "/app/teacher/students/usr_student",
+     "t": "يوسف حمدي"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    }
+   ]
+  },
+  "/app/teacher/stats": {
+   "status": 200,
+   "label": "الإحصائيات",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "طلبات الاشتراك1"
+    },
+    {
+     "h": "/app/teacher/finance",
+     "t": "أرباحي"
+    },
+    {
+     "h": "/app/teacher/payments",
+     "t": "طرق الدفع"
+    },
+    {
+     "h": "/app/teacher/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": "فلوسي"
+    },
+    {
+     "h": "/app/teacher/whatsapp",
+     "t": "واتساب"
+    },
+    {
+     "h": "/app/teacher/team",
+     "t": "الفريق والصلاحيات"
+    },
+    {
+     "h": "/app/teacher/profile",
+     "t": "صفحتي العامة"
+    },
+    {
+     "h": "/app/teacher/preview/profile",
+     "t": "معاينة صفحتي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "نلمها/الإحصائيات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/teacher",
+     "t": "أم"
+    },
+    {
+     "h": "/app/teacher/stats?p=7",
+     "t": "7 أيام"
+    },
+    {
+     "h": "/app/teacher/stats?p=30",
+     "t": "30 يوم"
+    },
+    {
+     "h": "/app/teacher/stats?p=90",
+     "t": "90 يوم"
+    },
+    {
+     "h": "/app/teacher/stats?p=all",
+     "t": "من البداية"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "3طلاب نشطينعلى كل كورساتك"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "3طلاب جداد · آخر 30 يومًااشتراك "
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "1واجب مستلم · آخر 30 يومًا1 مصحح"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "⁧700 ج.م⁩إيراد مؤكد · آخر 30 يوم"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "⁧700 ج.م⁩إجمالي الإيرادمن أول يو"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "1طلبات مستنيةإثبات دفع محتاج مرا"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "2كورسات منشورةمن 2 كورسان"
+    },
+    {
+     "h": "/app/teacher/students?seg=behind",
+     "t": "0طلاب محتاجين متابعةمتوسطهم أقل "
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "إدارة الكورسات"
+    },
+    {
+     "h": "/app/teacher/courses/crs_physics_free",
+     "t": "الفيزياء — مراجعة ليلة الامتحان"
+    },
+    {
+     "h": "/app/teacher/courses/crs_math3",
+     "t": "الرياضيات — التفاضل والتكامل"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "افتح"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    }
+   ]
+  },
+  "/app/teacher/orders": {
+   "status": 200,
+   "label": "طلبات الاشتراك1",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تأكيد وتفعيل",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "رفض",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "طلبات الاشتراك1"
+    },
+    {
+     "h": "/app/teacher/finance",
+     "t": "أرباحي"
+    },
+    {
+     "h": "/app/teacher/payments",
+     "t": "طرق الدفع"
+    },
+    {
+     "h": "/app/teacher/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": "فلوسي"
+    },
+    {
+     "h": "/app/teacher/whatsapp",
+     "t": "واتساب"
+    },
+    {
+     "h": "/app/teacher/team",
+     "t": "الفريق والصلاحيات"
+    },
+    {
+     "h": "/app/teacher/profile",
+     "t": "صفحتي العامة"
+    },
+    {
+     "h": "/app/teacher/preview/profile",
+     "t": "معاينة صفحتي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "نلمها/طلبات الاشتراك"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/teacher",
+     "t": "أم"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    }
+   ]
+  },
+  "/app/teacher/finance": {
+   "status": 200,
+   "label": "أرباحي",
+   "title": "أرباحي ومصروفاتي | نِلِمّها",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "طلبات الاشتراك1"
+    },
+    {
+     "h": "/app/teacher/finance",
+     "t": "أرباحي"
+    },
+    {
+     "h": "/app/teacher/payments",
+     "t": "طرق الدفع"
+    },
+    {
+     "h": "/app/teacher/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": "فلوسي"
+    },
+    {
+     "h": "/app/teacher/whatsapp",
+     "t": "واتساب"
+    },
+    {
+     "h": "/app/teacher/team",
+     "t": "الفريق والصلاحيات"
+    },
+    {
+     "h": "/app/teacher/profile",
+     "t": "صفحتي العامة"
+    },
+    {
+     "h": "/app/teacher/preview/profile",
+     "t": "معاينة صفحتي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "نلمها/أرباحي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/teacher",
+     "t": "أم"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    }
+   ]
+  },
+  "/app/teacher/payments": {
+   "status": 200,
+   "label": "طرق الدفع",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "mahmoud.math@instapay",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "إيقاف",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "01000000010",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "إيقاف",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "1234567890",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "إيقاف",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إيقاف",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إنستاباي",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "أضف الطريقة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "طلبات الاشتراك1"
+    },
+    {
+     "h": "/app/teacher/finance",
+     "t": "أرباحي"
+    },
+    {
+     "h": "/app/teacher/payments",
+     "t": "طرق الدفع"
+    },
+    {
+     "h": "/app/teacher/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": "فلوسي"
+    },
+    {
+     "h": "/app/teacher/whatsapp",
+     "t": "واتساب"
+    },
+    {
+     "h": "/app/teacher/team",
+     "t": "الفريق والصلاحيات"
+    },
+    {
+     "h": "/app/teacher/profile",
+     "t": "صفحتي العامة"
+    },
+    {
+     "h": "/app/teacher/preview/profile",
+     "t": "معاينة صفحتي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "نلمها/طرق الدفع"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/teacher",
+     "t": "أم"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    }
+   ]
+  },
+  "/app/teacher/announcements": {
+   "status": 200,
+   "label": "الإعلانات",
+   "title": "إعلاناتي | نِلِمّها",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "اختار بداية الإعلان",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "اختار نهاية الإعلان",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "نشر الإعلان",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "طلبات الاشتراك1"
+    },
+    {
+     "h": "/app/teacher/finance",
+     "t": "أرباحي"
+    },
+    {
+     "h": "/app/teacher/payments",
+     "t": "طرق الدفع"
+    },
+    {
+     "h": "/app/teacher/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": "فلوسي"
+    },
+    {
+     "h": "/app/teacher/whatsapp",
+     "t": "واتساب"
+    },
+    {
+     "h": "/app/teacher/team",
+     "t": "الفريق والصلاحيات"
+    },
+    {
+     "h": "/app/teacher/profile",
+     "t": "صفحتي العامة"
+    },
+    {
+     "h": "/app/teacher/preview/profile",
+     "t": "معاينة صفحتي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "نلمها/الإعلانات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/teacher",
+     "t": "أم"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    }
+   ]
+  },
+  "/app/teacher/wallet": {
+   "status": 200,
+   "label": "فلوسي",
+   "title": "فلوسي | نِلِمّها",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "فوري",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "أضف طريقة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "طلبات الاشتراك1"
+    },
+    {
+     "h": "/app/teacher/finance",
+     "t": "أرباحي"
+    },
+    {
+     "h": "/app/teacher/payments",
+     "t": "طرق الدفع"
+    },
+    {
+     "h": "/app/teacher/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": "فلوسي"
+    },
+    {
+     "h": "/app/teacher/whatsapp",
+     "t": "واتساب"
+    },
+    {
+     "h": "/app/teacher/team",
+     "t": "الفريق والصلاحيات"
+    },
+    {
+     "h": "/app/teacher/profile",
+     "t": "صفحتي العامة"
+    },
+    {
+     "h": "/app/teacher/preview/profile",
+     "t": "معاينة صفحتي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "نلمها/فلوسي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/teacher",
+     "t": "أم"
+    },
+    {
+     "h": "/app/teacher/finance",
+     "t": "افتح أرباحي"
+    },
+    {
+     "h": "/app/teacher/payments",
+     "t": "طرق الدفع"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    }
+   ]
+  },
+  "/app/teacher/whatsapp": {
+   "status": 200,
+   "label": "واتساب",
+   "title": "واتساب | نِلِمّها",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "حفظ الرقم",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "اسم الطالب",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "اسم الكورس",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "اسم المحاضرة",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "تاريخ المحاضرة",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "آخر امتحان (الاسم والدرجة)",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "عدد المحاضرات المتأخرة",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "واجب مش مسلَّم",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "نسبة التقدم",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "تقرير آخر 30 يوم",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "تقرير آخر 90 يوم",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "اسم المدرس",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "اسم المنصة",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "اسم ولي الأمر",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "لينك تقرير الطالب",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "الطالب",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ الرسالة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "كريم فتحي",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "سجّل إنك بعتّ",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "طلبات الاشتراك1"
+    },
+    {
+     "h": "/app/teacher/finance",
+     "t": "أرباحي"
+    },
+    {
+     "h": "/app/teacher/payments",
+     "t": "طرق الدفع"
+    },
+    {
+     "h": "/app/teacher/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": "فلوسي"
+    },
+    {
+     "h": "/app/teacher/whatsapp",
+     "t": "واتساب"
+    },
+    {
+     "h": "/app/teacher/team",
+     "t": "الفريق والصلاحيات"
+    },
+    {
+     "h": "/app/teacher/profile",
+     "t": "صفحتي العامة"
+    },
+    {
+     "h": "/app/teacher/preview/profile",
+     "t": "معاينة صفحتي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "نلمها/واتساب"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/teacher",
+     "t": "أم"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    }
+   ]
+  },
+  "/app/teacher/team": {
+   "status": 200,
+   "label": "الفريق والصلاحيات",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "إضافة العضو",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "طلبات الاشتراك1"
+    },
+    {
+     "h": "/app/teacher/finance",
+     "t": "أرباحي"
+    },
+    {
+     "h": "/app/teacher/payments",
+     "t": "طرق الدفع"
+    },
+    {
+     "h": "/app/teacher/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": "فلوسي"
+    },
+    {
+     "h": "/app/teacher/whatsapp",
+     "t": "واتساب"
+    },
+    {
+     "h": "/app/teacher/team",
+     "t": "الفريق والصلاحيات"
+    },
+    {
+     "h": "/app/teacher/profile",
+     "t": "صفحتي العامة"
+    },
+    {
+     "h": "/app/teacher/preview/profile",
+     "t": "معاينة صفحتي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "نلمها/الفريق والصلاحيات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/teacher",
+     "t": "أم"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    }
+   ]
+  },
+  "/app/teacher/profile": {
+   "status": 200,
+   "label": "صفحتي العامة",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "اختار صورة",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ الصورة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "أبيض نظيف",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "طلبات الاشتراك1"
+    },
+    {
+     "h": "/app/teacher/finance",
+     "t": "أرباحي"
+    },
+    {
+     "h": "/app/teacher/payments",
+     "t": "طرق الدفع"
+    },
+    {
+     "h": "/app/teacher/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": "فلوسي"
+    },
+    {
+     "h": "/app/teacher/whatsapp",
+     "t": "واتساب"
+    },
+    {
+     "h": "/app/teacher/team",
+     "t": "الفريق والصلاحيات"
+    },
+    {
+     "h": "/app/teacher/profile",
+     "t": "صفحتي العامة"
+    },
+    {
+     "h": "/app/teacher/preview/profile",
+     "t": "معاينة صفحتي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "نلمها/صفحتي العامة"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/teacher",
+     "t": "أم"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    }
+   ]
+  },
+  "/app/teacher/preview/profile": {
+   "status": 200,
+   "label": "معاينة صفحتي",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "طلبات الاشتراك1"
+    },
+    {
+     "h": "/app/teacher/finance",
+     "t": "أرباحي"
+    },
+    {
+     "h": "/app/teacher/payments",
+     "t": "طرق الدفع"
+    },
+    {
+     "h": "/app/teacher/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": "فلوسي"
+    },
+    {
+     "h": "/app/teacher/whatsapp",
+     "t": "واتساب"
+    },
+    {
+     "h": "/app/teacher/team",
+     "t": "الفريق والصلاحيات"
+    },
+    {
+     "h": "/app/teacher/profile",
+     "t": "صفحتي العامة"
+    },
+    {
+     "h": "/app/teacher/preview/profile",
+     "t": "معاينة صفحتي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "نلمها/معاينة صفحتي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/teacher",
+     "t": "أم"
+    },
+    {
+     "h": "/app/teacher/profile",
+     "t": "خروج من المعاينة"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    }
+   ]
+  },
+  "/app/notifications": {
+   "status": 200,
+   "label": "الإشعارات2",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تحديد الكل كمقروء",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "طلبات الاشتراك1"
+    },
+    {
+     "h": "/app/teacher/finance",
+     "t": "أرباحي"
+    },
+    {
+     "h": "/app/teacher/payments",
+     "t": "طرق الدفع"
+    },
+    {
+     "h": "/app/teacher/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": "فلوسي"
+    },
+    {
+     "h": "/app/teacher/whatsapp",
+     "t": "واتساب"
+    },
+    {
+     "h": "/app/teacher/team",
+     "t": "الفريق والصلاحيات"
+    },
+    {
+     "h": "/app/teacher/profile",
+     "t": "صفحتي العامة"
+    },
+    {
+     "h": "/app/teacher/preview/profile",
+     "t": "معاينة صفحتي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "نلمها/الإشعارات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/teacher",
+     "t": "أم"
+    },
+    {
+     "h": "/app/teacher/storage",
+     "t": "فتح ←"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "فتح ←"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    }
+   ]
+  },
+  "/app/settings": {
+   "status": 200,
+   "label": "الإعدادات",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "اختار صورة",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ الصورة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ البيانات",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إنهاء الجلسة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ الوضع",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ التفضيلات",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/teacher/orders",
+     "t": "طلبات الاشتراك1"
+    },
+    {
+     "h": "/app/teacher/finance",
+     "t": "أرباحي"
+    },
+    {
+     "h": "/app/teacher/payments",
+     "t": "طرق الدفع"
+    },
+    {
+     "h": "/app/teacher/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": "فلوسي"
+    },
+    {
+     "h": "/app/teacher/whatsapp",
+     "t": "واتساب"
+    },
+    {
+     "h": "/app/teacher/team",
+     "t": "الفريق والصلاحيات"
+    },
+    {
+     "h": "/app/teacher/profile",
+     "t": "صفحتي العامة"
+    },
+    {
+     "h": "/app/teacher/preview/profile",
+     "t": "معاينة صفحتي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "نلمها/الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/teacher/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/teacher",
+     "t": "أم"
+    },
+    {
+     "h": "/app/teacher/profile",
+     "t": "صفحتي العامةالاسم الظاهر والنبذة"
+    },
+    {
+     "h": "/app/teacher/payments",
+     "t": "طرق الدفعطرق تحصيل الاشتراكاتافت"
+    },
+    {
+     "h": "/app/teacher/team",
+     "t": "الفريق والصلاحياتمين يقدر يساعدك"
+    },
+    {
+     "h": "/app/teacher/preview/profile",
+     "t": "معاينة صفحتيشوف صفحتك زي ما الطا"
+    },
+    {
+     "h": "/app/teacher",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/teacher/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/teacher/students",
+     "t": "الطلاب"
+    },
+    {
+     "h": "/app/teacher/stats",
+     "t": "الإحصائيات"
+    }
+   ]
+  }
+ }
+}

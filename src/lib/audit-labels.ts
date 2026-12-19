@@ -58,6 +58,7 @@ export const ACTION_LABELS: Record<string, string> = {
   "provider_links.save": "حفظ روابط المزودين",
   "payment_mode.save": "تغيير نمط الدفع",
   "credits.grant": "منح رصيد رسائل",
+  "wa_level.save": "حفظ سعر مستوى خدمة واتساب",
   "provider_price.check": "فحص سعر مزود",
   "provider_price.apply": "تطبيق سعر أساس على خطة",
   "provider_price.fallback": "تسجيل سعر بديل لمزود",

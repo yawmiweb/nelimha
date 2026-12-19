@@ -1,0 +1,3765 @@
+{
+ "nav": [
+  {
+   "href": "/app/admin",
+   "label": "لوحة التحكم"
+  },
+  {
+   "href": "/app/admin/stats",
+   "label": "الإحصائيات"
+  },
+  {
+   "href": "/app/admin/queue",
+   "label": "قائمة الانتظار2"
+  },
+  {
+   "href": "/app/admin/users",
+   "label": "المستخدمون"
+  },
+  {
+   "href": "/app/admin/password-resets",
+   "label": "استعادة كلمة المرور"
+  },
+  {
+   "href": "/app/admin/events",
+   "label": "أحداث التقويم العام"
+  },
+  {
+   "href": "/app/admin/catalog",
+   "label": "صفحة الكتالوج"
+  },
+  {
+   "href": "/app/admin/courses",
+   "label": "الكورسات"
+  },
+  {
+   "href": "/app/admin/announcements",
+   "label": "الإعلانات"
+  },
+  {
+   "href": "/app/admin/subscriptions",
+   "label": "اشتراكات التخزين"
+  },
+  {
+   "href": "/app/admin/usage",
+   "label": "إحصائيات الاستهلاك"
+  },
+  {
+   "href": "/app/admin/dues",
+   "label": "مستحقات المنصة1"
+  },
+  {
+   "href": "/app/admin/finance",
+   "label": "أرباح المنصة"
+  },
+  {
+   "href": "/app/admin/whatsapp",
+   "label": "واتساب المنصة"
+  },
+  {
+   "href": "/app/admin/whatsapp/send",
+   "label": "حملة إرسال"
+  },
+  {
+   "href": "/app/admin/audit",
+   "label": "سجل التدقيق"
+  },
+  {
+   "href": "/app/admin/settings/points",
+   "label": "إعدادات النقاط"
+  },
+  {
+   "href": "/app/settings",
+   "label": "الإعدادات"
+  },
+  {
+   "href": "/app/notifications",
+   "label": "الإشعارات2"
+  }
+ ],
+ "pages": {
+  "/app/admin": {
+   "status": 200,
+   "label": "لوحة التحكم",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار2"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    },
+    {
+     "h": "/app/admin/password-resets",
+     "t": "استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/admin/events",
+     "t": "أحداث التقويم العام"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "صفحة الكتالوج"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "الكورسات"
+    },
+    {
+     "h": "/app/admin/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "اشتراكات التخزين"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "مستحقات المنصة1"
+    },
+    {
+     "h": "/app/admin/finance",
+     "t": "أرباح المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp",
+     "t": "واتساب المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp/send",
+     "t": "حملة إرسال"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيق"
+    },
+    {
+     "h": "/app/admin/settings/points",
+     "t": "إعدادات النقاط"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/admin",
+     "t": "نلمها/لوحة التحكم"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/admin/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/admin",
+     "t": "إن"
+    },
+    {
+     "h": "/app/admin/money",
+     "t": "فلوس مستنية"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "2طلبان بانتظار المراجعةطلبان متأ"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "9مستخدمينكل الحسابات المسجلة"
+    },
+    {
+     "h": "/app/admin/tickets",
+     "t": "1تذكرة دعم مفتوحةدعم المنصة المر"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "3كورسات منشورةاضغط لمراجعة الكور"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "الكل"
+    },
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    }
+   ]
+  },
+  "/app/admin/stats": {
+   "status": 200,
+   "label": "الإحصائيات",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار2"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    },
+    {
+     "h": "/app/admin/password-resets",
+     "t": "استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/admin/events",
+     "t": "أحداث التقويم العام"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "صفحة الكتالوج"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "الكورسات"
+    },
+    {
+     "h": "/app/admin/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "اشتراكات التخزين"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "مستحقات المنصة1"
+    },
+    {
+     "h": "/app/admin/finance",
+     "t": "أرباح المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp",
+     "t": "واتساب المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp/send",
+     "t": "حملة إرسال"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيق"
+    },
+    {
+     "h": "/app/admin/settings/points",
+     "t": "إعدادات النقاط"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/admin",
+     "t": "نلمها/الإحصائيات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/admin/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/admin",
+     "t": "إن"
+    },
+    {
+     "h": "/app/admin/stats?p=7",
+     "t": "7 أيام"
+    },
+    {
+     "h": "/app/admin/stats?p=30",
+     "t": "30 يوم"
+    },
+    {
+     "h": "/app/admin/stats?p=90",
+     "t": "90 يوم"
+    },
+    {
+     "h": "/app/admin/stats?p=all",
+     "t": "من البداية"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "9مستخدمين9 جداد في آخر 30 يومًا"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "3طلاب نشطينعليهم اشتراك ساري"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "3كورسات منشورةمن 3 كورسات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "2طلبان في انتظار التحققطلبان مست"
+    },
+    {
+     "h": "/app/admin/tickets",
+     "t": "2تذكرتا دعم مفتوحتانمحتاجة رد"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "إدارة الكورسات"
+    },
+    {
+     "h": "/app/admin/courses/crs_demo_huda",
+     "t": "الفيزياء — أساسيات الحركة"
+    },
+    {
+     "h": "/app/admin/courses/crs_physics_free",
+     "t": "الفيزياء — مراجعة ليلة الامتحان"
+    },
+    {
+     "h": "/app/admin/courses/crs_math3",
+     "t": "الرياضيات — التفاضل والتكامل"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "افتح"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "افتح"
+    },
+    {
+     "h": "/app/admin/tickets",
+     "t": "افتح"
+    },
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    }
+   ]
+  },
+  "/app/admin/queue": {
+   "status": 200,
+   "label": "قائمة الانتظار2",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "قبول",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "طلب استكمال",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "رفض",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "قبول",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "طلب استكمال",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "رفض",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار2"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    },
+    {
+     "h": "/app/admin/password-resets",
+     "t": "استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/admin/events",
+     "t": "أحداث التقويم العام"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "صفحة الكتالوج"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "الكورسات"
+    },
+    {
+     "h": "/app/admin/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "اشتراكات التخزين"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "مستحقات المنصة1"
+    },
+    {
+     "h": "/app/admin/finance",
+     "t": "أرباح المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp",
+     "t": "واتساب المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp/send",
+     "t": "حملة إرسال"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيق"
+    },
+    {
+     "h": "/app/admin/settings/points",
+     "t": "إعدادات النقاط"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/admin",
+     "t": "نلمها/قائمة الانتظار"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/admin/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/admin",
+     "t": "إن"
+    },
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    }
+   ]
+  },
+  "/app/admin/users": {
+   "status": 200,
+   "label": "المستخدمون",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "بحث",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "طالب",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إضافة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "طالب",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إضافة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "طالب",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إضافة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "طالب",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إضافة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "طالب",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إضافة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "طالب",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إضافة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "طالب",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إضافة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "طالب",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إضافة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "طالب",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إضافة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار2"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    },
+    {
+     "h": "/app/admin/password-resets",
+     "t": "استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/admin/events",
+     "t": "أحداث التقويم العام"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "صفحة الكتالوج"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "الكورسات"
+    },
+    {
+     "h": "/app/admin/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "اشتراكات التخزين"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "مستحقات المنصة1"
+    },
+    {
+     "h": "/app/admin/finance",
+     "t": "أرباح المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp",
+     "t": "واتساب المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp/send",
+     "t": "حملة إرسال"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيق"
+    },
+    {
+     "h": "/app/admin/settings/points",
+     "t": "إعدادات النقاط"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/admin",
+     "t": "نلمها/المستخدمون"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/admin/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/admin",
+     "t": "إن"
+    },
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    }
+   ]
+  },
+  "/app/admin/password-resets": {
+   "status": 200,
+   "label": "استعادة كلمة المرور",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار2"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    },
+    {
+     "h": "/app/admin/password-resets",
+     "t": "استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/admin/events",
+     "t": "أحداث التقويم العام"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "صفحة الكتالوج"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "الكورسات"
+    },
+    {
+     "h": "/app/admin/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "اشتراكات التخزين"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "مستحقات المنصة1"
+    },
+    {
+     "h": "/app/admin/finance",
+     "t": "أرباح المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp",
+     "t": "واتساب المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp/send",
+     "t": "حملة إرسال"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيق"
+    },
+    {
+     "h": "/app/admin/settings/points",
+     "t": "إعدادات النقاط"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/admin",
+     "t": "نلمها/استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/admin/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/admin",
+     "t": "إن"
+    },
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    }
+   ]
+  },
+  "/app/admin/events": {
+   "status": 200,
+   "label": "أحداث التقويم العام",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "اختار يوم",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إضافة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار2"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    },
+    {
+     "h": "/app/admin/password-resets",
+     "t": "استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/admin/events",
+     "t": "أحداث التقويم العام"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "صفحة الكتالوج"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "الكورسات"
+    },
+    {
+     "h": "/app/admin/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "اشتراكات التخزين"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "مستحقات المنصة1"
+    },
+    {
+     "h": "/app/admin/finance",
+     "t": "أرباح المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp",
+     "t": "واتساب المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp/send",
+     "t": "حملة إرسال"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيق"
+    },
+    {
+     "h": "/app/admin/settings/points",
+     "t": "إعدادات النقاط"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/admin",
+     "t": "نلمها/أحداث التقويم العام"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/admin/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/admin",
+     "t": "إن"
+    },
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    }
+   ]
+  },
+  "/app/admin/catalog": {
+   "status": 200,
+   "label": "صفحة الكتالوج",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "الثانوية العامة",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إضافة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار2"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    },
+    {
+     "h": "/app/admin/password-resets",
+     "t": "استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/admin/events",
+     "t": "أحداث التقويم العام"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "صفحة الكتالوج"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "الكورسات"
+    },
+    {
+     "h": "/app/admin/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "اشتراكات التخزين"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "مستحقات المنصة1"
+    },
+    {
+     "h": "/app/admin/finance",
+     "t": "أرباح المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp",
+     "t": "واتساب المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp/send",
+     "t": "حملة إرسال"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيق"
+    },
+    {
+     "h": "/app/admin/settings/points",
+     "t": "إعدادات النقاط"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/admin",
+     "t": "نلمها/صفحة الكتالوج"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/admin/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/admin",
+     "t": "إن"
+    },
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    }
+   ]
+  },
+  "/app/admin/courses": {
+   "status": 200,
+   "label": "الكورسات",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "إيقاف النشر",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إيقاف النشر",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إيقاف النشر",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار2"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    },
+    {
+     "h": "/app/admin/password-resets",
+     "t": "استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/admin/events",
+     "t": "أحداث التقويم العام"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "صفحة الكتالوج"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "الكورسات"
+    },
+    {
+     "h": "/app/admin/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "اشتراكات التخزين"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "مستحقات المنصة1"
+    },
+    {
+     "h": "/app/admin/finance",
+     "t": "أرباح المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp",
+     "t": "واتساب المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp/send",
+     "t": "حملة إرسال"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيق"
+    },
+    {
+     "h": "/app/admin/settings/points",
+     "t": "إعدادات النقاط"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/admin",
+     "t": "نلمها/الكورسات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/admin/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/admin",
+     "t": "إن"
+    },
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    }
+   ]
+  },
+  "/app/admin/announcements": {
+   "status": 200,
+   "label": "الإعلانات",
+   "title": "الإعلانات | نِلِمّها",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "اختار بداية الإعلان",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "اختار نهاية الإعلان",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "نشر الإعلان",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار2"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    },
+    {
+     "h": "/app/admin/password-resets",
+     "t": "استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/admin/events",
+     "t": "أحداث التقويم العام"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "صفحة الكتالوج"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "الكورسات"
+    },
+    {
+     "h": "/app/admin/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "اشتراكات التخزين"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "مستحقات المنصة1"
+    },
+    {
+     "h": "/app/admin/finance",
+     "t": "أرباح المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp",
+     "t": "واتساب المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp/send",
+     "t": "حملة إرسال"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيق"
+    },
+    {
+     "h": "/app/admin/settings/points",
+     "t": "إعدادات النقاط"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/admin",
+     "t": "نلمها/الإعلانات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/admin/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/admin",
+     "t": "إن"
+    },
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    }
+   ]
+  },
+  "/app/admin/subscriptions": {
+   "status": 200,
+   "label": "اشتراكات التخزين",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "حفظ الرصيد",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ النمط",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "اعتماد",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "رفض",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إيقاف",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إيقاف",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إيقاف",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إضافة الباقة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ اللينكات",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "اقرأ السعر دلوقتي",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "احفظ البديل",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "اقرأ السعر دلوقتي",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "احفظ البديل",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "اقرأ السعر دلوقتي",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "احفظ البديل",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "طبّق السعر",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "طبّق السعر",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "طبّق السعر",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار2"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    },
+    {
+     "h": "/app/admin/password-resets",
+     "t": "استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/admin/events",
+     "t": "أحداث التقويم العام"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "صفحة الكتالوج"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "الكورسات"
+    },
+    {
+     "h": "/app/admin/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "اشتراكات التخزين"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "مستحقات المنصة1"
+    },
+    {
+     "h": "/app/admin/finance",
+     "t": "أرباح المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp",
+     "t": "واتساب المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp/send",
+     "t": "حملة إرسال"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيق"
+    },
+    {
+     "h": "/app/admin/settings/points",
+     "t": "إعدادات النقاط"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/admin",
+     "t": "نلمها/اشتراكات التخزين"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/admin/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/admin",
+     "t": "إن"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "صفحة الدفع عند الطالب"
+    },
+    {
+     "h": "/app/teacher/payments",
+     "t": "وسائل دفع المدرس"
+    },
+    {
+     "h": "/app/admin/money",
+     "t": "حسابات المنصة"
+    },
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    }
+   ]
+  },
+  "/app/admin/usage": {
+   "status": 200,
+   "label": "إحصائيات الاستهلاك",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "بحث",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار2"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    },
+    {
+     "h": "/app/admin/password-resets",
+     "t": "استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/admin/events",
+     "t": "أحداث التقويم العام"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "صفحة الكتالوج"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "الكورسات"
+    },
+    {
+     "h": "/app/admin/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "اشتراكات التخزين"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "مستحقات المنصة1"
+    },
+    {
+     "h": "/app/admin/finance",
+     "t": "أرباح المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp",
+     "t": "واتساب المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp/send",
+     "t": "حملة إرسال"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيق"
+    },
+    {
+     "h": "/app/admin/settings/points",
+     "t": "إعدادات النقاط"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/admin",
+     "t": "نلمها/إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/admin/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/admin",
+     "t": "إن"
+    },
+    {
+     "h": "/app/admin/usage?sort=name",
+     "t": "الاسم"
+    },
+    {
+     "h": "/app/admin/usage?sort=storage",
+     "t": "المساحة"
+    },
+    {
+     "h": "/app/admin/usage?sort=wa",
+     "t": "واتساب"
+    },
+    {
+     "h": "/app/admin/usage?sort=otp",
+     "t": "أكواد التحقق"
+    },
+    {
+     "h": "/app/admin/usage?sort=auto",
+     "t": "رسائل تلقائية"
+    },
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    }
+   ]
+  },
+  "/app/admin/dues": {
+   "status": 200,
+   "label": "مستحقات المنصة1",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "إرسال تحذير",
+     "type": "submit",
+     "disabled": true,
+     "inForm": true
+    },
+    {
+     "t": "حظر",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إرسال تحذير",
+     "type": "submit",
+     "disabled": true,
+     "inForm": true
+    },
+    {
+     "t": "حظر",
+     "type": "submit",
+     "disabled": true,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار2"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    },
+    {
+     "h": "/app/admin/password-resets",
+     "t": "استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/admin/events",
+     "t": "أحداث التقويم العام"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "صفحة الكتالوج"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "الكورسات"
+    },
+    {
+     "h": "/app/admin/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "اشتراكات التخزين"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "مستحقات المنصة1"
+    },
+    {
+     "h": "/app/admin/finance",
+     "t": "أرباح المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp",
+     "t": "واتساب المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp/send",
+     "t": "حملة إرسال"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيق"
+    },
+    {
+     "h": "/app/admin/settings/points",
+     "t": "إعدادات النقاط"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/admin",
+     "t": "نلمها/مستحقات المنصة"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/admin/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/admin",
+     "t": "إن"
+    },
+    {
+     "h": "/app/admin/dues?filter=all",
+     "t": "الكل"
+    },
+    {
+     "h": "/app/admin/dues?filter=late",
+     "t": "متأخر"
+    },
+    {
+     "h": "/app/admin/dues?filter=warned",
+     "t": "تحذير مبعوت"
+    },
+    {
+     "h": "/app/admin/dues?filter=blocked",
+     "t": "محظور"
+    },
+    {
+     "h": "/app/admin/dues?filter=paid",
+     "t": "مسدد"
+    },
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    }
+   ]
+  },
+  "/app/admin/finance": {
+   "status": 200,
+   "label": "أرباح المنصة",
+   "title": "أرباح المنصة | نِلِمّها",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "اختار تاريخ المصروف",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "سجّل المصروف",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار2"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    },
+    {
+     "h": "/app/admin/password-resets",
+     "t": "استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/admin/events",
+     "t": "أحداث التقويم العام"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "صفحة الكتالوج"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "الكورسات"
+    },
+    {
+     "h": "/app/admin/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "اشتراكات التخزين"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "مستحقات المنصة1"
+    },
+    {
+     "h": "/app/admin/finance",
+     "t": "أرباح المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp",
+     "t": "واتساب المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp/send",
+     "t": "حملة إرسال"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيق"
+    },
+    {
+     "h": "/app/admin/settings/points",
+     "t": "إعدادات النقاط"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/admin",
+     "t": "نلمها/أرباح المنصة"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/admin/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/admin",
+     "t": "إن"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "تابع المستحقات"
+    },
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    }
+   ]
+  },
+  "/app/admin/whatsapp": {
+   "status": 200,
+   "label": "واتساب المنصة",
+   "title": "واتساب المنصة | نِلِمّها",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "حفظ الرقم",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "اسم الطالب",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "اسم الكورس",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "اسم المحاضرة",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "تاريخ المحاضرة",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "آخر امتحان (الاسم والدرجة)",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "عدد المحاضرات المتأخرة",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "واجب مش مسلَّم",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "نسبة التقدم",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "تقرير آخر 30 يوم",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "تقرير آخر 90 يوم",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "اسم المدرس",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "اسم المنصة",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "اسم ولي الأمر",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "لينك تقرير الطالب",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "الطالب",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ الرسالة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "كريم فتحي",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "سجّل إنك بعتّ",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "أوقف كل الرسائل",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار2"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    },
+    {
+     "h": "/app/admin/password-resets",
+     "t": "استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/admin/events",
+     "t": "أحداث التقويم العام"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "صفحة الكتالوج"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "الكورسات"
+    },
+    {
+     "h": "/app/admin/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "اشتراكات التخزين"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "مستحقات المنصة1"
+    },
+    {
+     "h": "/app/admin/finance",
+     "t": "أرباح المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp",
+     "t": "واتساب المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp/send",
+     "t": "حملة إرسال"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيق"
+    },
+    {
+     "h": "/app/admin/settings/points",
+     "t": "إعدادات النقاط"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/admin",
+     "t": "نلمهــا/واتساب المنصة"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/admin/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/admin",
+     "t": "إن"
+    },
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    }
+   ]
+  },
+  "/app/admin/whatsapp/send": {
+   "status": 200,
+   "label": "حملة إرسال",
+   "title": "حملة واتساب | نِلِمّها",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "الرياضيات — التفاضل والتكامل",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "الطالب",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "المحاضرة اللي كل طالب متأخر منها",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "اسم الطالب",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "اسم الكورس",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "اسم المحاضرة",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تاريخ المحاضرة",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "آخر امتحان (الاسم والدرجة)",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "عدد المحاضرات المتأخرة",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "واجب مش مسلَّم",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "نسبة التقدم",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تقرير آخر 30 يوم",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تقرير آخر 90 يوم",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "اسم المدرس",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "اسم المنصة",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "اسم ولي الأمر",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "لينك تقرير الطالب",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "الكل",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "أي محاضرة",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "من بداية الكورس",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "احفظ الفلتر",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "حدّث القائمة",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار2"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    },
+    {
+     "h": "/app/admin/password-resets",
+     "t": "استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/admin/events",
+     "t": "أحداث التقويم العام"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "صفحة الكتالوج"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "الكورسات"
+    },
+    {
+     "h": "/app/admin/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "اشتراكات التخزين"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "مستحقات المنصة1"
+    },
+    {
+     "h": "/app/admin/finance",
+     "t": "أرباح المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp",
+     "t": "واتساب المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp/send",
+     "t": "حملة إرسال"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيق"
+    },
+    {
+     "h": "/app/admin/settings/points",
+     "t": "إعدادات النقاط"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/admin",
+     "t": "نلمها/حملة إرسال"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/admin/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/admin",
+     "t": "إن"
+    },
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    }
+   ]
+  },
+  "/app/admin/audit": {
+   "status": 200,
+   "label": "سجل التدقيق",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار2"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    },
+    {
+     "h": "/app/admin/password-resets",
+     "t": "استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/admin/events",
+     "t": "أحداث التقويم العام"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "صفحة الكتالوج"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "الكورسات"
+    },
+    {
+     "h": "/app/admin/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "اشتراكات التخزين"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "مستحقات المنصة1"
+    },
+    {
+     "h": "/app/admin/finance",
+     "t": "أرباح المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp",
+     "t": "واتساب المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp/send",
+     "t": "حملة إرسال"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيق"
+    },
+    {
+     "h": "/app/admin/settings/points",
+     "t": "إعدادات النقاط"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/admin",
+     "t": "نلمهــا/سجل التدقيق"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/admin/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/admin",
+     "t": "إن"
+    },
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    }
+   ]
+  },
+  "/app/admin/settings/points": {
+   "status": 200,
+   "label": "إعدادات النقاط",
+   "title": "إعدادات لوحة الشرف والنقاط | نِلِمّها",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "حفظ إعدادات النقاط",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار2"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    },
+    {
+     "h": "/app/admin/password-resets",
+     "t": "استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/admin/events",
+     "t": "أحداث التقويم العام"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "صفحة الكتالوج"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "الكورسات"
+    },
+    {
+     "h": "/app/admin/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "اشتراكات التخزين"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "مستحقات المنصة1"
+    },
+    {
+     "h": "/app/admin/finance",
+     "t": "أرباح المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp",
+     "t": "واتساب المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp/send",
+     "t": "حملة إرسال"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيق"
+    },
+    {
+     "h": "/app/admin/settings/points",
+     "t": "إعدادات النقاط"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/admin",
+     "t": "نلمها/إعدادات النقاط"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/admin/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/admin",
+     "t": "إن"
+    },
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    }
+   ]
+  },
+  "/app/settings": {
+   "status": 200,
+   "label": "الإعدادات",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "اختار صورة",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ الصورة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ البيانات",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إنهاء الجلسة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ الوضع",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ التفضيلات",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار2"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    },
+    {
+     "h": "/app/admin/password-resets",
+     "t": "استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/admin/events",
+     "t": "أحداث التقويم العام"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "صفحة الكتالوج"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "الكورسات"
+    },
+    {
+     "h": "/app/admin/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "اشتراكات التخزين"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "مستحقات المنصة1"
+    },
+    {
+     "h": "/app/admin/finance",
+     "t": "أرباح المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp",
+     "t": "واتساب المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp/send",
+     "t": "حملة إرسال"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيق"
+    },
+    {
+     "h": "/app/admin/settings/points",
+     "t": "إعدادات النقاط"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/admin",
+     "t": "نلمها/الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/admin/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/admin",
+     "t": "إن"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "الكتالوج التعليميالأنظمة والصفوف"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمونالأدوار والحالاتافتح"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيقكل العمليات الحساسةاف"
+    },
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    }
+   ]
+  },
+  "/app/notifications": {
+   "status": 200,
+   "label": "الإشعارات2",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تحديد الكل كمقروء",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار2"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    },
+    {
+     "h": "/app/admin/password-resets",
+     "t": "استعادة كلمة المرور"
+    },
+    {
+     "h": "/app/admin/events",
+     "t": "أحداث التقويم العام"
+    },
+    {
+     "h": "/app/admin/catalog",
+     "t": "صفحة الكتالوج"
+    },
+    {
+     "h": "/app/admin/courses",
+     "t": "الكورسات"
+    },
+    {
+     "h": "/app/admin/announcements",
+     "t": "الإعلانات"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "اشتراكات التخزين"
+    },
+    {
+     "h": "/app/admin/usage",
+     "t": "إحصائيات الاستهلاك"
+    },
+    {
+     "h": "/app/admin/dues",
+     "t": "مستحقات المنصة1"
+    },
+    {
+     "h": "/app/admin/finance",
+     "t": "أرباح المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp",
+     "t": "واتساب المنصة"
+    },
+    {
+     "h": "/app/admin/whatsapp/send",
+     "t": "حملة إرسال"
+    },
+    {
+     "h": "/app/admin/audit",
+     "t": "سجل التدقيق"
+    },
+    {
+     "h": "/app/admin/settings/points",
+     "t": "إعدادات النقاط"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/admin",
+     "t": "نلمها/الإشعارات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/admin/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/admin",
+     "t": "إن"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "فتح ←"
+    },
+    {
+     "h": "/app/admin/subscriptions",
+     "t": "فتح ←"
+    },
+    {
+     "h": "/app/admin",
+     "t": "لوحة التحكم"
+    },
+    {
+     "h": "/app/admin/stats",
+     "t": "الإحصائيات"
+    },
+    {
+     "h": "/app/admin/queue",
+     "t": "قائمة الانتظار"
+    },
+    {
+     "h": "/app/admin/users",
+     "t": "المستخدمون"
+    }
+   ]
+  }
+ }
+}

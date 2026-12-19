@@ -1,0 +1,460 @@
+{
+ "nav": [
+  {
+   "href": "/app/parent",
+   "label": "الأبناء"
+  },
+  {
+   "href": "/app/parent/link",
+   "label": "ربط طالب"
+  },
+  {
+   "href": "/app/settings",
+   "label": "الإعدادات"
+  },
+  {
+   "href": "/app/notifications",
+   "label": "الإشعارات1"
+  },
+  {
+   "href": "/help",
+   "label": "مركز المساعدة"
+  }
+ ],
+ "pages": {
+  "/app/parent": {
+   "status": 200,
+   "label": "الأبناء",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/parent",
+     "t": "الأبناء"
+    },
+    {
+     "h": "/app/parent/link",
+     "t": "ربط طالب"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات1"
+    },
+    {
+     "h": "/app/parent",
+     "t": "نلمها/الأبناء"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/parent",
+     "t": "سح"
+    },
+    {
+     "h": "/app/parent/link",
+     "t": "ربط طالب"
+    },
+    {
+     "h": "/app/parent/link",
+     "t": "راجع الطلب"
+    },
+    {
+     "h": "/app/parent/children/usr_student",
+     "t": "التفاصيل"
+    },
+    {
+     "h": "/app/parent/children/usr_student",
+     "t": "0%متوسط الدرجات"
+    },
+    {
+     "h": "/app/parent/children/usr_student",
+     "t": "0تقييمات مسلّمة"
+    },
+    {
+     "h": "/app/parent/children/usr_student",
+     "t": "1كورس"
+    },
+    {
+     "h": "/app/parent",
+     "t": "الأبناء"
+    },
+    {
+     "h": "/app/parent/link",
+     "t": "ربط طالب"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات"
+    }
+   ]
+  },
+  "/app/parent/link": {
+   "status": 200,
+   "label": "ربط طالب",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "إرسال طلب ربط",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "تأكيد",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إلغاء",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/parent",
+     "t": "الأبناء"
+    },
+    {
+     "h": "/app/parent/link",
+     "t": "ربط طالب"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات1"
+    },
+    {
+     "h": "/app/parent",
+     "t": "نلمها/ربط طالب"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/parent",
+     "t": "سح"
+    },
+    {
+     "h": "/app/parent",
+     "t": "الأبناء"
+    },
+    {
+     "h": "/app/parent/link",
+     "t": "ربط طالب"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات"
+    }
+   ]
+  },
+  "/app/settings": {
+   "status": 200,
+   "label": "الإعدادات",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "اختار صورة",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ الصورة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ البيانات",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إنهاء الجلسة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "أوافق على واتساب",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ الوضع",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ التفضيلات",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/parent",
+     "t": "الأبناء"
+    },
+    {
+     "h": "/app/parent/link",
+     "t": "ربط طالب"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات1"
+    },
+    {
+     "h": "/app/parent",
+     "t": "نلمها/الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/parent",
+     "t": "سح"
+    },
+    {
+     "h": "/app/parent/link",
+     "t": "ربط طالباربط ابنك برقم هاتفهافتح"
+    },
+    {
+     "h": "/app/parent",
+     "t": "الأبناءمتابعة النتائج والتقدمافت"
+    },
+    {
+     "h": "/app/parent",
+     "t": "الأبناء"
+    },
+    {
+     "h": "/app/parent/link",
+     "t": "ربط طالب"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات"
+    }
+   ]
+  },
+  "/app/notifications": {
+   "status": 200,
+   "label": "الإشعارات1",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تحديد الكل كمقروء",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/parent",
+     "t": "الأبناء"
+    },
+    {
+     "h": "/app/parent/link",
+     "t": "ربط طالب"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات1"
+    },
+    {
+     "h": "/app/parent",
+     "t": "نلمها/الإشعارات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/parent",
+     "t": "سح"
+    },
+    {
+     "h": "/app/parent",
+     "t": "فتح ←"
+    },
+    {
+     "h": "/app/parent",
+     "t": "الأبناء"
+    },
+    {
+     "h": "/app/parent/link",
+     "t": "ربط طالب"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات"
+    }
+   ]
+  }
+ }
+}

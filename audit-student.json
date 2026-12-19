@@ -1,0 +1,1869 @@
+{
+ "nav": [
+  {
+   "href": "/app/student",
+   "label": "الرئيسية"
+  },
+  {
+   "href": "/app/student/courses",
+   "label": "كورساتي"
+  },
+  {
+   "href": "/app/student/wallet",
+   "label": "المحفظة"
+  },
+  {
+   "href": "/app/student/payments",
+   "label": "الدفع"
+  },
+  {
+   "href": "/courses",
+   "label": "اكتشف كورسات"
+  },
+  {
+   "href": "/app/student/tasks",
+   "label": "مركز المهام"
+  },
+  {
+   "href": "/app/student/calendar",
+   "label": "التقويم"
+  },
+  {
+   "href": "/app/student/favorites",
+   "label": "المفضلة"
+  },
+  {
+   "href": "/app/student/search",
+   "label": "البحث في كورساتي"
+  },
+  {
+   "href": "/app/student/results",
+   "label": "نتائجي"
+  },
+  {
+   "href": "/app/student/mistakes",
+   "label": "دفتر الأخطاء"
+  },
+  {
+   "href": "/app/student/points",
+   "label": "النقاط والأوائل"
+  },
+  {
+   "href": "/app/settings",
+   "label": "الإعدادات"
+  },
+  {
+   "href": "/app/notifications",
+   "label": "الإشعارات2"
+  },
+  {
+   "href": "/help",
+   "label": "مركز المساعدة"
+  }
+ ],
+ "pages": {
+  "/app/student": {
+   "status": 200,
+   "label": "الرئيسية",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    },
+    {
+     "h": "/app/student/tasks",
+     "t": "مركز المهام"
+    },
+    {
+     "h": "/app/student/calendar",
+     "t": "التقويم"
+    },
+    {
+     "h": "/app/student/favorites",
+     "t": "المفضلة"
+    },
+    {
+     "h": "/app/student/search",
+     "t": "البحث في كورساتي"
+    },
+    {
+     "h": "/app/student/results",
+     "t": "نتائجي"
+    },
+    {
+     "h": "/app/student/mistakes",
+     "t": "دفتر الأخطاء"
+    },
+    {
+     "h": "/app/student/points",
+     "t": "النقاط والأوائل"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/student",
+     "t": "نلمها/الرئيسية"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/student",
+     "t": "يح"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "1كورساتيكل الكورسات المشترك فيها"
+    },
+    {
+     "h": "/app/student/results",
+     "t": "⁦0%⁩متوسط الدرجاتمتوسط كل التقيي"
+    },
+    {
+     "h": "/app/student/results",
+     "t": "0تقييمات مسلّمةاضغط تشوف كل محاو"
+    },
+    {
+     "h": "/app/student/points",
+     "t": "0نقاطينقاط تحفيزية لا تغيّر درجا"
+    },
+    {
+     "h": "/app/student/items/itm_945426fb87f747a3bd90ee",
+     "t": "تابع الآن"
+    },
+    {
+     "h": "/app/student/courses/crs_math3",
+     "t": "تفاصيل الكورس"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كل الكورسات"
+    },
+    {
+     "h": "/app/student/courses/crs_math3",
+     "t": "االرياضيات — التفاضل والتكامل0% "
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كل كورساتي"
+    },
+    {
+     "h": "/app/student/assessments/asm_e54dead08d944009b26d37",
+     "t": "امتحانامتحان المحاضرة الأولىالري"
+    },
+    {
+     "h": "/app/student/assessments/asm_61514a67aca049b79765d2",
+     "t": "واجبواجب المحاضرة الأولى — النها"
+    },
+    {
+     "h": "/app/student/results",
+     "t": "كل النتائج"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الكل"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "تم تأكيد اشتراككاشتراكك في كورس "
+    },
+    {
+     "h": "/app/notifications",
+     "t": "أهلًا بك في نِلِمّهاتم قبول حساب"
+    },
+    {
+     "h": "/app/student/mistakes",
+     "t": "افتح دفتر الأخطاء"
+    },
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    }
+   ]
+  },
+  "/app/student/courses": {
+   "status": 200,
+   "label": "كورساتي",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    },
+    {
+     "h": "/app/student/tasks",
+     "t": "مركز المهام"
+    },
+    {
+     "h": "/app/student/calendar",
+     "t": "التقويم"
+    },
+    {
+     "h": "/app/student/favorites",
+     "t": "المفضلة"
+    },
+    {
+     "h": "/app/student/search",
+     "t": "البحث في كورساتي"
+    },
+    {
+     "h": "/app/student/results",
+     "t": "نتائجي"
+    },
+    {
+     "h": "/app/student/mistakes",
+     "t": "دفتر الأخطاء"
+    },
+    {
+     "h": "/app/student/points",
+     "t": "النقاط والأوائل"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/student",
+     "t": "نلمها/كورساتي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/student",
+     "t": "يح"
+    },
+    {
+     "h": "/app/student/courses/crs_math3",
+     "t": "االرياضيات0%الرياضيات — التفاضل "
+    },
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    }
+   ]
+  },
+  "/app/student/wallet": {
+   "status": 200,
+   "label": "المحفظة",
+   "title": "المحفظة | نِلِمّها",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    },
+    {
+     "h": "/app/student/tasks",
+     "t": "مركز المهام"
+    },
+    {
+     "h": "/app/student/calendar",
+     "t": "التقويم"
+    },
+    {
+     "h": "/app/student/favorites",
+     "t": "المفضلة"
+    },
+    {
+     "h": "/app/student/search",
+     "t": "البحث في كورساتي"
+    },
+    {
+     "h": "/app/student/results",
+     "t": "نتائجي"
+    },
+    {
+     "h": "/app/student/mistakes",
+     "t": "دفتر الأخطاء"
+    },
+    {
+     "h": "/app/student/points",
+     "t": "النقاط والأوائل"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/student",
+     "t": "نلمها/المحفظة"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/student",
+     "t": "يح"
+    },
+    {
+     "h": "/app/support",
+     "t": "اطلب طريقة شحن"
+    },
+    {
+     "h": "/app/support",
+     "t": "افتح تذكرة دعم"
+    },
+    {
+     "h": "/app/student/orders/ord_confirmed",
+     "t": "تفاصيل الطلب"
+    },
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    }
+   ]
+  },
+  "/app/student/payments": {
+   "status": 200,
+   "label": "الدفع",
+   "title": "الدفع | نِلِمّها",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    },
+    {
+     "h": "/app/student/tasks",
+     "t": "مركز المهام"
+    },
+    {
+     "h": "/app/student/calendar",
+     "t": "التقويم"
+    },
+    {
+     "h": "/app/student/favorites",
+     "t": "المفضلة"
+    },
+    {
+     "h": "/app/student/search",
+     "t": "البحث في كورساتي"
+    },
+    {
+     "h": "/app/student/results",
+     "t": "نتائجي"
+    },
+    {
+     "h": "/app/student/mistakes",
+     "t": "دفتر الأخطاء"
+    },
+    {
+     "h": "/app/student/points",
+     "t": "النقاط والأوائل"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/student",
+     "t": "نلمها/الدفع"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/student",
+     "t": "يح"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "روح لكورساتي"
+    },
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    }
+   ]
+  },
+  "/app/student/tasks": {
+   "status": 200,
+   "label": "مركز المهام",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    },
+    {
+     "h": "/app/student/tasks",
+     "t": "مركز المهام"
+    },
+    {
+     "h": "/app/student/calendar",
+     "t": "التقويم"
+    },
+    {
+     "h": "/app/student/favorites",
+     "t": "المفضلة"
+    },
+    {
+     "h": "/app/student/search",
+     "t": "البحث في كورساتي"
+    },
+    {
+     "h": "/app/student/results",
+     "t": "نتائجي"
+    },
+    {
+     "h": "/app/student/mistakes",
+     "t": "دفتر الأخطاء"
+    },
+    {
+     "h": "/app/student/points",
+     "t": "النقاط والأوائل"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/student",
+     "t": "نلمها/مركز المهام"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/student",
+     "t": "يح"
+    },
+    {
+     "h": "/app/student/tasks?filter=todo",
+     "t": "مطلوب منك"
+    },
+    {
+     "h": "/app/student/tasks?filter=done",
+     "t": "تم تسليمه"
+    },
+    {
+     "h": "/app/student/tasks?filter=all",
+     "t": "الكل"
+    },
+    {
+     "h": "/app/student/assessments/asm_e54dead08d944009b26d37",
+     "t": "ابدأ الحل"
+    },
+    {
+     "h": "/app/student/assessments/asm_61514a67aca049b79765d2",
+     "t": "ابدأ الحل"
+    },
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    }
+   ]
+  },
+  "/app/student/calendar": {
+   "status": 200,
+   "label": "التقويم",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    },
+    {
+     "h": "/app/student/tasks",
+     "t": "مركز المهام"
+    },
+    {
+     "h": "/app/student/calendar",
+     "t": "التقويم"
+    },
+    {
+     "h": "/app/student/favorites",
+     "t": "المفضلة"
+    },
+    {
+     "h": "/app/student/search",
+     "t": "البحث في كورساتي"
+    },
+    {
+     "h": "/app/student/results",
+     "t": "نتائجي"
+    },
+    {
+     "h": "/app/student/mistakes",
+     "t": "دفتر الأخطاء"
+    },
+    {
+     "h": "/app/student/points",
+     "t": "النقاط والأوائل"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/student",
+     "t": "نلمها/التقويم"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/student",
+     "t": "يح"
+    },
+    {
+     "h": "/app/student/calendar?view=day&d=2026-12-18",
+     "t": "يومي"
+    },
+    {
+     "h": "/app/student/calendar?view=week&d=2026-12-18",
+     "t": "أسبوعي"
+    },
+    {
+     "h": "/app/student/calendar?view=month&d=2026-12-18",
+     "t": "شهري"
+    },
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    }
+   ]
+  },
+  "/app/student/favorites": {
+   "status": 200,
+   "label": "المفضلة",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    },
+    {
+     "h": "/app/student/tasks",
+     "t": "مركز المهام"
+    },
+    {
+     "h": "/app/student/calendar",
+     "t": "التقويم"
+    },
+    {
+     "h": "/app/student/favorites",
+     "t": "المفضلة"
+    },
+    {
+     "h": "/app/student/search",
+     "t": "البحث في كورساتي"
+    },
+    {
+     "h": "/app/student/results",
+     "t": "نتائجي"
+    },
+    {
+     "h": "/app/student/mistakes",
+     "t": "دفتر الأخطاء"
+    },
+    {
+     "h": "/app/student/points",
+     "t": "النقاط والأوائل"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/student",
+     "t": "نلمها/المفضلة"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/student",
+     "t": "يح"
+    },
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    }
+   ]
+  },
+  "/app/student/search": {
+   "status": 200,
+   "label": "البحث في كورساتي",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "بحث",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    },
+    {
+     "h": "/app/student/tasks",
+     "t": "مركز المهام"
+    },
+    {
+     "h": "/app/student/calendar",
+     "t": "التقويم"
+    },
+    {
+     "h": "/app/student/favorites",
+     "t": "المفضلة"
+    },
+    {
+     "h": "/app/student/search",
+     "t": "البحث في كورساتي"
+    },
+    {
+     "h": "/app/student/results",
+     "t": "نتائجي"
+    },
+    {
+     "h": "/app/student/mistakes",
+     "t": "دفتر الأخطاء"
+    },
+    {
+     "h": "/app/student/points",
+     "t": "النقاط والأوائل"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/student",
+     "t": "نلمها/البحث في كورساتي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/student",
+     "t": "يح"
+    },
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    }
+   ]
+  },
+  "/app/student/results": {
+   "status": 200,
+   "label": "نتائجي",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    },
+    {
+     "h": "/app/student/tasks",
+     "t": "مركز المهام"
+    },
+    {
+     "h": "/app/student/calendar",
+     "t": "التقويم"
+    },
+    {
+     "h": "/app/student/favorites",
+     "t": "المفضلة"
+    },
+    {
+     "h": "/app/student/search",
+     "t": "البحث في كورساتي"
+    },
+    {
+     "h": "/app/student/results",
+     "t": "نتائجي"
+    },
+    {
+     "h": "/app/student/mistakes",
+     "t": "دفتر الأخطاء"
+    },
+    {
+     "h": "/app/student/points",
+     "t": "النقاط والأوائل"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/student",
+     "t": "نلمها/نتائجي"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/student",
+     "t": "يح"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    }
+   ]
+  },
+  "/app/student/mistakes": {
+   "status": 200,
+   "label": "دفتر الأخطاء",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    },
+    {
+     "h": "/app/student/tasks",
+     "t": "مركز المهام"
+    },
+    {
+     "h": "/app/student/calendar",
+     "t": "التقويم"
+    },
+    {
+     "h": "/app/student/favorites",
+     "t": "المفضلة"
+    },
+    {
+     "h": "/app/student/search",
+     "t": "البحث في كورساتي"
+    },
+    {
+     "h": "/app/student/results",
+     "t": "نتائجي"
+    },
+    {
+     "h": "/app/student/mistakes",
+     "t": "دفتر الأخطاء"
+    },
+    {
+     "h": "/app/student/points",
+     "t": "النقاط والأوائل"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/student",
+     "t": "نلمها/دفتر الأخطاء"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/student",
+     "t": "يح"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    }
+   ]
+  },
+  "/app/student/points": {
+   "status": 200,
+   "label": "النقاط والأوائل",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    },
+    {
+     "h": "/app/student/tasks",
+     "t": "مركز المهام"
+    },
+    {
+     "h": "/app/student/calendar",
+     "t": "التقويم"
+    },
+    {
+     "h": "/app/student/favorites",
+     "t": "المفضلة"
+    },
+    {
+     "h": "/app/student/search",
+     "t": "البحث في كورساتي"
+    },
+    {
+     "h": "/app/student/results",
+     "t": "نتائجي"
+    },
+    {
+     "h": "/app/student/mistakes",
+     "t": "دفتر الأخطاء"
+    },
+    {
+     "h": "/app/student/points",
+     "t": "النقاط والأوائل"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/student",
+     "t": "نلمها/النقاط والأوائل"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/student",
+     "t": "يح"
+    },
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    }
+   ]
+  },
+  "/app/settings": {
+   "status": 200,
+   "label": "الإعدادات",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "اختار صورة",
+     "type": "button",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ الصورة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ البيانات",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ الخصوصية",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "إنهاء الجلسة",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "أوافق على واتساب",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ الوضع",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "حفظ التفضيلات",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    },
+    {
+     "h": "/app/student/tasks",
+     "t": "مركز المهام"
+    },
+    {
+     "h": "/app/student/calendar",
+     "t": "التقويم"
+    },
+    {
+     "h": "/app/student/favorites",
+     "t": "المفضلة"
+    },
+    {
+     "h": "/app/student/search",
+     "t": "البحث في كورساتي"
+    },
+    {
+     "h": "/app/student/results",
+     "t": "نتائجي"
+    },
+    {
+     "h": "/app/student/mistakes",
+     "t": "دفتر الأخطاء"
+    },
+    {
+     "h": "/app/student/points",
+     "t": "النقاط والأوائل"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/student",
+     "t": "نلمها/الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/student",
+     "t": "يح"
+    },
+    {
+     "h": "/app/student/points",
+     "t": "نقاطيالنقاط والترتيب بين زمايلكا"
+    },
+    {
+     "h": "/app/student/results",
+     "t": "نتايجيدرجات المحاولات والتقاريرا"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "محفظتيالاشتراكات والمدفوعاتافتح"
+    },
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    }
+   ]
+  },
+  "/app/notifications": {
+   "status": 200,
+   "label": "الإشعارات2",
+   "title": "نِلِمّها | كل اللي يخص مذاكرتك في مكان واحد",
+   "btns": [
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تسجيل الخروج",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    },
+    {
+     "t": "",
+     "type": "button",
+     "disabled": false,
+     "inForm": false
+    },
+    {
+     "t": "تحديد الكل كمقروء",
+     "type": "submit",
+     "disabled": false,
+     "inForm": true
+    }
+   ],
+   "links": [
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    },
+    {
+     "h": "/app/student/tasks",
+     "t": "مركز المهام"
+    },
+    {
+     "h": "/app/student/calendar",
+     "t": "التقويم"
+    },
+    {
+     "h": "/app/student/favorites",
+     "t": "المفضلة"
+    },
+    {
+     "h": "/app/student/search",
+     "t": "البحث في كورساتي"
+    },
+    {
+     "h": "/app/student/results",
+     "t": "نتائجي"
+    },
+    {
+     "h": "/app/student/mistakes",
+     "t": "دفتر الأخطاء"
+    },
+    {
+     "h": "/app/student/points",
+     "t": "النقاط والأوائل"
+    },
+    {
+     "h": "/app/settings",
+     "t": "الإعدادات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "الإشعارات2"
+    },
+    {
+     "h": "/app/student",
+     "t": "نلمها/الإشعارات"
+    },
+    {
+     "h": "/app/notifications",
+     "t": "التنبيه 18 ديسمبر"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": ""
+    },
+    {
+     "h": "/app/student",
+     "t": "يح"
+    },
+    {
+     "h": "/app/student/courses/crs_math3",
+     "t": "فتح ←"
+    },
+    {
+     "h": "/app/student",
+     "t": "فتح ←"
+    },
+    {
+     "h": "/app/student",
+     "t": "الرئيسية"
+    },
+    {
+     "h": "/app/student/courses",
+     "t": "كورساتي"
+    },
+    {
+     "h": "/app/student/wallet",
+     "t": "المحفظة"
+    },
+    {
+     "h": "/app/student/payments",
+     "t": "الدفع"
+    }
+   ]
+  }
+ }
+}

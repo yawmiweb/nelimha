@@ -118,6 +118,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { href: "/app/admin/finance", label: "أرباح المنصة", icon: "payments" },
       ]},
       { label: "التواصل", items: [
+        { href: "/app/admin/wa-service", label: "إدارة خدمة واتساب", icon: "wallet" },
         { href: "/app/admin/whatsapp", label: "واتساب المنصة", icon: "tickets" },
         { href: "/app/admin/whatsapp/send", label: "حملة إرسال", icon: "tickets" },
       ]},

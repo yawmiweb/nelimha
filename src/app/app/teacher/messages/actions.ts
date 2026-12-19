@@ -2,10 +2,10 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireRoles } from "@/lib/access";
-import { canSend } from "@/lib/credits";
 import { addLog, clearConnectionCredentials, connectionCredentials, saveConnectionCredentials, testConnection } from "@/lib/whatsapp-store";
 import { deliverMessage, withFooter } from "@/lib/send-channel";
-import { cancelSchedule, createSchedule, teacherSupport } from "@/lib/wa-outreach";
+import { cancelSchedule, createGroup, createSchedule, deleteGroup, teacherSupport } from "@/lib/wa-outreach";
+import { activeService, canUse } from "@/lib/wa-service";
 
 /** تسجيل رسالة خرجت فعلًا لطالب واحد — الرصيد بينقص واحد لكل رسالة. */
 export async function markMessageSentAction(formData: FormData) {
@@ -15,8 +15,10 @@ export async function markMessageSentAction(formData: FormData) {
   const audience = String(formData.get("audience") ?? "");
   const courseId = String(formData.get("courseId") ?? "");
   if (!studentId || !body) redirect("/app/teacher/messages?error=" + encodeURIComponent("مفيش رسالة تتبعت."));
-  const gate = canSend(user.id, "whatsapp");
-  if (!gate.ok) redirect("/app/teacher/messages?error=" + encodeURIComponent("خدمة الرسايل مش مفعّلة على حسابك. فعّلها من صفحة المساحة والرسائل."));
+  // الخدمة نفسها هي البوابة: مستوى شغال = يقدر يبعت، وتكلفة الرسالة على حسابه عند ميتا.
+  if (!activeService(user.id)) {
+    redirect("/app/teacher/messages?error=" + encodeURIComponent("خدمة الرسايل مش مفعّلة على حسابك. فعّلها من صفحة المساحة والرسائل."));
+  }
   const finalBody = withFooter(body, teacherSupport(user.id));
   const sent = await deliverMessage(String(formData.get("phone") ?? ""), finalBody, connectionCredentials(user.id));
   if (!sent.ok) redirect("/app/teacher/messages?error=" + encodeURIComponent(sent.error ?? "الإرسال فشل."));
@@ -36,6 +38,9 @@ export async function scheduleMessagesAction(formData: FormData) {
   const sendDate = String(formData.get("sendDate") ?? "").trim();
   const sendHour = String(formData.get("sendHour") ?? "").trim();
   const sendAt = sendDate && sendHour ? `${sendDate}T${sendHour.padStart(2, "0")}:00` : "";
+  if (!canUse(user.id, "schedule")) {
+    redirect("/app/teacher/messages?error=" + encodeURIComponent("جدولة الرسائل في المستوى المتقدم. رقّي مستواك من صفحة المساحة والرسائل."));
+  }
   if (!audience || !body) redirect("/app/teacher/messages?error=" + encodeURIComponent("اختار القايمة واكتب الرسالة الأول."));
   if (!sendAt) redirect("/app/teacher/messages?error=" + encodeURIComponent("حدد وقت الإرسال."));
   const when = new Date(sendAt);
@@ -83,4 +88,26 @@ export async function clearWhatsAppNumberAction() {
   clearConnectionCredentials(user.id);
   revalidatePath("/app/teacher/messages");
   redirect("/app/teacher/messages?tab=number");
+}
+
+/** إنشاء مجموعة طلاب — مستوى الاحتراف فقط. */
+export async function createGroupAction(formData: FormData) {
+  const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
+  if (!canUse(user.id, "groups")) {
+    redirect("/app/teacher/messages?error=" + encodeURIComponent("المجموعات في مستوى الاحتراف. رقّي مستواك من صفحة المساحة والرسائل."));
+  }
+  const name = String(formData.get("groupName") ?? "").trim();
+  const students = formData.getAll("students").map(String);
+  const res = createGroup(user.id, name, students);
+  revalidatePath("/app/teacher/messages");
+  if (!res.ok) redirect("/app/teacher/messages?error=" + encodeURIComponent(res.error));
+  redirect(`/app/teacher/messages?groupName=${encodeURIComponent(name)}`);
+}
+
+export async function deleteGroupAction(formData: FormData) {
+  const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
+  const groupId = String(formData.get("groupId") ?? "");
+  if (groupId) deleteGroup(user.id, groupId);
+  revalidatePath("/app/teacher/messages");
+  redirect("/app/teacher/messages");
 }

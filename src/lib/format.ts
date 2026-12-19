@@ -179,6 +179,7 @@ export const COUNTED = {
   file: { one: "ملف", two: "ملفان", few: "ملفات", many: "ملفًا", unitOne: "ملف واحد" },
   ticket: { one: "تذكرة", two: "تذكرتان", few: "تذاكر", many: "تذكرة", unitOne: "تذكرة واحدة", unitTwo: "تذكرتان" },
   message: { one: "رسالة", two: "رسالتان", few: "رسائل", many: "رسالة", unitOne: "رسالة واحدة", unitTwo: "رسالتان" },
+  group: { one: "مجموعة", two: "مجموعتان", few: "مجموعات", many: "مجموعة", unitOne: "مجموعة واحدة", unitTwo: "مجموعتان" },
   day: { one: "يوم", two: "يومان", few: "أيام", many: "يومًا", unitOne: "يوم واحد" },
   minute: { one: "دقيقة", two: "دقيقتان", few: "دقائق", many: "دقيقة", unitOne: "دقيقة واحدة" },
   hour: { one: "ساعة", two: "ساعتان", few: "ساعات", many: "ساعة", unitOne: "ساعة واحدة" },

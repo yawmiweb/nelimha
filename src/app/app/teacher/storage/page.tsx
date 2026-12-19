@@ -3,7 +3,8 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { ar } from "@/lib/format";
-import { requestStorageAction } from "./actions";
+import { requestServiceAction, requestStorageAction } from "./actions";
+import { levelsForSale, teacherService } from "@/lib/wa-service";
 
 type Pkg = {
   id: string; name_ar: string; price_cents: number; storage_gb: number; months: number;
@@ -45,22 +46,22 @@ function Card({ p, rows, period }: { p: Pkg; rows: { label: string; value: strin
 
 export default async function TeacherStoragePage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
-  await requireRoles(["teacher"], "/app/teacher/storage");
+  const user = await requireRoles(["teacher"], "/app/teacher/storage");
   const storage = all<Pkg>(
     `SELECT id, name_ar, price_cents, storage_gb, months, whatsapp_messages, units_included, validity_days, plan_kind, feature_key
        FROM plans WHERE plan_kind = 'storage' AND is_active = 1 ORDER BY position, price_cents`
   );
-  const messages = all<Pkg>(
-    `SELECT id, name_ar, price_cents, storage_gb, months, whatsapp_messages, units_included, validity_days, plan_kind, feature_key
-       FROM plans WHERE plan_kind = 'feature' AND feature_key = 'whatsapp' AND is_active = 1 ORDER BY price_cents`
-  );
+  // خدمة الرسايل بقت مستويات، مش باقات عدد رسايل — الباقات القديمة اتشالت من الصفحة.
+  const levels = levelsForSale();
+  const mine = teacherService(user.id);
+  const myActive = mine && mine.status === "active" ? mine : null;
 
   return (
     <div className="page">
-      <PageHead title="المساحة والرسائل" sub="طلب تُضيفه إدارة المنصة على حسابك. مش اشتراك ومش جزء من أي خطة." />
+      <PageHead title="المساحة والرسائل" sub="مساحة إضافية وخدمة رسايل — الطلب بيتراجع من إدارة المنصة قبل التفعيل." />
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">طلبك اتبعت، وهيظهر هنا أول ما الإدارة تعتمده.</Alert></div> : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="warn">{sp.error}</Alert></div> : null}
-      <div className="planx-banner">الطلب بيتراجع من إدارة المنصة، وبيتفعّل خلال 24 ساعة بعد الموافقة. المساحة والرسائل بتتضاف على حسابك الحالي، وبتنتهي بعد المدة المكتوبة.</div>
+      <div className="planx-banner">كل طلب بيتراجع من إدارة المنصة وبيتفعّل خلال 24 ساعة بعد الموافقة. مساحة التخزين بتتضاف على حسابك الحالي، وخدمة الرسايل شغالة طول مدة الاشتراك.</div>
 
       <div className="planx-sec"><h2>مساحة التخزين</h2></div>
       <p className="planx-sub">مساحة إضافية على حسابك الحالي، تختار الباقة اللي تناسبك.</p>
@@ -73,27 +74,42 @@ export default async function TeacherStoragePage({ searchParams }: { searchParam
             rows={[
               { label: "المساحة الإضافية", value: `${ar(Number(p.storage_gb))} جيجا` },
               { label: "المدة", value: `${ar(daysOf(p))} يومًا` },
-              { label: "رسايل واتساب", value: Number(p.whatsapp_messages) > 0 ? `${ar(Number(p.whatsapp_messages))} رسالة` : "لا يوجد", off: Number(p.whatsapp_messages) <= 0 },
             ]}
           />
         ))}
       </div>
 
-      <div className="planx-sec"><h2>الرسائل</h2></div>
-      <p className="planx-sub">رسايل خدمة على واتساب للطلاب وأولياء الأمور، وتُخصم من رصيدك عند الإرسال.</p>
-      <div className="planx-grid is-two">
-        {messages.map((p) => (
-          <Card
-            key={p.id}
-            p={p}
-            period="مرة واحدة"
-            rows={[
-              { label: "رسايل واتساب", value: `${ar(Number(p.units_included || p.whatsapp_messages))} رسالة` },
-              { label: "المدة", value: `${ar(daysOf(p))} يومًا` },
-              { label: "طريقة الخصم", value: "عند الإرسال" },
-            ]}
-          />
-        ))}
+      <div className="planx-sec"><h2>خدمة رسايل واتساب</h2></div>
+      <p className="planx-sub">اشتراك على الخدمة نفسها، مش على عدد رسايل. رسوم الرسايل اللي بتتبعت بتتحسب على حسابك انت عند ميتا.</p>
+      <div className="planx-grid">
+        {levels.map((l) => {
+          const isMine = myActive?.level === l.key;
+          return (
+            <section className={isMine ? "planx is-current" : "planx"} key={l.key}>
+              <div className="planx-badge-slot">{isMine ? <span className="planx-badge">مستواك الحالي</span> : null}</div>
+              <h3 className="planx-name">{l.name_ar}</h3>
+              <p className="planx-desc">{l.tagline}</p>
+              <div className="planx-price">
+                {l.price_cents > 0 ? <Price cents={l.price_cents} className="planx-amount" /> : null}
+                {l.price_cents > 0 ? <i>{l.months === 1 ? "كل شهر" : `كل ${ar(l.months)} شهور`}</i> : <i className="is-missing">السعر لسه متحدد</i>}
+              </div>
+              {isMine ? (
+                <div className="planx-default">مستواك الحالي{myActive?.days_left !== null && myActive?.days_left !== undefined ? ` · فاضل ${ar(myActive.days_left)} يوم` : ""}</div>
+              ) : !l.is_active ? (
+                <div className="planx-default is-wait">مش متاح دلوقتي</div>
+              ) : (
+                <form action={requestServiceAction}>
+                  <input type="hidden" name="levelKey" value={l.key} />
+                  <SubmitButton className="btn btn-primary btn-block">{mine ? "اطلب الترقية" : "اطلب المستوى"}</SubmitButton>
+                </form>
+              )}
+              <div className="planx-list-title">اللي فيه</div>
+              <ul className="planx-feats">
+                {l.features.map((f) => <li key={f}>{f}</li>)}
+              </ul>
+            </section>
+          );
+        })}
       </div>
     </div>
   );

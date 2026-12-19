@@ -1,0 +1,12 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+const page = await ctx.newPage();
+await page.goto("http://localhost:3999/login", { waitUntil: "networkidle" });
+await Promise.all([page.waitForURL(/\/app/, { timeout: 20000 }).catch(() => {}), page.locator("button").nth(3).click()]);
+await page.waitForLoadState("networkidle");
+await page.goto("http://localhost:3999/app/teacher/messages", { waitUntil: "networkidle" });
+await page.waitForTimeout(700);
+await page.screenshot({ path: "/downloads/ui-after/svc-gate.png", fullPage: true });
+console.log("gate h=" + await page.evaluate(() => document.body.scrollHeight));
+await browser.close();

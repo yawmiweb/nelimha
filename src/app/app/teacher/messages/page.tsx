@@ -1,19 +1,53 @@
-import { Alert, PageHead } from "@/components/ui";
+import { Alert, PageHead, Price } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { DateField } from "@/components/DateField";
 import { requireRoles } from "@/lib/access";
-import { ar, countN } from "@/lib/format";
+import { ar, countN, fmtDate } from "@/lib/format";
 import { creditsSummary } from "@/lib/credits";
-import { AUDIENCES, MESSAGE_TEMPLATES, audienceFor, audienceLabel, listScheduled, renderFor, teacherCourses, teacherSupport } from "@/lib/wa-outreach";
+import { AUDIENCES, MESSAGE_TEMPLATES, audienceFor, audienceLabel, createGroup, deleteGroup, gradesFor, listScheduled, renderFor, sendStats, teacherAssessments, teacherCourses, teacherGroups, teacherSupport } from "@/lib/wa-outreach";
+import { activeService, canUse, levelDef, levelForFeature, levelName, levelsForSale, teacherService } from "@/lib/wa-service";
 import { sendMode, outgoingUrl } from "@/lib/send-channel";
-import { cancelScheduleAction, clearWhatsAppNumberAction, markMessageSentAction, saveWhatsAppNumberAction, scheduleMessagesAction, testWhatsAppNumberAction } from "./actions";
+import { cancelScheduleAction, clearWhatsAppNumberAction, createGroupAction, deleteGroupAction, markMessageSentAction, saveWhatsAppNumberAction, scheduleMessagesAction, testWhatsAppNumberAction } from "./actions";
 import { WhatsAppStudio } from "@/components/WhatsAppStudio";
 import { buildQueue, queueCounts } from "@/lib/wa-sender";
 import { connectionCredentials, connectionTokenTail, getConnection, killSwitchOn, listAutomations, listLog, listTemplates } from "@/lib/whatsapp-store";
 import { all } from "@/lib/db";
 
+/** شاشة الخدمة لما المدرس مش مشترك: المستويات وأسعارها وطلب التفعيل. */
+function ServiceGate({ levels, current }: { levels: ReturnType<typeof levelsForSale>; current: ReturnType<typeof teacherService> }) {
+  const state = current?.status;
+  return (
+    <div className="svc-gate">
+      <div className="card card-pad stack gap-8">
+        <span className="strong">{state === "paused" ? "خدمة الرسايل موقوفة على حسابك" : state === "expired" ? "اشتراك خدمة الرسايل انتهى" : "خدمة رسايل واتساب مش مفعّلة على حسابك"}</span>
+        <p className="small muted" style={{ margin: 0 }}>
+          {state === "expired" || state === "paused"
+            ? "جدّد الاشتراك من صفحة المساحة والرسائل، وهيشتغل تاني أول ما الإدارة تعتمده."
+            : "اختار المستوى اللي يناسبك من تحت واطلبه، والإدارة بتفعّله. رسوم الرسايل نفسها بتتحسب على حسابك انت عند ميتا، مش على نلمها."}
+        </p>
+      </div>
+      <div className="planx-grid">
+        {levels.map((l) => (
+          <section className="planx" key={l.key}>
+            <div className="planx-badge-slot" />
+            <h3 className="planx-name">{l.name_ar}</h3>
+            <p className="planx-desc">{l.tagline}</p>
+            <div className="planx-price">
+              {l.price_cents > 0 ? <Price cents={l.price_cents} className="planx-amount" /> : null}
+              {l.price_cents > 0 ? <i>{l.months === 1 ? "كل شهر" : `كل ${ar(l.months)} شهور`}</i> : <i className="is-missing">السعر لسه متحدد</i>}
+            </div>
+            <a className="btn btn-primary btn-block" href="/app/teacher/storage">اختار المستوى</a>
+            <div className="planx-list-title">اللي فيه</div>
+            <ul className="planx-feats">{l.features.map((f) => <li key={f}>{f}</li>)}</ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default async function TeacherMessagesPage({ searchParams }: {
-  searchParams: Promise<{ tested?: string; saved?: string; scheduled?: string; tab?: string; audience?: string; courseId?: string; template?: string; body?: string; sent?: string; error?: string }>;
+  searchParams: Promise<{ tested?: string; saved?: string; scheduled?: string; tab?: string; audience?: string; courseId?: string; template?: string; body?: string; sent?: string; error?: string; assessment?: string; groupName?: string }>;
 }) {
   const sp = await searchParams;
   const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
@@ -30,6 +64,18 @@ export default async function TeacherMessagesPage({ searchParams }: {
   const mode = sendMode(creds);
   const tokenTail = connectionTokenTail(user.id);
   const tab = ["send", "templates", "log", "number"].includes(sp.tab ?? "") ? String(sp.tab) : "send";
+  // مستوى الخدمة: كل ميزة بتتفتح بمستوى، والقفل بيقول المستوى اللي بيفتحها.
+  const svc = teacherService(user.id);
+  const live = activeService(user.id);
+  const on = (f: Parameters<typeof canUse>[1]) => Boolean(live) && canUse(user.id, f);
+  const groups = on("groups") ? teacherGroups(user.id) : [];
+  const assessments = on("results") ? teacherAssessments(user.id) : [];
+  const assessmentId = sp.assessment ?? "";
+  const gradeMap = assessmentId && on("results") ? gradesFor(user.id, assessmentId) : null;
+  const stats = on("stats") ? sendStats(user.id) : null;
+  const AUD_FEATURE = { low_scores: "performance", inactive: "followup", missing_homework: "followup" } as const;
+  const audienceOptions = AUDIENCES.filter((a) => !a.level || on(AUD_FEATURE[a.key as keyof typeof AUD_FEATURE] ?? "manual"));
+  const lockedAudiences = AUDIENCES.filter((a) => a.level && !audienceOptions.includes(a));
   const studioStudents = all<any>(
     `SELECT DISTINCT u.id, u.full_name, u.phone FROM enrollments e
        JOIN courses c ON c.id = e.course_id JOIN users u ON u.id = e.student_user_id
@@ -52,20 +98,43 @@ export default async function TeacherMessagesPage({ searchParams }: {
     </div>
   );
 
+  const alerts = (<>
+    {sp.saved ? <Alert tone="success">رقمك محفوظ، والإرسال بقى من رقمك انت.</Alert> : null}
+    {sp.tested ? <Alert tone="success">الاتصال بميتا شغال — البيانات صح.</Alert> : null}
+    {sp.scheduled ? <Alert tone="success">الرسايل اتحفظت في المجدول، وبتظهر جاهزة أول ما ميعادها يجي.</Alert> : null}
+    {sp.sent ? <Alert tone="success">الرسالة اتسجلت إنها خرجت.</Alert> : null}
+    {sp.groupName ? <Alert tone="success">المجموعة «{sp.groupName}» اتحفظت، وبقت في قايمة المستلمين.</Alert> : null}
+    {sp.error ? <Alert tone="warn">{sp.error}</Alert> : null}
+  </>);
+
+  // مفيش خدمة شغالة: الصفحة بتعرض المستويات وطلب التفعيل بدل صندوق إرسال ميت.
+  if (!live) {
+    return (
+      <div className="page stack gap-16">
+        <PageHead title="الرسايل" sub="خدمة رسايل واتساب لطلابك — اشتراك على الخدمة، ورسوم الرسايل على حسابك انت عند ميتا." />
+        {alerts}
+        <ServiceGate levels={levelsForSale()} current={svc} />
+      </div>
+    );
+  }
+
   return (
     <div className="page stack gap-16">
       <PageHead title="الرسايل" sub="تختار مين يوصله، تكتب الرسالة مرة، وتبعتها لكل طالب أو ولي أمر على واتساب." />
+      <div className="svc-bar">
+        <span className="svc-bar-main">
+          <span className="svc-bar-name">مستوى {live.level_name}</span>
+          {live.ends_at ? <span className="svc-bar-meta">شغال لحد {fmtDate(live.ends_at)}</span> : <span className="svc-bar-meta">من غير تاريخ انتهاء</span>}
+        </span>
+        <a className="btn btn-outline btn-sm" href="/app/teacher/storage">{live.level === "pro" ? "إدارة الاشتراك" : "رقّي المستوى"}</a>
+      </div>
       <div className="wa-tabs">
         <a href="/app/teacher/messages?tab=send" className={tab === "send" ? "is-on" : ""}>إرسال</a>
         <a href="/app/teacher/messages?tab=templates" className={tab === "templates" ? "is-on" : ""}>القوالب</a>
         <a href="/app/teacher/messages?tab=log" className={tab === "log" ? "is-on" : ""}>السجل</a>
         <a href="/app/teacher/messages?tab=number" className={tab === "number" ? "is-on" : ""}>إعدادات الرقم</a>
       </div>
-      {sp.saved ? <Alert tone="success">رقمك محفوظ، والإرسال بقى من رقمك انت.</Alert> : null}
-      {sp.tested ? <Alert tone="success">الاتصال بميتا شغال — البيانات صح.</Alert> : null}
-      {sp.scheduled ? <Alert tone="success">الرسايل اتحفظت في المجدول، وبتظهر جاهزة أول ما ميعادها يجي.</Alert> : null}
-      {sp.sent ? <Alert tone="success">الرسالة اتسجلت إنها خرجت، ونقص واحد من الرصيد.</Alert> : null}
-      {sp.error ? <Alert tone="warn">{sp.error}</Alert> : null}
+      {alerts}
 
       {tab === "send" ? (<>
 
@@ -75,7 +144,8 @@ export default async function TeacherMessagesPage({ searchParams }: {
             <span className="label">مين يوصله؟</span>
             <select className="input" name="audience" defaultValue={audience}>
               <option value="">اختار القايمة</option>
-              {AUDIENCES.map((a) => <option key={a.key} value={a.key}>{a.label}</option>)}
+              {audienceOptions.map((a) => <option key={a.key} value={a.key}>{a.label}</option>)}
+              {groups.length ? <optgroup label="مجموعاتي">{groups.map((g) => <option key={g.id} value={`group:${g.id}`}>{g.name} · {ar(g.members)} طالب</option>)}</optgroup> : null}
             </select>
             <span className="hint">{AUDIENCES.find((a) => a.key === audience)?.hint ?? "كل قايمة بتستثني اللي رفضوا استقبال رسايل واتساب."}</span>
           </label>
@@ -86,6 +156,16 @@ export default async function TeacherMessagesPage({ searchParams }: {
               {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
             </select>
           </label>
+          {on("results") ? (
+            <label className="field">
+              <span className="label">نتيجة امتحان (اختياري)</span>
+              <select className="input" name="assessment" defaultValue={assessmentId}>
+                <option value="">من غير درجة</option>
+                {assessments.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
+              </select>
+              <span className="hint">لو اخترت امتحان، {"{{grade}}"} و{"{{max}}"} بيتملوا بدرجة كل طالب لوحده.</span>
+            </label>
+          ) : null}
         </div>
         <label className="field">
           <span className="label">الرسالة</span>
@@ -99,22 +179,29 @@ export default async function TeacherMessagesPage({ searchParams }: {
           <span className="label">نص الرسالة</span>
           <textarea className="input" name="body" rows={3} defaultValue={body} placeholder="اكتب رسالتك أو اختار قالب فوق" />
         </label>
-        <div className="msg-when-row">
-          <div className="field">
-            <span className="label">وقت الإرسال</span>
-            <div className="msg-when">
-              <DateField name="sendDate" placeholder="يوم الإرسال" />
-              <select className="input" name="sendHour" defaultValue="">
-                <option value="">الساعة</option>
-                {Array.from({ length: 24 }, (_, h) => <option key={h} value={String(h)}>{ar(h)}:00</option>)}
-              </select>
+        {on("schedule") ? (
+          <div className="msg-when-row">
+            <div className="field">
+              <span className="label">وقت الإرسال</span>
+              <div className="msg-when">
+                <DateField name="sendDate" placeholder="يوم الإرسال" />
+                <select className="input" name="sendHour" defaultValue="">
+                  <option value="">الساعة</option>
+                  {Array.from({ length: 24 }, (_, h) => <option key={h} value={String(h)}>{ar(h)}:00</option>)}
+                </select>
+              </div>
+              <span className="hint">سيبه فاضي للإرسال دلوقتي. لو حددت يوم وساعة، الرسايل بتتحفظ في المجدول وتظهر جاهزة في ميعادها.</span>
             </div>
-            <span className="hint">سيبه فاضي للإرسال دلوقتي. لو حددت يوم وساعة، الرسايل بتتحفظ في المجدول وتظهر جاهزة في ميعادها.</span>
           </div>
-        </div>
+        ) : (
+          <div className="svc-lock">
+            <span><b>جدولة الرسائل</b> متاحة في مستوى {levelForFeature("schedule").name_ar}</span>
+            <a className="btn btn-outline btn-sm" href="/app/teacher/storage">شوف المستويات</a>
+          </div>
+        )}
         <div className="msg-actions">
           <SubmitButton className="btn btn-primary">اعرض المستلمين</SubmitButton>
-          <button className="btn btn-outline" type="submit" formAction={scheduleMessagesAction}>احفظ في المجدول</button>
+          {on("schedule") ? <button className="btn btn-outline" type="submit" formAction={scheduleMessagesAction}>احفظ في المجدول</button> : null}
         </div>
       </form>
 
@@ -124,7 +211,8 @@ export default async function TeacherMessagesPage({ searchParams }: {
           <div className="card-body stack gap-8">
             {recipients.length === 0 ? <p className="small muted">مفيش حد في القايمة دي.</p> : null}
             {recipients.map((r) => {
-              const text = renderFor(body, r.name, r.courseTitle, support);
+              const g = gradeMap?.get(r.userId);
+              const text = renderFor(body, r.name, r.courseTitle, support, g ? { grade: String(g.score), max: String(g.max) } : {});
               return (
                 <div key={`${r.userId}-${r.courseTitle}`} className="soft-panel stack gap-8" style={{ padding: "12px 14px" }}>
                   <div className="row between wrap gap-8">
@@ -176,6 +264,81 @@ export default async function TeacherMessagesPage({ searchParams }: {
           </div>
         </div>
       ) : null}
+      {lockedAudiences.length ? (
+        <div className="svc-lock">
+          <span><b>{lockedAudiences.map((a) => a.label).join(" · ")}</b> {lockedAudiences.length === 1 ? "متاحة" : "متاحين"} في مستوى {levelForFeature("performance").name_ar}</span>
+          <a className="btn btn-outline btn-sm" href="/app/teacher/storage">شوف المستويات</a>
+        </div>
+      ) : null}
+
+      {stats ? (
+        <div className="card">
+          <div className="card-head"><h3>إحصائيات الاستخدام</h3><span className="xs muted">آخر 30 يوم</span></div>
+          <div className="card-body row between wrap gap-16">
+            <span className="stack gap-2"><span className="strong">{ar(stats.last30)}</span><span className="xs muted">رسالة خرجت في آخر 30 يوم</span></span>
+            <span className="stack gap-2"><span className="strong">{ar(stats.total)}</span><span className="xs muted">إجمالي الرسايل من الأول</span></span>
+            <span className="stack gap-2"><span className="strong">{ar(stats.people)}</span><span className="xs muted">طالب وولي أمر وصلك</span></span>
+          </div>
+        </div>
+      ) : null}
+
+      {on("groups") ? (
+        <div className="card">
+          <div className="card-head"><h3>مجموعاتي</h3><span className="xs muted">{groups.length ? countN(groups.length, "group") : "مفيش مجموعات"}</span></div>
+          <div className="card-body stack gap-10">
+            {groups.map((g) => (
+              <div key={g.id} className="soft-panel row between wrap gap-8" style={{ padding: "10px 12px", alignItems: "center" }}>
+                <span className="stack gap-2"><span className="small strong">{g.name}</span><span className="xs muted">{ar(g.members)} طالب</span></span>
+                <form action={deleteGroupAction}>
+                  <input type="hidden" name="groupId" value={g.id} />
+                  <SubmitButton className="btn btn-ghost btn-sm">امسح</SubmitButton>
+                </form>
+              </div>
+            ))}
+            <form action={createGroupAction} className="stack gap-10">
+              <label className="field" style={{ maxWidth: 320 }}>
+                <span className="label">اسم المجموعة الجديدة</span>
+                <input className="input" name="groupName" placeholder="مثال: دفعة السبت" />
+              </label>
+              <div className="field">
+                <span className="label">طلابك</span>
+                <div className="soft-panel" style={{ padding: "10px 12px", maxHeight: 240, overflowY: "auto" }}>
+                  <div className="stack gap-6">
+                    {studioStudents.map((st: any) => (
+                      <label key={st.id} className="row gap-8" style={{ alignItems: "center", fontSize: 13 }}>
+                        <input type="checkbox" name="students" value={st.id} />
+                        <span>{st.full_name}</span>
+                        {st.phone ? null : <span className="xs muted">مفيش رقم</span>}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+                <span className="hint">المجموعة بتتحفظ بأعضائها، وبتظهر في قايمة «مين يوصله؟».</span>
+              </div>
+              <div><SubmitButton className="btn btn-primary">احفظ المجموعة</SubmitButton></div>
+            </form>
+          </div>
+        </div>
+      ) : null}
+
+      {on("team") ? (
+        <div className="card card-pad row between wrap gap-10" style={{ alignItems: "center" }}>
+          <span className="stack gap-2">
+            <span className="strong">مساعدين وتقارير</span>
+            <span className="xs muted">تضيف مساعد وتحدد صلاحياته، وتشوف تقارير مفصلة عن الرسايل والطلاب.</span>
+          </span>
+          <span className="row gap-8 wrap">
+            <a className="btn btn-outline btn-sm" href="/app/teacher/team">المساعدين</a>
+            <a className="btn btn-outline btn-sm" href="/app/teacher/stats">التقارير</a>
+          </span>
+        </div>
+      ) : (
+        <div className="svc-lock">
+          <span><b>إدارة المساعدين والتقارير التفصيلية</b> متاحة في مستوى {levelForFeature("team").name_ar}</span>
+          <a className="btn btn-outline btn-sm" href="/app/teacher/storage">شوف المستويات</a>
+        </div>
+      )}
+
       </>) : tab === "number" ? (
         <div className="card card-pad stack gap-8 msg-number">
           <div className="row between gap-8" style={{ alignItems: "center" }}>
