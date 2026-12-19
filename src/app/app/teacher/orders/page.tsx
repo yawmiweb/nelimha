@@ -58,21 +58,21 @@ export default async function TeacherOrders({ searchParams }: { searchParams: Pr
                 {blockFor.get(o.id)}
               </Alert>
             ) : null}
-            <div className="row gap-8 wrap">
+            <div className="stack gap-8">
               {blockFor.get(o.id) ? (
-                <button type="button" className="btn btn-outline btn-sm" disabled>الحد مكتمل، التفعيل مقفول</button>
+                <button type="button" className="btn btn-outline btn-block" disabled>الحد مكتمل، التفعيل مقفول</button>
               ) : (
-              <form action={reviewOrderAction} className="row gap-6">
+              <form action={reviewOrderAction}>
                 <input type="hidden" name="orderId" value={o.id} />
                 <input type="hidden" name="decision" value="confirm" />
-                <SubmitButton className="btn btn-primary btn-sm" confirm="تأكيد وصول المبلغ وتفعيل الاشتراك؟">تأكيد وتفعيل</SubmitButton>
+                <SubmitButton className="btn btn-primary btn-block" confirm="تأكيد وصول المبلغ وتفعيل الاشتراك؟">تأكيد وتفعيل</SubmitButton>
               </form>
               )}
-              <form action={reviewOrderAction} className="row gap-6">
+              <form action={reviewOrderAction} className="stack gap-8">
                 <input type="hidden" name="orderId" value={o.id} />
                 <input type="hidden" name="decision" value="reject" />
-                <input className="input" name="reason" placeholder="سبب الرفض" style={{ minWidth: 200 }} />
-                <SubmitButton className="btn btn-outline btn-sm">رفض</SubmitButton>
+                <input className="input" name="reason" placeholder="سبب الرفض" />
+                <SubmitButton className="btn btn-outline btn-block">رفض</SubmitButton>
               </form>
             </div>
           </div>
