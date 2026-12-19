@@ -281,6 +281,15 @@ function ensureColumns() {
   try { runSql(`CREATE TABLE IF NOT EXISTS teacher_stories (
       id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, body TEXT NOT NULL, asset_id TEXT,
       audience TEXT NOT NULL DEFAULT 'students', created_by TEXT, created_at TEXT NOT NULL, expires_at TEXT NOT NULL)`); } catch {}
+  // الكتب: المدرس (أو الإدارة) بتضيف كتاب/ملزمة، والطالب بيطلبه أو بيشتريه.
+  try { runSql(`CREATE TABLE IF NOT EXISTS books (
+      id TEXT PRIMARY KEY, owner_user_id TEXT NOT NULL, course_id TEXT, title TEXT NOT NULL,
+      author TEXT, description TEXT, cover_asset_id TEXT, price_cents INTEGER, currency TEXT NOT NULL DEFAULT 'EGP',
+      stock INTEGER, is_active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL)`); } catch {}
+  try { runSql(`CREATE TABLE IF NOT EXISTS book_orders (
+      id TEXT PRIMARY KEY, book_id TEXT NOT NULL, student_user_id TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'request',
+      status TEXT NOT NULL DEFAULT 'requested', note TEXT, price_cents INTEGER, currency TEXT NOT NULL DEFAULT 'EGP',
+      created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE (book_id, student_user_id, kind))`); } catch {}
   // أكواد السنتر: المدرس بيولّد كودات، والطالب بيفعّل بيها اشتراكه في كورس.
   try { runSql(`CREATE TABLE IF NOT EXISTS center_codes (
       id TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, teacher_user_id TEXT NOT NULL,
