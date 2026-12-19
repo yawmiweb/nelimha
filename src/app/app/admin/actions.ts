@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { AppError, requireRoles } from "@/lib/access";
+import { AppError, requireAdminArea } from "@/lib/access";
 import { get, id, nowIso, run, tx } from "@/lib/db";
 import { audit, notify } from "@/lib/system";
 import { hashPassword } from "@/lib/auth";
@@ -9,7 +9,7 @@ import { emailError, passwordError } from "@/lib/validate";
 import { ADMIN_SPECIALTIES, normalizeSpecialties, specialtyLabels } from "@/lib/specialties";
 
 export async function reviewVerificationAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/queue");
+  const user = await requireAdminArea("/app/admin/queue", ["admin"]);
   const requestId = String(formData.get("requestId") ?? "");
   const decision = String(formData.get("decision") ?? "approved");
   const note = String(formData.get("note") ?? "");
@@ -48,7 +48,7 @@ export async function reviewVerificationAction(formData: FormData) {
 }
 
 export async function addRoleAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/users");
+  const user = await requireAdminArea("/app/admin/users", ["admin"]);
   const userId = String(formData.get("userId") ?? "");
   const role = String(formData.get("role") ?? "");
   const target = get<any>(`SELECT id, full_name FROM users WHERE id = ?`, userId);
@@ -66,7 +66,7 @@ export async function addRoleAction(formData: FormData) {
 }
 
 export async function toggleCourseStatusAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/courses");
+  const user = await requireAdminArea("/app/admin/courses", ["admin"]);
   const courseId = String(formData.get("courseId") ?? "");
   const course = get<any>(`SELECT * FROM courses WHERE id = ?`, courseId);
   if (!course) throw new AppError("الكورس غير موجود", 404);
@@ -80,7 +80,7 @@ export async function toggleCourseStatusAction(formData: FormData) {
 }
 
 export async function addSubjectAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/catalog");
+  const user = await requireAdminArea("/app/admin/catalog", ["admin"]);
   const systemId = String(formData.get("systemId") ?? "");
   const name = String(formData.get("name") ?? "").trim();
   if (!name || !systemId) redirect("/app/admin/catalog?error=" + encodeURIComponent("اكتب اسم المادة واختار النظام"));
@@ -92,7 +92,7 @@ export async function addSubjectAction(formData: FormData) {
 }
 
 export async function updateTicketStatusAction(formData: FormData) {
-  const user = await requireRoles(["admin", "support"], "/app/admin/tickets");
+  const user = await requireAdminArea("/app/admin/tickets", ["admin", "support"]);
   const ticketId = String(formData.get("ticketId") ?? "");
   const status = String(formData.get("status") ?? "in_review");
   const ticket = get<any>(`SELECT * FROM support_tickets WHERE id = ?`, ticketId);
@@ -115,7 +115,7 @@ function adminTeamBack(msg?: string, ok?: string) {
 }
 
 export async function createAdminAccountAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/team");
+  const user = await requireAdminArea("/app/admin/team", ["admin"]);
   const kind = String(formData.get("kind") ?? "username") === "email" ? "email" : "username";
   const raw = String(formData.get("identifier") ?? "").trim();
   const name = String(formData.get("fullName") ?? "").trim();
@@ -157,7 +157,7 @@ export async function createAdminAccountAction(formData: FormData) {
 }
 
 export async function updateAdminSpecialtiesAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/team");
+  const user = await requireAdminArea("/app/admin/team", ["admin"]);
   const memberId = String(formData.get("memberId") ?? "");
   const row = get<any>(`SELECT * FROM admin_team_members WHERE id = ?`, memberId);
   if (!row) adminTeamBack("الحساب مش موجود.");
@@ -171,7 +171,7 @@ export async function updateAdminSpecialtiesAction(formData: FormData) {
 }
 
 export async function resetAdminPasswordAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/team");
+  const user = await requireAdminArea("/app/admin/team", ["admin"]);
   const memberId = String(formData.get("memberId") ?? "");
   const password = String(formData.get("password") ?? "");
   const row = get<any>(`SELECT * FROM admin_team_members WHERE id = ?`, memberId);
@@ -186,7 +186,7 @@ export async function resetAdminPasswordAction(formData: FormData) {
 }
 
 export async function setAdminStatusAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/team");
+  const user = await requireAdminArea("/app/admin/team", ["admin"]);
   const memberId = String(formData.get("memberId") ?? "");
   const row = get<any>(`SELECT * FROM admin_team_members WHERE id = ?`, memberId);
   if (!row) adminTeamBack("الحساب مش موجود.");

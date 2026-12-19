@@ -54,7 +54,8 @@ export const ADMIN_SPECIALTIES: SpecialtyDef[] = [
  * الرئيسية بالمطابقة التامة بس، عشان «/app/admin» ما تفتحش كل الإدارة.
  */
 export const SHARED_TEACHER_PATHS = ["/app/teacher/preview"];
-export const SHARED_ADMIN_PATHS = ["/app/admin"];
+// الحساب الإداري الفرعي مابيفتحش لوحة الإدارة الكاملة (فيها فلوس وطلبات) — بيبدأ من تخصصه.
+export const SHARED_ADMIN_PATHS: string[] = [];
 
 /** مفاتيح قديمة كانت بتتخزن في permissions_json — بتتقري زي الجديدة. */
 const LEGACY: Record<string, string> = {

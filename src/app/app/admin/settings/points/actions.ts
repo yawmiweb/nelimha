@@ -1,14 +1,14 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { audit } from "@/lib/system";
 import { savePointsSettings, type PointsDisplay, type PointsPeriod } from "@/lib/points-settings";
 
 const P = "/app/admin/settings/points";
 
 export async function savePointsAction(formData: FormData) {
-  const admin = await requireRoles(["admin"], P);
+  const admin = await requireAdminArea(P, ["admin"]);
   const enabled = formData.get("enabled") ? true : false;
   const display = String(formData.get("display") ?? "masked") as PointsDisplay;
   const period = String(formData.get("period") ?? "month") as PointsPeriod;

@@ -1,5 +1,5 @@
 import { Alert, Empty, PageHead, StatusBadge } from "@/components/ui";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { reviewVerificationAction } from "../actions";
 import { fmtDateTime } from "@/lib/format";
@@ -8,7 +8,7 @@ const REQ_KIND: Record<string, string> = { teacher: "مدرس", student: "طال
 
 export default async function QueuePage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const sp = await searchParams;
-  const admin = await requireRoles(["admin"], "/app/admin/queue");
+  const admin = await requireAdminArea("/app/admin/queue", ["admin"]);
   // جلسة تجريبية: طلبات الحسابات التجريبية بس — مفيش أي متقدم حقيقي.
   const demoFilter = admin.is_demo ? "WHERE u.is_demo = 1" : "";
   const requests = all<any>(

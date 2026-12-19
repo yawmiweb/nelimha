@@ -1,6 +1,6 @@
 import { Alert, PageHead } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { ar, fmtDate } from "@/lib/format";
 import {
   EVENT_LABELS, SERVICE_LEVELS, levelName, levelsForSale, pendingServiceRequests,
@@ -12,7 +12,7 @@ const STATUS_TEXT: Record<string, string> = { active: "شغالة", expired: "م
 
 export default async function AdminWaService({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
-  await requireRoles(["admin"], "/app/admin/wa-service");
+  await requireAdminArea("/app/admin/wa-service", ["admin"]);
   const summary = serviceSummary();
   const requests = pendingServiceRequests();
   const levels = levelsForSale();

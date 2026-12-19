@@ -2,12 +2,12 @@ import Link from "next/link";
 import { AlertTriangle, ClipboardList, MessageSquare, ShieldCheck, Users } from "lucide-react";
 import { PageHead, StatusBadge } from "@/components/ui";
 import { StatTile } from "@/components/StatTile";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { agree, countPhrase, fmtRelative } from "@/lib/format";
 
 export default async function AdminHome() {
-  const user = await requireRoles(["admin", "support"], "/app/admin");
+  const user = await requireAdminArea("/app/admin", ["admin", "support"]);
   const queue = all<any>(
     `SELECT v.*, u.full_name, u.phone FROM verification_requests v JOIN users u ON u.id = v.user_id
      WHERE v.status = 'pending' ORDER BY v.created_at LIMIT 8`

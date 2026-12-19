@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { SESSION_COOKIE, getSessionUser, hasRole, Role, SessionUser } from "./auth";
 import { get } from "./db";
-import { accountOwnerId, adminOwnerId } from "./team";
+import { accountOwnerId, adminAllowedPaths, adminMembershipOf, adminOwnerId, teacherAllowedPaths } from "./team";
+import { pathAllowed } from "./specialties";
 
 export class AppError extends Error {
   status: number;
@@ -50,6 +51,11 @@ export type AreaUser = SessionUser & { actorId: string; is_team: boolean };
 
 export async function requireTeacherArea(next = "/app/teacher", roles: Role[] = ["teacher", "teacher_team", "admin", "academy"]): Promise<AreaUser> {
   const user = await requireRoles(roles, next);
+  // الحساب الإداري الفرعي مالوش أي مسار في منطقة المدرس: تخصصاته كلها في الإدارة.
+  if (adminMembershipOf(user.id)) {
+    const adminPaths = adminAllowedPaths(user) ?? [];
+    if (!pathAllowed(next, adminPaths)) throw new AppError("الصفحة غير موجودة", 404);
+  }
   const ownerId = accountOwnerId(user);
   return { ...user, id: ownerId, actorId: user.id, is_team: ownerId !== user.id };
 }
@@ -57,6 +63,11 @@ export async function requireTeacherArea(next = "/app/teacher", roles: Role[] = 
 /** منطقة الإدارة: الأدمن الفرعي بيتحاسب بنفسه، فالـid بيفضل بتاعه. */
 export async function requireAdminArea(next = "/app/admin", roles: Role[] = ["admin", "support"]): Promise<AreaUser> {
   const user = await requireRoles(roles, next);
+  // الحساب الإداري الفرعي: كل أكشن بيتأكد إن صفحته من تخصصاته — مش إخفاء لينك وبس.
+  if (adminMembershipOf(user.id)) {
+    const allowed = adminAllowedPaths(user) ?? [];
+    if (!pathAllowed(next, allowed)) throw new AppError("الصفحة غير موجودة", 404);
+  }
   return { ...user, id: adminOwnerId(user), actorId: user.id, is_team: adminOwnerId(user) !== user.id };
 }
 
@@ -84,7 +95,8 @@ export interface CoursePerms {
 export function coursePermissions(user: SessionUser | null, course: CourseRow | undefined): CoursePerms {
   const none: CoursePerms = { owner: false, admin: false, academy: false, teamPerms: [], canManage: false, canContent: false, canExams: false, canGrade: false, canStudents: false, canPayments: false };
   if (!user || !course) return none;
-  const admin = hasRole(user, "admin");
+  // الحساب الإداري الفرعي مش أدمن كامل: صلاحياته محصورة في صفحات تخصصه.
+  const admin = hasRole(user, "admin") && !adminMembershipOf(user.id);
   const owner = course.teacher_user_id === user.id;
   const academy = false; // دور الأكاديمية اتشال — العمود باقي في البيانات للرجوع له لاحقًا
   let teamPerms: string[] = [];
@@ -181,7 +193,8 @@ export function canAccessAsset(user: SessionUser | null, asset: AssetRow | undef
   if (!asset) return false;
   if (!user) return asset.access_policy === "public";
   if (asset.access_policy === "public") return true;
-  if (hasRole(user, "admin")) return true;
+  // الأدمن الأساسي بس هو اللي بيعدّي على كل الملفات؛ الحساب الإداري الفرعي بيمشي بقواعد الصلاحية العادية.
+  if (hasRole(user, "admin") && !adminMembershipOf(user.id)) return true;
   if (asset.owner_user_id === user.id) return true;
   // مرفقات محادثات الدعم: أي حد شايف المحادثة يقدر يفتح المرفق.
   if (asset.access_policy === "ticket") {
@@ -210,6 +223,24 @@ export function canAccessAsset(user: SessionUser | null, asset: AssetRow | undef
     if (ans?.course_id) {
       const c = getCourseRow(ans.course_id);
       if (c && coursePermissions(user, c).canManage) return true;
+    }
+  }
+  // صورة ستوري: صاحب الستوري، وفريقه، وطلاب كورساته — الستوري نفسه بيظهر للطلاب.
+  {
+    const story = get<any>(`SELECT teacher_user_id FROM teacher_stories WHERE asset_id = ? LIMIT 1`, asset.id);
+    if (story?.teacher_user_id) {
+      if (story.teacher_user_id === user.id) return true;
+      const inTeam = get<any>(
+        `SELECT 1 AS ok FROM teacher_team_members WHERE teacher_user_id = ? AND user_id = ? AND status = 'active'`,
+        story.teacher_user_id, user.id
+      );
+      if (inTeam) return true;
+      const enrolled = get<any>(
+        `SELECT 1 AS ok FROM enrollments e JOIN courses c ON c.id = e.course_id
+          WHERE c.teacher_user_id = ? AND e.student_user_id = ? AND e.status = 'active' LIMIT 1`,
+        story.teacher_user_id, user.id
+      );
+      if (enrolled) return true;
     }
   }
   if (asset.access_policy === "private") return false;

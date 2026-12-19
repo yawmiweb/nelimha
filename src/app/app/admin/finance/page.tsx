@@ -5,14 +5,14 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { fmtDate } from "@/lib/format";
 import { addExpenseAction } from "./actions";
 import { DateField } from "@/components/DateField";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { platformFinance } from "@/lib/finance";
 
 export const metadata = { title: "أرباح المنصة | نِلِمّها" };
 
 export default async function AdminFinance({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
-  await requireRoles(["admin"], "/app/admin/finance");
+  await requireAdminArea("/app/admin/finance", ["admin"]);
   const f = platformFinance();
 
   return (

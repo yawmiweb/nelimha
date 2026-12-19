@@ -1,5 +1,5 @@
 import { PageHead, Tabs } from "@/components/ui";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { agree, ar, countPhrase } from "@/lib/format";
 import { SupportInbox } from "@/components/SupportInbox";
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminTickets({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   const sp = await searchParams;
   const f = ["open", "closed", "all"].includes(String(sp.f)) ? String(sp.f) : "open";
-  const staff = await requireRoles(["admin", "support"], "/app/admin/tickets");
+  const staff = await requireAdminArea("/app/admin/tickets", ["admin", "support"]);
   const demoWhere = staff.is_demo ? "AND u.is_demo = 1" : "";
   const filterWhere = f === "open" ? "AND t.status NOT IN ('closed','resolved')" : f === "closed" ? "AND t.status IN ('closed','resolved')" : "";
 

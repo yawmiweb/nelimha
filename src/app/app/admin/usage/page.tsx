@@ -1,5 +1,5 @@
 import { PageHead } from "@/components/ui";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { ar } from "@/lib/format";
 import { gbText, poolStats } from "@/lib/storage";
 import { allTeachersUsage } from "@/lib/usage";
@@ -15,7 +15,7 @@ function fmt(row: { used: number; limit: number; remaining: number; unit: "bytes
 export default async function AdminUsage({ searchParams }: { searchParams: Promise<{ sort?: string; q?: string }> }) {
   const sp = await searchParams;
   const sort = (SORTS.includes((sp.sort ?? "name") as any) ? sp.sort : "name") as (typeof SORTS)[number];
-  await requireRoles(["admin"], "/app/admin/usage");
+  await requireAdminArea("/app/admin/usage", ["admin"]);
   const pool = poolStats();
   const q = (sp.q ?? "").trim();
   const subs = listKeywordRows().filter((r) => r.status === "active");

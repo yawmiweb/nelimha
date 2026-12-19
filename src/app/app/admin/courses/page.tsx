@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Alert, PageHead, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { toggleCourseStatusAction } from "../actions";
 import { money } from "@/lib/format";
@@ -9,7 +9,7 @@ import { ar } from "@/lib/format";
 
 export default async function AdminCourses({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const sp = await searchParams;
-  await requireRoles(["admin"], "/app/admin/courses");
+  await requireAdminArea("/app/admin/courses", ["admin"]);
   const courses = all<any>(
     `SELECT c.*, u.full_name AS teacher_name, (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id AND e.status='active') AS students
      FROM courses c JOIN users u ON u.id = c.teacher_user_id ORDER BY c.created_at DESC`

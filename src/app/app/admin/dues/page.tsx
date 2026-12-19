@@ -1,5 +1,5 @@
 import { Alert, PageHead } from "@/components/ui";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { ar, countN, fmtDate, poundsText } from "@/lib/format";
 import { BLOCK_AFTER_WARN_DAYS, WARN_AFTER_DAYS, duesOverview, paidChargesTotal } from "@/lib/dues";
 import { duesAction } from "./actions";
@@ -18,7 +18,7 @@ const FILTERS = [
 
 export default async function AdminDues({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string; filter?: string }> }) {
   const sp = await searchParams;
-  await requireRoles(["admin"], "/app/admin/dues");
+  await requireAdminArea("/app/admin/dues", ["admin"]);
   const filter = (FILTERS.some((f) => f.k === sp.filter) ? sp.filter : "all") as string;
   const all = duesOverview();
   const rows = all.filter((r) => {

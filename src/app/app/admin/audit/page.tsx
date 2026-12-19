@@ -1,6 +1,6 @@
 import { PageHead } from "@/components/ui";
 import { actionLabel } from "@/lib/audit-labels";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { countN, fmtDateTime } from "@/lib/format";
 
@@ -48,7 +48,7 @@ function readableMeta(json: string | null | undefined) {
 }
 
 export default async function AuditPage() {
-  const staff = await requireRoles(["admin", "support"], "/app/admin/audit");
+  const staff = await requireAdminArea("/app/admin/audit", ["admin", "support"]);
   const rows = all<any>(
     `SELECT a.*, u.full_name FROM audit_logs a LEFT JOIN users u ON u.id = a.actor_user_id
      ${staff.is_demo ? "WHERE u.is_demo = 1" : ""} ORDER BY a.created_at DESC LIMIT 200`

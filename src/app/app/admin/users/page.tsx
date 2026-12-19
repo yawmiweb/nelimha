@@ -1,6 +1,6 @@
 import { Alert, PageHead, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { addRoleAction } from "../actions";
 import { StyledSelect } from "@/components/StyledSelect";
@@ -14,7 +14,7 @@ const ROLE_AR: Record<string, string> = { student: "طالب", parent: "ولي �
 
 export default async function AdminUsers({ searchParams }: { searchParams: Promise<{ saved?: string; q?: string }> }) {
   const sp = await searchParams;
-  const admin = await requireRoles(["admin"], "/app/admin/users");
+  const admin = await requireAdminArea("/app/admin/users", ["admin"]);
   const q = sp.q?.trim();
   // جلسة تجريبية: حسابات العرض بس — مفيش أي متقدم حقيقي في القايمة.
   const where: string[] = [];

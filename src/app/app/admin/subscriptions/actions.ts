@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { get, id, nowIso, run } from "@/lib/db";
 import { approveStorage, setPaymentMode, setSettingNumber, setSettingText } from "@/lib/storage";
 import { trySaveUpload } from "@/lib/media";
@@ -11,7 +11,7 @@ import { audit, notify } from "@/lib/system";
 
 /** حفظ خطة (جديدة أو تعديل) — كل الأسعار والمدد والمساحات من هنا، مفيش رقم في الكود. */
 export async function saveStoragePlanAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const planId = String(formData.get("planId") ?? "");
   const name = String(formData.get("name") ?? "").trim();
   const cost = Math.round(Number(formData.get("cost") ?? 0)) * 100;
@@ -60,7 +60,7 @@ export async function saveStoragePlanAction(formData: FormData) {
 }
 
 export async function decideStorageAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const requestId = String(formData.get("requestId") ?? "");
   const decision = String(formData.get("decision") ?? "approve");
   const note = String(formData.get("note") ?? "").trim();
@@ -81,7 +81,7 @@ export async function decideStorageAction(formData: FormData) {
 
 /** رصيد مساحة المنصة (اللي اشتريناها مقدمًا) — من لوحة الإدارة. */
 export async function savePoolAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const gb = Number(formData.get("poolGb") ?? 0);
   setSettingNumber("storage_pool_gb", gb);
   audit(user.id, "storage_pool.update", "setting", "storage_pool_gb", { gb });
@@ -91,7 +91,7 @@ export async function savePoolAction(formData: FormData) {
 }
 
 export async function deleteStoragePlanAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const planId = String(formData.get("planId") ?? "");
   const used = get<any>(`SELECT COUNT(*) AS n FROM teacher_storage WHERE plan_id = ?`, planId);
   if (Number(used?.n ?? 0) > 0) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("الخطة مستخدمة في اشتراك — أوقفها بدل ما تمسحها"));
@@ -103,7 +103,7 @@ export async function deleteStoragePlanAction(formData: FormData) {
 
 /** روابط المزودين — بتظهر للأدمن بس جنب الميزات. */
 export async function saveProviderLinksAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   for (const key of ["provider_url_whatsapp", "provider_url_sms", "provider_url_hosting"]) {
     const v = String(formData.get(key) ?? "").trim();
     setSettingText(key, v);
@@ -115,7 +115,7 @@ export async function saveProviderLinksAction(formData: FormData) {
 
 /** نمط الدفع: صفحات وأماكن بس — مفيش منطق تحصيل في الكود لسه. */
 export async function savePaymentModeAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const mode = setPaymentMode(String(formData.get("mode") ?? "teacher"));
   audit(user.id, "payment_mode.save", "app_settings", mode, { mode });
   revalidatePath("/app/admin/subscriptions");
@@ -124,7 +124,7 @@ export async function savePaymentModeAction(formData: FormData) {
 
 /** غلاف الخطة: صورة مربعة للأدمن، أو شيلها وترجع الأيقونة واللون. */
 export async function savePlanCoverAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const planId = String(formData.get("planId") ?? "");
   if (!planId) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("الخطة مش محددة"));
   if (String(formData.get("remove") ?? "") === "1") {
@@ -146,7 +146,7 @@ export async function savePlanCoverAction(formData: FormData) {
 
 /** قراءة سعر المزود دلوقتي — يدوي، ومابيغيّرش أي سعر. */
 export async function checkProviderNowAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const key = String(formData.get("provider") ?? "");
   if (!["whatsapp", "sms", "hosting"].includes(key)) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("مزود غير معروف"));
   const { checkProvider } = await import("@/lib/provider-price");
@@ -158,7 +158,7 @@ export async function checkProviderNowAction(formData: FormData) {
 
 /** تطبيق سعر الأساس على خطة — بقرار الأدمن بس، مفيش تغيير تلقائي. */
 export async function applyBasePriceAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const planId = String(formData.get("planId") ?? "");
   const cents = Math.round(Number(formData.get("base") ?? 0)) * 100;
   const { applyBasePrice } = await import("@/lib/provider-price");
@@ -172,7 +172,7 @@ export async function applyBasePriceAction(formData: FormData) {
 
 /** سعر بديل يدوي لمزود — بيتسجل مين دخّله وامتى، ومابيغيّرش سعر أي خطة. */
 export async function setProviderFallbackAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const key = String(formData.get("provider") ?? "");
   const cents = Math.round(Number(formData.get("fallback") ?? 0)) * 100;
   if (!["whatsapp", "sms", "hosting"].includes(key) || cents <= 0) {
@@ -187,7 +187,7 @@ export async function setProviderFallbackAction(formData: FormData) {
 
 /** زيادة رصيد رسايل مدرس يدويًا — الرصيد بيتقرأ ويتصرف من message_credits. */
 export async function grantMessageCreditsAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/subscriptions");
+  const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const teacherUserId = String(formData.get("teacherUserId") ?? "");
   const units = Math.round(Number(formData.get("units") ?? 0));
   const days = Math.round(Number(formData.get("days") ?? 0)) || 90;

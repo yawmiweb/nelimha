@@ -1,6 +1,6 @@
 import { PageHead } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { all, id, nowIso, run } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -10,7 +10,7 @@ import { whenLabel } from "@/lib/when";
 /** أحداث التقويم العام: يوم + عنوان، وبتظهر لكل المستخدمين في التقويم. */
 async function addEventAction(formData: FormData) {
   "use server";
-  const user = await requireRoles(["admin"], "/app/admin/events");
+  const user = await requireAdminArea("/app/admin/events", ["admin"]);
   const day = String(formData.get("day") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
   const note = String(formData.get("note") ?? "").trim();
@@ -26,7 +26,7 @@ async function addEventAction(formData: FormData) {
 
 async function removeEventAction(formData: FormData) {
   "use server";
-  await requireRoles(["admin"], "/app/admin/events");
+  await requireAdminArea("/app/admin/events", ["admin"]);
   const eventId = String(formData.get("eventId") ?? "");
   const row = all<any>(`SELECT id FROM platform_events WHERE id = ?`, eventId);
   if (row.length !== 1) redirect("/app/admin/events?error=" + encodeURIComponent("الحدث مش موجود"));
@@ -38,7 +38,7 @@ async function removeEventAction(formData: FormData) {
 
 export default async function AdminEvents({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
-  await requireRoles(["admin"], "/app/admin/events");
+  await requireAdminArea("/app/admin/events", ["admin"]);
   let events: any[] = [];
   try {
     events = all<any>(`SELECT * FROM platform_events ORDER BY day DESC LIMIT 100`);

@@ -1,6 +1,6 @@
 import { Alert, PageHead } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { branches, grades, subjects, systems } from "@/lib/catalog";
 import { addSubjectAction } from "../actions";
@@ -9,7 +9,7 @@ import { ar, plainGrade } from "@/lib/format";
 
 export default async function CatalogPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
-  await requireRoles(["admin"], "/app/admin/catalog");
+  await requireAdminArea("/app/admin/catalog", ["admin"]);
   const sys = systems();
   const grd = grades();
   const brn = branches();

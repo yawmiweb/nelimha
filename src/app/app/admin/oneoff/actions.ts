@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { all, get, id, nowIso, run } from "@/lib/db";
 import { audit } from "@/lib/system";
 import { fixCatalog } from "@/lib/catalog-fix";
@@ -13,7 +13,7 @@ const P = "/app/admin/oneoff";
  * مفيش أي كتابة وقت فتح الصفحة، ولا في مسار الإقلاع، ولا مع أول طلب.
  */
 export async function resetUnlockGatesAction() {
-  const user = await requireRoles(["admin"], P);
+  const user = await requireAdminArea(P, ["admin"]);
 
   const total = Number(get<any>(`SELECT COUNT(*) c FROM lecture_nodes`)?.c ?? 0);
   const rows = all<any>(`SELECT id, lecture_id, title, type, unlocks_next FROM lecture_nodes WHERE unlocks_next = 1 ORDER BY lecture_id, position`);
@@ -39,7 +39,7 @@ export async function resetUnlockGatesAction() {
  * المادة التجريبية. آمن لو اتكرر، وبيحفظ نسخة قبل أي حذف.
  */
 export async function fixCatalogAction() {
-  const user = await requireRoles(["admin"], P);
+  const user = await requireAdminArea(P, ["admin"]);
   let report;
   try {
     report = fixCatalog();
@@ -66,7 +66,7 @@ export async function fixCatalogAction() {
  * بتتعمل بضغطة من المالك، وبتتشال مع قايمة التنضيف.
  */
 export async function seedDemoConversationAction() {
-  const user = await requireRoles(["admin"], P);
+  const user = await requireAdminArea(P, ["admin"]);
   const student = get<any>(`SELECT id FROM users WHERE phone = '01000000001' LIMIT 1`);
   if (!student) redirect(`${P}?demo=nouser`);
   const agent = get<any>(`SELECT user_id FROM user_roles WHERE role = 'support' LIMIT 1`)
@@ -102,7 +102,7 @@ export async function seedDemoConversationAction() {
  * والحذف بالمُعرّف بالظبط. لو لقى أكتر من صف بنفس الاسم بيقف ويسيب القرار للمالك.
  */
 export async function removeTestSubjectAction() {
-  const user = await requireRoles(["admin"], P);
+  const user = await requireAdminArea(P, ["admin"]);
   const names = ["اختبار البقاء 10", "اختبار البقاء 10"];
   const rows = all<any>(`SELECT * FROM subjects WHERE name_ar IN (?,?)`, ...names);
   if (rows.length === 0) redirect(`${P}?test=gone`);
@@ -128,7 +128,7 @@ export async function removeTestSubjectAction() {
  * لو لقى محادثة لصاحبها حساب حقيقي بيقف وما بيمسحش حاجة.
  */
 export async function deleteDemoConversationsAction() {
-  const user = await requireRoles(["admin"], P);
+  const user = await requireAdminArea(P, ["admin"]);
   const rows = all<any>(
     `SELECT t.*, u.is_demo AS requester_is_demo FROM support_tickets t JOIN users u ON u.id = t.requester_user_id
       WHERE t.id IN ('tkt_b96c6771d1d94ba3aeeddc', 'tkt_804102008f1f46e08ec412') OR t.subject LIKE 'محادثة تجريبية%'`
@@ -183,7 +183,7 @@ async function stageFixPreview() {
 }
 
 export async function fixStagesAction() {
-  const user = await requireRoles(["admin"], P);
+  const user = await requireAdminArea(P, ["admin"]);
   const { systems, grades, profiles } = await stageFixPreview();
   const changes: any[] = [];
 
@@ -222,7 +222,7 @@ export async function fixStagesAction() {
 
 /** تصحيح خريطة الصفوف: أسماء الصفوف الثالثة ترجع لأصلها، والطالب التجريبي والكورس التجريبي على الصف الثالث. */
 export async function fixGradeMapAction() {
-  const user = await requireRoles(["admin"], P);
+  const user = await requireAdminArea(P, ["admin"]);
 
   const systems = all<any>(`SELECT id, name_ar FROM education_systems`);
   const grades = all<any>(`SELECT id, system_id, name_ar, sort FROM grade_levels`);
@@ -286,7 +286,7 @@ export async function fixGradeMapAction() {
 
 /** إضافة أعمدة ملف الطالب: النوع، الديانة، اللغة التانية. إضافة بس — مفيش تعديل بيانات. */
 export async function addStudentProfileColumnsAction() {
-  const user = await requireRoles(["admin"], P);
+  const user = await requireAdminArea(P, ["admin"]);
   const cols: [string, string][] = [
     ["gender", "TEXT"],
     ["religion", "TEXT"],
@@ -310,7 +310,7 @@ export async function addStudentProfileColumnsAction() {
  * إضافة بس — أعمدة جديدة + جدولين جديدين. مفيش تعديل ولا حذف لأي حقل موجود.
  */
 export async function addTeacherProfileExtrasAction() {
-  const user = await requireRoles(["admin"], P);
+  const user = await requireAdminArea(P, ["admin"]);
 
   const cols: [string, string][] = [
     ["qualification", "TEXT"],

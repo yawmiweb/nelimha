@@ -1,5 +1,5 @@
 import { PageHead, Empty, Alert } from "@/components/ui";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { fmtDateTime } from "@/lib/format";
 import { SetPasswordForm } from "@/components/SetPasswordForm";
@@ -7,7 +7,7 @@ import { SetPasswordForm } from "@/components/SetPasswordForm";
 export const dynamic = "force-dynamic";
 
 export default async function PasswordResetsPage() {
-  await requireRoles(["admin"], "/app/admin/password-resets");
+  await requireAdminArea("/app/admin/password-resets", ["admin"]);
   const open = all<any>(
     `SELECT r.*, u.full_name, u.phone, u.email FROM password_reset_requests r
      JOIN users u ON u.id = r.user_id

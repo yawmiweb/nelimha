@@ -1,6 +1,6 @@
 import { PageHead, SectionCard, Alert } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { getPointsSettings, periodStart } from "@/lib/points-settings";
 import { fmtDate } from "@/lib/format";
 import { savePointsAction } from "./actions";
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 const P = "/app/admin/settings/points";
 
 export default async function PointsSettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
-  await requireRoles(["admin"], P);
+  await requireAdminArea(P, ["admin"]);
   const sp = await searchParams;
   const s = getPointsSettings();
 

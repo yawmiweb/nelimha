@@ -1,6 +1,6 @@
 import { Alert, PageHead, StatusBadge, pl } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { ADMIN_SPECIALTIES, normalizeSpecialties } from "@/lib/specialties";
 import { createAdminAccountAction, resetAdminPasswordAction, setAdminStatusAction, updateAdminSpecialtiesAction } from "../actions";
@@ -14,7 +14,7 @@ export default async function AdminTeamPage({ searchParams }: {
   searchParams: Promise<{ saved?: string; error?: string; created?: string }>;
 }) {
   const sp = await searchParams;
-  const admin = await requireRoles(["admin"], "/app/admin/team");
+  const admin = await requireAdminArea("/app/admin/team", ["admin"]);
   const members = all<any>(
     `SELECT m.*, u.full_name, u.email, u.username, u.status AS user_status
        FROM admin_team_members m JOIN users u ON u.id = m.user_id

@@ -1,6 +1,6 @@
 import { PageHead, SectionCard, Alert } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { ar, plainGrade } from "@/lib/format";
 import { resetUnlockGatesAction, fixCatalogAction, seedDemoConversationAction, removeTestSubjectAction, deleteDemoConversationsAction, fixStagesAction, fixGradeMapAction, addStudentProfileColumnsAction, addTeacherProfileExtrasAction } from "./actions";
@@ -15,7 +15,7 @@ const LEGACY_KIND: Record<string, string> = { image: "صورة", video: "فيد�
 const COURSE_STATE: Record<string, string> = { published: "منشور", draft: "مسودة", archived: "مؤرشف", pending: "قيد المراجعة" };
 
 export default async function OneOff({ searchParams }: { searchParams: Promise<{ done?: string; changed?: string; total?: string; gates?: string; assess?: string; media?: string; catalog?: string; added?: string; merged?: string; removed?: string; specs?: string; demo?: string; catalogErr?: string; test?: string; n?: string; backup?: string; demo_del?: string; msgs?: string; stages?: string; grades?: string; grade_multi?: string; cols_added?: string; cols_skipped?: string; cols?: string; ng?: string; ns?: string; g3?: string; ys?: string; tpe?: string; tables_added?: string; tables_skipped?: string }> }) {
-  await requireRoles(["admin"], P);
+  await requireAdminArea(P, ["admin"]);
   const sp = await searchParams;
 
   const total = Number(get<any>(`SELECT COUNT(*) c FROM lecture_nodes`)?.c ?? 0);

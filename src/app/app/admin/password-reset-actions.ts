@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { get, nowIso, run, tx } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
 import { generatePassword } from "@/lib/password-reset";
@@ -14,7 +14,7 @@ export type SetPasswordState = { password?: string; error?: string };
  * الجلسات القديمة بتتقفل، وصاحب الحساب بيوصله إشعار يغيّرها بعد الدخول.
  */
 export async function adminSetPasswordAction(_prev: SetPasswordState, formData: FormData): Promise<SetPasswordState> {
-  const admin = await requireRoles(["admin"], "/app/admin/password-resets");
+  const admin = await requireAdminArea("/app/admin/password-resets", ["admin"]);
   const requestId = String(formData.get("requestId") ?? "");
   const req = get<any>(`SELECT * FROM password_reset_requests WHERE id = ?`, requestId);
   if (!req) return { error: "الطلب غير موجود." };

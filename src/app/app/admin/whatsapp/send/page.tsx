@@ -1,11 +1,11 @@
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { ownerCourses, ownerLectures, listPresets } from "@/lib/wa-campaign";
 import { WaCampaign } from "@/components/WaCampaign";
 
 export const metadata = { title: "حملة واتساب | نِلِمّها" };
 
 export default async function Page() {
-  const user = await requireRoles(["admin"], "/app/admin/whatsapp/send");
+  const user = await requireAdminArea("/app/admin/whatsapp/send", ["admin"]);
   const kind = "admin" as const;
   const courses = ownerCourses(user.id, kind);
   const lectures = courses.flatMap((c) =>

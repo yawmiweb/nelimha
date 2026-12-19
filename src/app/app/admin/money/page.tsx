@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Empty, Money, PageHead, SectionCard, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { pendingTopups } from "@/lib/wallet";
 import { agree, ar, countPhrase, fmtDate } from "@/lib/format";
@@ -36,7 +36,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export default async function PendingMoney({ searchParams }: { searchParams: Promise<{ tab?: string; saved?: string }> }) {
-  await requireRoles(["admin"], P);
+  await requireAdminArea(P, ["admin"]);
   const sp = await searchParams;
 
   const topups = pendingTopups({ kind: "admin" });

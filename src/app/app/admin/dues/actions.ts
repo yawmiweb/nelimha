@@ -1,12 +1,12 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { blockTeacher, canBlock, unblockTeacher, warnTeacher } from "@/lib/dues";
 import { audit, notify } from "@/lib/system";
 
 export async function duesAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/dues");
+  const user = await requireAdminArea("/app/admin/dues", ["admin"]);
   const teacherId = String(formData.get("teacherId") ?? "");
   const action = String(formData.get("action") ?? "");
   const days = Number(formData.get("days") ?? 0);

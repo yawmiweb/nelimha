@@ -1,13 +1,13 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { requireRoles } from "@/lib/access";
+import { requireAdminArea } from "@/lib/access";
 import { id, nowIso, run } from "@/lib/db";
 import { audit } from "@/lib/system";
 
 /** تسجيل مصروف فعلي للمنصة (فاتورة استضافة/رسائل…) — بيدخل في حساب الربح. */
 export async function addExpenseAction(formData: FormData) {
-  const user = await requireRoles(["admin"], "/app/admin/finance");
+  const user = await requireAdminArea("/app/admin/finance", ["admin"]);
   const label = String(formData.get("label") ?? "").trim();
   const amount = Math.round(Number(formData.get("amount") ?? 0)) * 100;
   const spentAt = String(formData.get("spentAt") ?? "") || nowIso().slice(0, 10);
