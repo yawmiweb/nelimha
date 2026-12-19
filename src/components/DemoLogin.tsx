@@ -4,6 +4,7 @@ import { SubmitButton } from "./SubmitButton";
 const ACCOUNTS: [string, string, string][] = [
   ["student", "طالــب", "يوسف حمدي"],
   ["teacher", "مدـرس", "أ. محمود الشريف"],
+  ["teacherbio", "مدـرس (أحياء)", "أ. كريم مصطفى"],
   ["parent", "ولي أمـر", "سامي حمدي"],
   ["admin", "إدارة", "مراجعة واعتماد"],
   ["team", "فريق مدرس", "أ. أحمد فؤاد"],

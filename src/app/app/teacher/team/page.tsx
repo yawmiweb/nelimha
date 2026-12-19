@@ -73,7 +73,7 @@ export default async function TeamPage({ searchParams }: {
                   <div className="row between wrap gap-8">
                     <span className="stack gap-2">
                       <span className="small strong">{m.full_name}</span>
-                      <Copyable value={m.username ?? m.email ?? m.phone} label="اسم الدخول" className="small" />
+                      <Copyable value={m.username ?? (String(m.email ?? "").includes("@demo.nelimha.app") ? m.phone : m.email) ?? m.phone} label="اسم الدخول" className="small" />
                     </span>
                     <StatusBadge value={m.status === "active" ? "active" : "stopped"} />
                   </div>

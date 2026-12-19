@@ -4,6 +4,7 @@ import { requireTeacherArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { addPaymentMethodAction, togglePaymentMethodAction } from "../actions";
 import { StyledSelect } from "@/components/StyledSelect";
+import { latinDigits } from "@/lib/format";
 import { Copyable } from "@/components/Copyable";
 
 const KINDS: [string, string][] = [
@@ -27,8 +28,8 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
             {methods.length === 0 ? <p className="small muted">لا طرق دفع. أضف واحدة ليتمكن الطلاب من الاشتراك.</p> : methods.map((m) => (
               <div key={m.id} className="soft-panel row between gap-8 pm-row">
                 <span>
-                  <div className="small strong">{m.label}</div>
-                  <div className="xs muted">{m.instructions}</div>
+                  <div className="small strong">{latinDigits(m.label)}</div>
+                  <div className="xs muted pm-wrap">{latinDigits(m.instructions)}</div>
                   {m.account_value ? <div style={{ marginTop: 4 }}><Copyable value={m.account_value} /></div> : null}
                 </span>
                 <span className="row gap-6">

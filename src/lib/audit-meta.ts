@@ -19,6 +19,9 @@ export const STATUS_NAMES: Record<string, string> = {
   released: "اتصرف", completed: "خلص", open: "مفتوح", closed: "مقفول", paused: "موقوف مؤقتًا",
   refunded: "اترجّع", failed: "فشل", sent: "اتبعت", read: "اتقري", graded: "اتصحح",
   in_progress: "شغال", expired: "انتهى", used: "اتستخدم", available: "متاح", revoked: "اتلغى",
+  // حالات فحص أسعار المزودين: كانت بتطلع خام بالإنجليزي في السجل
+  ok: "تمام", no_url: "مفيش لينك", no_price: "مفيش سعر في الصفحة",
+  country_unknown: "مسار غير معروف", currency_mismatch: "عملة مختلفة", parse_failed: "تعذّر قراءة الصفحة",
 };
 
 // قيم العلامات (flag) في العمليات: بتيجي مفاتيح إنجليزي وبتتعرض بالعربي.

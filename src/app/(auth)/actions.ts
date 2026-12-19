@@ -381,6 +381,7 @@ const DEMO_USERS: Record<string, string> = {
   student: "usr_student", teacher: "usr_teacher", parent: "usr_parent",
   admin: "usr_admin", academy: "usr_academy", team: "usr_team", support: "usr_support",
   adminteam: "usr_7571eccd24924ee098c9ad",
+  teacherbio: "usr_teacher4",
   freelancer: "usr_fl1",
 };
 

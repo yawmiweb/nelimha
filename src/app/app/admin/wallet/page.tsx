@@ -125,7 +125,7 @@ export default async function AdminWallet() {
                     <StyledSelect className="input" name="plan" defaultValue={t.plan}>
                       <option value="free">مجاني</option>
                       <option value="paid">Pro</option>
-                      <option value="academy">Premium</option>
+                      <option value="academy">بريميوم</option>
                     </StyledSelect>
                   </label>
                   <SubmitButton className="btn btn-outline btn-block">احفظ نسبة العمولة والباقة</SubmitButton>
