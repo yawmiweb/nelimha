@@ -43,15 +43,17 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
                 <span className="xs muted">مفيش مستند هوية مرفوع</span>
               )}
             </div>
-            <form action={reviewVerificationAction} className="row gap-8 wrap" style={{ alignItems: "end" }}>
+            <form action={reviewVerificationAction} className="stack gap-8">
               <input type="hidden" name="requestId" value={r.id} />
-              <label className="field" style={{ flex: 1, minWidth: 200 }}>
+              <label className="field">
                 <span className="label">ملاحظة / سبب</span>
                 <input className="input" name="note" placeholder="سبب القرار (يظهر للمستخدم)" />
               </label>
-              <button type="submit" name="decision" value="approved" className="btn btn-primary btn-sm">قبول</button>
-              <button type="submit" name="decision" value="needs_info" className="btn btn-outline btn-sm">طلب استكمال</button>
-              <button type="submit" name="decision" value="rejected" className="btn btn-outline btn-sm">رفض</button>
+              <div className="trio">
+                <button type="submit" name="decision" value="approved" className="btn btn-primary btn-sm">قبول</button>
+                <button type="submit" name="decision" value="needs_info" className="btn btn-outline btn-sm">استكمال</button>
+                <button type="submit" name="decision" value="rejected" className="btn btn-outline btn-sm">رفض</button>
+              </div>
             </form>
           </div>
         ))}

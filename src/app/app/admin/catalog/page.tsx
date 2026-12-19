@@ -49,7 +49,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
                 <StyledSelect className="select" name="systemId" required>{sys.map((s) => <option key={s.id} value={s.id}>{s.name_ar}</option>)}</StyledSelect>
               </label>
               <label className="field"><span className="label">اسم المادة</span><input className="input" name="name" required /></label>
-              <SubmitButton className="btn btn-primary btn-sm">إضافة</SubmitButton>
+              <SubmitButton className="btn btn-primary btn-block">إضافة</SubmitButton>
             </form>
           </section>
           <section className="card">

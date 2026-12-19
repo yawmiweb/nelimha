@@ -3460,8 +3460,8 @@ h1, .hero-title, .big-title { font-family: var(--font-display); }
 .page-title { font-family: var(--font-sans); }
 
 /* v56 — أي زر submit جوه فورم يبقى بعرض محتواه وفي آخر الفورم، مش واخد الكارت كله */
-.form-grid > .btn, .form-grid-1 > .btn, .form-grid-2 > .btn, .form-grid-3 > .btn,
-.form-grid > button[type="submit"], .form-grid-1 > button[type="submit"], .form-grid-2 > button[type="submit"], .form-grid-3 > button[type="submit"] { justify-self: end; width: auto; min-width: 0; }
+.form-grid > .btn:not(.btn-block), .form-grid-1 > .btn:not(.btn-block), .form-grid-2 > .btn:not(.btn-block), .form-grid-3 > .btn:not(.btn-block),
+.form-grid > button[type="submit"]:not(.btn-block), .form-grid-1 > button[type="submit"]:not(.btn-block), .form-grid-2 > button[type="submit"]:not(.btn-block), .form-grid-3 > button[type="submit"]:not(.btn-block) { justify-self: end; width: auto; min-width: 0; }
 
 /* v62 — صفحات الخطط والمساحة والرسائل: كروت بنفس القالب، قيم متوسطة في عمودها */
 .planx-toggle { display: inline-flex; border: 1px solid var(--line-2); background: var(--card); border-radius: 12px; padding: 4px; gap: 4px; }
@@ -4104,3 +4104,7 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
 .review-actions > select.input { width: 100%; max-width: none; }
 
 .avatar-preview svg { color: var(--muted, #8b8398); }
+
+/* قرارات المراجعة: 3 أزرار متساوية في صف واحد */
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.trio > .btn { width: 100%; justify-content: center; padding-inline: 0; }

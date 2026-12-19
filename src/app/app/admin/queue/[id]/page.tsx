@@ -159,9 +159,9 @@ export default async function ApplicantFile({ params }: { params: Promise<{ id: 
               <span className="label">ملاحظة / سبب</span>
               <input className="input" name="note" placeholder="سبب القرار (يظهر للمستخدم)" defaultValue={request.decision_note ?? ""} />
             </label>
-            <div className="row gap-8 wrap">
+            <div className="trio">
               <button type="submit" name="decision" value="approved" className="btn btn-primary btn-sm">قبول</button>
-              <button type="submit" name="decision" value="needs_info" className="btn btn-outline btn-sm">طلب استكمال</button>
+              <button type="submit" name="decision" value="needs_info" className="btn btn-outline btn-sm">استكمال</button>
               <button type="submit" name="decision" value="rejected" className="btn btn-outline btn-sm">رفض</button>
             </div>
           </form>

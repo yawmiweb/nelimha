@@ -111,7 +111,7 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
             </section>
 
             <div className="row" style={{ marginTop: 4 }}>
-              <SubmitButton className="btn btn-primary">إنشاء كورس (مسودة)</SubmitButton>
+              <SubmitButton className="btn btn-primary btn-block">إنشاء كورس (مسودة)</SubmitButton>
             </div>
           </form>
         </div>

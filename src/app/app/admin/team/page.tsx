@@ -73,13 +73,13 @@ export default async function AdminTeamPage({ searchParams }: {
                       <span key={k} className="badge badge-brand">{ADMIN_SPECIALTIES.find((s) => s.key === k)?.label ?? k}</span>
                     ))}
                   </div>
-                  <div className="row gap-6 wrap" style={{ alignItems: "flex-start" }}>
+                  <div className="stack gap-8">
                     <form action={setAdminStatusAction}>
                       <input type="hidden" name="memberId" value={m.id} />
-                      <SubmitButton className={`btn btn-sm ${m.status === "active" ? "btn-danger-soft" : "btn-outline"}`} confirm={m.status === "active" ? "توقف الحساب؟ بيفضل موجود بس مش هيقدر يفتح حاجة." : undefined}>{m.status === "active" ? "إيقاف الحساب" : "رجّعه يشتغل"}</SubmitButton>
+                      <SubmitButton className={`btn btn-block ${m.status === "active" ? "btn-danger-soft" : "btn-outline"}`} confirm={m.status === "active" ? "توقف الحساب؟ بيفضل موجود بس مش هيقدر يفتح حاجة." : undefined}>{m.status === "active" ? "إيقاف الحساب" : "رجّعه يشتغل"}</SubmitButton>
                     </form>
                     <details>
-                    <summary className="btn btn-outline btn-sm" style={{ display: "inline-flex", listStyle: "none" }}>تعديل التخصصات وكلمة السر</summary>
+                    <summary className="btn btn-outline btn-block" style={{ listStyle: "none" }}>تعديل التخصصات وكلمة السر</summary>
                     <form action={updateAdminSpecialtiesAction} className="stack gap-8" style={{ marginTop: 8 }}>
                       <input type="hidden" name="memberId" value={m.id} />
                       <div className="row gap-12 wrap">
@@ -90,15 +90,15 @@ export default async function AdminTeamPage({ searchParams }: {
                           </label>
                         ))}
                       </div>
-                      <SubmitButton className="btn btn-outline btn-sm">احفظ التخصصات</SubmitButton>
+                      <SubmitButton className="btn btn-outline btn-block">احفظ التخصصات</SubmitButton>
                     </form>
-                    <form action={resetAdminPasswordAction} className="row gap-6 wrap" style={{ marginTop: 8, alignItems: "flex-end" }}>
+                    <form action={resetAdminPasswordAction} className="stack gap-8" style={{ marginTop: 8 }}>
                       <input type="hidden" name="memberId" value={m.id} />
                       <label className="field" style={{ margin: 0 }}>
                         <span className="label">كلمة سر جديدة</span>
                         <input className="input" name="password" type="text" minLength={8} required placeholder="8 أحرف على الأقل" />
                       </label>
-                      <SubmitButton className="btn btn-outline btn-sm">غيّرها</SubmitButton>
+                      <SubmitButton className="btn btn-outline btn-block">غيّرها</SubmitButton>
                     </form>
                     </details>
                   </div>
@@ -137,7 +137,7 @@ export default async function AdminTeamPage({ searchParams }: {
                 ))}
               </div>
             </fieldset>
-            <SubmitButton className="btn btn-primary">اعمل الحساب</SubmitButton>
+            <SubmitButton className="btn btn-primary btn-block">اعمل الحساب</SubmitButton>
           </form>
         </section>
       </div>

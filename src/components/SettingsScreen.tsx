@@ -220,7 +220,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
             <label className="pref-row"><span className="small">فاتح</span><input type="radio" name="theme" value="light" defaultChecked={theme !== "dark" && theme !== "system"} /></label>
             <label className="pref-row"><span className="small">غامق</span><input type="radio" name="theme" value="dark" defaultChecked={theme === "dark"} /></label>
             <label className="pref-row"><span className="small">يتبع النظام</span><input type="radio" name="theme" value="system" defaultChecked={theme === "system"} /></label>
-            <div style={{ marginTop: 6 }}><SubmitButton className="btn btn-primary btn-sm">حفظ الوضع</SubmitButton></div>
+            <SubmitButton className="btn btn-primary btn-block">حفظ الوضع</SubmitButton>
           </form>
       </SectionCard>
 
@@ -243,7 +243,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
               <input className="input" name="email" type="email" defaultValue={me?.email ?? ""} placeholder="name@example.com" />
               <span className="hint">بنستخدمه للدخول واستعادة كلمة المرور.</span>
             </label>
-            <div style={{ marginTop: 6 }}><SubmitButton className="btn btn-primary">حفظ التفضيلات</SubmitButton></div>
+            <SubmitButton className="btn btn-primary btn-block">حفظ التفضيلات</SubmitButton>
           </form>
           <p className="xs muted" style={{ marginTop: 10 }}>الإشعارات الحالية داخل التطبيق فقط. Push/SMS/Email تحتاج مزودًا خارجيًا ومفاتيحه.</p>
       </SectionCard>
