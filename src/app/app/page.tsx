@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/access";
 import { hasRole } from "@/lib/auth";
-import { adminHomeFor, teacherHomeFor } from "@/lib/team";
+import { adminHomeFor, teacherAllowedPaths, teacherHomeFor } from "@/lib/team";
 
 /**
  * الصفحة الرئيسية للـ app: كل دور بيروح لبيته.
@@ -17,7 +17,9 @@ export default async function AppIndex() {
   if (user.primary_role === "admin") redirect(adminHomeFor(user));
   if (hasRole(user, "support")) redirect("/app/admin/tickets");
   // عضو فريق المدرس بيروح لأول صفحة في تخصصه، مش للوحة المدرس الكاملة.
-  if (user.primary_role === "teacher_team") redirect(teacherHomeFor(user));
+  // الشرط على العضوية نفسها مش على الدور الأساسي: حساب عنده teacher_team + teacher
+  // كان بيروح للوحة المدرس الكاملة ويقع في 404.
+  if (teacherAllowedPaths(user)) redirect(teacherHomeFor(user));
   if (hasRole(user, "teacher")) redirect("/app/teacher");
   if (hasRole(user, "parent")) redirect("/app/parent");
   redirect("/app/student");

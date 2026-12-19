@@ -1,7 +1,7 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { requireUser } from "@/lib/access";
-import { teacherAllowedPaths } from "@/lib/team";
+import { teacherAllowedPaths, teacherHomeFor } from "@/lib/team";
 import { pathAllowed } from "@/lib/specialties";
 
 /**
@@ -16,7 +16,11 @@ export default async function TeacherLayout({ children }: { children: React.Reac
   const allowed = teacherAllowedPaths(user);
   if (allowed) {
     const pathname = (await headers()).get("x-pathname") ?? "";
-    if (pathname && !pathAllowed(pathname, allowed)) notFound();
+    if (pathname && !pathAllowed(pathname, allowed)) {
+      // لوحة التحكم نفسها مش صفحة عضو فريق: بنوديه لصفحة تخصصه بدل 404.
+      if ((pathname.split("?")[0].replace(/\/+$/, "") || "/") === "/app/teacher") redirect(teacherHomeFor(user));
+      notFound();
+    }
   }
   return <>{children}</>;
 }
