@@ -287,6 +287,8 @@ export async function manualEnrollAction(formData: FormData) {
   const courseId = String(formData.get("courseId") ?? "");
   const amount = Math.round(Number(String(formData.get("amount") ?? "0").replace(/[^\d.]/g, "")) * 100);
   const note = String(formData.get("note") ?? "").trim();
+  // رقم الإيصال اختياري: لو الإدارة مسجلاه، ما ينفعش يتسجل مرتين لنفس الحساب.
+  const receipt = String(formData.get("receipt") ?? "").trim().replace(/\s+/g, " ");
   const fail = (m: string) => redirect(`/app/admin/users?tab=${tab}&edit=${userId}&error=` + encodeURIComponent(m));
 
   const student = get<any>(`SELECT id FROM users WHERE id = ?`, userId);
@@ -294,6 +296,15 @@ export async function manualEnrollAction(formData: FormData) {
   const course = get<any>(`SELECT id, title, teacher_user_id FROM courses WHERE id = ?`, courseId);
   if (!course) fail("اختار الكورس الأول.");
   if (amount && (!Number.isFinite(amount) || amount <= 0)) fail("المبلغ مش صحيح.");
+  if (receipt) {
+    const seen = get<any>(
+      `SELECT t.id, t.amount_cents, t.created_at, u.full_name FROM wallet_txns t JOIN users u ON u.id = t.user_id
+        WHERE t.kind = 'manual_payment' AND t.reference = ? LIMIT 1`, receipt);
+    if (seen) {
+      const money = new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 0 }).format(Number(seen.amount_cents) / 100);
+      fail(`رقم الإيصال «${receipt}» متسجل قبل كده${seen.full_name ? " باسم " + seen.full_name : ""} بمبلغ ${money} ج.م. مش هيتحفظ تاني، راجع الرقم أو سجّله من غير رقم إيصال.`);
+    }
+  }
 
   const now = nowIso();
   const ends = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
@@ -306,10 +317,10 @@ export async function manualEnrollAction(formData: FormData) {
   if (amount) {
     const balance = get<any>(`SELECT balance_cents FROM wallets WHERE user_id = ?`, userId)?.balance_cents ?? 0;
     run(`INSERT INTO wallet_txns (id, user_id, kind, amount_cents, balance_after, method_key, method_label, reference, course_id, order_id, status, actor_user_id, note, created_at)
-         VALUES (?,?, 'manual_payment', ?, ?, NULL, 'دفعة خارجية', NULL, ?, NULL, 'posted', ?, ?, ?)`,
-      id("wtx"), userId, amount, Number(balance), courseId, admin.id, note || "دفعة وصلت للإدارة وفعّلت الكورس يدويًا", now);
+         VALUES (?,?, 'manual_payment', ?, ?, NULL, 'دفعة خارجية', ?, ?, NULL, 'posted', ?, ?, ?)`,
+      id("wtx"), userId, amount, Number(balance), receipt || null, courseId, admin.id, note || "دفعة وصلت للإدارة وفعّلت الكورس يدويًا", now);
   }
-  audit(admin.id, "user.manual_enroll", "user", userId, { courseId, courseTitle: course.title, amountCents: amount || null, note });
+  audit(admin.id, "user.manual_enroll", "user", userId, { courseId, courseTitle: course.title, amountCents: amount || null, note, receipt: receipt || null });
   notify(userId, "approval", "تم تفعيل كورسك", `فعّلت الإدارة اشتراكك في «${course.title}».`, `/app/student/courses/${courseId}`);
   revalidatePath("/app/admin/users");
   redirect(`/app/admin/users?tab=${tab}&edit=${userId}&saved=enroll`);

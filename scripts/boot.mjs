@@ -47,7 +47,9 @@ if (!remote) {
   if (users > 0) {
     console.log(`[boot] turso ready with ${users} users`);
   } else {
-    console.log("[boot] turso is empty — pushing the seeded image database once");
+    console.log("[boot] turso is empty — pushing the schema and the base rows once");
+    if (process.env.SEED_DEMO === "1") console.log("[boot] SEED_DEMO=1: حسابات الديمو هتترفع (تطوير بس)");
+    else console.log("[boot] وضع الإطلاق: حسابات وبيانات الديمو مش هتترفع على القاعدة دي");
     execSync("node scripts/push-seed.mjs", { stdio: "inherit", env: process.env });
     const after = await countUsers().catch(() => 0);
     if (!after) {

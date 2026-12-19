@@ -169,6 +169,8 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
                 </label>
                 <label className="field"><span className="label">المبلغ المدفوع (اختياري)</span>
                   <input className="input" name="amount" inputMode="numeric" placeholder="مثال: 200" dir="ltr" /></label>
+                <label className="field"><span className="label">رقم الإيصال (اختياري)</span>
+                  <input className="input" name="receipt" placeholder="مثال: 45812" dir="ltr" /></label>
                 <label className="field"><span className="label">ملاحظة</span>
                   <input className="input" name="note" placeholder="مثال: تحويل إنستاباي بتاريخ اليوم" /></label>
                 <div className="row gap-10 edit-actions">
