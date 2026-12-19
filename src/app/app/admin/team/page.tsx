@@ -22,7 +22,7 @@ export default async function AdminTeamPage({ searchParams }: {
        FROM admin_team_members m JOIN users u ON u.id = m.user_id
       ORDER BY m.created_at DESC`
   );
-  const created = sp.created ? get<any>(`SELECT id, full_name, username, email FROM users WHERE id = ?`, sp.created) : null;
+  const created = sp.created ? get<any>(`SELECT id, full_name, username, email, phone FROM users WHERE id = ?`, sp.created) : null;
   const savedText = sp.saved === "password" ? "كلمة السر اتغيرت، وجلسات الحساب القديمة اتقفلت."
     : sp.saved === "update" ? "تخصصات الحساب اتحدثت."
     : sp.saved === "stopped" ? "الحساب اتوقف."
@@ -39,8 +39,10 @@ export default async function AdminTeamPage({ searchParams }: {
         <div style={{ marginBottom: 14 }}>
           <Alert tone="success">
             <div className="stack gap-6">
-              <span className="strong">حساب {created.full_name} جاهز.</span>
-              <span className="small">اسم الدخول: <Copyable value={created.username ?? created.email} label="اسم الدخول" className="strong" /> · كلمة السر اللي كتبتها.</span>
+              <span className="strong">تم إنشاء الحساب. دي بيانات الدخول اللي تبعتها للعضو:</span>
+              <span className="small">الاسم: <span className="strong">{created.full_name}</span></span>
+              <span className="small">اسم الدخول: <Copyable value={created.username ?? created.phone ?? created.email} label="اسم الدخول" className="strong" /></span>
+              <span className="small">كلمة السر: اللي كتبتها في الفورم.</span>
             </div>
           </Alert>
         </div>

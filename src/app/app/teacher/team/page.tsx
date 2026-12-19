@@ -25,7 +25,7 @@ export default async function TeamPage({ searchParams }: {
        FROM teacher_team_members tm JOIN users u ON u.id = tm.user_id
       WHERE tm.teacher_user_id = ? ORDER BY tm.created_at DESC`, user.id
   );
-  const created = sp.created ? get<any>(`SELECT id, full_name, username, email FROM users WHERE id = ?`, sp.created) : null;
+  const created = sp.created ? get<any>(`SELECT id, full_name, username, email, phone FROM users WHERE id = ?`, sp.created) : null;
   const savedText = sp.saved === "password" ? "كلمة السر اتغيرت، والجلسات القديمة للعضو اتقفلت."
     : sp.saved === "update" ? "تخصصات العضو اتحدثت."
     : sp.saved === "stopped" ? "العضو اتوقف عن الشغل."
@@ -45,12 +45,13 @@ export default async function TeamPage({ searchParams }: {
         <div style={{ marginBottom: 14 }}>
           <Alert tone="success">
             <div className="stack gap-6">
-              <span className="strong">حساب {created.full_name} جاهز، ابعت له البيانات دي:</span>
+              <span className="strong">تم إنشاء الحساب. دي بيانات الدخول اللي تبعتها للعضو:</span>
+              <span className="small">الاسم: <span className="strong">{created.full_name}</span></span>
               <span className="small">
-                اسم الدخول: <Copyable value={created.username ?? created.email} label="اسم الدخول" className="strong" />
-                {" · "}كلمة السر: اللي كتبتها في الفورم.
+                اسم الدخول: <Copyable value={created.username ?? created.phone ?? created.email} label="اسم الدخول" className="strong" />
               </span>
-              <span className="xs muted">يدخل من صفحة الدخول بالاسم ده بدل رقم الموبايل. أول ما يدخل بيشوف صفحات تخصصه بس.</span>
+              <span className="small">كلمة السر: اللي كتبتها في الفورم.</span>
+              <span className="xs muted">يدخل من صفحة الدخول بالاسم ده. أول ما يدخل بيشوف صفحات تخصصه بس.</span>
             </div>
           </Alert>
         </div>
@@ -159,7 +160,6 @@ export default async function TeamPage({ searchParams }: {
           <p className="xs muted" style={{ marginTop: 10 }}>
             العضو بيشوف صفحات تخصصه بس، والباقي مش موجود في القايمة أصلًا. أي حد بيدخل صفحة برّه تخصصه بياخد «الصفحة مش موجودة».
           </p>
-          {members.length ? <p className="xs muted">عدد الأعضاء الحالي: {ar(members.length)}</p> : null}
         </section>
       </div>
     </div>
