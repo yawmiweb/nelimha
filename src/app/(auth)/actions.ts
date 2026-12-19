@@ -368,9 +368,16 @@ const DEMO_USERS: Record<string, string> = {
   admin: "usr_admin", academy: "usr_academy", team: "usr_team", support: "usr_support",
 };
 
+/** كلمة مرور الحسابات التجريبية: مش بتتعرض في الواجهة، وبتتأكد هنا قبل أي دخول. */
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD || "Nelimha!2026";
+
 export async function demoLoginAction(formData: FormData) {
   // المفتاح مقفول: الإجراء نفسه بيرفض، مش الواجهة بس، فمفيش طريق للدخول التجريبي.
   if (!DEMO_ACCOUNTS_ENABLED) redirect("/login");
+  const typed = String(formData.get("password") ?? "");
+  if (typed !== DEMO_PASSWORD) {
+    redirect("/login?error=" + encodeURIComponent("كلمة المرور مش صح. اكتب كلمة مرور الحساب التجريبي."));
+  }
   const role = String(formData.get("role") ?? "student");
   const userId = DEMO_USERS[role];
   if (!userId) redirect("/login?error=حساب تجريبي غير معروف");

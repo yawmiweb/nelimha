@@ -26,7 +26,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
           <div className="card-body stack gap-12">
             {sys.map((s) => (
               <div key={s.id} className="soft-panel stack gap-4">
-                <div className="row between"><span className="small strong">{s.name_ar}</span><span className="xs muted mono">{s.key}</span></div>
+                <div className="row between"><span className="small strong">{s.name_ar}</span></div>
                 <div className="xs muted">العام الدراسي: {years.filter((y) => y.system_id === s.id).map((y) => ar(y.label)).join("، ")}</div>
                 <div className="xs muted">الصفوف: {grd.filter((g) => g.system_id === s.id).map((g) => g.name_ar).join(" · ")}</div>
                 <div className="stack gap-6">

@@ -115,7 +115,9 @@ img, svg { max-width: 100%; }
 /* ===== Cards & surfaces ===== */
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
 .card-pad { padding: 20px; }
-.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.card-head { display: flex; align-items: center; justify-content: flex-start; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+/* العنوان والعدّاد يفضلوا جنب بعض؛ الأزرار بس هي اللي تروح الطرف التاني */
+.card-head > .btn, .card-head > .card-actions { margin-inline-start: auto; }
 /* v61 — أيقونة الهيدر تلزق في العنوان مش تروح الطرف التاني */
 .card-head > svg { margin-inline-end: auto; }
 /* صف بيانات السؤال في محرّر التقييم: ياخد عرضه كامل ويلفّ بدل ما يتقسم عموديًا */
@@ -3528,3 +3530,10 @@ h1, .page-title, .hero-title, .big-title { font-family: var(--font-display); }
 
 /* مفتاح «متاح للبيع»: الكلام أولًا والبوكس في آخره ناحية اليمين مهما كان اتجاه الحاوية. */
 .sale-toggle { display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+
+/* صف الحساب التجريبي: الاسم + خانة كلمة المرور + دخول — من غير ما تتعرض الكلمة. */
+.auth-demo-form { display: grid; grid-template-columns: minmax(0,1fr) 150px auto; gap: 8px; align-items: center; padding: 8px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.auth-demo-pass { height: 34px; min-height: 34px; font-size: 12.5px; }
+.auth-demo-go-btn { height: 34px; min-height: 34px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--primary-soft); color: var(--accent-ink); font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.auth-demo-go-btn:hover { border-color: #DCD2FF; }
+@media (max-width: 520px) { .auth-demo-form { grid-template-columns: minmax(0,1fr) auto; } .auth-demo-pass { grid-column: 1 / -1; } }

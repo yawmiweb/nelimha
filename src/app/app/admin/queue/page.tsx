@@ -12,7 +12,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
   // جلسة تجريبية: طلبات الحسابات التجريبية بس — مفيش أي متقدم حقيقي.
   const demoFilter = admin.is_demo ? "WHERE u.is_demo = 1" : "";
   const requests = all<any>(
-    `SELECT v.*, u.full_name, u.phone, u.email FROM verification_requests v
+    `SELECT v.*, u.full_name, u.phone FROM verification_requests v
      JOIN users u ON u.id = v.user_id ${demoFilter}
      ORDER BY CASE WHEN v.status = 'pending' THEN 0 ELSE 1 END, v.created_at DESC LIMIT 60`
   );
@@ -30,8 +30,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
               <span className="row gap-6"><StatusBadge value={r.status} /><span className="xs muted">{fmtDateTime(r.created_at)}</span></span>
             </div>
             <div className="row gap-12 wrap small muted">
-              <span className="mono">{r.phone}</span>
-              <span className="mono">{r.email ?? "—"}</span>
+              <span className="mono">{r.phone ?? "—"}</span>
             </div>
             <div className="row gap-8 wrap">
               {r.document_asset_id ? (

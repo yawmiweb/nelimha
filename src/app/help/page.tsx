@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PublicFooter, PublicHeader } from "@/components/PublicChrome";
 import { getSessionUser } from "@/lib/auth";
 import { all } from "@/lib/db";
+import { latinDigits } from "@/lib/format";
 import { BookOpen } from "lucide-react";
 
 export const metadata = { title: "مركز المساعدة | نِلِمّها" };
@@ -32,7 +33,7 @@ export default async function HelpPage() {
             <div className="card-body stack gap-8">
               {mine.map((a) => (
                 <Link key={a.id} href={`/help/${a.slug}`} className="soft-panel row between gap-8 hoverable">
-                  <span className="row gap-8"><BookOpen size={16} /> <span className="small strong">{a.title}</span></span>
+                  <span className="row gap-8"><BookOpen size={16} /> <span className="small strong">{latinDigits(a.title)}</span></span>
                   <span className="xs muted">{a.category}</span>
                 </Link>
               ))}
@@ -57,7 +58,7 @@ export default async function HelpPage() {
                       <div className="xs muted" style={{ marginBottom: 4 }}>{AUDIENCE_LABELS[aud]}</div>
                     )}
                     {items.map((a) => (
-                      <Link key={a.id} href={`/help/${a.slug}`} className="small help-link">· {a.title}</Link>
+                      <Link key={a.id} href={`/help/${a.slug}`} className="small help-link">· {latinDigits(a.title)}</Link>
                     ))}
                   </div>
                 );

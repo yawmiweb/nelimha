@@ -38,7 +38,7 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
             <>
               <span className="row gap-6"><CheckCircle2 size={15} /> {ar(attempt.correct_count)} صحيحة</span>
               <span className="row gap-6"><XCircle size={15} /> {ar(attempt.wrong_count)} خطأ</span>
-              <span className="row gap-6"><MinusCircle size={15} /> {ar(attempt.unanswered_count)} بدون إجابة</span>
+              <span className="row gap-6"><MinusCircle size={15} /> {ar(attempt.unanswered_count)} لم تجب</span>
             </>
           ) : null}
           {attempt.is_late ? <span className="badge badge-warn">تسليم متأخر</span> : null}
@@ -68,7 +68,7 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
             <div className="card-head">
               <span className="row gap-8">
                 <span className="badge">سؤال {q.shown_no ?? q.position}</span>
-                {unanswered ? <span className="badge badge-warn">بدون إجابة</span> : correct ? <span className="badge badge-success">صحيحة</span> : <span className="badge badge-danger">خطأ</span>}
+                {unanswered ? <span className="badge badge-warn">لم تجب</span> : correct ? <span className="badge badge-success">صحيحة</span> : <span className="badge badge-danger">خطأ</span>}
               </span>
               <span className="xs muted">{ar(q.awarded_points ?? 0)} / {ar(q.points)} درجة</span>
             </div>
@@ -82,7 +82,7 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
                 <span className="small muted">إجابتك:</span>
                 {q.selected.length ? q.selected.map((s: string) => (
                   <span key={s} className={`badge ${correct ? "badge-success" : "badge-danger"}`}>{keyAr(s)}</span>
-                )) : <span className="badge">لم تُجب</span>}
+                )) : <span className="badge">لم تجب</span>}
                 {true ? (
                   <>
                     <span className="small muted" style={{ marginInlineStart: 12 }}>الصحيحة:</span>
