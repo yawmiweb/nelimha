@@ -174,7 +174,7 @@ export default async function AdminWaService({ searchParams }: { searchParams: P
         <div className="stack gap-6" style={{ marginTop: 8 }}>
           {events.length === 0 ? <p className="small muted">مفيش قرارات لسه.</p> : events.map((e: any) => (
             <div key={e.id} className="row between wrap gap-8" style={{ fontSize: 13 }}>
-              <span className="small">{e.teacher_name ?? "—"} · {EVENT_LABELS[String(e.kind)] ?? e.kind}{e.level_key ? `, ${levelName(e.level_key)}` : ""}</span>
+              <span className="small">{e.teacher_name ?? "—"} · {EVENT_LABELS[String(e.kind)] ?? e.kind}{e.level_key ? ` · ${levelName(e.level_key)}` : ""}</span>
               <span className="xs muted">{fmtDate(e.created_at)}{e.note ? ` · ${e.note}` : ""}</span>
             </div>
           ))}
