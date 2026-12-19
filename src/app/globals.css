@@ -3865,3 +3865,65 @@ h1, .hero-title, .big-title { font-family: var(--font-display); }
   background: var(--surface-2); border: 1px dashed var(--line-2);
   font-weight: 800; color: var(--ink);
 }
+
+/* ===== تقويم الطالب: شبكة مربعة + شيت اليوم ===== */
+.calwrap { max-width: 860px; margin-inline: auto; }
+.calhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.cal-title { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.02rem; }
+.cal-nav { width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); display: grid; place-items: center; font-size: 1.15rem; font-weight: 800; line-height: 1; }
+.cal-nav:hover { border-color: var(--primary); color: var(--primary); }
+.cal-today-btn { font-size: .72rem; font-weight: 800; color: var(--primary); background: var(--primary-soft); border-radius: 999px; padding: 4px 10px; }
+.calweek { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
+.calweek span { text-align: center; font-size: .72rem; font-weight: 800; color: var(--muted); white-space: nowrap; }
+.wk-short { display: none; }
+.calgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.calcell {
+  position: relative; aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 5px; padding: 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--card);
+  color: var(--ink); font: inherit; cursor: pointer; transition: border-color .15s, background .15s;
+}
+.calcell:hover { border-color: var(--primary); background: var(--primary-soft); }
+.calcell.out { opacity: .38; }
+.calnum { font-size: .92rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.calcell.today { background: linear-gradient(160deg, #a98bff, #8859ff); border-color: transparent; color: #fff; box-shadow: 0 10px 22px rgba(136,89,255,.30); }
+.calcell.today .calnum { font-size: 1.02rem; font-weight: 900; }
+.calmarks { display: flex; align-items: center; gap: 3px; min-height: 6px; }
+.caldot { width: 6px; height: 6px; border-radius: 999px; display: block; }
+.caldot.k-task { background: #e0a12a; }
+.caldot.k-lecture { background: #8859ff; }
+.caldot.k-event { background: #1fa39a; }
+.calcell.today .caldot { box-shadow: 0 0 0 1.5px rgba(255,255,255,.85); }
+.calmore { font-size: .6rem; font-weight: 900; color: var(--muted); }
+.calcell.today .calmore { color: #fff; }
+.callegend { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 14px; }
+.callegend-i { display: inline-flex; align-items: center; gap: 5px; font-size: .72rem; font-weight: 700; color: var(--muted); }
+.callegend-i svg { color: var(--primary); }
+.cal-foot { margin: 12px 0 0; text-align: center; }
+.calsheet-scrim { position: fixed; inset: 0; background: rgba(20,14,32,.42); z-index: 90; display: flex; align-items: flex-end; justify-content: center; }
+.calsheet { width: 100%; max-width: 520px; background: var(--card); border-radius: 22px 22px 0 0; padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); max-height: 82vh; overflow-y: auto; box-shadow: 0 -20px 60px rgba(20,14,32,.24); }
+.calsheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.calsheet-day { display: block; font-weight: 900; font-size: 1.02rem; }
+.calsheet-x { width: 34px; height: 34px; border-radius: 11px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); display: grid; place-items: center; cursor: pointer; }
+.calsheet-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 26px 10px; color: var(--muted); text-align: center; }
+.calsheet-list { display: flex; flex-direction: column; gap: 10px; }
+.calrow { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface-2); }
+.calrow-ico { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 11px; display: grid; place-items: center; background: var(--card); }
+.calrow.k-task .calrow-ico { color: #b8801a; }
+.calrow.k-lecture .calrow-ico { color: #8859ff; }
+.calrow.k-event .calrow-ico { color: #1fa39a; }
+.calrow-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.calrow-top { display: flex; align-items: center; gap: 8px; }
+.calrow-kind { font-size: .68rem; font-weight: 900; color: var(--muted); }
+.calrow-time { font-size: .7rem; font-weight: 800; color: var(--primary); }
+.calrow-title { font-weight: 800; font-size: .9rem; }
+.calrow-note { font-size: .78rem; color: var(--ink-2); }
+.calrow-go { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 11px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); }
+@media (min-width: 721px) { .calsheet-scrim { align-items: center; } .calsheet { border-radius: 22px; } }
+@media (max-width: 420px) {
+  .calcell { border-radius: 12px; gap: 4px; }
+  .calnum { font-size: .84rem; }
+  .calweek span { font-size: .6rem; }
+  .wk-full { display: none; }
+  .wk-short { display: inline; }
+  .caldot { width: 5px; height: 5px; }
+}
