@@ -4235,3 +4235,13 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
 
 /* فورم فيه زرار لوحده جوه أي كارت: بيتوسّط زي قاعدة الزرار الواحد */
 .card form:not(:has(input:not([type="hidden"]), select, textarea)) { display: flex; justify-content: center; flex-wrap: wrap; }
+
+/* زرار جوه فورم فيه خانات وملفوف في div: بعرض الفورم على الموبايل */
+@media (max-width: 640px) {
+  form:has(input:not([type="hidden"]), select, textarea) > div > .btn:only-child { width: 100%; }
+}
+
+/* أزرار جنب بعض جوه كارت: تفضل سطر واحد ومتساوية */
+@media (max-width: 640px) {
+  .duo > .btn, .duo > form > .btn { white-space: nowrap; font-size: 13px; padding-inline: 8px; }
+}
