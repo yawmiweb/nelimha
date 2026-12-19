@@ -344,7 +344,15 @@ export default async function TeacherMessagesPage({ searchParams }: {
         scheduled.length ? (
 
         <div className="card">
-          <div className="card-head"><h3>المجدول</h3><span className="xs muted">{countN(scheduled.length, "message")}</span></div>
+          <div className="card-head">
+            <h3>المجدول</h3>
+            <span className="row gap-8 wrap">
+              {!credits || credits.expired || credits.remaining === 0 ? (
+                <span className="xs muted">الرصيد مش شغال، فالرسايل دي هتستنى لحد ما تجدد باقة الرسايل.</span>
+              ) : null}
+              <span className="xs muted">{countN(scheduled.length, "message")}</span>
+            </span>
+          </div>
           <div className="card-body stack gap-8">
             {scheduled.map((row) => {
               const due = new Date(row.send_at).getTime() <= Date.now();
@@ -352,7 +360,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
                 <div key={row.id} className="soft-panel row between wrap gap-8" style={{ padding: "10px 12px", alignItems: "center" }}>
                   <span className="stack gap-2">
                     <span className="small strong">{audienceLabel(row.audience, user.id)} · {due ? "جاهزة للإرسال" : "مستنية ميعادها"}</span>
-                    <span className="xs muted">{row.body.slice(0, 70)}…</span>
+                    <span className="xs muted">{row.body.length > 70 ? `${row.body.slice(0, 70)}…` : row.body}</span>
                   </span>
                   <span className="row gap-6 wrap">
                     <a className="btn btn-outline btn-sm" href={`/app/teacher/messages?audience=${row.audience}${row.course_id ? `&courseId=${row.course_id}` : ""}&body=${encodeURIComponent(row.body)}`}>افتح القايمة</a>

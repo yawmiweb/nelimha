@@ -199,7 +199,8 @@ export function audienceLabel(key: string, teacherUserId?: string) {
     const g = get<any>(`SELECT name FROM wa_groups WHERE id = ? AND teacher_user_id = ?`, key.slice("group:".length), teacherUserId);
     if (g?.name) return String(g.name);
   }
-  return key;
+  // مفتاح قديم أو مش معروف: مابنعرضش المفتاح الإنجليزي في الواجهة.
+  return "قايمة طلاب";
 }
 
 /* ===== مجموعات الطلاب (مستوى الاحتراف) ===== */
