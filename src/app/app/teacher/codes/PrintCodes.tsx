@@ -17,6 +17,9 @@ export function PrintCodes() {
         .codes-table { width: 100% !important; font-size: 12px; }
         .codes-table tr { break-inside: avoid; }
         .copyable { border: 0 !important; background: transparent !important; padding: 0 !important; }
+        .codes-log, .codes-log-list, details[open] .codes-log-list { display: none !important; }
+        .copyable svg { display: none !important; }
+        .codes-table th:last-child, .codes-table td:last-child { display: none !important; }
       }`}</style>
     </>
   );

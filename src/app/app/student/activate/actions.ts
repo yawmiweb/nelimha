@@ -18,5 +18,5 @@ export async function activateCodeAction(formData: FormData) {
   } catch {}
   audit(user.id, "codes.redeem", "center_codes", res.codeId, { course: res.courseTitle });
   revalidatePath("/app/student/courses");
-  redirect(`${BACK}?done=` + encodeURIComponent(res.courseTitle));
+  redirect(`${BACK}?done=` + encodeURIComponent(res.courseTitle) + `&id=${res.courseId}`);
 }

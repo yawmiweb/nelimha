@@ -3723,3 +3723,15 @@ h1, .page-title, .hero-title, .big-title { font-family: var(--font-display); }
 @media print {
   .print-only { display: flex !important; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 2px solid #6b3fe0; padding-bottom: 8px; margin-bottom: 4px; }
 }
+
+/* v58 — صفحة تفعيل كود السنتر */
+.activate-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+@media (max-width: 860px) { .activate-grid { grid-template-columns: minmax(0, 1fr); } }
+.code-box { display: flex; flex-direction: column; gap: 6px; }
+.code-input { direction: ltr; text-align: center; font-family: ui-monospace, monospace; font-size: 1.25rem; font-weight: 800; letter-spacing: .18em; padding: 14px 12px; }
+.code-hint { font-size: .78rem; color: var(--muted); }
+.code-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.code-steps li { display: flex; gap: 10px; align-items: flex-start; font-size: .86rem; line-height: 1.8; color: var(--ink-2); }
+.code-step-n { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; background: var(--primary-soft); color: var(--accent-ink); font-weight: 800; font-size: .78rem; display: inline-flex; align-items: center; justify-content: center; margin-top: 3px; }
+.code-joined { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.code-done { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-color: var(--pos); background: #F2FBF5; }
