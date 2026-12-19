@@ -231,6 +231,35 @@ export function createGroup(teacherUserId: string, name: string, studentIds: str
   return { ok: true as const, id: groupId, members: ids.length };
 }
 
+/** أعضاء مجموعة موجودة — للتعديل. */
+export function groupMembers(teacherUserId: string, groupId: string): string[] {
+  const own = get<any>(`SELECT id FROM wa_groups WHERE id = ? AND teacher_user_id = ?`, groupId, teacherUserId);
+  if (!own) return [];
+  try {
+    return all<any>(`SELECT student_user_id AS id FROM wa_group_members WHERE group_id = ?`, groupId).map((r: any) => String(r.id));
+  } catch { return []; }
+}
+
+/** تعديل مجموعة موجودة: نفس المعرّف، اسم جديد، وأعضاء جدد. */
+export function updateGroup(teacherUserId: string, groupId: string, name: string, studentIds: string[]) {
+  const own = get<any>(`SELECT id FROM wa_groups WHERE id = ? AND teacher_user_id = ?`, groupId, teacherUserId);
+  if (!own) return { ok: false as const, error: "المجموعة مش موجودة." };
+  const clean = String(name ?? "").trim();
+  if (!clean) return { ok: false as const, error: "اكتب اسم للمجموعة." };
+  const mine = new Set(all<any>(
+    `SELECT DISTINCT e.student_user_id AS id FROM enrollments e JOIN courses c ON c.id = e.course_id
+      WHERE c.teacher_user_id = ? AND e.status = 'active'`, teacherUserId).map((r: any) => String(r.id)));
+  const ids = Array.from(new Set((studentIds ?? []).filter((s) => mine.has(String(s)))));
+  if (!ids.length) return { ok: false as const, error: "اختار طالب واحد على الأقل." };
+  run(`UPDATE wa_groups SET name = ? WHERE id = ?`, clean, groupId);
+  run(`DELETE FROM wa_group_members WHERE group_id = ?`, groupId);
+  const now = nowIso();
+  for (const sid of ids) {
+    run(`INSERT OR IGNORE INTO wa_group_members (group_id, student_user_id, added_at) VALUES (?,?,?)`, groupId, sid, now);
+  }
+  return { ok: true as const, id: groupId, members: ids.length };
+}
+
 export function deleteGroup(teacherUserId: string, groupId: string) {
   const own = get<any>(`SELECT id FROM wa_groups WHERE id = ? AND teacher_user_id = ?`, groupId, teacherUserId);
   if (!own) return { ok: false as const, error: "المجموعة مش موجودة." };

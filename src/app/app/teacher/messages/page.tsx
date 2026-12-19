@@ -5,7 +5,7 @@ import { DateField } from "@/components/DateField";
 import { requireRoles } from "@/lib/access";
 import { ar, countN, fmtDate } from "@/lib/format";
 import { creditsSummary } from "@/lib/credits";
-import { AUDIENCES, MESSAGE_TEMPLATES, audienceFor, audienceLabel, createGroup, deleteGroup, gradesFor, listScheduled, renderBody, sendStats, teacherAssessments, teacherCourses, teacherGroups, teacherSupport } from "@/lib/wa-outreach";
+import { AUDIENCES, MESSAGE_TEMPLATES, audienceFor, audienceLabel, createGroup, deleteGroup, gradesFor, groupMembers, listScheduled, renderBody, sendStats, teacherAssessments, teacherCourses, teacherGroups, teacherSupport } from "@/lib/wa-outreach";
 import { activeService, canUse, levelDef, levelForFeature, levelName, levelsForSale, teacherService } from "@/lib/wa-service";
 import { sendMode, outgoingUrl } from "@/lib/send-channel";
 import { cancelScheduleAction, clearWhatsAppNumberAction, createGroupAction, deleteGroupAction, openWhatsAppAction, saveWhatsAppNumberAction, scheduleMessagesAction, testWhatsAppNumberAction } from "./actions";
@@ -48,7 +48,7 @@ function ServiceGate({ levels, current }: { levels: ReturnType<typeof levelsForS
 }
 
 export default async function TeacherMessagesPage({ searchParams }: {
-  searchParams: Promise<{ tested?: string; saved?: string; scheduled?: string; tab?: string; audience?: string; courseId?: string; template?: string; body?: string; sent?: string; error?: string; assessment?: string; groupName?: string }>;
+  searchParams: Promise<{ tested?: string; saved?: string; scheduled?: string; tab?: string; audience?: string; courseId?: string; template?: string; body?: string; sent?: string; error?: string; assessment?: string; groupName?: string; edit?: string }>;
 }) {
   const sp = await searchParams;
   const user = await requireRoles(["teacher", "teacher_team"], "/app/teacher/messages");
@@ -71,6 +71,9 @@ export default async function TeacherMessagesPage({ searchParams }: {
   const live = activeService(user.id);
   const on = (f: Parameters<typeof canUse>[1]) => Boolean(live) && canUse(user.id, f);
   const groups = on("groups") ? teacherGroups(user.id) : [];
+  // تعديل مجموعة: نفس الفورم بيتحمّل فيها اسمها وأعضاؤها.
+  const editGroup = on("groups") && sp.edit ? groups.find((g) => g.id === sp.edit) ?? null : null;
+  const editMembers = editGroup ? new Set(groupMembers(user.id, editGroup.id)) : null;
   const assessments = on("results") ? teacherAssessments(user.id) : [];
   const assessmentId = sp.assessment ?? "";
   const gradeMap = assessmentId && on("results") ? gradesFor(user.id, assessmentId) : null;
@@ -152,7 +155,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
             <select className="input" name="audience" defaultValue={audience}>
               <option value="">اختار القايمة</option>
               {audienceOptions.map((a) => <option key={a.key} value={a.key}>{a.label}</option>)}
-              {groups.length ? <optgroup label="مجموعاتي">{groups.map((g) => <option key={g.id} value={`group:${g.id}`}>{g.name} · {ar(g.members)} طالب</option>)}</optgroup> : null}
+              {groups.length ? <optgroup label="مجموعاتي">{groups.map((g) => <option key={g.id} value={`group:${g.id}`}>{g.name} · {countN(g.members, "student")}</option>)}</optgroup> : null}
             </select>
             <span className="hint">{AUDIENCES.find((a) => a.key === audience)?.hint ?? "كل قايمة بتستثني اللي رفضوا استقبال رسايل واتساب."}</span>
           </label>
@@ -291,7 +294,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
             <div className="card-body row between wrap gap-16">
               <span className="stack gap-2"><span className="strong">{ar(stats.last30)}</span><span className="xs muted">رسالة خرجت في آخر 30 يوم</span></span>
               <span className="stack gap-2"><span className="strong">{ar(stats.total)}</span><span className="xs muted">إجمالي الرسايل من الأول</span></span>
-              <span className="stack gap-2"><span className="strong">{ar(stats.people)}</span><span className="xs muted">طالب وولي أمر متاحين</span></span>
+              <span className="stack gap-2"><span className="strong">{ar(stats.people)}</span><span className="xs muted">طلاب وأولياء أمور متاحين</span></span>
             </div>
           )}
         </div>
@@ -303,17 +306,21 @@ export default async function TeacherMessagesPage({ searchParams }: {
           <div className="card-body stack gap-10">
             {groups.map((g) => (
               <div key={g.id} className="soft-panel row between wrap gap-8" style={{ padding: "10px 12px", alignItems: "center" }}>
-                <span className="stack gap-2"><span className="small strong">{g.name}</span><span className="xs muted">{ar(g.members)} طالب</span></span>
-                <form action={deleteGroupAction}>
-                  <input type="hidden" name="groupId" value={g.id} />
-                  <SubmitButton className="btn btn-ghost btn-sm">امسح</SubmitButton>
-                </form>
+                <span className="stack gap-2"><span className="small strong">{g.name}</span><span className="xs muted">{countN(g.members, "student")}</span></span>
+                <span className="row gap-6 wrap">
+                  <a className="btn btn-outline btn-sm" href={`/app/teacher/messages?edit=${g.id}`}>تعديل</a>
+                  <form action={deleteGroupAction}>
+                    <input type="hidden" name="groupId" value={g.id} />
+                    <SubmitButton className="btn btn-ghost btn-sm">امسح</SubmitButton>
+                  </form>
+                </span>
               </div>
             ))}
             <form action={createGroupAction} className="stack gap-12" style={{ gap: 12 }}>
+              {editGroup ? <input type="hidden" name="groupId" value={editGroup.id} /> : null}
               <label className="field" style={{ margin: 0 }}>
-                <span className="label">اسم المجموعة الجديدة</span>
-                <input className="input" name="groupName" placeholder="مثال: دفعة السبت" />
+                <span className="label">{editGroup ? "اسم المجموعة" : "اسم المجموعة الجديدة"}</span>
+                <input className="input" name="groupName" placeholder="مثال: دفعة السبت" defaultValue={editGroup?.name ?? ""} />
               </label>
               <div className="field" style={{ margin: 0 }}>
                 <span className="label">طلابك</span>
@@ -321,7 +328,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
                   <div className="stack gap-6">
                     {studioStudents.map((st: any) => (
                       <label key={st.id} className="row gap-8" style={{ alignItems: "center", fontSize: 13 }}>
-                        <input type="checkbox" name="students" value={st.id} />
+                        <input type="checkbox" name="students" value={st.id} defaultChecked={editMembers ? editMembers.has(String(st.id)) : false} />
                         <span>{st.full_name}</span>
                         {st.phone ? null : <span className="xs muted">مفيش رقم</span>}
                       </label>
@@ -330,7 +337,10 @@ export default async function TeacherMessagesPage({ searchParams }: {
                 </div>
                 <span className="hint">المجموعة بتتحفظ بأعضائها، وبتظهر في قايمة المستلمين زي باقي القوايم.</span>
               </div>
-              <div><SubmitButton className="btn btn-primary">احفظ المجموعة</SubmitButton></div>
+              <div className="row gap-8 wrap">
+                <SubmitButton className="btn btn-primary">{editGroup ? "احفظ التعديل" : "احفظ المجموعة"}</SubmitButton>
+                {editGroup ? <a className="btn btn-ghost" href="/app/teacher/messages">إلغاء</a> : null}
+              </div>
             </form>
           </div>
         </div>

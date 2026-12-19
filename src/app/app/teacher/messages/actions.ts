@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireRoles } from "@/lib/access";
 import { addLog, clearConnectionCredentials, connectionCredentials, saveConnectionCredentials, testConnection } from "@/lib/whatsapp-store";
 import { deliverMessage, outgoingUrl, withFooter } from "@/lib/send-channel";
-import { cancelSchedule, createGroup, createSchedule, deleteGroup, teacherSupport } from "@/lib/wa-outreach";
+import { cancelSchedule, createGroup, createSchedule, deleteGroup, teacherSupport, updateGroup } from "@/lib/wa-outreach";
 import { activeService, canUse } from "@/lib/wa-service";
 
 /**
@@ -117,8 +117,10 @@ export async function createGroupAction(formData: FormData) {
     redirect("/app/teacher/messages?error=" + encodeURIComponent("المجموعات في مستوى الاحتراف. رقّي مستواك من صفحة المساحة والرسائل."));
   }
   const name = String(formData.get("groupName") ?? "").trim();
+  const groupId = String(formData.get("groupId") ?? "");
   const students = formData.getAll("students").map(String);
-  const res = createGroup(user.id, name, students);
+  // نفس الفورم بيعدّل مجموعة موجودة لو جاله معرّفها.
+  const res = groupId ? updateGroup(user.id, groupId, name, students) : createGroup(user.id, name, students);
   revalidatePath("/app/teacher/messages");
   if (!res.ok) redirect("/app/teacher/messages?error=" + encodeURIComponent(res.error));
   redirect(`/app/teacher/messages?groupName=${encodeURIComponent(name)}`);
