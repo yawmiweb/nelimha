@@ -19,6 +19,10 @@ export default async function StudentItemPage({ params }: { params: Promise<{ id
   if (coursePermissions(user, course).canManage) redirect(`/app/teacher/preview/lecture/${item.id}`);
   if (!canAccessCourseContent(user, course)) redirect(`/app/student/subscribe/${course.id}`);
   if (item.type === "assessment" && item.assessment_id) redirect(`/app/student/assessments/${item.assessment_id}`);
+  // الملفات بتتفتح صفحة كاملة، مش لوحة جوه صفحة.
+  if ((item.type === "pdf" || item.type === "analysis_file") && item.media_asset_id) {
+    redirect(`/app/student/files/${item.media_asset_id}?from=${item.id}`);
+  }
 
   const ctx = buildAccessContext(user.id, course.id);
   const rule = getRule(item.unlock_rule_id ?? section.unlock_rule_id);

@@ -3653,3 +3653,28 @@ h1, .page-title, .hero-title, .big-title { font-family: var(--font-display); }
 .lec .pp { max-width: 100%; }
 .lec-head { margin-bottom: 4px; }
 .lec-now { display: none; }
+
+/* v52 — عارض الملف صفحة كاملة: الشريط فوق والباقي للملف */
+.filepage { display: flex; flex-direction: column; gap: 10px; min-height: calc(100vh - 120px); }
+.filepage-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.filepage-title { font-size: 1rem; font-weight: 800; color: var(--ink); min-width: 0; flex: 1 1 auto; }
+.filepage-body { flex: 1 1 auto; min-height: 0; }
+.pdf-full { gap: 10px; }
+.pdf-full .pdfa { border-radius: 20px; }
+.pdfa-full .pdfa-stage { min-height: calc(100vh - 260px); max-height: none; overflow: auto; }
+@media (max-width: 640px) {
+  .filepage { min-height: 0; }
+  .pdfa-full .pdfa-stage { min-height: 60vh; }
+}
+
+/* v53 — على شريط «ورق» الفاتح: كل عنصر تحكم له حافة أو خلفية خفيفة عشان يبان زرار مش نص سايب */
+.pp[data-skin="paper"] .pp-btn { background: #F7F4FD; border: 1px solid #E7DFF6; color: #3B3350; }
+.pp[data-skin="paper"] .pp-btn:hover { background: #EFE8FB; }
+.pp[data-skin="paper"] .pp-pill { background: #F7F4FD; border: 1px solid #E7DFF6; color: #3B3350; font-weight: 800; }
+.pp[data-skin="paper"] .pp-pill:hover { background: #EFE8FB; }
+.pp[data-skin="paper"] .pp-dot { background: #C9B9EE; }
+
+/* v54 — صفحة الملف الكاملة: العنوان في الشريط فوق، فمش بنكرره جوه العارض */
+.pdfa-full .card-head > .row:first-child { display: none; }
+.pdfa-full .card-head { justify-content: flex-start; }
+.pdfa-full .pdfa-pages { max-width: 100%; }

@@ -12,17 +12,18 @@ type Point = [number, number];
  * «قلم وتظليل» بيفتح وضع الرسم اللي بيتحفظ على حساب الطالب.
  */
 export function PdfReader({
-  assetId, title, pageCount, initialNotes, onAdd, onDelete, onClearPage, initialMode = "read",
+  assetId, title, pageCount, initialNotes, onAdd, onDelete, onClearPage, initialMode = "read", full = false,
 }: {
   assetId: string; title: string; pageCount?: number | null; initialNotes: PdfNote[];
   onAdd: (input: { assetId: string; page: number; kind: "pen" | "highlight"; color: string; width: number; points: Point[] }) => Promise<{ id?: string; error?: string }>;
   onDelete: (noteId: string) => Promise<{ ok?: boolean }>;
   onClearPage: (assetId: string, page: number) => Promise<{ ok?: boolean }>;
   initialMode?: "read" | "draw";
+  full?: boolean;
 }) {
   const [mode, setMode] = useState<"read" | "draw">(initialMode);
   return (
-    <div className="stack gap-8">
+    <div className={`stack gap-8${full ? " pdf-full" : ""}`}>
       <div className="row gap-6 wrap">
         <button type="button" className={`btn btn-sm ${mode === "read" ? "btn-primary" : "btn-outline"}`} onClick={() => setMode("read")}>
           <FileText size={14} /> قراءة
@@ -46,7 +47,7 @@ export function PdfReader({
           </div>
         </div>
       ) : (
-        <PdfAnnotator assetId={assetId} title={title} pageCount={pageCount} initialNotes={initialNotes} onAdd={onAdd} onDelete={onDelete} onClearPage={onClearPage} />
+        <PdfAnnotator assetId={assetId} title={title} pageCount={pageCount} initialNotes={initialNotes} onAdd={onAdd} onDelete={onDelete} onClearPage={onClearPage} full={full} />
       )}
     </div>
   );

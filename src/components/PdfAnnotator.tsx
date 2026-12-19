@@ -14,7 +14,7 @@ type Point = [number, number];
  * مكانه على أي شاشة، وكل خط بيتحفظ على السيرفر أول ما القلم يتشال.
  */
 export function PdfAnnotator({
-  assetId, title, pageCount, initialNotes, onAdd, onDelete, onClearPage,
+  assetId, title, pageCount, initialNotes, onAdd, onDelete, onClearPage, full = false,
 }: {
   assetId: string;
   title: string;
@@ -23,6 +23,7 @@ export function PdfAnnotator({
   onAdd: (input: { assetId: string; page: number; kind: "pen" | "highlight"; color: string; width: number; points: Point[] }) => Promise<{ id?: string; error?: string }>;
   onDelete: (noteId: string) => Promise<{ ok?: boolean }>;
   onClearPage: (assetId: string, page: number) => Promise<{ ok?: boolean }>;
+  full?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const layerRef = useRef<HTMLCanvasElement | null>(null);
@@ -167,7 +168,7 @@ export function PdfAnnotator({
   };
 
   return (
-    <div className="card pdfa">
+    <div className={`card pdfa${full ? " pdfa-full" : ""}`}>
       <div className="card-head">
         <span className="row gap-8"><PenLine size={16} /> <span className="strong small">{title}</span></span>
         <span className="row gap-6">
