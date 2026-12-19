@@ -110,7 +110,7 @@ export default async function PendingMoney({ searchParams }: { searchParams: Pro
                     <span className="small strong">{t.student_name} · {t.student_phone ?? "بدون رقم"}</span>
                     <Money cents={Number(t.amount_cents)} />
                   </div>
-                  <div className="xs muted">{t.method_label} · {t.reference || "بدون مرجع"} · {fmtDate(String(t.created_at))}</div>
+                  <div className="xs muted">{t.method_label} · <bdi>{t.reference || "بدون مرجع"}</bdi> · <bdi>{fmtDate(String(t.created_at))}</bdi></div>
                   <div className="row gap-8" style={{ flexWrap: "wrap", alignItems: "center" }}>
                     {t.proof_asset_id ? (
                       <a href={`/api/files/${t.proof_asset_id}`} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">افتح الصورة</a>
@@ -192,7 +192,7 @@ export default async function PendingMoney({ searchParams }: { searchParams: Pro
                     <span className="small strong">{o.student_name} · {o.student_phone ?? "بدون رقم"}</span>
                     <span className="badge"><Money cents={Number(o.amount_cents)} /></span>
                   </div>
-                  <div className="xs muted">{o.course_title} · {o.reference} · {fmtDate(String(o.created_at))}</div>
+                  <div className="xs muted">{o.course_title} · <bdi>{o.reference}</bdi> · <bdi>{fmtDate(String(o.created_at))}</bdi></div>
                   <div className="xs muted">{STATUS_LABEL[o.status] ?? o.status}{o.tx_ref ? ` · مرجع التحويل: ${o.tx_ref}` : ""}</div>
                   <div className="row gap-8" style={{ flexWrap: "wrap", alignItems: "center" }}>
                     {o.proof_asset ? (
@@ -223,7 +223,7 @@ export default async function PendingMoney({ searchParams }: { searchParams: Pro
               {awaitingProof.map((o) => (
                 <div key={o.id} className="row between gap-8" style={{ padding: "8px 2px", borderBottom: "1px solid var(--line)" }}>
                   <span className="small">{o.student_name} · {o.course_title}
-                    <span className="xs muted" style={{ display: "block" }}>{o.reference} · {fmtDate(String(o.created_at))}</span>
+                    <span className="xs muted" style={{ display: "block" }}><bdi>{o.reference}</bdi> · <bdi>{fmtDate(String(o.created_at))}</bdi></span>
                   </span>
                   <Money cents={Number(o.amount_cents)} />
                 </div>
