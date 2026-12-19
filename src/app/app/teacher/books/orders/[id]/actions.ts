@@ -2,7 +2,8 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireTeacherArea } from "@/lib/access";
-import { handOverWithCode, setOrderStatus } from "@/lib/books";
+import { addOrderEvent, handOverWithCode, orderDetail, setOrderStatus } from "@/lib/books";
+import { prepareShipment } from "@/lib/book-carrier";
 import { audit } from "@/lib/system";
 
 function back(id: string, msg: string) {
@@ -15,6 +16,11 @@ export async function moveOrderAction(formData: FormData) {
   const status = String(formData.get("status") ?? "");
   const changed = setOrderStatus(user.id, orderId, status);
   if (!changed) redirect(back(orderId, "error=" + encodeURIComponent("مش متاح النقل للحالة دي.")));
+  if (status === "ready") {
+    const o = orderDetail(orderId);
+    const note = await prepareShipment({ id: orderId, mode: o?.mode, gov: o?.gov, address: o?.address, phone: o?.phone });
+    if (note) addOrderEvent(orderId, "ready", user.actorId ?? user.id, note);
+  }
   audit((user as any).actorId ?? user.id, "books.status", "book_orders", orderId, { status });
   revalidatePath(`/app/teacher/books/orders/${orderId}`);
   redirect(back(orderId, "saved=1"));

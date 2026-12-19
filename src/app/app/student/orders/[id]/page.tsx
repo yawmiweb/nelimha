@@ -116,7 +116,7 @@ export default async function StudentOrderPage({ params, searchParams }: {
           </div>
           <div className="row between">
             <span className="strong">الإجمالي</span>
-            {money.totalKnown ? <Price cents={money.totalCents as number} /> : <span className="small muted">بيتحدد لما التوصيل يتحدد</span>}
+            {money.totalKnown ? <Price cents={money.totalCents as number} /> : <span className="small muted">{money.totalReason === "no_book_price" ? "السعر مع المدرس" : "بيتحدد لما التوصيل يتحدد"}</span>}
           </div>
           <p className="xs muted" style={{ margin: 0 }}>الدفع مش على المنصة: بتدفع للمدرس وقت الاستلام أو في السنتر.</p>
         </div>

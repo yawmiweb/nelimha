@@ -11,6 +11,8 @@ export type OrderMoney = {
   deliveryKnown: boolean;
   deliveryFree: boolean;
   totalKnown: boolean;
+  /** ليه الإجمالي مش معروف: سعر الكتاب ناقص، ولا التوصيل ناقص. */
+  totalReason: "ok" | "no_book_price" | "no_delivery";
 };
 
 export function orderMoney(o: { price_cents?: number | null; delivery_cents?: number | null; mode?: string | null }): OrderMoney {
@@ -20,7 +22,8 @@ export function orderMoney(o: { price_cents?: number | null; delivery_cents?: nu
   const deliveryCents = deliveryFree ? 0 : (o.delivery_cents == null ? null : Number(o.delivery_cents));
   const deliveryKnown = deliveryCents != null;
   const totalCents = bookCents == null || !deliveryKnown ? null : bookCents + (deliveryCents as number);
-  return { bookCents, deliveryCents, totalCents, deliveryKnown, deliveryFree, totalKnown: totalCents != null };
+  const totalReason = bookCents == null ? "no_book_price" : !deliveryKnown ? "no_delivery" : "ok";
+  return { bookCents, deliveryCents, totalCents, deliveryKnown, deliveryFree, totalKnown: totalCents != null, totalReason };
 }
 
 /**

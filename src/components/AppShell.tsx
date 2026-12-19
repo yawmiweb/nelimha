@@ -145,6 +145,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
       { label: "الكتالوج التعليمي", items: [
         { href: "/app/admin/catalog", label: "صفحة الكتالوج", icon: "catalog" },
         { href: "/app/admin/courses", label: "الكورسات", icon: "courses" },
+        { href: "/app/admin/book-orders", label: "طلبات الكتب", icon: "orders" },
         { href: "/app/admin/announcements", label: "الإعلانات", icon: "notifications" },
       ]},
       { label: "الفلوس", items: [

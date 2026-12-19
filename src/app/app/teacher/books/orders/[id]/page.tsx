@@ -76,7 +76,7 @@ export default async function TeacherOrderPage({ params, searchParams }: {
             </div>
             <div className="row between">
               <span className="strong">الإجمالي</span>
-              {money.totalKnown ? <Price cents={money.totalCents as number} /> : <span className="small muted">بيتحدد لما التوصيل يتحدد</span>}
+              {money.totalKnown ? <Price cents={money.totalCents as number} /> : <span className="small muted">{money.totalReason === "no_book_price" ? "السعر معاك" : "بيتحدد لما التوصيل يتحدد"}</span>}
             </div>
           </div>
         </section>
