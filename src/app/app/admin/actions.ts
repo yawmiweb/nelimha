@@ -264,7 +264,10 @@ export async function refreshAccountAction(formData: FormData) {
     `UPDATE enrollments SET status = 'expired' WHERE student_user_id = ? AND status = 'active' AND expires_at IS NOT NULL AND expires_at < ?`,
     userId, nowIso()
   ).changes;
-  const sum = get<any>(`SELECT COALESCE(SUM(amount_cents),0) s FROM wallet_txns WHERE user_id = ? AND status = 'posted'`, userId)?.s ?? 0;
+  // الدفعة الخارجية بتتسجل للمحاسبة بس ومش بتزوّد رصيد المحفظة (الإدارة استلمت
+  // الفلوس برة وفعّلت الكورس). لو الإصلاح جمعها مع الحركات، الرصيد القابل للصرف
+  // هيزيد بفلوس ما دخلتش المحفظة أصلًا.
+  const sum = get<any>(`SELECT COALESCE(SUM(amount_cents),0) s FROM wallet_txns WHERE user_id = ? AND status = 'posted' AND kind <> 'manual_payment'`, userId)?.s ?? 0;
   const wallet = get<any>(`SELECT balance_cents FROM wallets WHERE user_id = ?`, userId);
   let walletFixed = false;
   if (wallet && Number(wallet.balance_cents) !== Number(sum)) {
