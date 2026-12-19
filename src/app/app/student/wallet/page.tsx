@@ -91,7 +91,7 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
         {methods.length === 0 ? (
           <>
             <Alert tone="warn">مفيش طرق شحن متاحة دلوقتي. افتح تذكرة دعم وإحنا نرتب معاك الشحن.</Alert>
-            <div style={{ marginTop: 10 }}><Link href="/app/support" className="btn btn-outline btn-sm">افتح تذكرة دعم</Link></div>
+            <div className="row" style={{ marginTop: 10 }}><Link href="/app/support" className="btn btn-outline btn-sm">افتح تذكرة دعم</Link></div>
           </>
         ) : (
           <form action={topupRequestAction} className="stack gap-12">

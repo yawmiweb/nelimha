@@ -4102,3 +4102,5 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
 .kpi-2 > .soft-panel { min-width: 0; text-align: center; }
 .kpi-2 > .soft-panel > .strong { font-size: .95rem; overflow-wrap: normal; word-break: keep-all; }
 .review-actions > select.input { width: 100%; max-width: none; }
+
+.avatar-preview svg { color: var(--muted, #8b8398); }
