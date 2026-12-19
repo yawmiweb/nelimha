@@ -62,7 +62,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
             <Link key={s.id} className={`chip ${sp.subject === s.id ? "chip-on" : ""}`} href={href({ subject: s.id })}>{s.name_ar}</Link>
           ))}
           <Link className={`chip chip-free ${sp.price === "free" ? "chip-on" : ""}`} href={href({ price: sp.price === "free" ? undefined : "free" })}>
-            <span className="chip-dot" /> مجاني
+            مجاني
           </Link>
         </div>
 

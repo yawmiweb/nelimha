@@ -1014,8 +1014,6 @@ input.input[dir="ltr"] { text-align: left; }
 .d-seg-item.on { background: var(--primary); color: #fff; box-shadow: 0 6px 14px rgba(136, 89, 255, .28); }
 .chip { padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: .78rem; font-weight: 700; color: var(--ink-2); }
 .chip-free { display: inline-flex; align-items: center; gap: 6px; }
-.chip-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line-2); }
-.chip-free.chip-on .chip-dot { background: var(--card); }
 .d-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-top: 12px; }
 @media (min-width: 720px) { .d-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
 @media (min-width: 1040px) { .d-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

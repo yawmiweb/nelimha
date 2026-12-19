@@ -214,7 +214,7 @@ const courseId = "crs_math3";
 run(`INSERT INTO courses (id, teacher_user_id, academy_user_id, title, slug, description, education_system_id, academic_year_id, grade_level_id, branch_id, subject_id, pricing_type, price_cents, status, theme_key, created_at, published_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
   courseId, uTeacher, null, "الرياضيات، التفاضل والتكامل", "math-3-calculus",
-  "كورس كامل للصف الثالث الثانوي: النهايات والاتصال، قواعد الاشتقاق، تطبيقات التفاضل. شرح مبني على الفهم، وواجب مصور بعد كل محاضرة، وامتحان وتصحيح فوري.",
+  "كورس كامل للصف الثالث الثانوي: النهايات والاتصال، قواعد الاشتقاق، وتطبيقات التفاضل.",
   sec.sid, sec.yid, g3, brMath, subMath, "one_time", 35000, "published", "clean", at(-30), at(-25));
 
 const unit1 = id("unt"), unit2 = id("unt");
