@@ -4108,3 +4108,17 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
 /* قرارات المراجعة: 3 أزرار متساوية في صف واحد */
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .trio > .btn { width: 100%; justify-content: center; padding-inline: 0; }
+
+/* تبويبات الرسايل: شبكة متساوية بدل ما التبويب الأخير ينزل لوحده */
+@media (max-width: 640px) {
+  .wa-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; gap: 4px; }
+  .wa-tabs a { justify-content: center; padding: 0 6px; font-size: 13px; }
+}
+@media (max-width: 640px) {
+  .msg-actions { flex-direction: column; }
+  .msg-actions > * { width: 100%; min-width: 0; }
+}
+
+/* كارت «مساعدين وتقارير»: الزرارين تحت بعض بعرض الكارت على الموبايل */
+.msg-team-actions { display: flex; flex-direction: column; gap: 8px; width: 100% }
+@media (min-width: 641px) { .msg-team-actions { width: auto; min-width: 170px } }

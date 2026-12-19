@@ -313,9 +313,9 @@ export default async function TeacherMessagesPage({ searchParams }: {
                 </div>
                 <span className="hint">المجموعة بتتحفظ بأعضائها، وبتظهر في قايمة المستلمين زي باقي القوايم.</span>
               </div>
-              <div className="row gap-8 wrap">
-                <SubmitButton className="btn btn-primary">{editGroup ? "احفظ التعديل" : "احفظ المجموعة"}</SubmitButton>
-                {editGroup ? <a className="btn btn-ghost" href="/app/teacher/messages#groups">إلغاء التعديل</a> : null}
+              <div className="stack gap-8">
+                <SubmitButton className="btn btn-primary btn-block">{editGroup ? "احفظ التعديل" : "احفظ المجموعة"}</SubmitButton>
+                {editGroup ? <a className="btn btn-ghost btn-block" href="/app/teacher/messages#groups">إلغاء التعديل</a> : null}
               </div>
             </form>
           </div>
@@ -328,9 +328,9 @@ export default async function TeacherMessagesPage({ searchParams }: {
             <span className="strong">مساعدين وتقارير</span>
             <span className="xs muted">ضيّف مساعد وحدد صلاحياته، وشوف تقارير مفصلة عن الرسايل والطلاب.</span>
           </span>
-          <span className="row gap-8 wrap">
-            <a className="btn btn-outline btn-sm" href="/app/teacher/team">المساعدين</a>
-            <a className="btn btn-outline btn-sm" href="/app/teacher/stats">التقارير</a>
+          <span className="msg-team-actions">
+            <a className="btn btn-outline btn-block" href="/app/teacher/team">المساعدين</a>
+            <a className="btn btn-outline btn-block" href="/app/teacher/stats">التقارير</a>
           </span>
         </div>
       ) : (
