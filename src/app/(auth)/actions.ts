@@ -380,6 +380,7 @@ export async function signupAction(formData: FormData) {
 const DEMO_USERS: Record<string, string> = {
   student: "usr_student", teacher: "usr_teacher", parent: "usr_parent",
   admin: "usr_admin", academy: "usr_academy", team: "usr_team", support: "usr_support",
+  adminteam: "usr_7571eccd24924ee098c9ad",
   freelancer: "usr_fl1",
 };
 

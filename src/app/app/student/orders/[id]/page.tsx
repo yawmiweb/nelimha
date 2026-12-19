@@ -3,9 +3,13 @@ import { notFound } from "next/navigation";
 import { Alert, PageHead, Price } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
+import { get } from "@/lib/db";
 import { BOOK_ORDER_MODE, BOOK_ORDER_MODE_HINT, BOOK_ORDER_STATUS, orderDetail, orderEvents } from "@/lib/books";
 import { fmtDate, fmtDateTime } from "@/lib/format";
 import { carrierEnabled, orderMoney } from "@/lib/book-money";
+import { ProofUpload } from "@/components/ProofUpload";
+import { label as statusLabel, badgeClass } from "@/lib/format";
+import { uploadProofAction } from "@/app/app/student/actions";
 import { cancelOrderAction, saveModeAction } from "./actions";
 
 /**
@@ -19,6 +23,69 @@ export default async function StudentOrderPage({ params, searchParams }: {
   const { id } = await params;
   const sp = await searchParams;
   const user = await requireRoles(["student"], `/app/student/orders/${id}`);
+  // طلب اشتراك كورس (مش طلب كتاب): ليه صفحته هنا، ورفع إثبات التحويل منها.
+  const sub = get<any>(
+    `SELECT o.*, c.title AS course_title, c.id AS course_id, u.full_name AS teacher_name,
+            pm.label AS method_label, pm.instructions AS method_notes, pm.account_value AS method_account
+       FROM subscription_orders o
+       JOIN courses c ON c.id = o.course_id
+       JOIN users u ON u.id = c.teacher_user_id
+       LEFT JOIN teacher_payment_methods pm ON pm.id = o.payment_method_id
+      WHERE o.id = ? AND o.student_user_id = ?`, id, user.id
+  );
+  if (sub) {
+    const proof = get<any>(`SELECT * FROM payment_proofs WHERE order_id = ? ORDER BY created_at DESC LIMIT 1`, id);
+    const payable = ["awaiting_payment", "proof_uploaded"].includes(String(sub.status));
+    return (
+      <div className="stack gap-16">
+        <PageHead
+          title={sub.course_title}
+          sub={`طلب اشتراك · ${sub.reference ?? ""} · ${sub.teacher_name ?? "مدرس"}`}
+          actions={<Link href="/app/student/payments" className="btn btn-outline btn-sm">كل مدفوعاتي</Link>}
+        />
+        <section className="card">
+          <div className="card-head">
+            <h3>حالة الطلب</h3>
+            <span className={`badge ${badgeClass(String(sub.status))}`}>{statusLabel(String(sub.status))}</span>
+          </div>
+          <div className="card-body stack gap-10">
+            <div className="row between wrap gap-8"><span className="small muted">المبلغ</span><span className="small strong"><Price cents={Number(sub.amount_cents ?? 0)} /></span></div>
+            {sub.method_label ? <div className="row between wrap gap-8"><span className="small muted">طريقة الدفع</span><span className="small">{sub.method_label}</span></div> : null}
+            {sub.method_account ? <div className="row between wrap gap-8"><span className="small muted">الحساب</span><span className="small" dir="ltr">{sub.method_account}</span></div> : null}
+            {sub.method_notes ? <p className="xs muted" style={{ margin: 0 }}>{sub.method_notes}</p> : null}
+            {sub.student_note ? <p className="xs muted" style={{ margin: 0 }}>ملاحظتك: {sub.student_note}</p> : null}
+          </div>
+        </section>
+
+        {String(sub.status) === "confirmed" ? (
+          <section className="card">
+            <div className="card-body stack gap-10">
+              <p className="small">الكورس اتفعّل على حسابك.</p>
+              <Link href={`/app/student/courses/${sub.course_id}`} className="btn btn-primary btn-block">افتح الكورس</Link>
+            </div>
+          </section>
+        ) : payable ? (
+          <section className="card">
+            <div className="card-head"><h3>{proof ? "إثبات التحويل" : "ارفع إثبات التحويل"}</h3></div>
+            <div className="card-body">
+              {proof ? (
+                <p className="small muted">وصل إثبات التحويل برقم {proof.transaction_ref}، والمدرس بيراجعه.</p>
+              ) : (
+                <form action={uploadProofAction} className="stack gap-10">
+                  <input type="hidden" name="orderId" value={id} />
+                  <label className="field"><span className="label">رقم أو كود العملية</span>
+                    <input className="input" name="transactionRef" required placeholder="مثال: 778812" dir="ltr" />
+                  </label>
+                  <ProofUpload submitLabel="أرسل الإثبات للمدرس" hint="اختار صورة التحويل" />
+                </form>
+              )}
+            </div>
+          </section>
+        ) : null}
+      </div>
+    );
+  }
+
   const o = orderDetail(id);
   if (!o || o.student_user_id !== user.id) notFound();
   const events = orderEvents(id);
