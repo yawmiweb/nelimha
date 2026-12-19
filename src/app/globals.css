@@ -4036,3 +4036,8 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
 
 /* التاريخ ما يتكسرش وسط الرقم على الشاشات الضيقة */
 .xs.muted, .small.muted, .book-meta, .store-order, .order-foot { word-break: normal; }
+/* على الشاشات الكبيرة شرائح الفلتر بتلف بدل ما تتقص من الشمال */
+@media (min-width:900px){
+  .chips{flex-wrap:wrap;overflow-x:visible;mask-image:none;-webkit-mask-image:none}
+  .chips .chip{flex:0 0 auto}
+}
