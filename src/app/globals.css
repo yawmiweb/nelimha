@@ -4096,3 +4096,9 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
 .review-actions > .btn, .review-actions > a.btn, .review-actions > form { width: 100%; }
 .review-actions > form { display: grid; gap: 8px; }
 .review-actions .btn { width: 100%; justify-content: center; }
+
+/* مستحقات المنصة: 4 أرقام في شبكة 2×2 على الموبايل */
+.kpi-2 { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.kpi-2 > .soft-panel { min-width: 0; text-align: center; }
+.kpi-2 > .soft-panel > .strong { font-size: .95rem; overflow-wrap: normal; word-break: keep-all; }
+.review-actions > select.input { width: 100%; max-width: none; }

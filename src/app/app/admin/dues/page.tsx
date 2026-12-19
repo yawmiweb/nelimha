@@ -59,7 +59,7 @@ export default async function AdminDues({ searchParams }: { searchParams: Promis
                   {r.blocked_until ? <span className="badge badge-danger">محظور لحد {fmtDate(r.blocked_until)}</span> : null}
                 </span>
               </div>
-              <div className="form-grid" style={{ marginTop: 10, gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
+              <div className="form-grid kpi-2" style={{ marginTop: 10 }}>
                 <div className="soft-panel"><div className="xs muted">المستحق</div><div className="strong">{egp(r.due_cents)}</div></div>
                 <div className="soft-panel"><div className="xs muted">أقدم استحقاق</div><div className="strong">{r.oldest_due_at ? fmtDate(r.oldest_due_at) : "—"}</div></div>
                 <div className="soft-panel"><div className="xs muted">أيام التأخير</div><div className="strong">{ar(r.days_late)}</div></div>
@@ -67,9 +67,10 @@ export default async function AdminDues({ searchParams }: { searchParams: Promis
               </div>
               <form action={duesAction} className="stack gap-8" style={{ marginTop: 10 }}>
                 <input type="hidden" name="teacherId" value={r.teacher_user_id} />
-                <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
+                <div className="stack gap-8 review-actions">
                   <button className="btn btn-outline btn-sm" name="action" value="warn" disabled={!r.warn_allowed} title={r.warn_allowed ? "" : "التحذير بعد 30 يوم على تاريخ الاستحقاق"}>إرسال تحذير</button>
-                  <select className="input input-sm" name="days" defaultValue="7" aria-label="مدة الحظر" style={{ maxWidth: 160 }}>
+                  {!r.warn_allowed ? <span className="xs muted">التحذير بيتاح بعد {ar(WARN_AFTER_DAYS)} يوم من تاريخ الاستحقاق.</span> : null}
+                  <select className="input input-sm" name="days" defaultValue="7" aria-label="مدة الحظر">
                     <option value="7">حظر أسبوع</option>
                     <option value="30">حظر شهر</option>
                     <option value="0">حظر مفتوح</option>
