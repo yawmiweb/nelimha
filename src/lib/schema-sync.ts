@@ -290,6 +290,13 @@ function ensureColumns() {
       id TEXT PRIMARY KEY, book_id TEXT NOT NULL, student_user_id TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'request',
       status TEXT NOT NULL DEFAULT 'requested', note TEXT, price_cents INTEGER, currency TEXT NOT NULL DEFAULT 'EGP',
       created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE (book_id, student_user_id, kind))`); } catch {}
+  // منتدى الكورس: أسئلة وأجوبة جوه الكورس، والردود بتتحذف حذف ناعم.
+  try { runSql(`CREATE TABLE IF NOT EXISTS forum_topics (
+      id TEXT PRIMARY KEY, course_id TEXT NOT NULL, author_user_id TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL,
+      is_pinned INTEGER NOT NULL DEFAULT 0, is_locked INTEGER NOT NULL DEFAULT 0, deleted_at TEXT, created_at TEXT NOT NULL)`); } catch {}
+  try { runSql(`CREATE TABLE IF NOT EXISTS forum_replies (
+      id TEXT PRIMARY KEY, topic_id TEXT NOT NULL, author_user_id TEXT NOT NULL, body TEXT NOT NULL,
+      deleted_at TEXT, created_at TEXT NOT NULL)`); } catch {}
   // تخصصات الفريلانسر المرجعية: لازم تكون موجودة عشان المدرس يختار منها في الطلب،
   // وأي بيئة بتتظبط من السكربت (مش من مسار الإقلاع) بتاخدها.
   try { runSql(`INSERT OR IGNORE INTO freelancer_specialties (id, name_ar, group_ar, sort) VALUES

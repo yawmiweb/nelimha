@@ -188,6 +188,7 @@ export const COUNTED = {
   point: { one: "نقطة", two: "نقطتان", few: "نقاط", many: "نقطة", unitOne: "نقطة واحدة" },
   book: { one: "كتاب", two: "كتابان", few: "كتب", many: "كتابًا", unitOne: "كتاب واحد" },
   order: { one: "طلب", two: "طلبان", few: "طلبات", many: "طلبًا", unitOne: "طلب واحد", unitTwo: "طلبان" },
+  reply: { one: "رد", two: "ردّان", few: "ردود", many: "ردًا", unitOne: "رد واحد", unitTwo: "ردّان" },
   offer: { one: "عرض", two: "عرضان", few: "عروض", many: "عرضًا", unitOne: "عرض واحد", unitTwo: "عرضان" },
   file: { one: "ملف", two: "ملفان", few: "ملفات", many: "ملفًا", unitOne: "ملف واحد" },
   ticket: { one: "تذكرة", two: "تذكرتان", few: "تذاكر", many: "تذكرة", unitOne: "تذكرة واحدة", unitTwo: "تذكرتان" },

@@ -3,6 +3,11 @@
  * والحارس scripts/check-audit-labels.mjs بيفشّل البيلد لو ظهرت عملية من غير تسمية عربية.
  */
 export const ACTION_LABELS: Record<string, string> = {
+  "forum.topic_create": "سؤال جديد في منتدى الكورس",
+  "forum.reply_create": "رد في منتدى الكورس",
+  "forum.topic_moderate": "إشراف على موضوع في المنتدى",
+  "forum.topic_delete": "حذف موضوع من المنتدى",
+  "forum.reply_delete": "حذف رد من المنتدى",
   "freelance.request_create": "طلب شغل من فريلانسر",
   "freelance.offer_create": "عرض سعر من فريلانسر",
   "freelance.offer_accept": "قبول عرض فريلانسر",
