@@ -71,6 +71,13 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
   const myRate = myRating(user.id, course.id);
   const courseRating = ratingSummary(course.teacher_user_id, course.id);
 
+  // محتوى اترفع بالنموذج الجديد (content_nodes) ومالوش أصل قديم: بيتعرض هنا
+  // لحد ما الترحيل الكامل يتم، عشان رفع المدرس يوصل للطالب على صفحة الكورس.
+  const extraNodes = all<any>(
+    `SELECT n.id, n.title, n.kind FROM content_nodes n
+      WHERE n.course_id = ? AND n.parent_id IS NULL AND n.legacy_type IS NULL AND n.is_published = 1
+      ORDER BY n.position, n.created_at`, course.id
+  );
   const allItems = tree.flatMap((u: any) => u.lectures).flatMap((l: any) => l.sections).flatMap((s: any) => s.items);
   const assessmentIds = allItems.filter((i: any) => i.type === "assessment" && i.assessment_id).map((i: any) => i.assessment_id);
   const kinds: Record<string, string> = {};
@@ -233,6 +240,23 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
         )}
         {sp.rateError ? <div style={{ marginTop: 10 }}><Alert tone="warn">{sp.rateError}</Alert></div> : null}
       </section>
+
+      {extraNodes.length ? (
+        <section className="crs-unit">
+          <div className="crs-unit-head">
+            <h2>محتوى مرفوع جديد</h2>
+            <span className="xs muted">{pl(extraNodes.length, "عنصر واحد", "عنصران", "عناصر")}</span>
+          </div>
+          <div className="stack gap-8">
+            {extraNodes.map((n: any) => (
+              <Link key={n.id} href={`/app/student/courses/${course.id}/node/${n.id}`} className="row between gap-8 soft-panel" style={{ padding: "10px 12px" }}>
+                <span className="small strong">{n.title}</span>
+                <span className="xs muted">{n.kind === "video" ? "فيديو" : n.kind === "file" ? "ملف" : n.kind === "exam" ? "امتحان" : n.kind === "assignment" ? "واجب" : "محتوى"}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className="crs-support" id="support">
         <div className="row between gap-8">
