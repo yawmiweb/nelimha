@@ -4027,3 +4027,9 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
   .order-top{flex-direction:column;align-items:flex-start}
   .order-row .row .btn{flex:1 1 auto}
 }
+/* --- طلباتي للطالب: صف عنوان وحالة، وسطر تالي، وسطر سعر وزرار --- */
+.order-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
+@media (max-width:560px){
+  .order-foot{flex-direction:column;align-items:stretch}
+  .order-foot .btn{width:100%;justify-content:center}
+}

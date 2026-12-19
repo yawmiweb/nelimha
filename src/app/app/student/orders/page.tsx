@@ -25,23 +25,41 @@ export default async function StudentOrdersPage() {
         <div className="card-body stack gap-8">
           {orders.length === 0 ? (
             <Empty title="مفيش طلبات لسه" hint="اختار كتاب من المتجر واطلبه، والطلب هيظهر هنا بحالته." />
-          ) : orders.map((o) => (
-            <div key={o.id} className="soft-panel row between wrap gap-10" style={{ alignItems: "center" }}>
-              <span className="row gap-10" style={{ alignItems: "center", minWidth: 0 }}>
-                {o.cover_asset_id ? <img src={`/api/files/${o.cover_asset_id}`} alt="" className="book-thumb" /> : null}
-                <span className="stack gap-2" style={{ minWidth: 0 }}>
-                  <Link href={`/app/student/orders/${o.id}`} className="strong">{o.title}</Link>
-                  <span className="xs muted">{o.teacher_name ?? "مدرس"} · {o.kind === "buy" ? "شراء" : "طلب"} · {fmtDate(o.created_at)}</span>
+          ) : orders.map((o) => {
+            // سطر واحد بيقول للطالب هو واقف فين، لكل حالة في النظام.
+            const HINTS: Record<string, string> = {
+              pending_teacher: "المدرس بيراجع الطلب دلوقتي.",
+              accepted: "المدرس وافق على الطلب، كلّمه لاستلام الكتاب.",
+              preparing: "الكتاب بيتجهز عند المدرس.",
+              ready: "الكتاب جاهز للاستلام، كلّم المدرس.",
+              out_for_delivery: "الكتاب خرج للتوصيل.",
+              delivered: "الكتاب اتسلّم.",
+              rejected: "المدرس رفض الطلب، تقدر تطلب كتاب تاني.",
+              cancelled: "الطلب اتلغى.",
+            };
+            const hint = HINTS[o.status] ?? "الطلب اتسجل.";
+            return (
+            <div key={o.id} className="soft-panel stack gap-8 order-card">
+              <div className="order-top">
+                <span className="row gap-10" style={{ alignItems: "center", minWidth: 0 }}>
+                  {o.cover_asset_id ? <img src={`/api/files/${o.cover_asset_id}`} alt="" className="book-thumb" /> : null}
+                  <span className="stack gap-2" style={{ minWidth: 0 }}>
+                    <Link href={`/app/student/orders/${o.id}`} className="strong order-title">{o.title}</Link>
+                    <span className="xs muted">{o.teacher_name ?? "مدرس"} · {o.kind === "buy" ? "شراء" : "طلب"} · {fmtDate(o.created_at)}</span>
+                  </span>
                 </span>
-              </span>
-              <span className="row gap-10" style={{ alignItems: "center" }}>
-                {o.price_cents ? <Price cents={o.price_cents} /> : <span className="xs muted">السعر مع المدرس</span>}
                 <span className={`badge ${o.status === "delivered" ? "badge-success" : o.status === "cancelled" ? "" : "badge-warn"}`}>
                   {BOOK_ORDER_STATUS[o.status] ?? o.status}
                 </span>
-              </span>
+              </div>
+              <p className="xs muted" style={{ margin: 0 }}>{hint}</p>
+              <div className="order-foot">
+                {o.price_cents ? <Price cents={o.price_cents} /> : <span className="xs muted">السعر مع المدرس</span>}
+                <Link href={`/app/student/orders/${o.id}`} className="btn btn-outline btn-sm">تفاصيل الطلب</Link>
+              </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>
