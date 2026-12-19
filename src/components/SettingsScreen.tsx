@@ -109,10 +109,18 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
 
       <SectionCard title="بياناتي" action={<IdCard size={16} color="var(--accent)" />} pad>
           <form action={saveProfileAction} className="stack gap-10">
-            <label className="field">
-              <span className="label">الاسم بالكامل</span>
-              <input className="input" name="full_name" defaultValue={me?.full_name ?? user.full_name} required minLength={3} maxLength={60} />
-            </label>
+            {isStudent ? (
+              <div className="field">
+                <span className="label">الاسم بالكامل</span>
+                <div className="name-readonly">{me?.full_name ?? user.full_name}</div>
+                <span className="hint">الاسم رباعي ومش بيتغير من هنا. لو محتاج تصحيح، الإدارة هي اللي بتعدله.</span>
+              </div>
+            ) : (
+              <label className="field">
+                <span className="label">الاسم بالكامل</span>
+                <input className="input" name="full_name" defaultValue={me?.full_name ?? user.full_name} required minLength={3} maxLength={60} />
+              </label>
+            )}
             {isStudent ? (
               <>
                 <label className="field">

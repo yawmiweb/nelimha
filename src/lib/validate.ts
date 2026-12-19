@@ -75,7 +75,7 @@ export function emailError(raw: string): string | null {
 export function nameError(raw: string): string | null {
   const v = String(raw ?? "").replace(/\s+/g, " ").trim();
   if (!v) return "اكتب الاسم.";
-  if (v.split(" ").length < 2) return "اكتب الاسم الأول واسم العائلة على الأقل.";
+  if (v.split(" ").length < 4) return "اكتب الاسم رباعي: أربع كلمات على الأقل زي ما هو في شهادة الميلاد.";
   return null;
 }
 

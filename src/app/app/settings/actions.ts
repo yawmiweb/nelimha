@@ -40,10 +40,14 @@ export async function setThemeAction(formData: FormData) {
 /** بيانات الحساب: الاسم + الصف والنظام (لو الطالب)، بتحقق من الكتالوج المعتمد */
 export async function saveProfileAction(formData: FormData) {
   const user = await requireUser("/app/settings");
+  // الاسم مش بيتغير من هنا للطالب: تصحيحه من الإدارة وبيتسجل في سجل النشاط.
+  const isStudentUser = Boolean(get(`SELECT 1 AS x FROM user_roles WHERE user_id = ? AND role = 'student'`, user.id));
   const name = String(formData.get("full_name") ?? "").trim();
-  if (name.length < 3) redirect("/app/settings?error=" + encodeURIComponent("الاسم لازم 3 حروف على الأقل"));
-  if (name.length > 60) redirect("/app/settings?error=" + encodeURIComponent("الاسم طويل جدًا"));
-  run(`UPDATE users SET full_name = ? WHERE id = ?`, name, user.id);
+  if (!isStudentUser) {
+    if (name.length < 3) redirect("/app/settings?error=" + encodeURIComponent("الاسم لازم 3 حروف على الأقل"));
+    if (name.length > 60) redirect("/app/settings?error=" + encodeURIComponent("الاسم طويل جدًا"));
+    run(`UPDATE users SET full_name = ? WHERE id = ?`, name, user.id);
+  }
   // صلة القرابة لولي الأمر، الجدول كان بيتكتب عند التسجيل ومحدش بيقراه.
   const relation = String(formData.get("relation") ?? "").trim();
   const ALLOWED_RELATIONS = ["ولي أمر", "أب", "أم", "أخ", "أخت", "جد", "جدة", "عم", "خال", "أخرى"];

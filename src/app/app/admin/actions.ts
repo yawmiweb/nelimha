@@ -5,7 +5,7 @@ import { AppError, requireAdminArea } from "@/lib/access";
 import { get, id, nowIso, run, tx } from "@/lib/db";
 import { audit, notify } from "@/lib/system";
 import { hashPassword } from "@/lib/auth";
-import { emailError, passwordError } from "@/lib/validate";
+import { emailError, nameError, passwordError } from "@/lib/validate";
 import { ADMIN_SPECIALTIES, normalizeSpecialties, specialtyLabels } from "@/lib/specialties";
 
 export async function reviewVerificationAction(formData: FormData) {
@@ -45,6 +45,23 @@ export async function reviewVerificationAction(formData: FormData) {
   // قرار على طلب مش موجود = مفيش صف اتغيّر؛ بنقولها بدل «اتحفظ».
   if (wrote === 0) redirect("/app/admin/queue?error=" + encodeURIComponent("الطلب مش موجود، القرار ماتسجلش"));
   redirect("/app/admin/queue?saved=1");
+}
+
+/** تصحيح اسم حساب: الإدارة بس، الاسم لازم رباعي، وكل تعديل بيتسجل في سجل النشاط. */
+export async function renameUserAction(formData: FormData) {
+  const admin = await requireAdminArea("/app/admin/users", ["admin"]);
+  const userId = String(formData.get("userId") ?? "");
+  const target = get<any>(`SELECT id, full_name FROM users WHERE id = ?`, userId);
+  if (!target) throw new AppError("المستخدم غير موجود", 404);
+  const name = String(formData.get("full_name") ?? "").replace(/\s+/g, " ").trim();
+  const problem = nameError(name);
+  if (problem) redirect("/app/admin/users?error=" + encodeURIComponent(problem));
+  if (name === target.full_name) redirect("/app/admin/users?saved=1");
+  run(`UPDATE users SET full_name = ? WHERE id = ?`, name, userId);
+  audit(admin.id, "user.rename", "user", userId, { from: target.full_name, to: name });
+  notify(userId, "account", "اتصحح اسمك", "الإدارة عدّلت اسمك على المنصة. لو في حاجة غلط كلم الدعم.", "/app/settings");
+  revalidatePath("/app/admin/users");
+  redirect("/app/admin/users?saved=1");
 }
 
 export async function addRoleAction(formData: FormData) {

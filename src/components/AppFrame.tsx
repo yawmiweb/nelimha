@@ -105,11 +105,10 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
         ))}
         </div>
         <div className="rail-foot">
-          {user.role === "admin" ? null : (
-            <>
-              <Link href="/help" className="rail-item" onClick={() => setOpen(false)}><LifeBuoy size={17} /><span>مركز المساعدة</span></Link>
-            </>
-          )}
+          {/* الدعم في آخر القايمة مرة واحدة لكل الأدوار، وجنب تسجيل الخروج */}
+          <Link href="/app/support" className={`rail-item ${pathname.startsWith("/app/support") ? "active" : ""}`} onClick={() => setOpen(false)}>
+            <Headphones size={17} /><span>الدعم</span>
+          </Link>
           <form action="/api/auth/logout" method="post">
             <button type="submit" className="rail-item" style={{ width: "100%", background: "transparent", border: 0, cursor: "pointer", textAlign: "start" }}>
               <LogOut size={17} /><span>تسجيل الخروج</span>
