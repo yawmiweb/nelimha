@@ -245,7 +245,7 @@ export async function SettingsScreen({ saved, error, theme = "light" }: { saved?
             </label>
             <SubmitButton className="btn btn-primary btn-block">حفظ التفضيلات</SubmitButton>
           </form>
-          <p className="xs muted" style={{ marginTop: 10 }}>الإشعارات الحالية داخل التطبيق فقط. Push/SMS/Email تحتاج مزودًا خارجيًا ومفاتيحه.</p>
+          <p className="xs muted" style={{ marginTop: 10 }}>الإشعارات الحالية جوه التطبيق بس. الرسايل على الموبايل أو البريد الإلكتروني محتاجة مزود خارجي ومفاتيحه.</p>
       </SectionCard>
 
       {shortcuts.length ? (
