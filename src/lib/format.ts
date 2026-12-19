@@ -211,6 +211,8 @@ export const COUNTED = {
   unit: { one: "وحدة", two: "وحدتان", few: "وحدات", many: "وحدة", unitOne: "وحدة واحدة" },
   charge: { one: "بند", two: "بندان", few: "بنود", many: "بندًا", unitOne: "بند واحد", unitTwo: "بندان" },
   code: { one: "كود", two: "كودان", few: "أكواد", many: "كودًا", unitOne: "كود واحد" },
+  operation: { one: "عملية", two: "عمليتان", few: "عمليات", many: "عملية", unitOne: "عملية واحدة", unitTwo: "عمليتان" },
+  decision: { one: "قرار", two: "قراران", few: "قرارات", many: "قرارًا", unitOne: "قرار واحد", unitTwo: "قراران" },
 } as const satisfies Record<string, CountForms>;
 
 /**

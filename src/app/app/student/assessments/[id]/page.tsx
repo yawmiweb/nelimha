@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ChevronRight, Clock, FileText, RefreshCw, Target, Trophy } from "lucide-react";
+import { ChevronRight, Clock, FileText, ListChecks, RefreshCw, Target, Trophy } from "lucide-react";
 import { Alert, PageHead, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { canAccessCourseContent, getCourseRow, requireUser } from "@/lib/access";
@@ -17,6 +17,18 @@ import { PhotoTrial } from "./PhotoTrial";
  * الأرقام فوق (أسئلة، درجة، وقت، محاولات)، وتحتها زرار واحد واضح، وبعده
  * محاولاته، وقواعد قصيرة مش مكرّرة. الصفحة كلها بالمصري زي باقي المنصة.
  */
+// جملة نوع الأسئلة بتتولّد من الأسئلة نفسها (العدد ونوع الإجابة)،
+// عشان ما تخالفش المربعات اللي تحتها ولا تدّعي نوع إجابة مش موجود.
+function answerMix(questions: { type?: string; source_kind?: string }[]) {
+  const written = questions.filter((q) => q.type === "manual").length;
+  const choices = questions.length - written;
+  const parts: string[] = [];
+  if (choices > 0) parts.push(`${countN(choices, "question")} اختيار من متعدد`);
+  if (written > 0) parts.push(`${countN(written, "question")} ${written === 1 ? "مكتوب" : "مكتوبة"}`);
+  const inPages = questions.length > 0 && questions.every((q) => q.source_kind === "pdf_page");
+  return `${parts.join(" و")}${inPages ? "، كل سؤال في صفحة من الملف" : ""}.`;
+}
+
 export default async function AssessmentIntro({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
@@ -33,6 +45,7 @@ export default async function AssessmentIntro({ params, searchParams }: { params
   const graded = attempts.filter((a) => a.status !== "in_progress");
   const last = graded.length ? graded[graded.length - 1] : null;
   const fullMark = questions.reduce((n, q) => n + q.points, 0);
+  const hasWritten = questions.some((q) => q.type === "manual");
   // نفس القرار اللي السيرفر بياخده، الزرار مبيبقاش شغال لحاجة هتُرفض.
   const gate = attemptGate(settings, attempts.length, assessment.status);
   const canStart = gate.canStart;
@@ -57,10 +70,12 @@ export default async function AssessmentIntro({ params, searchParams }: { params
       {sp.error ? <Alert tone="danger">{sp.error}</Alert> : null}
       {assessment.status !== "published" ? <Alert tone="warn">التقييم ده مش منشور دلوقتي.</Alert> : null}
 
-      <div className="asm-grid">
+      <div className={`asm-grid${hasWritten ? "" : " asm-grid-solo"}`}>
         <div className="stack gap-16">
           <section className="card card-pad stack gap-14">
             {assessment.description ? <p className="small muted" style={{ margin: 0 }}>{assessment.description}</p> : null}
+            {/* سطر نوع الأسئلة بيتولّد من الأسئلة نفسها: العدد ونوع الإجابة، عشان ما يخالفش الأرقام اللي تحته. */}
+            <p className="asm-mix"><ListChecks size={14} /> {answerMix(questions)}</p>
 
             <div className="asm-stats">
               <div className="asm-stat"><span className="asm-stat-k"><FileText size={14} /> الأسئلة</span><span className="asm-stat-v">{ar(questions.length)}</span></div>
@@ -129,9 +144,12 @@ export default async function AssessmentIntro({ params, searchParams }: { params
           </section>
         </div>
 
-        <aside className="stack gap-16">
-          <PhotoTrial />
-        </aside>
+        {/* كارت رفع الصورة بيظهر بس لما يكون فيه سؤال إجابته مكتوبة فعلاً. */}
+        {hasWritten ? (
+          <aside className="stack gap-16">
+            <PhotoTrial />
+          </aside>
+        ) : null}
       </div>
     </div>
   );

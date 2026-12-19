@@ -3750,3 +3750,50 @@ h1, .hero-title, .big-title { font-family: var(--font-display); }
 .asm-cta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .asm-rules { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 10px; }
 .asm-table td { vertical-align: middle; }
+
+/* v60 — سجل التدقيق: فلتر فوق، سطر وصف، وقرارات مطوية */
+.audit-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.audit-search { display: flex; align-items: center; gap: 8px; }
+.audit-search .input { width: 220px; }
+.audit-count { font-size: .8rem; color: var(--muted); margin: 0 0 10px; }
+.audit-meta { max-width: 320px; line-height: 1.7; }
+.audit-fold { margin-top: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.audit-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 16px; font-weight: 800; font-size: .92rem; cursor: pointer; list-style: none; }
+.audit-fold > summary::-webkit-details-marker { display: none; }
+.audit-fold > summary::before { content: "‹"; color: var(--muted); font-weight: 700; margin-inline-end: 2px; transition: transform .15s; }
+.audit-fold[open] > summary::before { transform: rotate(-90deg); }
+.audit-fold > summary { justify-content: flex-start; }
+.audit-fold-n { margin-inline-start: auto; font-size: .78rem; font-weight: 700; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+.audit-fold > .table-wrap, .audit-fold > p { margin: 0 16px 16px; }
+.audit-fold .table-wrap { border-radius: 12px; }
+
+/* صفحة تفاصيل العملية */
+.audit-detail { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .audit-detail { grid-template-columns: minmax(0, 1fr); } }
+.audit-facts { display: grid; gap: 0; }
+.audit-fact { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.audit-fact:last-child { border-bottom: 0; }
+.audit-fact-k { font-size: .8rem; color: var(--muted); font-weight: 700; flex: 0 0 auto; }
+.audit-fact-v { font-size: .92rem; font-weight: 700; color: var(--ink); text-align: left; }
+.audit-fact-v.mono { font-family: ui-monospace, monospace; font-size: .82rem; font-weight: 600; direction: ltr; }
+.audit-note { font-size: .82rem; line-height: 1.9; color: var(--ink-2); }
+
+/* v61 — سطر نوع الأسئلة في صفحة التقييم */
+.asm-mix { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .82rem; color: var(--ink-2); line-height: 1.8; }
+.asm-mix svg { flex: 0 0 auto; color: var(--muted); }
+
+/* v62 — سجل التدقيق على الموبايل: التفاصيل بتظهر في صفحة العملية، والجدول بيفضل مقروء */
+@media (max-width: 860px) {
+  .audit-col-meta { display: none; }
+  .audit-search { width: 100%; }
+  .audit-search .input { flex: 1; width: auto; }
+}
+.audit-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+
+/* v63 — سطر «آخر عمليات نفس الشخص» */
+.audit-near { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .84rem; text-decoration: none; color: inherit; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.audit-near:last-child { border-bottom: 0; }
+.audit-near:hover .strong { color: var(--primary); }
+
+/* v64 — تقييم من غير كارت الرفع: المحتوى ياخد العرض كله بدل ما يفضل فراغ على الشمال */
+.asm-grid-solo { grid-template-columns: minmax(0, 1fr); }
