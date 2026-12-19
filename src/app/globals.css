@@ -4201,3 +4201,17 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
   .kpi-compact > .kpi > .kpi-value { grid-area: value; font-size: 1.3rem; }
   .kpi-compact > .kpi > .xs { grid-area: hint; }
 }
+
+/* شرائح الإعلان على الموبايل: شبكة عمودين متساويين بدل صفوف مبعوجة */
+@media (max-width: 640px) {
+  .ann-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .ann-chip { justify-content: center; text-align: center; }
+  .ann-chip:last-child:nth-child(odd) { grid-column: span 2; }
+}
+
+/* مجموعة أزرار في كارت على الموبايل: تحت بعض بعرض الكارت وبشكل واحد */
+@media (max-width: 640px) {
+  .act-stack { flex-direction: column; align-items: stretch; }
+  .act-stack > .btn, .act-stack > form, .act-stack > form > .btn { width: 100%; }
+  .act-stack > .btn { justify-content: center; }
+}

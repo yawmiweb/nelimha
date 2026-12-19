@@ -38,9 +38,9 @@ export default async function TeacherWallet() {
           <p className="small muted" style={{ marginTop: 6 }}>
             أول ما طالب يشحن محفظته عندك أو تشتري كورس من خلال المحفظة، هتلاقي هنا مبيعات المحفظة والمستحق للمنصة وصافي اللي بتستلمه.
           </p>
-          <div className="row gap-8 wrap" style={{ marginTop: 10 }}>
-            <a className="btn btn-primary btn-sm" href="/app/teacher/finance">افتح أرباحي</a>
-            <a className="btn btn-outline btn-sm" href="/app/teacher/payments">طرق الدفع</a>
+          <div className="row gap-8 wrap act-stack" style={{ marginTop: 10 }}>
+            <a className="btn btn-primary" href="/app/teacher/finance">افتح أرباحي</a>
+            <a className="btn btn-outline" href="/app/teacher/payments">طرق الدفع</a>
           </div>
         </div>
       ) : (
