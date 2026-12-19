@@ -3,6 +3,11 @@
  * والحارس scripts/check-audit-labels.mjs بيفشّل البيلد لو ظهرت عملية من غير تسمية عربية.
  */
 export const ACTION_LABELS: Record<string, string> = {
+  "freelance.request_create": "طلب شغل من فريلانسر",
+  "freelance.offer_create": "عرض سعر من فريلانسر",
+  "freelance.offer_accept": "قبول عرض فريلانسر",
+  "freelance.deal_status": "تغيير حالة اتفاق فريلانسر",
+  "freelance.profile_save": "حفظ ملف الفريلانسر",
   "auth.login": "تسجيل دخول",
   "auth.demo_login": "دخول بحساب تجريبي",
   "auth.logout": "خروج",

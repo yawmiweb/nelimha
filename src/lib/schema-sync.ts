@@ -290,6 +290,47 @@ function ensureColumns() {
       id TEXT PRIMARY KEY, book_id TEXT NOT NULL, student_user_id TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'request',
       status TEXT NOT NULL DEFAULT 'requested', note TEXT, price_cents INTEGER, currency TEXT NOT NULL DEFAULT 'EGP',
       created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE (book_id, student_user_id, kind))`); } catch {}
+  // تخصصات الفريلانسر المرجعية: لازم تكون موجودة عشان المدرس يختار منها في الطلب،
+  // وأي بيئة بتتظبط من السكربت (مش من مسار الإقلاع) بتاخدها.
+  try { runSql(`INSERT OR IGNORE INTO freelancer_specialties (id, name_ar, group_ar, sort) VALUES
+  ('fs_books', 'مصمم ملازم وكتب دراسية', 'تصميم وطباعة', 1),
+  ('fs_graphic', 'مصمم جرافيك وإنفوجرافيك تعليمي', 'تصميم وطباعة', 2),
+  ('fs_print', 'مطبعة ملازم وامتحانات', 'تصميم وطباعة', 3),
+  ('fs_shipping', 'شحن وتوصيل كتب وملازم', 'تصميم وطباعة', 4),
+  ('fs_video', 'مونتاج فيديوهات تعليمية', 'فيديو وصوت', 5),
+  ('fs_motion', 'موشن جرافيك تعليمي', 'فيديو وصوت', 6),
+  ('fs_studio', 'استوديو تصوير فيديوهات تعليمية', 'فيديو وصوت', 7),
+  ('fs_voice', 'تعليق صوتي لدروس', 'فيديو وصوت', 8),
+  ('fs_audio', 'معالجة وتحسين الصوت', 'فيديو وصوت', 9),
+  ('fs_script', 'كتابة سكربت الفيديوهات التعليمية', 'فيديو وصوت', 10),
+  ('fs_slides', 'عروض تقديمية للحصص', 'فيديو وصوت', 11),
+  ('fs_iddesign', 'تصميم تعليمي (بناء المحتوى وترتيب الدروس)', 'محتوى وتصميم تعليمي', 12),
+  ('fs_elearning', 'تطوير كورسات وكتب رقمية تفاعلية', 'محتوى وتصميم تعليمي', 13),
+  ('fs_scireview', 'مراجعة علمية للمحتوى', 'محتوى وتصميم تعليمي', 14),
+  ('fs_worksheets', 'تصميم امتحانات وورق عمل (ورقية وإلكترونية)', 'محتوى وتصميم تعليمي', 15),
+  ('fs_assistant', 'مساعد مدرس', 'مساندة تعليمية', 16),
+  ('fs_proof', 'تدقيق لغوي للملازم والامتحانات', 'مساندة تعليمية', 17),
+  ('fs_translate', 'ترجمة محتوى تعليمي', 'مساندة تعليمية', 18),
+  ('fs_marking', 'تصحيح امتحانات وأوراق', 'مساندة تعليمية', 19),
+  ('fs_support', 'خدمة عملاء ورد على الطلاب', 'مساندة تعليمية', 20),
+  ('fs_social', 'إدارة صفحات السوشيال ميديا', 'تسويق وتقنية', 21),
+  ('fs_marketing', 'ماركتينج وتسويق تعليمي', 'تسويق وتقنية', 22),
+  ('fs_lms', 'إدارة منصة تعليمية (LMS)', 'تسويق وتقنية', 23),
+  ('fs_free', 'فريلانسر حر', 'أخرى', 24)`); } catch {}
+  // سوق الفريلانسر: طلب من المدرس، عروض من الفريلانسرين، واتفاق بحالات الضمان.
+  try { runSql(`CREATE TABLE IF NOT EXISTS freelance_requests (
+      id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, title TEXT NOT NULL, body TEXT, specialty_id TEXT,
+      budget_cents INTEGER, currency TEXT NOT NULL DEFAULT 'EGP', deadline TEXT,
+      status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL)`); } catch {}
+  try { runSql(`CREATE TABLE IF NOT EXISTS freelance_offers (
+      id TEXT PRIMARY KEY, request_id TEXT NOT NULL, freelancer_user_id TEXT NOT NULL,
+      price_cents INTEGER NOT NULL, days INTEGER, note TEXT, status TEXT NOT NULL DEFAULT 'pending',
+      created_at TEXT NOT NULL, UNIQUE (request_id, freelancer_user_id))`); } catch {}
+  try { runSql(`CREATE TABLE IF NOT EXISTS freelance_deals (
+      id TEXT PRIMARY KEY, request_id TEXT NOT NULL, offer_id TEXT NOT NULL,
+      teacher_user_id TEXT NOT NULL, freelancer_user_id TEXT NOT NULL,
+      price_cents INTEGER NOT NULL, currency TEXT NOT NULL DEFAULT 'EGP', status TEXT NOT NULL DEFAULT 'agreed',
+      created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`); } catch {}
   // أكواد السنتر: المدرس بيولّد كودات، والطالب بيفعّل بيها اشتراكه في كورس.
   try { runSql(`CREATE TABLE IF NOT EXISTS center_codes (
       id TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, teacher_user_id TEXT NOT NULL,

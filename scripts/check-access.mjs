@@ -60,9 +60,9 @@ for (const line of counted.split("\n")) {
   if (!/^\s{2}\w+: \{/.test(line)) continue;
   if (!/unitOne:/.test(line)) fail.push(`src/lib/format.ts: صيغة عدّ من غير unitOne → ${line.trim().slice(0, 60)}`);
 }
-// الفريلانسر مايدخلش منطقة الطالب ولا أي لوحة تانية بالغلط.
-if (!/r\.role === "freelancer"\)+ redirect\("\/app\/retired"\)/.test(access)) {
-  fail.push("src/lib/access.ts: الفريلانسر مش بيتوجه لصفحة «الدور متوقف»");
+// الفريلانسر مايدخلش منطقة الطالب ولا أي لوحة تانية بالغلط: بيتوجه لمساحته.
+if (!/r\.role === "freelancer"\)+ redirect\("\/app\/freelancer"\)/.test(access)) {
+  fail.push("src/lib/access.ts: الفريلانسر مش بيتوجه لمساحته /app/freelancer");
 }
 
 // تسجيل الفريلانسر مقفول في السيرفر وفي الصفحة لحد ما مساحته تفتح.

@@ -15,7 +15,7 @@ function visibleGroups(groups: NavGroup[], allowed: string[] | null): NavGroup[]
 
 const ROLE_LABELS: Record<string, string> = {
   student: "طالب", parent: "ولي أمر", teacher: "مدرس", teacher_team: "فريق مدرس",
-  admin: "إدارة نِلِمّها", support: "دعم نِلِمّها",
+  admin: "إدارة نِلِمّها", support: "دعم نِلِمّها", freelancer: "فريلانسر",
 };
 
 export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string } {
@@ -62,6 +62,22 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
       ],
     };
   }
+  if (role === "freelancer") {
+    return {
+      home: "/app/freelancer",
+      groups: [
+        { label: "الشغل", items: [
+          { href: "/app/freelancer", label: "الطلبات", icon: "discover" },
+          { href: "/app/freelancer/offers", label: "عروضي", icon: "tickets" },
+          { href: "/app/freelancer/deals", label: "اتفاقاتي", icon: "receipts" },
+        ]},
+        { label: "الحساب", items: [
+          { href: "/app/settings", label: "الإعدادات", icon: "settings" },
+          { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
+        ]},
+      ],
+    };
+  }
   if (role === "teacher" || role === "teacher_team") {
     const orders = get<any>(
       `SELECT COUNT(*) c FROM subscription_orders o JOIN courses c2 ON c2.id = o.course_id
@@ -91,6 +107,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
           { href: "/app/teacher/groups", label: "الجروبات", icon: "users" },
           { href: "/app/teacher/codes", label: "أكواد السنتر", icon: "tickets" },
           { href: "/app/teacher/books", label: "الكتب والملازم", icon: "courses" },
+          { href: "/app/teacher/freelancers", label: "الفريلانسر", icon: "team" },
           { href: "/app/teacher/team", label: "الفريق والصلاحيات", icon: "team" },
           { href: "/app/teacher/plan", label: "الخطط", icon: "orders" },
           { href: "/app/teacher/storage", label: "المساحة والرسائل", icon: "receipts" },

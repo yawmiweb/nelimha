@@ -78,7 +78,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const roles = all<{ role: Role; scope_type: string; scope_id: string | null }>(
     `SELECT role, scope_type, scope_id FROM user_roles WHERE user_id = ?`, row.id
   );
-  const priority: Role[] = ["admin", "support", "teacher", "teacher_team", "parent", "student"];
+  const priority: Role[] = ["admin", "support", "teacher", "teacher_team", "freelancer", "parent", "student"];
   const preferred = jar.get("nelimha_active_role")?.value as Role | undefined;
   const primary =
     (preferred && roles.some((x) => x.role === preferred) ? preferred : undefined) ??

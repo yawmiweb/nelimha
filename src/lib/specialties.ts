@@ -30,7 +30,7 @@ export const TEAM_SPECIALTIES: SpecialtyDef[] = [
     key: "content",
     label: "إنشاء الكورسات ورفع المحاضرات",
     hint: "بناء الكورسات ورفع المحاضرات والملفات.",
-    paths: ["/app/teacher/courses", "/app/teacher/lectures", "/app/teacher/storage", "/app/teacher/codes", "/app/teacher/books"],
+    paths: ["/app/teacher/courses", "/app/teacher/lectures", "/app/teacher/storage", "/app/teacher/codes", "/app/teacher/books", "/app/teacher/freelancers"],
   },
   {
     key: "publish",
