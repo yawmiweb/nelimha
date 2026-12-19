@@ -1,0 +1,30 @@
+import { chromium } from 'playwright';
+const B = 'http://localhost:3999';
+const b = await chromium.launch();
+// 1440: open first item link
+const c = await b.newContext({ viewport: { width: 1440, height: 900 } });
+const p = await c.newPage();
+await p.goto(B + '/login', { waitUntil: 'domcontentloaded' });
+await p.fill('form.auth-demo-form:has(input[name="role"][value="student"]) input[type=password]', 'Nelimha!2026');
+await p.click('form.auth-demo-form:has(input[name="role"][value="student"]) button[type=submit]');
+await p.waitForTimeout(1700);
+await p.goto(B + '/app/student/courses/crs_math3', { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(500);
+const link = await p.evaluate(() => document.querySelector('a[href*="/app/student/items/"]')?.getAttribute('href'));
+const r = await p.goto(B + link, { waitUntil: 'domcontentloaded' });
+console.log('item page', r.status(), link);
+await c.close();
+// 390 check
+const c2 = await b.newContext({ viewport: { width: 390, height: 900 } });
+const q = await c2.newPage();
+await q.goto(B + '/login', { waitUntil: 'domcontentloaded' });
+await q.fill('form.auth-demo-form:has(input[name="role"][value="student"]) input[type=password]', 'Nelimha!2026');
+await q.click('form.auth-demo-form:has(input[name="role"][value="student"]) button[type=submit]');
+await q.waitForTimeout(1700);
+const r2 = await q.goto(B + '/app/student/courses/crs_math3', { waitUntil: 'domcontentloaded' });
+await q.waitForTimeout(500);
+const info = await q.evaluate(() => ({ sw: document.documentElement.scrollWidth, over: [...document.querySelectorAll('body *')].filter(el => { const b = el.getBoundingClientRect(); return b.width > 0 && (b.right > innerWidth + 1 || b.left < -1) && !el.closest('.table-wrap'); }).length }));
+console.log('390:', r2.status(), JSON.stringify(info));
+await q.screenshot({ path: '/downloads/switch-390.png', fullPage: true });
+await c2.close();
+await b.close();

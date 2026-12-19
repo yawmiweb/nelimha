@@ -17,6 +17,7 @@ import { fmtRelative, num, pct, gradeBadge } from "@/lib/format";
 import { canAccessCourseContent, coursePermissions, getCourseRow, requireUser } from "@/lib/access";
 import { buildAccessContext, courseTree, evaluateRule, getRule } from "@/lib/content";
 import { courseProgress } from "@/lib/student";
+import { nodesAsUnits } from "@/lib/nodeView";
 import { all, get } from "@/lib/db";
 import { canRateCourse, myRating, ratingSummary } from "@/lib/profile-extras";
 import { Columns2, Star } from "lucide-react";
@@ -45,7 +46,10 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
   );
   if (!canAccessCourseContent(user, course)) redirect(`/app/student/subscribe/${id}`);
 
-  const tree = courseTree(course.id);
+  // مصدر الشجرة بقى content_nodes، ومعاه fallback للشجرة القديمة لأي كورس لسه ماترحّلش.
+  const legacyTree = courseTree(course.id);
+  const nodeUnits = nodesAsUnits(course.id);
+  const tree = nodeUnits.length ? nodeUnits : legacyTree;
   const ctx = buildAccessContext(user.id, course.id);
   const progress = courseProgress(user.id, course.id);
   const support = get<any>(`SELECT * FROM course_support_settings WHERE course_id = ?`, course.id);

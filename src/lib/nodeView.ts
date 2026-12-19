@@ -24,6 +24,14 @@ function legacyType(kind: string): string {
   return "announcement";
 }
 
+/**
+ * معرّف العنصر: لو العقدة جاية من الشجرة القديمة بنرجّع المعرّف القديم،
+ * عشان القفل ومواعيد النزول والتقدم يفضلوا شغالين زي ما هما.
+ */
+function legacyIdOf(node: any): string {
+  return node.legacy_id ? String(node.legacy_id) : String(node.id);
+}
+
 export function nodesAsUnits(courseId: string): LegacyUnit[] {
   const nodes = courseNodes(courseId);
   const roots = childrenOf(nodes, null);
@@ -48,11 +56,11 @@ export function nodesAsUnits(courseId: string): LegacyUnit[] {
           locked: false,
           done: false,
         }));
-        sections.push({ id: section.id, title: String(section.title ?? ""), items });
+        sections.push({ id: legacyIdOf(section), title: String(section.title ?? ""), items });
       }
-      lectures.push({ id: lecture.id, title: String(lecture.title ?? ""), sections });
+      lectures.push({ id: legacyIdOf(lecture), title: String(lecture.title ?? ""), sections });
     }
-    units.push({ id: unit.id, title: String(unit.title ?? ""), lectures });
+    units.push({ id: legacyIdOf(unit), title: String(unit.title ?? ""), lectures });
   }
   return units;
 }
