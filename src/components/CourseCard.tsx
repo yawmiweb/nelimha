@@ -112,7 +112,7 @@ export function CourseCard({ course }: { course: any }) {
               </span>
             ) : <Money cents={course.price_cents} free={false} />}
           </span>
-          <span className="ccard-cta">تفاصيل الكورس</span>
+          <span className="ccard-cta">دخول الكورس</span>
         </div>
       </div>
     </Link>

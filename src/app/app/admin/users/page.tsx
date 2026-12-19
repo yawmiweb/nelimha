@@ -74,11 +74,13 @@ function NameCell({ name, userId }: { name: string; userId: string }) {
   );
 }
 
-function RoleForm({ userId }: { userId: string }) {
+function RoleForm({ userId, current }: { userId: string; current?: string }) {
+  // القايمة بتبدأ من دور الحساب نفسه، مش من «طالب» لكل الناس.
+  const first = (current ?? "").split(",").filter(Boolean)[0] ?? "";
   return (
     <form action={addRoleAction} className="row gap-4">
       <input type="hidden" name="userId" value={userId} />
-      <StyledSelect className="select" name="role" defaultValue="student" aria-label="الدور المطلوب منحه" style={{ minHeight: 34, fontSize: ".78rem" }}>
+      <StyledSelect className="select" name="role" defaultValue={first} aria-label="الدور المطلوب منحه" style={{ minHeight: 34, fontSize: ".78rem" }}>
         <option value="" disabled>اختر دورًا</option>
         {ROLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </StyledSelect>
@@ -158,7 +160,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
                     <td className="small">{u.grade_name ? plainGrade(u.grade_name) : <span className="xs muted">مش محدد</span>}</td>
                     <td className="xs muted" style={{ whiteSpace: "nowrap" }}>{u.sub_ends ? `نشط حتى ${fmtDate(u.sub_ends)}` : "مفيش اشتراك"}</td>
                     <td><StatusBadge value={u.status} /></td>
-                    <td><RoleForm userId={u.id} /></td>
+                    <td><RoleForm userId={u.id} current={u.roles} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -177,7 +179,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
                     <td className="small">{u.specialty || <span className="xs muted">مش محددة</span>}</td>
                     <td>{u.teacher_status ? <StatusBadge value={u.teacher_status} /> : <span className="xs muted">مفيش ملف</span>}</td>
                     <td><StatusBadge value={u.status} /></td>
-                    <td><RoleForm userId={u.id} /></td>
+                    <td><RoleForm userId={u.id} current={u.roles} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -196,7 +198,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
                     <td className="small">{(u.roles ?? "").split(",").filter(Boolean).map((r: string) => ROLE_AR[r] ?? r).join(" · ")}</td>
                     <td className="small">{u.admin_titles || <span className="xs muted">حساب كامل</span>}</td>
                     <td><StatusBadge value={u.status} /></td>
-                    <td><RoleForm userId={u.id} /></td>
+                    <td><RoleForm userId={u.id} current={u.roles} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -214,7 +216,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
                     <td className="mono small">{u.phone}</td>
                     <td className="small">{u.children || <span className="xs muted">مفيش طالب مرتبط</span>}</td>
                     <td><StatusBadge value={u.status} /></td>
-                    <td><RoleForm userId={u.id} /></td>
+                    <td><RoleForm userId={u.id} current={u.roles} /></td>
                   </tr>
                 ))}
               </tbody>

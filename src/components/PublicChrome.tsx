@@ -3,6 +3,7 @@ import { kashida } from "@/lib/kashida";
 import { getSessionUser } from "@/lib/auth";
 import { PhoneMenu } from "@/components/PhoneMenu";
 import { HeaderDate } from "@/components/HeaderDate";
+import { PublicHeaderAction } from "@/components/BackButton";
 
 export async function PublicHeader() {
   const user = await getSessionUser();
@@ -21,14 +22,7 @@ export async function PublicHeader() {
         </nav>
         <div className="row gap-8" style={{ marginInlineStart: "auto" }}>
           <HeaderDate />
-          {user ? (
-            <Link href="/app" className="btn btn-primary btn-sm">{kashida("حسابي")}</Link>
-          ) : (
-            <>
-              <Link href="/login" className="btn btn-ghost btn-sm">{kashida("دخول")}</Link>
-              <Link href="/signup" className="btn btn-primary btn-sm">{kashida("إنشاء حساب")}</Link>
-            </>
-          )}
+          <PublicHeaderAction signedIn={Boolean(user)} />
         </div>
       </div>
     </header>

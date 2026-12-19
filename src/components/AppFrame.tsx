@@ -4,6 +4,7 @@ import { ar } from "@/lib/format";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { TableCards } from "./TableCards";
+import { BackButton } from "./BackButton";
 import { ThemeToggle } from "./ThemeToggle";
 import { KashidaText } from "./KashidaText";
 import { Menu, X, LogOut, Bell, LifeBuoy, Search, Sparkles, Wallet, ChevronDown, UserRound, Eye } from "lucide-react";
@@ -67,6 +68,8 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
     .sort((a, b) => b.length - a.length)
     .find((k) => { const t = k.replace(/\/$/, ""); return pathname === t || pathname.startsWith(t + "/"); });
   const here = (pageEntry ? PAGE_LABEL[pageEntry] : null) ?? deepLabel ?? section?.label ?? "الرئيسية";
+  // العمق: /app/<role>/<section> = مستوى أول (من غير رجوع)، وأي حاجة أعمق بتاخد رجوع.
+  const depth = pathname.split("/").filter(Boolean).length;
 
   function submitSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -123,6 +126,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
           <div className="appbar-inner">
             <div className="appbar-zone appbar-start">
             <button className="appbar-btn mobile-nav" onClick={() => setOpen(true)} aria-label="فتح القائمة"><Menu size={20} /></button>
+            {depth >= 4 ? <BackButton fallback={homeHref} className="appbar-btn appbar-back" label="رجوع" /> : null}
             <Link href={homeHref} className="appbar-crumb">
               <span className="crumb-root">نلمهــا</span>
               <span className="crumb-sep">/</span>

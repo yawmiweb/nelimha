@@ -3940,3 +3940,6 @@ h1, .hero-title, .big-title { font-family: var(--font-display); }
 .rename-form { margin-top: 6px; }
 .rename-form .input { min-height: 34px; font-size: .78rem; min-width: 170px; }
 .empty-row { text-align: center; padding: 16px 0 4px; }
+
+/* زر الرجوع في الشريط العلوي: نفس مكان «حسابي» وثابت مع السكرول */
+.appbar-back { display: inline-flex; align-items: center; gap: 5px; width: auto; padding-inline: 12px; font-weight: 800; font-size: .82rem; }
