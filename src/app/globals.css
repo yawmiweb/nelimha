@@ -3394,7 +3394,10 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .form-grid select, .form-grid .select, .form-grid .input, .form-grid input[type="number"], .form-grid input[type="text"] { width: 100%; }
 
 /* v49 — كارت الرقم: الأيقونة جنب الرقم على جهة البداية، والكارت على قد محتواه */
-.stat-tile .st-body { display: flex; align-items: flex-start; gap: 10px; }
+/* الأيقونة تبدأ من يمين الكارت جنب الرقم (زي كارت الرصيد في المحفظة) — مش في الطرف التاني */
+.stat-tile .st-body { display: flex; flex-direction: row; direction: rtl; align-items: flex-start; justify-content: flex-start; gap: 10px; }
+.stat-tile .st-body > .st-ico { order: -1; flex: 0 0 auto; }
+.stat-tile .st-text { text-align: start; }
 .stat-tile .st-text { min-width: 0; flex: 1 1 auto; }
 .stat-tile .st-text .st-val { margin-top: 0; }
 .stat-tile .st-hint { margin-top: 5px; line-height: 1.5; }

@@ -46,7 +46,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
       </form>
       <div className="table-wrap">
         <table className="table">
-          <thead><tr><th>الاسم</th><th>كود المستخدم</th><th>الهاتف</th><th>الأدوار</th><th>الحالة</th><th>الاشتراك</th><th>منح دور</th></tr></thead>
+          <thead><tr><th>الاسم</th><th>الكود</th><th>الهاتف</th><th>الأدوار</th><th>الحالة</th><th>الاشتراك</th><th>منح دور</th></tr></thead>
           <tbody>
             {users.map((u) => (
               <tr key={u.id}>
