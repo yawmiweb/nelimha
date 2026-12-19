@@ -1667,7 +1667,8 @@ html, body { max-width: 100%; overflow-x: hidden; }
 }
 @media (max-width: 520px) {
   .grid-kpi { gap: 10px; }
-  .grid-kpi > * { flex: 1 1 calc(50% - 5px); }
+  .grid-kpi > * { flex: 1 1 100%; }
+  .grid-kpi > .stat-tile { flex: 1 1 100%; }
   .grid-kpi .stat-tile { padding: 12px 13px; }
   .grid-kpi .stat-tile > .st-val { font-size: 1.35rem; }
 }
