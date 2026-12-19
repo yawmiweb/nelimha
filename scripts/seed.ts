@@ -147,13 +147,13 @@ const uParent = user({ id: "usr_parent", name: "سامي حمدي", phone: "0100
 /* ---------- ملفات المدرس/الأكاديمية ---------- */
 run(`INSERT INTO teacher_profiles (user_id, display_name, headline, bio, governorate, specialty, years_experience, youtube_channel, sample_video_url, status, is_verified, theme_key, accent_color, submitted_at, reviewed_at, reviewed_by)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-  uTeacher, "أ. محمود الشريف", "مدرس الرياضيات للثانوية العامة — التفاضل والتكامل",
+  uTeacher, "أ. محمود الشريف", "مدرس الرياضيات للثانوية العامة، التفاضل والتكامل",
   "١٢ سنة في تدريس الرياضيات للثانوية العامة. الشرح من الأساس، وتدريب على نمط الامتحان، ومتابعة أسبوعية لكل طالب.",
   "القاهرة", "الرياضيات", 12, "https://www.youtube.com/@3blue1brown", "https://www.youtube.com/watch?v=WUvTyaaNkzM",
   "approved", 1, "clean", "#8859FF", at(-40), at(-38), uAdmin);
 run(`INSERT INTO teacher_profiles (user_id, display_name, headline, bio, governorate, specialty, years_experience, status, theme_key, accent_color, submitted_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
-  uTeacher2, "أ. هدى منصور", "مدرسة الفيزياء — الثانوية العامة", "خبرة ٧ سنوات في تدريس الفيزياء، أسلوب مبني على التجربة والفهم قبل الحفظ.",
+  uTeacher2, "أ. هدى منصور", "مدرسة الفيزياء للثانوية العامة", "خبرة ٧ سنوات في تدريس الفيزياء، أسلوب مبني على التجربة والفهم قبل الحفظ.",
   "الجيزة", "الفيزياء", 7, "pending", "fresh", "#8859FF", at(-2));
 run(`INSERT INTO teacher_team_members (id, teacher_user_id, user_id, role_title, permissions_json, status, created_at) VALUES (?,?,?,?,?,?,?)`,
   id("tm"), uTeacher, uTeam, "مسؤول التصحيح والامتحانات", JSON.stringify(["grading", "exams", "content"]), "active", at(-25));
@@ -213,13 +213,13 @@ const sampleVideo = fs.readFileSync(path.join(process.cwd(), "data/fixtures/samp
 const courseId = "crs_math3";
 run(`INSERT INTO courses (id, teacher_user_id, academy_user_id, title, slug, description, education_system_id, academic_year_id, grade_level_id, branch_id, subject_id, pricing_type, price_cents, status, theme_key, created_at, published_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-  courseId, uTeacher, null, "الرياضيات — التفاضل والتكامل", "math-3-calculus",
+  courseId, uTeacher, null, "الرياضيات، التفاضل والتكامل", "math-3-calculus",
   "كورس كامل للصف الثالث الثانوي: النهايات والاتصال، قواعد الاشتقاق، تطبيقات التفاضل. شرح مبني على الفهم، وواجب مصور بعد كل محاضرة، وامتحان وتصحيح فوري.",
   sec.sid, sec.yid, g3, brMath, subMath, "one_time", 35000, "published", "clean", at(-30), at(-25));
 
 const unit1 = id("unt"), unit2 = id("unt");
-run(`INSERT INTO course_units (id, course_id, title, position) VALUES (?,?,?,1)`, unit1, courseId, "الشهر الأول — النهايات والاتصال");
-run(`INSERT INTO course_units (id, course_id, title, position) VALUES (?,?,?,2)`, unit2, courseId, "الشهر الثاني — تطبيقات التفاضل");
+run(`INSERT INTO course_units (id, course_id, title, position) VALUES (?,?,?,1)`, unit1, courseId, "الشهر الأول، النهايات والاتصال");
+run(`INSERT INTO course_units (id, course_id, title, position) VALUES (?,?,?,2)`, unit2, courseId, "الشهر الثاني، تطبيقات التفاضل");
 
 function lecture(unitId: string, title: string, position: number, published = true, summary = "") {
   const lid = id("lec");
@@ -262,7 +262,7 @@ const s2 = section(lec1, "٢. التطبيق التفاعلي", 2);
 const examPdfAsset = saveBuffer(examPdf, { ownerId: uTeacher, policy: "course", courseId, originalName: "واجب المحاضرة الأولى.pdf" });
 
 const hw = createAssessment({
-  courseId, teacherId: uTeacher, lectureId: lec1, title: "واجب المحاضرة الأولى — النهايات والاتصال",
+  courseId, teacherId: uTeacher, lectureId: lec1, title: "واجب المحاضرة الأولى، النهايات والاتصال",
   description: "١٠ أسئلة اختيار من متعدد، كل سؤال في صفحة من الملف. اختر الحرف الصحيح لكل سؤال.",
   kind: "homework", templateKey: "classic",
   settings: { attempts_allowed: 2, time_limit_min: 30, pass_percent: 60, show_score: "immediate", show_answers: true },
@@ -311,7 +311,7 @@ item(s3, "video_youtube", "فيديو حل الامتحان", 2, {
 
 const lec2 = lecture(unit1, "المحاضرة الثانية: قواعد الاشتقاق", 2, true, "مشتقة المجموع والضرب والقسمة، وقاعدة السلسلة.");
 const l2s1 = section(lec2, "١. الشرح", 1, ruleAfterExam);
-item(l2s1, "video_youtube", "قواعد الاشتقاق — الشرح الكامل", 1, {
+item(l2s1, "video_youtube", "قواعد الاشتقاق، الشرح الكامل", 1, {
   payload: { video_id: "WUvTyaaNkzM", url: "https://www.youtube.com/watch?v=WUvTyaaNkzM" },
 });
 item(l2s1, "pdf", "ملزمة قواعد الاشتقاق", 2, { assetId: notesAsset.id });
@@ -326,14 +326,14 @@ item(l3s1, "announcement", "قريبًا", 1, { payload: { body: "المحاضر
 const course2 = "crs_physics_free";
 run(`INSERT INTO courses (id, teacher_user_id, academy_user_id, title, slug, description, education_system_id, academic_year_id, grade_level_id, branch_id, subject_id, pricing_type, price_cents, status, theme_key, created_at, published_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-  course2, uTeacher, null, "الفيزياء — مراجعة ليلة الامتحان", "physics-revision",
+  course2, uTeacher, null, "الفيزياء، مراجعة ليلة الامتحان", "physics-revision",
   "مراجعة سريعة لأهم قوانين الفيزياء للثالث الثانوي، مجانية بالكامل.",
   sec.sid, sec.yid, g3, brSci, subPhysics, "free", 0, "published", "fresh", at(-20), at(-18));
 /* ---------- أولوية الظهور في البحث: مشترك مفعّل + طلب مستني ---------- */
 const course3 = id("crs");
 run(`INSERT INTO courses (id, teacher_user_id, academy_user_id, title, slug, description, education_system_id, academic_year_id, grade_level_id, branch_id, subject_id, pricing_type, price_cents, status, theme_key, created_at, published_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-  course3, uTeacher2, null, "الفيزياء — أساسيات الحركة", "physics-motion-basics",
+  course3, uTeacher2, null, "الفيزياء، أساسيات الحركة", "physics-motion-basics",
   "كورس تمهيدي في الحركة والقوى للثالث الثانوي، شرح مبسط مع أمثلة محلولة.",
   sec.sid, sec.yid, g3, brSci, subPhysics, "one_time", 20000, "published", "clean", at(-15), at(-12));
 run(`INSERT INTO teacher_search_keywords (teacher_user_id, keywords, username, status, requested_at, decided_at) VALUES (?,?,?,?,?,?)`,
@@ -355,7 +355,7 @@ const pmVodafone = id("pm");
 run(`INSERT INTO teacher_payment_methods (id, teacher_user_id, kind, label, instructions, account_value, is_active, created_at) VALUES (?,?,?,?,?,?,1,?)`,
   pmVodafone, uTeacher, "vodafone_cash", "فودافون كاش", "حوّل على الرقم ثم ارفع صورة الإيصال.", "01000000010", at(-24));
 run(`INSERT INTO teacher_payment_methods (id, teacher_user_id, kind, label, instructions, account_value, is_active, created_at) VALUES (?,?,?,?,?,?,1,?)`,
-  id("pm"), uTeacher, "bank", "تحويل بنكي", "بنك مصر — حساب 1234567890 — محمود الشريف. ارفع صورة التحويل.", "1234567890", at(-24));
+  id("pm"), uTeacher, "bank", "تحويل بنكي", "بنك مصر، حساب 1234567890، محمود الشريف. ارفع صورة التحويل.", "1234567890", at(-24));
 run(`INSERT INTO teacher_payment_methods (id, teacher_user_id, kind, label, instructions, account_value, is_active, created_at) VALUES (?,?,?,?,?,?,1,?)`,
   id("pm"), uTeacher, "cash", "دفع نقدي في المركز", "الدفع في مقر المركز: ٥ شارع مصطفى النحاس، مدينة نصر.", null, at(-24));
 
@@ -410,7 +410,7 @@ run(`INSERT INTO achievements (id, user_id, badge_key, course_id, source_id, awa
 
 /* ---------- إشعارات ---------- */
 notify(uStudent, "welcome", "أهلًا بك في نِلِمّها", "تم قبول حسابك. ابدأ من «كورساتي».", "/app/student");
-notify(uStudent, "order", "تم تأكيد اشتراكك", "اشتراكك في كورس الرياضيات — التفاضل والتكامل نشط الآن.", `/app/student/courses/${courseId}`);
+notify(uStudent, "order", "تم تأكيد اشتراكك", "اشتراكك في كورس الرياضيات، التفاضل والتكامل نشط الآن.", `/app/student/courses/${courseId}`);
 notify(uParent, "link", "تم ربط حساب ابنك", "يمكنك الآن متابعة نتائج يوسف وتقاريره.", "/app/parent");
 notify(uTeacher, "order", "طلب اشتراك جديد يحتاج مراجعة", "مريم سامي رفعت إثبات تحويل لطلب NLM-1002.", "/app/teacher/orders");
 
@@ -424,7 +424,7 @@ run(`INSERT INTO ticket_messages (id, ticket_id, author_user_id, body, is_staff,
 const t2 = id("tkt");
 run(`INSERT INTO support_tickets (id, scope, scope_id, requester_user_id, category, subject, priority, status, assignee_user_id, created_at, updated_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
-  t2, "teacher", uTeacher, uStudent2, "استفسار تعليمي", "سؤال في واجب المحاضرة الأولى — السؤال 3", "normal", "in_review", uTeacher, at(-1), at(-1));
+  t2, "teacher", uTeacher, uStudent2, "استفسار تعليمي", "سؤال في واجب المحاضرة الأولى، السؤال 3", "normal", "in_review", uTeacher, at(-1), at(-1));
 run(`INSERT INTO ticket_messages (id, ticket_id, author_user_id, body, is_staff, created_at) VALUES (?,?,?,?,0,?)`,
   id("tmsg"), t2, uStudent2, "مش فاهمة ليه الإجابة ب مش ج في السؤال الثالث؟", at(-1));
 
@@ -452,7 +452,7 @@ run(`INSERT INTO app_settings (key, value) VALUES (?,?)`, "platform.name", "نِ
 run(`INSERT INTO app_settings (key, value) VALUES (?,?)`, "otp.mode", "sandbox");
 run(`INSERT INTO app_settings (key, value) VALUES (?,?)`, "review.sla_hours", "48");
 audit(uAdmin, "seed.run", "system", "seed", { users: 10, courses: 2 });
-audit(uTeacher, "course.publish", "course", courseId, { title: "الرياضيات — التفاضل والتكامل" });
+audit(uTeacher, "course.publish", "course", courseId, { title: "الرياضيات، التفاضل والتكامل" });
 audit(uTeacher, "assessment.publish", "assessment", hw.assessmentId, { questions: hwPages });
 audit(uAdmin, "verification.approve", "user", uStudent, { kind: "student" });
 
