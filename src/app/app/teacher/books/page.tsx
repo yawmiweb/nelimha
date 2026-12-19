@@ -88,19 +88,21 @@ export default async function TeacherBooksPage({ searchParams }: {
           </form>
         <div className="stack gap-8">
           {shown.length === 0 ? <Empty title={books.length ? "مفيش كتاب بالفلتر ده" : "لسه مفيش كتب"} hint={books.length ? "جرّب فلتر تاني أو امسح البحث." : "أول كتاب تضيفه هيظهر هنا، وكل الطلاب هيشوفوه في المتجر."} /> : shown.map((b) => (
-            <div key={b.id} className="soft-panel stack gap-6">
-              <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
-                <span className="row gap-8" style={{ alignItems: "center" }}>
-                  {b.cover_asset_id ? <img src={`/api/files/${b.cover_asset_id}`} alt="" className="book-thumb" /> : null}
-                  <span className="strong">{b.title}</span>
-                  {b.price_cents ? <Price cents={b.price_cents} /> : <span className="badge badge-warn">السعر يتحدد مع المدرس</span>}
-                  <span className={`badge ${statusOf(b) === "published" ? "badge-success" : statusOf(b) === "out" ? "badge-warn" : ""}`}>{STATUS_LABEL[statusOf(b)]}</span>
-                </span>
-                <span className="small muted book-meta">{b.subject ? `${b.subject} · ` : ""}{b.course_title ?? "من غير كورس"} · {b.stock == null ? "من غير حد للنسخ" : `${ar(b.stock)} نسخة`}</span>
+            <div key={b.id} className="soft-panel stack gap-8 book-row">
+              <div className="book-top">
+                {b.cover_asset_id ? <img src={`/api/files/${b.cover_asset_id}`} alt="" className="book-thumb" /> : null}
+                <div className="book-title-wrap">
+                  <span className="strong book-title">{b.title}</span>
+                  <div className="row gap-6 wrap">
+                    {b.price_cents ? <Price cents={b.price_cents} /> : <span className="badge badge-warn">السعر يتحدد مع المدرس</span>}
+                    <span className={`badge ${statusOf(b) === "published" ? "badge-success" : statusOf(b) === "out" ? "badge-warn" : ""}`}>{STATUS_LABEL[statusOf(b)]}</span>
+                  </div>
+                </div>
               </div>
-              <div className="row between wrap gap-8">
+              <div className="small muted book-meta">{b.subject ? `${b.subject} · ` : ""}{b.course_title ?? "من غير كورس"} · {b.stock == null ? "من غير حد للنسخ" : `${ar(b.stock)} نسخة`}</div>
+              <div className="book-foot">
                 <span className="xs muted">{b.author ? `${b.author} · ` : ""}{byBook.get(b.id) ? `${ar(byBook.get(b.id) as number)} طلب` : "مفيش طلبات"} · اتضاف {fmtDate(b.created_at)}</span>
-                <span className="row gap-6 wrap">
+                <span className="row gap-6 wrap book-actions">
                   <form action={setStockAction} className="row gap-6" style={{ alignItems: "center" }}>
                     <input type="hidden" name="bookId" value={b.id} />
                     <input className="input input-sm" name="stock" type="number" min={0} step={1} inputMode="numeric"
@@ -124,15 +126,15 @@ export default async function TeacherBooksPage({ searchParams }: {
         <div className="card-head"><h3>طلبات الطلاب</h3><span className="xs muted">{orders.length ? countN(orders.length, "order") : "مفيش"}</span></div>
         <div className="card-body stack gap-8">
           {orders.length === 0 ? <Empty title="مفيش طلبات لسه" hint="لما طالب يطلب كتاب، الطلب بيظهر هنا وحالته «طلب جديد»." /> : orders.map((o) => (
-            <div key={o.id} className="soft-panel stack gap-6">
-              <div className="row between wrap gap-8" style={{ alignItems: "center" }}>
-                <span className="row gap-8" style={{ alignItems: "center" }}>
-                  <Link href={`/app/teacher/books/orders/${o.id}`} className="strong small">{o.title}</Link>
+            <div key={o.id} className="soft-panel stack gap-8 order-row">
+              <div className="order-top">
+                <Link href={`/app/teacher/books/orders/${o.id}`} className="strong small order-title">{o.title}</Link>
+                <span className="row gap-6 wrap">
                   <span className={`badge ${o.status === "delivered" ? "badge-success" : o.status === "cancelled" ? "" : "badge-warn"}`}>{BOOK_ORDER_STATUS[o.status] ?? o.status}</span>
-                  {o.kind === "buy" ? <span className="xs muted">شراء</span> : null}
+                  {o.kind === "buy" ? <span className="badge">شراء</span> : null}
                 </span>
-                <span className="xs muted">{o.full_name} · {fmtDate(o.created_at)}</span>
               </div>
+              <div className="xs muted">{o.full_name} · {fmtDate(o.created_at)}</div>
               <div className="row gap-6 wrap">
                 {((o.status === "pending_teacher" ? ["accepted", "cancelled"]
                   : o.status === "accepted" ? ["delivered", "cancelled"]

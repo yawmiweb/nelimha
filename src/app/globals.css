@@ -4011,3 +4011,19 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
   .tp-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
 }
 .cover-preview{height:150px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(120deg,#8859FF,#1e293b);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center}
+/* --- كتب المدرس: صفوف كاملة العرض على الموبايل بدل أعمدة مضغوطة --- */
+.book-top{display:flex;gap:10px;align-items:flex-start}
+.book-title-wrap{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.book-title{line-height:1.45;overflow-wrap:break-word;word-break:normal;white-space:normal}
+.book-meta{overflow-wrap:anywhere}
+.book-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.order-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.order-title{overflow-wrap:break-word;word-break:normal;white-space:normal}
+@media (max-width:560px){
+  .book-foot{flex-direction:column;align-items:stretch}
+  .book-actions{width:100%}
+  .book-actions>form{flex:1 1 auto}
+  .book-actions .btn{width:100%;justify-content:center}
+  .order-top{flex-direction:column;align-items:flex-start}
+  .order-row .row .btn{flex:1 1 auto}
+}
