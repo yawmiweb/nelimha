@@ -39,6 +39,7 @@ export default async function ForumPage({ searchParams }: {
         <Empty title="مفيش كورسات لسه" hint={teacher ? "افتح كورس الأول، وبعدها أسئلة الطلاب هتظهر هنا." : "اشترك في كورس الأول، وبعدها تقدر تسأل في منتداه."} />
       ) : (
         <>
+          {teacher ? null : (
           <section className="card card-pad">
             <h3 style={{ fontSize: "1rem" }}>سؤال جديد</h3>
             <form action={createTopicAction} className="form-grid" style={{ marginTop: 10 }}>
@@ -49,11 +50,12 @@ export default async function ForumPage({ searchParams }: {
                   {courses.map((c: any) => <option key={c.id} value={c.id}>{c.title}</option>)}
                 </select>
               </label>
-              <label className="field"><span className="label">عنوان السؤال</span><input className="input" name="title" required placeholder="مثال: مش فاهم خطوة التفاضل في المثال التالت" /></label>
+              <label className="field"><span className="label">عنوان السؤال</span><input className="input" name="title" required placeholder="مثال: مش فاهم خطوة التفاضل" /></label>
               <label className="field" style={{ gridColumn: "1 / -1" }}><span className="label">تفاصيل السؤال</span><input className="input" name="body" required placeholder="اكتب اللي وقفت عنده بالظبط، وأي جزء من الدرس." /></label>
               <div style={{ gridColumn: "1 / -1" }}><SubmitButton className="btn btn-primary" pendingText="…">انشر السؤال</SubmitButton></div>
             </form>
           </section>
+          )}
 
           <section className="stack gap-12">
             <div className="row gap-8" style={{ alignItems: "baseline" }}>
