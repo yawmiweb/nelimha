@@ -74,9 +74,9 @@ export default async function AdminWaService({ searchParams }: { searchParams: P
               <input type="hidden" name="levelKey" value={l.key} />
               <div className="row wrap gap-10" style={{ alignItems: "center" }}>
                 <span className="small strong">{l.name_ar}</span>
-                <label className="row gap-6" style={{ alignItems: "center", fontSize: 13 }}>
-                  <input type="checkbox" name="isActive" value="1" defaultChecked={!!l.is_active} />
+                <label className="sale-toggle">
                   <span>متاح للبيع</span>
+                  <input type="checkbox" name="isActive" value="1" defaultChecked={!!l.is_active} />
                 </label>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr) auto", gap: 12, alignItems: "end" }}>
