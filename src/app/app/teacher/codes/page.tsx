@@ -3,9 +3,10 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { Copyable } from "@/components/Copyable";
 import { requireTeacherArea } from "@/lib/access";
 import { all } from "@/lib/db";
-import { ar, fmtDate } from "@/lib/format";
+import { ar, countN, fmtDate } from "@/lib/format";
 import { codesFor, usesFor } from "@/lib/center-codes";
 import { generateCodesAction, toggleCodeAction } from "./actions";
+import { PrintCodes } from "./PrintCodes";
 
 /**
  * أكواد السنتر: المدرس بيولّد كودات بكام كرسي، بيطبعها ويدّيها للطلاب،
@@ -23,7 +24,7 @@ export default async function CenterCodesPage({ searchParams }: {
   return (
     <div className="page stack gap-16">
       <PageHead title="أكواد السنتر" sub="ولّد كودات بكام كرسي، اطبعها، والطالب بيفعّلها من حسابه." />
-      {sp.made ? <Alert tone="success">اتولّد {ar(Number(sp.made))} كود — انسخهم أو اطبعهم من تحت.</Alert> : null}
+      {sp.made ? <Alert tone="success">اتولّد {countN(Number(sp.made), "code")} — انسخهم أو اطبعهم من تحت.</Alert> : null}
       {sp.saved ? <Alert tone="success">تم الحفظ.</Alert> : null}
       {sp.error ? <Alert tone="danger">{sp.error}</Alert> : null}
 
@@ -47,7 +48,7 @@ export default async function CenterCodesPage({ searchParams }: {
       </section>
 
       <section className="card">
-        <div className="card-head"><h3>الكودات</h3><span className="xs muted">{codes.length ? `${ar(codes.length)} كود` : "مفيش"}</span></div>
+        <div className="card-head"><h3>الكودات</h3><span className="row gap-8" style={{ alignItems: "center" }}><span className="xs muted">{codes.length ? countN(codes.length, "code") : "مفيش"}</span><PrintCodes /></span></div>
         <div className="card-body stack gap-8">
           {codes.length === 0 ? <Empty title="لسه مفيش كودات" hint="أول ما تولّد كودات هتلاقيها هنا مع عدد الكراسي اللي اتاخدت." /> : codes.map((c) => {
             const list = uses[c.id] ?? [];
@@ -57,7 +58,7 @@ export default async function CenterCodesPage({ searchParams }: {
                   <span className="row gap-8" style={{ alignItems: "center" }}>
                     <Copyable value={c.code} label="الكود" className="strong" />
                     <span className={`badge ${Number(c.used) >= Number(c.seats) ? "badge-warn" : "badge-success"}`}>
-                      {ar(Number(c.seats) - Number(c.used))} من {ar(c.seats)} كرسي فاضي
+                      فاضي {ar(Number(c.seats) - Number(c.used))} من {ar(c.seats)}
                     </span>
                   </span>
                   <span className="xs muted">{c.course_title ?? "كورس محذوف"} · {c.expires_at ? `صلاحيته لحد ${fmtDate(c.expires_at)}` : "من غير انتهاء"}</span>

@@ -35,9 +35,9 @@ export function PdfAnnotator({
   const [error, setError] = useState<string | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
 
-  // عدد الصفحات: من قاعدة البيانات، ولو مش مسجّل بنسأل السيرفر.
+  // عدد الصفحات الحقيقي من الملف نفسه (pdfinfo). رقم قاعدة البيانات تقدير أولي
+  // للعرض بس — ممكن يكون قديم أو غلط، والتنقل لازم يمشي على عدد الملف الفعلي.
   useEffect(() => {
-    if (pageCount && pageCount > 0) { setTotal(pageCount); return; }
     let alive = true;
     (async () => {
       try {

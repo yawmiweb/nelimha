@@ -46,7 +46,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
       const txt = execFileSync("pdfinfo", [sourcePath], { encoding: "utf8" });
       pages = Number((txt.match(/^Pages:\s+(\d+)/m) ?? [])[1] ?? 0);
     } catch {}
-    return NextResponse.json({ pages }, { headers: { "Cache-Control": "private, max-age=300" } });
+    return NextResponse.json({ pages }, { headers: { "Cache-Control": "private, no-store, max-age=0, must-revalidate" } });
   }
 
   const page = Math.max(1, Number(rawPage) || 1);
@@ -58,7 +58,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
       headers: {
         "Content-Type": "image/png",
         "Content-Length": String(buf.byteLength),
-        "Cache-Control": "private, max-age=600",
+        "Cache-Control": "private, no-store, max-age=0, must-revalidate",
         "X-Content-Type-Options": "nosniff",
       },
     });
