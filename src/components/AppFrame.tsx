@@ -8,13 +8,7 @@ import { BackButton } from "./BackButton";
 import { ThemeToggle } from "./ThemeToggle";
 import { KashidaText } from "./KashidaText";
 import { Menu, X, LogOut, Bell, LifeBuoy, Search, Sparkles, Wallet, ChevronDown, UserRound, Eye } from "lucide-react";
-import {
-  LayoutDashboard, BookOpen, Search as SearchIcon, Trophy, ClipboardList, Headphones, NotebookPen,
-  Users, UserCog, CreditCard, Settings, ShieldCheck, Library, MessageSquare, ClipboardCheck,
-  ScrollText, GraduationCap, GitBranch, Receipt, School, BellRing, BarChart3, KeyRound,
-  Home, Medal, FileCheck2, BookMarked, Compass, Star, ListChecks, PenLine, UsersRound, Banknote,
-  Package, SlidersHorizontal, MessagesSquare, FileClock, ChartColumn, Gauge,
-} from "lucide-react";
+import { iconOf } from "@/lib/icons";
 
 export interface NavItem { href: string; label: string; icon: string; count?: number }
 export interface NavGroup { label: string; items: NavItem[] }
@@ -23,33 +17,19 @@ export interface FrameUser {
   unread: number; notificationsHref: string; points?: number; walletLabel?: string; walletHref?: string;
 }
 
-const ICONS: Record<string, any> = {
-  dashboard: LayoutDashboard, courses: BookOpen, discover: SearchIcon, points: Trophy, results: ClipboardList,
-  support: Headphones, mistakes: NotebookPen, students: Users, team: UserCog, payments: CreditCard,
-  orders: Wallet, settings: Settings, queue: ShieldCheck, users: Users, catalog: Library,
-  tickets: MessageSquare, audit: ScrollText, help: LifeBuoy, academy: School, branches: GitBranch,
-  receipts: Receipt, notifications: BellRing, parent: Users, graduation: GraduationCap,
-  user: UserRound, eye: Eye, clipboard: ClipboardCheck, stats: BarChart3, key: KeyRound,
+// طقم واحد لكل القوالب: القالب بيغيّر الترتيب والبنية، مش الأيقونة.
+const NAV_ICON_KEYS: Record<string, string> = {
+  dashboard: "dashboard", courses: "courses", discover: "discover", points: "points", results: "results",
+  support: "support", mistakes: "mistakes", students: "students", team: "team", payments: "payments",
+  orders: "orders", settings: "settings", queue: "queue", users: "users", catalog: "catalog",
+  tickets: "tickets", audit: "audit", help: "help", academy: "academy", branches: "branches",
+  receipts: "receipts", notifications: "notifications", parent: "parent", graduation: "graduation",
+  user: "user", eye: "eye", clipboard: "clipboard", stats: "stats", key: "key",
 };
-
-// أيقونات بديلة: كل قالب ليه طقمه، فالتغيير بيبان في الشكل مش في اللون بس.
-const ICONS_SPLIT: Record<string, any> = {
-  dashboard: Home, courses: Library, discover: Search, points: Medal, results: FileCheck2,
-  support: LifeBuoy, mistakes: NotebookPen, students: Users, team: UserCog, payments: CreditCard,
-  orders: Receipt, settings: Settings, queue: ShieldCheck, users: Users, catalog: Library,
-  tickets: MessageSquare, audit: ScrollText, help: LifeBuoy, academy: School, branches: GitBranch,
-  receipts: Receipt, notifications: BellRing, parent: Users, graduation: GraduationCap,
-  user: UserRound, eye: Eye, clipboard: ClipboardCheck, stats: BarChart3, key: KeyRound,
-};
-const ICONS_FOCUS: Record<string, any> = {
-  dashboard: Gauge, courses: BookMarked, discover: Compass, points: Star, results: ListChecks,
-  support: Headphones, mistakes: PenLine, students: UsersRound, team: Users, payments: Banknote,
-  orders: Package, settings: SlidersHorizontal, queue: ShieldCheck, users: UsersRound, catalog: BookMarked,
-  tickets: MessagesSquare, audit: FileClock, help: Headphones, academy: School, branches: GitBranch,
-  receipts: Banknote, notifications: Bell, parent: UsersRound, graduation: GraduationCap,
-  user: UserRound, eye: Eye, clipboard: ListChecks, stats: ChartColumn, key: KeyRound,
-};
-const ICON_SETS: Record<string, Record<string, any>> = { classic: ICONS, split: ICONS_SPLIT, focus: ICONS_FOCUS };
+const NAV_ICONS: Record<string, any> = Object.fromEntries(
+  Object.entries(NAV_ICON_KEYS).map(([slot, key]) => [slot, iconOf(key as any)])
+);
+const ICON_SETS: Record<string, Record<string, any>> = { classic: NAV_ICONS, split: NAV_ICONS, focus: NAV_ICONS };
 // ترتيب الأقسام مختلف لكل قالب: «أفقي» بيقدّم شغل اليوم، و«مركّز» بيقدّم التعلّم.
 const GROUP_ORDER: Record<string, string[]> = {
   classic: [],
@@ -73,7 +53,7 @@ export function AppFrame({
         return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
       })
     : groupsIn;
-  const ICON_SET = ICON_SETS[template] ?? ICONS;
+  const ICON_SET = ICON_SETS[template] ?? NAV_ICONS;
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
@@ -138,7 +118,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
           <div key={g.label}>
             <div className="rail-group">{g.label}</div>
             {g.items.map((it) => {
-              const Icon = ICON_SET[it.icon] ?? LayoutDashboard;
+              const Icon = ICON_SET[it.icon] ?? iconOf("dashboard");
               const active = pathname === it.href || (it.href !== homeHref && pathname.startsWith(it.href + "/"));
               return (
                 <Link key={it.href} href={it.href} className={`rail-item ${active ? "active" : ""}`} title={it.label} aria-label={it.label} onClick={() => setOpen(false)}>
@@ -154,7 +134,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
         <div className="rail-foot">
           {/* الدعم في آخر القايمة مرة واحدة لكل الأدوار، وجنب تسجيل الخروج */}
           <Link href="/app/support" className={`rail-item ${pathname.startsWith("/app/support") ? "active" : ""}`} onClick={() => setOpen(false)}>
-            <Headphones size={17} /><span>الدعم</span>
+            <LifeBuoy size={17} /><span>الدعم</span>
           </Link>
           <form action="/api/auth/logout" method="post">
             <button type="submit" className="rail-item" style={{ width: "100%", background: "transparent", border: 0, cursor: "pointer", textAlign: "start" }}>
@@ -217,7 +197,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
         <nav className="topnav" aria-label="تنقل أفقي">
           <div className="topnav-inner" ref={topnavRef}>
             {all.map((it) => {
-              const Icon = ICON_SET[it.icon] ?? LayoutDashboard;
+              const Icon = ICON_SET[it.icon] ?? iconOf("dashboard");
               const active = pathname === it.href || (it.href !== homeHref && pathname.startsWith(it.href + "/"));
               return (
                 <Link key={it.href} href={it.href} className={`topnav-item ${active ? "active" : ""}`}>
@@ -242,7 +222,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
 
       <nav className="bottom-nav" aria-label="تنقل سريع">
         {bottom.map((it) => {
-          const Icon = ICON_SET[it.icon] ?? LayoutDashboard;
+          const Icon = ICON_SET[it.icon] ?? iconOf("dashboard");
           const active = pathname === it.href;
           return (
             <Link key={it.href} href={it.href} className={active ? "active" : ""}>

@@ -1,4 +1,4 @@
-import { Star } from "lucide-react";
+import { iconOf } from "@/lib/icons";
 import { ar } from "@/lib/format";
 import { pl } from "@/components/ui";
 
@@ -11,7 +11,7 @@ export function RatingChip({ avg, count, className = "" }: { avg: number; count:
   if (!count) return null;
   return (
     <span className={`rating-chip ${className}`}>
-      <Star size={12} /> {ar(Math.round(avg * 10) / 10)} · {ratingCountText(count)}
+      {(() => { const S = iconOf("star"); return <S size={14} strokeWidth={2} aria-hidden />; })()} {ar(Math.round(avg * 10) / 10)} · {ratingCountText(count)}
     </span>
   );
 }

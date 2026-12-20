@@ -4562,3 +4562,19 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
   .watch-foot-actions > form .btn { width: 100%; min-width: 0; }
   .watch-foot-actions > .btn { width: 100%; min-width: 0; }
 }
+
+/* ---------- توحيد مقاس الأيقونات في كل الصفحات ---------- */
+/* الأزرار: أيقونة 16 بكسل، نفس المقاس لكل زرار في المنصة */
+.btn svg { width: 16px; height: 16px; stroke-width: 2; flex: 0 0 auto; }
+.btn-sm svg { width: 15px; height: 15px; }
+.btn-ghost svg, .btn-outline svg { width: 16px; height: 16px; }
+/* تنقل: 18 بكسل، نفس المقاس في التلات قوالب */
+.rail-item svg, .topnav-link svg, .tab-item svg, .side-link svg { width: 18px; height: 18px; stroke-width: 2; }
+/* أيقونات العناوين والكروت */
+.page-head svg, .card-head svg, .set-sec-title svg { width: 18px; height: 18px; }
+.icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 8px; }
+.icon-cell { display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+.icon-cell-art { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: var(--primary-soft); color: var(--primary-600); flex: 0 0 auto; }
+.icon-cell-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.icon-cell-label { font-size: .82rem; font-weight: 600; line-height: 1.35; }
+.icon-cell-key { font-size: .68rem; color: var(--muted); }
