@@ -8,7 +8,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { respondParentLinkAction } from "./actions";
 import { get, all } from "@/lib/db";
 import { courseProgress, enrolledCourses, nextUp, pendingTasks, recentResults, studentStats } from "@/lib/student";
-import { agree, ar, fmtDateTime, label, money, pct, plainGrade, degreeText, latinDigits } from "@/lib/format";
+import { agree, ar, fmtDateTime, label, stripKindPrefix, money, pct, plainGrade, degreeText, latinDigits } from "@/lib/format";
 import { StoryStrip } from "@/components/StoryStrip";
 import { activeStoriesForStudent } from "@/lib/stories";
 
@@ -154,7 +154,7 @@ export default async function StudentHome() {
                 <Link key={t.id} href={`/app/student/assessments/${t.id}`} className="soft-panel row between gap-8 hoverable">
                   <span className="row gap-8 task-main">
                     <span className="badge badge-warn">{label(t.kind)}</span>
-                    <span className="small strong task-title">{latinDigits(t.title)}</span>
+                    <span className="small strong task-title">{latinDigits(stripKindPrefix(t.title, label(t.kind)))}</span>
                   </span>
                   <span className="task-course">{t.course_title}</span>
                 </Link>

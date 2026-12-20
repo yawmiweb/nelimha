@@ -154,8 +154,16 @@ export const STATUS_LABELS: Record<string, string> = {
   teacher: "دعم المدرس", academy: "دعم الفريلانسر", student: "طالب", parent: "ولي أمر",
   admin: "إدارة", support: "دعم", teacher_team: "فريق المدرس", global: "عام",
 };
+/** العنوان من غير كلمة النوع، لما البادج جنبه بيقول نفس الكلمة */
+export function stripKindPrefix(title?: string | null, kindLabel?: string | null) {
+  const t = (title ?? "").trim();
+  const k = (kindLabel ?? "").trim();
+  if (k && t.startsWith(k)) return t.slice(k.length).replace(/^[\s،:.\-]+/, "");
+  return t;
+}
+
 export function label(key?: string | null) {
-  if (!key) return "—";
+  if (!key) return "غير محدد";
   return STATUS_LABELS[key] ?? key;
 }
 export const BADGE_CLASS: Record<string, string> = {

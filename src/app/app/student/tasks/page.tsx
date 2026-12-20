@@ -3,7 +3,7 @@ import { PageHead, StatusBadge, Empty } from "@/components/ui";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { parseSettings } from "@/lib/assessment";
-import { agree, ar, countPhrase, fmtDateTime, label } from "@/lib/format";
+import { agree, ar, countPhrase, fmtDateTime, label, stripKindPrefix } from "@/lib/format";
 import { AlertTriangle, CheckCircle2, ClipboardList, Clock, PlayCircle } from "@/components/icons";
 
 const FILTERS = [
@@ -88,7 +88,7 @@ export default async function StudentTasks({ searchParams }: { searchParams: Pro
                     {t.attempt_status ? <StatusBadge value={t.attempt_status} /> : null}
                     {t.late ? <span className="badge badge-danger"><AlertTriangle size={12} /> انتهى وقت التسليم</span> : null}
                   </div>
-                  <div className="strong" style={{ marginTop: 6 }}>{t.title}</div>
+                  <div className="strong" style={{ marginTop: 6 }}>{stripKindPrefix(t.title, label(t.kind))}</div>
                   <div className="xs muted" style={{ marginTop: 2 }}>
                     {t.course_title}
                     {t.closes ? <> · آخر موعد {fmtDateTime(new Date(t.closes).toISOString())}</> : null}
