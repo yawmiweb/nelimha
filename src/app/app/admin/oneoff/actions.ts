@@ -80,7 +80,7 @@ export async function seedDemoConversationAction() {
        VALUES (?,?,?,?,?,?,?,?,?,?)`,
     ticketId, "platform", null, student.id, "الاشتراك والدفع", subject, "normal", "in_review", now, now);
   const script: { staff: boolean; body: string }[] = [
-    { staff: false, body: "مساء الخير، حوّلت اشتراك الكورس ومش عارف أفغّله." },
+    { staff: false, body: "مساء الخير، حوّلت اشتراك الكورس ومش عارف أفعّله." },
     { staff: true, body: "أهلاً بيك. ابعتلي صورة التحويل هنا وأنا أفعّله على طول." },
     { staff: false, body: "تمام، دي صورة التحويل." },
     { staff: true, body: "وصلت والكورس اتفعّل. جرّب تفتحه وقولي لو ظهرت أي مشكلة." },

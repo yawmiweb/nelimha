@@ -390,7 +390,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                 <label className="field" style={{ maxWidth: 180 }}><span className="label">صلاحية الرصيد (أيام)</span><ArabicNumberInput name="validityDays" /></label>
                 <label className="row gap-8"><input className="checkbox" type="checkbox" name="domain" /><span className="small">أولوية الظهور في البحث</span></label>
                 <label className="row gap-8"><input className="checkbox" type="checkbox" name="nameinc" /><span className="small">اسم مستخدم وكلمات بحث</span></label>
-                <span className="xs muted">الحقول الفاضية معناها صفر، سيب اللي مش محتاجه فاضي</span>
+                <span className="xs muted">الحقول الفاضية معناها صفر، سيب اللي مش محتاجة فاضي</span>
               </div>
             </div>
           </details>

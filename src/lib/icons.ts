@@ -41,7 +41,7 @@ export const ICONS: Record<IconKey, { icon: any; label: string; group: string }>
   team: { icon: UserCog, label: "الفريق", group: "أشخاص" },
   graduation: { icon: GraduationCap, label: "صف دراسي", group: "أشخاص" },
   users: { icon: UsersRound, label: "المستخدمون", group: "أشخاص" },
-  user: { icon: UserRound, label: "حسابي", group: "أشخاص" },
+  user: { icon: UserRound, label: "الملف الشخصي", group: "أشخاص" },
   payments: { icon: CreditCard, label: "طرق الدفع", group: "فلوس" },
   wallet: { icon: Wallet, label: "المحفظة", group: "فلوس" },
   orders: { icon: Package, label: "الطلبات", group: "فلوس" },
