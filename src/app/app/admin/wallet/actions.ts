@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdminArea } from "@/lib/access";
+import { audit } from "@/lib/system";
 import {
   approveTopup, rejectTopup, upsertMethod, deleteMethod, setMoneySetting,
   setTeacherMoney, settlePayout, setPayoutDay, MONEY_DEFAULTS,
@@ -16,7 +17,10 @@ function backTo(formData: FormData) {
 
 export async function approveTopupAction(formData: FormData) {
   const user = await requireAdminArea(P, ["admin"]);
-  approveTopup(String(formData.get("topupId") ?? ""), user.id);
+  const topupId = String(formData.get("topupId") ?? "");
+  const res = approveTopup(topupId, user.id);
+  // شحن محفظة = حركة فلوس: لازم تتحط في سجل التدقيق باسم اللي اعتمدها.
+  audit(user.id, "wallet.topup_approve", "wallet_topup", topupId, { ok: res.ok });
   const to = backTo(formData);
   revalidatePath(P);
   revalidatePath(to);
@@ -25,7 +29,10 @@ export async function approveTopupAction(formData: FormData) {
 
 export async function rejectTopupAction(formData: FormData) {
   const user = await requireAdminArea(P, ["admin"]);
-  rejectTopup(String(formData.get("topupId") ?? ""), user.id, String(formData.get("reason") ?? ""));
+  const rejectedId = String(formData.get("topupId") ?? "");
+  const reason = String(formData.get("reason") ?? "");
+  rejectTopup(rejectedId, user.id, reason);
+  audit(user.id, "wallet.topup_reject", "wallet_topup", rejectedId, { reason });
   const to = backTo(formData);
   revalidatePath(P);
   revalidatePath(to);

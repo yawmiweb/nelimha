@@ -222,6 +222,8 @@ export async function setTicketStatusAction(formData: FormData) {
   if (!canSeeTicket(user, ticket)) throw new AppError("غير مصرح", 403);
   if (!["closed", "in_review"].includes(status)) redirect(`/app/support/${ticketId}`);
   run(`UPDATE support_tickets SET status = ?, updated_at = ? WHERE id = ?`, status, nowIso(), ticketId);
+  // قفل المحادثة وفتحها بيتسجل، عشان مين قفل إيه وامتى يبقى معروف.
+  audit(user.id, "ticket.status", "ticket", ticketId, { status });
   revalidatePath(`/app/support/${ticketId}`);
   redirect(`/app/support/${ticketId}`);
 }
