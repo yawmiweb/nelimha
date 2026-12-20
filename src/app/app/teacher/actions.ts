@@ -584,7 +584,9 @@ export async function uploadAssessmentPdfAction(formData: FormData) {
   const assessment = getAssessment(assessmentId);
   if (!assessment) throw new AppError("التقييم غير موجود", 404);
   assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
-  const asset = await saveUpload(formData.get("file") as File | null, { ownerId: user.id, policy: "course", courseId: assessment.course_id });
+  const up = await trySaveUpload(formData.get("file") as File | null, { ownerId: user.id, policy: "course", courseId: assessment.course_id });
+  if (up.error) redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent(up.error)}`);
+  const asset = up.asset;
   if (!asset) redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("ارفع ملف PDF")}`);
   if (asset!.kind !== "pdf") redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("الملف لازم يكون PDF")}`);
   const res = ingestPdfAsQuestions(assessment.current_version_id, asset!.id);
@@ -609,7 +611,9 @@ export async function uploadAssessmentImagesAction(formData: FormData) {
   let made = 0;
   for (const f of files.slice(0, 60)) {
     const isPdf = /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name);
-    const asset = await saveUpload(f, { ownerId: user.id, policy: "course", courseId: assessment.course_id });
+    const up = await trySaveUpload(f, { ownerId: user.id, policy: "course", courseId: assessment.course_id });
+    if (up.error) redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent(up.error)}`);
+    const asset = up.asset;
     if (!asset) continue;
     if (isPdf) { made += ingestPdfAsQuestions(assessment.current_version_id, asset.id).created; continue; }
     addBlankQuestion(assessment.current_version_id, { assetId: asset.id });
@@ -642,7 +646,9 @@ export async function replaceQuestionImageAction(formData: FormData) {
   const assessment = getAssessment(assessmentId);
   if (!assessment) throw new AppError("التقييم غير موجود", 404);
   assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
-  const asset = await saveUpload(formData.get("file") as File | null, { ownerId: user.id, policy: "course", courseId: assessment.course_id });
+  const up = await trySaveUpload(formData.get("file") as File | null, { ownerId: user.id, policy: "course", courseId: assessment.course_id });
+  if (up.error) redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent(up.error)}`);
+  const asset = up.asset;
   if (!asset) redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("اختار صورة أو PDF للسؤال")}`);
   run(`DELETE FROM assessment_question_pages WHERE question_id = ?`, questionId);
   run(`INSERT INTO assessment_question_pages (id, question_id, asset_id, page_no, position) VALUES (?,?,?,?,?)`,
@@ -661,7 +667,9 @@ export async function addQuestionAction(formData: FormData) {
   assertCourseManager(user, courseOrThrow(assessment.course_id), "exams");
   const file = formData.get("file") as File | null;
   if (file && typeof file !== "string" && file.size > 0) {
-    const asset = await saveUpload(file, { ownerId: user.id, policy: "course", courseId: assessment.course_id });
+    const up = await trySaveUpload(file, { ownerId: user.id, policy: "course", courseId: assessment.course_id });
+    if (up.error) redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent(up.error)}`);
+    const asset = up.asset;
     if (asset) addBlankQuestion(assessment.current_version_id, { assetId: asset.id });
   } else {
     addBlankQuestion(assessment.current_version_id, { stem: String(formData.get("stem") ?? "سؤال جديد") });
@@ -1118,7 +1126,9 @@ export async function addNodeAction(formData: FormData) {
   if (kind === "video" || kind === "file") {
     const url = String(formData.get("url") ?? "").trim();
     if (url) payload = { url };
-    const asset = await saveUpload(formData.get("file") as File | null, { ownerId: user.id, policy: "course", courseId: course.id });
+    const up = await trySaveUpload(formData.get("file") as File | null, { ownerId: user.id, policy: "course", courseId: course.id });
+    if (up.error) redirect(`/app/teacher/courses/${courseId}/content?error=${encodeURIComponent(up.error)}${folderQs}`);
+    const asset = up.asset;
     if (asset) { assetId = asset.id; payload = { ...payload, pages: asset.page_count, size: asset.byte_size }; }
     if (!url && !asset) redirect(`/app/teacher/courses/${courseId}/content?error=${encodeURIComponent("ارفع ملف أو حط رابط")}${folderQs}`);
   } else if (kind === "text") {

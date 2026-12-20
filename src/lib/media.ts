@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { get, id, nowIso, run } from "./db";
 import type { AssetRow } from "./access";
 import { s3Enabled, putFileSync, getFileSync, storageKeyFor } from "./s3";
+import { storageRoomError } from "./storage";
 
 export const UPLOAD_DIR = process.env.UPLOAD_DIR ?? path.join(process.cwd(), "data", "uploads");
 const MAX_BYTES = 40 * 1024 * 1024;
@@ -45,6 +46,14 @@ export interface SaveOptions {
 
 export function saveBuffer(buf: Buffer, opts: SaveOptions): AssetRow {
   if (buf.length > MAX_BYTES) throw new Error("حجم الملف أكبر من الحد المسموح (40 ميجابايت).");
+  // بوابة المساحة هنا، عند نقطة الكتابة الوحيدة: أي مسار رفع جديد بياخد الفحص تلقائي.
+  // الفحص للمدرس بس، لأن الكوتة بتاعة اشتراك التخزين ومحدش تاني ليه كوتة.
+  const ownerId = opts.ownerId;
+  const teacherOwner = ownerId ? get<{ x: number }>(`SELECT 1 AS x FROM user_roles WHERE user_id = ? AND role = 'teacher' LIMIT 1`, ownerId) : null;
+  if (teacherOwner && ownerId) {
+    const room = storageRoomError(ownerId, buf.length);
+    if (room) throw new Error(room);
+  }
   const sniffed = sniff(buf);
   if (!sniffed) throw new Error("نوع الملف غير مدعوم. المسموح: PDF، صور، فيديو MP4/WebM، صوت.");
   let meta = KIND_BY_EXT[sniffed] ?? { mime: "application/octet-stream", kind: "other" };
