@@ -4469,3 +4469,96 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
   .pp[data-layout="study"]:has(.pp-rail) { grid-template-columns: minmax(0, 1fr); }
   .pp[data-layout="study"] .pp-rail { grid-column: 1; grid-row: 3; }
 }
+
+/* ---------- شريط المشغّل: مقاس واحد لكل الأزرار وتوزيع متوازن في التلات قوالب ---------- */
+.pp[data-layout] .pp-controls { gap: 6px; align-items: center; }
+.pp[data-layout] .pp-btn,
+.pp[data-layout] .pp-play { width: 32px; height: 32px; border-radius: 9px; padding: 0; flex: 0 0 auto; }
+.pp[data-layout] .pp-play { background: linear-gradient(160deg, #9a6bff, #6d3fe0); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+.pp[data-layout] .pp-play:hover { background: linear-gradient(160deg, #a97bff, #7c4dff); }
+.pp[data-layout] .pp-track-row { flex: 1 1 auto; min-width: 80px; margin: 0 10px; }
+.pp[data-layout] .pp-time { flex: 0 0 auto; margin: 0 2px; }
+.pp[data-layout] .pp-menu-wrap { flex: 0 0 auto; }
+.pp[data-layout] .pp-menu { bottom: 38px; }
+
+@media (max-width: 640px) {
+  .pp[data-layout] .pp-controls { gap: 4px; flex-wrap: nowrap; }
+  .pp[data-layout] .pp-btn,
+  .pp[data-layout] .pp-play { width: 34px; height: 34px; border-radius: 9px; }
+  .pp[data-layout] .pp-track-row { margin: 0 6px; min-width: 60px; }
+  .pp[data-layout] .pp-time { font-size: .68rem; }
+}
+
+/* ---------- صفحة المحاضرة: رأس مرتب، تقدم في سطر واحد، وشريط أزرار متساوي ---------- */
+.watch-page { display: flex; flex-direction: column; gap: 14px; max-width: 1020px; }
+.watch-crumbs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .76rem; color: var(--muted); }
+.watch-crumbs a { color: var(--muted); text-decoration: none; }
+.watch-crumbs a:hover { color: var(--primary-600); }
+.watch-crumb-part { display: inline-flex; align-items: center; gap: 6px; }
+.watch-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.watch-head-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.watch-page .watch-title { margin: 0; font-size: 1.35rem; line-height: 1.4; }
+.watch-page .watch-sub { margin: 0; font-size: .8rem; color: var(--muted); }
+.watch-head-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.watch-progress { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.watch-progress-label { font-size: .78rem; color: var(--ink, #2B2320); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.watch-progress-bar { flex: 1 1 auto; height: 6px; border-radius: 999px; background: var(--bg-2); overflow: hidden; min-width: 60px; }
+.watch-progress-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
+.watch-progress-count { font-size: .74rem; font-weight: 700; color: var(--primary-600); flex: 0 0 auto; }
+.watch-page .watch-stage { display: block; }
+.watch-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.watch-foot-info { min-width: 0; }
+.watch-done { color: var(--pos); }
+.watch-foot-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.watch-foot-actions .btn { height: 34px; }
+.watch-next { max-width: 380px; }
+.watch-next-title { font-weight: 600; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
+@media (max-width: 640px) {
+  .watch-page { gap: 10px; }
+  .watch-page .watch-title { font-size: 1.12rem; }
+  .watch-foot { padding: 10px 12px; }
+  .watch-foot-actions { width: 100%; }
+  .watch-foot-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .watch-next { max-width: 100%; }
+  .watch-next-title { max-width: 120px; }
+  .watch-progress-label { font-size: .72rem; }
+}
+
+/* تصحيح: سطر التقدم أفقي فعلاً (قاعدة قديمة كانت بتخليه عمود)، وأزرار الذيل بنفس المقاس */
+.watch-progress { flex-direction: row; flex-wrap: nowrap; }
+.watch-progress-bar { flex: 1 1 auto; min-width: 80px; }
+.watch-foot-actions .btn { height: 34px; padding: 0 14px; }
+.watch-next { max-width: 220px; }
+.watch-next-title { display: none; }
+@media (max-width: 640px) {
+  .watch-progress { flex-wrap: nowrap; }
+  .watch-progress-count { display: none; }
+}
+
+@media (max-width: 640px) {
+  /* أزرار الذيل بنفس العرض بالظبط على الموبايل */
+  .watch-foot-actions { display: flex; width: 100%; }
+  .watch-foot-actions > .btn,
+  .watch-foot-actions > form { flex: 1 1 0; min-width: 0; }
+  .watch-foot-actions > form .btn { width: 100%; }
+  .watch-foot-actions .watch-next { max-width: none; }
+}
+
+@media (max-width: 640px) {
+  /* عرض واحد لكل أزرار الذيل: الأساس صفر والتوزيع بالتساوي */
+  .watch-foot-actions > .btn,
+  .watch-foot-actions > form { flex: 1 1 0; width: 0; min-width: 0; }
+  .watch-foot-actions .watch-next { width: 100%; max-width: none; }
+}
+
+@media (max-width: 640px) {
+  /* شبكة عمودين متساويين لأزرار الذيل على الموبايل */
+  .watch-foot-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; flex-wrap: nowrap; }
+  .watch-foot-actions > *, .watch-foot-actions .btn { width: 100%; min-width: 0; }
+}
+
+@media (max-width: 640px) {
+  .watch-foot-actions > form { display: grid; width: 100%; min-width: 0; }
+  .watch-foot-actions > form .btn { width: 100%; min-width: 0; }
+  .watch-foot-actions > .btn { width: 100%; min-width: 0; }
+}

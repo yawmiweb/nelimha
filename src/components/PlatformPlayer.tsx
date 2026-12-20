@@ -286,7 +286,7 @@ export function PlatformPlayer({
 
         <div className="pp-controls">
           <button type="button" className="pp-btn pp-play" onClick={started ? play : begin} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"}>
-            {playing ? <Pause size={24} strokeWidth={2} /> : <Play size={24} strokeWidth={2} />}
+            {playing ? <Pause size={17} strokeWidth={2} /> : <Play size={17} strokeWidth={2} />}
           </button>
 
           <span className="pp-time">{fmt(time)}<span className="pp-slash">/</span>{fmt(totalDur)}</span>
@@ -321,39 +321,6 @@ export function PlatformPlayer({
             />
           </div>
         </div>
-
-          <div className="pp-menu-wrap pp-pill-wrap">
-            <button type="button" className="pp-pill" onClick={() => setMenu(menu === "speed" ? null : "speed")} aria-label="سرعة التشغيل">
-              <span>{rate}×</span>
-            </button>
-            {menu === "speed" ? (
-              <div className="pp-menu" role="menu">
-                {[0.75, 1, 1.25, 1.5, 2].map((r) => (
-                  <button key={r} type="button" role="menuitem" className={`pp-menu-item${r === rate ? " is-on" : ""}`}
-                    onClick={() => { adapterRef.current?.setRate(r); setRate(r); setMenu(null); }}>
-                    <span>{r}×</span>{r === rate ? <Check size={14} /> : null}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-
-          <div className="pp-menu-wrap pp-pill-wrap">
-            <button type="button" className="pp-pill" onClick={() => setMenu(menu === "quality" ? null : "quality")} aria-label="الجودة">
-              <span>{quality ? (QUALITY_LABEL[quality] ?? quality) : "HD"}</span>
-            </button>
-            {menu === "quality" ? (
-              <div className="pp-menu" role="menu">
-                {qualityList.length === 0 ? <div className="pp-menu-note">المصدر ده مش بيدعم تغيير الجودة من هنا.</div> : null}
-                {qualityList.map((q) => (
-                  <button key={q} type="button" role="menuitem" className={`pp-menu-item${q === quality ? " is-on" : ""}`}
-                    onClick={() => { adapterRef.current?.setQuality?.(q); setQuality(q); setMenu(null); }}>
-                    <span>{QUALITY_LABEL[q] ?? q}</span>{q === quality ? <Check size={14} /> : null}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
 
           <div className="pp-menu-wrap">
             <button type="button" className="pp-btn" onClick={() => setMenu(menu === "settings" ? null : "settings")} aria-label="إعدادات المشغّل">

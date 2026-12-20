@@ -51,28 +51,41 @@ export default async function StudentNodePage({ params, searchParams }: {
   const folderName = trail.length ? trail[trail.length - 1].title : "الكورس";
 
   return (
-    <div className="page">
-      <div className="watch-head">
-        <div className="watch-brand">مشغّل نلمها</div>
-        <h1 className="watch-title">{node.title}</h1>
-        <p className="watch-sub">
-          {course.title}
-          {trail.length ? ` · ${trail.map((t) => t.title).join(" › ")}` : ""}
-        </p>
-        <div className="watch-back-row">
+    <div className="page watch-page">
+      <nav className="watch-crumbs" aria-label="المسار">
+        <Link href="/app/student/courses">كورساتي</Link>
+        <span aria-hidden="true">›</span>
+        <Link href={`/app/student/courses/${course.id}`}>{course.title}</Link>
+        {trail.map((t) => (
+          <span key={t.id} className="watch-crumb-part">
+            <span aria-hidden="true">›</span>
+            <span>{t.title}</span>
+          </span>
+        ))}
+      </nav>
+
+      <header className="watch-head">
+        <div className="watch-head-main">
+          <h1 className="watch-title">{node.title}</h1>
+          <p className="watch-sub">
+            {KIND_LABEL[node.kind] ?? "عنصر"}
+            {trail.length ? ` · ${trail[trail.length - 1].title}` : ""}
+            {node.original_name ? ` · ${node.original_name}` : ""}
+          </p>
+        </div>
+        <div className="watch-head-actions">
+          <span className={`badge ${done ? "badge-success" : ""}`}>{done ? "خلصته" : "متاح"}</span>
           <Link href={back} className="btn btn-outline btn-sm watch-back">
-            <ArrowRight size={15} aria-hidden /> العودة للكورس
+            <ArrowRight size={14} aria-hidden /> العودة للكورس
           </Link>
         </div>
-      </div>
+      </header>
 
       {!isLocked && node.kind === "video" ? (
         <div className="watch-progress">
-          <div className="watch-progress-line">
-            <span className="watch-progress-label">العناصر اللي خلصتها في «{folderName}»</span>
-            <span className="watch-progress-count">{ar(doneCount)} من {ar(siblings.length)}</span>
-          </div>
-          <div className="watch-progress-bar"><span style={{ width: `${siblings.length ? Math.round((doneCount / siblings.length) * 100) : 0}%` }} /></div>
+          <span className="watch-progress-label">خلصت {ar(doneCount)} من {ar(siblings.length)} في «{folderName}»</span>
+          <span className="watch-progress-bar"><span style={{ width: `${siblings.length ? Math.round((doneCount / siblings.length) * 100) : 0}%` }} /></span>
+          <span className="watch-progress-count">{ar(siblings.length ? Math.round((doneCount / siblings.length) * 100) : 0)}%</span>
         </div>
       ) : null}
 
@@ -125,35 +138,32 @@ export default async function StudentNodePage({ params, searchParams }: {
             ) : null}
           </section>
 
-          <section className="watch-card">
-            <div className="watch-card-head">
-              <span className="badge badge-success">{done ? "خلصته" : "متاح"}</span>
-              <h2 className="watch-card-title">{node.title}</h2>
-              <p className="watch-card-sub">
-                {KIND_LABEL[node.kind] ?? "عنصر"}
-                {trail.length ? ` · ${trail[trail.length - 1].title}` : ""}
-                {node.original_name ? ` · ${node.original_name}` : ""}
-              </p>
-            </div>
-            {nextNode ? (
-              <Link href={leafHref(nextNode, course.id)} className="btn btn-primary watch-next">
-                العنصر اللي بعده: {nextNode.title}
-              </Link>
-            ) : null}
-            <div className="watch-card-foot">
+          <section className="watch-foot">
+            <div className="watch-foot-info">
               {done ? (
-                <span className="row gap-6 small" style={{ color: "var(--pos)" }}><CheckCircle2 size={15} aria-hidden /> خلصت العنصر ده</span>
+                <span className="row gap-6 small watch-done"><CheckCircle2 size={15} aria-hidden /> خلصت العنصر ده</span>
               ) : (
+                <span className="small muted">العنصر ده لسه ما اتخلصش</span>
+              )}
+            </div>
+            <div className="watch-foot-actions">
+              {node.kind === "video" && youtubeId(String(payload.url ?? "")) ? (
+                <Link href={autoplay ? here : `${here}?play=1`} className="btn btn-ghost btn-sm">
+                  <Play size={14} aria-hidden /> {autoplay ? "إيقاف التشغيل التلقائي" : "تشغيل تلقائي"}
+                </Link>
+              ) : null}
+              {done ? null : (
                 <form action={markNodeCompleteAction}>
                   <input type="hidden" name="courseId" value={course.id} />
                   <input type="hidden" name="nodeId" value={node.id} />
                   <input type="hidden" name="folderId" value={node.parent_id ?? ""} />
-                  <SubmitButton className="btn btn-primary">خلصت</SubmitButton>
+                  <SubmitButton className="btn btn-outline btn-sm">علّمه خلص</SubmitButton>
                 </form>
               )}
-              {node.kind === "video" && youtubeId(String(payload.url ?? "")) ? (
-                <Link href={autoplay ? here : `${here}?play=1`} className="btn btn-ghost btn-sm">
-                  <Play size={14} aria-hidden /> {autoplay ? "إيقاف التشغيل التلقائي" : "تشغيل تلقائي"}
+              {nextNode ? (
+                <Link href={leafHref(nextNode, course.id)} className="btn btn-primary btn-sm watch-next">
+                  اللي بعده
+                  <span className="watch-next-title">{nextNode.title}</span>
                 </Link>
               ) : null}
             </div>
