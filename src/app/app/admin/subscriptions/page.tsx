@@ -5,7 +5,7 @@ import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { requireAdminArea } from "@/lib/access";
 import { FEATURE_LABEL, FEATURES, adminPlanGroups, listPlanRequests, planLimitText } from "@/lib/plans";
 import { ar, fmtDate, poundsText } from "@/lib/format";
-import { COLOR_KEYS, COLOR_LABELS, FEATURE_KEYS, FEATURE_LABELS, ICON_KEYS, ICON_LABELS, PAYMENT_MODES, PAY_DETAIL_KEYS, payDetailsAll, unitsSummary, gbText, listStoragePlans, paymentMode, pendingStorageRequests, poolStats, providerLinks, teachersStorageOverview, unpaidTeacherCharges } from "@/lib/storage";
+import { COLOR_KEYS, COLOR_LABELS, ICON_KEYS, ICON_LABELS, PAYMENT_MODES, PAY_DETAIL_KEYS, payDetailsAll, unitsSummary, gbText, listStoragePlans, paymentMode, pendingStorageRequests, poolStats, providerLinks, teachersStorageOverview, unpaidTeacherCharges } from "@/lib/storage";
 import { applyBasePriceAction, checkProviderNowAction, setProviderFallbackAction, decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction, grantMessageCreditsAction, savePayDetailsAction, decidePlanRequestAction, movePlanAction, activatePlanAction } from "./actions";
 import { PROVIDER_LABELS, basePriceRows, lastCheck, priceText, providerFallback } from "@/lib/provider-price";
 import { creditsSummary } from "@/lib/credits";
@@ -378,7 +378,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                 <label className="field"><span className="label">الميزة</span>
                   <select className="input" name="featureKey" defaultValue="">
                     <option value="">مفيش (باقة تشغيل)</option>
-                    {FEATURE_KEYS.map((k) => <option key={k} value={k}>{FEATURE_LABELS[k]}</option>)}
+                    {FEATURES.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
                   </select>
                 </label>
                 <label className="field"><span className="label">رسائل واتساب</span><ArabicNumberInput name="messages" /></label>

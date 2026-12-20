@@ -5,7 +5,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { requireAdminArea } from "@/lib/access";
 import { FEATURES, getPlan, planLimitText } from "@/lib/plans";
-import { COLOR_KEYS, COLOR_LABELS, FEATURE_KEYS, FEATURE_LABELS, ICON_KEYS, ICON_LABELS } from "@/lib/storage";
+import { COLOR_KEYS, COLOR_LABELS, ICON_KEYS, ICON_LABELS } from "@/lib/storage";
 import { ar, poundsText } from "@/lib/format";
 import { savePlanEditAction } from "../../actions";
 
@@ -85,7 +85,11 @@ export default async function EditPlan({ params, searchParams }: { params: Promi
                 <label className="field"><span className="label">الميزة المرتبطة</span>
                   <select className="input" name="featureKey" defaultValue={plan.feature_key ?? ""}>
                     <option value="">مفيش</option>
-                    {FEATURE_KEYS.map((k) => <option key={k} value={k}>{FEATURE_LABELS[k]}</option>)}
+                    {FEATURES.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
+                    {/* مفتاح قديم مش في القايمة الشغالة: بيفضل معروض ومختار لحد ما يتغيّر، مش بيتشال بالسكوت. */}
+                    {plan.feature_key && !FEATURES.some((f) => f.key === plan.feature_key) ? (
+                      <option value={plan.feature_key}>ميزة قديمة ({plan.feature_key})</option>
+                    ) : null}
                   </select>
                 </label>
               </div>
