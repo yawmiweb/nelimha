@@ -89,6 +89,31 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
         </div>
       )}
 
+      {/* طلبات الشحن اللي اتقرر فيها: الطالب لازم يشوف إن طلبه اترفض وليه. */}
+      {topups.some((t: any) => t.status !== "pending") ? (
+        <div className="card card-pad" style={{ marginBottom: 14 }}>
+          <div className="card-head"><h3>طلبات شحن سابقة</h3><History size={16} color="var(--accent)" /></div>
+          <div className="stack gap-8">
+            {topups.filter((t: any) => t.status !== "pending").slice(0, 8).map((t: any) => (
+              <div key={t.id} className="stack gap-2 soft-panel" style={{ padding: "8px 10px" }}>
+                <div className="row between wrap gap-8">
+                  <span className="small">{t.method_label ?? "شحن المحفظة"} · {t.reference || "بدون مرجع"}</span>
+                  <span className="row gap-8" style={{ alignItems: "center" }}>
+                    <Money cents={Number(t.amount_cents)} />
+                    <span className={`badge ${t.status === "approved" || t.status === "confirmed" ? "badge-success" : "badge-warn"}`}>
+                      {t.status === "approved" || t.status === "confirmed" ? "اتعتمد" : "اترفض"}
+                    </span>
+                  </span>
+                </div>
+                {t.status === "rejected" && t.reject_reason ? (
+                  <span className="xs" style={{ color: "var(--danger-ink)" }}>سبب الرفض: {t.reject_reason}</span>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
       <div id="topup" className="card card-pad" style={{ marginBottom: 14, scrollMarginTop: 90 }}>
         <div className="card-head"><h3>طرق الشحن</h3><Wallet size={16} color="var(--accent)" /></div>
         {methods.length === 0 ? (
