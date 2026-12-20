@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ChevronRight, Clock, FileText, ListChecks, RefreshCw, Target, Trophy } from "lucide-react";
+import { ChevronRight, Clock, FileText, ListChecks, RefreshCw, Target, Trophy } from "@/components/icons";
 import { Alert, PageHead, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { canAccessCourseContent, getCourseRow, requireUser } from "@/lib/access";

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
+import { BookOpen } from "@/components/icons";
 import { PageHead, Progress, Empty, Pct } from "@/components/ui";
 import { requireRoles } from "@/lib/access";
 import { courseProgress, enrolledCourses } from "@/lib/student";

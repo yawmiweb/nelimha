@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, Search } from "lucide-react";
+import { BookOpen, Search } from "@/components/icons";
 import { Alert, Empty, PageHead, Price } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";

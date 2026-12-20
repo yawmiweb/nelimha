@@ -6,7 +6,7 @@ import { requireUser, canSeeTicket, isSupportStaff } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { createTicketAction, replyTicketAction, setTicketStatusAction } from "@/app/app/student/actions";
 import { fmtRelative, fmtDateTime, ar, countN } from "@/lib/format";
-import { LifeBuoy, Paperclip } from "lucide-react";
+import { LifeBuoy, Paperclip } from "@/components/icons";
 import { StyledSelect } from "@/components/StyledSelect";
 import { authorLabel, isTicketClosed, markTicketRead, relatedTeachers, scopeLabel, teacherIdOfTicket, ticketThread, unreadCount, unreadMap } from "@/lib/support";
 import { listFaqs, supportText } from "@/lib/support-content";

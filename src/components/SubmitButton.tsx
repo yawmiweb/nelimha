@@ -2,7 +2,7 @@
 import { useFormStatus } from "react-dom";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Overlay } from "./Overlay";
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 
 /**
  * زر إرسال فيه تأكيد بهوية المنصة، مفيش أي نافذة من نافذة المتصفح.

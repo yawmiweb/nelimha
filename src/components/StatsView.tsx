@@ -2,7 +2,7 @@ import Link from "next/link";
 import {
   Users, Wallet, ClipboardCheck, CheckCircle2, Clock, BookOpen, TrendingUp, UserPlus,
   LifeBuoy, Flag, PlayCircle, AlertTriangle, MapPin, GraduationCap,
-} from "lucide-react";
+} from "@/components/icons";
 import { PageHead, Empty, Progress } from "@/components/ui";
 import { StatTile } from "@/components/StatTile";
 import { label, ar } from "@/lib/format";

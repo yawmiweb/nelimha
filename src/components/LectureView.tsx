@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Columns2, Download, FileText, Lock } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Columns2, Download, FileText, Lock } from "@/components/icons";
 import { Alert } from "@/components/ui";
 import { WatchPlayer } from "@/components/WatchPlayer";
 import { PlatformPlayer } from "@/components/PlatformPlayer";

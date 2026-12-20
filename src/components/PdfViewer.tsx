@@ -1,4 +1,4 @@
-import { ExternalLink, FileText } from "lucide-react";
+import { ExternalLink, FileText } from "@/components/icons";
 import { countN } from "@/lib/format";
 
 export function PdfViewer({ assetId, title, pages }: { assetId: string; title: string; pages?: number | null }) {

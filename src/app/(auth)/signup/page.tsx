@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { kashida } from "@/lib/kashida";
-import { GraduationCap, Users, Presentation, Briefcase } from "lucide-react";
+import { GraduationCap, Users, Presentation, Briefcase } from "@/components/icons";
 
 export const metadata = { title: "إنشاء حساب | نِلِمّها" };
 

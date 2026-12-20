@@ -2,7 +2,7 @@ import Link from "next/link";
 import { releaseAtFor, isReleased } from "@/lib/release";
 import { whenLabel } from "@/lib/when";
 import { notFound, redirect } from "next/navigation";
-import { BookOpen, ChevronDown, ChevronLeft, GraduationCap, Lock } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronLeft, GraduationCap, Lock } from "@/components/icons";
 import { VerifiedName } from "@/components/VerifiedName";
 import { RatingChip } from "@/components/RatingChip";
 import { CourseCoverBox, CourseArt, courseArt } from "@/components/CourseCard";
@@ -20,7 +20,7 @@ import { courseProgress } from "@/lib/student";
 import { nodesAsUnits } from "@/lib/nodeView";
 import { all, get } from "@/lib/db";
 import { canRateCourse, myRating, ratingSummary } from "@/lib/profile-extras";
-import { Columns2, Star } from "lucide-react";
+import { Columns2, Star } from "@/components/icons";
 
 const _UNUSED_GROUP_LABELS: Record<string, string> = {
   explain: "الشرح",

@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { keyAr } from "@/lib/format";
 import { Pct } from "@/components/ui";
 import { useRouter } from "next/navigation";
-import { Check, ChevronLeft, ChevronRight, Maximize2, Minus, Plus, Timer, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Maximize2, Minus, Plus, Timer, X } from "@/components/icons";
 import { countN, ar } from "@/lib/format";
 
 export interface SolveQuestion {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Search } from "@/components/icons";
 import { Empty, PageHead } from "@/components/ui";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";

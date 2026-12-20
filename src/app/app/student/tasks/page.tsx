@@ -4,7 +4,7 @@ import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { parseSettings } from "@/lib/assessment";
 import { agree, ar, countPhrase, fmtDateTime, label } from "@/lib/format";
-import { AlertTriangle, CheckCircle2, ClipboardList, Clock, PlayCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ClipboardList, Clock, PlayCircle } from "@/components/icons";
 
 const FILTERS = [
   { key: "todo", label: "مطلوب منك" },

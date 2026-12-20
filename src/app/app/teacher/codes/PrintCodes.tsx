@@ -1,5 +1,5 @@
 "use client";
-import { Printer } from "lucide-react";
+import { Printer } from "@/components/icons";
 
 /** طباعة الكودات: المتصفح بيطبع الصفحة، والأنماط بتخفي الفورم والقوايم وقت الطباعة. */
 export function PrintCodes() {

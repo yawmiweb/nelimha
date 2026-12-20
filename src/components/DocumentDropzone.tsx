@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { UploadCloud, FileText, X } from "lucide-react";
+import { UploadCloud, FileText, X } from "@/components/icons";
 import { kashida } from "@/lib/kashida";
 
 const MAX_BYTES = 5 * 1024 * 1024;

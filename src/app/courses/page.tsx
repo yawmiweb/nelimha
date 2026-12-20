@@ -3,7 +3,7 @@ import { CourseCard } from "@/components/CourseCard";
 import { Empty } from "@/components/ui";
 import { publishedCourses, systems, grades, subjects } from "@/lib/catalog";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Search } from "@/components/icons";
 import { PlatformCover } from "@/components/PlatformCover";
 import { countN, plainGrade } from "@/lib/format";
 

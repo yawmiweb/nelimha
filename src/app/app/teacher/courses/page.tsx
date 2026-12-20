@@ -8,7 +8,7 @@ import { all } from "@/lib/db";
 import { branches, grades, subjects, systems } from "@/lib/catalog";
 import { createCourseAction } from "../actions";
 import { ar, countN, money, gradeBadge } from "@/lib/format";
-import { BookOpen, ChevronLeft, Plus } from "lucide-react";
+import { BookOpen, ChevronLeft, Plus } from "@/components/icons";
 import { StyledSelect } from "@/components/StyledSelect";
 import { AcademicFields } from "@/components/AcademicFields";
 import { planLimits, readOnlyCourseIds } from "@/lib/plans";

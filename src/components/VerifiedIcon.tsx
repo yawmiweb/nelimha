@@ -1,4 +1,4 @@
-import { BadgeCheck } from "lucide-react";
+import { BadgeCheck } from "@/components/icons";
 
 /** أيقونة التوثيق بدل الكلمة: بتظهر جنب اسم المدرس في كل مكان. */
 export function VerifiedIcon({ size = 15, tone = "brand" }: { size?: number; tone?: "brand" | "onDark" }) {

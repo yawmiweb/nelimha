@@ -1,7 +1,7 @@
 import { pl } from "@/components/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, FileText, PlayCircle } from "lucide-react";
+import { CheckCircle2, FileText, PlayCircle } from "@/components/icons";
 import { requireTeacherArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { PreviewBar } from "@/components/PreviewBar";

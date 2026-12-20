@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
+import { BookOpen } from "@/components/icons";
 import { requireRoles } from "@/lib/access";
 import { Empty, PageHead, Price } from "@/components/ui";
 import { BOOK_ORDER_STATUS, ordersForStudent } from "@/lib/books";

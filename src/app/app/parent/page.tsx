@@ -6,7 +6,7 @@ import { all } from "@/lib/db";
 import { courseProgress, enrolledCourses, sharesProgress, studentStats } from "@/lib/student";
 import { childrenOf } from "@/lib/parent-links";
 import { agree, countPhrase, fmtDateTime, degreeText } from "@/lib/format";
-import { BookOpen, ClipboardList, Flame, Percent, Users } from "lucide-react";
+import { BookOpen, ClipboardList, Flame, Percent, Users } from "@/components/icons";
 
 export default async function ParentHome() {
   const user = await requireRoles(["parent"], "/app/parent");

@@ -5,7 +5,7 @@ import { all } from "@/lib/db";
 import { markNotificationsReadAction } from "@/app/app/student/actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { fmtRelative, ar } from "@/lib/format";
-import { Bell } from "lucide-react";
+import { Bell } from "@/components/icons";
 
 export default async function NotificationsPage() {
   const user = await requireUser("/app/notifications");

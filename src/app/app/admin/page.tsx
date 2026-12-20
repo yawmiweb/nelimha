@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ClipboardList, MessageSquare, ShieldCheck, Users } from "lucide-react";
+import { AlertTriangle, ClipboardList, MessageSquare, ShieldCheck, Users } from "@/components/icons";
 import { PageHead, StatusBadge } from "@/components/ui";
 import { StatTile } from "@/components/StatTile";
 import { requireAdminArea } from "@/lib/access";

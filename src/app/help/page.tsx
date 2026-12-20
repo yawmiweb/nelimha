@@ -3,7 +3,7 @@ import { PublicFooter, PublicHeader } from "@/components/PublicChrome";
 import { getSessionUser } from "@/lib/auth";
 import { all } from "@/lib/db";
 import { latinDigits } from "@/lib/format";
-import { BookOpen } from "lucide-react";
+import { BookOpen } from "@/components/icons";
 
 export const metadata = { title: "مركز المساعدة | نِلِمّها" };
 

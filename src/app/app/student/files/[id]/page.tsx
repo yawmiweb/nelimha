@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { ChevronRight, Download } from "lucide-react";
+import { ChevronRight, Download } from "@/components/icons";
 import { canAccessAsset, getAsset, requireUser } from "@/lib/access";
 import { notesFor } from "@/lib/pdf-notes";
 import { get } from "@/lib/db";

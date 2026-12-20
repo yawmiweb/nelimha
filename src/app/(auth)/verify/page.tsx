@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "@/components/icons";
 import { getSessionUser } from "@/lib/auth";
 import { reviewState } from "@/lib/review";
 import { kashida, justify } from "@/lib/kashida";

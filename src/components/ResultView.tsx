@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { resultVisibility } from "@/lib/result-visibility";
 import { whenDeadline, whenLabel } from "@/lib/when";
-import { CheckCircle2, XCircle, MinusCircle } from "lucide-react";
+import { CheckCircle2, XCircle, MinusCircle } from "@/components/icons";
 import { fmtDateTime, ar, pct, keyAr, degreeText } from "@/lib/format";
 import { StatusBadge } from "./ui";
 

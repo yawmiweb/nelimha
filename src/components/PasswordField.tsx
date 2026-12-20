@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "@/components/icons";
 
 /** حقل كلمة المرور مع زر إظهار/إخفاء. */
 export function PasswordField({ name = "password", label = "كلمة المرور", autoComplete = "current-password" }: { name?: string; label?: string; autoComplete?: string }) {

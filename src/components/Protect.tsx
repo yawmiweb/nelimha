@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 
 // أرقام عربية-هندية زي باقي المنصة، والعلامة نفسها صغيرة وشفافة
 const arDigits = (v: string) => String(v).replace(/[0-9]/g, (d) => "0123456789"[Number(d)]);
-import { EyeOff, ShieldAlert } from "lucide-react";
+import { EyeOff, ShieldAlert } from "@/components/icons";
 
 /**
  * حماية المحتوى داخل المتصفح.

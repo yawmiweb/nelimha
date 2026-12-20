@@ -5,7 +5,7 @@ import { all } from "@/lib/db";
 import { courseLeaderboardRows, enrolledCourses, maskName, studentStats } from "@/lib/student";
 import { getPointsSettings, hiddenNames, periodStart } from "@/lib/points-settings";
 import { agree, ar, countN, fmtDate } from "@/lib/format";
-import { Award, Flame, Trophy } from "lucide-react";
+import { Award, Flame, Trophy } from "@/components/icons";
 
 export default async function PointsPage() {
   const user = await requireRoles(["student"], "/app/student/points");

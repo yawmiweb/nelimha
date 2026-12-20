@@ -5,7 +5,7 @@ import { all } from "@/lib/db";
 import { childrenOf } from "@/lib/parent-links";
 import { enrolledCourses, sharesProgress } from "@/lib/student";
 import { countN, plainGrade } from "@/lib/format";
-import { Users } from "lucide-react";
+import { Users } from "@/components/icons";
 
 /** قايمة الأبناء، الصفحة اللي كانت بتفتح 404 قبل كده. */
 export default async function ParentChildrenPage() {

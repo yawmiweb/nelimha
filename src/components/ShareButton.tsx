@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Share2, Check } from "lucide-react";
+import { Share2, Check } from "@/components/icons";
 
 /** مشاركة رابط الكورس: مشاركة النظام لو مدعومة، وإلا نسخ الرابط. */
 export function ShareButton({ title, className = "btn btn-outline btn-sm" }: { title: string; className?: string }) {

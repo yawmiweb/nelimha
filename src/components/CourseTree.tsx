@@ -12,7 +12,7 @@ import { addNodeAction, deleteNodeAction, moveNodeToAction, setNodeLockAction, t
 import {
   Folder, FolderOpen, Play, FileText, ClipboardCheck, PenLine, AlignRight,
   ChevronDown, Plus, Lock, CheckCircle2, X, MoreHorizontal, Eye, EyeOff, Trash2, ArrowRight,
-} from "lucide-react";
+} from "@/components/icons";
 
 function KindIcon({ kind, big }: { kind: string; big?: boolean }) {
   const s = big ? 17 : 15;

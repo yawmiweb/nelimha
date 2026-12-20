@@ -19,7 +19,7 @@ import { StyledSelect } from "@/components/StyledSelect";
 import { SettingsSheet } from "@/components/SettingsSheet";
 import {
   Play, FileText, Image as ImageIcon, Link2, ClipboardCheck, Megaphone, Plus, FolderPlus,
-} from "lucide-react";
+} from "@/components/icons";
 
 const TYPES: [string, string][] = [
   ["video_youtube", "فيديو YouTube"], ["video_file", "رفع فيديو"], ["pdf", "ملف PDF"],

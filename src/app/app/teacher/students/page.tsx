@@ -4,7 +4,7 @@ import { requireTeacherArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { courseProgress } from "@/lib/student";
 import { fmtDate, pct, ar } from "@/lib/format";
-import { Users } from "lucide-react";
+import { Users } from "@/components/icons";
 import { AccountId } from "@/components/AccountId";
 import { idOf } from "@/lib/account-id";
 

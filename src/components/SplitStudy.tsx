@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Columns2, FileText, Maximize2, Minimize2, PlayCircle } from "lucide-react";
+import { Columns2, FileText, Maximize2, Minimize2, PlayCircle } from "@/components/icons";
 import { PlatformPlayer, type Chapter } from "@/components/PlatformPlayer";
 import { PdfReader } from "@/components/PdfReader";
 import { clearPdfPageAction, deletePdfNoteAction, savePdfNoteAction } from "@/app/app/student/pdf-actions";

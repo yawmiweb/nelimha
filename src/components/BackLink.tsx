@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 
 /**
  * زرار رجوع موحّد للصفحات الفرعية: بيرجع للصفحة اللي جيت منها، ولو مفيش تاريخ

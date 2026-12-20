@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ChevronDown, Lock, Check, Play, FileText, ClipboardCheck, PenLine, Image as ImageIcon, Link2, Folder, BookOpen } from "lucide-react";
+import { ChevronDown, Lock, Check, Play, FileText, ClipboardCheck, PenLine, Image as ImageIcon, Link2, Folder, BookOpen } from "@/components/icons";
 import type { LNode } from "@/lib/nodes";
 import { cleanTitle } from "@/lib/nodeTitle";
 import { countN } from "@/lib/format";

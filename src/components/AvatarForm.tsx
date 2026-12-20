@@ -1,6 +1,6 @@
 import { uploadAvatarAction } from "@/lib/actions/avatar";
 import { FilePick } from "@/components/FilePick";
-import { UserRound } from "lucide-react";
+import { UserRound } from "@/components/icons";
 
 /** رفع صورة البروفايل، بيظهر في نفس المكان في كل الأدوار. */
 export function AvatarForm({ back, currentUrl }: { back: string; currentUrl?: string | null }) {

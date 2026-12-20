@@ -7,7 +7,7 @@ import { TableCards } from "./TableCards";
 import { BackButton } from "./BackButton";
 import { ThemeToggle } from "./ThemeToggle";
 import { KashidaText } from "./KashidaText";
-import { Menu, X, LogOut, Bell, LifeBuoy, Search, Sparkles, Wallet, ChevronDown, UserRound, Eye } from "lucide-react";
+import { Menu, X, LogOut, Bell, LifeBuoy, Search, Sparkles, Wallet, ChevronDown, UserRound, Eye } from "@/components/icons";
 import { iconOf } from "@/lib/icons";
 
 export interface NavItem { href: string; label: string; icon: string; count?: number }

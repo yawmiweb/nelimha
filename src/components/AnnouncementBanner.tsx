@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 
 export interface BannerItem { id: string; title: string; body: string; style_key: string; owner_kind: string }
 

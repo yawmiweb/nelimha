@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { FileText, PenLine, ExternalLink } from "lucide-react";
+import { FileText, PenLine, ExternalLink } from "@/components/icons";
 import { PdfAnnotator } from "./PdfAnnotator";
 import type { PdfNote } from "@/lib/pdf-notes";
 import { countN } from "@/lib/format";

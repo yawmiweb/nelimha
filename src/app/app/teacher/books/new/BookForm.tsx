@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, ImagePlus } from "lucide-react";
+import { BookOpen, ImagePlus } from "@/components/icons";
 import { plainGrade } from "@/lib/format";
 
 type Opt = { id: string; name_ar: string; system_id?: string; system_name?: string };

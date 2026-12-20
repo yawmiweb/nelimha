@@ -1,7 +1,7 @@
 "use client";
 import { Children, isValidElement, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ChevronDown, Check } from "lucide-react";
+import { ChevronDown, Check } from "@/components/icons";
 
 type Opt = { value: string; label: string; disabled?: boolean; group?: string };
 

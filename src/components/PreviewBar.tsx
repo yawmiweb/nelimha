@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Eye, X } from "lucide-react";
+import { Eye, X } from "@/components/icons";
 
 export function PreviewBar({ label, exitHref }: { label: string; exitHref: string }) {
   return (

@@ -5,7 +5,7 @@ import { all } from "@/lib/db";
 import { childrenOf } from "@/lib/parent-links";
 import { sharesProgress } from "@/lib/student";
 import { fmtDateTime } from "@/lib/format";
-import { ClipboardList } from "lucide-react";
+import { ClipboardList } from "@/components/icons";
 
 /** كل نتائج الأبناء، الصفحة اللي كانت بتفتح 404 قبل كده. */
 export default async function ParentResultsPage() {

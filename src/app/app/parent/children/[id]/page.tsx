@@ -7,7 +7,7 @@ import { all, get } from "@/lib/db";
 import { courseProgress, enrolledCourses, sharesProgress, studentStats } from "@/lib/student";
 import { parentCanSee } from "@/lib/parent-links";
 import { agree, fmtDateTime, label, plainGrade } from "@/lib/format";
-import { BookOpen, ClipboardList, Percent, ShieldCheck } from "lucide-react";
+import { BookOpen, ClipboardList, Percent, ShieldCheck } from "@/components/icons";
 import { ar, degreeText } from "@/lib/format";
 
 export default async function ChildPage({ params }: { params: Promise<{ id: string }> }) {

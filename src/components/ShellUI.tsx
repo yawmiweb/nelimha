@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ar } from "@/lib/format";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, X, LogOut, Bell, LifeBuoy, Home } from "lucide-react";
+import { Menu, X, LogOut, Bell, LifeBuoy, Home } from "@/components/icons";
 
 export interface NavItem { href: string; label: string; icon: string; count?: number }
 export interface NavGroup { label: string; items: NavItem[] }
@@ -13,7 +13,7 @@ import {
   LayoutDashboard, BookOpen, Search, Trophy, ClipboardList, Headphones, NotebookPen,
   Users, Wallet, UserCog, CreditCard, Settings, ShieldCheck, Library, MessageSquare,
   ScrollText, GraduationCap, GitBranch, Receipt, School, BellRing,
-} from "lucide-react";
+} from "@/components/icons";
 
 const ICONS: Record<string, any> = {
   dashboard: LayoutDashboard, courses: BookOpen, discover: Search, points: Trophy, results: ClipboardList,

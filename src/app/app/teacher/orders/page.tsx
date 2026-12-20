@@ -4,7 +4,7 @@ import { requireTeacherArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { reviewOrderAction } from "../actions";
 import { fmtDateTime, money } from "@/lib/format";
-import { Wallet } from "lucide-react";
+import { Wallet } from "@/components/icons";
 import Link from "next/link";
 import { studentLimitBlock } from "@/lib/plans";
 

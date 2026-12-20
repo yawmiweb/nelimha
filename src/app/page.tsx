@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, GraduationCap, ShieldCheck, Ticket, Layers, Search, BookOpen, LineChart, Users, ClipboardList, LifeBuoy, UserPlus, House, Wallet } from "lucide-react";
+import { ArrowLeft, GraduationCap, ShieldCheck, Ticket, Layers, Search, BookOpen, LineChart, Users, ClipboardList, LifeBuoy, UserPlus, House, Wallet } from "@/components/icons";
 import { PublicFooter, PublicHeader } from "@/components/PublicChrome";
 import { TestModeBanner } from "@/components/TestModeBanner";
 import { CourseCard } from "@/components/CourseCard";

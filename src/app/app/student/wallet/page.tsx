@@ -7,7 +7,7 @@ import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { balanceOf, visibleMethods, walletHistory, myTopups } from "@/lib/wallet";
 import { ar, badgeClass, fmtDate, label, money } from "@/lib/format";
-import { History, Receipt, Wallet } from "lucide-react";
+import { History, Receipt, Wallet } from "@/components/icons";
 import { topupRequestAction } from "./actions";
 import { Copyable } from "@/components/Copyable";
 

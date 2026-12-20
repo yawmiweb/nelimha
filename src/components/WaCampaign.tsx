@@ -2,7 +2,7 @@
 import { pct } from "@/lib/format";
 import { StyledSelect } from "@/components/StyledSelect";
 import { useMemo, useRef, useState } from "react";
-import { MessageCircle, AlertTriangle, Check, Link2, Send, Filter, Save } from "lucide-react";
+import { MessageCircle, AlertTriangle, Check, Link2, Send, Filter, Save } from "@/components/icons";
 import { WA_VARIABLES } from "@/lib/whatsapp";
 import type { StudentRow } from "@/lib/wa-campaign";
 import { loadListAction, markSentAction, savePresetAction, ensureCampaignAction } from "@/app/app/whatsapp/campaign-actions";

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LayoutDashboard, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, ShieldCheck } from "@/components/icons";
 import { switchRoleAction } from "@/lib/actions/role";
 import type { SessionUser } from "@/lib/auth";
 

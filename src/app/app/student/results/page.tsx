@@ -3,7 +3,7 @@ import { PageHead, Empty, StatusBadge, Pct } from "@/components/ui";
 import { requireRoles } from "@/lib/access";
 import { all } from "@/lib/db";
 import { agree, ar, countPhrase, fmtDateTime, label, pct, degreeText } from "@/lib/format";
-import { ClipboardList } from "lucide-react";
+import { ClipboardList } from "@/components/icons";
 
 export default async function ResultsList() {
   const user = await requireRoles(["student"], "/app/student/results");

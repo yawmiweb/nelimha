@@ -6,7 +6,7 @@ import { ar, discountedPrice, money, gradeBadge, yearRange } from "@/lib/format"
 import { Pct } from "@/components/ui";
 import { planAllows } from "@/lib/plans";
 import { ratingSummary } from "@/lib/profile-extras";
-import { Star } from "lucide-react";
+import { Star } from "@/components/icons";
 
 const PALETTES = [
   { c1: "#5b2ee0", c2: "#9b7bff" },

@@ -18,7 +18,7 @@ import {
 import { ar, countN, discountedPrice, fmtDateTime, fmtRelative, formatTime, HALF_HOURS, money } from "@/lib/format";
 import { PLAYER_LAYOUTS } from "@/lib/appearance";
 
-import { ExternalLink } from "lucide-react";
+import { ExternalLink } from "@/components/icons";
 import { StyledSelect } from "@/components/StyledSelect";
 import { AcademicFields } from "@/components/AcademicFields";
 import { planAllows, readOnlyBlock } from "@/lib/plans";

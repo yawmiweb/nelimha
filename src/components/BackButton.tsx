@@ -1,7 +1,7 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 
 /**
  * قاعدة التنقل: الصفحة الرئيسية فيها «حسابي»، وأي صفحة أعمق فيها «رجوع» بيرجع

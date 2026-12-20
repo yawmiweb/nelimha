@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, ClipboardCheck, Users, Wallet, TrendingUp, UserX, Clock, BadgeDollarSign, ChevronLeft } from "lucide-react";
+import { BookOpen, ClipboardCheck, Users, Wallet, TrendingUp, UserX, Clock, BadgeDollarSign, ChevronLeft } from "@/components/icons";
 import { PageHead, StatusBadge, Empty } from "@/components/ui";
 import { PlatformCover } from "@/components/PlatformCover";
 import { StatTile } from "@/components/StatTile";

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
 import { Overlay } from "./Overlay";
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 
 /**
  * لوحة إعدادات بتفتح كشيت واضح فوق المحتوى: عنوان، زر إغلاق، وخلفية تقفل بالدوس برّه.

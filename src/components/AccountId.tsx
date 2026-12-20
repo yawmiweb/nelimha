@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy } from "@/components/icons";
 
 /** شارة الـID القصير مع زر نسخ. بتبان في أي مكان فيه شخص. */
 export function AccountId({ id, size = "sm" }: { id: string; size?: "sm" | "md" }) {

@@ -4,7 +4,7 @@ import { Pct } from "@/components/ui";
 import {
   Maximize2, Minimize2, Pause, Play, RectangleHorizontal, RotateCcw, RotateCw,
   Settings, Volume1, Volume2, VolumeX, Check,
-} from "lucide-react";
+} from "@/components/icons";
 import { saveNodePositionAction } from "@/app/app/student/actions";
 import { createAdapter, type PlayerAdapter, type PlayerSource } from "@/components/playerAdapters";
 

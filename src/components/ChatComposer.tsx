@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { ImagePlus, Mic, Send, Square, X } from "lucide-react";
+import { ImagePlus, Mic, Send, Square, X } from "@/components/icons";
 
 /**
  * مربع كتابة المحادثة: نص + صور + تسجيل صوت من الميكروفون.

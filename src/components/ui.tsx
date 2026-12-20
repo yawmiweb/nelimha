@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { moneyText, ar, num, badgeClass, label, fmtDateTime } from "@/lib/format";
-import { Inbox } from "lucide-react";
+import { Inbox } from "@/components/icons";
 
 export function StatusBadge({ value, text }: { value?: string | null; text?: string }) {
   return <span className={`badge ${badgeClass(value)}`}>{text ?? label(value)}</span>;

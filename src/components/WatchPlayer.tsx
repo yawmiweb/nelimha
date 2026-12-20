@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Maximize2, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from "lucide-react";
+import { Maximize2, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from "@/components/icons";
 import { saveNodePositionAction } from "@/app/app/student/actions";
 import { createAdapter, sourceKey, type AdapterCaps, type PlayerAdapter, type PlayerSource } from "@/components/playerAdapters";
 

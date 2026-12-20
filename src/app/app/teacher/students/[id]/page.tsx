@@ -7,7 +7,7 @@ import { courseProgress } from "@/lib/student";
 import { ar, fmtDate, fmtDateTime, money, pct, plainGrade } from "@/lib/format";
 import { AccountId } from "@/components/AccountId";
 import { idOf } from "@/lib/account-id";
-import { UserRound } from "lucide-react";
+import { UserRound } from "@/components/icons";
 
 export const metadata = { title: "ملف الطالب | نِلِمّها" };
 export const dynamic = "force-dynamic";

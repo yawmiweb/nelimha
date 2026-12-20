@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { NotebookPen, RotateCcw } from "lucide-react";
+import { NotebookPen, RotateCcw } from "@/components/icons";
 import { Empty, PageHead } from "@/components/ui";
 import { SafeImage } from "@/components/SafeImage";
 import { requireRoles } from "@/lib/access";

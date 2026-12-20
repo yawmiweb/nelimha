@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronRight, ChevronLeft, Eraser, Highlighter, PenLine, Trash2 } from "lucide-react";
+import { ChevronRight, ChevronLeft, Eraser, Highlighter, PenLine, Trash2 } from "@/components/icons";
 import type { PdfNote } from "@/lib/pdf-notes";
 
 type Point = [number, number];

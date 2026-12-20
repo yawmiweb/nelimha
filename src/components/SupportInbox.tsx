@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Empty, StatusBadge } from "@/components/ui";
 import { fmtRelative, ar } from "@/lib/format";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare } from "@/components/icons";
 
 /**
  * صندوق محادثات الدعم، نفس الشكل عند المدرس وعند فريق نِلِمّها:

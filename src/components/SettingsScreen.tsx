@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, IdCard, Image as ImageIcon, MessageCircle, Compass, Palette, ShieldCheck, MonitorSmartphone, LogOut } from "lucide-react";
+import { Bell, IdCard, Image as ImageIcon, MessageCircle, Compass, Palette, ShieldCheck, MonitorSmartphone, LogOut } from "@/components/icons";
 import { AvatarForm } from "@/components/AvatarForm";
 import { Alert, PageHead, SectionCard } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";

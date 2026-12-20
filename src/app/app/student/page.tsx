@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Award, Bell, BookOpen, CheckCircle2, ClipboardList, Flame, PlayCircle, Sparkles, Timer } from "lucide-react";
+import { Award, Bell, BookOpen, CheckCircle2, ClipboardList, Flame, PlayCircle, Sparkles, Timer } from "@/components/icons";
 import { Empty, PageHead, Progress, StatusBadge, Pct } from "@/components/ui";
 import { CourseCoverBox, CourseArt, courseArt } from "@/components/CourseCard";
 import { StatTile } from "@/components/StatTile";

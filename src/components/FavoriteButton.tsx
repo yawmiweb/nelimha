@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Heart } from "lucide-react";
+import { Heart } from "@/components/icons";
 
 /** زرار المفضلة: بيحفظ الكورس في حساب الطالب ويرجع الحالة من السيرفر. */
 export function FavoriteButton({ courseId, initial }: { courseId: string; initial: boolean }) {

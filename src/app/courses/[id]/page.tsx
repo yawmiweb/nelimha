@@ -3,7 +3,7 @@ import { FavoriteButton } from "@/components/FavoriteButton";
 import { isFavorite } from "@/lib/favorites";
 import { ShareButton } from "@/components/ShareButton";
 import { notFound } from "next/navigation";
-import { CheckCircle2, FileText, Lock, PlayCircle, Users } from "lucide-react";
+import { CheckCircle2, FileText, Lock, PlayCircle, Users } from "@/components/icons";
 import { PublicFooter, PublicHeader } from "@/components/PublicChrome";
 import { Avatar, Money, Pct, StatusBadge } from "@/components/ui";
 import { getCourseRow } from "@/lib/access";

@@ -8,7 +8,7 @@ import { all, get } from "@/lib/db";
 import { getAssessment, questionsOf } from "@/lib/assessment";
 import { manualGradeAction } from "../../../actions";
 import { countN, fmtDateTime } from "@/lib/format";
-import { ClipboardList } from "lucide-react";
+import { ClipboardList } from "@/components/icons";
 import { ar, degreeText } from "@/lib/format";
 
 export default async function AttemptsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {

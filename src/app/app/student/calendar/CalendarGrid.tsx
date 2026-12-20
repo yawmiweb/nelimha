@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CalendarDays, ClipboardList, PlayCircle, Sparkles, X, ArrowLeft } from "lucide-react";
+import { CalendarDays, ClipboardList, PlayCircle, Sparkles, X, ArrowLeft } from "@/components/icons";
 
 export type DayEvent = {
   id: string;

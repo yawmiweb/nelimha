@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { Camera, Check, ImageUp, X } from "lucide-react";
+import { Camera, Check, ImageUp, X } from "@/components/icons";
 
 /**
  * تجربة رفع صورة قبل الامتحان: الطالب بيصوّر ورقة أو يختار صورة من جهازه،

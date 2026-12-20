@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, CheckCircle2, Lock, Play } from "lucide-react";
+import { ArrowRight, CheckCircle2, Lock, Play } from "@/components/icons";
 import { PdfViewer } from "@/components/PdfViewer";
 import { Protected } from "@/components/Protect";
 import { WatchPlayer } from "@/components/WatchPlayer";

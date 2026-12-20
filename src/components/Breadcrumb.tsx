@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "@/components/icons";
 
 /** مسار تنقل في الصفحات المتداخلة: كورساتي ← الكورس ← المحاضرة. */
 export function Breadcrumb({ items }: { items: { label: string; href?: string }[] }) {
