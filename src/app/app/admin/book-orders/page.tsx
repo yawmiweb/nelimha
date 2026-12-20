@@ -20,7 +20,7 @@ const FILTERS: Record<string, { label: string; where: string }> = {
 export default async function AdminBookOrdersPage({ searchParams }: { searchParams: Promise<{ scope?: string }> }) {
   const sp = await searchParams;
   const scope = FILTERS[sp.scope ?? ""] ? String(sp.scope) : "open";
-  await requireAdminArea("/app/admin/book-orders");
+  await requireAdminArea("/app/admin/book-orders", ["admin"]);
   const rows = all<any>(
     `SELECT o.*, b.title, t.full_name AS teacher_name, s.full_name AS student_name
        FROM book_orders o

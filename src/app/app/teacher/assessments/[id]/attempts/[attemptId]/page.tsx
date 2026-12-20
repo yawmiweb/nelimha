@@ -9,7 +9,7 @@ import { ar, fmtDateTime, pct, keyAr, degreeText } from "@/lib/format";
 /** تفاصيل محاولة من ناحية المدرس: كل سؤال، إجابة الطالب، والمفتاح. */
 export default async function TeacherAttempt({ params }: { params: Promise<{ id: string; attemptId: string }> }) {
   const { id, attemptId } = await params;
-  await requireTeacherArea(`/app/teacher/assessments/${id}/attempts/${attemptId}`, ["teacher", "teacher_team", "admin", "support"]);
+  await requireTeacherArea(`/app/teacher/assessments/${id}/attempts/${attemptId}`, ["teacher", "teacher_team", "admin"]);
   const detail = attemptDetail(attemptId);
   if (!detail || detail.assessment.id !== id) notFound();
   const student = get<any>(`SELECT full_name, phone FROM users WHERE id = ?`, detail.attempt.student_user_id);

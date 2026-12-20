@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { SESSION_COOKIE, getSessionUser, hasRole, Role, SessionUser } from "./auth";
 import { get } from "./db";
@@ -60,8 +60,26 @@ export async function requireTeacherArea(next = "/app/teacher", roles: Role[] = 
   return { ...user, id: ownerId, actorId: user.id, is_team: ownerId !== user.id };
 }
 
+/**
+ * نطاق دور الدعم: التذاكر بس. ده بيتفرض على السيرفر في requireAdminArea،
+ * مش بإخفاء لينكات من القايمة: أي صفحة أو أكشن إداري برّه النطاق بيرجع 404
+ * حتى لو حد طلبها بالإيد من غير ما يكون شايف ليها لينك.
+ */
+export const SUPPORT_ALLOWED_PATHS = ["/app/admin/tickets"];
+
+/** حساب دعم ومش أدمن: صلاحياته محصورة في SUPPORT_ALLOWED_PATHS. */
+export function isSupportOnly(user: SessionUser): boolean {
+  return user.roles.some((r) => r.role === "support") && !user.roles.some((r) => r.role === "admin");
+}
+
 /** منطقة الإدارة: الأدمن الفرعي بيتحاسب بنفسه، فالـid بيفضل بتاعه. */
-export async function requireAdminArea(next = "/app/admin", roles: Role[] = ["admin", "support"]): Promise<AreaUser> {
+export async function requireAdminArea(next = "/app/admin", roles: Role[] = ["admin"]): Promise<AreaUser> {
+  // دور الدعم مالوش أي وصول للإدارة غير التذاكر: الفلوس والاشتراكات والمستخدمين ممنوعين.
+  // الفحص قبل بوابة الأدوار عشان الرد يبقى 404 زي أي صفحة مش موجودة، مش تحويلة بتقول إنها موجودة.
+  const pre = await requireUser(next);
+  if (isSupportOnly(pre) && !pathAllowed(next, SUPPORT_ALLOWED_PATHS)) {
+    notFound();
+  }
   const user = await requireRoles(roles, next);
   // الحساب الإداري الفرعي: كل أكشن بيتأكد إن صفحته من تخصصاته، مش إخفاء لينك وبس.
   if (adminMembershipOf(user.id)) {

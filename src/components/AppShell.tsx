@@ -133,13 +133,10 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
   // كان بياخد شل الإدارة الكامل وكل ضغطة بتوديه على التذاكر.
   if (role === "support") {
     return {
-      home: "/app/admin",
+      home: "/app/admin/tickets",
       groups: [
         { label: "الدعم", items: [
-          { href: "/app/admin", label: "الرئيسية", icon: "dashboard" },
           { href: "/app/admin/tickets", label: "التذاكر", icon: "tickets", count: tickets },
-          { href: "/app/admin/announcements", label: "إعلانات المنصة", icon: "notifications" },
-          { href: "/app/admin/book-orders", label: "طلبات الكتب", icon: "orders" },
         ]},
         { label: "الحساب", items: [
           { href: "/app/notifications", label: "الإشعارات", icon: "notifications", count: unread },
@@ -207,7 +204,7 @@ export async function AppShell({ user, children, banner }: { user: SessionUser; 
     teacher: "/app/teacher/wallet",
     // عضو الفريق مش بيفتح «فلوسي» (بتاعة صاحب الحساب)، فمفيش أيقونة محفظة توديه 404.
     admin: "/app/admin/wallet",
-    support: "/app/admin/wallet",
+    // دور الدعم مالوش محفظة ولا وصول لصفحة فلوس الإدارة، فمفيش أيقونة أصلاً.
     freelancer: "/app",
   };
   // الحسابات المحدودة بتخصصات (فريق مدرس أو فريق إدارة) مالهاش أيقونة محفظة

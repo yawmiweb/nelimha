@@ -6,7 +6,7 @@ import { AnnouncementComposer } from "@/components/AnnouncementComposer";
 export const metadata = { title: "الإعلانات | نِلِمّها" };
 
 export default async function AdminAnnouncements() {
-  const user = await requireAdminArea("/app/admin/announcements", ["admin", "support"]);
+  const user = await requireAdminArea("/app/admin/announcements", ["admin"]);
   const list = listAnnouncements(user.id);
   return (
     <div className="page">

@@ -7,7 +7,7 @@ import { all, get } from "@/lib/db";
 import { agree, countPhrase, fmtRelative } from "@/lib/format";
 
 export default async function AdminHome() {
-  const user = await requireAdminArea("/app/admin", ["admin", "support"]);
+  const user = await requireAdminArea("/app/admin", ["admin"]);
   const queue = all<any>(
     `SELECT v.*, u.full_name, u.phone FROM verification_requests v JOIN users u ON u.id = v.user_id
      WHERE v.status = 'pending' ORDER BY v.created_at LIMIT 8`
