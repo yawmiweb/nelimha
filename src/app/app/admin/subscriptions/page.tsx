@@ -3,10 +3,10 @@ import { Alert, PageHead } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { requireAdminArea } from "@/lib/access";
-import { listPlanRequests } from "@/lib/plans";
+import { FEATURE_LABEL, FEATURES, adminPlanGroups, listPlanRequests, planLimitText } from "@/lib/plans";
 import { ar, fmtDate, poundsText } from "@/lib/format";
 import { COLOR_KEYS, COLOR_LABELS, FEATURE_KEYS, FEATURE_LABELS, ICON_KEYS, ICON_LABELS, PAYMENT_MODES, PAY_DETAIL_KEYS, payDetailsAll, unitsSummary, gbText, listStoragePlans, paymentMode, pendingStorageRequests, poolStats, providerLinks, teachersStorageOverview, unpaidTeacherCharges } from "@/lib/storage";
-import { applyBasePriceAction, checkProviderNowAction, setProviderFallbackAction, decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction, grantMessageCreditsAction, savePayDetailsAction, decidePlanRequestAction } from "./actions";
+import { applyBasePriceAction, checkProviderNowAction, setProviderFallbackAction, decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction, grantMessageCreditsAction, savePayDetailsAction, decidePlanRequestAction, movePlanAction, activatePlanAction } from "./actions";
 import { PROVIDER_LABELS, basePriceRows, lastCheck, priceText, providerFallback } from "@/lib/provider-price";
 import { creditsSummary } from "@/lib/credits";
 import { all } from "@/lib/db";
@@ -19,7 +19,9 @@ function egp(cents: number) {
 export default async function AdminSubscriptions({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string; decided?: string }> }) {
   const sp = await searchParams;
   await requireAdminArea("/app/admin/subscriptions", ["admin"]);
-  const plans = listStoragePlans(false).filter((p) => p.plan_kind !== "teacher");
+  // الخطط كلها من مكان واحد: خطط المدرس، وخطط التشغيل والمميزات، كل واحدة بترتيبها.
+  const planGroups = adminPlanGroups();
+  const plans = planGroups.other;
   const requests = pendingStorageRequests();
   const teachers = teachersStorageOverview();
   const creditTeachers = all<{ id: string; full_name: string }>(
@@ -203,6 +205,60 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
         </div>
       </div>
 
+      <div className="card card-pad" id="teacher-plans" style={{ marginBottom: 14 }}>
+        <div className="row between wrap gap-8">
+          <span className="strong">خطط المدرس</span>
+          <span className="xs muted">دي اللي المدرس بيشترك فيها: الحدود والميزات والسعر</span>
+        </div>
+        <div className="stack gap-6" style={{ marginTop: 10 }}>
+          {planGroups.teacher.length === 0 ? <p className="small muted">مفيش خطط مدرسين لسه.</p> : planGroups.teacher.map((p) => (
+            <div key={p.id} className="soft-panel row-split" style={{ padding: "10px 12px" }}>
+              <div style={{ minWidth: 0 }}>
+                <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
+                  <span className="strong">{p.name_ar}</span>
+                  {Number(p.price_cents) === 0 ? null : <span className="badge">{egp(p.price_cents)}</span>}
+                  {p.is_active ? null : <span className="badge">موقوفة</span>}
+                </div>
+                <div className="xs muted spec-line" style={{ marginTop: 4 }}>
+                  <span className="nowrap">{planLimitText(p)}</span>
+                  <span className="sep">·</span>
+                  <span className="nowrap">{p.duration_days ? `${ar(p.duration_days)} يوم` : "بدون انتهاء"}</span>
+                  {Object.entries(p.features ?? {}).filter(([, on]) => on).map(([k]) => (
+                    <span key={k} className="nowrap"><span className="sep">·</span>{FEATURE_LABEL[k] ?? k}</span>
+                  ))}
+                </div>
+              </div>
+              <div className="row gap-6 wrap" style={{ alignItems: "center", justifyContent: "flex-end" }}>
+                <Link href={`/app/admin/subscriptions/plans/${p.id}`} className="btn btn-outline btn-sm">تعديل</Link>
+                <form action={movePlanAction}>
+                  <input type="hidden" name="planId" value={p.id} />
+                  <input type="hidden" name="dir" value="up" />
+                  <SubmitButton className="btn btn-ghost btn-sm">أعلى</SubmitButton>
+                </form>
+                <form action={movePlanAction}>
+                  <input type="hidden" name="planId" value={p.id} />
+                  <input type="hidden" name="dir" value="down" />
+                  <SubmitButton className="btn btn-ghost btn-sm">أسفل</SubmitButton>
+                </form>
+                {p.is_active ? (
+                  Number(p.price_cents) === 0 ? null : (
+                    <form action={deleteStoragePlanAction}>
+                      <input type="hidden" name="planId" value={p.id} />
+                      <SubmitButton className="btn btn-ghost btn-sm" confirm={`إيقاف خطة «${p.name_ar}»؟`}>إيقاف</SubmitButton>
+                    </form>
+                  )
+                ) : (
+                  <form action={activatePlanAction}>
+                    <input type="hidden" name="planId" value={p.id} />
+                    <SubmitButton className="btn btn-outline btn-sm">تشغيل</SubmitButton>
+                  </form>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <span className="strong">خطط التشغيل والمميزات</span>
         <div className="stack gap-6" style={{ marginTop: 10 }}>
@@ -215,12 +271,12 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                   {p.is_active ? null : <span className="badge">موقوفة</span>}
                 </div>
                 <div className="xs muted spec-line" style={{ marginTop: 4 }}>
-                  {Number(p.storage_gb ?? 0) > 0 ? <span className="nowrap">{ar(p.storage_gb)} جيجا</span> : null}
-                  {Number(p.months ?? 0) > 0 ? <><span className="sep">·</span><span className="nowrap">{ar(p.months)} شهر</span></> : null}
+                  {Number(p.storage_gb ?? 0) > 0 ? <span className="nowrap">{ar(Number(p.storage_gb ?? 0))} جيجا</span> : null}
+                  {Number(p.months ?? 0) > 0 ? <><span className="sep">·</span><span className="nowrap">{ar(Number(p.months ?? 0))} شهر</span></> : null}
                   {p.domain_included ? <><span className="sep">·</span><span className="nowrap">أولوية الظهور في البحث</span></> : null}
                   {p.name_included ? <><span className="sep">·</span><span className="nowrap">اسم مستخدم وكلمات بحث</span></> : null}
-                  {p.whatsapp_messages ? <><span className="sep">·</span><span className="nowrap">{ar(p.whatsapp_messages)} رسالة واتساب</span></> : null}
-                  {unitsSummary(p) ? <><span className="sep">·</span><span className="nowrap">{unitsSummary(p)}</span></> : null}
+                  {p.whatsapp_messages ? <><span className="sep">·</span><span className="nowrap">{ar(Number(p.whatsapp_messages ?? 0))} رسالة واتساب</span></> : null}
+                  {unitsSummary(p as any) ? <><span className="sep">·</span><span className="nowrap">{unitsSummary(p as any)}</span></> : null}
                 </div>
                 <div className="xs muted spec-line">
                   <span className="nowrap">التكلفة {egp(p.cost_cents ?? 0)}</span>
@@ -238,7 +294,23 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
               </div>
               <div className="row gap-6 wrap" style={{ alignItems: "center", justifyContent: "flex-end" }}>
                 <span className="badge badge-brand">{egp(p.price_cents ?? 0)}</span>
-                
+                <Link href={`/app/admin/subscriptions/plans/${p.id}`} className="btn btn-outline btn-sm">تعديل</Link>
+                <form action={movePlanAction}>
+                  <input type="hidden" name="planId" value={p.id} />
+                  <input type="hidden" name="dir" value="up" />
+                  <SubmitButton className="btn btn-ghost btn-sm">أعلى</SubmitButton>
+                </form>
+                <form action={movePlanAction}>
+                  <input type="hidden" name="planId" value={p.id} />
+                  <input type="hidden" name="dir" value="down" />
+                  <SubmitButton className="btn btn-ghost btn-sm">أسفل</SubmitButton>
+                </form>
+                {p.is_active ? null : (
+                  <form action={activatePlanAction}>
+                    <input type="hidden" name="planId" value={p.id} />
+                    <SubmitButton className="btn btn-outline btn-sm">تشغيل</SubmitButton>
+                  </form>
+                )}
                 <form action={deleteStoragePlanAction}>
                   <input type="hidden" name="planId" value={p.id} />
                   <SubmitButton className="btn btn-ghost btn-sm" confirm={`إيقاف خطة «${p.name_ar}»؟`}>إيقاف</SubmitButton>
@@ -259,12 +331,28 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                 <select className="input" name="kind" defaultValue="storage">
                   <option value="storage">خطة تشغيل (مساحة + مدة)</option>
                   <option value="feature">ميزة إضافية</option>
+                  <option value="teacher">خطة مدرس</option>
                 </select>
               </label>
               <label className="field"><span className="label">اسم الباقة</span><input className="input" name="name" required placeholder="مثال: تخزين أساسي" /></label>
               <label className="field"><span className="label">المدة (شهور)</span><ArabicNumberInput name="months" defaultValue="3" /></label>
               <label className="field"><span className="label">السعة (جيجا)</span><ArabicNumberInput name="gb" defaultValue="100" /></label>
             </div>
+          </div>
+          <div>
+            <div className="xs muted" style={{ marginBottom: 6 }}>خطة مدرس (املا الخانة دي لو النوع «خطة مدرس»)</div>
+            <div className="form-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))" }}>
+              <label className="field"><span className="label">سعر البيع (ج.م)</span><ArabicNumberInput name="tprice" /></label>
+              <label className="field"><span className="label">المدة (أيام)</span><ArabicNumberInput name="tdays" /></label>
+              <label className="field"><span className="label">حد الكورسات</span><ArabicNumberInput name="tcourse" /></label>
+              <label className="field"><span className="label">حد الطلاب</span><ArabicNumberInput name="tstudents" /></label>
+            </div>
+            <div className="row gap-12 wrap" style={{ marginTop: 8 }}>
+              {FEATURES.map((f) => (
+                <label key={f.key} className="row gap-8"><input className="checkbox" type="checkbox" name="features" value={f.key} /><span className="small">{f.label}</span></label>
+              ))}
+            </div>
+            <p className="xs muted" style={{ marginTop: 6 }}>سيب الحد فاضي لو الخطة بلا حد.</p>
           </div>
           <div>
             <div className="xs muted" style={{ marginBottom: 6 }}>السعر والشكل</div>

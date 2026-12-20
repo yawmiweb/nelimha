@@ -238,3 +238,79 @@ export function readOnlyBlock(teacherUserId: string, courseId: string): string |
     ? "الكورس ده فوق حدود خطتك، فهو للقراءة بس دلوقتي. شيل كورس تاني عشان تبقى جوه الحد، أو تواصل مع إدارة المنصة، وترجع تعدّل فيه."
     : null;
 }
+
+/* ---------- إدارة الخطط من شاشة الأدمن ---------- */
+
+export interface AdminPlan extends PlanWithFeatures {
+  plan_kind: string; storage_gb: number | null; months: number | null;
+  whatsapp_messages: number | null; cost_cents: number | null; margin_cents: number | null;
+  unit_cost_cents: number | null; unit_margin_cents: number | null; units_included: number | null;
+  validity_days: number | null; feature_key: string | null; icon_key: string | null; color_key: string | null;
+  domain_included: number | null; name_included: number | null; group_limit: number | null; story_per_day: number | null;
+}
+
+/** كل الخطط بترتيبها، مقسومة مجموعتين: خطط المدرس، وخطط التشغيل والميزات. */
+export function adminPlanGroups(): { teacher: AdminPlan[]; other: AdminPlan[] } {
+  const rows = all<AdminPlan>(`SELECT * FROM plans ORDER BY position, created_at`);
+  const feats = all<{ plan_id: string; feature_key: string; is_on: number }>(`SELECT * FROM plan_features`);
+  const withFeatures = rows.map((p) => ({
+    ...p,
+    features: Object.fromEntries(feats.filter((f) => f.plan_id === p.id).map((f) => [f.feature_key, Number(f.is_on) === 1])),
+  }));
+  return {
+    teacher: withFeatures.filter((p) => p.plan_kind === "teacher"),
+    other: withFeatures.filter((p) => p.plan_kind !== "teacher"),
+  };
+}
+
+/** ترتيب المجموعة 0..n-1 وتثبيته، عشان أول حركة ترتيب تلاقي أرقام واضحة. */
+function normalizePlanPositions(planKind: string) {
+  const group = planKind === "teacher"
+    ? all<{ id: string }>(`SELECT id FROM plans WHERE plan_kind = 'teacher' ORDER BY position, created_at`)
+    : all<{ id: string }>(`SELECT id FROM plans WHERE plan_kind != 'teacher' ORDER BY position, created_at`);
+  group.forEach((p, i) => run(`UPDATE plans SET position = ? WHERE id = ?`, i, p.id));
+}
+
+/** تحريك خطة خطوة لفوق أو لتحت جوه مجموعتها. بيرجّع false لو هي أول/آخر واحدة. */
+export function movePlan(planId: string, dir: "up" | "down"): boolean {
+  const row = get<{ position: number; plan_kind: string }>(`SELECT position, plan_kind FROM plans WHERE id = ?`, planId);
+  if (!row) return false;
+  normalizePlanPositions(row.plan_kind);
+  const now = get<{ position: number }>(`SELECT position FROM plans WHERE id = ?`, planId);
+  const from = Number(now?.position ?? 0);
+  const to = from + (dir === "up" ? -1 : 1);
+  const other = get<{ id: string }>(
+    row.plan_kind === "teacher"
+      ? `SELECT id FROM plans WHERE plan_kind = 'teacher' AND position = ?`
+      : `SELECT id FROM plans WHERE plan_kind != 'teacher' AND position = ?`,
+    to
+  );
+  if (!other) return false;
+  run(`UPDATE plans SET position = ? WHERE id = ?`, to, planId);
+  run(`UPDATE plans SET position = ? WHERE id = ?`, from, other.id);
+  return true;
+}
+
+/** أول ترتيب فاضي في المجموعة، عشان الخطة الجديدة تروح الآخر مش صفر. */
+export function nextPlanPosition(planKind: string): number {
+  const row = get<{ m: number | null }>(
+    planKind === "teacher"
+      ? `SELECT MAX(position) AS m FROM plans WHERE plan_kind = 'teacher'`
+      : `SELECT MAX(position) AS m FROM plans WHERE plan_kind != 'teacher'`
+  );
+  return Number(row?.m ?? -1) + 1;
+}
+
+/** مفاتيح الميزات للخطة: المفتاح اللي مش في القايمة بيتقفل. */
+export function savePlanFeatures(planId: string, on: string[]) {
+  for (const f of FEATURES) {
+    run(`INSERT OR REPLACE INTO plan_features (plan_id, feature_key, is_on) VALUES (?,?,?)`, planId, f.key, on.includes(f.key) ? 1 : 0);
+  }
+}
+
+/** حدود الخطة كنص عربي للعرض: null = بلا حد. */
+export function planLimitText(p: { course_limit?: number | null; student_limit?: number | null }): string {
+  const c = p.course_limit === null || p.course_limit === undefined ? "بلا حد كورسات" : `${ar(Number(p.course_limit))} كورس`;
+  const s = p.student_limit === null || p.student_limit === undefined ? "بلا حد طلاب" : `${ar(Number(p.student_limit))} طالب`;
+  return `${c}، ${s}`;
+}

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdminArea } from "@/lib/access";
 import { get, id, nowIso, run } from "@/lib/db";
 import { PAY_DETAIL_KEYS, approveStorage, setPaymentMode, setSettingNumber, setSettingText } from "@/lib/storage";
-import { listPlanRequests } from "@/lib/plans";
+import { getPlan, listPlanRequests, movePlan, nextPlanPosition, savePlanFeatures } from "@/lib/plans";
 import { trySaveUpload } from "@/lib/media";
 import { grantCredits } from "@/lib/credits";
 import { countN } from "@/lib/format";
@@ -25,8 +25,26 @@ export async function saveStoragePlanAction(formData: FormData) {
   const messages = Number(formData.get("messages") ?? 0);
   const domain = formData.get("domain") ? 1 : 0;
   const customName = formData.get("nameinc") ? 1 : 0;
-  const kind = String(formData.get("kind") ?? "storage") === "feature" ? "feature" : "storage";
+  const rawKind = String(formData.get("kind") ?? "storage");
+  const kind = rawKind === "feature" ? "feature" : rawKind === "teacher" ? "teacher" : "storage";
   const featureKey = String(formData.get("featureKey") ?? "") || null;
+  // خطة مدرس: السعر والحدود بتتكتب مباشرة، مفيش مساحة ولا مدة تخزين.
+  if (kind === "teacher") {
+    const tPrice = Math.round(Number(formData.get("tprice") ?? 0)) * 100;
+    const courseLimit = String(formData.get("tcourse") ?? "").trim() === "" ? null : Math.max(0, Number(formData.get("tcourse")));
+    const studentLimit = String(formData.get("tstudents") ?? "").trim() === "" ? null : Math.max(0, Number(formData.get("tstudents")));
+    const days = String(formData.get("tdays") ?? "").trim() === "" ? null : Math.max(0, Number(formData.get("tdays")));
+    if (!tPrice && tPrice !== 0) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("سعر الخطة مطلوب"));
+    const newId = id("pln");
+    run(`INSERT INTO plans (id, name_ar, price_cents, cost_cents, margin_cents, duration_days, course_limit, student_limit, is_active, position, note, discount_pct, plan_kind, months, storage_gb, whatsapp_messages, created_at, updated_at)
+         VALUES (?,?,?,0,0,?,?,?,1,?,NULL,0,'teacher',0,0,0,?,?)`,
+      newId, name, tPrice, days, courseLimit, studentLimit, nextPlanPosition("teacher"), nowIso(), nowIso());
+    savePlanFeatures(newId, formData.getAll("features").map(String));
+    audit(user.id, "plan.create", "plan", newId, { name, kind: "teacher" });
+    revalidatePath("/app/admin/subscriptions");
+    revalidatePath("/app/teacher/plan");
+    redirect("/app/admin/subscriptions?saved=1");
+  }
   const iconKey = String(formData.get("iconKey") ?? "") || null;
   const colorKey = String(formData.get("colorKey") ?? "") || null;
   // ميزة الرسائل: تكلفة الوحدة + هامش الوحدة + عدد الوحدات + صلاحية الرصيد بالأيام.
@@ -49,9 +67,10 @@ export async function saveStoragePlanAction(formData: FormData) {
     audit(user.id, "storage_plan.update", "plan", planId, { name });
   } else {
     const newId = id("pln");
+    // الخطة الجديدة بتروح آخر القايمة، مش position = 0 (كانت بتطلع فوق كل الخطط).
     run(`INSERT INTO plans (id, name_ar, price_cents, cost_cents, margin_cents, duration_days, course_limit, student_limit, is_active, position, note, discount_pct, plan_kind, feature_key, icon_key, color_key, months, storage_gb, whatsapp_messages, domain_included, name_included, unit_cost_cents, unit_margin_cents, units_included, validity_days, created_at, updated_at)
-         VALUES (?,?,?,?,?,?,NULL,NULL,1,0,NULL,0,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-      newId, name, price, cost, margin, months * 30, kind, featureKey, iconKey, colorKey, months, gb, messages, domain, customName, unitCost, unitMargin, units, validityDays, nowIso(), nowIso());
+         VALUES (?,?,?,?,?,?,NULL,NULL,1,?,NULL,0,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      newId, name, price, cost, margin, months * 30, nextPlanPosition(kind), kind, featureKey, iconKey, colorKey, months, gb, messages, domain, customName, unitCost, unitMargin, units, validityDays, nowIso(), nowIso());
     audit(user.id, "storage_plan.create", "plan", newId, { name });
   }
   revalidatePath("/app/admin/subscriptions");
@@ -227,4 +246,70 @@ export async function grantMessageCreditsAction(formData: FormData) {
   notify(teacherUserId, "approval", "رصيد رسايل واتساب", `الإدارة زوّدت رصيدك ${countN(units, "message")}، صالح ${countN(days, "day")}.`, "/app/teacher/storage");
   revalidatePath("/app/admin/subscriptions");
   redirect("/app/admin/subscriptions?saved=1");
+}
+
+/** ترتيب الخطط: خطوة لفوق أو لتحت جوه مجموعتها. */
+export async function movePlanAction(formData: FormData) {
+  const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
+  const planId = String(formData.get("planId") ?? "");
+  const dir = String(formData.get("dir") ?? "") === "up" ? "up" : "down";
+  const ok = movePlan(planId, dir);
+  if (!ok) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("الخطة دي في أول القايمة أو آخرها، مفيش مكان تتحرك له"));
+  audit(user.id, "plan.reorder", "plan", planId, { dir });
+  revalidatePath("/app/admin/subscriptions");
+  revalidatePath("/app/teacher/plan");
+  redirect("/app/admin/subscriptions?saved=1");
+}
+
+/** إرجاع خطة موقوفة للعمل. */
+export async function activatePlanAction(formData: FormData) {
+  const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
+  const planId = String(formData.get("planId") ?? "");
+  const plan = getPlan(planId);
+  if (!plan) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("الخطة مش موجودة"));
+  run(`UPDATE plans SET is_active = 1 WHERE id = ?`, planId);
+  audit(user.id, "plan.activate", "plan", planId, {});
+  revalidatePath("/app/admin/subscriptions");
+  revalidatePath("/app/teacher/plan");
+  redirect("/app/admin/subscriptions?saved=1");
+}
+
+/** تعديل خطة من شاشتها: الاسم والسعر والحدود والميزات والإيقاف. */
+export async function savePlanEditAction(formData: FormData) {
+  const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
+  const planId = String(formData.get("planId") ?? "");
+  const plan = getPlan(planId) as any;
+  if (!plan) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("الخطة مش موجودة"));
+  const name = String(formData.get("name") ?? "").trim();
+  if (!name) redirect(`/app/admin/subscriptions/plans/${planId}?error=` + encodeURIComponent("اسم الخطة مطلوب"));
+  const num = (k: string) => Math.round(Number(formData.get(k) ?? 0));
+  const orNull = (k: string) => (String(formData.get(k) ?? "").trim() === "" ? null : Math.max(0, Number(formData.get(k))));
+  const isTeacher = String(plan.plan_kind) === "teacher";
+  const active = formData.get("active") ? 1 : 0;
+  // الخطة المجانية هي اللي أي مدرس من غير اشتراك بيقع عليها، فمينفعش تتوقف.
+  if (!isTeacher || Number(plan.price_cents) === 0) {
+    if (!active && Number(plan.price_cents) === 0) redirect(`/app/admin/subscriptions/plans/${planId}?error=` + encodeURIComponent("الخطة المجانية مش بتتقفل، أي مدرس من غير اشتراك بيرجع لها"));
+  }
+  if (isTeacher) {
+    const price = Math.round(Number(formData.get("price") ?? 0)) * 100;
+    run(`UPDATE plans SET name_ar = ?, price_cents = ?, duration_days = ?, course_limit = ?, student_limit = ?, is_active = ?, icon_key = ?, color_key = ?, updated_at = ? WHERE id = ?`,
+      name, price, orNull("days"), orNull("courseLimit"), orNull("studentLimit"), active,
+      String(formData.get("iconKey") ?? "") || null, String(formData.get("colorKey") ?? "") || null, nowIso(), planId);
+    savePlanFeatures(planId, formData.getAll("features").map(String));
+    audit(user.id, "plan.update", "plan", planId, { name, price, active });
+  } else {
+    const cost = num("cost") * 100, margin = num("margin") * 100;
+    const unitCost = num("unitCost") * 100, unitMargin = num("unitMargin") * 100;
+    const units = num("units");
+    // نفس معادلة الإضافة: سعر البيع = تكلفة + هامش + (وحدات × (تكلفة الوحدة + هامشها)).
+    const price = cost + margin + units * (unitCost + unitMargin);
+    run(`UPDATE plans SET name_ar = ?, price_cents = ?, cost_cents = ?, margin_cents = ?, months = ?, storage_gb = ?, whatsapp_messages = ?, domain_included = ?, name_included = ?, feature_key = ?, icon_key = ?, color_key = ?, unit_cost_cents = ?, unit_margin_cents = ?, units_included = ?, validity_days = ?, is_active = ?, updated_at = ? WHERE id = ?`,
+      name, price, cost, margin, num("months"), num("gb"), num("messages"), formData.get("domain") ? 1 : 0, formData.get("nameinc") ? 1 : 0,
+      String(formData.get("featureKey") ?? "") || null, String(formData.get("iconKey") ?? "") || null, String(formData.get("colorKey") ?? "") || null,
+      unitCost, unitMargin, units, num("validityDays"), active, nowIso(), planId);
+    audit(user.id, "plan.update", "plan", planId, { name, price, active });
+  }
+  revalidatePath("/app/admin/subscriptions");
+  revalidatePath("/app/teacher/plan");
+  redirect(`/app/admin/subscriptions/plans/${planId}?saved=1`);
 }
