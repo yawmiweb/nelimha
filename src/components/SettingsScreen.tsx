@@ -50,7 +50,7 @@ const ROLE_SHORTCUTS: Record<string, { href: string; label: string; hint: string
   ],
 };
 
-export async function SettingsScreen({ saved, error, theme = "light", template = "classic", palette = "nelimha" }: { saved?: boolean; error?: string; theme?: string; template?: string; palette?: string }) {
+export async function SettingsScreen({ saved, error, theme = "light", template = "classic", palette = "nelimha", canTheme = true }: { saved?: boolean; error?: string; theme?: string; template?: string; palette?: string; canTheme?: boolean }) {
   const user = await requireUser("/app/settings");
   const prefs = all<any>(`SELECT * FROM notification_preferences WHERE user_id = ? AND channel = 'in_app'`, user.id);
   const me = get<any>(`SELECT full_name, phone, email, avatar_asset_id, created_at FROM users WHERE id = ?`, user.id);
@@ -220,7 +220,14 @@ export async function SettingsScreen({ saved, error, theme = "light", template =
         <p className="set-sec-sub">شكل المنصة، والإشعارات اللي توصلك، واختصارات دورك.</p>
       <SectionCard title="القالب والسمة" action={<Palette size={16} color="var(--accent)" />} pad>
           <p className="small muted">القالب بيغيّر شكل التنقل وترتيب القوايم وأيقوناتها. السمة بتغيّر الألوان بس، وبتشتغل مع أي قالب.</p>
-          <form action={setAppearanceAction} className="stack gap-12">
+          {canTheme ? null : (
+            <div className="soft-panel stack gap-6" style={{ padding: "10px 12px" }}>
+              <span className="small strong">السمات والقوالب في الخطط المدفوعة</span>
+              <span className="xs muted">خطتك الحالية شغالة بالشكل الأساسي. لو عايز تغيّر القالب أو الألوان، رقّي خطتك من صفحة الخطط.</span>
+              <Link href="/app/teacher/plan" className="btn btn-outline btn-sm" style={{ alignSelf: "flex-start" }}>الخطط</Link>
+            </div>
+          )}
+          <form action={setAppearanceAction} className="stack gap-12" style={canTheme ? undefined : { display: "none" }}>
             <div className="stack gap-6">
               <span className="label">القالب</span>
               {TEMPLATES.map((t) => (

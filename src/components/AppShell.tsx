@@ -3,7 +3,9 @@ import { get } from "@/lib/db";
 import { planAllows } from "@/lib/plans";
 import { AppFrame, NavGroup } from "./AppFrame";
 import { adminAllowedPaths, adminHomeFor, teacherAllowedPaths, teacherHomeFor } from "@/lib/team";
-import { TEMPLATE_COOKIE, normalizeTemplate } from "@/lib/appearance";
+import { DEFAULT_PALETTE, DEFAULT_TEMPLATE, PALETTE_COOKIE, TEMPLATE_COOKIE, normalizePalette, normalizeTemplate } from "@/lib/appearance";
+import { themesAllowed } from "@/lib/themes-gate";
+import { AppearanceReset } from "./AppearanceReset";
 import { cookies } from "next/headers";
 import { pathAllowed } from "@/lib/specialties";
 
@@ -192,7 +194,13 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
 }
 
 export async function AppShell({ user, children, banner }: { user: SessionUser; children: React.ReactNode; banner?: React.ReactNode }) {
-  const template = normalizeTemplate((await cookies()).get(TEMPLATE_COOKIE)?.value);
+  const jar = await cookies();
+  const rawTemplate = normalizeTemplate(jar.get(TEMPLATE_COOKIE)?.value);
+  const rawPalette = normalizePalette(jar.get(PALETTE_COOKIE)?.value);
+  // السمات ميزة خطة: المدرس اللي خطته من غيرها بيشوف الشكل الأساسي، والكوكي القديم بيترجّع.
+  const themesOk = themesAllowed(user);
+  const template = themesOk ? rawTemplate : DEFAULT_TEMPLATE;
+  const resetAppearance = !themesOk && (rawTemplate !== DEFAULT_TEMPLATE || rawPalette !== DEFAULT_PALETTE);
   const { groups, home } = buildNav(user);
   const unread = get<any>(`SELECT COUNT(*) c FROM notifications WHERE user_id = ? AND read_at IS NULL`, user.id)?.c ?? 0;
   const role = user.primary_role;
@@ -222,7 +230,7 @@ export async function AppShell({ user, children, banner }: { user: SessionUser; 
       groups={groups}
       homeHref={home}
       template={template}
-      banner={banner}
+      banner={<>{resetAppearance ? <AppearanceReset template={DEFAULT_TEMPLATE} palette={DEFAULT_PALETTE} /> : null}{banner}</>}
       ticker={ticker}
       user={{
         name: user.full_name,

@@ -39,7 +39,16 @@ export async function setThemeAction(formData: FormData) {
 
 /** القالب والسمة: نظامين منفصلين، بيتحفظوا في كوكي وبيتقراوا قبل أول رسم. */
 export async function setAppearanceAction(formData: FormData) {
-  const { TEMPLATE_COOKIE, PALETTE_COOKIE, normalizeTemplate, normalizePalette } = await import("@/lib/appearance");
+  const me = await requireUser("/app/settings");
+  const { TEMPLATE_COOKIE, PALETTE_COOKIE, normalizeTemplate, normalizePalette, DEFAULT_TEMPLATE, DEFAULT_PALETTE } = await import("@/lib/appearance");
+  const { themesAllowed } = await import("@/lib/themes-gate");
+  // السمات ميزة خطة: الحفظ نفسه بيترفض لو الخطة الحالية مفيهاش السمات، مش إخفاء أزرار وبس.
+  if (!themesAllowed(me)) {
+    const jarBlocked = await cookies();
+    jarBlocked.set(TEMPLATE_COOKIE, DEFAULT_TEMPLATE, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+    jarBlocked.set(PALETTE_COOKIE, DEFAULT_PALETTE, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+    redirect("/app/settings?error=" + encodeURIComponent("السمات والقوالب متاحة في الخطط المدفوعة. خطتك الحالية على الشكل الأساسي."));
+  }
   const template = normalizeTemplate(String(formData.get("template") ?? ""));
   const palette = normalizePalette(String(formData.get("palette") ?? ""));
   const jar = await cookies();

@@ -9,12 +9,13 @@ import { ar } from "./format";
 
 // المفاتيح اللي ليها سطح فعلي في المنصة وبس. أي ميزة لسه مش موجودة
 // ما تتحطّش هنا، عشان ما نبيعش حاجة المدرس ما يقدرش يستخدمها.
-export type FeatureKey = "verified_badge" | "wa_campaigns" | "course_colors";
+export type FeatureKey = "verified_badge" | "wa_campaigns" | "course_colors" | "themes";
 
 export const FEATURES: { key: FeatureKey; label: string; hint: string }[] = [
   { key: "verified_badge", label: "علامة التوثيق", hint: "علامة «✓ موثّق» جنب اسم المدرس على كروت الكورسات" },
   { key: "wa_campaigns", label: "حملات واتساب", hint: "صفحة حملة الإرسال للمدرس" },
   { key: "course_colors", label: "ألوان الكورسات", hint: "اختيار شكل/لون كل كورس" },
+  { key: "themes", label: "السمات والقوالب", hint: "تغيير شكل المنصة: القالب (كلاسيك/أفقي/مركّز) والألوان" },
 ];
 
 export const FEATURE_LABEL: Record<string, string> = Object.fromEntries(FEATURES.map((f) => [f.key, f.label]));
@@ -46,10 +47,13 @@ export function listPlans(includeHidden = false): PlanWithFeatures[] {
     `SELECT * FROM plans ${includeHidden ? "" : "WHERE is_active = 1"} ORDER BY position, created_at`
   );
   const feats = all<{ plan_id: string; feature_key: string; is_on: number }>(`SELECT * FROM plan_features`);
-  return rows.map((p) => ({
-    ...p,
-    features: Object.fromEntries(feats.filter((f) => f.plan_id === p.id).map((f) => [f.feature_key, Number(f.is_on) === 1])),
-  }));
+  return rows.map((p) => {
+    const features: Record<string, boolean> = Object.fromEntries(feats.filter((f) => f.plan_id === p.id).map((f) => [f.feature_key, Number(f.is_on) === 1]));
+    // خطة قديمة اتعملت قبل ما «السمات» تبقى ميزة: المدفوعة بتفتحها والمجانية لأ،
+    // وده نفس اللي بيطبّقه planAllows، عشان الشاشة تقول الحقيقة.
+    if (features.themes === undefined) features.themes = Number(p.price_cents) > 0;
+    return { ...p, features };
+  });
 }
 
 export function getPlan(planId: string): PlanWithFeatures | undefined {
@@ -86,7 +90,11 @@ export function teacherPlan(teacherUserId: string): TeacherPlan {
 export function planAllows(teacherUserId: string, feature: string): boolean {
   const { plan } = teacherPlan(teacherUserId);
   if (!plan) return false;
-  return plan.features[feature] === true;
+  if (plan.features[feature] === true) return true;
+  // مفتاح جديد على خطة قديمة: لو مفيش صف لسه، السمات بتتفتح للمدفوعة وتتقفل على المجانية،
+  // لحد ما الأدمن يحفظ الخطة فيتكتب الصف الصريح.
+  if (feature === "themes" && plan.features[feature] === undefined) return Number(plan.price_cents) > 0;
+  return false;
 }
 
 /** حدود الخطة: عدد الكورسات وعدد الطلاب. null = بلا حد. */
