@@ -4372,3 +4372,100 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
 /* اسم صاحب الستوري ما يتقطعش: سطرين على الأكثر بدل «...» */
 .story-card { min-width: 92px; max-width: 100px; }
 .story-name { font-size: .72rem; line-height: 1.35; text-align: center; white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ---------- قوالب المشغّل: نفس المحرّك بثلاث ترتيبات ---------- */
+
+/* هادي: شريط رفيع تحت الفيديو، أيقونات صغيرة، والسرعة والجودة جوه الإعدادات */
+.pp[data-layout="clean"] .pp-bar { padding: 5px 10px 7px; }
+.pp[data-layout="clean"] .pp-controls { gap: 4px; min-height: 36px; }
+.pp[data-layout="clean"] .pp-btn { width: 30px; height: 30px; border-radius: 8px; }
+.pp[data-layout="clean"] .pp-play { width: 34px; height: 34px; }
+.pp[data-layout="clean"] .pp-pill-wrap { display: none; }
+.pp[data-layout="clean"] .pp-time { font-size: .7rem; margin-inline-end: 2px; }
+.pp[data-layout="clean"] .pp-chapter-line { min-height: 14px; }
+.pp[data-layout="clean"] .pp-chapter { font-size: .68rem; }
+.pp[data-layout="clean"] .pp-line { height: 18px; }
+.pp[data-layout="clean"] .pp-line::before,
+.pp[data-layout="clean"] .pp-buf,
+.pp[data-layout="clean"] .pp-fill { height: 4px; }
+.pp[data-layout="clean"] .pp-thumb { width: 10px; height: 10px; margin-top: -5px; margin-inline-start: -5px; }
+.pp[data-layout="clean"] .pp-track-row { margin-inline: 8px 10px; }
+.pp[data-layout="clean"] .pp-dot { height: 11px; margin-top: -5.5px; }
+
+/* سينمائي: التحكم فوق الفيديو وبيختفي، والتقدم على حرف الشاشة */
+.pp[data-layout="cinema"] { max-width: 1080px; }
+.pp[data-layout="cinema"] .pp-stage { max-height: 74vh; }
+.pp[data-layout="cinema"] .pp-bar { position: absolute; inset-inline: 0; bottom: 0; z-index: 3; border-top: 0; background: linear-gradient(to top, rgba(6,4,10,.94) 12%, rgba(6,4,10,.55) 55%, rgba(6,4,10,0)); padding: 26px 12px 10px; }
+.pp[data-layout="cinema"] .pp-chapter-line { display: none; }
+.pp[data-layout="cinema"] .pp-controls { min-height: 38px; gap: 5px; }
+.pp[data-layout="cinema"] .pp-btn { width: 32px; height: 32px; }
+.pp[data-layout="cinema"] .pp-play { width: 36px; height: 36px; }
+.pp[data-layout="cinema"] .pp-pill { height: 26px; padding: 0 8px; font-size: .7rem; }
+.pp[data-layout="cinema"] .pp-track-row { position: absolute; inset-inline: 0; bottom: 0; margin: 0; padding: 0; }
+.pp[data-layout="cinema"] .pp-line { height: 12px; }
+.pp[data-layout="cinema"] .pp-line::before,
+.pp[data-layout="cinema"] .pp-buf,
+.pp[data-layout="cinema"] .pp-fill { height: 3px; border-radius: 0; transition: height .14s ease; }
+.pp[data-layout="cinema"] .pp-line:hover::before,
+.pp[data-layout="cinema"] .pp-line:hover .pp-buf,
+.pp[data-layout="cinema"] .pp-line:hover .pp-fill { height: 5px; }
+.pp[data-layout="cinema"] .pp-thumb { width: 11px; height: 11px; margin-top: -5.5px; margin-inline-start: -5.5px; opacity: 0; transition: opacity .14s ease; }
+.pp[data-layout="cinema"] .pp-line:hover .pp-thumb { opacity: 1; }
+.pp[data-layout="cinema"] .pp-dot { top: auto; bottom: 0; height: 8px; margin-top: 0; }
+.pp[data-layout="cinema"] .pp-menu { bottom: 34px; }
+.pp[data-layout="cinema"]:not(.is-awake) .pp-bar { display: block; opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+.pp[data-layout="cinema"] .pp-bar { transition: opacity .2s ease; }
+
+/* دراسي: المشغّل وجنبه قايمة الأجزاء */
+.pp[data-layout="study"] { display: grid; grid-template-columns: minmax(0, 1fr) 250px; max-width: 1160px; align-items: stretch; }
+.pp[data-layout="study"] .pp-stage { grid-column: 1; grid-row: 1; max-height: 62vh; }
+.pp[data-layout="study"] .pp-bar { grid-column: 1; grid-row: 2; padding: 5px 10px 7px; }
+.pp[data-layout="study"] .pp-controls { gap: 5px; min-height: 36px; }
+.pp[data-layout="study"] .pp-btn { width: 30px; height: 30px; }
+.pp[data-layout="study"] .pp-play { width: 34px; height: 34px; }
+.pp[data-layout="study"] .pp-pill { height: 26px; padding: 0 8px; font-size: .7rem; }
+.pp[data-layout="study"] .pp-line { height: 18px; }
+.pp[data-layout="study"] .pp-line::before, .pp[data-layout="study"] .pp-buf, .pp[data-layout="study"] .pp-fill { height: 4px; }
+.pp[data-layout="study"] .pp-thumb { width: 10px; height: 10px; margin-top: -5px; margin-inline-start: -5px; }
+.pp-rail { grid-column: 2; grid-row: 1 / span 2; background: #120d1c; border-inline-start: 1px solid rgba(255,255,255,.08); display: flex; flex-direction: column; min-height: 0; }
+.pp-rail-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; font-size: .78rem; font-weight: 700; color: #fff; border-bottom: 1px solid rgba(255,255,255,.07); }
+.pp-rail-pct { font-size: .72rem; font-weight: 600; color: #b79bff; }
+.pp-rail-list { overflow-y: auto; padding: 6px; display: grid; gap: 2px; }
+.pp-rail-item { display: grid; grid-template-columns: 20px minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 7px 8px; border: 0; border-radius: 8px; background: transparent; color: rgba(255,255,255,.86); font: inherit; font-size: .78rem; text-align: start; cursor: pointer; }
+.pp-rail-item:hover { background: rgba(255,255,255,.07); }
+.pp-rail-item.is-on { background: rgba(136,89,255,.22); color: #fff; }
+.pp-rail-item.is-past .pp-rail-num { color: #8be0b0; }
+.pp-rail-num { font-size: .7rem; font-weight: 700; color: rgba(255,255,255,.5); text-align: center; }
+.pp-rail-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-rail-time { font-size: .68rem; color: rgba(255,255,255,.55); font-variant-numeric: tabular-nums; }
+.pp-menu-row { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 9px 6px; }
+.pp-chip { padding: 3px 8px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; background: transparent; color: #fff; font: inherit; font-size: .72rem; cursor: pointer; }
+.pp-chip.is-on { background: rgba(136,89,255,.35); border-color: rgba(169,123,255,.6); }
+
+@media (max-width: 860px) {
+  .pp[data-layout="study"] { grid-template-columns: minmax(0, 1fr); }
+  .pp[data-layout="study"] .pp-stage { grid-row: 1; }
+  .pp[data-layout="study"] .pp-bar { grid-row: 2; }
+  .pp-rail { grid-column: 1; grid-row: 3; border-inline-start: 0; border-top: 1px solid rgba(255,255,255,.08); }
+  .pp-rail-list { display: flex; overflow-x: auto; gap: 6px; padding: 8px; }
+  .pp-rail-item { grid-template-columns: 18px auto auto; white-space: nowrap; }
+  .pp-rail-title { max-width: 150px; }
+  .pp[data-layout="cinema"] .pp-bar { padding: 18px 8px 8px; }
+}
+
+/* إصلاحات قوالب المشغّل: التحكم مش بيركب على شريط التقدم، والقايمة الجانبية مش بتاخد عمود فاضي */
+.pp[data-layout="cinema"] .pp-bar { padding-bottom: 18px; }
+.pp[data-layout="cinema"] .pp-controls { position: relative; z-index: 1; }
+.pp[data-layout="study"] { grid-template-columns: minmax(0, 1fr); }
+.pp[data-layout="study"]:has(.pp-rail) { grid-template-columns: minmax(0, 1fr) 250px; }
+.pp-rail-item.is-locked { opacity: .5; }
+.pp-rail-item.is-locked .pp-rail-title { text-decoration: line-through; }
+
+/* سينمائي: عنوان الغلاف بيطلع فوق شريط التحكم عشان ما يتركبش عليه */
+.pp[data-layout="cinema"] .pp-cover-title { bottom: 72px; }
+
+@media (max-width: 860px) {
+  /* على الموبايل القايمة بتنزل تحت المشغّل، فعمود واحد دايماً */
+  .pp[data-layout="study"]:has(.pp-rail) { grid-template-columns: minmax(0, 1fr); }
+  .pp[data-layout="study"] .pp-rail { grid-column: 1; grid-row: 3; }
+}

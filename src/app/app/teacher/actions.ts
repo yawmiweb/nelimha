@@ -173,10 +173,13 @@ export async function updateCourseAction(formData: FormData) {
   const SKINS = ["default", "cinema", "paper"];
   const wanted = String(formData.get("player_skin") ?? "default");
   const skin = SKINS.includes(wanted) && (wanted === "default" || planAllows(course.teacher_user_id, "course_colors")) ? wanted : (course.player_skin ?? "default");
-  const wrote = run(`UPDATE courses SET title = ?, description = ?, pricing_type = ?, price_cents = ?, discount_pct = ?, theme_key = ?, player_skin = ?, subject_id = ?, grade_level_id = ?, branch_id = ? WHERE id = ?`,
+  // قالب المشغّل: التلاتة متاحين لكل مدرس، مفيش قالب مدفوع.
+  const layoutWanted = String(formData.get("player_layout") ?? "clean");
+  const layout = ["clean", "cinema", "study"].includes(layoutWanted) ? layoutWanted : ((course as any).player_layout ?? "clean");
+  const wrote = run(`UPDATE courses SET title = ?, description = ?, pricing_type = ?, price_cents = ?, discount_pct = ?, theme_key = ?, player_skin = ?, player_layout = ?, subject_id = ?, grade_level_id = ?, branch_id = ? WHERE id = ?`,
     String(formData.get("title") ?? course.title), String(formData.get("description") ?? ""),
     String(formData.get("pricing_type") ?? course.pricing_type), Math.round(Number(formData.get("price") ?? 0) * 100), discountPct,
-    String(formData.get("theme_key") ?? course.theme_key), skin, String(formData.get("subject_id") ?? "") || null,
+    String(formData.get("theme_key") ?? course.theme_key), skin, layout, String(formData.get("subject_id") ?? "") || null,
     String(formData.get("grade_id") ?? "") || null, String(formData.get("branch_id") ?? "") || null, courseId).changes;
   audit(user.actorId, "course.update", "course", courseId, { title: String(formData.get("title") ?? course.title) });
   revalidatePath(`/app/teacher/courses/${courseId}`);

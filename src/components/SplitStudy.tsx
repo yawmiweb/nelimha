@@ -25,11 +25,11 @@ export type SplitPane =
  * لتبويبين واحد في المرة.
  */
 export function SplitStudy({
-  courseId, courseTitle, options, initialA, initialB, paneA, paneB, hasVideo, hasFile, skin = "default",
+  courseId, courseTitle, options, initialA, initialB, paneA, paneB, hasVideo, hasFile, skin = "default", layout = "clean",
 }: {
   courseId: string; courseTitle: string; options: SplitOption[];
   initialA: string; initialB: string; paneA: SplitPane; paneB: SplitPane;
-  hasVideo: boolean; hasFile: boolean; skin?: "default" | "cinema" | "paper";
+  hasVideo: boolean; hasFile: boolean; skin?: "default" | "cinema" | "paper"; layout?: "clean" | "cinema" | "study";
 }) {
   const router = useRouter();
   const storeKey = `split:${courseId}`;
@@ -134,6 +134,7 @@ export function SplitStudy({
             nodeId={pane.itemId}
             durationHint={pane.durationHint}
             skin={skin}
+            layout={layout}
           />
         </div>
       );

@@ -97,6 +97,7 @@ export function LectureView(props: LectureViewProps) {
                 nodeId={item.id}
                 durationHint={Number(item.duration_sec ?? 0) || 0}
                 skin={(course.player_skin as any) ?? "default"}
+                layout={((course as any).player_layout as any) ?? "clean"}
               />
             </Protected>
           ) : null}
@@ -111,6 +112,7 @@ export function LectureView(props: LectureViewProps) {
                 nodeId={item.id}
                 durationHint={Number(item.duration_sec ?? 0) || 0}
                 skin={(course.player_skin as any) ?? "default"}
+                layout={((course as any).player_layout as any) ?? "clean"}
               />
             </Protected>
           ) : null}

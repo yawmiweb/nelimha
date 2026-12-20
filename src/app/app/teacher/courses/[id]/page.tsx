@@ -16,6 +16,7 @@ import {
   addLectureAction, addUnitAction, createCourseAssessmentAction, deleteLectureAction, toggleCoursePublishAction,
   toggleLecturePublishAction, updateCourseAction, manualUnlockAction, saveCourseSupportAction, saveCourseCoverAction, addScheduleSlotAction, removeScheduleSlotAction, saveReleaseAllAction, setLectureReleaseAction, resetLectureReleaseAction } from "../../actions";
 import { ar, countN, discountedPrice, fmtDateTime, fmtRelative, formatTime, HALF_HOURS, money } from "@/lib/format";
+import { PLAYER_LAYOUTS } from "@/lib/appearance";
 
 import { ExternalLink } from "lucide-react";
 import { StyledSelect } from "@/components/StyledSelect";
@@ -292,6 +293,12 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
                     <span className="xs muted">الأساسي. «سينما» و«ورق» بيتفتحوا مع قوالب الكورسات.</span>
                   </label>
                 )}
+                <label className="field"><span className="label">قالب المشغّل</span>
+                  <StyledSelect className="select" name="player_layout" defaultValue={(course as any).player_layout ?? "clean"}>
+                    {PLAYER_LAYOUTS.map((l) => <option key={l.key} value={l.key}>{l.name}</option>)}
+                  </StyledSelect>
+                  <span className="xs muted">{PLAYER_LAYOUTS.find((l) => l.key === ((course as any).player_layout ?? "clean"))?.hint}</span>
+                </label>
                 {planAllows(course.teacher_user_id, "course_colors") ? (
                   <label className="field"><span className="label">قالب الصفحة</span>
                     <StyledSelect className="select" name="theme_key" defaultValue={course.theme_key}>

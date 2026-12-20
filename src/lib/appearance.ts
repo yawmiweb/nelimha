@@ -54,3 +54,21 @@ var el=document.documentElement;
 el.setAttribute("data-template",t);
 el.setAttribute("data-palette",p);
 }catch(e){}})();`;
+
+/**
+ * قوالب المشغّل: نفس المحرّك، وثلاث ترتيبات مختلفة للتحكم.
+ * - هادي: شريط رفيع تحت الفيديو وأزرار أيقونات صغيرة.
+ * - سينمائي: التحكم فوق الفيديو نفسه وبيختفي، وشريط تقدم على حرف الشاشة.
+ * - دراسي: المشغّل ومعاه قايمة الأجزاء جنبه عشان التنقل بين الأجزاء بسرعة.
+ */
+export const PLAYER_LAYOUTS = [
+  { key: "clean", name: "هادي", hint: "شريط رفيع تحت الفيديو، أزرار صغيرة بأيقونات بس، من غير أي زحمة." },
+  { key: "cinema", name: "سينمائي", hint: "التحكم فوق الفيديو وبيختفي لوحده، وشريط التقدم على حرف الشاشة." },
+  { key: "study", name: "دراسي", hint: "المشغّل وجنبه قايمة الأجزاء، مع سرعة التشغيل والتنقل السريع." },
+] as const;
+export type PlayerLayout = (typeof PLAYER_LAYOUTS)[number]["key"];
+export const DEFAULT_PLAYER_LAYOUT: PlayerLayout = "clean";
+
+export function normalizePlayerLayout(v?: string | null): PlayerLayout {
+  return (PLAYER_LAYOUTS.some((l) => l.key === v) ? v : DEFAULT_PLAYER_LAYOUT) as PlayerLayout;
+}

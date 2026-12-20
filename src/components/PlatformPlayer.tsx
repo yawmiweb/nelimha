@@ -20,7 +20,7 @@ const QUALITY_LABEL: Record<string, string> = {
  * كل التحكم بتاعنا، الشريط والنقط، الأزرار، الاختفاء، الدبل كليك، الكيبورد، * والمصدر بيتغيّر من المحوّل من غير ما الواجهة تعرف.
  */
 export function PlatformPlayer({
-  source, poster, title = "", startAt = 0, chapters = [], courseId, nodeId, durationHint = 0, skin = "default",
+  source, poster, title = "", startAt = 0, chapters = [], courseId, nodeId, durationHint = 0, skin = "default", layout = "clean", playlist = [],
 }: {
   source: PlayerSource | null;
   poster?: string;
@@ -31,6 +31,8 @@ export function PlatformPlayer({
   nodeId?: string;
   durationHint?: number;
   skin?: "default" | "cinema" | "paper";
+  layout?: "clean" | "cinema" | "study";
+  playlist?: { id: string; title: string; href: string; active?: boolean; locked?: boolean; done?: boolean }[];
 }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -225,6 +227,7 @@ export function PlatformPlayer({
     <div
       ref={wrapRef}
       data-skin={skin}
+      data-layout={layout}
       className={`pp${visible || !playing ? " is-awake" : ""}${full ? " is-full" : ""}${wide ? " is-wide" : ""}`}
       dir="rtl"
       style={{ ["--pp-ratio" as any]: ratio ?? 16 / 9, maxWidth: (ratio ?? 16 / 9) < 1 ? 420 : 980 }}
@@ -246,6 +249,34 @@ export function PlatformPlayer({
           </div>
         ) : null}
       </div>
+
+      {layout === "study" && (playlist.length || sorted.length) ? (
+        <aside className="pp-rail" aria-label="أجزاء المحاضرة">
+          <div className="pp-rail-head">{playlist.length ? "محتوى الوحدة" : "الأجزاء"}<span className="pp-rail-pct">{playlist.length ? `${playlist.filter((x) => x.done).length}/${playlist.length}` : `${shown}%`}</span></div>
+          <div className="pp-rail-list">
+            {playlist.length ? playlist.map((it, i) => (
+              <a key={it.id} href={it.href}
+                className={`pp-rail-item${it.active ? " is-on" : ""}${it.locked ? " is-locked" : ""}${it.done ? " is-past" : ""}`}
+                aria-current={it.active ? "page" : undefined}>
+                <span className="pp-rail-num">{it.locked ? "•" : i + 1}</span>
+                <span className="pp-rail-title">{it.title}</span>
+                <span className="pp-rail-time">{it.done ? "تم" : it.locked ? "مقفول" : ""}</span>
+              </a>
+            )) : sorted.map((c, i) => {
+              const on = current === c;
+              return (
+                <button key={`${c.title}-${c.startSec}`} type="button"
+                  className={`pp-rail-item${on ? " is-on" : ""}${time + 0.4 >= c.startSec ? " is-past" : ""}`}
+                  onClick={() => seekTo(c.startSec)}>
+                  <span className="pp-rail-num">{i + 1}</span>
+                  <span className="pp-rail-title">{c.title}</span>
+                  <span className="pp-rail-time">{fmt(c.startSec)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+      ) : null}
 
       <div className="pp-bar">
         <div className="pp-chapter-line">
@@ -291,7 +322,7 @@ export function PlatformPlayer({
           </div>
         </div>
 
-          <div className="pp-menu-wrap">
+          <div className="pp-menu-wrap pp-pill-wrap">
             <button type="button" className="pp-pill" onClick={() => setMenu(menu === "speed" ? null : "speed")} aria-label="سرعة التشغيل">
               <span>{rate}×</span>
             </button>
@@ -307,7 +338,7 @@ export function PlatformPlayer({
             ) : null}
           </div>
 
-          <div className="pp-menu-wrap">
+          <div className="pp-menu-wrap pp-pill-wrap">
             <button type="button" className="pp-pill" onClick={() => setMenu(menu === "quality" ? null : "quality")} aria-label="الجودة">
               <span>{quality ? (QUALITY_LABEL[quality] ?? quality) : "HD"}</span>
             </button>
@@ -331,10 +362,28 @@ export function PlatformPlayer({
             {menu === "settings" ? (
               <div className="pp-menu" role="menu">
                 <div className="pp-menu-note">تقدّمك في الأجزاء: <Pct value={shown} /></div>
-                <button type="button" role="menuitem" className="pp-menu-item"
-                  onClick={() => { adapterRef.current?.setRate(1); setRate(1); setMenu(null); }}>
-                  <span>إرجاع السرعة لـ1×</span>
-                </button>
+                <div className="pp-menu-note">السرعة</div>
+                <div className="pp-menu-row">
+                  {[0.75, 1, 1.25, 1.5, 2].map((r) => (
+                    <button key={r} type="button" role="menuitem" className={`pp-chip${r === rate ? " is-on" : ""}`}
+                      onClick={() => { adapterRef.current?.setRate(r); setRate(r); }}>
+                      {r}×
+                    </button>
+                  ))}
+                </div>
+                {qualityList.length ? (
+                  <>
+                    <div className="pp-menu-note">الجودة</div>
+                    <div className="pp-menu-row">
+                      {qualityList.map((q) => (
+                        <button key={q} type="button" role="menuitem" className={`pp-chip${q === quality ? " is-on" : ""}`}
+                          onClick={() => { adapterRef.current?.setQuality?.(q); setQuality(q); }}>
+                          {QUALITY_LABEL[q] ?? q}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                ) : null}
               </div>
             ) : null}
           </div>

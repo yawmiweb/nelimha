@@ -101,6 +101,15 @@ export default async function StudentNodePage({ params, searchParams }: {
                       courseId={course.id}
                       nodeId={node.id}
                       durationHint={0}
+                      layout={((course as any).player_layout as any) ?? "clean"}
+                      playlist={siblings.map((x) => ({
+                        id: x.id,
+                        title: x.title,
+                        href: `/app/student/courses/${course.id}/node/${x.id}`,
+                        active: x.id === node.id,
+                        locked: locked.has(x.id),
+                        done: ctx.completed.has(x.id),
+                      }))}
                     />
                   </Protected>
                 );

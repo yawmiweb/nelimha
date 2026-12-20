@@ -127,6 +127,7 @@ function ensureColumns() {
 
   // اشتراك التخزين: خصائص الخطة (مساحة، مدة، أولوية ظهور في البحث، اسم، رسائل واتساب)، كلها من لوحة الإدارة
   addColumn("plans", "storage_gb", "INTEGER NOT NULL DEFAULT 0");
+  addColumn("courses", "player_layout", "TEXT NOT NULL DEFAULT 'clean'");
   addColumn("plans", "months", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "domain_included", "INTEGER NOT NULL DEFAULT 0");
   addColumn("plans", "name_included", "INTEGER NOT NULL DEFAULT 0");
