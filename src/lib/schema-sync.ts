@@ -68,6 +68,8 @@ function verifyColumns() {
 
 function ensureColumns() {
   // جداول اشتراك التخزين، أمر واحد لكل جدول (الـpipeline بيبلع فشل الـDDL)
+  try { runSql(`CREATE TABLE IF NOT EXISTS storage_usage (
+    teacher_user_id TEXT PRIMARY KEY, used_bytes INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)`); } catch {}
   try { runSql(`CREATE TABLE IF NOT EXISTS teacher_storage (
     id TEXT PRIMARY KEY, teacher_user_id TEXT NOT NULL, plan_id TEXT,
     starts_at TEXT NOT NULL, ends_at TEXT, status TEXT NOT NULL DEFAULT 'active',

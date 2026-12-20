@@ -100,12 +100,72 @@ export function storagePlanById(planId: string) {
   } catch { return null; }
 }
 
-/** المساحة المستخدمة = مجموع ملفات المدرس (كل كورساته). */
+/** المجموع الحقيقي من الملفات نفسها. */
+function realBytes(teacherUserId: string): number {
+  const row = get<any>(`SELECT COALESCE(SUM(byte_size), 0) AS total FROM media_assets WHERE owner_user_id = ?`, teacherUserId);
+  return Number(row?.total ?? 0);
+}
+
+/**
+ * المساحة المستخدمة = عدّاد الحجز في storage_usage (مش مجموع الملفات مباشرة)،
+ * عشان الحجز والرفع يبقوا على نفس الرقم. أول مرة بيتعمل الصف من مجموع الملفات
+ * الحقيقي، وجوب المصالحة بيصحّحه بعد كده.
+ */
 export function usedBytes(teacherUserId: string): number {
   try {
-    const row = get<any>(`SELECT COALESCE(SUM(byte_size), 0) AS total FROM media_assets WHERE owner_user_id = ?`, teacherUserId);
-    return Number(row?.total ?? 0);
-  } catch { return 0; }
+    const row = get<any>(`SELECT used_bytes FROM storage_usage WHERE teacher_user_id = ?`, teacherUserId);
+    if (row) return Number(row.used_bytes ?? 0);
+    const total = realBytes(teacherUserId);
+    run(`INSERT OR IGNORE INTO storage_usage (teacher_user_id, used_bytes, updated_at) VALUES (?,?,?)`, teacherUserId, total, nowIso());
+    return Number(get<any>(`SELECT used_bytes FROM storage_usage WHERE teacher_user_id = ?`, teacherUserId)?.used_bytes ?? total);
+  } catch { return realBytes(teacherUserId); }
+}
+
+/**
+ * حجز ذرّي: الزيادة بتحصل في جملة واحدة فيها الشرط، فلو اتنين رفعوا في نفس اللحظة
+ * واحد بس بيعدي لأن قاعدة البيانات بتقفل الصف. اللي بيفشل بعد الحجز بيرجّع حجزه.
+ */
+export function reserveBytes(teacherUserId: string, size: number): { ok: boolean; quota: number; left: number; message?: string } {
+  const current = currentStorage(teacherUserId);
+  const quota = Number(current?.quota_bytes ?? 0) || freeAllowance().gb * 1024 * 1024 * 1024;
+  usedBytes(teacherUserId);
+  const changed = run(
+    `UPDATE storage_usage SET used_bytes = used_bytes + ?, updated_at = ?
+      WHERE teacher_user_id = ? AND used_bytes + ? <= ?`,
+    size, nowIso(), teacherUserId, size, quota
+  ).changes;
+  const left = Math.max(0, quota - usedBytes(teacherUserId));
+  if (changed === 1) return { ok: true, quota, left };
+  return {
+    ok: false, quota, left,
+    message: `مساحتك خلصت: فاضل ${gbText(left)} من ${gbText(quota)}. تواصل مع إدارة المنصة لو محتاج مساحة أكبر.`,
+  };
+}
+
+/** ترجيع حجز رفع فشل: العدّاد يرجع زي ما كان، مفيش مساحة محجوزة على الفاضي. */
+export function releaseBytes(teacherUserId: string, size: number) {
+  run(`UPDATE storage_usage SET used_bytes = MAX(0, used_bytes - ?), updated_at = ? WHERE teacher_user_id = ?`, size, nowIso(), teacherUserId);
+}
+
+/**
+ * مصالحة العدّاد مع الملفات الحقيقية. بتتخطى أي حساب اتلمس في آخر دقيقتين،
+ * عشان ما تصحّحش لغاية وهو لسه بيحجز في نفس اللحظة.
+ */
+export function reconcileStorageUsage(nowMs = Date.now()) {
+  const cutoff = new Date(nowMs - 120000).toISOString();
+  const rows = all<any>(
+    `SELECT u.teacher_user_id AS id,
+            COALESCE((SELECT SUM(m.byte_size) FROM media_assets m WHERE m.owner_user_id = u.teacher_user_id), 0) AS total
+       FROM storage_usage u WHERE u.updated_at < ?`, cutoff
+  );
+  let fixed = 0;
+  for (const r of rows) {
+    const total = Number(r.total ?? 0);
+    const changed = run(`UPDATE storage_usage SET used_bytes = ?, updated_at = ? WHERE teacher_user_id = ? AND updated_at < ?`,
+      total, new Date(nowMs).toISOString(), r.id, cutoff).changes;
+    if (changed === 1) fixed++;
+  }
+  return { checked: rows.length, fixed };
 }
 
 export type CurrentStorage = {
@@ -335,6 +395,7 @@ export function storageRoomError(teacherUserId: string, extraBytes: number): str
  */
 export function runStorageTick(nowMs = Date.now()) {
   let sent = 0;
+  try { reconcileStorageUsage(nowMs); } catch { /* المصالحة مش حرجة */ }
   try {
     const rows = all<any>(`SELECT * FROM teacher_storage WHERE status = 'active'`);
     for (const row of rows) {
