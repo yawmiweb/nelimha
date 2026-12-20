@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRoles } from "@/lib/access";
-import { fmtDateTime } from "@/lib/format";
+import { fmtDateTime, latinDigits } from "@/lib/format";
 import { activeStoriesForStudent, recordStoryView, storyForStudent } from "@/lib/stories";
 
 /**
@@ -23,7 +23,7 @@ export default async function StudentStoryPage({ params }: { params: Promise<{ i
         <Link href="/app/student" className="btn btn-outline btn-sm">رجوع للرئيسية</Link>
       </div>
       <article className="card card-pad stack gap-12 story-view">
-        <p className="story-body">{story.body}</p>
+        <p className="story-body">{latinDigits(story.body)}</p>
         {story.asset_id ? <img src={`/api/files/${story.asset_id}`} alt="صورة الستوري" className="story-image" /> : null}
         <span className="xs muted">{fmtDateTime(story.created_at)} · بيتشال بعد 24 ساعة من نشره</span>
       </article>
