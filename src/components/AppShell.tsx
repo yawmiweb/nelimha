@@ -205,14 +205,18 @@ export async function AppShell({ user, children, banner }: { user: SessionUser; 
   const walletByRole: Record<string, string> = {
     student: "/app/student/wallet",
     teacher: "/app/teacher/wallet",
-    teacher_team: "/app/teacher/wallet",
+    // عضو الفريق مش بيفتح «فلوسي» (بتاعة صاحب الحساب)، فمفيش أيقونة محفظة توديه 404.
     admin: "/app/admin/wallet",
     support: "/app/admin/wallet",
     freelancer: "/app",
   };
-  const studentWallet = walletByRole[role]
-    ? { points, walletHref: walletByRole[role], walletLabel: "المحفظة" }
-    : {};
+  // الحسابات المحدودة بتخصصات (فريق مدرس أو فريق إدارة) مالهاش أيقونة محفظة
+  // إلا لو صفحة المحفظة من ضمن المسارات المسموحة ليها.
+  const restrictedPaths = adminAllowedPaths(user) ?? teacherAllowedPaths(user);
+  const walletHref = walletByRole[role] && (!restrictedPaths || pathAllowed(walletByRole[role], restrictedPaths))
+    ? walletByRole[role]
+    : undefined;
+  const studentWallet = walletHref ? { points, walletHref, walletLabel: "المحفظة" } : {};
   // الشريط العلوي كان بيعرض «المهمة الأولى» من أول عنصر في المنصة كلها، كلام مش صحيح
   // لكل طالب. اتشال لحد ما يبقى ليه مصدر حقيقي (آخر عنصر ناقص للطالب نفسه).
   const ticker = undefined;
