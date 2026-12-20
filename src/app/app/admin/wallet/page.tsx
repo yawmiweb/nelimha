@@ -6,6 +6,7 @@ import {
   approveTopupAction, rejectTopupAction, saveMethodAction, deleteMethodAction,
   saveMoneySettingsAction, saveTeacherMoneyAction, payoutAction, savePayoutDayAction,
 } from "./actions";
+import Link from "next/link";
 import { StyledSelect } from "@/components/StyledSelect";
 import { ar, poundsText } from "@/lib/format";
 import { Copyable } from "@/components/Copyable";
@@ -85,10 +86,10 @@ export default async function AdminWallet() {
         <form action={saveMoneySettingsAction} className="form-grid-2">
           <label className="field"><span className="label">نسبة عمولة المنصة</span><input className="input" name="commission_default" type="number" step="0.5" defaultValue={money.commission_default} /></label>
           <label className="field"><span className="label">اشتراك شهري للاستلام المباشر (ج.م)</span><input className="input" name="direct_monthly_cents" type="number" step="1" defaultValue={money.direct_monthly_cents / 100} /></label>
-          <label className="field"><span className="label">الباقة المجانية، عدد كورسات</span><input className="input" name="plan_free_courses" type="number" defaultValue={money.plan_free_courses} /></label>
-          <label className="field"><span className="label">الباقة المجانية، عدد طلاب</span><input className="input" name="plan_free_students" type="number" defaultValue={money.plan_free_students} /></label>
-          <label className="field"><span className="label">سعر الباقة المدفوعة (ج.م)</span><input className="input" name="plan_paid_price_cents" type="number" defaultValue={money.plan_paid_price_cents / 100} /></label>
-          <label className="field"><span className="label">سعر باقة فريق المدرس (ج.م)</span><input className="input" name="plan_academy_price_cents" type="number" defaultValue={money.plan_academy_price_cents / 100} /></label>
+          {/* حدود الباقات وسعرها مكانها جدول الخطط، مش هنا: رقمين لنفس الحاجة في مكانين بيتناقضوا. */}
+          <p className="small muted" style={{ gridColumn: "1 / -1", margin: 0 }}>
+            حدود الباقات وعدد الكورسات والطلاب وأسعارها بتتظبط من <Link href="/app/admin/subscriptions" className="link-strong">صفحة الاشتراكات، الخطط</Link>.
+          </p>
           <SubmitButton className="btn btn-primary btn-block">احفظ الأرقام</SubmitButton>
         </form>
       </SectionCard>

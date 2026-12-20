@@ -63,9 +63,14 @@ export async function deleteMethodAction(formData: FormData) {
 
 export async function saveMoneySettingsAction(formData: FormData) {
   await requireAdminArea(P, ["admin"]);
+  // الخانة معروضة بالجنيه والتخزين بالقروش: من غير الضرب في 100، كل حفظ كان بيقسم الرقم على 100.
+  const AMOUNT_KEYS = ["direct_monthly_cents"];
   for (const key of Object.keys(MONEY_DEFAULTS) as (keyof typeof MONEY_DEFAULTS)[]) {
     const raw = formData.get(key);
-    if (raw !== null && String(raw).trim() !== "") setMoneySetting(key, Number(raw));
+    if (raw !== null && String(raw).trim() !== "") {
+      const n = Number(raw);
+      setMoneySetting(key, AMOUNT_KEYS.includes(String(key)) ? Math.round(n * 100) : n);
+    }
   }
   revalidatePath(P);
   redirect(P);
