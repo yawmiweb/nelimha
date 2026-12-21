@@ -26,6 +26,7 @@ export default async function AttemptPage({ params }: { params: Promise<{ id: st
         attemptId={id}
         title={detail.assessment.title}
         template={detail.assessment.template_key ?? "classic"}
+        kind={(detail.assessment as any).kind ?? "homework"}
         questions={questions}
         startedAt={detail.attempt.started_at}
         timeLimitMin={detail.settings.time_limit_min}

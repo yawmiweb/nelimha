@@ -333,3 +333,8 @@ export function keyAr(key: string | null | undefined): string {
   const j = KEY_ARABIC.indexOf(String(key ?? "").trim());
   return j >= 0 ? KEY_ARABIC[j] : String(key ?? "");
 }
+
+/** المسافة اللي قبل الفاصلة العربية أو علامة الاستفهام بتتشال: « ، » تبقى «، ». */
+export function tidyAr(text: string | null | undefined) {
+  return String(text ?? "").replace(/\s+([،؛؟])/g, "$1").replace(/\s{2,}/g, " ");
+}

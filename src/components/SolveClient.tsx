@@ -1,11 +1,11 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { keyAr } from "@/lib/format";
 import { Pct } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { Check, ChevronLeft, ChevronRight, Maximize2, Minus, Plus, Timer, X } from "@/components/icons";
-import { countN, ar } from "@/lib/format";
+import { countN, ar, tidyAr } from "@/lib/format";
 
 export interface SolveQuestion {
   id: string; position: number; type: string; options: string[];
@@ -13,7 +13,7 @@ export interface SolveQuestion {
   manual?: boolean; answerAssetId?: string | null; answerImages?: string[]; answerText?: string | null; shownNo?: number;
 }
 export interface SolveProps {
-  attemptId: string; title: string; template: string; questions: SolveQuestion[];
+  attemptId: string; title: string; template: string; kind?: string; questions: SolveQuestion[];
   startedAt: string; timeLimitMin: number | null; multiSelect?: boolean;
 }
 
@@ -22,15 +22,25 @@ const LETTERS = ["a", "b", "c", "d", "e", "f"];
 /** المعادلات والأرقام اللاتينية بتتعزل عن العربي عشان تاخد مكانها الطبيعي في السطر. */
 const LTR_RUN = /([A-Za-z0-9\u00B2\u00B3\u00B9\u207B\u2212\u2192\u2190\u00D7\u00F7\u2264\u2265\u2260\u221A\u03C0\u221E+\-*/=<>^()[\]{},.%\s]+)/g;
 function renderStem(text: string) {
-  return String(text ?? "").split(LTR_RUN).map((part, i) =>
-    /[A-Za-z0-9]/.test(part) && part.trim()
-      ? <bdi key={i} dir="ltr">{part}</bdi>
-      : <span key={i}>{part}</span>
-  );
+  return tidyAr(text).split(LTR_RUN).map((part, i) => {
+    if (!(/[A-Za-z0-9]/.test(part) && part.trim())) return <span key={i}>{part}</span>;
+    // المسافات اللي حوالين المعادلة بتفضل برّه العزل، عشان متزوّقش الفاصلة بعيد عن الكلمة.
+    const lead = part.match(/^\s*/)?.[0] ?? "";
+    const trail = part.match(/\s*$/)?.[0] ?? "";
+    return (
+      <Fragment key={i}>
+        {lead}
+        <bdi dir="ltr">{part.trim()}</bdi>
+        {trail}
+      </Fragment>
+    );
+  });
 }
 
 
-export function SolveClient({ attemptId, title, template, questions, startedAt, timeLimitMin }: SolveProps) {
+export function SolveClient({ attemptId, title, template, kind, questions, startedAt, timeLimitMin }: SolveProps) {
+  // اللصق مقفول في الامتحانات بس. الواجب عادي، الطالب يلصق أو يرفع صور.
+  const pasteBlocked = kind === "exam";
   const router = useRouter();
   // آخر سؤال وقف عنده: بنحفظه في المتصفح عشان لو قفل ورجع يكمّل من نفس السؤال.
   // صور إجابة متعددة لكل سؤال، بترتيب الرفع. مفيش حد لعدد الصور.
@@ -259,12 +269,16 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
                   rows={5}
                   value={written[q.id] ?? ""}
                   placeholder="اكتب إجابتك هنا"
-                  onPaste={(e) => { e.preventDefault(); setNotice("اللصق مقفول في سؤال المقال، اكتب إجابتك بنفسك."); }}
-                  onDrop={(e) => { e.preventDefault(); setNotice("اللصق مقفول في سؤال المقال، اكتب إجابتك بنفسك."); }}
+                  {...(pasteBlocked
+                    ? {
+                        onPaste: (e: React.ClipboardEvent<HTMLTextAreaElement>) => { e.preventDefault(); setNotice("اللصق مقفول في الامتحان، اكتب إجابتك بنفسك."); },
+                        onDrop: (e: React.DragEvent<HTMLTextAreaElement>) => { e.preventDefault(); setNotice("اللصق مقفول في الامتحان، اكتب إجابتك بنفسك."); },
+                      }
+                    : {})}
                   onChange={(e) => setWritten((m) => ({ ...m, [q.id]: e.target.value }))}
                   onBlur={(e) => { const v = e.target.value; if (v !== (q.answerText ?? "")) void saveWritten(q.id, v); }}
                 />
-                <span className="xs muted">اللصق مقفول في الأسئلة المقالية، والكتابة منك بس. الإجابة بتتحفظ لوحدها.</span>
+                <span className="xs muted">{pasteBlocked ? "اللصق مقفول في الامتحان، اكتب إجابتك بنفسك. الإجابة بتتحفظ لوحدها." : "الإجابة بتتحفظ لوحدها. تقدر تلصق نص في الخانة، أو ترفع صور إجابتك تحت."}</span>
               </label>
               <p className="small muted">أو ارفع صور إجابتك على السؤال ده، تقدر ترفع كذا صورة، وبأي حجم مسموح لمساحتك.</p>
               {(answerImages[q.id] ?? []).length ? (

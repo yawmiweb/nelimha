@@ -7,6 +7,7 @@ import { Protected } from "@/components/Protect";
 import { WatchPlayer } from "@/components/WatchPlayer";
 import { PlatformPlayer } from "@/components/PlatformPlayer";
 import { detectSource } from "@/lib/playerSource";
+import { tidyAr } from "@/lib/format";
 import { SubmitButton } from "@/components/SubmitButton";
 import { getCourseRow, requireUser } from "@/lib/access";
 import { KIND_LABEL } from "@/lib/contentTreeShared";
@@ -56,15 +57,21 @@ export default async function StudentNodePage({ params, searchParams }: {
   return (
     <div className="page watch-page">
       <nav className="watch-crumbs" aria-label="المسار">
-        <Link href="/app/student/courses">كورساتي</Link>
-        <span aria-hidden="true">›</span>
-        <Link href={`/app/student/courses/${course.id}`}>{course.title}</Link>
-        {trail.map((t) => (
-          <span key={t.id} className="watch-crumb-part">
-            <span aria-hidden="true">›</span>
-            <span>{t.title}</span>
-          </span>
-        ))}
+        <span className="crumbs-wide">
+          <Link href="/app/student/courses">كورساتي</Link>
+          <span aria-hidden="true">›</span>
+          <Link href={`/app/student/courses/${course.id}`}>{tidyAr(course.title)}</Link>
+          {trail.map((t) => (
+            <span key={t.id} className="watch-crumb-part">
+              <span aria-hidden="true">›</span>
+              <span>{tidyAr(t.title)}</span>
+            </span>
+          ))}
+        </span>
+        <Link href={`/app/student/courses/${course.id}`} className="crumbs-back">
+          <ArrowRight size={13} aria-hidden />
+          <span>{tidyAr(trail.length >= 2 ? trail[trail.length - 2].title : (trail[0]?.title ?? course.title))}</span>
+        </Link>
       </nav>
 
       <header className="watch-head">
