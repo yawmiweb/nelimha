@@ -4,7 +4,7 @@ import { resultVisibility } from "./result-visibility";
 import { verifiedParentsOf } from "./parent-links";
 import { sharesProgress } from "./student";
 import { pdfPageInk, renderPdfPages, saveBuffer } from "./media";
-import { awardPoints, notify } from "./system";
+import { audit, awardPoints, notify } from "./system";
 import { ar } from "./format";
 import { countN } from "@/lib/format";
 
@@ -350,6 +350,18 @@ export function saveWrittenAnswer(attemptId: string, studentId: string, question
   if (!q) throw new Error("السؤال لا يخص هذه المحاولة.");
   if (!q.requires_manual) throw new Error("السؤال ده مش مقالي.");
   const clean = String(text ?? "").replace(/\r/g, "").trim().slice(0, 4000);
+  // إجابة بتوصل بعد ما وقت الامتحان خلص: بتتحفظ (عشان ما يضيعش نص الطالب)، بس المحاولة بتتعلّم
+  // «متأخرة» ويتسجل في التدقيق، فمفيش وقت إضافي بيحصّل من غير ما حد يعرف.
+  const ver = get<any>(`SELECT settings_json FROM assessment_versions WHERE id = ?`, attempt.version_id);
+  const set = parseSettings(ver?.settings_json);
+  const kindRow = get<any>(`SELECT a.kind AS kind FROM assessments a JOIN assessment_versions v ON v.assessment_id = a.id WHERE v.id = ?`, attempt.version_id);
+  if ((kindRow?.kind ?? "homework") === "exam" && set.time_limit_min) {
+    const deadline = new Date(attempt.started_at).getTime() + set.time_limit_min * 60000;
+    if (Date.now() > deadline) {
+      run(`UPDATE assessment_attempts SET is_late = 1 WHERE id = ?`, attemptId);
+      audit(studentId, "attempt.late_answer_save", "attempt", attemptId, { questionId });
+    }
+  }
   const stored = JSON.stringify(clean ? [clean] : []);
   const existing = get<any>(`SELECT id FROM student_answers WHERE attempt_id = ? AND question_id = ?`, attemptId, questionId);
   if (existing) {

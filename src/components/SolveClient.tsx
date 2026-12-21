@@ -57,6 +57,11 @@ export function SolveClient({ attemptId, title, template, kind, questions, start
     return init;
   });
   const [saving, setSaving] = useState<"idle" | "saving" | "saved">("idle");
+  // نص اتكتب ولسه السيرفر ما أكّدش حفظه (النت قطع مثلًا). بنحاول تاني أول ما يرجع وقبل التسليم.
+  const [unsaved, setUnsaved] = useState<Record<string, boolean>>({});
+  const unsavedRef = useRef<Record<string, string>>({});
+  // بعد ما الوقت يخلص بنقفل الكتابة، وبنحفظ اللي اتكتب قبل كده وبعدين بنسلّم.
+  const [locked, setLocked] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [full, setFull] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -78,7 +83,10 @@ export function SolveClient({ attemptId, title, template, kind, questions, start
     const tick = () => {
       const rest = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
       setLeft(rest);
-      if (rest === 0 && !submittedRef.current) void submit(true);
+      if (rest === 0 && !submittedRef.current) {
+        setLocked(true);
+        void (async () => { await flushUnsaved(); void submit(true); })();
+      }
     };
     tick();
     const t = setInterval(tick, 1000);
@@ -109,12 +117,39 @@ export function SolveClient({ attemptId, title, template, kind, questions, start
         body: JSON.stringify({ questionId, text }),
       });
       if (!res.ok) throw new Error("save failed");
+      delete unsavedRef.current[questionId];
+      setUnsaved((m) => { const next = { ...m }; delete next[questionId]; return next; });
       setSaving("saved");
+      setError("");
     } catch {
+      unsavedRef.current[questionId] = text;
+      setUnsaved((m) => ({ ...m, [questionId]: true }));
       setSaving("idle");
-      setError("تعذر حفظ الإجابة. تأكد من الاتصال وسنعيد المحاولة عند التغيير التالي.");
+      setError("الإجابة مش متحفظة. مفيش اتصال بالنت، وهنحفظها أول ما يرجع وقبل التسليم.");
     }
   }, [attemptId]);
+
+  /** بنحفظ كل اللي لسه مش متحفظ (أول ما النت يرجع أو قبل التسليم). */
+  const flushUnsaved = useCallback(async () => {
+    for (const [qid, text] of Object.entries(unsavedRef.current)) {
+      try {
+        const res = await fetch(`/api/attempts/${attemptId}/answer`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ questionId: qid, text }),
+        });
+        if (!res.ok) continue;
+        delete unsavedRef.current[qid];
+        setUnsaved((m) => { const next = { ...m }; delete next[qid]; return next; });
+      } catch { /* لسه مفيش نت: بنسيبها متأجلة */ }
+    }
+  }, [attemptId]);
+
+  // أول ما الاتصال يرجع، بنحفظ اللي متأجل من غير ما الطالب يعمل حاجة.
+  useEffect(() => {
+    const onOnline = () => { void flushUnsaved(); };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [flushUnsaved]);
 
   const pick = (key: string) => {
     if (!q) return;
@@ -139,6 +174,8 @@ export function SolveClient({ attemptId, title, template, kind, questions, start
     submittedRef.current = true;
     setSubmitting(true);
     setError("");
+    // أي إجابة لسه متحفظتش بتتحفظ قبل التسليم، عشان ما يتسلمش سؤال فاضي بالغلط.
+    await flushUnsaved();
     try {
       // لو السيرفر اتأخر في الرد، مش بنسيب الطالب على «جارٍ التسليم…» للأبد:
       // بنسأل تاني بعد شوية، وبعد كده بنوديه صفحة نتائجه، التسليم بيكون وصل أو لأ، والصفحة تقول.
@@ -156,7 +193,10 @@ export function SolveClient({ attemptId, title, template, kind, questions, start
         return;
       }
       setSubmitting(false);
-      setError(e.message ?? "تعذر التسليم. جرّب مرة أخرى.");
+      const msg = String(e?.message ?? "");
+      setError(/fetch|network|load failed|aborted/i.test(msg)
+        ? "مفيش اتصال بالنت، فالتسليم لسه ما وصلش. بنحاول تاني لوحدنا أول ما الاتصال يرجع."
+        : (msg || "تعذر التسليم. جرّب مرة أخرى."));
     }
   }
 
@@ -259,9 +299,19 @@ export function SolveClient({ attemptId, title, template, kind, questions, start
                         onDrop: (e: React.DragEvent<HTMLTextAreaElement>) => { e.preventDefault(); setNotice("اللصق مقفول في الامتحان، اكتب إجابتك بنفسك."); },
                       }
                     : {})}
-                  onChange={(e) => setWritten((m) => ({ ...m, [q.id]: e.target.value }))}
+                  readOnly={locked}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setWritten((m) => ({ ...m, [q.id]: v }));
+                    unsavedRef.current[q.id] = v;
+                    setUnsaved((m) => ({ ...m, [q.id]: true }));
+                  }}
                   onBlur={(e) => { const v = e.target.value; if (v !== (q.answerText ?? "")) void saveWritten(q.id, v); }}
                 />
+                {unsaved[q.id] ? (
+                  <span className="xs" style={{ color: "var(--warn, #B4690E)" }}>الإجابة مش متحفظة · هنحفظها أول ما النت يرجع</span>
+                ) : null}
+                {locked ? <span className="xs" style={{ color: "var(--danger, #C0392B)" }}>الوقت خلص. بنحفظ إجابتك وبنسلّم.</span> : null}
                 <span className="xs muted">{pasteBlocked ? "اللصق مقفول في الامتحان، اكتب إجابتك بنفسك. الإجابة بتتحفظ لوحدها." : "الإجابة بتتحفظ لوحدها. تقدر تلصق نص في الخانة، أو ترفع صور إجابتك تحت."}</span>
               </label>
               <p className="small muted">أو ارفع صور إجابتك على السؤال ده، تقدر ترفع كذا صورة، وبأي حجم مسموح لمساحتك.</p>
