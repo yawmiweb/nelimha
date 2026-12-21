@@ -95,7 +95,7 @@ export default async function StudentHome() {
       </div>
 
       <div className="grid-2">
-        <div className="stack gap-16" style={{ height: "100%" }}>
+        <div className="stack gap-16">
       {next ? (
         <div className="lecture-hero">
           <span className="badge" style={{ background: "rgba(255,255,255,.22)", color: "#fff" }}>أكمل من حيث توقفت</span>
@@ -112,7 +112,7 @@ export default async function StudentHome() {
         <div className="card"><Empty title="لا يوجد محتوى متبقٍ" hint="كل المحاضرات المفتوحة أكملتها. شوف نتائجك أو اكتشف كورس جديد." icon={<CheckCircle2 size={20} />} /></div>
       )}
 
-          <section className="card" style={{ flex: "1 1 auto" }}>
+          <section className="card">
             <div className="card-head"><h3>كورساتي المشترك فيها</h3><div className="row gap-8"><Link href="/courses" className="btn btn-outline btn-sm"><Sparkles size={14} /> اكتشف كورسات</Link><Link href="/app/student/courses" className="btn btn-outline btn-sm">كل الكورسات</Link></div></div>
             <div className="card-body stack gap-8">
               {courses.length === 0 ? (
@@ -135,6 +135,11 @@ export default async function StudentHome() {
             </div>
           </section>
 
+          <section className="card card-pad" style={{ background: "var(--accent-soft)", border: 0 }}>
+            <div className="row gap-8"><Timer size={18} /><span className="strong small">نصيحة اليوم</span></div>
+            <p className="small" style={{ marginTop: 6 }}>راجع دفتر الأخطاء قبل أي امتحان: بيجمع كل سؤال أخطأت فيه ويعرضه لك من جديد.</p>
+            <Link href="/app/student/mistakes" className="btn btn-sm btn-outline" style={{ marginTop: 10 }}>افتح دفتر الأخطاء</Link>
+          </section>
         </div>
 
         <div className="stack gap-16">
@@ -182,11 +187,7 @@ export default async function StudentHome() {
             </div>
           </section>
 
-          <section className="card card-pad" style={{ background: "var(--accent-soft)", border: 0 }}>
-            <div className="row gap-8"><Timer size={18} /><span className="strong small">نصيحة اليوم</span></div>
-            <p className="small" style={{ marginTop: 6 }}>راجع دفتر الأخطاء قبل أي امتحان: بيجمع كل سؤال أخطأت فيه ويعرضه لك من جديد.</p>
-            <Link href="/app/student/mistakes" className="btn btn-sm btn-outline" style={{ marginTop: 10 }}>افتح دفتر الأخطاء</Link>
-          </section>
+
         </div>
       </div>
 
