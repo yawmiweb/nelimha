@@ -10,11 +10,11 @@ export function branches() {
   return all<any>(
     `SELECT b.*, g.name_ar AS grade_name, s.name_ar AS system_name FROM branches b
      JOIN grade_levels g ON g.id = b.grade_level_id JOIN education_systems s ON s.id = g.system_id
-     ORDER BY s.sort, g.sort, b.sort`
+     ORDER BY s.sort, g.sort, b.sort, b.name_ar`
   );
 }
 export function subjects() {
-  return all<any>(`SELECT sub.*, s.name_ar AS system_name FROM subjects sub JOIN education_systems s ON s.id = sub.system_id ORDER BY s.sort, sub.sort`);
+  return all<any>(`SELECT sub.*, s.name_ar AS system_name FROM subjects sub JOIN education_systems s ON s.id = sub.system_id ORDER BY s.sort, sub.name_ar`);
 }
 export function currentYear(systemId: string) {
   return get<any>(`SELECT * FROM academic_years WHERE system_id = ? AND is_current = 1`, systemId);
