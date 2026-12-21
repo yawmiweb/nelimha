@@ -75,7 +75,7 @@ export default async function AdminWallet() {
               {METHOD_KINDS.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}
             </StyledSelect>
           </label>
-          <label className="field"><span className="label">الاسم الظاهر</span><input className="input" name="label" placeholder="فودافون كاش، نِلِمّها" required /></label>
+          <label className="field"><span className="label">الاسم الظاهر</span><input className="input" name="label" placeholder="فودافون كاش" required /></label>
           <label className="field"><span className="label">الرقم أو العنوان</span><input className="input" name="account_value" placeholder="010xxxxxxxx" /></label>
           <label className="field"><span className="label">تعليمات للطالب</span><input className="input" name="instructions" placeholder="حوّل على الرقم ده واكتب المرجع" /></label>
           <SubmitButton className="btn btn-primary btn-block">أضف طريقة</SubmitButton>

@@ -66,6 +66,9 @@ export function allMethods() {
   return all<any>(`SELECT * FROM wallet_methods ORDER BY owner_kind = 'platform' DESC, sort, created_at`);
 }
 
+/** الاسم الظاهر بيتخزن من غير تطويل: التطويل بيخلي الكلمة تبان مش مفهومة على الخط الصغير. */
+const plainLabel = (v?: string | null) => String(v ?? "").replace(/\u0640/g, "").trim();
+
 export function upsertMethod(data: {
   id?: string; owner_user_id?: string | null; owner_kind?: string; kind: string; label: string;
   account_value?: string; instructions?: string; is_active?: number;
@@ -73,13 +76,13 @@ export function upsertMethod(data: {
   const now = nowIso();
   if (data.id) {
     run(`UPDATE wallet_methods SET kind = ?, label = ?, account_value = ?, instructions = ?, is_active = ? WHERE id = ?`,
-      data.kind, data.label, data.account_value ?? "", data.instructions ?? "", data.is_active ?? 1, data.id);
+      data.kind, plainLabel(data.label), data.account_value ?? "", data.instructions ?? "", data.is_active ?? 1, data.id);
     return data.id;
   }
   const mid = id("wm");
   run(`INSERT INTO wallet_methods (id, owner_user_id, owner_kind, kind, label, account_value, instructions, is_active, sort, created_at)
        VALUES (?,?,?,?,?,?,?,?, 0, ?)`,
-    mid, data.owner_user_id ?? null, data.owner_kind ?? "platform", data.kind, data.label,
+    mid, data.owner_user_id ?? null, data.owner_kind ?? "platform", data.kind, plainLabel(data.label),
     data.account_value ?? "", data.instructions ?? "", data.is_active ?? 1, now);
   return mid;
 }

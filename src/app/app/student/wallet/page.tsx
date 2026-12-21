@@ -11,6 +11,9 @@ import { History, Receipt, Wallet } from "@/components/icons";
 import { topupRequestAction } from "./actions";
 import { Copyable } from "@/components/Copyable";
 
+// التطويل في نص محفوظ بيخلي الكلمة تبان مش مفهومة على الخط الصغير، فبيتشال وقت العرض.
+const plainLabel = (v?: string | null) => String(v ?? "").replace(/\u0640/g, "").trim();
+
 export const metadata = { title: "المحفظة | نِلِمّها" };
 
 export default async function StudentWallet({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string }> }) {
@@ -76,7 +79,7 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
           <div className="stack gap-8">
             {pending.map((t) => (
               <div key={t.id} className="row between soft-panel" style={{ padding: "8px 10px" }}>
-                <span className="small">{t.method_label} · {t.reference || "بدون مرجع"}</span>
+                <span className="small">{plainLabel(t.method_label)} · {t.reference || "بدون مرجع"}</span>
                 <span className="row gap-8" style={{ alignItems: "center" }}>
                   {t.proof_asset_id ? (
                     <a href={`/api/files/${t.proof_asset_id}`} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">صورة التحويل</a>
@@ -97,7 +100,7 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
             {topups.filter((t: any) => t.status !== "pending").slice(0, 8).map((t: any) => (
               <div key={t.id} className="stack gap-2 soft-panel" style={{ padding: "8px 10px" }}>
                 <div className="row between wrap gap-8">
-                  <span className="small">{t.method_label ?? "شحن المحفظة"} · {t.reference || "بدون مرجع"}</span>
+                  <span className="small">{plainLabel(t.method_label) || "شحن المحفظة"} · {t.reference || "بدون مرجع"}</span>
                   <span className="row gap-8" style={{ alignItems: "center" }}>
                     <Money cents={Number(t.amount_cents)} />
                     <span className={`badge ${t.status === "approved" || t.status === "confirmed" ? "badge-success" : "badge-warn"}`}>
