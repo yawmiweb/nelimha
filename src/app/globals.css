@@ -4727,3 +4727,11 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
   .newcourse-form .form-grid:has(> :nth-child(2):last-child),
   .newcourse-form .form-grid:has(> :nth-child(4)) { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ===== v71 — خانات «البيانات الأساسية»: العنوان والقيمة على نفس المحور ===== */
+.fact dt, .fact dd { text-align: start; }
+.fact dd { direction: rtl; unicode-bidi: isolate; }
+
+/* v72 — الخانة سطر واحد: العنوان والقيمة جوه نفس الخانة، فمستحيل حد يقرا قيمة خانة على إنها بتاعة اللي جنبها */
+.fact { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.fact dt { margin-bottom: 0; }
