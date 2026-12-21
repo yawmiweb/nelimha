@@ -398,6 +398,15 @@ export function runStorageTick(nowMs = Date.now()) {
   try { reconcileStorageUsage(nowMs); } catch { /* المصالحة مش حرجة */ }
   try {
     const rows = all<any>(`SELECT * FROM teacher_storage WHERE status = 'active'`);
+    // المدرسين اللي على المساحة المجانية بس مالهمش صف اشتراك، فماكانش بيوصلهم تحذير
+    // قبل ما المساحة تخلص. بنحسبهم بكوتة المساحة المجانية وبنبعتلهم نفس التحذيرات.
+    const freeQuota = freeAllowance().gb * 1024 * 1024 * 1024;
+    if (freeQuota > 0) {
+      const freeTeachers = all<any>(
+        `SELECT u.id AS teacher_user_id FROM users u JOIN user_roles r ON r.user_id = u.id AND r.role = 'teacher'
+          WHERE NOT EXISTS (SELECT 1 FROM teacher_storage t WHERE t.teacher_user_id = u.id AND t.status = 'active')`);
+      for (const t of freeTeachers) rows.push({ teacher_user_id: t.teacher_user_id, quota_bytes: freeQuota, ends_at: null, plan_id: null, free: true });
+    }
     for (const row of rows) {
       const used = usedBytes(row.teacher_user_id);
       const quota = Number(row.quota_bytes ?? 0);

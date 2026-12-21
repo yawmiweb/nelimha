@@ -72,6 +72,15 @@ export default async function TeacherStoragePage({ searchParams }: { searchParam
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="warn">{sp.error}</Alert></div> : null}
       <div className="planx-banner">كل طلب بيتراجع من إدارة المنصة وبيتفعّل خلال 24 ساعة بعد الموافقة. مساحة التخزين بتتضاف على حسابك الحالي، وخدمة الرسايل شغالة طول مدة الاشتراك.</div>
 
+      {pct >= 80 ? (
+        <div style={{ marginBottom: 14 }}>
+          <Alert tone="warn">
+            {pct >= 95
+              ? `مساحتك على وشك تخلص (${ar(pct)}%). اطلب مساحة إضافية من تحت عشان الرفع ما يقفش.`
+              : `مساحتك قربت تخلص (${ar(pct)}%). تقدر تطلب مساحة إضافية من تحت في أي وقت.`}
+          </Alert>
+        </div>
+      ) : null}
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <div className="row between wrap gap-8">
           <span className="strong">مساحتك</span>
