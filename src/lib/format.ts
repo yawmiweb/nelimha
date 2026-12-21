@@ -32,14 +32,14 @@ const clockFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
  * وإما وقت مخزّن "HH:MM" من الجدول، وترجّع «06:00 م»، مفيش 24 ساعة في الواجهة.
  */
 export function formatTime(value?: string | null) {
-  if (!value) return "—";
+  if (!value) return "غير محدد";
   const hhmm = /^(\d{2}):(\d{2})$/.exec(value.trim());
   if (hhmm) {
     const d = new Date(Date.UTC(2026, 0, 1, Number(hhmm[1]), Number(hhmm[2])));
     return keep(tidyDate(clockFmt.format(d)));
   }
   const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "غير محدد";
   return keep(tidyDate(timeFmt.format(d)));
 }
 export const fmtTime = formatTime;
@@ -47,25 +47,25 @@ export const fmtTime = formatTime;
 /** أوقات الاختيار في المنصة كلها: كل نص ساعة من 00:00 لـ 23:30. */
 export const HALF_HOURS = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
 export function fmtTimeIso(iso?: string | null) {
-  if (!iso) return "—";
+  if (!iso) return "غير محدد";
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "غير محدد";
   return keep(tidyDate(timeFmt.format(d)));
 }
 export function fmtDate(iso?: string | null) {
-  if (!iso) return "—";
+  if (!iso) return "غير محدد";
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "غير محدد";
   return keep(tidyDate(dateFmt.format(d)));
 }
 export function fmtDateTime(iso?: string | null) {
-  if (!iso) return "—";
+  if (!iso) return "غير محدد";
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "غير محدد";
   return keep(tidyDate(dateTimeFmt.format(d)));
 }
 export function fmtRelative(iso?: string | null) {
-  if (!iso) return "—";
+  if (!iso) return "غير محدد";
   const diff = Date.now() - new Date(iso).getTime();
   const m = Math.round(diff / 60000);
   if (m < 1) return "الآن";

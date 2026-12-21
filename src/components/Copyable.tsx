@@ -15,7 +15,7 @@ export function Copyable({
 }: { value: string | number | null | undefined; label?: string; mono?: boolean; className?: string }) {
   const [done, setDone] = useState(false);
   const raw = String(value ?? "");
-  if (!raw) return <span className="muted">—</span>;
+  if (!raw) return <span className="muted">غير محدد</span>;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(raw);

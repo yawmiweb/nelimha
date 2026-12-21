@@ -24,7 +24,7 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
           </div>
           <div style={{ textAlign: "center" }}>
             <div style={{ fontSize: "2.4rem", fontWeight: 900, lineHeight: 1, color: "var(--role, var(--primary))" }}>
-              {showScore ? <span>{degreeText(attempt.score, attempt.max_score, false)}</span> : "—"}
+              {showScore ? <span>{degreeText(attempt.score, attempt.max_score, false)}</span> : "غير محدد"}
             </div>
             <div style={{ marginTop: 6 }}>
               {showScore
@@ -86,7 +86,7 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
                 {true ? (
                   <>
                     <span className="small muted" style={{ marginInlineStart: 12 }}>الصحيحة:</span>
-                    <span className="badge badge-success">{q.correct_key ? keyAr(String(q.correct_key)) : "—"}</span>
+                    <span className="badge badge-success">{q.correct_key ? keyAr(String(q.correct_key)) : "غير محدد"}</span>
                   </>
                 ) : <span className="xs muted">(الإجابة الصحيحة مخفية حسب إعداد المدرس)</span>}
               </div>

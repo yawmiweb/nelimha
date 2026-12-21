@@ -188,7 +188,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
                       <input type="hidden" name="questionId" value={q.id} />
                       <label className="field"><span className="label">الإجابة الصحيحة</span>
                         <StyledSelect className="select" name="key" defaultValue={q.requires_manual ? "manual" : (q.correct_key ?? "")} style={{ minWidth: 110 }}>
-                          <option value="">—</option>
+                          <option value="">بدون</option>
                           {KEYS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                           <option value="manual">تصحيح يدوي</option>
                         </StyledSelect>

@@ -213,7 +213,7 @@ export function PdfAnnotator({
           <button type="button" className="btn btn-outline btn-sm" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} aria-label="الصفحة السابقة">
             <ChevronRight size={14} /> السابقة
           </button>
-          <span className="small">صفحة {page} من {total || "—"}</span>
+          <span className="small">صفحة {page} من {total || "غير محدد"}</span>
           <button type="button" className="btn btn-outline btn-sm" onClick={() => setPage((p) => Math.min(total || p, p + 1))} disabled={!total || page >= total} aria-label="الصفحة التالية">
             التالية <ChevronLeft size={14} />
           </button>

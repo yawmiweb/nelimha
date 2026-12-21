@@ -153,7 +153,7 @@ export async function SettingsScreen({ saved, error, theme = "light", template =
                 <span className="hint">بتظهر في ملفك عند المدرس وإدارة المنصة.</span>
               </label>
             ) : null}
-            <div className="kv-row"><span className="small muted">الهاتف</span><span className="small mono">{me?.phone ?? "—"}</span></div>
+            <div className="kv-row"><span className="small muted">الهاتف</span><span className="small mono">{me?.phone ?? "غير محدد"}</span></div>
             <div className="kv-row"><span className="small muted">تاريخ الانضمام</span><span className="small">{fmtDate(me?.created_at)}</span></div>
             <SubmitButton className="btn btn-primary btn-block">حفظ البيانات</SubmitButton>
           </form>
@@ -209,7 +209,7 @@ export async function SettingsScreen({ saved, error, theme = "light", template =
                 <SubmitButton className={`btn btn-block ${waOn ? "btn-outline" : "btn-primary"}`}>{waOn ? "أوقف واتساب" : "أوافق على واتساب"}</SubmitButton>
               </form>
             </div>
-            <p className="xs muted" style={{ margin: 0 }}>الرقم اللي بيتبعت عليه: <span className="mono">{me?.phone ?? "—"}</span></p>
+            <p className="xs muted" style={{ margin: 0 }}>الرقم اللي بيتبعت عليه: <span className="mono">{me?.phone ?? "غير محدد"}</span></p>
         </SectionCard>
       ) : null}
 

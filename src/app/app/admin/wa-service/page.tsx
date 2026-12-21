@@ -156,7 +156,7 @@ export default async function AdminWaService({ searchParams }: { searchParams: P
           {log.length === 0 ? <p className="small muted">مفيش عمليات إرسال لسه.</p> : log.map((row: any) => (
             <div key={row.id} className="row between wrap gap-8" style={{ fontSize: 13 }}>
               <span className="stack gap-2">
-                <span className="small">{row.teacher_name ?? "—"} ← {row.student_name ?? "—"}</span>
+                <span className="small">{row.teacher_name ?? "غير محدد"} ← {row.student_name ?? "غير محدد"}</span>
                 <span className="xs muted">{fmtDate(row.sent_at)} · {row.channel === "whatsapp" ? "واتساب" : row.channel === "in_app" ? "إشعار في التطبيق" : row.channel}</span>
               </span>
               <span className="xs muted" style={{ maxWidth: 380, textAlign: "left" }}>
@@ -172,7 +172,7 @@ export default async function AdminWaService({ searchParams }: { searchParams: P
         <div className="stack gap-6" style={{ marginTop: 8 }}>
           {events.length === 0 ? <p className="small muted">مفيش قرارات لسه.</p> : events.map((e: any) => (
             <div key={e.id} className="row between wrap gap-8" style={{ fontSize: 13 }}>
-              <span className="small">{e.teacher_name ?? "—"} · {EVENT_LABELS[String(e.kind)] ?? e.kind}{e.level_key ? ` · ${levelName(e.level_key)}` : ""}</span>
+              <span className="small">{e.teacher_name ?? "غير محدد"} · {EVENT_LABELS[String(e.kind)] ?? e.kind}{e.level_key ? ` · ${levelName(e.level_key)}` : ""}</span>
               <span className="xs muted">{fmtDate(e.created_at)}{e.note ? ` · ${e.note}` : ""}</span>
             </div>
           ))}

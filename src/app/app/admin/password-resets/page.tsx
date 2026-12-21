@@ -36,8 +36,8 @@ export default async function PasswordResetsPage() {
                 <span className="xs muted">{fmtDateTime(r.created_at)}</span>
               </div>
               <div className="row gap-12 wrap small muted">
-                <span className="mono">{r.phone ?? "—"}</span>
-                <span className="mono">{r.email ?? "—"}</span>
+                <span className="mono">{r.phone ?? "غير محدد"}</span>
+                <span className="mono">{r.email ?? "غير محدد"}</span>
                 <span className="xs">الطريق: {r.channel === "email" ? "بريد" : "دعم"}</span>
               </div>
               <SetPasswordForm requestId={r.id} userName={r.full_name} />
@@ -57,7 +57,7 @@ export default async function PasswordResetsPage() {
                   <tr key={r.id}>
                     <td>{r.full_name}</td>
                     <td className="small muted">{r.status === "handled" ? "اتعالج" : r.status}</td>
-                    <td className="xs muted">{r.handled_at ? fmtDateTime(r.handled_at) : "—"}</td>
+                    <td className="xs muted">{r.handled_at ? fmtDateTime(r.handled_at) : "غير محدد"}</td>
                   </tr>
                 ))}
               </tbody>

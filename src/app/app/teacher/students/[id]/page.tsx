@@ -82,15 +82,15 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
   const canContact = (get<any>(`SELECT value FROM user_privacy WHERE user_id = ? AND key = 'teacher_contact'`, id)?.value ?? "1") === "1";
   const hiddenPhone = "قافل التواصل";
   const facts: { label: string; value: string }[] = [
-    { label: "الموبايل", value: canContact ? (student.phone ?? "—") : hiddenPhone },
-    { label: "النظام", value: student.system_name ?? "—" },
-    { label: "الصف", value: plainGrade(student.grade_name) || "—" },
-    { label: "الشعبة", value: student.branch_name ?? "—" },
-    { label: "المحافظة", value: student.governorate ?? "—" },
-    { label: "موبايل ولي الأمر", value: canContact ? (student.guardian_phone ?? "—") : hiddenPhone },
+    { label: "الموبايل", value: canContact ? (student.phone ?? "غير محدد") : hiddenPhone },
+    { label: "النظام", value: student.system_name ?? "غير محدد" },
+    { label: "الصف", value: plainGrade(student.grade_name) || "غير محدد" },
+    { label: "الشعبة", value: student.branch_name ?? "غير محدد" },
+    { label: "المحافظة", value: student.governorate ?? "غير محدد" },
+    { label: "موبايل ولي الأمر", value: canContact ? (student.guardian_phone ?? "غير محدد") : hiddenPhone },
     ...(gender ? [{ label: "النوع", value: pick(gender, { male: "ذكر", female: "أنثى" }) }] : []),
-    { label: "السنة الدراسية", value: student.year_label ? `\u2066${ar(student.year_label)}\u2069` : "—" },
-    { label: "ملف الطالب", value: student.file_status ? labelOfFile(String(student.file_status)) : "—" },
+    { label: "السنة الدراسية", value: student.year_label ? `\u2066${ar(student.year_label)}\u2069` : "غير محدد" },
+    { label: "ملف الطالب", value: student.file_status ? labelOfFile(String(student.file_status)) : "غير محدد" },
   ];
 
   return (
@@ -172,10 +172,10 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
                       <td className="strong">{a.assessment_title}</td>
                       <td className="small muted">{a.course_title}</td>
                       <td className="strong">
-                        {a.max_score ? `${ar(Number(a.score ?? 0))} / ${ar(Number(a.max_score))}` : "—"}
+                        {a.max_score ? `${ar(Number(a.score ?? 0))} / ${ar(Number(a.max_score))}` : "غير محدد"}
                         <span className="xs muted"> (<Pct value={a.max_score ? (Number(a.score) * 100) / Number(a.max_score) : 0} />)</span>
                       </td>
-                      <td className="xs muted">{a.submitted_at ? fmtDateTime(a.submitted_at) : "—"}{a.is_late ? " · متأخر" : ""}</td>
+                      <td className="xs muted">{a.submitted_at ? fmtDateTime(a.submitted_at) : "غير محدد"}{a.is_late ? " · متأخر" : ""}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -210,7 +210,7 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
 }
 
 function pick(v: string | null | undefined, map: Record<string, string>) {
-  if (!v) return "—";
+  if (!v) return "غير محدد";
   return map[v] ?? v;
 }
 

@@ -79,7 +79,7 @@ export default async function TeacherHome() {
       <PlatformCover variant="teacher" />
       <PageHead
         title={`أهلًا ${profile?.display_name ?? user.full_name}`}
-        sub={profile?.status === "approved" ? "حساب معتمد، يمكنك نشر الكورسات" : "حسابك غير معتمد بعد، لا يمكن نشر كورسات"}
+        sub={profile?.status === "approved" ? "حسابك معتمد، وتقدر تنشر كورساتك" : "حسابك لسه مش معتمد، ومش هتقدر تنشر كورسات"}
         actions={<div className="page-tabs"><span className="ptab active">لوحة التحكم</span><Link href="/app/teacher/stats" className="ptab">الإحصائيات</Link><Link href="/app/teacher/courses" className="ptab">إدارة الكورسات</Link></div>}
       />
       {profile && profile.status !== "approved" ? (

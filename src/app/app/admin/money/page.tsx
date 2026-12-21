@@ -142,14 +142,14 @@ export default async function PendingMoney({ searchParams }: { searchParams: Pro
                   <tbody>
                     {ledger.map((o) => (
                       <tr key={o.id}>
-                        <td><div className="small strong">{o.student_name}</div><div className="xs muted">{o.student_phone ?? "—"}</div></td>
+                        <td><div className="small strong">{o.student_name}</div><div className="xs muted">{o.student_phone ?? "غير محدد"}</div></td>
                         <td className="small">{o.course_title}<div className="xs muted">{o.reference}</div></td>
                         <td><Money cents={Number(o.amount_cents)} /></td>
-                        <td className="xs">{o.method_label ?? "—"}{o.account_value ? <div className="muted">{o.account_value}</div> : null}</td>
-                        <td className="xs">{o.tx_ref || "—"}</td>
-                        <td>{o.proof_asset ? <a href={`/api/files/${o.proof_asset}`} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">الصورة</a> : <span className="xs muted">—</span>}</td>
+                        <td className="xs">{o.method_label ?? "غير محدد"}{o.account_value ? <div className="muted">{o.account_value}</div> : null}</td>
+                        <td className="xs">{o.tx_ref || "غير محدد"}</td>
+                        <td>{o.proof_asset ? <a href={`/api/files/${o.proof_asset}`} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">الصورة</a> : <span className="xs muted">غير محدد</span>}</td>
                         <td><StatusBadge value={o.status} text={ORDER_STATUS[o.status] ?? o.status} />{o.reject_reason ? <div className="xs muted">{o.reject_reason}</div> : null}</td>
-                        <td className="xs">{o.reviewer_name ? `${o.reviewer_name}` : "—"}<div className="muted">{o.reviewed_at ? fmtDate(String(o.reviewed_at)) : ""}</div></td>
+                        <td className="xs">{o.reviewer_name ? `${o.reviewer_name}` : "غير محدد"}<div className="muted">{o.reviewed_at ? fmtDate(String(o.reviewed_at)) : ""}</div></td>
                       </tr>
                     ))}
                   </tbody>
@@ -165,13 +165,13 @@ export default async function PendingMoney({ searchParams }: { searchParams: Pro
                   <tbody>
                     {topupLedger.map((t) => (
                       <tr key={t.id}>
-                        <td><div className="small strong">{t.student_name ?? "—"}</div><div className="xs muted">{t.student_phone ?? "—"}</div></td>
+                        <td><div className="small strong">{t.student_name ?? "غير محدد"}</div><div className="xs muted">{t.student_phone ?? "غير محدد"}</div></td>
                         <td><Money cents={Number(t.amount_cents)} /></td>
-                        <td className="xs">{t.method_label ?? "—"}</td>
-                        <td className="xs">{t.reference || "—"}</td>
-                        <td>{t.proof_asset_id ? <a href={`/api/files/${t.proof_asset_id}`} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">الصورة</a> : <span className="xs muted">—</span>}</td>
+                        <td className="xs">{t.method_label ?? "غير محدد"}</td>
+                        <td className="xs">{t.reference || "غير محدد"}</td>
+                        <td>{t.proof_asset_id ? <a href={`/api/files/${t.proof_asset_id}`} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">الصورة</a> : <span className="xs muted">غير محدد</span>}</td>
                         <td><StatusBadge value={t.status} />{t.reject_reason ? <div className="xs muted">{t.reject_reason}</div> : null}</td>
-                        <td className="xs">{t.reviewer_name ?? "—"}<div className="muted">{t.reviewed_at ? fmtDate(String(t.reviewed_at)) : ""}</div></td>
+                        <td className="xs">{t.reviewer_name ?? "غير محدد"}<div className="muted">{t.reviewed_at ? fmtDate(String(t.reviewed_at)) : ""}</div></td>
                       </tr>
                     ))}
                   </tbody>

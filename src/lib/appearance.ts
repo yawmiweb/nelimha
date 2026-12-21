@@ -27,7 +27,7 @@ export const TEMPLATES = [
 export type TemplateKey = (typeof TEMPLATES)[number]["key"];
 
 export const PALETTES = [
-  { key: "nelimha", name: "نِلِمّها", hint: "أخضر غامق ولموني — هوية المنصة." },
+  { key: "nelimha", name: "نِلِمّها", hint: "أخضر غامق ولموني، هوية المنصة." },
   { key: "nile", name: "نيلي", hint: "أزرق نيلي هادي مع لمسة تركواز." },
   { key: "sand", name: "رملي", hint: "بيج ورملية دافئة، وحدود ناعمة." },
   { key: "ink", name: "حبري", hint: "حبري غامق مع وردي خفيف." },

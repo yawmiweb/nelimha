@@ -43,7 +43,7 @@ export default async function TeacherOrders({ searchParams }: { searchParams: Pr
             <div className="meta-line small muted">
               <span className="nowrap">رقم الطلب: <span className="mono">{o.reference}</span></span>
               <span className="nowrap">المبلغ: {money(o.amount_cents)}</span>
-              <span className="nowrap">الطريقة: {o.method_label ?? "—"}</span>
+              <span className="nowrap">الطريقة: {o.method_label ?? "غير محدد"}</span>
               <span className="nowrap">التاريخ: {fmtDateTime(o.created_at)}</span>
               <span className="nowrap">الموبايل: <span className="mono">{o.phone}</span></span>
             </div>

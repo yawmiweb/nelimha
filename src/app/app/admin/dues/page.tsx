@@ -61,7 +61,7 @@ export default async function AdminDues({ searchParams }: { searchParams: Promis
               </div>
               <div className="form-grid kpi-2" style={{ marginTop: 10 }}>
                 <div className="soft-panel"><div className="xs muted">المستحق</div><div className="strong">{egp(r.due_cents)}</div></div>
-                <div className="soft-panel"><div className="xs muted">أقدم استحقاق</div><div className="strong">{r.oldest_due_at ? fmtDate(r.oldest_due_at) : "—"}</div></div>
+                <div className="soft-panel"><div className="xs muted">أقدم استحقاق</div><div className="strong">{r.oldest_due_at ? fmtDate(r.oldest_due_at) : "غير محدد"}</div></div>
                 <div className="soft-panel"><div className="xs muted">أيام التأخير</div><div className="strong">{ar(r.days_late)}</div></div>
                 <div className="soft-panel"><div className="xs muted">آخر تحذير</div><div className="strong">{r.last_warned_at ? fmtDate(r.last_warned_at) : "مفيش"}</div></div>
               </div>

@@ -23,14 +23,14 @@ const DESC: Record<string, string> = {
 };
 
 function pluralGroups(n: number) {
-  if (n <= 0) return "لا يوجد";
+  if (n <= 0) return "مفيش";
   if (n === 1) return "جروب واحد";
   if (n === 2) return "جروبان";
   if (n <= 10) return `${ar(n)} جروبات`;
   return `${ar(n)} جروبًا`;
 }
 function pluralStory(n: number) {
-  if (n <= 0) return "لا يوجد";
+  if (n <= 0) return "مفيش";
   if (n === 1) return "واحد في اليوم";
   if (n === 2) return "اتنين في اليوم";
   if (n <= 10) return `${ar(n)} في اليوم`;

@@ -283,9 +283,13 @@ export function recordSale(args: { ownerId: string; courseId: string; orderId: s
   try {
     if (commission > 0) {
       const dueAt = new Date(Date.now() + 30 * 864e5).toISOString();
+      // عنوان البند بيتقري بالعربي: اسم الكورس واسم الطالب، مش معرّف الطلب.
+      const courseTitle = get<any>(`SELECT title FROM courses WHERE id = ?`, args.courseId)?.title ?? "كورس";
+      const studentName = get<any>(`SELECT full_name FROM users WHERE id = ?`, args.studentId)?.full_name ?? "طالب";
+      const chargeTitle = `عمولة المنصة على بيع ${courseTitle} للطالب ${studentName}`;
       run(`INSERT INTO teacher_charges (id, teacher_user_id, kind, title, amount_cents, status, ref_id, note, created_at, due_at)
            VALUES (?,?, 'commission', ?, ?, 'unpaid', ?, NULL, ?, ?)`,
-        id("tchg"), args.ownerId, `عمولة المنصة على كورس (${args.orderId})`, commission, sid, nowIso(), dueAt);
+        id("tchg"), args.ownerId, chargeTitle, commission, sid, nowIso(), dueAt);
     }
   } catch { /* الجدول لسه مش موجود */ }
   return sid;

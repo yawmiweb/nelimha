@@ -44,8 +44,8 @@ export function renderBody(body: string, name: string, courseTitle: string, extr
   return String(body ?? "")
     .replace(/\{\{\s*student_name\s*\}\}/g, name)
     .replace(/\{\{\s*course_name\s*\}\}/g, courseTitle || "كورسك")
-    .replace(/\{\{\s*grade\s*\}\}/g, extra.grade ?? "—")
-    .replace(/\{\{\s*max\s*\}\}/g, extra.max ?? "—");
+    .replace(/\{\{\s*grade\s*\}\}/g, extra.grade ?? "غير محدد")
+    .replace(/\{\{\s*max\s*\}\}/g, extra.max ?? "غير محدد");
 }
 
 export function renderFor(body: string, name: string, courseTitle: string, support: SupportContact = {}, extra: { grade?: string; max?: string } = {}) {

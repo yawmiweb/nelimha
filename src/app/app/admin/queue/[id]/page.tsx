@@ -110,8 +110,8 @@ export default async function ApplicantFile({ params }: { params: Promise<{ id: 
           <div className="card-body stack gap-8">
             <div className="kv-row"><span className="small muted">الاسم</span><span className="small strong">{user.full_name}</span></div>
             <div className="kv-row"><span className="small muted">كود المستخدم</span><Copyable value={idOf(user)} label="كود المستخدم" /></div>
-            <div className="kv-row"><span className="small muted">الموبايل</span>{user.phone ? <Copyable value={user.phone} label="رقم الموبايل" /> : <span className="small muted">—</span>}</div>
-            <div className="kv-row"><span className="small muted">البريد</span>{user.email ? <Copyable value={user.email} label="البريد" /> : <span className="small muted">—</span>}</div>
+            <div className="kv-row"><span className="small muted">الموبايل</span>{user.phone ? <Copyable value={user.phone} label="رقم الموبايل" /> : <span className="small muted">غير محدد</span>}</div>
+            <div className="kv-row"><span className="small muted">البريد</span>{user.email ? <Copyable value={user.email} label="البريد" /> : <span className="small muted">غير محدد</span>}</div>
             <div className="kv-row"><span className="small muted">حالة الحساب</span><StatusBadge value={user.status} /></div>
             <div className="kv-row"><span className="small muted">الأدوار</span><span className="small">{roles.map((r) => KIND_AR[r.role] ?? r.role).join(" · ") || "مفيش"}</span></div>
             <div className="kv-row"><span className="small muted">اتسجل في</span><span className="small">{fmtDate(user.created_at)}</span></div>
@@ -175,7 +175,7 @@ export default async function ApplicantFile({ params }: { params: Promise<{ id: 
             <div key={h.id} className="soft-panel row between wrap gap-8" style={{ padding: "8px 12px" }}>
               <span className="stack gap-2">
                 <span className="small strong">{h.action === "submit" ? "تقديم الطلب" : h.action === "approved" ? "قبول" : h.action === "rejected" ? "رفض" : h.action === "needs_info" ? "طلب استكمال" : h.action}</span>
-                <span className="xs muted">{h.note ?? "—"} · {h.actor_name ?? "المستخدم"}</span>
+                <span className="xs muted">{h.note ?? "غير محدد"} · {h.actor_name ?? "المستخدم"}</span>
               </span>
               <span className="xs muted">{fmtDateTime(h.created_at)}</span>
             </div>

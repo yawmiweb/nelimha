@@ -46,7 +46,7 @@ export default async function AdminFinance({ searchParams }: { searchParams: Pro
             <div className="field"><span className="label">التاريخ</span><DateField name="spentAt" placeholder="اختار تاريخ المصروف" /></div>
             <label className="field"><span className="label">المزود</span>
               <select className="input" name="provider" defaultValue="">
-                <option value="">—</option>
+                <option value="">بدون</option>
                 <option value="hosting">الاستضافة</option>
                 <option value="whatsapp">واتساب</option>
                 <option value="sms">SMS</option>

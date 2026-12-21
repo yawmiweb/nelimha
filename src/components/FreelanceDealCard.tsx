@@ -20,7 +20,7 @@ export function FreelanceDealCard({ deal, role, action, showTitle = true }: {
         <Price cents={Number(deal.price_cents)} />
       </div>
       <span className="xs muted">
-        {role === "teacher" ? `الفريلانسر: ${deal.freelancer_name ?? "—"}` : `المدرس: ${deal.teacher_name ?? "—"}`}
+        {role === "teacher" ? `الفريلانسر: ${deal.freelancer_name ?? "غير محدد"}` : `المدرس: ${deal.teacher_name ?? "غير محدد"}`}
         {" · "}بدأ {fmtDate(deal.created_at)}
       </span>
       {next.length ? (

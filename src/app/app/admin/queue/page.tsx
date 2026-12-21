@@ -31,7 +31,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
               <span className="row gap-6"><StatusBadge value={r.status} /><span className="xs muted">{fmtDateTime(r.created_at)}</span></span>
             </div>
             <div className="row gap-12 wrap small muted">
-              <span className="mono">{r.phone ?? "—"}</span>
+              <span className="mono">{r.phone ?? "غير محدد"}</span>
             </div>
             <div className="row gap-8 wrap">
               <Link href={`/app/admin/queue/${r.id}`} className="btn btn-outline btn-sm">الملف الكامل</Link>
@@ -72,8 +72,8 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
                     <td className="small muted">{REQ_KIND[r.kind] ?? "طلب"}</td>
                     <td>{r.document_asset_id ? <a className="small" href={`/api/files/${r.document_asset_id}`} target="_blank" rel="noopener">عرض</a> : <span className="xs muted">مفيش مستند</span>}</td>
                     <td><StatusBadge value={r.status} /></td>
-                    <td className="small muted">{r.decision_note ?? "—"}</td>
-                    <td className="xs muted">{r.decided_at ? fmtDateTime(r.decided_at) : "—"}</td>
+                    <td className="small muted">{r.decision_note ?? "غير محدد"}</td>
+                    <td className="xs muted">{r.decided_at ? fmtDateTime(r.decided_at) : "غير محدد"}</td>
                   </tr>
                 ))}
               </tbody>

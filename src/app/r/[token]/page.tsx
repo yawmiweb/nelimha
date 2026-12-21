@@ -7,7 +7,7 @@ import { PrintButton } from "@/components/PrintButton";
 export const metadata = { title: "تقرير الطالب | نِلِمّها" };
 
 function fmt(d: string | null) {
-  if (!d) return "—";
+  if (!d) return "غير محدد";
   try { return new Date(d).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" }); }
   catch { return String(d).slice(0, 10); }
 }
@@ -37,7 +37,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
             <span className="rpt-chip">شفت <b>{data.watched}</b> من {countN(data.total, "lecture")}</span>
             <span className="rpt-chip"><b>{data.notPassed}</b> من الامتحانات مش متعدّية</span>
             <span className="rpt-chip"><b>{data.missingHw}</b> من الواجبات مش مسلَّمة</span>
-            <span className="rpt-chip"><b>{data.avg !== null ? `${pct(data.avg)}` : "—"}</b> متوسط الدرجات</span>
+            <span className="rpt-chip"><b>{data.avg !== null ? `${pct(data.avg)}` : "غير محدد"}</b> متوسط الدرجات</span>
           </div>
         </header>
       </article>

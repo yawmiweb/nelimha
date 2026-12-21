@@ -266,10 +266,10 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
                   <tr key={a.id}>
                     <td className="xs">{a.id}</td>
                     <td>{LEGACY_KIND[a.kind] ?? "ملف"}</td>
-                    <td>{a.original_name ?? "—"}</td>
+                    <td>{a.original_name ?? "غير محدد"}</td>
                     <td>{ar(Number(a.byte_size ?? 0))}</td>
-                    <td>{a.phone ?? "—"}</td>
-                    <td>{a.item_title ?? (Number(a.in_topup ?? 0) > 0 ? "إثبات تحويل" : "—")}</td>
+                    <td>{a.phone ?? "غير محدد"}</td>
+                    <td>{a.item_title ?? (Number(a.in_topup ?? 0) > 0 ? "إثبات تحويل" : "غير محدد")}</td>
                     <td className="xs">{(a.created_at ?? "").slice(0, 16)}</td>
                   </tr>
                 ))}
@@ -305,7 +305,7 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
               <tr key={c.id}>
                 <td>{c.title}</td>
                 <td>{COURSE_STATE[c.status] ?? "غير محدّد"}</td>
-                <td>{plainGrade(c.grade_name) || "—"}</td>
+                <td>{plainGrade(c.grade_name) || "غير محدد"}</td>
                 <td>{ar(Number(c.enrolled ?? 0))}</td>
                 <td className="xs">{c.id}</td>
               </tr>
@@ -322,10 +322,10 @@ export default async function OneOff({ searchParams }: { searchParams: Promise<{
               <tr key={u.id}>
                 <td>{u.full_name}</td>
                 <td>{u.phone}</td>
-                <td>{u.roles ?? "—"}</td>
-                <td>{plainGrade(u.grade_name) || "—"}</td>
-                <td>{u.branch_name ?? "—"}</td>
-                <td>{u.pstatus ?? "—"}</td>
+                <td>{u.roles ?? "غير محدد"}</td>
+                <td>{plainGrade(u.grade_name) || "غير محدد"}</td>
+                <td>{u.branch_name ?? "غير محدد"}</td>
+                <td>{u.pstatus ?? "غير محدد"}</td>
                 <td className="xs">{u.id}</td>
               </tr>
             ))}

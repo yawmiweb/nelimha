@@ -59,7 +59,7 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
             <div className="tp-stats">
               <div><strong>{num(courses.length)}</strong><span>كورس منشور</span></div>
               <div><strong>{num(followers)}</strong><span>متابع</span></div>
-              <div><strong>{rating.count ? num(rating.avg) : "—"}</strong><span>{rating.count ? `تقييم من ${num(rating.count)}` : "مفيش تقييمات"}</span></div>
+              <div><strong>{rating.count ? num(rating.avg) : "غير محدد"}</strong><span>{rating.count ? `تقييم من ${num(rating.count)}` : "مفيش تقييمات"}</span></div>
               <div><strong>{num(teacher.years_experience)}</strong><span>سنة خبرة</span></div>
             </div>
             <div className="tp-idchip"><AccountId id={publicId(teacher.id, ["teacher"])} /></div>
@@ -114,7 +114,7 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
               {teacher.qualification || teacher.qualification_year ? (
                 <p className="small" style={{ marginTop: 8 }}>
                   <span className="muted">المؤهل: </span>
-                  <strong>{teacher.qualification || "—"}</strong>
+                  <strong>{teacher.qualification || "غير محدد"}</strong>
                   {teacher.qualification_year ? <span className="muted">· تخرج {num(teacher.qualification_year)}</span> : null}
                 </p>
               ) : null}

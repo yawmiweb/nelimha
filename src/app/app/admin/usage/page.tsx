@@ -9,7 +9,7 @@ const SORTS = ["name", "storage", "wa", "otp", "auto"] as const;
 
 function fmt(row: { used: number; limit: number; remaining: number; unit: "bytes" | "count" }) {
   const f = row.unit === "bytes" ? (n: number) => gbText(n) : (n: number) => ar(n);
-  return { used: f(row.used), limit: row.limit ? f(row.limit) : "بلا حد", remaining: row.limit ? f(row.remaining) : "—" };
+  return { used: f(row.used), limit: row.limit ? f(row.limit) : "بلا حد", remaining: row.limit ? f(row.remaining) : "غير محدد" };
 }
 
 export default async function AdminUsage({ searchParams }: { searchParams: Promise<{ sort?: string; q?: string }> }) {
@@ -108,7 +108,7 @@ export default async function AdminUsage({ searchParams }: { searchParams: Promi
                 return (
                   <div key={c.k} className="row between wrap gap-8 xs">
                     <span>{c.label}</span>
-                    <span className="muted">المستهلك {f.used} · الحد الأقصى {f.limit} · المتاح {f.remaining} · آخر 30 يوم {row.unit === "bytes" ? "—" : ar(row.last30)}</span>
+                    <span className="muted">المستهلك {f.used} · الحد الأقصى {f.limit} · المتاح {f.remaining} · آخر 30 يوم {row.unit === "bytes" ? "غير محدد" : ar(row.last30)}</span>
                   </div>
                 );
               })}

@@ -182,7 +182,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                     <td className="small strong nowrap">{actionLabel(r.action, KINDS[r.entity_type])}</td>
                     <td className="small nowrap">{r.full_name ?? "النظام"}</td>
                     <td className="small nowrap">{who || <span className="muted">{KINDS[r.entity_type] ?? "عنصر"}</span>}</td>
-                    <td className="xs muted audit-meta audit-col-meta">{summary || "—"}</td>
+                    <td className="xs muted audit-meta audit-col-meta">{summary || "غير محدد"}</td>
                     <td className="nowrap">
                       <Link href={`/app/admin/audit/${r.id}`} className="btn btn-outline btn-sm">الذهاب للتفاصيل</Link>
                     </td>
@@ -216,10 +216,10 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                   <tr key={a.id}>
                     <td className="xs muted nowrap">{fmtDateTime(a.created_at)}</td>
                     <td className="small">{DECISION[a.action] ?? DECISION[a.request_status] ?? "قرار مسجّل"}</td>
-                    <td className="small nowrap">{a.target_name ?? "—"}</td>
+                    <td className="small nowrap">{a.target_name ?? "غير محدد"}</td>
                     <td className="small muted">{ACCOUNT_KIND[a.kind] ?? "حساب"}</td>
                     <td className="small nowrap">{a.actor_name ?? "النظام"}</td>
-                    <td className="xs muted">{a.note || "—"}</td>
+                    <td className="xs muted">{a.note || "غير محدد"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -242,9 +242,9 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                   <tr key={h.id}>
                     <td className="xs muted nowrap">{fmtDateTime(h.created_at)}</td>
                     <td className="small">تغيير مفتاح إجابة</td>
-                    <td className="small">{h.assessment_title ?? "—"}</td>
+                    <td className="small">{h.assessment_title ?? "غير محدد"}</td>
                     <td className="small nowrap">{h.actor_name ?? "النظام"}</td>
-                    <td className="xs muted">{h.reason || "—"}</td>
+                    <td className="xs muted">{h.reason || "غير محدد"}</td>
                   </tr>
                 ))}
               </tbody>

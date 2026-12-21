@@ -98,7 +98,7 @@ export type StatsPayload = {
 
 // أرقام عربية-هندية زي باقي المنصة (كانت مفروضة لاتينية بالـ-u-nu-latn)
 const num = (n: number) => ar(n);
-const score = (avg: number | null | undefined) => (avg == null ? "—" : `\u2066${numFmt(Math.round(Number(avg)))}%\u2069`);
+const score = (avg: number | null | undefined) => (avg == null ? "غير محدد" : `\u2066${numFmt(Math.round(Number(avg)))}%\u2069`);
 
 /* ===== جوهر الحساب لأي نطاق ===== */
 
@@ -441,6 +441,11 @@ export function platformStats(key: PeriodKey): StatsPayload {
   const pick = (kind: string) => breakdownRows.filter((r: any) => r.kind === kind).map((r: any) => ({ status: r.label, c: Number(r.c) }));
   const series = (kind: string) => seriesRows.filter((r: any) => r.kind === kind).map((r: any) => ({ d: r.d, v: Number(r.v) }));
 
+  // أسماء الأدوار بالعربي: بعض الصفوف في الإحصائيات محفوظة بمفتاح الدور.
+  const ROLE_AR: Record<string, string> = {
+    student: "طالب", parent: "ولي أمر", teacher: "مدرس", teacher_team: "فريق مدرس",
+    admin: "إدارة", support: "دعم", freelancer: "فريلانسر", academy: "أكاديمية",
+  };
   const roleRows = breakdownRows.filter((r: any) => r.kind === "role").map((r: any) => ({ role: r.label, c: Number(r.c) }));
   const courseStatus = pick("course");
   const ticketRows = pick("ticket");
@@ -520,7 +525,7 @@ export function platformStats(key: PeriodKey): StatsPayload {
       action: { href: "/app/admin/courses", label: "إدارة الكورسات" },
     },
     breakdowns: [
-      { title: "توزيع الأدوار", items: roleRows.map((r: any) => ({ label: r.role, value: r.c })), href: "/app/admin/users" },
+      { title: "توزيع الأدوار", items: roleRows.map((r: any) => ({ label: ROLE_AR[String(r.role)] ?? String(r.role), value: r.c })), href: "/app/admin/users" },
       { title: "حالة الكورسات", items: courseStatus.map((r: any) => ({ label: r.status, value: r.c })), href: "/app/admin/courses" },
       { title: "حالة طلبات الاشتراك", items: agg.orderBreakdown.map((r) => ({ label: r.status, value: r.c })) },
       { title: "حالة تذاكر الدعم", items: ticketRows.map((r: any) => ({ label: r.status, value: r.c })), href: "/app/admin/tickets" },

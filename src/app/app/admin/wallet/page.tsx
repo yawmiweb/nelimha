@@ -125,7 +125,7 @@ export default async function AdminWallet() {
                     <span className="label">الباقة</span>
                     <StyledSelect className="input" name="plan" defaultValue={t.plan}>
                       <option value="free">مجاني</option>
-                      <option value="paid">Pro</option>
+                      <option value="paid">المحترف</option>
                       <option value="academy">بريميوم</option>
                     </StyledSelect>
                   </label>
@@ -158,7 +158,7 @@ export default async function AdminWallet() {
             {subs.map((s) => (
               <div key={s.id} className="row between" style={{ padding: "8px 2px", borderBottom: "1px solid var(--line)" }}>
                 <span className="small">
-                  {s.student_name} · {s.student_phone ?? "—"}
+                  {s.student_name} · {s.student_phone ?? "غير محدد"}
                   <span className="xs muted" style={{ display: "block" }}>{s.course_title} · {s.teacher_name} · {String(s.created_at).slice(0, 10)} · {s.method_key === "purchase" ? "محفظة" : "تحويل"}</span>
                 </span>
                 <Money cents={Number(s.amount_cents)} />
