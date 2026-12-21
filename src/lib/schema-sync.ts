@@ -290,6 +290,7 @@ function ensureColumns() {
   addColumn("users", "username", "TEXT");
   // وقت الموافقة على الشروط عند التسجيل، بيتحفظ مع الحساب.
   addColumn("users", "terms_accepted_at", "TEXT");
+  addColumn("users", "theme", "TEXT");
   try { runSql(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username ON users(username)`); } catch {}
   // حسابات الإدارة الفرعية وتخصصاتها.
   try { runSql(`CREATE TABLE IF NOT EXISTS admin_team_members (

@@ -6,6 +6,7 @@ import { all, get, nowIso, run } from "@/lib/db";
 import { audit } from "@/lib/system";
 import { cookies } from "next/headers";
 import { SESSION_COOKIE, sha256 } from "@/lib/auth";
+import { THEME_COOKIE, saveAccountTheme } from "@/lib/theme";
 
 import { notificationKeysFor } from "@/lib/notification-types";
 
@@ -29,10 +30,12 @@ export async function saveMyPrefsAction(formData: FormData) {
 
 /** اختيار الوضع (فاتح / غامق / يتبع النظام)، بيتحفظ في كوكي وبيتقرا قبل أول رسم. */
 export async function setThemeAction(formData: FormData) {
+  const user = await requireUser("/app/settings");
   const theme = String(formData.get("theme") ?? "system");
-  const value = ["light", "dark", "system"].includes(theme) ? theme : "system";
+  const value = (["light", "dark", "system"].includes(theme) ? theme : "system") as "light" | "dark" | "system";
+  saveAccountTheme(user.id, value);
   const jar = await cookies();
-  jar.set("nelimha_theme", value, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  jar.set(THEME_COOKIE, value, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   revalidatePath("/app/settings");
   redirect("/app/settings?saved=1");
 }

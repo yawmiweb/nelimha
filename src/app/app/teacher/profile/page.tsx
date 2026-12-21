@@ -32,7 +32,7 @@ export default async function TeacherProfile({ searchParams }: { searchParams: P
       <form noValidate action={saveProfileAction} className="card card-pad form-grid-1">
         <div className="form-grid">
           <label className="field"><span className="label">الاسم الظاهر</span><input className="input" name="displayName" defaultValue={profile?.display_name ?? ""} required /></label>
-          <label className="field"><span className="label">العنوان التعريفي</span><input className="input" name="headline" defaultValue={profile?.headline ?? ""} /></label>
+          <label className="field"><span className="label">العنوان التعريفي</span><textarea className="textarea" name="headline" rows={2} maxLength={140} defaultValue={profile?.headline ?? ""} /></label>
           <label className="field"><span className="label">المحافظة</span><input className="input" name="governorate" defaultValue={profile?.governorate ?? ""} /></label>
           <label className="field"><span className="label">سنة التخرج</span><input className="input" type="number" name="qualYear" min={1950} max={2040} defaultValue={profile?.qualification_year ?? ""} /></label>
           <label className="field"><span className="label">سنوات الخبرة</span><input className="input" type="number" name="years" min={0} defaultValue={profile?.years_experience ?? 0} /></label>
@@ -57,7 +57,7 @@ export default async function TeacherProfile({ searchParams }: { searchParams: P
           <label className="field"><span className="label">جروب واتساب</span><input className="input" name="groupWhatsapp" dir="ltr" defaultValue={ch("group_whatsapp")} placeholder="https://chat.whatsapp.com/..." /></label>
           <label className="field"><span className="label">جروب تليجرام</span><input className="input" name="groupTelegram" dir="ltr" defaultValue={ch("group_telegram")} placeholder="https://t.me/..." /></label>
         </div>
-        <SubmitButton className="btn btn-primary">حفظ</SubmitButton>
+        <SubmitButton className="btn btn-primary btn-block">حفظ بيانات الصفحة</SubmitButton>
       </form>
     </div>
   );

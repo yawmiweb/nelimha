@@ -33,6 +33,9 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
               {showScore
                 ? (pendingManual > 0 ? <span style={{ fontSize: "1.5rem" }}>قيد التصحيح</span> : <span>{degreeText(attempt.score, attempt.max_score, false)}</span>)
                 : "غير محدد"}
+              <div className="xs muted" style={{ marginTop: 4 }}>
+                {ar((questions as any[]).length)} أسئلة · الدرجة من {ar(attempt.max_score)}
+              </div>
             </div>
             <div style={{ marginTop: 6 }}>
               {pendingManual > 0

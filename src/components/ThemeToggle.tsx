@@ -18,6 +18,8 @@ export function ThemeToggle() {
     const next = dark ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
     document.cookie = `nelimha_theme=${next}; path=/; max-age=31536000; SameSite=Lax`;
+    // الحساب هو المصدر: نفس الوضع يفضل معاك على أي جهاز.
+    void fetch("/api/theme", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ theme: next }) }).catch(() => {});
     setDark(next === "dark");
   }
 

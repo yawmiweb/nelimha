@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { all, get, id, nowIso, run } from "./db";
 
 export const SESSION_COOKIE = process.env.SESSION_COOKIE ?? "nelimha_session";
+import { THEME_COOKIE, accountTheme } from "@/lib/theme";
 const SESSION_DAYS = 30;
 
 export type Role = "student" | "parent" | "teacher" | "teacher_team" | "academy" | "freelancer" | "admin" | "support"; // academy: دور متوقف، باقي في النوع للرجوع له
@@ -47,6 +48,9 @@ export async function createSession(userId: string, userAgent?: string | null) {
   );
   invalidateOtherSessions(userId, sessionId);
   const jar = await cookies();
+  // الوضع بقى تابع للحساب: أي جهاز يدخل بيه بياخد نفس وضع صاحبه.
+  const saved = accountTheme(userId);
+  if (saved) jar.set(THEME_COOKIE, saved, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true, sameSite: "lax", path: "/", expires: new Date(expires),
     // الموقع في الإنتاج بيشتغل على https دايمًا، والتطوير المحلي على http.
