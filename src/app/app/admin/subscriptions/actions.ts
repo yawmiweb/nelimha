@@ -90,10 +90,12 @@ export async function decideStorageAction(formData: FormData) {
     const req = get<any>(`SELECT teacher_user_id FROM storage_requests WHERE id = ?`, requestId);
     notify(req.teacher_user_id, "approval", "اشتراك التخزين اتفعّل", note || "تقدر ترفع مساحة أكبر من دلوقتي.", "/app/teacher");
   } else {
+    // الرفض لازم يبقى معاه سبب: المدرس بيشوف السبب نفسه، مش رسالة عامة.
+    if (!note) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("اكتب سبب الرفض، المدرس بيشوفه."));
     run(`UPDATE storage_requests SET status = 'rejected', decided_by = ?, decided_at = ?, decision_note = ? WHERE id = ?`,
-      user.id, nowIso(), note || null, requestId);
+      user.id, nowIso(), note, requestId);
     const req = get<any>(`SELECT teacher_user_id FROM storage_requests WHERE id = ?`, requestId);
-    notify(req.teacher_user_id, "approval", "طلب التخزين اترفض", note || "تواصل مع الدعم لو محتاج تفاصيل.", "/app/teacher");
+    notify(req.teacher_user_id, "approval", "طلب التخزين اترفض", `سبب الرفض: ${note}`, "/app/teacher/storage");
   }
   revalidatePath("/app/admin/subscriptions");
   redirect(`/app/admin/subscriptions?decided=${decision === "approve" ? "approve" : "reject"}`);

@@ -16,7 +16,7 @@ import { hashPassword } from "@/lib/auth";
 import { courseNodes } from "@/lib/contentTree";
 import { createNode, deleteNode, moveNode } from "@/lib/contentTree";
 import { ensureItemNode } from "@/lib/nodes";
-import { storageRoomError } from "@/lib/storage";
+import { releaseBytes, storageRoomError } from "@/lib/storage";
 import { parseChapters } from "@/lib/chapters";
 import {
   createAssessment, ingestPdfAsQuestions, ingestPastedQuestions, addBlankQuestion, deleteQuestion, mergeQuestions,
@@ -1161,8 +1161,25 @@ export async function deleteNodeAction(formData: FormData) {
   const course = courseOrThrow(courseId);
   assertCourseManager(user, course, "content");
   const nodeId = String(formData.get("nodeId") ?? "");
+  // المساحة بترجع للمدرس لما يحذف عنصر بملف: بنجمع ملفات العنصر وكل اللي جواه قبل الحذف.
+  const freed = all<any>(
+    `WITH RECURSIVE sub(id) AS (
+        SELECT id FROM content_nodes WHERE id = ? AND course_id = ?
+        UNION ALL
+        SELECT c.id FROM content_nodes c JOIN sub ON c.parent_id = sub.id
+     )
+     SELECT a.id AS asset_id, a.owner_user_id, a.byte_size
+       FROM content_nodes n JOIN sub ON n.id = sub.id
+       JOIN media_assets a ON a.id = n.media_asset_id`, nodeId, courseId);
   deleteNode(nodeId);
-  audit(user.actorId, "content.node.delete", "course", courseId, { nodeId });
+  const byOwner = new Map<string, number>();
+  for (const row of freed) {
+    const owner = String(row.owner_user_id ?? "");
+    if (!owner) continue;
+    byOwner.set(owner, (byOwner.get(owner) ?? 0) + Number(row.byte_size ?? 0));
+  }
+  for (const [owner, bytes] of byOwner) if (bytes > 0) releaseBytes(owner, bytes);
+  audit(user.actorId, "content.node.delete", "course", courseId, { nodeId, freedBytes: [...byOwner.values()].reduce((a, b) => a + b, 0) });
   revalidatePath(`/app/teacher/courses/${courseId}/content`);
   const folderId = String(formData.get("folderId") ?? "") || null;
   redirect(`/app/teacher/courses/${courseId}/content${folderId ? `?folder=${folderId}` : ""}`);
