@@ -4,7 +4,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { requireAdminArea } from "@/lib/access";
 import { FEATURE_LABEL, FEATURES, adminPlanGroups, listPlanRequests, planLimitText } from "@/lib/plans";
-import { ar, fmtDate, poundsText } from "@/lib/format";
+import { ar, fmtDate, latinDigits, poundsText } from "@/lib/format";
 import { COLOR_KEYS, COLOR_LABELS, ICON_KEYS, ICON_LABELS, PAYMENT_MODES, PAY_DETAIL_KEYS, payDetailsAll, unitsSummary, gbText, listStoragePlans, paymentMode, pendingStorageRequests, poolStats, providerLinks, teachersStorageOverview, unpaidTeacherCharges } from "@/lib/storage";
 import { applyBasePriceAction, checkProviderNowAction, setProviderFallbackAction, decideStorageAction, deleteStoragePlanAction, savePaymentModeAction, savePoolAction, saveProviderLinksAction, saveStoragePlanAction, grantMessageCreditsAction, savePayDetailsAction, decidePlanRequestAction, movePlanAction, activatePlanAction } from "./actions";
 import { PROVIDER_LABELS, basePriceRows, lastCheck, priceText, providerFallback } from "@/lib/provider-price";
@@ -148,7 +148,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                 <input type="hidden" name="requestId" value={r.id} />
                 <span className="small"><span className="strong">{r.full_name ?? "مدرس"}</span> · {r.plan_name ?? "خطة"} · {r.phone ?? ""}</span>
                 <input className="input input-sm" name="note" placeholder="ملاحظة (اختياري)" />
-                <span className="duo" style={{ width: "100%" }}>
+                <span style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, width: "100%" }}>
                   <button className="btn btn-primary" type="submit" name="decision" value="approve">موافقة وتفعيل</button>
                   <button className="btn btn-outline" type="submit" name="decision" value="reject">رفض</button>
                 </span>
@@ -165,11 +165,11 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
             {requests.map((r: any) => (
               <form key={r.id} action={decideStorageAction} className="row between wrap gap-8 soft-panel" style={{ padding: "10px 12px" }}>
                 <input type="hidden" name="requestId" value={r.id} />
-                <span className="small"><span className="strong">{r.full_name}</span> · {r.plan_name} · {egp(r.amount_cents)}</span>
+                <span className="small"><span className="strong">{r.full_name}</span> · {r.plan_name} · {latinDigits(egp(r.amount_cents))} · {fmtDate(r.created_at)}</span>
                 <input className="input input-sm" name="note" placeholder="ملاحظة (اختياري)" style={{ maxWidth: 220 }} />
                 <span className="duo" style={{ width: "100%" }}>
                   <button className="btn btn-primary" name="decision" value="approve">اعتماد</button>
-                  <button className="btn btn-ghost" name="decision" value="reject">رفض</button>
+                  <button className="btn btn-outline" name="decision" value="reject">رفض</button>
                 </span>
               </form>
             ))}
