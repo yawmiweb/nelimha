@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/auth";
 import { canAccessAsset, getAsset } from "@/lib/access";
 import { get } from "@/lib/db";
 import { s3Enabled, getSignedUrl } from "@/lib/s3";
+import { verifyMediaSignature } from "@/lib/mediaSign";
 
 /**
  * تقديم الملفات للطالب/المدرس بعد فحص الصلاحية.
@@ -18,6 +19,20 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
   if (!asset) return new NextResponse("الملف غير موجود", { status: 404 });
   const user = await getSessionUser();
   if (!canAccessAsset(user, asset)) return new NextResponse("غير مصرح بالوصول لهذا الملف", { status: 403 });
+
+  // الفيديو بيتقدّم برابط موقّع مربوط بالطالب والدرس وله وقت انتهاء.
+  // صاحب الملف والإدارة ليهم استثناء عشان المعاينة من غير توقيع.
+  if (asset.kind === "video" && user) {
+    const privileged = asset.owner_user_id === user.id || (user.roles ?? []).some((r) => r.role === "admin");
+    if (!privileged) {
+      const sp = req.nextUrl.searchParams;
+      const check = verifyMediaSignature(asset.id, {
+        u: sp.get("u"), n: sp.get("n"), e: sp.get("e"), s: sp.get("s"),
+      });
+      if (!check.ok) return new NextResponse(check.reason, { status: 403 });
+      if (check.userId !== user.id) return new NextResponse("الرابط مش بتاع الحساب ده", { status: 403 });
+    }
+  }
 
   const range = req.headers.get("range");
   const headers: Record<string, string> = {

@@ -20,7 +20,7 @@ const QUALITY_LABEL: Record<string, string> = {
  * كل التحكم بتاعنا، الشريط والنقط، الأزرار، الاختفاء، الدبل كليك، الكيبورد، * والمصدر بيتغيّر من المحوّل من غير ما الواجهة تعرف.
  */
 export function PlatformPlayer({
-  source, poster, title = "", startAt = 0, chapters = [], courseId, nodeId, durationHint = 0, skin = "default", layout = "clean", playlist = [],
+  source, poster, title = "", startAt = 0, chapters = [], courseId, nodeId, durationHint = 0, skin = "default", layout = "clean", playlist = [], ticketHref, expiresAt,
 }: {
   source: PlayerSource | null;
   poster?: string;
@@ -33,6 +33,9 @@ export function PlatformPlayer({
   skin?: "default" | "cinema" | "paper";
   layout?: "clean" | "cinema" | "study";
   playlist?: { id: string; title: string; href: string; active?: boolean; locked?: boolean; done?: boolean }[];
+  /** مسار تجديد رابط الفيديو قبل انتهائه، ووقت انتهاء الرابط الحالي. */
+  ticketHref?: string;
+  expiresAt?: number;
 }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -141,6 +144,31 @@ export function PlatformPlayer({
     adapterRef.current = a;
     return () => { adapterRef.current = null; a.destroy(); };
   }, [source, startAt, started]);
+
+  // تجديد رابط الفيديو بهدوء قبل انتهائه بدقيقتين، من غير ما التشغيل يقف.
+  useEffect(() => {
+    if (!ticketHref || !expiresAt) return;
+    let exp = expiresAt;
+    const id = window.setInterval(async () => {
+      if (Date.now() < exp - 120000) return;
+      try {
+        const r = await fetch(ticketHref, { cache: "no-store" });
+        const j = await r.json();
+        const v = hostRef.current?.querySelector("video") as HTMLVideoElement | null;
+        if (!j?.ok || !j?.url) return;
+        if (v) {
+          const at = v.currentTime;
+          const wasPlaying = !v.paused;
+          v.src = j.url;
+          v.load();
+          v.currentTime = at;
+          if (wasPlaying) void v.play().catch(() => {});
+        }
+        exp = Number(j.exp ?? exp);
+      } catch { /* المحاولة الجاية */ }
+    }, 30000);
+    return () => window.clearInterval(id);
+  }, [ticketHref, expiresAt]);
 
   // المحوّل مالوش حدث «الوقت اتغيّر» (يوتيوب)، فبنقرا الوقت بنفسنا.
   useEffect(() => {

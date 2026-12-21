@@ -9,6 +9,7 @@ import { PlatformPlayer } from "@/components/PlatformPlayer";
 import { detectSource } from "@/lib/playerSource";
 import { tidyAr } from "@/lib/format";
 import { nodeChapters } from "@/lib/chapters";
+import { signedMediaUrl } from "@/lib/mediaSign";
 import { SubmitButton } from "@/components/SubmitButton";
 import { getCourseRow, requireUser } from "@/lib/access";
 import { KIND_LABEL } from "@/lib/contentTreeShared";
@@ -115,9 +116,11 @@ export default async function StudentNodePage({ params, searchParams }: {
           <section className="watch-stage">
             {node.kind === "video" ? (
               (() => {
+                // فيديو الملف بيتقدّم برابط موقّع قصير الأجل مربوط بالطالب والدرس.
+                const ticket = node.media_asset_id ? signedMediaUrl(String(node.media_asset_id), user.id, node.id) : null;
                 const src = detectSource({
                   url: payload.url ? String(payload.url) : null,
-                  fileSrc: node.media_asset_id ? `/api/files/${node.media_asset_id}` : null,
+                  fileSrc: ticket ? ticket.url : (node.media_asset_id ? `/api/files/${node.media_asset_id}` : null),
                 });
                 // مشغّل المنصة: نفس الواجهة فوق أي مصدر (يوتيوب رسمي أو ملف عندنا).
                 return (
@@ -126,6 +129,8 @@ export default async function StudentNodePage({ params, searchParams }: {
                       source={src}
                       title={tidyAr(node.title)}
                       startAt={startAt}
+                      ticketHref={ticket ? `/api/media/ticket?nodeId=${node.id}` : undefined}
+                      expiresAt={ticket ? ticket.exp : undefined}
                       chapters={nodeChapters(node)}
                       courseId={course.id}
                       nodeId={node.id}
