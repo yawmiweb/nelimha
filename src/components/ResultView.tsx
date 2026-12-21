@@ -12,7 +12,11 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
   const percent = attempt.max_score ? Math.round((attempt.score / attempt.max_score) * 100) : 0;
   const passed = percent >= settings.pass_percent;
   const { showScore, showAnalysis, hint } = resultVisibility(settings, attempt.status);
-  const pendingManual = (questions as any[]).filter((q) => q.requires_manual && q.awarded_points == null).length;
+  // المقالي بيتحسب «بانتظار التصحيح» بس لو الطالب كتب أو رفع صورة. المقالي الفاضي «لم تجب» ودرجته صفر.
+  const hasEssay = (q: any) => !!q.requires_manual && ((q.selected?.length ?? 0) > 0 || (q.answer_images?.length ?? 0) > 0);
+  const pendingManual = (questions as any[]).filter((q) => hasEssay(q) && q.awarded_points == null).length;
+  const pendingPoints = (questions as any[]).filter((q) => hasEssay(q) && q.awarded_points == null).reduce((sum, q) => sum + Number(q.points ?? 0), 0);
+  const gradedMax = Number(attempt.max_score ?? 0) - pendingPoints;
   const scoreHint = showScore ? `${pct(percent)} · ${passed ? "ناجح" : "يحتاج مراجعة"}` : (hint ?? "النتيجة قيد التصحيح");
 
   return (
@@ -26,12 +30,16 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
           </div>
           <div style={{ textAlign: "center" }}>
             <div style={{ fontSize: "2.4rem", fontWeight: 900, lineHeight: 1, color: "var(--role, var(--primary))" }}>
-              {showScore ? <span>{degreeText(attempt.score, attempt.max_score, false)}</span> : "غير محدد"}
+              {showScore
+                ? (pendingManual > 0 ? <span style={{ fontSize: "1.5rem" }}>قيد التصحيح</span> : <span>{degreeText(attempt.score, attempt.max_score, false)}</span>)
+                : "غير محدد"}
             </div>
             <div style={{ marginTop: 6 }}>
-              {showScore
-                ? <span className={`badge ${passed ? "badge-success" : "badge-warn"}`}>{pct(percent)} · {passed ? "ناجح" : "يحتاج مراجعة"}</span>
-                : <span className="small muted">{scoreHint}</span>}
+              {pendingManual > 0
+                ? <span className="badge badge-warn">الدرجة النهائية بعد ما المدرس يصحح · حتى الآن {degreeText(attempt.score, gradedMax, false)}</span>
+                : showScore
+                  ? <span className={`badge ${passed ? "badge-success" : "badge-warn"}`}>{pct(percent)} · {passed ? "ناجح" : "يحتاج مراجعة"}</span>
+                  : <span className="small muted">{scoreHint}</span>}
             </div>
           </div>
         </div>
@@ -74,10 +82,12 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
               <span className="row gap-8">
                 <span className="badge">سؤال {q.shown_no ?? q.position}</span>
                 {manual
-                  ? <span className={`badge ${q.awarded_points == null ? "badge-warn" : "badge-success"}`}>{q.awarded_points == null ? "بانتظار تصحيح المدرس" : "مصححة"}</span>
+                  ? (!hasEssay(q)
+                      ? <span className="badge badge-warn">لم تجب</span>
+                      : <span className={`badge ${q.awarded_points == null ? "badge-warn" : "badge-success"}`}>{q.awarded_points == null ? "بانتظار تصحيح المدرس" : "مصححة"}</span>)
                   : unanswered ? <span className="badge badge-warn">لم تجب</span> : correct ? <span className="badge badge-success">صحيحة</span> : <span className="badge badge-danger">خطأ</span>}
               </span>
-              <span className="xs muted">{q.requires_manual && q.awarded_points == null ? `${ar(q.points)} درجة بانتظار التصحيح` : degreeText(q.awarded_points, q.points)}</span>
+              <span className="xs muted">{q.requires_manual && !hasEssay(q) ? `${ar(q.points)} درجة · لم تجب` : q.requires_manual && q.awarded_points == null ? `${ar(q.points)} درجة بانتظار التصحيح` : degreeText(q.awarded_points, q.points)}</span>
             </div>
             <div className="card-body stack gap-12">
               {q.pages?.length ? (

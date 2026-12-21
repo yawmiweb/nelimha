@@ -386,9 +386,6 @@ export function SolveClient({ attemptId, title, template, kind, questions, start
         <div className="card card-pad" style={{ borderColor: "var(--accent)" }}>
           <div className="row between gap-8">
             <span className="strong">تأكيد التسليم</span>
-            {questions.length - answeredCount > 0 ? (
-              <span className="xs muted">فيه {questions.length - answeredCount} سؤال بدون إجابة، هيتسلم زي ما هو.</span>
-            ) : null}
             <button className="btn btn-ghost btn-sm" onClick={() => setConfirmOpen(false)}><X size={16} /></button>
           </div>
           <p className="small muted" style={{ marginTop: 6 }}>

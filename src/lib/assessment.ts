@@ -380,7 +380,14 @@ export function gradeAttempt(attemptId: string, actorId?: string | null) {
     const ans = answers.find((a) => a.question_id === q.id);
     let selected: string[] = [];
     try { selected = JSON.parse(ans?.selected_json ?? "[]"); } catch { selected = []; }
-    if (q.requires_manual) { pendingManual += 1; continue; }
+    if (q.requires_manual) {
+      // المقالي بيتحسب بانتظار التصحيح بس لو فيه نص أو صورة. الفاضي «لم تجب» ودرجته صفر.
+      const hasImages = answerImagesOf(attemptId, q.id).length > 0;
+      if (selected.length > 0 || hasImages) { pendingManual += 1; continue; }
+      unanswered += 1;
+      if (ans) run(`UPDATE student_answers SET is_correct = 0, awarded_points = 0 WHERE id = ?`, ans.id);
+      continue;
+    }
     if (selected.length === 0) {
       unanswered += 1;
       if (ans) run(`UPDATE student_answers SET is_correct = 0, awarded_points = 0 WHERE id = ?`, ans.id);
