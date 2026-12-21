@@ -265,7 +265,7 @@ const hw = createAssessment({
   courseId, teacherId: uTeacher, lectureId: lec1, title: "واجب المحاضرة الأولى، النهايات والاتصال",
   description: "١٠ أسئلة اختيار من متعدد، كل سؤال في صفحة من الملف. اختر الحرف الصحيح لكل سؤال.",
   kind: "homework", templateKey: "classic",
-  settings: { attempts_allowed: 2, time_limit_min: 30, pass_percent: 60, show_score: "immediate", show_answers: true },
+  settings: { attempts_allowed: 2, time_limit_min: null, pass_percent: 60, show_score: "immediate", show_answers: true },
 });
 const hwPages = ingestPdfAsQuestions(hw.versionId, examPdfAsset.id);
 const hwQuestions = all<any>(`SELECT * FROM assessment_questions WHERE version_id = ? ORDER BY position`, hw.versionId);

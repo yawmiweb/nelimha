@@ -40,7 +40,9 @@ function renderStem(text: string) {
 
 export function SolveClient({ attemptId, title, template, kind, questions, startedAt, timeLimitMin }: SolveProps) {
   // اللصق مقفول في الامتحانات بس. الواجب عادي، الطالب يلصق أو يرفع صور.
-  const pasteBlocked = kind === "exam";
+  // الوقت واللصق بيتحسبوا في الامتحان بس: الواجب مفتوح للطالب مهما حصل.
+  const timed = kind === "exam" && !!timeLimitMin;
+  const pasteBlocked = timed;
   const router = useRouter();
   // آخر سؤال وقف عنده: بنحفظه في المتصفح عشان لو قفل ورجع يكمّل من نفس السؤال.
   // صور إجابة متعددة لكل سؤال، بترتيب الرفع. مفيش حد لعدد الصور.
@@ -85,11 +87,11 @@ export function SolveClient({ attemptId, title, template, kind, questions, start
 
   const q = questions[index];
   // السؤال بيتحسب متجاوب لو الطالب اختار إجابة أو رفع صورة إجابة (أو أكتر).
-  const isAnswered = useCallback((qid: string) => (answers[qid]?.length ?? 0) > 0 || (answerImages[qid]?.length ?? 0) > 0, [answers, answerImages]);
+  const isAnswered = useCallback((qid: string) => (answers[qid]?.length ?? 0) > 0 || (answerImages[qid]?.length ?? 0) > 0 || !!(written[qid] ?? "").trim(), [answers, answerImages, written]);
   const answeredCount = useMemo(() => questions.filter((q) => isAnswered(q.id)).length, [questions, isAnswered]);
 
   useEffect(() => {
-    if (!timeLimitMin) return;
+    if (!timed) return;
     const deadline = new Date(startedAt).getTime() + timeLimitMin * 60000;
     const tick = () => {
       const rest = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
@@ -100,7 +102,7 @@ export function SolveClient({ attemptId, title, template, kind, questions, start
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timeLimitMin, startedAt]);
+  }, [timed, startedAt]);
 
   const save = useCallback(async (questionId: string, selected: string[]) => {
     setSaving("saving");
@@ -189,7 +191,7 @@ export function SolveClient({ attemptId, title, template, kind, questions, start
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, answers]);
 
-  const timeText = left === null ? null : `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
+  const timeText = !timed || left === null ? null : `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
   const imageBlock = (fullscreen: boolean) => (
     <div
       className={fullscreen ? "fullscreen-img" : `q-image-wrap${q?.pages?.length ? "" : " text-only"}`}

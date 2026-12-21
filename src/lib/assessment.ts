@@ -407,7 +407,10 @@ export function submitAttempt(attemptId: string, studentId: string) {
   if (attempt.status !== "in_progress") throw new Error("تم تسليم هذه المحاولة بالفعل.");
   const version = getVersion(attempt.version_id);
   const settings = parseSettings(version.settings_json);
-  const deadline = settings.time_limit_min ? new Date(attempt.started_at).getTime() + settings.time_limit_min * 60000 : null;
+  // الوقت المحدد بيتطبق على الامتحانات بس. الواجب مبيتقفلش على الطالب لو الوقت عدّى.
+  const kindRow = get<any>(`SELECT a.kind AS kind FROM assessments a JOIN assessment_versions v ON v.assessment_id = a.id WHERE v.id = ?`, attempt.version_id);
+  const timed = (kindRow?.kind ?? "homework") === "exam";
+  const deadline = timed && settings.time_limit_min ? new Date(attempt.started_at).getTime() + settings.time_limit_min * 60000 : null;
   // التأخير إما وقت الحل خلص، أو آخر موعد للتقييم عدّى.
   const pastClose = whenPassed(settings.closes_at);
   const late = (deadline !== null && Date.now() > deadline) || pastClose;
