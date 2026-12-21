@@ -80,7 +80,7 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
           <h3 className="row gap-8" style={{ alignItems: "center" }}><Plus size={16} color="var(--accent)" />كورس جديد</h3>
         </div>
         <div className="card-body">
-          <form action={createCourseAction} noValidate>
+          <form action={createCourseAction} noValidate className="newcourse-form">
             <section className="form-section">
               <h2 className="form-section-title">البيانات الأساسية</h2>
               <label className={`field${sp.field === "title" ? " field-invalid" : ""}`}>

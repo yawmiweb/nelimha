@@ -41,6 +41,11 @@ export default async function TeacherFinance() {
           <div className="stat-tile static"><div className="st-label">اشتراكاتك وباقاتك</div><div className="st-val"><Price cents={f.expenses} /></div></div>
           <div className="stat-tile static"><div className="st-label">الصافي</div><div className="st-val"><Price cents={f.net} /></div></div>
         </div>
+        {f.net < 0 ? (
+          <div className="alert alert-warn" style={{ marginTop: 10 }}>
+            الصافي بالسالب لأن اشتراكاتك وباقاتك أكبر من صافي مبيعاتك بعد العمولة. الفرق مستحق عليك للمنصة، وبيتخصم من أول تحويل مستحقات.
+          </div>
+        ) : null}
         <div className="stack gap-4" style={{ marginTop: 8 }}>
           <p className="xs muted" style={{ margin: 0 }}>
             الصافي = إيراد المبيعات − عمولة المنصة − اشتراكاتك وباقاتك.

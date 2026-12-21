@@ -106,11 +106,11 @@ export default async function TeacherPlansPage({ searchParams }: { searchParams:
               <p className="planx-desc">{DESC[p.id] ?? ""}</p>
               <div className="planx-cta">
                 {isFree ? (
-                  <div className="planx-default">الخطة الافتراضية لكل حساب جديد</div>
+                  <div className="planx-default is-note">الخطة الافتراضية لكل حساب جديد</div>
                 ) : isCurrent ? (
-                  <div className="planx-default">خطتك الحالية</div>
+                  <div className="planx-default is-note is-now">خطتك الحالية</div>
                 ) : openRequest ? (
-                  <div className="planx-default is-wait">عندك طلب مفتوح للإدارة</div>
+                  <div className="planx-default is-note is-wait">عندك طلب مفتوح للإدارة</div>
                 ) : (
                   <form action={requestPlanAction}>
                     <input type="hidden" name="planId" value={p.id} />

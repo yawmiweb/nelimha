@@ -83,10 +83,11 @@ export default async function TeacherWallet() {
                 <col style={{ width: 110 }} />
                 <col />
                 <col style={{ width: 130 }} />
-                <col style={{ width: 160 }} />
+                <col style={{ width: 175 }} />
+                <col style={{ width: 140 }} />
               </colgroup>
               <thead>
-                <tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الحالة</th></tr>
+                <tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الحالة</th><th>إجراء</th></tr>
               </thead>
               <tbody>
                 {moves.map((m) => {
@@ -105,6 +106,7 @@ export default async function TeacherWallet() {
                         </td>
                         <td className="strong nowrap"><Price cents={Number(m.row.amount_cents)} /></td>
                         <td className="small muted">{status}</td>
+                        <td />
                       </tr>
                     );
                   }
@@ -119,10 +121,9 @@ export default async function TeacherWallet() {
                         </span>
                       </td>
                       <td className="strong nowrap"><Price cents={Number(p.net_cents || p.amount_cents)} /></td>
+                      <td className="small muted">{p.confirmed_at ? "تم التأكيد" : "بانتظار التأكيد"}</td>
                       <td>
-                        {p.confirmed_at ? (
-                          <span className="small muted">أكّدت استلامه</span>
-                        ) : (
+                        {p.confirmed_at ? null : (
                           <form action={confirmPayoutAction}>
                             <input type="hidden" name="payoutId" value={p.id} />
                             <SubmitButton className="btn btn-outline btn-sm">أكّد الاستلام</SubmitButton>
@@ -139,7 +140,7 @@ export default async function TeacherWallet() {
       ) : null}
 
       {topups.length > 0 ? (
-        <SectionCard title="طلبات شحن طلابك">
+        <SectionCard title="طلبات شحن الرصيد">
           <div className="stack gap-8" style={{ padding: "0 18px 16px" }}>
             {topups.map((t: any) => (
               <div key={t.id} className="pay-row">

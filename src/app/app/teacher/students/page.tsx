@@ -101,24 +101,30 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
       />
       <div className="filter-panel">
         {myCourses.length > 1 ? (
+          <div className="fp-group">
+            <span className="fp-lbl">الكورس</span>
+            <div className="chips chips-wrap fp-row">
+              <Link href={qs({ course: "all" })} className={`chip ${courseFilter === "all" ? "active" : ""}`}>
+                كل الكورسات <span className="xs">({ar(groupedAll.length)})</span>
+              </Link>
+              {myCourses.map((c) => (
+                <Link key={c.id} href={qs({ course: c.id })} className={`chip ${courseFilter === c.id ? "active" : ""}`}>
+                  {c.title} <span className="xs">({ar(rows.filter((r) => r.course_id === c.id).length)})</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        ) : null}
+        <div className="fp-group">
+          <span className="fp-lbl">الطالب</span>
           <div className="chips chips-wrap fp-row">
-          <Link href={qs({ course: "all" })} className={`chip ${courseFilter === "all" ? "active" : ""}`}>
-            كل الكورسات <span className="xs">({ar(groupedAll.length)})</span>
-          </Link>
-          {myCourses.map((c) => (
-            <Link key={c.id} href={qs({ course: c.id })} className={`chip ${courseFilter === c.id ? "active" : ""}`}>
-              {c.title} <span className="xs">({ar(rows.filter((r) => r.course_id === c.id).length)})</span>
-            </Link>
-          ))}
+            {SEGS.map((s) => (
+              <Link key={s.key} href={qs({ seg: s.key })} className={`chip ${seg === s.key ? "active" : ""}`}>
+                {s.label} <span className="xs">({ar(counts[s.key] ?? 0)})</span>
+              </Link>
+            ))}
+          </div>
         </div>
-      ) : null}
-      <div className="chips chips-wrap fp-row">
-        {SEGS.map((s) => (
-          <Link key={s.key} href={qs({ seg: s.key })} className={`chip ${seg === s.key ? "active" : ""}`}>
-            {s.label} <span className="xs">({ar(counts[s.key] ?? 0)})</span>
-          </Link>
-        ))}
-      </div>
       </div>
       {filtered.length === 0 ? (
         <div className="card"><Empty title="لا طلاب في هذا الفلتر" hint="جرّب فلتر تاني أو استنى أول اشتراك مؤكد." icon={<Users size={20} />} /></div>
