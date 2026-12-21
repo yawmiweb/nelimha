@@ -80,7 +80,11 @@ export default async function StudentNodePage({ params, searchParams }: {
           <p className="watch-sub">
             {KIND_LABEL[node.kind] ?? "عنصر"}
             {trail.length ? ` · ${trail[trail.length - 1].title}` : ""}
-            {node.original_name ? ` · ${node.original_name}` : ""}
+            {(() => {
+              // اسم الملف الأصلي بيتعرض من غير امتداده، ولو هو نفسه عنوان الدرس مش بيتكرر.
+              const raw = String(node.original_name ?? "").replace(/\.[a-z0-9]{1,5}$/i, "").trim();
+              return raw && raw !== String(node.title ?? "").trim() ? ` · ${raw}` : "";
+            })()}
           </p>
         </div>
         <div className="watch-head-actions">
