@@ -4735,3 +4735,16 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
 /* v72 — الخانة سطر واحد: العنوان والقيمة جوه نفس الخانة، فمستحيل حد يقرا قيمة خانة على إنها بتاعة اللي جنبها */
 .fact { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .fact dt { margin-bottom: 0; }
+
+/* ===== v73 — فلاتر الكتالوج: كل مجموعة بعنوانها، والسعر سويتش لوحده ===== */
+.d-filters { display: grid; gap: 12px; margin: 16px 0 18px; }
+.d-fgroup { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 10px; }
+.d-flabel { font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: .2px; }
+.d-fgroup .d-chips { margin: 0; }
+.d-fnote { font-size: 12.5px; color: var(--muted); }
+.d-switch { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card); font-size: .82rem; font-weight: 800; color: var(--ink-2); text-decoration: none; }
+.d-switch:hover { border-color: var(--primary); color: var(--primary); }
+.d-switch.is-on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.d-switch-dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; opacity: .35; }
+.d-switch.is-on .d-switch-dot { opacity: 1; background: #fff; }
+@media (max-width: 640px) { .d-fgroup { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
