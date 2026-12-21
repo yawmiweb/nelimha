@@ -181,7 +181,7 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
                         {a.max_score ? `${ar(Number(a.score ?? 0))} / ${ar(Number(a.max_score))}` : "غير محدد"}
                         <span className="xs muted"> (<Pct value={a.max_score ? (Number(a.score) * 100) / Number(a.max_score) : 0} />)</span>
                       </td>
-                      <td className="xs muted">{a.submitted_at ? fmtDateTime(a.submitted_at) : "غير محدد"}{a.is_late ? (a.late_reason === "network" ? " · متأخر — النت قطع" : " · متأخر") : ""}</td>
+                      <td className="xs muted">{a.submitted_at ? fmtDateTime(a.submitted_at) : "غير محدد"}{a.is_late ? (a.late_reason === "network" ? " · متأخر · النت اتقطع (حسب الجهاز)" : " · متأخر") : ""}</td>
                     </tr>
                   ))}
                 </tbody>

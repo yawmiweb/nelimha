@@ -55,7 +55,7 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
               {pendingManual > 0 ? <span className="row gap-6"><Clock size={15} /> {ar(pendingManual)} بانتظار تصحيح المدرس</span> : null}
             </>
           ) : null}
-          {attempt.is_late ? <span className="badge badge-warn">{attempt.late_reason === "network" ? "تسليم متأخر — النت قطع" : "تسليم متأخر"}</span> : null}
+          {attempt.is_late ? <span className="badge badge-warn">{attempt.late_reason === "network" ? "تسليم متأخر · النت اتقطع (حسب الجهاز)" : "تسليم متأخر"}</span> : null}
         </div>
       </div>
 
