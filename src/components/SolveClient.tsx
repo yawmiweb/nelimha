@@ -1,11 +1,12 @@
 "use client";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Stem } from "@/components/Stem";
 import { createPortal } from "react-dom";
 import { keyAr } from "@/lib/format";
 import { Pct } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { Check, ChevronLeft, ChevronRight, Maximize2, Minus, Plus, Timer, X } from "@/components/icons";
-import { countN, ar, tidyAr } from "@/lib/format";
+import { countN, ar } from "@/lib/format";
 
 export interface SolveQuestion {
   id: string; position: number; type: string; options: string[];
@@ -18,25 +19,6 @@ export interface SolveProps {
 }
 
 const LETTERS = ["a", "b", "c", "d", "e", "f"];
-
-/** المعادلات والأرقام اللاتينية بتتعزل عن العربي عشان تاخد مكانها الطبيعي في السطر. */
-const LTR_RUN = /([A-Za-z0-9\u00B2\u00B3\u00B9\u207B\u2212\u2192\u2190\u00D7\u00F7\u2264\u2265\u2260\u221A\u03C0\u221E+\-*/=<>^()[\]{},.%\s]+)/g;
-function renderStem(text: string) {
-  return tidyAr(text).split(LTR_RUN).map((part, i) => {
-    if (!(/[A-Za-z0-9]/.test(part) && part.trim())) return <span key={i}>{part}</span>;
-    // المسافات اللي حوالين المعادلة بتفضل برّه العزل، عشان متزوّقش الفاصلة بعيد عن الكلمة.
-    const lead = part.match(/^\s*/)?.[0] ?? "";
-    const trail = part.match(/\s*$/)?.[0] ?? "";
-    return (
-      <Fragment key={i}>
-        {lead}
-        <bdi dir="ltr">{part.trim()}</bdi>
-        {trail}
-      </Fragment>
-    );
-  });
-}
-
 
 export function SolveClient({ attemptId, title, template, kind, questions, startedAt, timeLimitMin }: SolveProps) {
   // اللصق مقفول في الامتحانات بس. الواجب عادي، الطالب يلصق أو يرفع صور.
@@ -215,7 +197,7 @@ export function SolveClient({ attemptId, title, template, kind, questions, start
       {q?.pages?.length ? q.pages.map((p, i) => (
         <img key={i} src={`/api/files/${p.assetId}`} alt={`صفحة السؤال ${q.position}`} className="q-image" style={{ transform: `scale(${zoom})` }} />
       )) : (
-        <div className="stem-text">{renderStem(q?.stem ?? "")}</div>
+        <div className="stem-text"><Stem text={q?.stem} /></div>
       )}
     </div>
   );

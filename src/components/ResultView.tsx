@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { resultVisibility } from "@/lib/result-visibility";
 import { whenDeadline, whenLabel } from "@/lib/when";
-import { CheckCircle2, XCircle, MinusCircle } from "@/components/icons";
+import { CheckCircle2, XCircle, MinusCircle, Clock } from "@/components/icons";
 import { fmtDateTime, ar, pct, keyAr, degreeText } from "@/lib/format";
 import { StatusBadge } from "./ui";
+import { Stem } from "./Stem";
 
 
 export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer: "student" | "parent"; appealForm?: (qid: string) => React.ReactNode }) {
@@ -11,6 +12,7 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
   const percent = attempt.max_score ? Math.round((attempt.score / attempt.max_score) * 100) : 0;
   const passed = percent >= settings.pass_percent;
   const { showScore, showAnalysis, hint } = resultVisibility(settings, attempt.status);
+  const pendingManual = (questions as any[]).filter((q) => q.requires_manual && q.awarded_points == null).length;
   const scoreHint = showScore ? `${pct(percent)} · ${passed ? "ناجح" : "يحتاج مراجعة"}` : (hint ?? "النتيجة قيد التصحيح");
 
   return (
@@ -39,6 +41,7 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
               <span className="row gap-6"><CheckCircle2 size={15} /> {ar(attempt.correct_count)} صحيحة</span>
               <span className="row gap-6"><XCircle size={15} /> {ar(attempt.wrong_count)} خطأ</span>
               <span className="row gap-6"><MinusCircle size={15} /> {ar(attempt.unanswered_count)} لم تجب</span>
+              {pendingManual > 0 ? <span className="row gap-6"><Clock size={15} /> {ar(pendingManual)} بانتظار تصحيح المدرس</span> : null}
             </>
           ) : null}
           {attempt.is_late ? <span className="badge badge-warn">تسليم متأخر</span> : null}
@@ -61,6 +64,8 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
       ) : null}
 
       {showAnalysis ? questions.map((q: any, i: number) => {
+        // السؤال المقالي بيتصحح بإيد المدرس، فمينفعش يتحسب صح ولا خطأ ولا يتعرض مفتاح إجابة.
+        const manual = !!q.requires_manual;
         const correct = q.is_correct === 1;
         const unanswered = q.selected.length === 0;
         return (
@@ -68,28 +73,48 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
             <div className="card-head">
               <span className="row gap-8">
                 <span className="badge">سؤال {q.shown_no ?? q.position}</span>
-                {unanswered ? <span className="badge badge-warn">لم تجب</span> : correct ? <span className="badge badge-success">صحيحة</span> : <span className="badge badge-danger">خطأ</span>}
+                {manual
+                  ? <span className={`badge ${q.awarded_points == null ? "badge-warn" : "badge-success"}`}>{q.awarded_points == null ? "بانتظار تصحيح المدرس" : "مصححة"}</span>
+                  : unanswered ? <span className="badge badge-warn">لم تجب</span> : correct ? <span className="badge badge-success">صحيحة</span> : <span className="badge badge-danger">خطأ</span>}
               </span>
-              <span className="xs muted">{degreeText(q.awarded_points, q.points)}</span>
+              <span className="xs muted">{q.requires_manual && q.awarded_points == null ? `${ar(q.points)} درجة بانتظار التصحيح` : degreeText(q.awarded_points, q.points)}</span>
             </div>
             <div className="card-body stack gap-12">
               {q.pages?.length ? (
                 <div style={{ maxWidth: 520, border: "1px solid var(--line)", borderRadius: 12, overflow: "hidden" }}>
                   <img src={`/api/files/${q.pages[0].asset_id}`} alt={`سؤال ${ar(q.shown_no ?? q.position)}`} style={{ width: "100%", display: "block" }} />
                 </div>
-              ) : <p className="strong">{q.stem_text}</p>}
-              <div className="row gap-8 wrap">
-                <span className="small muted">إجابتك:</span>
-                {q.selected.length ? q.selected.map((s: string) => (
-                  <span key={s} className={`badge ${correct ? "badge-success" : "badge-danger"}`}>{keyAr(s)}</span>
-                )) : <span className="badge">لم تجب</span>}
-                {true ? (
-                  <>
-                    <span className="small muted" style={{ marginInlineStart: 12 }}>الصحيحة:</span>
-                    <span className="badge badge-success">{q.correct_key ? keyAr(String(q.correct_key)) : "غير محدد"}</span>
-                  </>
-                ) : <span className="xs muted">(الإجابة الصحيحة مخفية حسب إعداد المدرس)</span>}
-              </div>
+              ) : <p className="strong"><Stem text={q.stem_text} /></p>}
+              {manual ? (
+                <div className="stack gap-6">
+                  <span className="small muted">إجابتك المكتوبة:</span>
+                  {q.selected.length
+                    ? <p className="small" style={{ whiteSpace: "pre-wrap", margin: 0 }}>{String(q.selected[0])}</p>
+                    : <span className="badge">لم تكتب إجابة</span>}
+                  {q.answer_images?.length ? (
+                    <div className="answer-thumbs">
+                      {(q.answer_images as string[]).map((assetId, k) => (
+                        <a key={assetId} className="answer-thumb" href={`/api/files/${assetId}`} target="_blank" rel="noopener">
+                          <img src={`/api/files/${assetId}`} alt={`صورة ${ar(k + 1)} من الإجابة`} />
+                        </a>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <div className="row gap-8 wrap">
+                  <span className="small muted">إجابتك:</span>
+                  {q.selected.length ? q.selected.map((s: string) => (
+                    <span key={s} className={`badge ${correct ? "badge-success" : "badge-danger"}`}>{keyAr(s)}</span>
+                  )) : <span className="badge">لم تجب</span>}
+                  {q.correct_key ? (
+                    <>
+                      <span className="small muted" style={{ marginInlineStart: 12 }}>الصحيحة:</span>
+                      <span className="badge badge-success">{keyAr(String(q.correct_key))}</span>
+                    </>
+                  ) : <span className="xs muted">(الإجابة الصحيحة مخفية حسب إعداد المدرس)</span>}
+                </div>
+              )}
               {q.explanation ? <p className="small muted">شرح المدرس: {q.explanation}</p> : null}
               {viewer === "student" && appealForm ? <div>{appealForm(q.id)}</div> : null}
             </div>
