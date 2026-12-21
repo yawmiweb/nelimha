@@ -260,6 +260,16 @@ export function storagePercent(quota: number, used: number): number {
   return Math.min(100, Math.round((used / quota) * 100));
 }
 
+/** النسبة الفاضلة بتتقرب لتحت، ولو أقل من 1% بترجع null عشان تتعرض «أقل من 1%». */
+export function remainingPercent(quota: number, used: number): number | null {
+  if (used <= 0) return 100;
+  if (!quota) return 0;
+  const raw = 100 - (used / quota) * 100;
+  if (raw <= 0) return 0;
+  const floored = Math.floor(raw);
+  return floored < 1 ? null : floored;
+}
+
 export function gbText(bytes: number): string {
   const gb = bytes / (1024 * 1024 * 1024);
   if (gb >= 1) return `${gb.toFixed(gb >= 10 ? 0 : 1)} جيجا`;

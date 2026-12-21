@@ -5,7 +5,7 @@ import { all } from "@/lib/db";
 import { ar, countN, fmtDate } from "@/lib/format";
 import { requestServiceAction, requestStorageAction } from "./actions";
 import { levelsForSale, teacherService } from "@/lib/wa-service";
-import { currentStorage, freeAllowance, gbText, payDetails, storagePercent, usedBytes } from "@/lib/storage";
+import { currentStorage, freeAllowance, gbText, payDetails, remainingPercent, storagePercent, usedBytes } from "@/lib/storage";
 
 type Pkg = {
   id: string; name_ar: string; price_cents: number; storage_gb: number; months: number;
@@ -61,6 +61,7 @@ export default async function TeacherStoragePage({ searchParams }: { searchParam
   const quota = Number(storageNow?.quota_bytes ?? 0) || freeBytes;
   const leftBytes = Math.max(0, quota - used);
   const pct = storagePercent(quota, used);
+  const left = remainingPercent(quota, used);
   const daysLeft = storageNow?.ends_at ? Math.ceil((new Date(storageNow.ends_at).getTime() - Date.now()) / 864e5) : null;
   const pay = payDetails();
   const myActive = mine && mine.status === "active" ? mine : null;
@@ -89,7 +90,7 @@ export default async function TeacherStoragePage({ searchParams }: { searchParam
         <div className="stor-meter" aria-hidden="true"><span style={{ width: `${used > 0 ? Math.max(pct, 2) : 0}%` }} /></div>
         <div className="row between wrap gap-8" style={{ marginTop: 8 }}>
           <span className="small">مستخدم <strong>{gbText(used)}</strong> من <strong>{gbText(quota)}</strong></span>
-          <span className="xs muted">فاضل {ar(Math.max(0, 100 - pct))}%</span>
+          <span className="xs muted">{left === null ? "فاضل أقل من 1%" : `فاضل ${ar(left)}%`}</span>
         </div>
         <p className="xs muted" style={{ marginTop: 6, marginBottom: 0 }}>
           {storageNow
