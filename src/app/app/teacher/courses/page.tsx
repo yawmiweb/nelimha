@@ -45,22 +45,33 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
         <div className="card-body">
           {courses.length === 0 ? (
             <Empty title="لا كورسات بعد" hint="أنشئ أول كورس من النموذج تحت." icon={<BookOpen size={20} />} />
-          ) : courses.map((c) => (
-            <Link key={c.id} href={`/app/teacher/courses/${c.id}`} className="course-row">
-              <span className="course-thumb" aria-hidden><CourseCoverBox course={c} className="course-thumb-inner" /></span>
-              <span className="course-main">
-                <span className="course-title">{c.title}</span>
-                <span className="course-meta">
-                  {[gradeBadge(c.grade_name) || c.subject_name, money(c.price_cents), countN(c.students, "student")].filter(Boolean).join(" · ")}
-                </span>
-              </span>
-              <span className="course-side">
-                {readOnly.has(c.id) ? <span className="badge">للقراءة بس</span> : null}
-                <StatusBadge value={c.status} />
-                <ChevronLeft size={16} className="seg-go" />
-              </span>
-            </Link>
-          ))}
+          ) : (
+            <div className="course-table">
+              <div className="course-head">
+                <span>الكورس</span>
+                <span className="course-cells"><span>الحالة</span><span>الطلاب</span><span>السعر</span></span>
+                <span />
+              </div>
+              {courses.map((c) => (
+                <Link key={c.id} href={`/app/teacher/courses/${c.id}`} className="course-row">
+                  <span className="course-thumb" aria-hidden><CourseCoverBox course={c} className="course-thumb-inner" /></span>
+                  <span className="course-main">
+                    <span className="course-title">{c.title}</span>
+                    <span className="course-meta">{[gradeBadge(c.grade_name) || c.subject_name].filter(Boolean).join(" · ")}</span>
+                  </span>
+                  <span className="course-cells">
+                    <span className="course-cell">
+                      <StatusBadge value={c.status} />
+                      {readOnly.has(c.id) ? <span className="badge">للقراءة بس</span> : null}
+                    </span>
+                    <span className="course-cell">{countN(c.students, "student")}</span>
+                    <span className="course-cell">{money(c.price_cents)}</span>
+                  </span>
+                  <ChevronLeft size={16} className="seg-go" />
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

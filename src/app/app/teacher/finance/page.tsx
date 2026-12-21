@@ -35,11 +35,11 @@ export default async function TeacherFinance() {
       <>
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
-        <div className="form-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))" }}>
-          <div className="soft-panel"><div className="xs muted">إيراد المبيعات</div><div className="strong"><Price cents={f.revenue} /></div></div>
-          <div className="soft-panel"><div className="xs muted">عمولة المنصة</div><div className="strong"><Price cents={f.commission} /></div></div>
-          <div className="soft-panel"><div className="xs muted">اشتراكاتك وباقاتك</div><div className="strong"><Price cents={f.expenses} /></div></div>
-          <div className="soft-panel"><div className="xs muted">الصافي</div><div className="strong"><Price cents={f.net} /></div></div>
+        <div className="money-tiles is-four">
+          <div className="stat-tile static"><div className="st-label">إيراد المبيعات</div><div className="st-val"><Price cents={f.revenue} /></div></div>
+          <div className="stat-tile static"><div className="st-label">عمولة المنصة</div><div className="st-val"><Price cents={f.commission} /></div></div>
+          <div className="stat-tile static"><div className="st-label">اشتراكاتك وباقاتك</div><div className="st-val"><Price cents={f.expenses} /></div></div>
+          <div className="stat-tile static"><div className="st-label">الصافي</div><div className="st-val"><Price cents={f.net} /></div></div>
         </div>
         <div className="stack gap-4" style={{ marginTop: 8 }}>
           <p className="xs muted" style={{ margin: 0 }}>
@@ -56,30 +56,42 @@ export default async function TeacherFinance() {
         </div>
       </div>
 
-      <div className="card card-pad" style={{ marginBottom: 14 }}>
-        <span className="strong">من إيه وفين</span>
-        <div className="stack gap-6" style={{ marginTop: 10 }}>
-          {f.lines.map((l) => (
-            <div key={l.label} className="row between wrap gap-8 soft-panel" style={{ padding: "8px 12px" }}>
-              <span className="small strong">{l.label}</span>
-              <span className="small nowrap"><Price cents={l.amount} /></span>
-              <span className="xs muted">{l.why}</span>
-            </div>
-          ))}
+      <div className="card" style={{ marginBottom: 14 }}>
+        <div className="card-head"><h3>من إيه وفين</h3></div>
+        <div className="table-wrap">
+          <table className="table fin-table">
+            <colgroup><col /><col style={{ width: 150 }} /><col style={{ width: 320 }} /></colgroup>
+            <thead><tr><th>البند</th><th>المبلغ</th><th>المصدر</th></tr></thead>
+            <tbody>
+              {f.lines.map((l) => (
+                <tr key={l.label}>
+                  <td className="strong">{l.label}</td>
+                  <td className="strong nowrap"><Price cents={l.amount} /></td>
+                  <td className="small muted">{l.why}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
 
-      <div className="card card-pad">
-        <span className="strong">مبيعاتك</span>
-        {f.orders.length === 0 ? <p className="small muted" style={{ marginTop: 8 }}>مفيش طلبات لسه.</p> : (
-          <div className="stack gap-6" style={{ marginTop: 10 }}>
-            {f.orders.map((o: any) => (
-              <div key={o.id} className="row between wrap gap-8 soft-panel" style={{ padding: "8px 12px" }}>
-                <span className="small strong">{o.course_title}</span>
-                <span className="small nowrap"><Price cents={Number(o.amount_cents ?? 0)} /></span>
-                <span className="xs muted">{o.status === "confirmed" ? "متأكد" : o.status === "proof_uploaded" ? "إثبات مرفوع" : o.status === "under_review" ? "قيد المراجعة" : "مستني دفع"} · {fmtDate(o.created_at)}</span>
-              </div>
-            ))}
+      <div className="card">
+        <div className="card-head"><h3>مبيعاتك</h3></div>
+        {f.orders.length === 0 ? <p className="small muted" style={{ padding: "0 18px 16px", margin: 0 }}>مفيش طلبات لسه.</p> : (
+          <div className="table-wrap">
+            <table className="table fin-table">
+              <colgroup><col /><col style={{ width: 150 }} /><col style={{ width: 220 }} /></colgroup>
+              <thead><tr><th>الكورس</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+              <tbody>
+                {f.orders.map((o: any) => (
+                  <tr key={o.id}>
+                    <td className="strong">{o.course_title}</td>
+                    <td className="strong nowrap"><Price cents={Number(o.amount_cents ?? 0)} /></td>
+                    <td className="small muted">{o.status === "confirmed" ? "متأكد" : o.status === "proof_uploaded" ? "إثبات مرفوع" : o.status === "under_review" ? "قيد المراجعة" : "مستني دفع"} · {fmtDate(o.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
         {f.pendingCount > 0 ? <p className="xs muted" style={{ marginTop: 8 }}>{ar(f.pendingCount)} طلب لسه مش متأكد بمبلغ <Price cents={f.pendingAmount} />، مش داخل في الأرباح.</p> : null}

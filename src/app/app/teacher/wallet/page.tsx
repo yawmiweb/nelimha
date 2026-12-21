@@ -1,11 +1,12 @@
-import { Empty, Money, PageHead, Price, SectionCard, Alert } from "@/components/ui";
+import { PageHead, Price, SectionCard, Alert } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireTeacherArea } from "@/lib/access";
 import { all } from "@/lib/db";
-import { pendingTopups, METHOD_KINDS, ownerStatement, teacherMoneySettings } from "@/lib/wallet";
+import { pendingTopups, METHOD_KINDS, ownerStatement } from "@/lib/wallet";
 import { saveTeacherMethodAction, deleteTeacherMethodAction, teacherApproveTopupAction, teacherRejectTopupAction, confirmPayoutAction } from "./actions";
 import { StyledSelect } from "@/components/StyledSelect";
 import { Copyable } from "@/components/Copyable";
+import { fmtDate } from "@/lib/format";
 
 export const metadata = { title: "فلوسي | نِلِمّها" };
 
@@ -14,29 +15,36 @@ export default async function TeacherWallet() {
   const methods = all<any>(`SELECT * FROM wallet_methods WHERE owner_user_id = ? ORDER BY created_at`, user.id);
   const topups = pendingTopups({ kind: "teacher", ownerId: user.id });
   const led = ownerStatement(user.id);
-  const s = teacherMoneySettings(user.id);
-  // صفحة فاضية = كارت واحد مفهوم، مش أربع كروت فاضية ورا بعض
+  // صفحة فاضية = كارت واحد مفهوم، مش كروت فاضية ورا بعض
   const hasMoney = led.credit !== 0 || led.owedToPlatform !== 0;
   const hasAny = hasMoney || topups.length > 0 || led.payouts.length > 0 || led.rows.length > 0;
+  const netNow = led.owedToTeacher - led.owedToPlatform;
+
+  // أسماء الطلاب والكورسات لصفوف المبيعات: استعلام واحد بالمعرّفات اللي في الكشف.
+  const saleIds = led.rows.map((r: any) => String(r.id));
+  const saleInfo = saleIds.length
+    ? all<any>(
+      `SELECT s.id, u.full_name AS student_name, c.title AS course_title
+         FROM sales s LEFT JOIN users u ON u.id = s.student_user_id LEFT JOIN courses c ON c.id = s.course_id
+        WHERE s.id IN (${saleIds.map(() => "?").join(",")})`, ...saleIds)
+    : [];
+  const infoById = new Map(saleInfo.map((r: any) => [String(r.id), r]));
+
+  // حركات واحدة: مبيعات + تحويلات من المنصة، الأحدث الأول.
+  const moves = [
+    ...led.rows.map((r: any) => ({ kind: "sale" as const, at: String(r.created_at), row: r })),
+    ...led.payouts.map((p: any) => ({ kind: "payout" as const, at: String(p.created_at), row: p })),
+  ].sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, 12);
 
   return (
     <div className="page">
-      <PageHead title="فلوسي" sub="حركة محفظتك: مبيعات، تحويلات، والمستحق." />
-
-      {hasMoney ? <div className="card card-pad" style={{ marginBottom: 14 }}>
-        <div className="row between wrap gap-8">
-          <span className="small muted">
-            «مستحق للمنصة» = العمولة والاشتراكات اللي عليك. «الصافي المستحق ليك» = اللي بيفضل بعدها. الحساب الكامل في صفحة «أرباحي».
-          </span>
-          <a className="btn btn-outline btn-sm" href="/app/teacher/finance">افتح أرباحي</a>
-        </div>
-      </div> : null}
+      <PageHead title="فلوسي" sub="اللي اتحصّل لك، اللي اتحوّل، والمستحق عليك، وكل حركة بتاريخها." />
 
       {!hasAny ? (
-        <div className="card card-pad" style={{ marginBottom: 14 }}>
+        <div className="card card-pad">
           <span className="strong">لسه مفيش حركة على محفظتك</span>
           <p className="small muted" style={{ marginTop: 6 }}>
-            أول ما طالب يشحن محفظته عندك أو تشتري كورس من خلال المحفظة، هتلاقي هنا مبيعات المحفظة والمستحق للمنصة وصافي اللي بتستلمه.
+            أول ما طالب يشحن محفظته عندك أو يشتري كورس من المحفظة، هتلاقي هنا المبيعات والمستحق للمنصة وصافي اللي بتستلمه.
           </p>
           <div className="row gap-8 wrap act-stack" style={{ marginTop: 10 }}>
             <a className="btn btn-primary" href="/app/teacher/finance">افتح أرباحي</a>
@@ -44,22 +52,109 @@ export default async function TeacherWallet() {
           </div>
         </div>
       ) : (
-        <div className="grid-kpi" style={{ marginBottom: 14 }}>
-          <div className="stat-tile"><div className="st-label">مبيعات المحفظة</div><div className="st-value"><Price cents={led.credit} /></div></div>
-          <div className="stat-tile"><div className="st-label">مستحق للمنصة</div><div className="st-value"><Price cents={led.owedToPlatform} /></div></div>
-          <div className="stat-tile"><div className="st-label">الصافي المستحق ليك</div><div className="st-value"><Price cents={Math.max(0, led.net)} /></div></div>
-        </div>
+        <>
+          <div className="money-card">
+            <div className="money-hero">
+              <div className="mh-main">
+                <div className="mh-label">الصافي المستحق ليك</div>
+                <div className="mh-value"><Price cents={Math.max(0, netNow)} /></div>
+                <p className="mh-note">
+                  {netNow >= 0
+                    ? "مبيعاتك بعد عمولة المنصة، ناقص اللي اتحوّل لك."
+                    : "المستحق للمنصة أكتر من مبيعاتك، الفرق في سطر «مستحق للمنصة» تحت."}
+                </p>
+              </div>
+              <a className="btn btn-outline btn-sm" href="/app/teacher/finance">تفاصيل الأرباح</a>
+            </div>
+            <div className="money-lines">
+              <div className="ml-row"><span className="ml-l">مبيعاتك بعد العمولة</span><span className="ml-dots" /><span className="ml-v"><Price cents={led.credit} /></span></div>
+              <div className="ml-row"><span className="ml-l">اتحوّل لك</span><span className="ml-dots" /><span className="ml-v"><Price cents={led.paidNet} /></span></div>
+              <div className="ml-row"><span className="ml-l">مستحق للمنصة</span><span className="ml-dots" /><span className="ml-v"><Price cents={led.owedToPlatform} /></span></div>
+            </div>
+          </div>
+        </>
       )}
 
-      {topups.length > 0 ? <SectionCard title="طلبات شحن طلابك">
-        {topups.length === 0 ? <Empty title="مفيش طلبات مستنية" hint="لما طالب يشحن محفظته هتلاقي الطلب هنا." /> : (
-          <div className="stack gap-8">
-            {topups.map((t) => (
-              <div key={t.id} className="soft-panel" style={{ padding: 12, display: "grid", gap: 8 }}>
-                <div className="row between"><span className="small strong">{t.student_name}</span><Money cents={Number(t.amount_cents)} /></div>
-                <div className="xs muted">{t.method_label} · {t.reference || "بدون مرجع"}</div>
-                <div className="row gap-8" style={{ flexWrap: "wrap" }}>
-                  <form action={teacherApproveTopupAction}><input type="hidden" name="topupId" value={t.id} /><SubmitButton className="btn btn-primary btn-sm">أكّد التحويل</SubmitButton></form>
+      {moves.length > 0 ? (
+        <SectionCard title="آخر الحركات">
+          <div className="table-wrap">
+            <table className="table mov-table">
+              <colgroup>
+                <col style={{ width: 110 }} />
+                <col />
+                <col style={{ width: 130 }} />
+                <col style={{ width: 160 }} />
+              </colgroup>
+              <thead>
+                <tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الحالة</th></tr>
+              </thead>
+              <tbody>
+                {moves.map((m) => {
+                  if (m.kind === "sale") {
+                    const info: any = infoById.get(String(m.row.id)) ?? {};
+                    const isWallet = m.row.source === "wallet";
+                    const status = isWallet
+                      ? "مدفوع من المحفظة"
+                      : m.row.commission_status === "settled" ? "العمولة اتخصمت" : "العمولة مستحقة";
+                    return (
+                      <tr key={`s-${m.row.id}`}>
+                        <td className="small muted nowrap">{fmtDate(m.row.created_at)}</td>
+                        <td>
+                          <span className="small strong">{info.student_name ?? "طالب"}</span>
+                          <span className="xs muted" style={{ display: "block" }}>{info.course_title ?? "كورس"}</span>
+                        </td>
+                        <td className="strong nowrap"><Price cents={Number(m.row.amount_cents)} /></td>
+                        <td className="small muted">{status}</td>
+                      </tr>
+                    );
+                  }
+                  const p = m.row;
+                  return (
+                    <tr key={`p-${p.id}`}>
+                      <td className="small muted nowrap">{fmtDate(p.created_at)}</td>
+                      <td>
+                        <span className="small strong">تحويل من المنصة</span>
+                        <span className="xs muted" style={{ display: "block" }}>
+                          {[p.method_label, p.reference].filter(Boolean).join(" · ") || "بدون تفاصيل"}
+                        </span>
+                      </td>
+                      <td className="strong nowrap"><Price cents={Number(p.net_cents || p.amount_cents)} /></td>
+                      <td>
+                        {p.confirmed_at ? (
+                          <span className="small muted">أكّدت استلامه</span>
+                        ) : (
+                          <form action={confirmPayoutAction}>
+                            <input type="hidden" name="payoutId" value={p.id} />
+                            <SubmitButton className="btn btn-outline btn-sm">أكّد الاستلام</SubmitButton>
+                          </form>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </SectionCard>
+      ) : null}
+
+      {topups.length > 0 ? (
+        <SectionCard title="طلبات شحن طلابك">
+          <div className="stack gap-8" style={{ padding: "0 18px 16px" }}>
+            {topups.map((t: any) => (
+              <div key={t.id} className="pay-row">
+                <div className="pay-main">
+                  <span className="pay-top">
+                    <span className="small strong">{t.student_name}</span>
+                    <span className="pay-amount"><Price cents={Number(t.amount_cents)} /></span>
+                  </span>
+                  <span className="xs muted">{t.method_label} · {t.reference || "بدون مرجع"}</span>
+                </div>
+                <div className="pay-actions">
+                  <form action={teacherApproveTopupAction}>
+                    <input type="hidden" name="topupId" value={t.id} />
+                    <SubmitButton className="btn btn-primary btn-sm">أكّد التحويل</SubmitButton>
+                  </form>
                   <form action={teacherRejectTopupAction} className="row gap-8">
                     <input type="hidden" name="topupId" value={t.id} />
                     <input className="input input-sm" name="reason" placeholder="سبب الرفض" />
@@ -69,21 +164,31 @@ export default async function TeacherWallet() {
               </div>
             ))}
           </div>
-        )}
-      </SectionCard> : null}
+        </SectionCard>
+      ) : null}
 
       <SectionCard title="طرق استلامي">
         {methods.length === 0 ? <Alert tone="warn">أضف رقم فودافون كاش أو حساب إنستاباي، واللي تضيفه بس هو اللي بيظهر للطلاب.</Alert> : (
-          <div className="stack gap-8" style={{ marginBottom: 12 }}>
-            {methods.map((m) => (
-              <div key={m.id} className="row between soft-panel" style={{ padding: "8px 10px" }}>
-                <span className="small"><strong>{m.label}</strong><span style={{ display: "block", marginTop: 2 }}><Copyable value={m.account_value} /></span></span>
-                <form action={deleteTeacherMethodAction}><input type="hidden" name="methodId" value={m.id} /><SubmitButton className="btn btn-outline btn-sm">حذف</SubmitButton></form>
+          <div className="stack gap-8" style={{ padding: "0 18px 16px" }}>
+            {methods.map((m: any) => (
+              <div key={m.id} className="pay-row">
+                <div className="pay-main">
+                  <span className="pay-top">
+                    <span className="small strong">{m.label}</span>
+                    <span className="xs"><Copyable value={m.account_value} /></span>
+                  </span>
+                </div>
+                <div className="pay-actions">
+                  <form action={deleteTeacherMethodAction}>
+                    <input type="hidden" name="methodId" value={m.id} />
+                    <SubmitButton className="btn btn-outline btn-sm">حذف</SubmitButton>
+                  </form>
+                </div>
               </div>
             ))}
           </div>
         )}
-        <form action={saveTeacherMethodAction} className="form-grid-2">
+        <form action={saveTeacherMethodAction} className="form-grid-2" style={{ padding: "0 18px 18px" }}>
           <label className="field"><span className="label">النوع</span>
             <StyledSelect className="input" name="kind" defaultValue="fawry">
               {METHOD_KINDS.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}
@@ -95,42 +200,6 @@ export default async function TeacherWallet() {
           <SubmitButton className="btn btn-primary">أضف طريقة</SubmitButton>
         </form>
       </SectionCard>
-
-      {led.payouts.length > 0 ? <SectionCard title="تحويلات المنصة ليك">
-        {led.payouts.length === 0 ? <Empty title="مفيش تحويلات لسه" hint="لما المنصة تحوّل مستحقاتك هتلاقيها هنا مع التفاصيل." /> : (
-          <div className="stack gap-8">
-            {led.payouts.map((p: any) => (
-              <div key={p.id} className="soft-panel" style={{ padding: 12, display: "grid", gap: 6 }}>
-                <div className="row between" style={{ flexWrap: "wrap" }}>
-                  <span className="small strong"><Price cents={Number(p.net_cents || p.amount_cents)} /></span>
-                  <span className="xs muted">{String(p.created_at).slice(0, 10)}{p.method_label ? ` · ${p.method_label}` : ""}{p.reference ? ` · ${p.reference}` : ""}</span>
-                </div>
-                {Number(p.deduction_cents || 0) > 0 ? (
-                  <div className="xs muted row gap-4" style={{ flexWrap: "wrap" }}>
-                    <span>الصافي بعد خصم</span><Price cents={Number(p.deduction_cents || 0)} /><span>مستحقة للمنصة</span>
-                  </div>
-                ) : null}
-                {p.confirmed_at
-                  ? <span className="pill ok">أكّدت الاستلام</span>
-                  : <form action={confirmPayoutAction}><input type="hidden" name="payoutId" value={p.id} /><SubmitButton className="btn btn-outline btn-sm">أكّد إنك استلمت المبلغ</SubmitButton></form>}
-              </div>
-            ))}
-          </div>
-        )}
-      </SectionCard> : null}
-
-      {led.rows.length > 0 ? <SectionCard title="سجل مبيعات المحفظة">
-        {led.rows.length === 0 ? <Empty title="مفيش مبيعات من المحفظة لسه" hint="المبيعات اللي بتتدفع من محفظة الطالب بتظهر هنا. مبيعات التحويل المباشر في صفحة «أرباحي»." /> : (
-          <div className="stack gap-6">
-            {led.rows.map((r, i) => (
-              <div key={i} className="row between" style={{ padding: "8px 2px", borderBottom: "1px solid var(--line)" }}>
-                <span className="small">{r.student_name}<span className="xs muted" style={{ display: "block" }}>{r.course_title} · {String(r.created_at).slice(0, 10)}</span></span>
-                <Money cents={Math.abs(Number(r.amount_cents))} />
-              </div>
-            ))}
-          </div>
-        )}
-      </SectionCard> : null}
     </div>
   );
 }

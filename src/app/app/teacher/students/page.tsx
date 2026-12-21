@@ -124,9 +124,13 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
         <div className="card"><Empty title="لا طلاب في هذا الفلتر" hint="جرّب فلتر تاني أو استنى أول اشتراك مؤكد." icon={<Users size={20} />} /></div>
       ) : (
         <div className="table-wrap">
-          <table className="table">
+          <table className="table students-table">
             {courseFilter === "all" ? (
               <>
+                <colgroup>
+                  <col /><col style={{ width: 140 }} /><col style={{ width: 130 }} />
+                  <col style={{ width: 90 }} /><col style={{ width: 90 }} /><col style={{ width: 90 }} /><col style={{ width: 190 }} />
+                </colgroup>
                 <thead><tr><th>الطالب</th><th>كود الطالب</th><th>الهاتف</th><th>الكورسات</th><th>التقييمات</th><th>المتوسط</th><th>التقدم</th></tr></thead>
                 <tbody>
                   {grouped.map((g) => (
@@ -149,6 +153,10 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
               </>
             ) : (
               <>
+                <colgroup>
+                  <col /><col style={{ width: 130 }} /><col style={{ width: 120 }} /><col style={{ width: 220 }} />
+                  <col style={{ width: 130 }} /><col style={{ width: 80 }} /><col style={{ width: 80 }} /><col style={{ width: 160 }} />
+                </colgroup>
                 <thead><tr><th>الطالب</th><th>كود الطالب</th><th>الهاتف</th><th>الاشتراك في</th><th>الاشتراك</th><th>التقييمات</th><th>المتوسط</th><th>التقدم</th></tr></thead>
                 <tbody>
                   {filtered.map((r) => {

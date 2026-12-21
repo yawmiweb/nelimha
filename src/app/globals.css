@@ -4618,3 +4618,85 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
 .admin-table-row { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: inherit; }
 .admin-table-row:hover { border-color: var(--role, var(--primary)); }
 @media (max-width: 620px) { .admin-table-head, .admin-table-row { grid-template-columns: minmax(0, 1fr) 90px 100px; gap: 8px; } }
+
+/* ===== v69 — «فلوسي»: رقم واحد كبير، وتحته أرقام بنفس المقاس، وجدول حركات بأعمدة حقيقية ===== */
+.money-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); margin-bottom: 16px; overflow: hidden; }
+.money-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 18px 20px; }
+.money-lines { padding: 0 20px; border-top: 1px solid var(--line); }
+.ml-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; border-bottom: 1px solid var(--line); }
+.ml-row:last-child { border-bottom: 0; }
+.ml-l { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.ml-v { font-weight: 800; font-variant-numeric: tabular-nums; }
+.ml-dots { flex: 1 1 auto; height: 1px; border-bottom: 1px dotted var(--line-2); align-self: center; margin: 0 4px; }
+.money-hero .mh-main { display: grid; gap: 2px; min-width: 0; }
+.money-hero .mh-label { font-size: 13px; font-weight: 800; color: var(--muted); }
+.money-hero .mh-value { font-size: 2rem; font-weight: 900; line-height: 1.25; }
+.money-hero .mh-note { font-size: 12.5px; color: var(--muted); margin: 2px 0 0; }
+.money-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.money-tiles.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.money-tiles .stat-tile { padding: 14px 16px; }
+.money-tiles .st-val { font-size: 1.35rem; margin-top: 4px; }
+@media (max-width: 900px) { .money-tiles, .money-tiles.is-four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .money-tiles, .money-tiles.is-four { grid-template-columns: minmax(0, 1fr); } }
+.mov-table, .fin-table { table-layout: fixed; width: 100%; }
+.mov-table th, .mov-table td, .fin-table th, .fin-table td { text-align: start; }
+.pay-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 14px; }
+.pay-row .pay-main { display: grid; gap: 2px; min-width: 0; }
+.pay-row .pay-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.pay-row .pay-amount { font-weight: 800; font-variant-numeric: tabular-nums; }
+.pay-row .pay-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-start; }
+@media (max-width: 760px) { .pay-row { grid-template-columns: minmax(0, 1fr) auto; } .pay-row .pay-actions { grid-column: 1 / -1; } }
+
+/* ===== v69 — الخطط: بطاقات بحواف رمادية، والسعر في نفس المكان، وكل ميزة على نفس السطر ===== */
+.planx { border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+.planx:hover { border-color: var(--line-2); }
+.planx-badge-slot { height: 26px; }
+.planx-badge { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); height: 22px; }
+.planx-name { min-height: 28px; margin: 4px 0 0; }
+.planx-price { min-height: 48px; height: 48px; margin: 2px 0 0; }
+.planx-amount { font-size: 26px; }
+.planx-desc { min-height: 62px; margin: 6px 0 12px; line-height: 1.55; }
+.planx-cta { height: 44px; margin-bottom: 2px; }
+.planx-cta > form { height: 44px; }
+.planx-cta .btn { height: 44px; }
+.planx-default { height: 44px; background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); }
+.planx-default.is-wait { background: var(--surface-2); color: var(--muted); }
+.planx-list-title { margin: 14px 0 4px; }
+.planx-rows { gap: 0; }
+.planx-row { height: 34px; grid-template-columns: minmax(0, 1fr) 110px; border-bottom: 1px solid var(--line); }
+.planx-row:last-child { border-bottom: 0; }
+.planx-v { text-align: start; }
+.planx-foot { font-size: 12.5px; color: var(--muted); margin: 0; }
+
+/* v69 — «form-grid-2» كانت مستخدمة في تلات صفحات ومن غير تعريف، فالحقول كانت بتترص تحت بعض */
+.form-grid-2 { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.form-grid-2 > * { min-width: 0; }
+.form-grid-2 > .btn, .form-grid-2 > button[type="submit"], .form-grid-2 > .btn-block { grid-column: 1 / -1; }
+@media (max-width: 640px) { .form-grid-2 { grid-template-columns: minmax(0, 1fr); } }
+
+/* ===== v69 — طلابي وكورساتي: أعمدة بعرض ثابت، شريط تقدم بياخد عموده، وصفوف مش متباعدة ===== */
+.students-table { table-layout: fixed; width: 100%; }
+.students-table th, .students-table td { text-align: start; }
+.students-table .prog-inline { display: flex; width: 100%; min-width: 0; }
+.students-table .prog-inline .progress { flex: 1 1 auto; min-width: 60px; }
+.students-table .prog-inline .xs { flex: 0 0 auto; min-width: 36px; }
+.course-row .course-main { flex: 1 1 auto; }
+.filter-panel .fp-row > .chip { flex: 1 1 0; justify-content: center; min-width: 130px; }
+
+/* ===== v69 — كورساتي: صفوف بعواميد متساوية (الكورس، الحالة، الطلاب، السعر) ===== */
+.course-table { display: grid; }
+.course-head, .course-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) 350px 24px; gap: 12px; align-items: center; }
+.course-head { padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 800; color: var(--muted); }
+.course-head > span:first-child { grid-column: 1 / 3; }
+.course-row { padding: 12px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: inherit; }
+.course-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+.course-cells { display: grid; grid-template-columns: 120px 100px 130px; gap: 12px; align-items: center; }
+.course-cell { font-size: .82rem; color: var(--ink-2); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+@media (max-width: 720px) {
+  .course-head { display: none; }
+  .course-row { grid-template-columns: 48px minmax(0, 1fr); gap: 8px 10px; align-items: start; }
+  .course-row .course-thumb { width: 48px; height: 36px; }
+  .course-cells { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 14px; }
+  .course-cell { font-size: 12px; }
+  .course-row > .seg-go { display: none; }
+}

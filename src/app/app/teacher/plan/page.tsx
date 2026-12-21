@@ -72,7 +72,6 @@ export default async function TeacherPlansPage({ searchParams }: { searchParams:
     `SELECT id, plan_id FROM plan_requests WHERE teacher_user_id = ? AND status = 'open' ORDER BY created_at DESC LIMIT 1`, user.id
   );
   const featuredId = yearly ? "plan_year_pro" : "plan_pro";
-  const rowLabels = rowsFor(plans[0] ?? ({ group_limit: 0, story_per_day: 0, domain_included: 0 } as PlanRow), new Set());
 
   return (
     <div className="page">
@@ -105,18 +104,20 @@ export default async function TeacherPlansPage({ searchParams }: { searchParams:
                 <i>{yearly ? "سنويًا" : "شهريًا"}</i>
               </div>
               <p className="planx-desc">{DESC[p.id] ?? ""}</p>
-              {isFree ? (
-                <div className="planx-default">الخطة الافتراضية لكل حساب جديد</div>
-              ) : isCurrent ? (
-                <div className="planx-default">خطتك الحالية</div>
-              ) : openRequest ? (
-                <div className="planx-default is-wait">عندك طلب مفتوح للإدارة</div>
-              ) : (
-                <form action={requestPlanAction}>
-                  <input type="hidden" name="planId" value={p.id} />
-                  <SubmitButton className="btn btn-primary btn-block">اختار الخطة</SubmitButton>
-                </form>
-              )}
+              <div className="planx-cta">
+                {isFree ? (
+                  <div className="planx-default">الخطة الافتراضية لكل حساب جديد</div>
+                ) : isCurrent ? (
+                  <div className="planx-default">خطتك الحالية</div>
+                ) : openRequest ? (
+                  <div className="planx-default is-wait">عندك طلب مفتوح للإدارة</div>
+                ) : (
+                  <form action={requestPlanAction}>
+                    <input type="hidden" name="planId" value={p.id} />
+                    <SubmitButton className="btn btn-primary btn-block">اختار الخطة</SubmitButton>
+                  </form>
+                )}
+              </div>
               <div className="planx-list-title">اللي فيها</div>
               <div className="planx-rows">
                 {rows.map((r) => (
@@ -131,31 +132,7 @@ export default async function TeacherPlansPage({ searchParams }: { searchParams:
         })}
       </div>
 
-      <section className="card planx-cmp">
-        <div className="card-head"><h3>مقارنة الخطط</h3></div>
-        <div className="table-wrap">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>الميزة</th>
-                {plans.map((p) => <th key={p.id}>{p.name_ar}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {rowLabels.map((r, i) => (
-                <tr key={r.label}>
-                  <td>{r.label}</td>
-                  {plans.map((p) => {
-                    const cell = rowsFor(p, featsOf(p.id))[i];
-                    return <td key={p.id} className={cell.off ? "muted" : "strong"}>{cell.value}</td>;
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="xs muted" style={{ padding: "0 18px 16px" }}>المساحة والرسائل مش جزء من أي خطة. بتتطلب لوحدها من صفحة «المساحة والرسائل».</p>
-      </section>
+      <p className="planx-foot">المساحة والرسائل مش جزء من أي خطة، بتتطلب لوحدها من صفحة «المساحة والرسائل».</p>
     </div>
   );
 }
