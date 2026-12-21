@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
-import { saveAnswer } from "@/lib/assessment";
+import { saveAnswer, saveWrittenAnswer } from "@/lib/assessment";
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
@@ -8,7 +8,10 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   if (!user) return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   try {
-    const res = saveAnswer(id, user.id, String(body.questionId ?? ""), Array.isArray(body.selected) ? body.selected.map(String) : []);
+    const questionId = String(body.questionId ?? "");
+    const res = typeof body.text === "string"
+      ? saveWrittenAnswer(id, user.id, questionId, body.text)
+      : saveAnswer(id, user.id, questionId, Array.isArray(body.selected) ? body.selected.map(String) : []);
     return NextResponse.json(res);
   } catch (e: any) {
     return NextResponse.json({ error: e.message ?? "تعذر الحفظ" }, { status: 400 });

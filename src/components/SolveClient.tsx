@@ -10,7 +10,7 @@ import { countN, ar } from "@/lib/format";
 export interface SolveQuestion {
   id: string; position: number; type: string; options: string[];
   pages: { assetId: string }[]; stem: string | null; points: number; selected: string[];
-  manual?: boolean; answerAssetId?: string | null; answerImages?: string[]; shownNo?: number;
+  manual?: boolean; answerAssetId?: string | null; answerImages?: string[]; answerText?: string | null; shownNo?: number;
 }
 export interface SolveProps {
   attemptId: string; title: string; template: string; questions: SolveQuestion[];
@@ -45,6 +45,11 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
   const [answers, setAnswers] = useState<Record<string, string[]>>(() => {
     const init: Record<string, string[]> = {};
     questions.forEach((q) => { init[q.id] = q.selected ?? []; });
+    return init;
+  });
+  const [written, setWritten] = useState<Record<string, string>>(() => {
+    const init: Record<string, string> = {};
+    questions.forEach((q) => { if (q.answerText) init[q.id] = q.answerText; });
     return init;
   });
   const [saving, setSaving] = useState<"idle" | "saving" | "saved">("idle");
@@ -83,6 +88,21 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
       const res = await fetch(`/api/attempts/${attemptId}/answer`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ questionId, selected }),
+      });
+      if (!res.ok) throw new Error("save failed");
+      setSaving("saved");
+    } catch {
+      setSaving("idle");
+      setError("تعذر حفظ الإجابة. تأكد من الاتصال وسنعيد المحاولة عند التغيير التالي.");
+    }
+  }, [attemptId]);
+
+  const saveWritten = useCallback(async (questionId: string, text: string) => {
+    setSaving("saving");
+    try {
+      const res = await fetch(`/api/attempts/${attemptId}/answer`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ questionId, text }),
       });
       if (!res.ok) throw new Error("save failed");
       setSaving("saved");
@@ -221,7 +241,21 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
         <div className="card-body stack gap-8">
           {q?.manual ? (
             <div className="stack gap-8">
-              <p className="small muted">ارفع صور إجابتك على السؤال ده، تقدر ترفع كذا صورة، وبأي حجم مسموح لمساحتك.</p>
+              <label className="field">
+                <span className="label">إجابة مكتوبة</span>
+                <textarea
+                  className="textarea"
+                  rows={5}
+                  value={written[q.id] ?? ""}
+                  placeholder="اكتب إجابتك هنا"
+                  onPaste={(e) => { e.preventDefault(); setNotice("اللصق مقفول في سؤال المقال، اكتب إجابتك بنفسك."); }}
+                  onDrop={(e) => { e.preventDefault(); setNotice("اللصق مقفول في سؤال المقال، اكتب إجابتك بنفسك."); }}
+                  onChange={(e) => setWritten((m) => ({ ...m, [q.id]: e.target.value }))}
+                  onBlur={(e) => { const v = e.target.value; if (v !== (q.answerText ?? "")) void saveWritten(q.id, v); }}
+                />
+                <span className="xs muted">اللصق مقفول في الأسئلة المقالية، والكتابة منك بس. الإجابة بتتحفظ لوحدها.</span>
+              </label>
+              <p className="small muted">أو ارفع صور إجابتك على السؤال ده، تقدر ترفع كذا صورة، وبأي حجم مسموح لمساحتك.</p>
               {(answerImages[q.id] ?? []).length ? (
                 <div className="answer-thumbs">
                   {(answerImages[q.id] ?? []).map((assetId, i) => (

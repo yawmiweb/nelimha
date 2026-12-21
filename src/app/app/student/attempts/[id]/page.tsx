@@ -16,7 +16,7 @@ export default async function AttemptPage({ params }: { params: Promise<{ id: st
     options: (() => { try { return JSON.parse(q.options_json); } catch { return ["أ", "ب", "ج", "د"]; } })(),
     pages: q.pages.map((p: any) => ({ assetId: p.asset_id })),
     stem: q.stem_text, points: q.points, selected: q.selected,
-    manual: !!q.requires_manual, answerAssetId: q.answer_asset_id ?? null,
+    manual: !!q.requires_manual, answerAssetId: q.answer_asset_id ?? null, answerText: q.answer_text ?? null,
     answerImages: (q.answer_images ?? []).map((r: any) => r.asset_id as string), shownNo: q.shown_no,
   }));
 

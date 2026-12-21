@@ -83,11 +83,16 @@ export function createAssessment(opts: {
 }
 
 /** رفع PDF: كل صفحة تصبح سؤالًا مستقلًا مرتبطًا بصورتها */
-export function ingestPdfAsQuestions(versionId: string, assetId: string): { created: number; skipped: number[] } {
+export function ingestPdfAsQuestions(versionId: string, assetId: string, range: { from?: number; to?: number } = {}): { created: number; skipped: number[]; total: number } {
   const asset = get<any>(`SELECT * FROM media_assets WHERE id = ?`, assetId);
   if (!asset) throw new Error("ملف PDF غير موجود.");
-  const allPages = renderPdfPages(asset, "question");
-  if (allPages.length === 0) throw new Error("لم يتم استخراج أي صفحة من الملف.");
+  const rendered = renderPdfPages(asset, "question");
+  if (rendered.length === 0) throw new Error("لم يتم استخراج أي صفحة من الملف.");
+  // المدى: المدرس بيختار من صفحة كام لصفحة كام، والباقي مايدخلش التقييم.
+  const total = rendered.length;
+  const from = Math.min(Math.max(1, range.from ?? 1), total);
+  const to = Math.min(Math.max(from, range.to ?? total), total);
+  const allPages = rendered.slice(from - 1, to);
   // الصفحة اللي مطلعش فيها أي حبر = الصفحة مش مقروءة عندنا (خط مش مدعوم غالبًا).
   // مش بنسجّل سؤال بصورة بيضاء، وبنقول للمدرس أنهي صفحة اتخطت.
   const ink = pdfPageInk(asset);
@@ -110,7 +115,7 @@ export function ingestPdfAsQuestions(versionId: string, assetId: string): { crea
         id("qpg"), qid, page.id, idx + 1, 0);
     });
   });
-  return { created: pages.length, skipped };
+  return { created: pages.length, skipped, total };
 }
 
 export function addBlankQuestion(versionId: string, opts: { assetId?: string | null; stem?: string; type?: string } = {}) {
@@ -336,6 +341,26 @@ export function saveAnswer(attemptId: string, studentId: string, questionId: str
   return { ok: true as const, answered: clean.length > 0 };
 }
 
+/** إجابة مكتوبة على سؤال مقالي: بتتخزن في selected_json كنص واحد. */
+export function saveWrittenAnswer(attemptId: string, studentId: string, questionId: string, text: string) {
+  const attempt = get<any>(`SELECT * FROM assessment_attempts WHERE id = ? AND student_user_id = ?`, attemptId, studentId);
+  if (!attempt) throw new Error("المحاولة غير موجودة.");
+  if (attempt.status !== "in_progress") throw new Error("تم تسليم هذه المحاولة ولا يمكن تعديلها.");
+  const q = get<QuestionRow>(`SELECT * FROM assessment_questions WHERE id = ? AND version_id = ?`, questionId, attempt.version_id);
+  if (!q) throw new Error("السؤال لا يخص هذه المحاولة.");
+  if (!q.requires_manual) throw new Error("السؤال ده مش مقالي.");
+  const clean = String(text ?? "").replace(/\r/g, "").trim().slice(0, 4000);
+  const stored = JSON.stringify(clean ? [clean] : []);
+  const existing = get<any>(`SELECT id FROM student_answers WHERE attempt_id = ? AND question_id = ?`, attemptId, questionId);
+  if (existing) {
+    run(`UPDATE student_answers SET selected_json = ?, updated_at = ? WHERE id = ?`, stored, nowIso(), existing.id);
+  } else {
+    run(`INSERT INTO student_answers (id, attempt_id, question_id, selected_json, updated_at) VALUES (?,?,?,?,?)`,
+      id("ans"), attemptId, questionId, stored, nowIso());
+  }
+  return { ok: true as const, answered: !!clean };
+}
+
 function sameSet(a: string[], b: string[]) {
   const x = [...new Set(a)].sort().join(",");
   const y = [...new Set(b)].sort().join(",");
@@ -450,7 +475,7 @@ export function attemptDetail(attemptId: string) {
     const ans = answers.find((a) => a.question_id === q.id);
     let selected: string[] = [];
     try { selected = JSON.parse(ans?.selected_json ?? "[]"); } catch { selected = []; }
-    return { ...q, shown_no: idx + 1, pages: questionPages(q.id), selected, is_correct: ans?.is_correct ?? null, awarded_points: ans?.awarded_points ?? null, answer_asset_id: ans?.answer_asset_id ?? null, answer_images: answerImagesOf(attemptId, q.id) };
+    return { ...q, shown_no: idx + 1, pages: questionPages(q.id), selected, is_correct: ans?.is_correct ?? null, awarded_points: ans?.awarded_points ?? null, answer_asset_id: ans?.answer_asset_id ?? null, answer_text: q.requires_manual ? (selected[0] ?? null) : null, answer_images: answerImagesOf(attemptId, q.id) };
   });
   // درجات التصحيح اليدوي لكل سؤال، بتتعرض في صفحة النتيجة جوه نفس الصفحة.
   const manualGrades = all<any>(

@@ -589,12 +589,18 @@ export async function uploadAssessmentPdfAction(formData: FormData) {
   const asset = up.asset;
   if (!asset) redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("ارفع ملف PDF")}`);
   if (asset!.kind !== "pdf") redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("الملف لازم يكون PDF")}`);
-  const res = ingestPdfAsQuestions(assessment.current_version_id, asset!.id);
-  audit(user.actorId, "assessment.pdf_ingest", "assessment", assessmentId, { pages: res.created, skipped: res.skipped });
+  const fromPage = Number(formData.get("fromPage") ?? "") || undefined;
+  const toPage = Number(formData.get("toPage") ?? "") || undefined;
+  if (fromPage && toPage && fromPage > toPage) {
+    redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("المدى مقلوب: «من» لازم تكون أصغر من «لحد».")}`);
+  }
+  const res = ingestPdfAsQuestions(assessment.current_version_id, asset!.id, { from: fromPage, to: toPage });
+  audit(user.actorId, "assessment.pdf_ingest", "assessment", assessmentId, { pages: res.created, skipped: res.skipped, from: fromPage ?? 1, to: toPage ?? res.total });
   revalidatePath(`/app/teacher/assessments/${assessmentId}`);
   if (res.created === 0) {
     redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("الملف ده مش بيتقرأ عندنا، جرّب تصدّره من المتصفح أو الصق النص.")}`);
   }
+  if (res.created === 0) redirect(`/app/teacher/assessments/${assessmentId}?error=${encodeURIComponent("المدى اللي اخترته مفيهوش صفحات مقروءة. الملف فيه " + res.total + " صفحة.")}`);
   const q = res.skipped.length ? `&skipped=${res.skipped.join(",")}` : "";
   redirect(`/app/teacher/assessments/${assessmentId}?saved=${res.created}${q}`);
 }

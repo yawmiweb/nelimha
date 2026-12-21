@@ -102,9 +102,14 @@ export default async function AssessmentEditor({ params, searchParams }: { param
           <section className="card card-pad">
             <h3 style={{ fontSize: "1rem" }}>مصدر الأسئلة</h3>
             <p className="xs muted" style={{ marginTop: 4 }}>ارفع الصفحات صور أو PDF: كل صورة أو صفحة تتحول لسؤال مستقل بالترتيب، وبعدها تظبط الاختيارات والإجابة الصح.</p>
-            <form action={uploadAssessmentPdfAction} className="row gap-8 wrap" style={{ marginTop: 10 }}>
+            <form action={uploadAssessmentPdfAction} className="stack gap-10" style={{ marginTop: 10 }}>
               <input type="hidden" name="assessmentId" value={id} />
               <FilePick name="file" accept="application/pdf" label="اختار ملف PDF" hint="PDF لحد 6 ميجابايت" maxMb={6} />
+              <div className="form-grid">
+                <label className="field"><span className="label">من صفحة</span><input className="input" type="number" name="fromPage" min={1} placeholder="1" /></label>
+                <label className="field"><span className="label">لحد صفحة</span><input className="input" type="number" name="toPage" min={1} placeholder="آخر الملف" /></label>
+              </div>
+              <span className="xs muted">اختار المدى اللي عايزه بس: الصفحات من «من» لـ«لحد» هي اللي بتدخل التقييم، والباقي مايتحولش. سيبهم فاضيين لو عايز الملف كله.</span>
               <SubmitButton className="btn btn-primary btn-sm" pendingText="جارٍ التحويل…">رفع PDF وتحويل الصفحات</SubmitButton>
             </form>
             <form action={uploadAssessmentImagesAction} className="stack gap-8" style={{ marginTop: 12 }}>

@@ -66,6 +66,8 @@ export default async function AttemptsPage({ params, searchParams }: { params: P
                 {manualQuestions.map((q) => {
                   const ans = get<any>(`SELECT * FROM student_answers WHERE attempt_id = ? AND question_id = ?`, a.id, q.id);
                   const extra = get<any>(`SELECT COUNT(*) AS c FROM student_answer_images WHERE attempt_id = ? AND question_id = ?`, a.id, q.id)?.c ?? 0;
+                  let writtenText = "";
+                  try { const arr = JSON.parse(ans?.selected_json ?? "[]"); if (Array.isArray(arr) && arr.length === 1 && String(arr[0]).length > 1) writtenText = String(arr[0]); } catch { writtenText = ""; }
                   return (
                     <form key={q.id} action={manualGradeAction} className="row gap-6 wrap" style={{ alignItems: "end" }}>
                       <input type="hidden" name="attemptId" value={a.id} />
@@ -76,9 +78,12 @@ export default async function AttemptsPage({ params, searchParams }: { params: P
                           <ImagePreview src={`/api/files/${ans.answer_asset_id}`} />
                           {Number(extra) > 1 ? <a className="xs link-quiet" href={`/app/teacher/assessments/${id}/attempts/${a.id}`}>+{ar(Number(extra) - 1)} صورة</a> : null}
                         </span>
-                      ) : (
+                      ) : writtenText ? null : (
                         <span className="xs muted">الطالب مرفعش صورة</span>
                       )}
+                      {writtenText ? (
+                        <span className="small soft-panel" style={{ maxWidth: 340, whiteSpace: "pre-wrap", padding: "6px 10px" }}>{writtenText}</span>
+                      ) : null}
                       <label className="field"><span className="label">الدرجة (من {q.points})</span><input className="input" type="number" name="points" min={0} max={q.points} defaultValue={ans?.awarded_points ?? 0} style={{ width: 90 }} /></label>
                       <SubmitButton className="btn btn-outline btn-sm">حفظ الدرجة</SubmitButton>
                     </form>
