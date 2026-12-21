@@ -311,7 +311,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
               <span className="pill">{countN(courseTickets.length, "question")}</span>
             </div>
             <p className="xs muted" style={{ marginTop: 4 }}>
-              ده الدعم اللي الطلاب بيشوفوه جوه صفحة الكورس. دعم نِلِمّها للحساب والتطبيق منفصل عنه.
+              أسئلة الطلاب في صفحة الكورس بتوصلك في «الرسايل» وبتظهر لهم في نفس الصفحة، ودعم نِلِمّها للحساب والتطبيق منفصل عنه.
             </p> {readOnlyNote ? null : (
             <form action={saveCourseSupportAction} className="form-grid-1" style={{ marginTop: 10 }}>
               <input type="hidden" name="courseId" value={course.id} />
@@ -344,7 +344,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
           </section>
 
           <section className="card card-pad">
-            <h3 style={{ fontSize: "1rem" }}>فتح يدوي لطالب</h3> {readOnlyNote ? null : (
+            <h3 style={{ fontSize: "1rem" }}>فتح عنصر لطالب</h3> {readOnlyNote ? null : (
             <form action={manualUnlockAction} className="form-grid-1" style={{ marginTop: 8 }}>
               <input type="hidden" name="courseId" value={course.id} />
               <label className="field"><span className="label">رقم هاتف الطالب</span><input className="input mono" name="phone" placeholder="رقم الموبايل" required /></label>
@@ -354,7 +354,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
                 </StyledSelect>
               </label>
               <label className="field"><span className="label">معرف العنصر</span><input className="input mono" name="scopeId" required placeholder="انسخه من صفحة المحاضرة" /></label>
-              <SubmitButton className="btn btn-outline btn-sm">فتح يدوي</SubmitButton>
+              <SubmitButton className="btn btn-outline btn-sm">افتح العنصر</SubmitButton>
             </form>)}
           </section>
           <section className="card">
