@@ -1,3 +1,4 @@
+import { FileFrame } from "@/components/FileFrame";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, CheckCircle2, Lock, Play } from "@/components/icons";
@@ -136,10 +137,7 @@ export default async function StudentNodePage({ params, searchParams }: {
                 : fileUrl
                   ? (isImageUrl(fileUrl)
                       ? <div className="watch-card" style={{ textAlign: "center" }}><img src={fileUrl} alt={node.title} style={{ maxWidth: "100%", borderRadius: 12 }} /></div>
-                      : <div className="stack gap-8">
-                          <iframe src={fileUrl} title={node.title} className="file-frame" loading="lazy" />
-                          <p className="xs muted">لو الملف مش ظاهر جوه الصفحة، افتحه في تاب جديد من الزرار اللي تحت.</p>
-                        </div>)
+                      : <FileFrame src={fileUrl} title={node.title} />)
                   : <p className="small muted">الملف لسه ما اترفعش.</p>
             ) : null}
             {node.kind === "text" ? (

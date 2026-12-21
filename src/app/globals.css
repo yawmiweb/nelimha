@@ -4754,3 +4754,13 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
 .tree-root .tree-kids .tree-kids { margin-inline-start: 18px; }
 .tree-kids .tree-row.is-folder { background: color-mix(in srgb, var(--primary) 4%, var(--surface-2)); }
 .file-frame { width: 100%; height: min(70vh, 640px); border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+
+/* v75 — سطر الغلاف الفاضي يبان على التدرّج */
+.cover-hint { align-self: center; margin: auto; background: rgba(255,255,255,.22); color: #fff; padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-align: center; }
+
+/* v76 — إطار الملف: شريط دائم، حالة تحميل، ورسالة لو الإطار فشل */
+.file-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.file-wrap { position: relative; }
+.file-skel { position: absolute; inset: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: grid; gap: 12px; align-content: start; }
+.file-skel-line { height: 13px; border-radius: 7px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.file-fallback { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 24px; background: var(--card); border: 1px dashed var(--line-2); border-radius: 14px; }
