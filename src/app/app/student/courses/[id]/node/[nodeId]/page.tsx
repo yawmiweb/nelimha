@@ -86,7 +86,7 @@ export default async function StudentNodePage({ params, searchParams }: {
 
       {!isLocked && node.kind === "video" ? (
         <div className="watch-progress">
-          <span className="watch-progress-label">خلصت {ar(doneCount)} من {ar(siblings.length)} في «{folderName}»</span>
+          <span className="watch-progress-label">خلصت {ar(doneCount)} من {ar(siblings.length)} في {folderName}</span>
           <span className="watch-progress-bar"><span style={{ width: `${siblings.length ? Math.round((doneCount / siblings.length) * 100) : 0}%` }} /></span>
           <span className="watch-progress-count">{ar(siblings.length ? Math.round((doneCount / siblings.length) * 100) : 0)}%</span>
         </div>

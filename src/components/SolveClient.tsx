@@ -19,6 +19,16 @@ export interface SolveProps {
 
 const LETTERS = ["a", "b", "c", "d", "e", "f"];
 
+/** المعادلات والأرقام اللاتينية بتتعزل عن العربي عشان تاخد مكانها الطبيعي في السطر. */
+const LTR_RUN = /([A-Za-z0-9\u00B2\u00B3\u00B9\u207B\u2212\u2192\u2190\u00D7\u00F7\u2264\u2265\u2260\u221A\u03C0\u221E+\-*/=<>^()[\]{},.%\s]+)/g;
+function renderStem(text: string) {
+  return String(text ?? "").split(LTR_RUN).map((part, i) =>
+    /[A-Za-z0-9]/.test(part) && part.trim()
+      ? <bdi key={i} dir="ltr">{part}</bdi>
+      : <span key={i}>{part}</span>
+  );
+}
+
 
 export function SolveClient({ attemptId, title, template, questions, startedAt, timeLimitMin }: SolveProps) {
   const router = useRouter();
@@ -193,7 +203,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
       {q?.pages?.length ? q.pages.map((p, i) => (
         <img key={i} src={`/api/files/${p.assetId}`} alt={`صفحة السؤال ${q.position}`} className="q-image" style={{ transform: `scale(${zoom})` }} />
       )) : (
-        <div style={{ padding: 22, fontSize: "1.15rem", lineHeight: 2 }}>{q?.stem}</div>
+        <div className="stem-text">{renderStem(q?.stem ?? "")}</div>
       )}
     </div>
   );
@@ -241,6 +251,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
         <div className="card-body stack gap-8">
           {q?.manual ? (
             <div className="stack gap-8">
+              <p className="essay-note">سؤال مقالي: اكتب إجابتك في الخانة اللي تحت. مش مطلوب منك تختار حاجة.</p>
               <label className="field">
                 <span className="label">إجابة مكتوبة</span>
                 <textarea
@@ -337,7 +348,7 @@ export function SolveClient({ attemptId, title, template, questions, startedAt, 
           ) : (
           <>
           <p className="small muted">{letterOnly ? "اختر الحرف الصحيح" : "اختر الإجابة الصحيحة"}{q?.type === "multi" ? " (يمكن اختيار أكثر من إجابة)" : ""}:</p>
-          <div className="stack gap-8">
+          <div className="stack gap-8 options-list">
             {(q?.options ?? []).map((opt, i) => {
               const key = LETTERS[i];
               const selected = (answers[q?.id ?? ""] ?? []).includes(key);
