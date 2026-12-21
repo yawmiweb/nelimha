@@ -26,14 +26,6 @@ export default async function StudentHome() {
   const notifications = all<any>(`SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 3`, user.id);
   // ستوري المدرسين النشط (24 ساعة)، بيتعرض فوق الرئيسية زي الستوري المعروف.
   const stories = activeStoriesForStudent(user.id);
-  // الاستكشاف: كورسات منشورة الطالب مش مشترك فيها، قسم منفصل تمامًا عن كورساته.
-  const discover = all<any>(
-    `SELECT c.*, tp.display_name AS teacher_display
-       FROM courses c LEFT JOIN teacher_profiles tp ON tp.user_id = c.teacher_user_id
-      WHERE c.status = 'published'
-        AND c.id NOT IN (SELECT course_id FROM enrollments WHERE student_user_id = ? AND status = 'active')
-      ORDER BY c.created_at DESC LIMIT 3`, user.id
-  );
   // طلبات ربط ولي الأمر المستنية تأكيد الطالب نفسه
   const parentRequests = all<any>(
     `SELECT l.id, l.created_at, u.full_name, u.phone FROM parent_student_links l JOIN users u ON u.id = l.parent_user_id
@@ -103,7 +95,7 @@ export default async function StudentHome() {
       </div>
 
       <div className="grid-2">
-        <div className="stack gap-16">
+        <div className="stack gap-16" style={{ height: "100%" }}>
       {next ? (
         <div className="lecture-hero">
           <span className="badge" style={{ background: "rgba(255,255,255,.22)", color: "#fff" }}>أكمل من حيث توقفت</span>
@@ -120,24 +112,23 @@ export default async function StudentHome() {
         <div className="card"><Empty title="لا يوجد محتوى متبقٍ" hint="كل المحاضرات المفتوحة أكملتها. شوف نتائجك أو اكتشف كورس جديد." icon={<CheckCircle2 size={20} />} /></div>
       )}
 
-          <section className="card">
+          <section className="card" style={{ flex: "1 1 auto" }}>
             <div className="card-head"><h3>كورساتي المشترك فيها</h3><div className="row gap-8"><Link href="/courses" className="btn btn-outline btn-sm"><Sparkles size={14} /> اكتشف كورسات</Link><Link href="/app/student/courses" className="btn btn-outline btn-sm">كل الكورسات</Link></div></div>
-            <div className="card-body grid-2">
+            <div className="card-body stack gap-8">
               {courses.length === 0 ? (
-                <div style={{ gridColumn: "1 / -1" }}>
-                  <Empty title="لسه مشترك في كورس" hint="اكتشف كورسات المدرسين وابدأ بأقرب واحد ليك." icon={<BookOpen size={20} />} action={<Link href="/courses" className="btn btn-primary btn-sm">اكتشف كورسات</Link>} />
-                </div>
-              ) : courses.slice(0, 4).map((c) => {
+                <Empty title="لسه مشترك في كورس" hint="اكتشف كورسات المدرسين وابدأ بأقرب واحد ليك." icon={<BookOpen size={20} />} action={<Link href="/courses" className="btn btn-primary btn-sm">اكتشف كورسات</Link>} />
+              ) : courses.slice(0, 6).map((c) => {
                 const p = courseProgress(user.id, c.id);
                 return (
-                  <Link key={c.id} href={`/app/student/courses/${c.id}`} className="cover-card">
-                    <CourseCoverBox course={c} className="cover" />
-                    <div className="cover-body">
-                      <h3 style={{ fontSize: ".95rem", lineHeight: 1.5 }}>{latinDigits(c.title)}</h3>
-                      <div className="cover-meta"><span>{c.teacher_name}</span></div>
-                      <Progress value={p.percent} />
-                      <div className="row between"><span className="xs muted"><Pct value={p.percent} /> مكتمل</span><span className="ccard-cta">دخول الكورس</span></div>
-                    </div>
+                  <Link key={c.id} href={`/app/student/courses/${c.id}`} className="soft-panel row between gap-10 hoverable">
+                    <span className="stack" style={{ minWidth: 0, gap: 2 }}>
+                      <span className="small strong ellipsis">{latinDigits(c.title)}</span>
+                      <span className="xs muted ellipsis">{c.teacher_name}</span>
+                    </span>
+                    <span className="row gap-8" style={{ flex: "0 0 auto" }}>
+                      <span className="xs muted"><Pct value={p.percent} /></span>
+                      <span className="badge">دخول</span>
+                    </span>
                   </Link>
                 );
               })}
@@ -199,34 +190,6 @@ export default async function StudentHome() {
         </div>
       </div>
 
-      <section className="card" style={{ marginTop: 18 }}>
-        <div className="card-head">
-          <h3>اكتشف كورسات ومدرسين تانيين</h3>
-          <div className="row gap-8">
-            <Link href="/courses" className="btn btn-outline btn-sm">كل الكورسات</Link>
-            <Link href="/teachers" className="btn btn-outline btn-sm">المدرسين</Link>
-          </div>
-        </div>
-        <div className="card-body stack gap-8">
-          <p className="small muted">ده حاجة برّه كورساتك، كورسات تانية تقدر تشترك فيها لو حبيت.</p>
-          {discover.length === 0 ? (
-            <Empty title="مفيش كورسات جديدة دلوقتي" hint="أول ما ينزل كورس جديد هتلاقيه هنا." icon={<Sparkles size={20} />} />
-          ) : (
-            <div className="grid-3">
-              {discover.map((c) => (
-                <Link key={c.id} href={`/courses/${c.id}`} className="cover-card">
-                  <CourseCoverBox course={c} className="cover" />
-                  <div className="cover-body">
-                    <h3 style={{ fontSize: ".9rem", lineHeight: 1.5 }}>{latinDigits(c.title)}</h3>
-                    <div className="cover-meta"><span>{c.teacher_display ?? "مدرس"}</span></div>
-                    <span className="st-go" style={{ marginTop: 0 }}>اعرف أكتر</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
     </div>
   );
 }

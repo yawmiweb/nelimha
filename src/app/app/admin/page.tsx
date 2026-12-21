@@ -4,7 +4,7 @@ import { PageHead, StatusBadge } from "@/components/ui";
 import { StatTile } from "@/components/StatTile";
 import { requireAdminArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
-import { agree, countPhrase, fmtRelative } from "@/lib/format";
+import { agree, ar, countPhrase, fmtRelative } from "@/lib/format";
 
 export default async function AdminHome() {
   const user = await requireAdminArea("/app/admin", ["admin"]);
@@ -18,6 +18,8 @@ export default async function AdminHome() {
     users: get<any>(`SELECT COUNT(*) c FROM users`)?.c ?? 0,
     tickets: get<any>(`SELECT COUNT(*) c FROM support_tickets WHERE scope = 'platform' AND status IN ('new','in_review')`)?.c ?? 0,
     courses: get<any>(`SELECT COUNT(*) c FROM courses WHERE status = 'published'`)?.c ?? 0,
+    topups: get<any>(`SELECT COUNT(*) c FROM wallet_topups WHERE status = 'pending'`)?.c ?? 0,
+    orders: get<any>(`SELECT COUNT(*) c FROM subscription_orders WHERE status IN ('proof_uploaded','under_review')`)?.c ?? 0,
   };
   return (
     <div className="page">
@@ -28,7 +30,13 @@ export default async function AdminHome() {
         <StatTile href="/app/admin/tickets" label={agree(counts.tickets, { one: "تذكرة دعم مفتوحة", two: "تذكرتا دعم مفتوحتان", few: "تذاكر دعم مفتوحة", many: "تذكرة دعم مفتوحة" })} value={counts.tickets} icon={<MessageSquare size={17} />} hint="دعم المنصة المركزي" go="اعرض" />
         <StatTile href="/app/admin/courses" label={agree(counts.courses, { one: "كورس منشور", two: "كورسان منشوران", few: "كورسات منشورة", many: "كورس منشور" })} value={counts.courses} icon={<ShieldCheck size={17} />} hint="اضغط لمراجعة الكورسات" go="الكورسات" />
       </div>
-      {counts.overdue > 0 ? <div style={{ marginBottom: 14 }}><AlertTriangle size={16} /> <span className="small">فيه {countPhrase(counts.overdue, "order")} {agree(counts.overdue, { one: "عدّى", two: "عدّوا", few: "عدّت", many: "عدّى" })} الهدف التشغيلي (48 ساعة) من غير قرار. مفيش قبول تلقائي.</span></div> : null}
+      {counts.overdue > 0 ? (
+        <div className="alert alert-warn row gap-8" style={{ alignItems: "center", marginBottom: 14 }}>
+          <AlertTriangle size={16} />
+          <span className="small">فيه {countPhrase(counts.overdue, "order")} {agree(counts.overdue, { one: "عدّى", two: "عدّوا", few: "عدّت", many: "عدّى" })} الهدف التشغيلي (48 ساعة) من غير قرار. مفيش قبول تلقائي.</span>
+        </div>
+      ) : null}
+      <div className="grid-2">
       <section className="card">
         <div className="card-head"><h3>أحدث الطلبات</h3><Link href="/app/admin/queue" className="small">الكل</Link></div>
         <div className="card-body stack gap-8">
@@ -43,6 +51,21 @@ export default async function AdminHome() {
           ))}
         </div>
       </section>
+      <section className="card">
+        <div className="card-head"><h3>فلوس مستنية</h3><Link href="/app/admin/money" className="small">الكل</Link></div>
+        <div className="card-body stack gap-8">
+          <Link href="/app/admin/money" className="soft-panel row between gap-8">
+            <span className="small strong">طلبات شحن محفظة</span>
+            <span className="badge badge-warn">{ar(counts.topups)}</span>
+          </Link>
+          <Link href="/app/admin/money" className="soft-panel row between gap-8">
+            <span className="small strong">اشتراكات بانتظار التأكيد</span>
+            <span className="badge badge-warn">{ar(counts.orders)}</span>
+          </Link>
+          <p className="xs muted" style={{ margin: 0 }}>الرقم بيتحدّث لما الأدمن يأكد أو يرفض الطلب.</p>
+        </div>
+      </section>
+      </div>
     </div>
   );
 }

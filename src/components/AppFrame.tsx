@@ -11,25 +11,12 @@ import { Menu, X, LogOut, Bell, LifeBuoy, Search, Sparkles, Wallet, ChevronDown,
 import { iconOf } from "@/lib/icons";
 
 export interface NavItem { href: string; label: string; icon: string; count?: number }
-export interface NavGroup { label: string; items: NavItem[] }
+export interface NavGroup { label: string; items: NavItem[]; defaultOpen?: boolean }
 export interface FrameUser {
   name: string; roleLabel: string; role: string; phone?: string; avatarUrl?: string;
   unread: number; notificationsHref: string; points?: number; walletLabel?: string; walletHref?: string;
 }
 
-// طقم واحد لكل القوالب: القالب بيغيّر الترتيب والبنية، مش الأيقونة.
-const NAV_ICON_KEYS: Record<string, string> = {
-  dashboard: "dashboard", courses: "courses", discover: "discover", points: "points", results: "results",
-  support: "support", mistakes: "mistakes", students: "students", team: "team", payments: "payments",
-  orders: "orders", settings: "settings", queue: "queue", users: "users", catalog: "catalog",
-  tickets: "tickets", audit: "audit", help: "help", academy: "academy", branches: "branches",
-  receipts: "receipts", notifications: "notifications", parent: "parent", graduation: "graduation",
-  user: "user", eye: "eye", clipboard: "clipboard", stats: "stats", key: "key",
-};
-const NAV_ICONS: Record<string, any> = Object.fromEntries(
-  Object.entries(NAV_ICON_KEYS).map(([slot, key]) => [slot, iconOf(key as any)])
-);
-const ICON_SETS: Record<string, Record<string, any>> = { classic: NAV_ICONS, split: NAV_ICONS, focus: NAV_ICONS };
 // ترتيب الأقسام مختلف لكل قالب: «أفقي» بيقدّم شغل اليوم، و«مركّز» بيقدّم التعلّم.
 const GROUP_ORDER: Record<string, string[]> = {
   classic: [],
@@ -53,8 +40,9 @@ export function AppFrame({
         return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
       })
     : groupsIn;
-  const ICON_SET = ICON_SETS[template] ?? NAV_ICONS;
   const [open, setOpen] = useState(false);
+  // المجموعات: اللي بيتعمل كل يوم مفتوح، والباقي مطوي وبيتفتح لما تحتاجه.
+  const [groupOpen, setGroupOpen] = useState<Record<string, boolean>>({});
   const pathname = usePathname();
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -114,22 +102,29 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
           </button>
         </div>
         <div className="rail-scroll">
-        {groups.map((g) => (
-          <div key={g.label}>
-            <div className="rail-group">{g.label}</div>
-            {g.items.map((it) => {
-              const Icon = ICON_SET[it.icon] ?? iconOf("dashboard");
-              const active = pathname === it.href || (it.href !== homeHref && pathname.startsWith(it.href + "/"));
-              return (
-                <Link key={it.href} href={it.href} className={`rail-item ${active ? "active" : ""}`} title={it.label} aria-label={it.label} onClick={() => setOpen(false)}>
-                  <Icon size={17} />
-                  <span>{it.label}</span>
-                  {it.count ? <span className="count">{ar(it.count)}</span> : null}
-                </Link>
-              );
-            })}
-          </div>
-        ))}
+        {groups.map((g) => {
+          const active = g.items.some((it) => pathname === it.href || (it.href !== homeHref && pathname.startsWith(it.href + "/")));
+          const shown = groupOpen[g.label] ?? (g.defaultOpen || active);
+          return (
+            <div key={g.label} className="rail-block">
+              <button type="button" className={`rail-group ${shown ? "on" : ""}`} aria-expanded={shown} onClick={() => setGroupOpen((m) => ({ ...m, [g.label]: !shown }))}>
+                <span>{g.label}</span>
+                <ChevronDown size={14} className="rail-chev" />
+              </button>
+              {shown ? g.items.map((it) => {
+                const Icon = iconOf(it.icon as any);
+                const on = pathname === it.href || (it.href !== homeHref && pathname.startsWith(it.href + "/"));
+                return (
+                  <Link key={it.href} href={it.href} className={`rail-item ${on ? "active" : ""}`} title={it.label} aria-label={it.label} onClick={() => setOpen(false)}>
+                    <Icon size={18} />
+                    <span>{it.label}</span>
+                    {it.count ? <span className="count">{ar(it.count)}</span> : null}
+                  </Link>
+                );
+              }) : null}
+            </div>
+          );
+        })}
         </div>
         <div className="rail-foot">
           {/* الدعم في آخر القايمة مرة واحدة لكل الأدوار، وجنب تسجيل الخروج */}
@@ -197,7 +192,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
         <nav className="topnav" aria-label="تنقل أفقي">
           <div className="topnav-inner" ref={topnavRef}>
             {all.map((it) => {
-              const Icon = ICON_SET[it.icon] ?? iconOf("dashboard");
+              const Icon = iconOf(it.icon as any);
               const active = pathname === it.href || (it.href !== homeHref && pathname.startsWith(it.href + "/"));
               return (
                 <Link key={it.href} href={it.href} className={`topnav-item ${active ? "active" : ""}`}>
@@ -222,7 +217,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
 
       <nav className="bottom-nav" aria-label="تنقل سريع">
         {bottom.map((it) => {
-          const Icon = ICON_SET[it.icon] ?? iconOf("dashboard");
+          const Icon = iconOf(it.icon as any);
           const active = pathname === it.href;
           return (
             <Link key={it.href} href={it.href} className={active ? "active" : ""}>

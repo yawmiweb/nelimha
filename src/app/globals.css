@@ -4578,3 +4578,35 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
 .icon-cell-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .icon-cell-label { font-size: .82rem; font-weight: 600; line-height: 1.35; }
 .icon-cell-key { font-size: .68rem; color: var(--muted); }
+
+/* القايمة الجانبية: مجموعات مطوية، صفوف بارتفاع واحد، وأيقونة في نفس المكان في كل صف */
+.rail-block { margin-top: 10px; }
+.rail-block:first-child { margin-top: 4px; }
+.rail-group { display: flex; align-items: center; justify-content: flex-start; gap: 6px; width: 100%; height: 28px; padding: 0 12px; border: 0; background: transparent; cursor: pointer; font-family: inherit; font-size: .78rem; font-weight: 800; color: var(--muted); letter-spacing: .3px; border-radius: 10px; }
+.rail-group:hover { background: var(--bg-2); color: var(--ink-2); }
+.rail-group > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail-chev { flex: 0 0 auto; opacity: .65; transition: transform .18s ease; }
+.rail-group.on .rail-chev { transform: rotate(180deg); }
+.rail-item { height: 36px; padding: 0 12px; margin-bottom: 2px; gap: 10px; }
+.rail-item svg { flex: 0 0 18px; }
+.rail-item > span:not(.count) { min-width: 0; }
+
+/* كروت الأرقام في الداشبوردات: نفس العرض ونفس الارتفاع، والأيقونة في مكان واحد ثابت */
+.grid-kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.grid-kpi > * { min-width: 0; }
+.stat-tile { height: 100%; display: flex; flex-direction: column; padding: 14px 16px; }
+.stat-tile .st-body { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; }
+.stat-tile .st-head { display: flex; align-items: center; justify-content: flex-start; gap: 8px; }
+.stat-tile .st-val { margin: 0; font-size: 1.6rem; line-height: 1.15; }
+.stat-tile .st-ico { width: 34px; height: 34px; flex: 0 0 34px; }
+.stat-tile .st-label { font-size: .84rem; font-weight: 700; line-height: 1.35; }
+.stat-tile .st-hint { font-size: .74rem; line-height: 1.5; margin-top: auto; }
+@media (max-width: 1100px) { .grid-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .grid-kpi { grid-template-columns: 1fr; } }
+
+/* البانرات: ارتفاع على قد الكلام، مش فراغ */
+.pcover { padding: 20px 24px; gap: 20px; }
+.lecture-hero { padding: 18px 20px; }
+
+/* قص النص في سطر واحد بدل ما يلتف */
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
