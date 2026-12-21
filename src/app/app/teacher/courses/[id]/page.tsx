@@ -311,7 +311,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
               <span className="pill">{countN(courseTickets.length, "question")}</span>
             </div>
             <p className="xs muted" style={{ marginTop: 4 }}>
-              أسئلة الطلاب في صفحة الكورس بتوصلك في «الرسايل» وبتظهر لهم في نفس الصفحة، ودعم نِلِمّها للحساب والتطبيق منفصل عنه.
+              أسئلة الطلاب من صفحة الكورس بتوصلك في صفحة الرسايل، وبتظهر للطالب في نفس الصفحة، ودعم نِلِمّها للحساب والتطبيق منفصل عنه.
             </p> {readOnlyNote ? null : (
             <form action={saveCourseSupportAction} className="form-grid-1" style={{ marginTop: 10 }}>
               <input type="hidden" name="courseId" value={course.id} />
