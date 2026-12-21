@@ -115,115 +115,6 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
             </div>
           </section>
 
-          <section className="card">
-            <div className="card-head"><h3>التقييمات</h3></div> {readOnlyNote ? null : (
-            <form action={createCourseAssessmentAction} className="row gap-8 wrap" style={{ padding: "12px 14px", borderBottom: "1px solid var(--line)" }}>
-              <input type="hidden" name="courseId" value={course.id} />
-              <input className="input" name="title" placeholder="اسم الواجب أو الامتحان" required style={{ flex: "1 1 200px", minWidth: 160 }} />
-              <StyledSelect className="input" name="kind" defaultValue="homework" style={{ flex: "0 0 120px" }}>
-                <option value="homework">واجب</option>
-                <option value="exam">امتحان</option>
-                <option value="quiz">تدريب</option>
-              </StyledSelect>
-              <SubmitButton className="btn btn-primary btn-sm">إنشاء</SubmitButton>
-            </form>)}
-            <div className="card-body stack gap-8">
-              <p className="xs muted">بعد الإنشاء ارفع ملف الـ PDF من داخل التقييم: كل صفحة تتحول لسؤال، وبعدها اضبط مفتاح الإجابة وانشر.</p>
-              {assessments.length === 0 ? <p className="small muted">لا تقييمات بعد، أنشئ أول واحد من الفورم فوق.</p> : assessments.map((a) => (
-                <Link key={a.id} href={`/app/teacher/assessments/${a.id}`} className="soft-panel row between gap-8 hoverable">
-                  <span className="small strong">{a.title}</span>
-                  <StatusBadge value={a.status} />
-                </Link>
-              ))}
-            </div>
-          </section>
-        </div>
-
-        <div className="stack gap-16">
-          {readOnlyNote ? null : <section className="card card-pad">
-            <div className="row between wrap gap-8">
-              <h3 style={{ fontSize: "1rem" }}>جدول النزول</h3>
-              <span className="xs muted">المحاضرات بتنزل بالترتيب على الأيام والأوقات دي</span>
-            </div>
-            <div className="stack gap-10" style={{ marginTop: 12 }}>
-              {scheduleSlots(course.id).length ? (
-                <div className="stack gap-6">
-                  {scheduleSlots(course.id).map((slot: any) => (
-                    <form key={slot.id} action={removeScheduleSlotAction} className="row between gap-8 soft-panel">
-                      <input type="hidden" name="courseId" value={course.id} />
-                      <input type="hidden" name="slotId" value={slot.id} />
-                      <span className="small">{WEEKDAYS[slot.weekday]}, {formatTime(slot.time_hhmm)}</span>
-                      <SubmitButton className="btn btn-ghost btn-sm">حذف</SubmitButton>
-                    </form>
-                  ))}
-                </div>
-              ) : <p className="xs muted">مفيش جدول، المحاضرات مفتوحة على طول.</p>}
-              <form action={addScheduleSlotAction} className="row gap-8 wrap" style={{ alignItems: "end" }}>
-                <input type="hidden" name="courseId" value={course.id} />
-                <label className="field"><span className="label">اليوم</span>
-                  <StyledSelect className="select" name="weekday" defaultValue="6">
-                    {WEEKDAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
-                  </StyledSelect>
-                </label>
-                <label className="field"><span className="label">الوقت</span>
-                  <select className="input" name="time" defaultValue="18:00" aria-label="وقت النزول">
-                    {HALF_HOURS.map((hhmm) => (
-                      <option key={hhmm} value={hhmm}>{formatTime(hhmm)}</option>
-                    ))}
-                  </select>
-                </label>
-                <SubmitButton className="btn btn-outline">إضافة للجدول</SubmitButton>
-              </form>
-              <form action={saveReleaseAllAction} className="row gap-8 wrap" style={{ alignItems: "end", borderTop: "1px solid var(--line)", paddingTop: 10 }}>
-                <input type="hidden" name="courseId" value={course.id} />
-                <label className="field"><span className="label">موعد نزول شامل للكورس (اختياري)</span>
-                  <DateField name="releaseAll" placeholder="يوم النزول" defaultValue={(course as any).release_all_at ?? undefined} />
-                </label>
-                <SubmitButton className="btn btn-outline btn-sm">حفظ الموعد الشامل</SubmitButton>
-              </form>
-            </div>
-          </section>}
-
-          {readOnlyNote ? null : <section className="card card-pad">
-            <div className="row between wrap gap-8">
-              <h3 style={{ fontSize: "1rem" }}>مواعيد المحاضرات</h3>
-              <span className="xs muted">تقدر تعدّل محاضرة لوحدها أو ترجّعها للجدول</span>
-            </div>
-            <div className="stack gap-8" style={{ marginTop: 12 }}>
-              {courseLectures.length === 0 ? <p className="xs muted">مفيش محاضرات بعد.</p> : courseLectures.map((lec, i) => {
-                const rel = releaseAtFor(course, lec.id, i + 1);
-                return (
-                  <div key={lec.id} className="soft-panel stack gap-6">
-                    <div className="row between wrap gap-8">
-                      <span className="small strong">{lec.title}</span>
-                      <span className="xs muted">
-                        {rel.at ? `تنزل ${whenLabel(rel.at)}` : "مفتوحة على طول"}
-                        {rel.source === "override" ? " · تعديل فردي" : rel.source === "all" ? " · الموعد الشامل" : rel.source === "schedule" ? " · الجدول" : ""}
-                      </span>
-                    </div>
-                    <div className="row gap-6 wrap" style={{ alignItems: "end" }}>
-                      <form action={setLectureReleaseAction} className="row gap-6 wrap" style={{ alignItems: "end" }}>
-                        <input type="hidden" name="courseId" value={course.id} />
-                        <input type="hidden" name="lectureId" value={lec.id} />
-                        <label className="field"><span className="label">موعد خاص</span>
-                          <DateField name="releaseDay" placeholder="اختار يوم" defaultValue={rel.source === "override" ? rel.at ?? undefined : undefined} />
-                        </label>
-                        <SubmitButton className="btn btn-ghost btn-sm">حفظ</SubmitButton>
-                      </form>
-                      {rel.source === "override" ? (
-                        <form action={resetLectureReleaseAction}>
-                          <input type="hidden" name="courseId" value={course.id} />
-                          <input type="hidden" name="lectureId" value={lec.id} />
-                          <SubmitButton className="btn btn-ghost btn-sm">رجّعها للجدول</SubmitButton>
-                        </form>
-                      ) : null}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>}
-
           {readOnlyNote ? null : <section className="card card-pad">
             <div className="row between wrap gap-8">
               <h3 style={{ fontSize: "1rem" }}>غلاف الكورس</h3>
@@ -327,6 +218,93 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
             <p className="xs muted" style={{ marginTop: 8 }}>أرقام الهواتف تظهر للمدرس فقط لأغراض المتابعة.</p>
           </section>
 
+        </div>
+
+        <div className="stack gap-16">
+          {readOnlyNote ? null : <section className="card card-pad">
+            <div className="row between wrap gap-8">
+              <h3 style={{ fontSize: "1rem" }}>جدول النزول</h3>
+              <span className="xs muted">المحاضرات بتنزل بالترتيب على الأيام والأوقات دي</span>
+            </div>
+            <div className="stack gap-10" style={{ marginTop: 12 }}>
+              {scheduleSlots(course.id).length ? (
+                <div className="stack gap-6">
+                  {scheduleSlots(course.id).map((slot: any) => (
+                    <form key={slot.id} action={removeScheduleSlotAction} className="row between gap-8 soft-panel">
+                      <input type="hidden" name="courseId" value={course.id} />
+                      <input type="hidden" name="slotId" value={slot.id} />
+                      <span className="small">{WEEKDAYS[slot.weekday]}, {formatTime(slot.time_hhmm)}</span>
+                      <SubmitButton className="btn btn-ghost btn-sm">حذف</SubmitButton>
+                    </form>
+                  ))}
+                </div>
+              ) : <p className="xs muted">مفيش جدول، المحاضرات مفتوحة على طول.</p>}
+              <form action={addScheduleSlotAction} className="row gap-8 wrap" style={{ alignItems: "end" }}>
+                <input type="hidden" name="courseId" value={course.id} />
+                <label className="field"><span className="label">اليوم</span>
+                  <StyledSelect className="select" name="weekday" defaultValue="6">
+                    {WEEKDAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
+                  </StyledSelect>
+                </label>
+                <label className="field"><span className="label">الوقت</span>
+                  <select className="input" name="time" defaultValue="18:00" aria-label="وقت النزول">
+                    {HALF_HOURS.map((hhmm) => (
+                      <option key={hhmm} value={hhmm}>{formatTime(hhmm)}</option>
+                    ))}
+                  </select>
+                </label>
+                <SubmitButton className="btn btn-outline">إضافة للجدول</SubmitButton>
+              </form>
+              <form action={saveReleaseAllAction} className="row gap-8 wrap" style={{ alignItems: "end", borderTop: "1px solid var(--line)", paddingTop: 10 }}>
+                <input type="hidden" name="courseId" value={course.id} />
+                <label className="field"><span className="label">موعد نزول شامل للكورس (اختياري)</span>
+                  <DateField name="releaseAll" placeholder="يوم النزول" defaultValue={(course as any).release_all_at ?? undefined} />
+                </label>
+                <SubmitButton className="btn btn-outline btn-sm">حفظ الموعد الشامل</SubmitButton>
+              </form>
+            </div>
+          </section>}
+          {readOnlyNote ? null : <section className="card card-pad">
+            <div className="row between wrap gap-8">
+              <h3 style={{ fontSize: "1rem" }}>مواعيد المحاضرات</h3>
+              <span className="xs muted">تقدر تعدّل محاضرة لوحدها أو ترجّعها للجدول</span>
+            </div>
+            <div className="stack gap-8" style={{ marginTop: 12 }}>
+              {courseLectures.length === 0 ? <p className="xs muted">مفيش محاضرات بعد.</p> : courseLectures.map((lec, i) => {
+                const rel = releaseAtFor(course, lec.id, i + 1);
+                return (
+                  <div key={lec.id} className="soft-panel stack gap-6">
+                    <div className="row between wrap gap-8">
+                      <span className="small strong">{lec.title}</span>
+                      <span className="xs muted">
+                        {rel.at ? `تنزل ${whenLabel(rel.at)}` : "مفتوحة على طول"}
+                        {rel.source === "override" ? " · تعديل فردي" : rel.source === "all" ? " · الموعد الشامل" : rel.source === "schedule" ? " · الجدول" : ""}
+                      </span>
+                    </div>
+                    <div className="row gap-6 wrap" style={{ alignItems: "end" }}>
+                      <form action={setLectureReleaseAction} className="row gap-6 wrap" style={{ alignItems: "end" }}>
+                        <input type="hidden" name="courseId" value={course.id} />
+                        <input type="hidden" name="lectureId" value={lec.id} />
+                        <label className="field"><span className="label">موعد خاص</span>
+                          <DateField name="releaseDay" placeholder="اختار يوم" defaultValue={rel.source === "override" ? rel.at ?? undefined : undefined} />
+                        </label>
+                        <SubmitButton className="btn btn-ghost btn-sm">حفظ</SubmitButton>
+                      </form>
+                      {rel.source === "override" ? (
+                        <form action={resetLectureReleaseAction}>
+                          <input type="hidden" name="courseId" value={course.id} />
+                          <input type="hidden" name="lectureId" value={lec.id} />
+                          <SubmitButton className="btn btn-ghost btn-sm">رجّعها للجدول</SubmitButton>
+                        </form>
+                      ) : null}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>}
+
+
           <section className="card card-pad" id="support">
             <div className="row between gap-8">
               <h3 style={{ fontSize: "1rem" }}>دعم الكورس</h3>
@@ -378,6 +356,28 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
               <label className="field"><span className="label">معرف العنصر</span><input className="input mono" name="scopeId" required placeholder="انسخه من صفحة المحاضرة" /></label>
               <SubmitButton className="btn btn-outline btn-sm">فتح يدوي</SubmitButton>
             </form>)}
+          </section>
+          <section className="card">
+            <div className="card-head"><h3>التقييمات</h3></div> {readOnlyNote ? null : (
+            <form action={createCourseAssessmentAction} className="row gap-8 wrap" style={{ padding: "12px 14px", borderBottom: "1px solid var(--line)" }}>
+              <input type="hidden" name="courseId" value={course.id} />
+              <input className="input" name="title" placeholder="اسم الواجب أو الامتحان" required style={{ flex: "1 1 200px", minWidth: 160 }} />
+              <StyledSelect className="input" name="kind" defaultValue="homework" style={{ flex: "0 0 120px" }}>
+                <option value="homework">واجب</option>
+                <option value="exam">امتحان</option>
+                <option value="quiz">تدريب</option>
+              </StyledSelect>
+              <SubmitButton className="btn btn-primary btn-sm">إنشاء</SubmitButton>
+            </form>)}
+            <div className="card-body stack gap-8">
+              <p className="xs muted">بعد الإنشاء ارفع ملف الـ PDF من داخل التقييم: كل صفحة تتحول لسؤال، وبعدها اضبط مفتاح الإجابة وانشر.</p>
+              {assessments.length === 0 ? <p className="small muted">لا تقييمات بعد، أنشئ أول واحد من الفورم فوق.</p> : assessments.map((a) => (
+                <Link key={a.id} href={`/app/teacher/assessments/${a.id}`} className="soft-panel row between gap-8 hoverable">
+                  <span className="small strong">{a.title}</span>
+                  <StatusBadge value={a.status} />
+                </Link>
+              ))}
+            </div>
           </section>
         </div>
       </div>
