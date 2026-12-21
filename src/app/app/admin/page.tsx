@@ -6,12 +6,18 @@ import { requireAdminArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { agree, ar, countPhrase, fmtRelative } from "@/lib/format";
 
+const ROLE_NAMES: Record<string, string> = {
+  student: "طالب", parent: "ولي أمر", teacher: "مدرس", teacher_team: "فريق مدرس",
+  admin: "إدارة", support: "دعم", freelancer: "فريلانسر",
+};
+
 export default async function AdminHome() {
   const user = await requireAdminArea("/app/admin", ["admin"]);
   const queue = all<any>(
     `SELECT v.*, u.full_name, u.phone FROM verification_requests v JOIN users u ON u.id = v.user_id
      WHERE v.status = 'pending' ORDER BY v.created_at LIMIT 8`
   );
+  const recentUsers = all<any>(`SELECT u.id, u.full_name, u.created_at, (SELECT role FROM user_roles r WHERE r.user_id = u.id ORDER BY CASE r.role WHEN 'teacher' THEN 0 WHEN 'student' THEN 1 ELSE 2 END LIMIT 1) AS role FROM users u ORDER BY u.created_at DESC LIMIT 6`);
   const counts = {
     pending: get<any>(`SELECT COUNT(*) c FROM verification_requests WHERE status = 'pending'`)?.c ?? 0,
     overdue: get<any>(`SELECT COUNT(*) c FROM verification_requests WHERE status = 'pending' AND created_at < ?`, new Date(Date.now() - 48 * 3600e3).toISOString())?.c ?? 0,
@@ -54,11 +60,11 @@ export default async function AdminHome() {
       <section className="card">
         <div className="card-head"><h3>فلوس مستنية</h3><Link href="/app/admin/money" className="small">الكل</Link></div>
         <div className="card-body stack gap-8">
-          <Link href="/app/admin/money" className="soft-panel row between gap-8">
+          <Link href="/app/admin/money" className="soft-panel row gap-10" style={{ justifyContent: "flex-start" }}>
             <span className="small strong">طلبات شحن محفظة</span>
             <span className="badge badge-warn">{ar(counts.topups)}</span>
           </Link>
-          <Link href="/app/admin/money" className="soft-panel row between gap-8">
+          <Link href="/app/admin/money" className="soft-panel row gap-10" style={{ justifyContent: "flex-start" }}>
             <span className="small strong">اشتراكات بانتظار التأكيد</span>
             <span className="badge badge-warn">{ar(counts.orders)}</span>
           </Link>
@@ -66,6 +72,18 @@ export default async function AdminHome() {
         </div>
       </section>
       </div>
+      <section className="card" style={{ marginTop: 16 }}>
+        <div className="card-head"><h3>آخر الحسابات المسجلة</h3><Link href="/app/admin/users" className="small">كل المستخدمين</Link></div>
+        <div className="card-body stack gap-8">
+          {recentUsers.length === 0 ? <p className="small muted">مفيش حسابات لسه.</p> : recentUsers.map((u) => (
+            <Link key={u.id} href={`/app/admin/users`} className="soft-panel row gap-10" style={{ justifyContent: "flex-start" }}>
+              <span className="small strong">{u.full_name}</span>
+              <span className="xs muted">{ROLE_NAMES[u.role] ?? "مستخدم"}</span>
+              <span className="xs muted mono">{fmtRelative(u.created_at)}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

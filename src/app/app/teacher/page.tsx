@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, ClipboardCheck, Users, Wallet, TrendingUp, UserX, Clock, BadgeDollarSign, ChevronLeft } from "@/components/icons";
+import { BookOpen, ClipboardCheck, Users, Wallet, TrendingUp, UserX, Clock, BadgeDollarSign } from "@/components/icons";
 import { PageHead, StatusBadge, Empty } from "@/components/ui";
 import { PlatformCover } from "@/components/PlatformCover";
 import { StatTile } from "@/components/StatTile";
@@ -110,7 +110,6 @@ export default async function TeacherHome() {
                   <span className="seg-label">{s.label}</span>
                   <span className="seg-hint">{s.hint}</span>
                 </span>
-                <ChevronLeft size={16} className="seg-go" />
               </Link>
             ))}
           </div>
