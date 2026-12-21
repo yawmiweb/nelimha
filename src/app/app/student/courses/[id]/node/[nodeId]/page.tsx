@@ -8,6 +8,7 @@ import { WatchPlayer } from "@/components/WatchPlayer";
 import { PlatformPlayer } from "@/components/PlatformPlayer";
 import { detectSource } from "@/lib/playerSource";
 import { tidyAr } from "@/lib/format";
+import { nodeChapters } from "@/lib/chapters";
 import { SubmitButton } from "@/components/SubmitButton";
 import { getCourseRow, requireUser } from "@/lib/access";
 import { KIND_LABEL } from "@/lib/contentTreeShared";
@@ -52,7 +53,7 @@ export default async function StudentNodePage({ params, searchParams }: {
   const pos = siblings.findIndex((x) => x.id === node.id);
   const nextNode = siblings.slice(pos + 1).find((x) => !locked.has(x.id)) ?? null;
   const doneCount = siblings.filter((x) => ctx.completed.has(x.id) || (isGate(x) && !!x.assessment_id && ctx.submitted.has(x.assessment_id))).length;
-  const folderName = trail.length ? trail[trail.length - 1].title : "الكورس";
+  const folderName = tidyAr(trail.length ? trail[trail.length - 1].title : "الكورس");
 
   return (
     <div className="page watch-page">
@@ -76,14 +77,14 @@ export default async function StudentNodePage({ params, searchParams }: {
 
       <header className="watch-head">
         <div className="watch-head-main">
-          <h1 className="watch-title">{node.title}</h1>
+          <h1 className="watch-title">{tidyAr(node.title)}</h1>
           <p className="watch-sub">
             {KIND_LABEL[node.kind] ?? "عنصر"}
-            {trail.length ? ` · ${trail[trail.length - 1].title}` : ""}
+            {trail.length ? ` · ${tidyAr(trail[trail.length - 1].title)}` : ""}
             {(() => {
               // اسم الملف الأصلي بيتعرض من غير امتداده، ولو هو نفسه عنوان الدرس مش بيتكرر.
               const raw = String(node.original_name ?? "").replace(/\.[a-z0-9]{1,5}$/i, "").trim();
-              return raw && raw !== String(node.title ?? "").trim() ? ` · ${raw}` : "";
+              return raw && raw !== String(node.title ?? "").trim() ? ` · ${tidyAr(raw)}` : "";
             })()}
           </p>
         </div>
@@ -123,8 +124,9 @@ export default async function StudentNodePage({ params, searchParams }: {
                   <Protected watermark="" label="الفيديو محمي" note={false}>
                     <PlatformPlayer
                       source={src}
-                      title={node.title}
+                      title={tidyAr(node.title)}
                       startAt={startAt}
+                      chapters={nodeChapters(node)}
                       courseId={course.id}
                       nodeId={node.id}
                       durationHint={0}
@@ -144,11 +146,11 @@ export default async function StudentNodePage({ params, searchParams }: {
             ) : null}
             {node.kind === "file" ? (
               node.media_asset_id
-                ? <Protected watermark={watermark} label="الملف محمي"><PdfViewer assetId={node.media_asset_id} title={node.title} pages={node.page_count} /></Protected>
+                ? <Protected watermark={watermark} label="الملف محمي"><PdfViewer assetId={node.media_asset_id} title={tidyAr(node.title)} pages={node.page_count} /></Protected>
                 : fileUrl
                   ? (isImageUrl(fileUrl)
                       ? <div className="watch-card" style={{ textAlign: "center" }}><img src={fileUrl} alt={node.title} style={{ maxWidth: "100%", borderRadius: 12 }} /></div>
-                      : <FileFrame src={fileUrl} title={node.title} />)
+                      : <FileFrame src={fileUrl} title={tidyAr(node.title)} />)
                   : <p className="small muted">الملف لسه ما اترفعش.</p>
             ) : null}
             {node.kind === "text" ? (

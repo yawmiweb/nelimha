@@ -8,7 +8,8 @@ import { StyledSelect } from "@/components/StyledSelect";
 import { FilePick } from "@/components/FilePick";
 import { ar, countN, latinDigits } from "@/lib/format";
 import { KIND_HINT, KIND_LABEL, LEAF_ACTION, NODE_KINDS, leafHref, type TreeNode } from "@/lib/contentTreeShared";
-import { addNodeAction, deleteNodeAction, moveNodeToAction, setNodeLockAction, toggleGateAction, togglePublishAction } from "@/app/app/teacher/actions";
+import { addNodeAction, deleteNodeAction, moveNodeToAction, saveNodeChaptersAction, setNodeLockAction, toggleGateAction, togglePublishAction } from "@/app/app/teacher/actions";
+import { chaptersToText, nodeChapters } from "@/lib/chapters";
 import {
   Folder, FolderOpen, Play, FileText, ClipboardCheck, PenLine, AlignRight,
   ChevronDown, Plus, Lock, CheckCircle2, X, MoreHorizontal, Eye, EyeOff, Trash2, ArrowRight,
@@ -230,6 +231,24 @@ export function CourseTree({
                   <input type="hidden" name="folderId" value="" />
                   <SubmitButton className="btn btn-outline btn-sm">حفظ الشرط</SubmitButton>
                 </form>
+                {n.kind === "video" ? (
+                  <form action={saveNodeChaptersAction} className="tree-menu-lock">
+                    <span className="tree-menu-label">فصول الدرس</span>
+                    <textarea
+                      className="input"
+                      name="chapters"
+                      rows={4}
+                      style={{ minHeight: 88, lineHeight: 1.6 }}
+                      defaultValue={chaptersToText(nodeChapters(n))}
+                      placeholder={"0:00 المقدمة\n2:30 الشرح"}
+                    />
+                    <span className="xs muted">سطر لكل فصل: الوقت ثم اسمه.</span>
+                    <input type="hidden" name="courseId" value={courseId} />
+                    <input type="hidden" name="nodeId" value={n.id} />
+                    <input type="hidden" name="folderId" value={n.parent_id ?? ""} />
+                    <SubmitButton className="btn btn-outline btn-sm">حفظ الفصول</SubmitButton>
+                  </form>
+                ) : null}
                 {(n.kind === "assignment" || n.kind === "exam") ? (
                   <form action={toggleGateAction} className="tree-menu-gate">
                     <input type="hidden" name="courseId" value={courseId} />

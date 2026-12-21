@@ -17,6 +17,7 @@ import { courseNodes } from "@/lib/contentTree";
 import { createNode, deleteNode, moveNode } from "@/lib/contentTree";
 import { ensureItemNode } from "@/lib/nodes";
 import { storageRoomError } from "@/lib/storage";
+import { parseChapters } from "@/lib/chapters";
 import {
   createAssessment, ingestPdfAsQuestions, ingestPastedQuestions, addBlankQuestion, deleteQuestion, mergeQuestions,
   splitQuestion, moveQuestion, setCorrectKey, updateSettings, publishAssessment, startNewVersion,
@@ -1195,6 +1196,27 @@ export async function setNodeLockAction(formData: FormData) {
   audit(user.actorId, "content.node.lock", "course", courseId, { nodeId, lockOn: on, lockRef });
   revalidatePath(`/app/teacher/courses/${courseId}/content`);
   redirect(`/app/teacher/courses/${courseId}/content?${savedParam(wrote)}${folderId ? `&open=${folderId}` : ""}`);
+}
+
+/** فصول الدرس: المدرس بيكتبها سطر لكل فصل، وبتتخزن في payload_json بتاع العنصر. */
+export async function saveNodeChaptersAction(formData: FormData) {
+  const user = await teacherUser();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = courseOrThrow(courseId);
+  assertCourseManager(user, course, "content");
+  const nodeId = String(formData.get("nodeId") ?? "");
+  const folderId = String(formData.get("folderId") ?? "");
+  const node = get<any>(`SELECT id, payload_json FROM content_nodes WHERE id = ? AND course_id = ?`, nodeId, courseId);
+  if (!node) redirect(`/app/teacher/courses/${courseId}/content?error=${encodeURIComponent("العنصر مش موجود")}`);
+  let payload: any = {};
+  try { payload = JSON.parse(node.payload_json ?? "{}"); } catch { payload = {}; }
+  const chapters = parseChapters(String(formData.get("chapters") ?? ""));
+  payload = { ...payload, chapters };
+  run(`UPDATE content_nodes SET payload_json = ? WHERE id = ? AND course_id = ?`, JSON.stringify(payload), nodeId, courseId);
+  audit(user.actorId, "content.node.chapters", "course", courseId, { nodeId, count: chapters.length });
+  revalidatePath(`/app/teacher/courses/${courseId}/content`);
+  revalidatePath(`/app/student/courses/${courseId}/node/${nodeId}`);
+  redirect(`/app/teacher/courses/${courseId}/content?saved=1${folderId ? `&open=${folderId}` : ""}`);
 }
 
 /** نشر أو إخفاء عقدة عن الطالب. */

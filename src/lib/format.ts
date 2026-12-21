@@ -336,5 +336,6 @@ export function keyAr(key: string | null | undefined): string {
 
 /** المسافة اللي قبل الفاصلة العربية أو علامة الاستفهام بتتشال: « ، » تبقى «، ». */
 export function tidyAr(text: string | null | undefined) {
-  return String(text ?? "").replace(/\s+([،؛؟])/g, "$1").replace(/\s{2,}/g, " ");
+  // الأرقام العربية-الهندية اللي جوه نص المستخدم بتتعرض لاتينية زي باقي المنصة.
+  return latinDigits(text).replace(/\s+([،؛؟])/g, "$1").replace(/\s{2,}/g, " ");
 }
