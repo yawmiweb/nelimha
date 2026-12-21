@@ -60,6 +60,9 @@ export function SolveClient({ attemptId, title, template, kind, questions, start
   // نص اتكتب ولسه السيرفر ما أكّدش حفظه (النت قطع مثلًا). بنحاول تاني أول ما يرجع وقبل التسليم.
   const [unsaved, setUnsaved] = useState<Record<string, boolean>>({});
   const unsavedRef = useRef<Record<string, string>>({});
+  // وقت آخر حرف كتبه الطالب في كل سؤال، بيتبعت مع الإجابة عشان السيرفر يفرّق بين
+  // طالب خلّص في الوقت والنت قطعه، وطالب كتب بعد ما الوقت خلص.
+  const typedAtRef = useRef<Record<string, string>>({});
   // بعد ما الوقت يخلص بنقفل الكتابة، وبنحفظ اللي اتكتب قبل كده وبعدين بنسلّم.
   const [locked, setLocked] = useState(false);
   const [zoom, setZoom] = useState(1);
@@ -114,7 +117,7 @@ export function SolveClient({ attemptId, title, template, kind, questions, start
     try {
       const res = await fetch(`/api/attempts/${attemptId}/answer`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ questionId, text }),
+        body: JSON.stringify({ questionId, text, typedAt: typedAtRef.current[questionId] ?? null }),
       });
       if (!res.ok) throw new Error("save failed");
       delete unsavedRef.current[questionId];
@@ -135,7 +138,7 @@ export function SolveClient({ attemptId, title, template, kind, questions, start
       try {
         const res = await fetch(`/api/attempts/${attemptId}/answer`, {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ questionId: qid, text }),
+          body: JSON.stringify({ questionId: qid, text, typedAt: typedAtRef.current[qid] ?? null }),
         });
         if (!res.ok) continue;
         delete unsavedRef.current[qid];
@@ -304,6 +307,7 @@ export function SolveClient({ attemptId, title, template, kind, questions, start
                     const v = e.target.value;
                     setWritten((m) => ({ ...m, [q.id]: v }));
                     unsavedRef.current[q.id] = v;
+                    typedAtRef.current[q.id] = new Date().toISOString();
                     setUnsaved((m) => ({ ...m, [q.id]: true }));
                   }}
                   onBlur={(e) => { const v = e.target.value; if (v !== (q.answerText ?? "")) void saveWritten(q.id, v); }}

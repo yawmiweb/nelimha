@@ -50,7 +50,7 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
   );
 
   const attempts = all<any>(
-    `SELECT at.id, at.score, at.max_score, at.status, at.submitted_at, at.is_late,
+    `SELECT at.id, at.score, at.max_score, at.status, at.submitted_at, at.is_late, at.late_reason,
             a.title AS assessment_title, a.kind, c.title AS course_title
        FROM assessment_attempts at
        JOIN assessments a ON a.id = at.assessment_id
@@ -181,7 +181,7 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
                         {a.max_score ? `${ar(Number(a.score ?? 0))} / ${ar(Number(a.max_score))}` : "غير محدد"}
                         <span className="xs muted"> (<Pct value={a.max_score ? (Number(a.score) * 100) / Number(a.max_score) : 0} />)</span>
                       </td>
-                      <td className="xs muted">{a.submitted_at ? fmtDateTime(a.submitted_at) : "غير محدد"}{a.is_late ? " · متأخر" : ""}</td>
+                      <td className="xs muted">{a.submitted_at ? fmtDateTime(a.submitted_at) : "غير محدد"}{a.is_late ? (a.late_reason === "network" ? " · متأخر — النت قطع" : " · متأخر") : ""}</td>
                     </tr>
                   ))}
                 </tbody>

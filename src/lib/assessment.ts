@@ -342,7 +342,7 @@ export function saveAnswer(attemptId: string, studentId: string, questionId: str
 }
 
 /** إجابة مكتوبة على سؤال مقالي: بتتخزن في selected_json كنص واحد. */
-export function saveWrittenAnswer(attemptId: string, studentId: string, questionId: string, text: string) {
+export function saveWrittenAnswer(attemptId: string, studentId: string, questionId: string, text: string, typedAt?: string | null) {
   const attempt = get<any>(`SELECT * FROM assessment_attempts WHERE id = ? AND student_user_id = ?`, attemptId, studentId);
   if (!attempt) throw new Error("المحاولة غير موجودة.");
   if (attempt.status !== "in_progress") throw new Error("تم تسليم هذه المحاولة ولا يمكن تعديلها.");
@@ -358,8 +358,16 @@ export function saveWrittenAnswer(attemptId: string, studentId: string, question
   if ((kindRow?.kind ?? "homework") === "exam" && set.time_limit_min) {
     const deadline = new Date(attempt.started_at).getTime() + set.time_limit_min * 60000;
     if (Date.now() > deadline) {
-      run(`UPDATE assessment_attempts SET is_late = 1 WHERE id = ?`, attemptId);
-      audit(studentId, "attempt.late_answer_save", "attempt", attemptId, { questionId });
+      // وقت آخر حرف بترسله الصفحة مع الإجابة. لو اتكتب قبل انتهاء الوقت والسيرفر استلمه بعده،
+      // السبب «النت قطع» مش «الطالب اتأخر» — والفرق ده بيظهر للمدرس.
+      const typed = typedAt ? new Date(typedAt).getTime() : NaN;
+      const typedOnTime = Number.isFinite(typed) && typed <= deadline && typed >= new Date(attempt.started_at).getTime();
+      try {
+        run(`UPDATE assessment_attempts SET is_late = 1, late_reason = ? WHERE id = ?`, typedOnTime ? "network" : "timeout", attemptId);
+      } catch {
+        run(`UPDATE assessment_attempts SET is_late = 1 WHERE id = ?`, attemptId);
+      }
+      audit(studentId, typedOnTime ? "attempt.late_save_network" : "attempt.late_answer_save", "attempt", attemptId, { questionId, typedAt: typedAt ?? null });
     }
   }
   const stored = JSON.stringify(clean ? [clean] : []);

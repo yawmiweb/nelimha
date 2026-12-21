@@ -10,7 +10,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   try {
     const questionId = String(body.questionId ?? "");
     const res = typeof body.text === "string"
-      ? saveWrittenAnswer(id, user.id, questionId, body.text)
+      ? saveWrittenAnswer(id, user.id, questionId, body.text, typeof body.typedAt === "string" ? body.typedAt : null)
       : saveAnswer(id, user.id, questionId, Array.isArray(body.selected) ? body.selected.map(String) : []);
     return NextResponse.json(res);
   } catch (e: any) {
