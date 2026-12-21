@@ -97,6 +97,7 @@ export default async function TeacherHome() {
       </div>
 
       <div className="grid-2">
+        <div className="stack gap-16">
         <section className="card">
           <div className="card-head">
             <h3 className="row gap-8" style={{ alignItems: "center" }}><Users size={16} color="var(--accent)" />شرائح الطلاب</h3>
@@ -114,7 +115,9 @@ export default async function TeacherHome() {
             ))}
           </div>
         </section>
+        </div>
 
+        <div className="stack gap-16">
         <section className="card">
           <div className="card-head">
             <h3 className="row gap-8" style={{ alignItems: "center" }}><Wallet size={16} color="var(--accent)" />طلبات اشتراك تحتاج مراجعة</h3>
@@ -135,10 +138,8 @@ export default async function TeacherHome() {
             ))}
           </div>
         </section>
-      </div>
-
-      <section className="card">
-        <div className="card-head">
+        <section className="card">
+          <div className="card-head">
           <h3 className="row gap-8" style={{ alignItems: "center" }}><ClipboardCheck size={16} color="var(--accent)" />آخر التسليمات</h3>
           <Link href="/app/teacher/students" className="small">الطلاب</Link>
         </div>
@@ -157,6 +158,8 @@ export default async function TeacherHome() {
           ))}
         </div>
       </section>
+        </div>
+      </div>
     </div>
   );
 }

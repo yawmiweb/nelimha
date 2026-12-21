@@ -4610,3 +4610,11 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
 
 /* قص النص في سطر واحد بدل ما يلتف */
 .ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* جدول بسيط جوه كارت: أعمدة بعرض ثابت موزعة على عرض الكارت */
+.admin-table { display: grid; gap: 6px; }
+.admin-table-head, .admin-table-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px 140px; gap: 12px; align-items: center; padding: 10px 12px; }
+.admin-table-head { padding-block: 2px 4px; font-size: .72rem; font-weight: 800; color: var(--muted); }
+.admin-table-row { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: inherit; }
+.admin-table-row:hover { border-color: var(--role, var(--primary)); }
+@media (max-width: 620px) { .admin-table-head, .admin-table-row { grid-template-columns: minmax(0, 1fr) 90px 100px; gap: 8px; } }

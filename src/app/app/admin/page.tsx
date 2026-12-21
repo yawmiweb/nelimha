@@ -74,14 +74,17 @@ export default async function AdminHome() {
       </div>
       <section className="card" style={{ marginTop: 16 }}>
         <div className="card-head"><h3>آخر الحسابات المسجلة</h3><Link href="/app/admin/users" className="small">كل المستخدمين</Link></div>
-        <div className="card-body stack gap-8">
-          {recentUsers.length === 0 ? <p className="small muted">مفيش حسابات لسه.</p> : recentUsers.map((u) => (
-            <Link key={u.id} href={`/app/admin/users`} className="soft-panel row gap-10" style={{ justifyContent: "flex-start" }}>
-              <span className="small strong">{u.full_name}</span>
-              <span className="xs muted">{ROLE_NAMES[u.role] ?? "مستخدم"}</span>
-              <span className="xs muted mono">{fmtRelative(u.created_at)}</span>
-            </Link>
-          ))}
+        <div className="card-body">
+          <div className="admin-table">
+            <div className="admin-table-head"><span>الاسم</span><span>الدور</span><span>وقت التسجيل</span></div>
+            {recentUsers.length === 0 ? <p className="small muted" style={{ margin: 0 }}>مفيش حسابات لسه.</p> : recentUsers.map((u) => (
+              <Link key={u.id} href="/app/admin/users" className="admin-table-row">
+                <span className="small strong ellipsis">{u.full_name}</span>
+                <span className="xs muted">{ROLE_NAMES[u.role] ?? "مستخدم"}</span>
+                <span className="xs muted mono">{fmtRelative(u.created_at)}</span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
     </div>
