@@ -176,7 +176,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
                 <option value="">من غير درجة</option>
                 {assessments.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
               </select>
-              <span className="hint">لو اخترت امتحان، {"{{grade}}"} و{"{{max}}"} بيتملوا بدرجة كل طالب لوحده.</span>
+              <span className="hint">لو اخترت امتحان، الدرجة القصوى بتتملى لوحدها في {"{{max}}"}.</span>
             </label>
           ) : null}
         </div>
@@ -186,7 +186,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
             <option value="">رسالة حرة</option>
             {MESSAGE_TEMPLATES.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
           </select>
-          <span className="hint">المتغيرات: {"{{student_name}}"} لاسم الطالب و{"{{course_name}}"} لاسم الكورس، بتتملي لوحدها.</span>
+          <span className="hint">المتغيرات المتاحة بتظهر تحت خانة النص، وكل واحد بيتملى لوحده وقت الإرسال.</span>
         </label>
         <label className="field">
           <span className="label">نص الرسالة</span>

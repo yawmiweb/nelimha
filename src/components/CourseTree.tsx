@@ -125,11 +125,18 @@ export function CourseTree({
           </>
         ) : null}
         {kind === "file" ? (
-          <label className="field">
-            <span className="label">الملف (PDF أو صورة)</span>
-            <FilePick name="file" accept=".pdf,image/*" label="اختار ملف" hint="PDF أو صورة، لحد 6 ميجابايت" maxMb={6} />
-            <span className="xs muted">لو الملف أكبر من 6 ميجابايت، اضغطه أو قسّمه على أكتر من ملف.</span>
-          </label>
+          <>
+            <label className="field">
+              <span className="label">رابط الملف (اختياري)</span>
+              <input className="input" name="url" placeholder="https://..." />
+              <span className="xs muted">لو الملف متحوّط على درايف أو أي استضافة، حط رابطه هنا، والطالب بيفتحه جوه المنصة.</span>
+            </label>
+            <label className="field">
+              <span className="label">أو ارفع ملف من عندك</span>
+              <FilePick name="file" accept=".pdf,image/*" label="اختار ملف" hint="PDF أو صورة، لحد 6 ميجابايت" maxMb={6} />
+              <span className="xs muted">لو الملف أكبر من 6 ميجابايت، اضغطه أو حطه على استضافة وحط رابطه فوق.</span>
+            </label>
+          </>
         ) : null}
         {kind === "text" ? (
           <label className="field"><span className="label">النص</span><textarea className="input" name="body" rows={4} placeholder="النص اللي الطالب يشوفه" /></label>
@@ -261,7 +268,7 @@ export function CourseTree({
         {isFolder && isOpen(n.id) ? (
           <div className="tree-kids">
             <div className="tree-kids-head">
-              <span className="tree-kids-label"><FolderOpen size={13} color="var(--accent)" aria-hidden /> داخل «{latinDigits(n.title)}»</span>
+              <span className="tree-kids-label"><FolderOpen size={13} color="var(--accent)" aria-hidden /> جوّه المجلد</span>
               <button type="button" className="tree-close" onClick={() => toggle(n.id)}><X size={13} aria-hidden /> إغلاق</button>
             </div>
             {kids.length === 0 ? (

@@ -4748,3 +4748,9 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
 .d-switch-dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; opacity: .35; }
 .d-switch.is-on .d-switch-dot { opacity: 1; background: #fff; }
 @media (max-width: 640px) { .d-fgroup { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
+
+/* v74 — عمق الشجرة أوضح، والملف بالرابط يتفتح جوه المنصة */
+.tree-root .tree-kids { margin-inline-start: 22px; border-inline-start: 2px solid color-mix(in srgb, var(--primary) 20%, var(--line)); padding-inline-start: 14px; }
+.tree-root .tree-kids .tree-kids { margin-inline-start: 18px; }
+.tree-kids .tree-row.is-folder { background: color-mix(in srgb, var(--primary) 4%, var(--surface-2)); }
+.file-frame { width: 100%; height: min(70vh, 640px); border: 1px solid var(--line); border-radius: 14px; background: var(--card); }

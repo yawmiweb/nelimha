@@ -41,6 +41,8 @@ export default async function StudentNodePage({ params, searchParams }: {
   const here = `/app/student/courses/${course.id}/node/${node.id}`;
   let payload: any = {};
   try { payload = JSON.parse(node.payload_json ?? "{}"); } catch { payload = {}; }
+  const fileUrl = String(payload.url ?? "").trim();
+  const isImageUrl = (u: string) => /\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(u);
   const autoplay = sp.play === "1";
   const watermark = `${String((user as any).full_name ?? "").split(" ")[0]} · ${(user as any).phone ?? ""}`;
   const startAt = nodePosition(user.id, node.id);
@@ -92,7 +94,7 @@ export default async function StudentNodePage({ params, searchParams }: {
       {isLocked ? (
         <section className="watch-card stack gap-12">
           <div className="row gap-8 strong"><Lock size={16} aria-hidden /> العنصر ده مقفول</div>
-          <p className="small muted">{lockReason(nodes, node, ctx) ?? "خلّص العنصر اللي قبله ويفتح لوحده."}</p>
+          <p className="small muted">{lockReason(nodes, node, ctx) ?? "خلّص العنصر اللي قبله، وهيتفتح لوحده."}</p>
           <Link href={back} className="btn btn-outline btn-sm" style={{ alignSelf: "flex-start" }}>العودة للكورس</Link>
         </section>
       ) : (
@@ -131,7 +133,14 @@ export default async function StudentNodePage({ params, searchParams }: {
             {node.kind === "file" ? (
               node.media_asset_id
                 ? <Protected watermark={watermark} label="الملف محمي"><PdfViewer assetId={node.media_asset_id} title={node.title} pages={node.page_count} /></Protected>
-                : <p className="small muted">الملف لسه ما اترفعش.</p>
+                : fileUrl
+                  ? (isImageUrl(fileUrl)
+                      ? <div className="watch-card" style={{ textAlign: "center" }}><img src={fileUrl} alt={node.title} style={{ maxWidth: "100%", borderRadius: 12 }} /></div>
+                      : <div className="stack gap-8">
+                          <iframe src={fileUrl} title={node.title} className="file-frame" loading="lazy" />
+                          <p className="xs muted">لو الملف مش ظاهر جوه الصفحة، افتحه في تاب جديد من الزرار اللي تحت.</p>
+                        </div>)
+                  : <p className="small muted">الملف لسه ما اترفعش.</p>
             ) : null}
             {node.kind === "text" ? (
               <div className="watch-card"><p className="body-text">{String(payload.body ?? "") || "لسه مفيش نص."}</p></div>
