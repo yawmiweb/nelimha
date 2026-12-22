@@ -109,3 +109,40 @@ export function deleteAssetIfUnused(assetId: string): AssetDeleteResult {
   releaseBytes(asset.owner_user_id, total);
   return { ok: true, released: total, trash: moved.map((m) => m.to) };
 }
+
+/**
+ * سلة الحذف بتتفضّى بعد مدة، وإلا هتاكل القرص. المدة الافتراضية 30 يوم،
+ * وبتتنضّف من نفس المجدول اللي بيدير المساحة (مفيش عملية زيادة).
+ */
+export const TRASH_KEEP_DAYS = Number(process.env.TRASH_KEEP_DAYS ?? 30);
+
+export function purgeTrash(nowMs = Date.now()): { removed: number; dirs: string[] } {
+  const root = path.join(UPLOAD_DIR, "trash");
+  if (!fs.existsSync(root)) return { removed: 0, dirs: [] };
+  const cutoff = nowMs - TRASH_KEEP_DAYS * 86400000;
+  const removedDirs: string[] = [];
+  let removed = 0;
+  for (const day of fs.readdirSync(root)) {
+    const dayPath = path.join(root, day);
+    let stat: fs.Stats;
+    try { stat = fs.statSync(dayPath); } catch { continue; }
+    if (!stat.isDirectory()) continue;
+    const stamp = Date.parse(`${day}T00:00:00Z`);
+    const expired = Number.isFinite(stamp) ? stamp < cutoff : stat.mtimeMs < cutoff;
+    if (!expired) continue;
+    for (const assetDir of fs.readdirSync(dayPath)) {
+      const p = path.join(dayPath, assetDir);
+      try {
+        if (fs.statSync(p).isDirectory()) {
+          removed += fs.readdirSync(p).length;
+          fs.rmSync(p, { recursive: true, force: true });
+        } else {
+          fs.rmSync(p, { force: true });
+          removed += 1;
+        }
+      } catch { /* ملف مقفول: بنسيبه للدورة الجاية */ }
+    }
+    try { fs.rmdirSync(dayPath); removedDirs.push(day); } catch {}
+  }
+  return { removed, dirs: removedDirs };
+}

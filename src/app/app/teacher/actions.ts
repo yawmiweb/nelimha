@@ -529,7 +529,11 @@ export async function deleteItemAction(formData: FormData) {
     // اللي بيستخدم الملف اتحذف، العقدة بتتشال معاه قبل ما نحسب الملف مستخدم ولا لأ.
     const left = get<any>(`SELECT COUNT(*) AS c FROM content_items WHERE media_asset_id = ?`, item.media_asset_id)?.c ?? 0;
     if (!left) run(`DELETE FROM content_nodes WHERE media_asset_id = ?`, item.media_asset_id);
-    deleteAssetIfUnused(item.media_asset_id);
+    const cleaned = deleteAssetIfUnused(item.media_asset_id);
+    // لو الملف مااتشالش، المساحة مارجعتش. لازم المستخدم يعرف بدل ما الشاشة تقول تم الحفظ.
+    if (!cleaned.ok && (cleaned.reason === "file" || cleaned.reason === "db")) {
+      redirect(`/app/teacher/lectures/${item.lecture_id}?error=${encodeURIComponent("العنصر اتحذف، بس ملفه لسه على التخزين فمساحته مارجعتش. جرّب تحذفه تاني، ولو فضلت المشكلة كلّم الدعم.")}`);
+    }
   }
   touchLecture(item.lecture_id);
   revalidatePath(`/app/teacher/lectures/${item.lecture_id}`);

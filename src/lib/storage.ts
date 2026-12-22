@@ -406,6 +406,8 @@ export function storageRoomError(teacherUserId: string, extraBytes: number): str
 export function runStorageTick(nowMs = Date.now()) {
   let sent = 0;
   try { reconcileStorageUsage(nowMs); } catch { /* المصالحة مش حرجة */ }
+  // سلة الحذف بتتفضّى من نفس الدورة، فمفيش ملفات محذوفة بتفضل على القرص للأبد.
+  try { require("./assetCleanup").purgeTrash(nowMs); } catch { /* السلة مش حرجة */ }
   try {
     const rows = all<any>(`SELECT * FROM teacher_storage WHERE status = 'active'`);
     // المدرسين اللي على المساحة المجانية بس مالهمش صف اشتراك، فماكانش بيوصلهم تحذير
