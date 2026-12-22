@@ -521,6 +521,17 @@ export async function deleteItemAction(formData: FormData) {
   assertCourseManager(user, courseOrThrow(item.course_id), "content");
   run(`DELETE FROM lecture_nodes WHERE lecture_id = ? AND content_item_id = ?`, item.lecture_id, itemId);
   const wrote = run(`DELETE FROM content_items WHERE id = ?`, itemId).changes;
+  // الملف المرفوع بيتحذف مع العنصر ومساحته بترجع: من غير كده الملف بيفضل محجوز
+  // في media_assets والعداد ما بينقصش، فالمدرس بيخسر مساحة على حاجة اتحذفت.
+  if (wrote && item.media_asset_id) {
+    const still = get<any>(`SELECT COUNT(*) AS c FROM content_items WHERE media_asset_id = ?`, item.media_asset_id)?.c ?? 0;
+    const asset = get<any>(`SELECT id, owner_user_id, byte_size FROM media_assets WHERE id = ?`, item.media_asset_id);
+    if (!still && asset) {
+      run(`DELETE FROM media_blobs WHERE asset_id = ?`, asset.id);
+      run(`DELETE FROM media_assets WHERE id = ?`, asset.id);
+      releaseBytes(asset.owner_user_id, Number(asset.byte_size) || 0);
+    }
+  }
   touchLecture(item.lecture_id);
   revalidatePath(`/app/teacher/lectures/${item.lecture_id}`);
   redirect(`/app/teacher/lectures/${item.lecture_id}?${savedParam(wrote)}`);
