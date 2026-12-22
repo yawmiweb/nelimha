@@ -4847,3 +4847,7 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
     linear-gradient(90deg, color-mix(in srgb, var(--ink) 9%, transparent) 0 260px, transparent 260px) 20px 54px / 100% 14px no-repeat,
     color-mix(in srgb, var(--ink) 5%, transparent);
 }
+.skel-list, .skel-table { display: flex; flex-direction: column; gap: 10px; }
+.skel-row { height: 58px; border-radius: 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 10%, transparent), color-mix(in srgb, var(--ink) 18%, transparent), color-mix(in srgb, var(--ink) 10%, transparent)); background-size: 200% 100%; animation: skelShine 1.1s ease-in-out infinite; border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent); }
+.skel-row.is-head { height: 38px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+@media (prefers-reduced-motion: reduce) { .skel-row { animation: none; } }
