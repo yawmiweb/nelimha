@@ -4894,3 +4894,10 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
   /* الشريحة بتاخد عرض نصها وتنزل سطر جديد، مش بتتقسم بالتساوي فتكسر اللوحة */
   .filter-panel .fp-row > .chip { flex: 0 1 auto; min-width: 0; max-width: 100%; white-space: nowrap; }
 }
+
+/* جدول كورسات المدرس: الأعمدة الثابتة كانت بتدفع آخر عمود بره الكارت */
+@media (min-width: 641px) {
+  .course-cells { grid-template-columns: minmax(84px, 104px) minmax(64px, 84px) minmax(88px, 108px); }
+}
+/* خلية التاريخ في جدول الفلوس: تتلف سطرين بدل ما تزحف على عمود البيان */
+table td.small.muted.nowrap { white-space: normal; }
