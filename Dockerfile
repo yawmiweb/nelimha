@@ -3,7 +3,9 @@ FROM node:22-bookworm-slim AS base
 RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils ca-certificates curl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci --omit=dev || npm install --omit=dev
+# البناء محتاج أدوات التطوير (next + tailwind + tsx)، فالتثبيت هنا كامل.
+# التثبيت الناقص (--omit=dev) بيسقط بناء CSS لأن @tailwindcss/postcss من devDependencies.
+RUN npm ci || npm install
 COPY . .
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -15,4 +17,6 @@ RUN npx --yes tsx scripts/seed.ts
 # البناء لازم ينجح، وإلا الصورة بتطلع من غير .next والتشغيل بيفشل بـ 502.
 RUN TURSO_ENABLED=0 npm run build
 EXPOSE 8080
-CMD ["sh", "-c", "node scripts/boot.mjs && npx next start -p ${PORT}"]
+# مفيش سكربت تشغيل بيعمل migrations: قاعدة البيانات بتتظبط بأوامر، والتشغيل مابيكتبش فيها.
+# المطلوب بس مجلد الرفع يتعمل لو مش موجود.
+CMD ["sh", "-c", "mkdir -p \"${UPLOAD_DIR}\" && npx next start -p ${PORT}"]
