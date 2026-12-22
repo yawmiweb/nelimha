@@ -28,8 +28,8 @@ export default async function TeacherBooksPage({ searchParams }: {
   for (const o of orders) byBook.set(o.book_id, (byBook.get(o.book_id) ?? 0) + 1);
 
   // حالة الكتاب مشتقة من بياناته نفسها، مش مخزّنة مرتين.
-  const statusOf = (b: any) => (!b.is_active ? "hidden" : b.stock === 0 ? "out" : "published");
-  const STATUS_LABEL: Record<string, string> = { published: "منشور", out: "نفدت النسخ", hidden: "مخفي مؤقتًا" };
+  const statusOf = (b: any) => (!b.is_active ? "hidden" : b.status === "draft" ? "draft" : b.stock === 0 ? "out" : "published");
+  const STATUS_LABEL: Record<string, string> = { published: "منشور", draft: "مسودة", out: "نفدت النسخ", hidden: "مخفي مؤقتًا" };
   const q = String(sp.q ?? "").trim().toLowerCase();
   const statusFilter = String(sp.status ?? "");
   const shown = books.filter((b) => {
@@ -84,6 +84,7 @@ export default async function TeacherBooksPage({ searchParams }: {
             <select className="select select-sm" name="status" defaultValue={statusFilter} style={{ width: 160 }}>
               <option value="">كل الحالات</option>
               <option value="published">منشور</option>
+              <option value="draft">مسودة</option>
               <option value="out">نفدت النسخ</option>
               <option value="hidden">مخفي مؤقتًا</option>
             </select>
@@ -109,7 +110,7 @@ export default async function TeacherBooksPage({ searchParams }: {
               </div>
               <div className="small muted book-meta">{b.subject ? `${b.subject} · ` : ""}{b.course_title ?? "من غير كورس"} · {b.stock == null ? "من غير حد للنسخ" : `${ar(b.stock)} نسخة`}</div>
               <div className="book-foot">
-                <span className="xs muted">{b.author ? `${b.author} · ` : ""}{byBook.get(b.id) ? `${ar(byBook.get(b.id) as number)} طلب` : "مفيش طلبات"} · اتضاف {fmtDate(b.created_at)}</span>
+                <span className="xs muted">{b.author ? `${b.author} · ` : ""}{byBook.get(b.id) ? `${ar(byBook.get(b.id) as number)} طلب` : "مفيش طلبات"} · تاريخ الإضافة {fmtDate(b.created_at)}</span>
                 <span className="row gap-6 wrap book-actions">
                   <form action={setStockAction} className="row gap-6" style={{ alignItems: "center" }}>
                     <input type="hidden" name="bookId" value={b.id} />

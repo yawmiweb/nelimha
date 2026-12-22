@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu, X, LogOut, Bell, LifeBuoy, Home } from "@/components/icons";
 
-export interface NavItem { href: string; label: string; icon: string; count?: number }
+export interface NavItem { href: string; label: string; shortLabel?: string; icon: string; count?: number; bottom?: boolean }
 export interface NavGroup { label: string; items: NavItem[] }
 export interface ShellUser { name: string; roleLabel: string; unread: number; notificationsHref: string }
 

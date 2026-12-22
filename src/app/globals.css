@@ -601,7 +601,7 @@ h1, h2, h3 { letter-spacing: -.4px; }
 .appbar-crumb .crumb-sep { color: var(--line-2); }
 .appbar-crumb .crumb-here { color: var(--primary); }
 .kbd-hint { font-size: .68rem; font-weight: 800; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; background: var(--card); }
-.appbar .avatar-ring { width: 38px; height: 38px; }
+/* الأفاتار بنفس مقاس أزرار الهيدر بالظبط (--ab-btn) عشان ما يبانش طايف فوق الشريط */
 @media (min-width: 901px) {
   .bottom-nav { display: none !important; }
   .mobile-nav { display: none !important; }
@@ -665,7 +665,7 @@ h1, h2, h3 { letter-spacing: -.4px; }
 .appbar-btn { background: var(--card); color: var(--ink-2); border: 1px solid var(--line); }
 .appbar-btn:hover { background: var(--primary-soft); color: var(--primary); }
 .appbar-chip { background: var(--primary-soft); color: var(--primary); border: 1px solid #e4daff; }
-.appbar .avatar-ring { background: linear-gradient(160deg, #a98bff, #8859ff); color: #fff; box-shadow: 0 8px 18px rgba(136,89,255,.30); }
+.appbar .avatar-ring { background: linear-gradient(160deg, #a98bff, #8859ff); color: #fff; box-shadow: none; }
 .appbar-badge { background: #8859ff; }
 .appbar-ticker { background: var(--primary-soft); color: var(--accent-ink); }
 .card, .stat-tile, .cover-card { box-shadow: 0 10px 28px rgba(60,40,90,.06); border-color: var(--line); }

@@ -13,7 +13,7 @@ import { PageShell } from "./PageShell";
 import { Menu, X, LogOut, Bell, LifeBuoy, Search, Sparkles, Wallet, ChevronDown, UserRound, Eye } from "@/components/icons";
 import { iconOf } from "@/lib/icons";
 
-export interface NavItem { href: string; label: string; icon: string; count?: number }
+export interface NavItem { href: string; label: string; shortLabel?: string; icon: string; count?: number; bottom?: boolean }
 export interface NavGroup { label: string; items: NavItem[]; defaultOpen?: boolean }
 export interface FrameUser {
   name: string; roleLabel: string; role: string; phone?: string; avatarUrl?: string;
@@ -53,8 +53,8 @@ export function AppFrame({
   const [q, setQ] = useState("");
   const topnavRef = useRef<HTMLDivElement>(null);
   const all = groups.flatMap((g) => g.items);
-  const bottom = all.slice(0, 4);
-  const initials = user.name.split(" ").slice(0, 2).map((w) => w[0]).join("");
+  // شريط الموبايل: البنود المعلّمة bottom، ولو مفيش تعليم بيرجع لأول أربعة
+  const bottom = all.some((it) => it.bottom) ? all.filter((it) => it.bottom) : all.slice(0, 4);
   // اسم الصفحة الحالية: بنجيب أعمق قسم من القائمة، وبعد كده بنسمّي آخر جزء
   // في المسار من خريطة واحدة، عشان صفحة محاضرة أو تقييم ما تتسمّاش «لوحة التحكم».
   // الشريط الأفقي: بنزحزح العنصر النشط للنص عشان المستخدم يلاقي مكانه فورًا.
@@ -182,7 +182,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
               </Link>
             ) : null}
             <Link href={homeHref} className="avatar-ring" aria-label={user.name} title={user.name}>
-              {user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : (initials || "ن")}
+              {user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : <UserRound size={18} aria-hidden />}
             </Link>
             </div>
           </div>
@@ -228,7 +228,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
           return (
             <Link key={it.href} href={it.href} className={active ? "active" : ""}>
               <Icon size={20} />
-              <span>{it.label}</span>
+              <span>{it.shortLabel ?? it.label}</span>
             </Link>
           );
         })}

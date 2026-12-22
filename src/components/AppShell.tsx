@@ -33,13 +33,13 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
       home: "/app/student",
       groups: [
         { label: "كل يوم", defaultOpen: true, items: [
-          { href: "/app/student", label: "الرئيسية", icon: "dashboard" },
-          { href: "/app/student/courses", label: "كورساتي", icon: "courses" },
-          { href: "/app/student/tasks", label: "مركز المهام", icon: "clipboard" },
-          { href: "/app/student/results", label: "نتائجي", icon: "results" },
+          { href: "/app/student", label: "الرئيسية", icon: "dashboard", bottom: true },
+          { href: "/app/student/courses", label: "كورساتي", icon: "courses", bottom: true },
+          { href: "/app/student/tasks", label: "مركز المهام", icon: "clipboard", bottom: true },
+          { href: "/app/student/results", label: "نتائجي", icon: "results", bottom: true },
           { href: "/app/student/mistakes", label: "دفتر الأخطاء", icon: "mistakes" },
-          // البحث بعد الأربعة الأولى عشان شريط الموبايل السفلي يفضل زي ما هو
-          { href: "/app/student/search", label: "البحث في كورساتي", icon: "search" },
+          // الاسم الكامل في القايمة والعنوان، والقصير في شريط الموبايل بس
+          { href: "/app/student/search", label: "البحث في كورساتي", shortLabel: "بحث", icon: "search", bottom: true },
         ]},
         { label: "متابعة التقدم", items: [
           { href: "/app/student/calendar", label: "التقويم", icon: "calendar" },
