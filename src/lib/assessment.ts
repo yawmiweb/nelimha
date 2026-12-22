@@ -359,7 +359,7 @@ export function saveWrittenAnswer(attemptId: string, studentId: string, question
     const deadline = new Date(attempt.started_at).getTime() + set.time_limit_min * 60000;
     if (Date.now() > deadline) {
       // وقت آخر حرف بترسله الصفحة مع الإجابة. لو اتكتب قبل انتهاء الوقت والسيرفر استلمه بعده،
-      // السبب «النت قطع» مش «الطالب اتأخر» — والفرق ده بيظهر للمدرس.
+      // السبب «النت قطع» مش «الطالب اتأخر»، والفرق ده بيظهر للمدرس.
       const typed = typedAt ? new Date(typedAt).getTime() : NaN;
       const typedOnTime = Number.isFinite(typed) && typed <= deadline && typed >= new Date(attempt.started_at).getTime();
       try {

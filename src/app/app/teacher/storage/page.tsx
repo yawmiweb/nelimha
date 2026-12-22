@@ -2,7 +2,7 @@ import { Alert, PageHead, Price } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireTeacherArea } from "@/lib/access";
 import { all } from "@/lib/db";
-import { ar, countN, fmtDate } from "@/lib/format";
+import { ar, countN, fmtDate, pct as pctText } from "@/lib/format";
 import { requestServiceAction, requestStorageAction } from "./actions";
 import { levelsForSale, teacherService } from "@/lib/wa-service";
 import { currentStorage, freeAllowance, gbText, payDetails, remainingPercent, storagePercent, usedBytes } from "@/lib/storage";
@@ -77,8 +77,8 @@ export default async function TeacherStoragePage({ searchParams }: { searchParam
         <div style={{ marginBottom: 14 }}>
           <Alert tone="warn">
             {pct >= 95
-              ? `مساحتك على وشك تخلص (${ar(pct)}%). اطلب مساحة إضافية من تحت عشان الرفع ما يقفش.`
-              : `مساحتك قربت تخلص (${ar(pct)}%). تقدر تطلب مساحة إضافية من تحت في أي وقت.`}
+              ? `مساحتك على وشك تخلص (${pctText(pct)}). اطلب مساحة إضافية من تحت عشان الرفع ما يقفش.`
+              : `مساحتك قربت تخلص (${pctText(pct)}). تقدر تطلب مساحة إضافية من تحت في أي وقت.`}
           </Alert>
         </div>
       ) : null}
@@ -90,7 +90,7 @@ export default async function TeacherStoragePage({ searchParams }: { searchParam
         <div className="stor-meter" aria-hidden="true"><span style={{ width: `${used > 0 ? Math.max(pct, 2) : 0}%` }} /></div>
         <div className="row between wrap gap-8" style={{ marginTop: 8 }}>
           <span className="small">مستخدم <strong>{gbText(used)}</strong> من <strong>{gbText(quota)}</strong></span>
-          <span className="xs muted">{left === null ? "فاضل أقل من 1%" : `فاضل ${ar(left)}%`}</span>
+          <span className="xs muted">{left === null ? "فاضل أقل من واحد بالمئة" : `فاضل ${pctText(left)}`}</span>
         </div>
         <p className="xs muted" style={{ marginTop: 6, marginBottom: 0 }}>
           {storageNow

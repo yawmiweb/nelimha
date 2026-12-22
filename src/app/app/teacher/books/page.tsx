@@ -13,6 +13,9 @@ import ClearDraft from "./ClearDraft";
  * الصفحة بتقول «السعر يتحدد مع المدرس» ومفيش رقم من عندنا. وبيتابع طلبات
  * الطلاب ويغيّر حالتها (طلب جديد → اتأكد → اتسلّم، أو اتلغى).
  */
+// مسح الفلاتر = نفس الصفحة بدون أي معاملات بحث.
+const BOOKS_LIST = "/app/teacher/books";
+
 export default async function TeacherBooksPage({ searchParams }: {
   searchParams: Promise<{ saved?: string; error?: string; q?: string; status?: string }>;
 }) {
@@ -85,7 +88,7 @@ export default async function TeacherBooksPage({ searchParams }: {
               <option value="hidden">مخفي مؤقتًا</option>
             </select>
             <button className="btn btn-outline btn-sm" type="submit">فلتر</button>
-            {q || statusFilter ? <Link href="/app/teacher/books" className="btn btn-ghost btn-sm">مسح</Link> : null}
+            {q || statusFilter ? <Link href={BOOKS_LIST} className="btn btn-ghost btn-sm">مسح</Link> : null}
           </form>
         <div className="stack gap-8">
           {shown.length === 0 ? <Empty title={books.length ? "مفيش كتاب بالفلتر ده" : "لسه مفيش كتب"} hint={books.length ? "جرّب فلتر تاني أو امسح البحث." : "أول كتاب تضيفه هيظهر هنا، وكل الطلاب هيشوفوه في المتجر."} /> : shown.map((b) => (

@@ -239,7 +239,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
               <input type="hidden" name="assessmentId" value={id} />
               <div className="form-grid">
                 <label className="field"><span className="label">عدد المحاولات</span><input className="input" type="number" name="attempts" min={1} max={10} defaultValue={settings.attempts_allowed} /></label>
-                <label className="field"><span className="label">مدة المحاولة بالدقائق (فاضي = بلا حد) — بتتحسب في الامتحانات بس</span><input className="input" type="number" name="timeLimit" min={1} defaultValue={settings.time_limit_min ?? ""} /></label>
+                <label className="field"><span className="label">مدة المحاولة بالدقائق (فاضي = بلا حد)، بتتحسب في الامتحانات بس</span><input className="input" type="number" name="timeLimit" min={1} defaultValue={settings.time_limit_min ?? ""} /></label>
                 <label className="field"><span className="label">توقيت ظهور النتيجة</span>
                   <StyledSelect className="select" name="showScore" defaultValue={settings.show_score}>
                     <option value="immediate">فور التسليم</option>

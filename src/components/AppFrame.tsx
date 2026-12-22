@@ -193,7 +193,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
           ) : null}
         </header>
 
-        {/* شريط تنقل أفقي — بيظهر في قالب «أفقي» بس (CSS بيتحكم) */}
+        {/* شريط تنقل أفقي، بيظهر في قالب «أفقي» بس (CSS بيتحكم) */}
         <nav className="topnav" aria-label="تنقل أفقي">
           <div className="topnav-inner" ref={topnavRef}>
             {all.map((it) => {

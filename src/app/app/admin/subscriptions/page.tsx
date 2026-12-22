@@ -38,7 +38,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
   const chargePlanName = (t: any): string | null => {
     const row = (chargesByTeacher.get(String(t.id)) ?? []).find((c: any) => String(c.kind ?? "") === "storage") ?? (chargesByTeacher.get(String(t.id)) ?? []).find((c: any) => /اشتراك تخزين/.test(String(c.title ?? "")));
     const title = String(row?.title ?? "");
-    const part = title.split(/[،—–]/).pop()?.trim() ?? "";
+    const part = title.split(/[،\u2014\u2013]/).pop()?.trim() ?? "";
     return part && part !== title ? part : null;
   };
   const chargesByTeacher = new Map<string, any[]>();
@@ -516,7 +516,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
                 {Number(t.due_cents ?? 0) > 0 ? (
                   (chargesByTeacher.get(String(t.id)) ?? []).map((c: any, i: number) => (
                     <span key={i} style={{ textAlign: "start" }}>
-                      <span style={{ display: "block" }}>{String(c.title ?? "بند مستحق").replace(/[—–]/g, "،")}</span>
+                      <span style={{ display: "block" }}>{String(c.title ?? "بند مستحق").replace(/[\u2014\u2013]/g, "،")}</span>
                       <span className="xs muted" style={{ display: "block" }}>{egp(Number(c.amount_cents ?? 0))} · من {c.due_at ? fmtDate(c.due_at) : "غير محدد"}</span>
                     </span>
                   ))

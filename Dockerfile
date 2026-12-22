@@ -12,7 +12,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=8080
 ENV DATABASE_PATH=/app/data/nelimha.db
 ENV UPLOAD_DIR=/app/data/uploads
-# قاعدة بيانات تجريبية محلية للبناء فقط (التشغيل بيقرا من Turso)
+# قاعدة بيانات محلية للبناء فقط (التشغيل بيقرا من Turso)
+# المخطط الأول: seed بيعمل الجداول من schema.sql بس، وبعض الجداول والأعمدة بتتضاف في schema-sync.
+RUN npx --yes tsx scripts/schema-sync.ts
 RUN npx --yes tsx scripts/seed.ts
 # البناء لازم ينجح، وإلا الصورة بتطلع من غير .next والتشغيل بيفشل بـ 502.
 RUN TURSO_ENABLED=0 npm run build

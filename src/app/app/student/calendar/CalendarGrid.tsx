@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { CalendarDays, ClipboardList, PlayCircle, Sparkles, X, ArrowLeft } from "@/components/icons";
 
 export type DayEvent = {
@@ -30,6 +31,9 @@ export default function CalendarGrid({ cells, monthLabel, weekNames, prevHref, n
   legend: { kind: "task" | "lecture" | "event"; label: string }[];
 }) {
   const [openKey, setOpenKey] = useState<string | null>(null);
+  // الشيت بيتعرض في body، مش جوّه الكارت: أي transform على الأب بيكسر position:fixed.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const selected = cells.find((c) => c.key === openKey) ?? null;
 
   useEffect(() => {
@@ -90,7 +94,7 @@ export default function CalendarGrid({ cells, monthLabel, weekNames, prevHref, n
         })}
       </div>
 
-      {selected ? (
+      {mounted && selected ? createPortal(
         <div className="calsheet-scrim" onClick={() => setOpenKey(null)}>
           <div className="calsheet" role="dialog" aria-modal="true" aria-label={`أحداث ${selected.num}`} onClick={(e) => e.stopPropagation()}>
             <div className="calsheet-head">
@@ -131,7 +135,8 @@ export default function CalendarGrid({ cells, monthLabel, weekNames, prevHref, n
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </div>
   );

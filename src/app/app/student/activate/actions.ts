@@ -13,7 +13,7 @@ export async function activateCodeAction(formData: FormData) {
   const res = redeemCode(user.id, String(formData.get("code") ?? ""));
   if (!res.ok) redirect(`${BACK}?error=` + encodeURIComponent(res.error));
   try {
-    // أعمدة الإشعارات هي type/link، مش kind/is_read — الاستخدام الغلط كان بيمنع الإشعار بصمت.
+    // أعمدة الإشعارات هي type/link، مش kind/is_read. الاستخدام الغلط كان بيمنع الإشعار بصمت.
     notify(user.id, "success", "اتفعّل كود السنتر", `اتضاف لك كورس «${res.courseTitle}» بكود السنتر. تقدر تبدأ منه دلوقتي.`, "/app/student/courses");
   } catch {}
   audit(user.id, "codes.redeem", "center_codes", res.codeId, { course: res.courseTitle });

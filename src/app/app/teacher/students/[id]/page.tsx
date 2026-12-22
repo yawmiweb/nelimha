@@ -75,14 +75,12 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
 
   // الطالب اللي قافل «المدرس يقدر يتواصل معايا» مايتعرضش رقمه للمدرس.
   // عمود النوع بيتضاف بإجراء oneoff، فلو لسه مش موجود الصفحة ماتقفش
-  // النوع والديانة واللغة التانية: بتتسجل في التسجيل، والمدرس بيفتحها كاملة في ملف الطالب.
+  // النوع بس: الديانة واللغة التانية بيانات تسجيل تستخدم لاقتراح الكورسات، وممنوع تظهر للمدرس.
   let prof: any = null;
   try {
-    prof = get<any>(`SELECT gender, religion, second_language FROM student_profiles WHERE user_id = ?`, id) ?? null;
+    prof = get<any>(`SELECT gender FROM student_profiles WHERE user_id = ?`, id) ?? null;
   } catch { prof = null; }
   const gender: string | null = prof?.gender ?? null;
-  const religion: string | null = prof?.religion ?? null;
-  const secondLang: string | null = prof?.second_language ?? null;
   const canContact = (get<any>(`SELECT value FROM user_privacy WHERE user_id = ? AND key = 'teacher_contact'`, id)?.value ?? "1") === "1";
   const hiddenPhone = "قافل التواصل";
   const facts: { label: string; value: string }[] = [
@@ -93,8 +91,6 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
     { label: "المحافظة", value: student.governorate ?? "غير محدد" },
     { label: "موبايل ولي الأمر", value: canContact ? (student.guardian_phone ?? "غير محدد") : hiddenPhone },
     ...(gender ? [{ label: "النوع", value: pick(gender, { male: "ذكر", female: "أنثى" }) }] : []),
-    ...(religion ? [{ label: "الديانة", value: pick(religion, { muslim: "مسلم", christian: "مسيحي", other: "أخرى" }) }] : []),
-    ...(secondLang && secondLang !== "none" ? [{ label: "اللغة التانية", value: pick(secondLang, { french: "فرنساوي", german: "ألماني", italian: "إيطالي", spanish: "إسباني" }) }] : []),
     { label: "السنة الدراسية", value: student.year_label ? `\u2066${ar(student.year_label)}\u2069` : "غير محدد" },
     { label: "ملف الطالب", value: student.file_status ? labelOfFile(String(student.file_status)) : "غير محدد" },
   ];

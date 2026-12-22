@@ -20,6 +20,9 @@ const CHAT_ROLE: Record<string, string> = { user: "مستخدم", admin: "إدا
  * - من غير ?t: قايمة المحادثات + الأسئلة الشائعة + بداية محادثة جديدة.
  * - مع ?t: المحادثة نفسها على الشاشة (قالب شات ثابت)، والأسئلة الشائعة فوق مربع الكتابة.
  */
+// قائمة المحادثات: الصفحة نفسها بدون معرّف تذكرة، فالمتصفح بيرجع للقائمة.
+const SUPPORT_LIST = "/app/support";
+
 export default async function SupportPage({ searchParams }: { searchParams: Promise<{ t?: string; ask?: string; error?: string }> }) {
   const sp = await searchParams;
   const user = await requireUser("/app/support");
@@ -59,7 +62,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
             <p className="page-sub">{scopeLabel(openTicket)} · {countN(messages.length, "message")}</p>
           </div>
           <div className="row gap-8 wrap">
-            <Link href="/app/support" className="btn btn-ghost btn-sm">رجوع للمحادثات</Link>
+            <Link href={SUPPORT_LIST} className="btn btn-ghost btn-sm">رجوع للمحادثات</Link>
           </div>
         </div>
 
@@ -116,7 +119,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
                 <SubmitButton className="btn btn-outline btn-sm">أرجعها مفتوحة</SubmitButton>
               </form>
             ) : responder ? null : (
-              <Link href="/app/support" className="btn btn-primary btn-sm">ابدأ محادثة جديدة</Link>
+              <Link href={SUPPORT_LIST} className="btn btn-primary btn-sm">ابدأ محادثة جديدة</Link>
             )}
           </div>
         ) : (

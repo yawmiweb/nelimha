@@ -4,7 +4,34 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { all, pipeline, run as runSql, toObjects } from "./db";
+import { all, all as dbAll, pipeline as remotePipeline, run as runSql, toObjects } from "./db";
+
+/**
+ * على قاعدة محلية (بناء الصورة) مفيش Turso، وpipeline بيرمي استثناء على طول،
+ * فكل CREATE/ALTER كان بيتشال في الـcatch والمخطط يطلع ناقص. بننفذ نفس الأوامر
+ * على الملف المحلي بدل ما نرميها.
+ */
+const REMOTE_DB = Boolean((process.env.TURSO_DATABASE_URL ?? "").trim() && (process.env.TURSO_AUTH_TOKEN ?? "").trim());
+
+function localResult(sql: string, params: any[]) {
+  const rows = dbAll<any>(sql, ...params);
+  const names = rows.length ? Object.keys(rows[0]) : [];
+  return {
+    response: {
+      result: {
+        cols: names.map((n) => ({ name: n })),
+        rows: rows.map((r: any) => names.map((n) => ({ value: r[n] }))),
+      },
+    },
+  };
+}
+
+function pipeline(statements: { sql: string; params: any[] }[]): any[] {
+  if (REMOTE_DB) return remotePipeline(statements);
+  return statements.map((s) =>
+    /^\s*(select|pragma|with)/i.test(s.sql) ? localResult(s.sql, s.params ?? []) : runSql(s.sql, ...(s.params ?? [])),
+  );
+}
 
 /* ===== المخطط ===== */
 function applySchema() {

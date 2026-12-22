@@ -14,7 +14,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { getCourseRow, requireUser } from "@/lib/access";
 import { KIND_LABEL } from "@/lib/contentTreeShared";
 import { courseNodes, nodeById, pathTo, lockCtxFor, lockedIds, leavesUnder, nodePosition, isGate, lockReason } from "@/lib/contentTree";
-import { ar } from "@/lib/format";
+import { ar, pct } from "@/lib/format";
 import { leafHref } from "@/lib/contentTreeShared";
 import { markNodeCompleteAction } from "../../../../actions";
 
@@ -101,7 +101,7 @@ export default async function StudentNodePage({ params, searchParams }: {
         <div className="watch-progress">
           <span className="watch-progress-label">خلصت {ar(doneCount)} من {ar(siblings.length)} في {folderName}</span>
           <span className="watch-progress-bar"><span style={{ width: `${siblings.length ? Math.round((doneCount / siblings.length) * 100) : 0}%` }} /></span>
-          <span className="watch-progress-count">{ar(siblings.length ? Math.round((doneCount / siblings.length) * 100) : 0)}%</span>
+          <span className="watch-progress-count">{pct(siblings.length ? Math.round((doneCount / siblings.length) * 100) : 0)}</span>
         </div>
       ) : null}
 

@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pct } from "@/components/ui";
+import { pct as pctText } from "@/lib/format";
 import {
   Maximize2, Minimize2, Pause, Play, RectangleHorizontal, RotateCcw, RotateCw,
   Settings, Volume1, Volume2, VolumeX, Check,
@@ -280,7 +281,7 @@ export function PlatformPlayer({
 
       {layout === "study" && (playlist.length || sorted.length) ? (
         <aside className="pp-rail" aria-label="أجزاء المحاضرة">
-          <div className="pp-rail-head">{playlist.length ? "محتوى الوحدة" : "الأجزاء"}<span className="pp-rail-pct">{playlist.length ? `${playlist.filter((x) => x.done).length}/${playlist.length}` : `${shown}%`}</span></div>
+          <div className="pp-rail-head">{playlist.length ? "محتوى الوحدة" : "الأجزاء"}<span className="pp-rail-pct">{playlist.length ? `${playlist.filter((x) => x.done).length}/${playlist.length}` : pctText(shown)}</span></div>
           <div className="pp-rail-list">
             {playlist.length ? playlist.map((it, i) => (
               <a key={it.id} href={it.href}
