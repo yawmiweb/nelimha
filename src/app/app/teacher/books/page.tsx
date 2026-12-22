@@ -87,7 +87,7 @@ export default async function TeacherBooksPage({ searchParams }: {
               <option value="out">نفدت النسخ</option>
               <option value="hidden">مخفي مؤقتًا</option>
             </select>
-            <button className="btn btn-outline btn-sm" type="submit">فلتر</button>
+            <button className="btn btn-outline btn-sm" type="submit" style={{ width: "auto", flex: "0 0 auto" }}>فلتر</button>
             {q || statusFilter ? <Link href={BOOKS_LIST} scroll={false} className="btn btn-ghost btn-sm">مسح</Link> : null}
           </form>
         <div className="stack gap-8">

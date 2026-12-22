@@ -111,9 +111,10 @@ export default async function StudentSearch({ searchParams }: { searchParams: Pr
   return (
     <div className="page">
       <PageHead title="البحث في كورساتي" sub="ابحث في المحاضرات والأقسام والملفات والواجبات والامتحانات" />
-      <form className="row gap-8" style={{ marginBottom: 16 }} action="/app/student/search">
+      <form className="store-search" style={{ marginBottom: 16, maxWidth: 560 }} action="/app/student/search">
+        <Search size={15} />
         <input className="input" name="q" defaultValue={q} placeholder="اكتب كلمة… مثال: النهايات، واجب، امتحان" aria-label="بحث في محتوى الكورسات" style={{ flex: 1 }} />
-        <button className="btn btn-primary" type="submit"><Search size={16} /> بحث</button>
+        <button className="btn btn-outline btn-sm" type="submit">بحث</button>
       </form>
 
       {q.length === 0 ? (

@@ -35,10 +35,11 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { label: "كل يوم", defaultOpen: true, items: [
           { href: "/app/student", label: "الرئيسية", icon: "dashboard" },
           { href: "/app/student/courses", label: "كورساتي", icon: "courses" },
-          { href: "/app/student/search", label: "البحث في كورساتي", icon: "search" },
           { href: "/app/student/tasks", label: "مركز المهام", icon: "clipboard" },
           { href: "/app/student/results", label: "نتائجي", icon: "results" },
           { href: "/app/student/mistakes", label: "دفتر الأخطاء", icon: "mistakes" },
+          // البحث بعد الأربعة الأولى عشان شريط الموبايل السفلي يفضل زي ما هو
+          { href: "/app/student/search", label: "البحث في كورساتي", icon: "search" },
         ]},
         { label: "متابعة التقدم", items: [
           { href: "/app/student/calendar", label: "التقويم", icon: "calendar" },

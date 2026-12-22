@@ -18,11 +18,16 @@ export default async function StudentOrdersPage() {
       <PageHead
         title="طلباتي"
         sub="كل كتاب طلبته، وحالته وصلت لفين، ولو لسه بيتجهز بتلاقيه هنا."
-        actions={<Link href="/app/student/books" className="btn btn-outline btn-sm">روح للمتجر</Link>}
       />
 
       <section className="card">
-        <div className="card-head"><h3>طلبات الكتب</h3><span className="xs muted">{orders.length ? countN(orders.length, "order") : "مفيش"}</span></div>
+        <div className="card-head">
+          <h3>طلبات الكتب</h3>
+          <span className="row gap-10" style={{ alignItems: "center" }}>
+            <span className="xs muted">{orders.length ? countN(orders.length, "order") : "مفيش"}</span>
+            <Link href="/app/student/books" className="btn btn-outline btn-sm">روح للمتجر</Link>
+          </span>
+        </div>
         <div className="card-body stack gap-8">
           {orders.length === 0 ? (
             <Empty title="مفيش طلبات لسه" hint="اختار كتاب من المتجر واطلبه، والطلب هيظهر هنا بحالته." />
@@ -46,11 +51,14 @@ export default async function StudentOrdersPage() {
                   {o.cover_asset_id ? <img src={`/api/files/${o.cover_asset_id}`} alt="" className="book-thumb" /> : <span className="book-thumb store-thumb-none"><BookOpen size={18} /></span>}
                   <span className="stack gap-2" style={{ minWidth: 0 }}>
                     <Link href={`/app/student/orders/${o.id}`} className="strong order-title">{o.title}</Link>
-                    <span className="xs muted">{o.teacher_name ?? "مدرس"} · {o.kind === "buy" ? "شراء" : "طلب"} · {fmtDate(o.created_at)}</span>
+                    <span className="xs muted">{o.teacher_name ?? "مدرس"} · {fmtDate(o.created_at)}</span>
                   </span>
                 </span>
-                <span className={`badge ${o.status === "delivered" ? "badge-success" : o.status === "cancelled" ? "" : "badge-warn"}`}>
-                  {BOOK_ORDER_STATUS[o.status] ?? o.status}
+                <span className="row gap-6" style={{ alignItems: "center", flex: "0 0 auto" }}>
+                  <span className="badge">{o.kind === "buy" ? "شراء" : "طلب"}</span>
+                  <span className={`badge ${o.status === "delivered" ? "badge-success" : o.status === "cancelled" ? "" : "badge-warn"}`}>
+                    {BOOK_ORDER_STATUS[o.status] ?? o.status}
+                  </span>
                 </span>
               </div>
               <p className="xs muted" style={{ margin: 0 }}>{hint}</p>

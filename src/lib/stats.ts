@@ -487,7 +487,7 @@ export function platformStats(key: PeriodKey): StatsPayload {
     const a = attempt.get(row.id);
     return {
       title: row.title,
-      href: `/app/admin/courses/${row.id}`,
+      href: `/courses/${row.id}`,
       cells: [num(enroll.get(row.id) ?? 0), num(a?.n ?? 0), score(a?.avg), money(revenue.get(row.id) ?? 0), num(views.get(row.id) ?? 0)],
     };
   });
