@@ -38,7 +38,16 @@ export function PageSkeleton({ kind }: { kind: SkeletonKind }) {
       ) : null}
       {kind === "cards" ? (
         <div className="skel-cards">
-          {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="skel-card" />)}
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="skel-course">
+              <div className="skel-course-cover" />
+              <div className="skel-course-body">
+                <div className="skel-line is-title" />
+                <div className="skel-line is-sub" />
+                <div className="skel-course-foot" />
+              </div>
+            </div>
+          ))}
         </div>
       ) : null}
       {kind === "list" ? (

@@ -1,0 +1,23 @@
+import { chromium } from 'playwright';
+const B='http://127.0.0.1:3999';
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport:{width:1280,height:800} });
+const page = await ctx.newPage();
+await page.goto(B+'/login',{waitUntil:'networkidle'});
+await page.fill('form.auth-demo-form:has(input[name="role"][value="student"]) input[name="password"]','Nelimha!2026');
+await page.click('form.auth-demo-form:has(input[name="role"][value="student"]) button[type="submit"]');
+await page.waitForURL('**/app/**'); await page.waitForTimeout(1200);
+const waitFade = (h)=>page.evaluate(async (href)=>{ const t0=performance.now();
+  await new Promise(r=>{const id=setInterval(()=>{ const l=document.querySelector('.page-skel-layer'); if((l&&l.classList.contains('is-out'))||(!l&&location.pathname===href)){clearInterval(id);r();} },8); setTimeout(()=>{clearInterval(id);r();},8000);});
+  return Math.round(performance.now()-t0); },h);
+await page.hover('a[href="/app/student/courses"]'); await page.waitForTimeout(800);
+await page.click('a[href="/app/student/courses"]');
+const first = await waitFade('/app/student/courses');
+await page.waitForTimeout(400);
+await page.click('a[href="/app/student"]'); await waitFade('/app/student'); await page.waitForTimeout(400);
+await page.hover('a[href="/app/student/courses"]'); await page.waitForTimeout(300);
+await page.click('a[href="/app/student/courses"]');
+const back = await waitFade('/app/student/courses');
+// no-hover cold click on a fresh page
+await page.click('a[href="/app/student/results"]'); const cold = await waitFade('/app/student/results');
+console.log(JSON.stringify({firstClickPrefetched:first, backToVisited:back, coldClick:cold}));

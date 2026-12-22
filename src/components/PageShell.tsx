@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { PageSkeleton, skeletonKindFor } from "./PageSkeleton";
 import { setPendingPath } from "@/lib/navPending";
 
@@ -12,6 +12,7 @@ import { setPendingPath } from "@/lib/navPending";
  */
 export function PageShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [pending, setPending] = useState(true);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const clickPath = useRef<string>(pathname);
@@ -37,7 +38,7 @@ export function PageShell({ children }: { children: React.ReactNode }) {
     window.setTimeout(() => {
       layers.forEach((el) => el.remove());
       if (instant.current) { try { instant.current.root.unmount(); } catch {} instant.current = null; }
-    }, 180);
+    }, 120);
   };
 
   // أول تحميل: الهيكل بييجي من السيرفر، وبيتشال أول ما المحتوى يبان.
@@ -57,11 +58,28 @@ export function PageShell({ children }: { children: React.ReactNode }) {
       if (!href.startsWith("/app") || href === pathname) return;
       clickPath.current = pathname;
       setPendingPath(href);
-      showInstant(skeletonKindFor(href));
+      // الهيكل بقى بييجي من loading.tsx بشكل المسار المستهدف، فمفيش طبقة تانية فوقه.
+      void showInstant;
       setPending(true);
     };
+    // تحميل مسبق: أول ما الماوس يقف على لينك أو الإصبع يلمسه، بنجهّز الصفحة
+    // قبل ما المستخدم يدوس، فأغلب التنقلات بتلاقي المحتوى جاهز.
+    const warm = (e: Event) => {
+      const a = (e.target as HTMLElement | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      const href = a?.getAttribute("href") ?? "";
+      if (!href.startsWith("/app") || href === pathname) return;
+      try { router.prefetch(href); } catch {}
+    };
+    document.addEventListener("mouseover", warm, true);
+    document.addEventListener("touchstart", warm, true);
+    document.addEventListener("focusin", warm, true);
     document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("mouseover", warm, true);
+      document.removeEventListener("touchstart", warm, true);
+      document.removeEventListener("focusin", warm, true);
+    };
   }, [pathname]);
 
   useEffect(() => {
@@ -73,7 +91,7 @@ export function PageShell({ children }: { children: React.ReactNode }) {
       const text = el ? (el.textContent ?? "").trim() : "";
       const rich = !!el && (text.length > 400 || !!el.querySelector(".card, .stat-tile, .cover-card, .kpi, table, .soft-panel, .empty-state"));
       const moved = pathname !== clickPath.current;
-      const settled = moved && rich && Date.now() - started > 220;
+      const settled = moved && rich && Date.now() - started > 120;
       if (settled || Date.now() - started > 6000) { fadeOut(); setPendingPath(null); setPending(false); return; }
       raf = requestAnimationFrame(check);
     };

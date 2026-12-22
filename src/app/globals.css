@@ -4854,7 +4854,7 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
 /* طبقة الهيكل فوق المحتوى: المحتوى بيفضل مرسوم تحتها فمفيش فراغ في أي لحظة. */
 .page-shell { position: relative; }
 .page-skel-layer { position: absolute; inset: 0; z-index: 4; background: var(--bg); }
-.page-skel-layer { transition: opacity .16s ease; }
+.page-skel-layer { transition: opacity .12s ease; }
 .page-skel-layer.is-out { opacity: 0; pointer-events: none; }
 
 /* طبقة الهيكل: بتغطي منطقة المحتوى بالكامل فوق المحتوى القديم لحد ما الجديد يجهز */
@@ -4864,6 +4864,14 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
   background: var(--bg, #fffaf3);
   padding: 22px clamp(14px, 2vw, 26px);
   overflow: hidden;
-  transition: opacity .16s ease;
+  transition: opacity .12s ease;
 }
 .page-skel-layer.is-out { opacity: 0; pointer-events: none; }
+
+/* هيكل كروت الكورسات: نفس شبكة الصفحة الحقيقية ونفس نسبة الغلاف */
+.skel-cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); }
+.skel-course { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.skel-course-cover { aspect-ratio: 2 / 1; background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 11%, transparent), color-mix(in srgb, var(--ink) 20%, transparent), color-mix(in srgb, var(--ink) 11%, transparent)); background-size: 200% 100%; animation: skelShine 1.1s ease-in-out infinite; }
+.skel-course-body { padding: 12px 13px 14px; display: grid; gap: 8px; }
+.skel-course-foot { height: 26px; width: 58%; border-radius: 999px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+@media (prefers-reduced-motion: reduce) { .skel-course-cover { animation: none; } }
