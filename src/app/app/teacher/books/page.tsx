@@ -38,7 +38,8 @@ export default async function TeacherBooksPage({ searchParams }: {
     return true;
   });
   const pendingOrders = orders.filter((o) => o.status === "pending_teacher");
-  const totalCopies = books.reduce((a, b) => a + (b.stock == null ? 0 : Number(b.stock)), 0);
+  // نسخ المسودة والمخفي مش متاحة للبيع، فمش بتتعد في العدّاد
+  const totalCopies = books.filter((b) => statusOf(b) !== "draft" && statusOf(b) !== "hidden").reduce((a, b) => a + (b.stock == null ? 0 : Number(b.stock)), 0);
   const published = books.filter((b) => statusOf(b) === "published").length;
 
   return (

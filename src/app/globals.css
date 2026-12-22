@@ -161,7 +161,8 @@ form:has(.input, .select) .row > .btn-sm { min-height: var(--ctl-md); height: va
 /* ولو الحقل نفسه صغير، الزر الصغير جنبه يفضل صغير برضه — مفيش صف مش مستوي */
 .row:has(.input-sm, .select-sm) > .btn-sm,
 .row:has(.input-sm, .select-sm) > a.btn-sm { min-height: var(--ctl-sm); height: var(--ctl-sm); padding: 0 12px; font-size: .84rem; }
-.select { appearance: none; background-image: linear-gradient(45deg, transparent 49%, var(--muted) 50%), linear-gradient(-45deg, transparent 49%, var(--muted) 50%); background-position: left 18px center, left 13px center; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-left: 34px; }
+/* سهم القايمة: شيفرون واحد مرسوم، بدل مثلثين لازقين كانوا بيتقروا «٣» */
+.select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.4 1.6 6 6.2l4.6-4.6' fill='none' stroke='%238b8496' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-position: left 14px center; background-size: 12px 8px; background-repeat: no-repeat; padding-left: 34px; }
 .checkbox { width: 18px; height: 18px; accent-color: var(--primary); }
 .form-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .form-grid-1 { display: grid; gap: 14px; }
@@ -2497,7 +2498,8 @@ html[data-theme="dark"] .datefield-panel { box-shadow: 0 26px 60px rgba(0, 0, 0,
 .tree-lock[open] .lock-chip { color: var(--accent); border-color: var(--accent); }
 .tree-lock-form { position: absolute; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; box-shadow: var(--shadow, 0 10px 30px rgba(0,0,0,.12)); margin-top: 6px; max-width: 92vw; }
 .tree-lock { position: relative; }
-.select-sm { font-size: .78rem; padding: 5px 8px; }
+/* سهم القايمة في الفلتر الصغير: مساحة على الشمال عشان السهم ما يلزقش في النص */
+.select-sm { font-size: .78rem; padding: 5px 8px 5px 24px; background-position: left 8px center; background-size: 10px 7px; }
 @media (max-width: 640px) {
   .tree-verb { padding: 4px 10px; }
   .tree-lock-form { position: static; box-shadow: none; margin-top: 8px; width: 100%; }
