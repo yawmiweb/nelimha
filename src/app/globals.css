@@ -1074,9 +1074,9 @@ input.input[dir="ltr"] { text-align: left; }
 .crs-progress { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 118px; }
 .crs-progress-num { font-size: 1.05rem; font-weight: 800; color: var(--primary-600); }
 .crs-back { font-size: .75rem; font-weight: 700; color: var(--muted); }
-.crs-units { display: flex; flex-direction: column; gap: 14px; }
+.crs-units { display: flex; flex-direction: column; gap: 14px; margin-top: 22px; }
 .crs-unit { display: flex; flex-direction: column; gap: 8px; }
-.crs-unit-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-inline: 2px; }
+.crs-unit-head { display: flex; align-items: baseline; justify-content: flex-start; gap: 8px; padding-inline: 2px; }
 .crs-unit-head h2 { font-size: .95rem; color: var(--ink-2); }
 .crs-lectures { display: flex; flex-direction: column; gap: 8px; }
 .lec-acc { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
@@ -4495,7 +4495,7 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
 .watch-crumbs a { color: var(--muted); text-decoration: none; }
 .watch-crumbs a:hover { color: var(--primary-600); }
 .watch-crumb-part { display: inline-flex; align-items: center; gap: 6px; }
-.watch-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.watch-head { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
 .watch-head-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .watch-page .watch-title { margin: 0; font-size: 1.35rem; line-height: 1.4; }
 .watch-page .watch-sub { margin: 0; font-size: .8rem; color: var(--muted); }
@@ -4906,4 +4906,15 @@ table td.small.muted.nowrap { white-space: normal; word-break: keep-all; overflo
 @media (max-width: 640px) {
   .filter-panel .fp-row { gap: 6px; }
   .filter-panel .fp-row > .chip { font-size: .78rem; padding: 5px 9px; line-height: 1.4; }
+}
+
+/* v48 — مساحة فاضية أقل في رأس صفحة الكورس والمحاضرة */
+.page.crs > .crs-cover { height: 196px; }
+.crs-head { align-items: center; }
+.crs-head-main { min-width: 0; }
+.crs-split-btn { align-self: center; }
+@media (max-width: 640px) {
+  .page.crs > .crs-cover { height: 156px; }
+  .crs-head { align-items: flex-start; }
+  .crs-split-btn { white-space: normal; height: auto; min-height: 34px; padding: 7px 12px; line-height: 1.5; max-width: 100%; }
 }

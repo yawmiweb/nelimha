@@ -154,15 +154,13 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
           </div>
           <div style={{ marginTop: 10 }}><Progress value={progress.percent} /></div>
         </div>
-      </header>
-
-      {hasSplit ? (
-        <div className="row gap-8 wrap" style={{ marginBottom: 12 }}>
-          <Link className="btn btn-outline btn-sm" href={`/app/student/courses/${course.id}/split`}>
+        {hasSplit ? (
+          <Link className="btn btn-outline btn-sm crs-split-btn" href={`/app/student/courses/${course.id}/split`}>
             <Columns2 size={15} /> الشاشة المقسومة: فيديو وملف جانب بعض
           </Link>
-        </div>
-      ) : null}
+        ) : null}
+      </header>
+
 
       {sp.error ? <div style={{ marginBottom: 12 }}><Alert tone="warn">{sp.error}</Alert></div> : null}
 
