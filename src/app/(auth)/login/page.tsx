@@ -5,12 +5,14 @@ import { DemoLogin } from "@/components/DemoLogin";
 import { PasswordField } from "@/components/PasswordField";
 import { kashida } from "@/lib/kashida";
 import { LoginFlash } from "@/components/LoginFlash";
+import { LoginGate } from "@/components/LoginGate";
 import { DEMO_ACCOUNTS_ENABLED } from "@/lib/flags";
 
 export const metadata = { title: "تسجيل الدخول | نِلِمّها" };
 
 export default function LoginPage() {
   return (
+    <LoginGate>
     <div style={{ width: "100%", maxWidth: 880, minWidth: 0, display: "grid", gap: 18, gridTemplateColumns: "repeat(auto-fit,minmax(min(300px,100%),1fr))" }}>
       <div className="card card-pad" style={{ padding: 26, minWidth: 0 }}>
         <h1 style={{ fontSize: "1.5rem" }}>{kashida("مرحبًا بعودتك")}</h1>
@@ -43,5 +45,6 @@ export default function LoginPage() {
       </div>
       {DEMO_ACCOUNTS_ENABLED ? <DemoLogin /> : null}
     </div>
+  </LoginGate>
   );
 }
