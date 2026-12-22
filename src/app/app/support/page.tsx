@@ -119,7 +119,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
                 <SubmitButton className="btn btn-outline btn-sm">أرجعها مفتوحة</SubmitButton>
               </form>
             ) : responder ? null : (
-              <Link href={SUPPORT_LIST} className="btn btn-primary btn-sm">ابدأ محادثة جديدة</Link>
+              <Link href={`${SUPPORT_LIST}#new-ticket`} className="btn btn-primary btn-sm">ابدأ محادثة جديدة</Link>
             )}
           </div>
         ) : (

@@ -23,3 +23,6 @@ playwright-report/
 /verify*.mjs
 /audit*.mjs
 /cp.mjs
+
+# ملف بناء TypeScript
+*.tsbuildinfo

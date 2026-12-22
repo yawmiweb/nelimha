@@ -79,7 +79,7 @@ export default async function TeacherBooksPage({ searchParams }: {
       <section className="card">
         <div className="card-head"><h3>كتبك</h3><span className="xs muted">{shown.length ? countN(shown.length, "book") : "مفيش"}</span></div>
         <div className="card-body stack gap-10">
-          <form className="row gap-8 wrap" method="get">
+          <form key={`${q}|${statusFilter}`} className="row gap-8 wrap" method="get">
             <input className="input input-sm" name="q" defaultValue={sp.q ?? ""} placeholder="ابحث باسم الكتاب" style={{ flex: 1, minWidth: 180 }} />
             <select className="select select-sm" name="status" defaultValue={statusFilter} style={{ width: 160 }}>
               <option value="">كل الحالات</option>
@@ -88,7 +88,7 @@ export default async function TeacherBooksPage({ searchParams }: {
               <option value="hidden">مخفي مؤقتًا</option>
             </select>
             <button className="btn btn-outline btn-sm" type="submit">فلتر</button>
-            {q || statusFilter ? <Link href={BOOKS_LIST} className="btn btn-ghost btn-sm">مسح</Link> : null}
+            {q || statusFilter ? <Link href={BOOKS_LIST} scroll={false} className="btn btn-ghost btn-sm">مسح</Link> : null}
           </form>
         <div className="stack gap-8">
           {shown.length === 0 ? <Empty title={books.length ? "مفيش كتاب بالفلتر ده" : "لسه مفيش كتب"} hint={books.length ? "جرّب فلتر تاني أو امسح البحث." : "أول كتاب تضيفه هيظهر هنا، وكل الطلاب هيشوفوه في المتجر."} /> : shown.map((b) => (
