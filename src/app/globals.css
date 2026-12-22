@@ -586,7 +586,7 @@ h1, h2, h3 { letter-spacing: -.4px; }
 .stat-tile .st-val, .table td.strong, .mono { font-variant-numeric: tabular-nums; }
 .card { border-radius: 16px; }
 .card-head { padding: 14px 18px; }
-.card-body { padding: 18px; }
+.card-body { padding: 18px; --cb-pad: 18px; }
 .section-title { font-size: .78rem; font-weight: 800; color: var(--muted); letter-spacing: .4px; margin-bottom: 8px; }
 
 /* حركة هادئة */
@@ -2295,7 +2295,7 @@ input.switch:focus-visible { outline: 2px solid var(--primary); outline-offset: 
 .pref-row input.switch:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* v37 — لوحة المدرس: شرائح الطلاب كصفوف، وصفوف الطلبات والتسليمات بسطر واحد مقصوص */
-.seg-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: inherit; }
+.seg-row { display: flex; align-items: center; gap: 12px; padding: 12px var(--cb-pad, 18px); margin-inline: calc(-1 * var(--cb-pad, 18px)); border-bottom: 1px solid var(--line); text-decoration: none; color: inherit; }
 .seg-row:first-child { padding-top: 2px; }
 .seg-row:last-child { border-bottom: 0; padding-bottom: 2px; }
 .seg-row:hover .seg-label { color: var(--primary-600); }
@@ -4495,6 +4495,7 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
 .watch-crumbs a { color: var(--muted); text-decoration: none; }
 .watch-crumbs a:hover { color: var(--primary-600); }
 .watch-crumb-part { display: inline-flex; align-items: center; gap: 6px; }
+.watch-crumbs .crumbs-wide { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .watch-head { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
 .watch-head-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .watch-page .watch-title { margin: 0; font-size: 1.35rem; line-height: 1.4; }

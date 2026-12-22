@@ -68,9 +68,9 @@ export function Progress({ value, accent }: { value: number; accent?: boolean })
   );
 }
 
-export function PageHead({ title, sub, actions }: { title: string; sub?: string; actions?: ReactNode }) {
+export function PageHead({ title, sub, actions, className }: { title: string; sub?: string; actions?: ReactNode; className?: string }) {
   return (
-    <div className="page-head">
+    <div className={className ? `page-head ${className}` : "page-head"}>
       <div>
         <h1 className="page-title">{title}</h1>
         {sub ? <p className="page-sub">{sub}</p> : null}
