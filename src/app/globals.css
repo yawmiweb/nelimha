@@ -4856,3 +4856,14 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
 .page-skel-layer { position: absolute; inset: 0; z-index: 4; background: var(--bg); }
 .page-skel-layer { transition: opacity .16s ease; }
 .page-skel-layer.is-out { opacity: 0; pointer-events: none; }
+
+/* طبقة الهيكل: بتغطي منطقة المحتوى بالكامل فوق المحتوى القديم لحد ما الجديد يجهز */
+.page-shell { position: relative; }
+.page-skel-layer {
+  position: absolute; inset: 0; z-index: 6;
+  background: var(--bg, #fffaf3);
+  padding: 22px clamp(14px, 2vw, 26px);
+  overflow: hidden;
+  transition: opacity .16s ease;
+}
+.page-skel-layer.is-out { opacity: 0; pointer-events: none; }

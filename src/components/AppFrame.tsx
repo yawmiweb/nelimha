@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { ar } from "@/lib/format";
 import { usePathname, useRouter } from "next/navigation";
+import { usePendingPath } from "@/lib/navPending";
 import { useEffect, useRef, useState } from "react";
 import { TableCards } from "./TableCards";
 import { BackButton } from "./BackButton";
@@ -44,7 +45,9 @@ export function AppFrame({
   const [open, setOpen] = useState(false);
   // المجموعات: اللي بيتعمل كل يوم مفتوح، والباقي مطوي وبيتفتح لما تحتاجه.
   const [groupOpen, setGroupOpen] = useState<Record<string, boolean>>({});
-  const pathname = usePathname();
+  const committed = usePathname();
+  // المسار اللي بيتحمّل دلوقتي: القايمة والعنوان والهيكل بيتبعوه فورًا.
+  const pathname = usePendingPath() ?? committed;
   const router = useRouter();
   const [q, setQ] = useState("");
   const topnavRef = useRef<HTMLDivElement>(null);

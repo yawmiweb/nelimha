@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { usePathname } from "next/navigation";
 import { PageSkeleton, skeletonKindFor } from "./PageSkeleton";
+import { setPendingPath } from "@/lib/navPending";
 
 /**
  * حاوية المحتوى. المحتوى بيفضل مرسوم تحت طول الوقت، والهيكل طبقة فوقه بتتشال
@@ -42,6 +43,7 @@ export function PageShell({ children }: { children: React.ReactNode }) {
   // أول تحميل: الهيكل بييجي من السيرفر، وبيتشال أول ما المحتوى يبان.
   useEffect(() => {
     const el = contentRef.current;
+    setPendingPath(null);
     const ready = el && (el.textContent ?? "").trim().length > 40;
     if (ready) setPending(false);
   }, []);
@@ -54,6 +56,7 @@ export function PageShell({ children }: { children: React.ReactNode }) {
       const href = a.getAttribute("href") ?? "";
       if (!href.startsWith("/app") || href === pathname) return;
       clickPath.current = pathname;
+      setPendingPath(href);
       showInstant(skeletonKindFor(href));
       setPending(true);
     };
@@ -71,7 +74,7 @@ export function PageShell({ children }: { children: React.ReactNode }) {
       const rich = !!el && (text.length > 400 || !!el.querySelector(".card, .stat-tile, .cover-card, .kpi, table, .soft-panel, .empty-state"));
       const moved = pathname !== clickPath.current;
       const settled = moved && rich && Date.now() - started > 220;
-      if (settled || Date.now() - started > 6000) { fadeOut(); setPending(false); return; }
+      if (settled || Date.now() - started > 6000) { fadeOut(); setPendingPath(null); setPending(false); return; }
       raf = requestAnimationFrame(check);
     };
     raf = requestAnimationFrame(check);
