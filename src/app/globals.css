@@ -4900,4 +4900,10 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
   .course-cells { grid-template-columns: minmax(84px, 104px) minmax(64px, 84px) minmax(88px, 108px); }
 }
 /* خلية التاريخ في جدول الفلوس: تتلف سطرين بدل ما تزحف على عمود البيان */
-table td.small.muted.nowrap { white-space: normal; }
+table td.small.muted.nowrap { white-space: normal; word-break: keep-all; overflow-wrap: normal; }
+
+/* شرائح الفلتر على الموبايل: خط وحشو أصغر، فالقصيرة تتجمع اتنين في سطر والطويلة تاخد سطرها */
+@media (max-width: 640px) {
+  .filter-panel .fp-row { gap: 6px; }
+  .filter-panel .fp-row > .chip { font-size: .78rem; padding: 5px 9px; line-height: 1.4; }
+}
