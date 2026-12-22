@@ -10,7 +10,7 @@ export function BrandSplash() {
     <div id="boot-splash" aria-hidden="true" style={{ position: "fixed", inset: 0, zIndex: 90, background: "var(--bg, #FDFAF5)", display: "grid", placeItems: "center", pointerEvents: "none" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 900, fontSize: "1.2rem", color: "var(--ink, #221B33)" }}>
         <span style={{ width: 42, height: 42, borderRadius: 13, background: "linear-gradient(150deg, #a98bff, #8859ff)", color: "#fff", display: "grid", placeItems: "center", fontSize: "1.15rem", fontWeight: 900, boxShadow: "0 8px 18px rgba(136,89,255,.35)" }}>ن</span>
-        <span>نلمهــا</span>
+        <span>نلمها</span>
       </div>
     </div>
   );

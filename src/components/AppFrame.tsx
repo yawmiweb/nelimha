@@ -100,7 +100,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
         <div className="rail-brand">
           <span className="brand-mark">ن</span>
           <div>
-            <div style={{ fontWeight: 900, fontSize: "1.05rem" }}>نلمهــا</div>
+            <div style={{ fontWeight: 900, fontSize: "1.05rem" }}>نلمها</div>
           </div>
           <button className="btn btn-ghost btn-sm btn-icon mobile-nav" style={{ marginInlineStart: "auto" }} onClick={() => setOpen(false)} aria-label="إغلاق القائمة">
             <X size={18} />
@@ -152,7 +152,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
             <button className="appbar-btn mobile-nav" onClick={() => setOpen(true)} aria-label="فتح القائمة"><Menu size={20} /></button>
             {depth >= 4 ? <BackButton fallback={homeHref} className="appbar-btn appbar-back" label="رجوع" /> : null}
             <Link href={homeHref} className="appbar-crumb">
-              <span className="crumb-root">نلمهــا</span>
+              <span className="crumb-root">نلمها</span>
               <span className="crumb-sep">/</span>
               <span className="crumb-here">{here}</span>
             </Link>

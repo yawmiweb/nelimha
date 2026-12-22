@@ -80,7 +80,10 @@ export function KashidaText() {
       timer = window.setTimeout(apply, 200);
     };
 
-    apply();
+    // أول تمريرة بعد ما الصفحة تخلص تحميل، مش أثناء الترطيب: تعديل النص قبل ما
+    // React يخلص بيتقري اختلاف بين السيرفر والمتصفح (خطأ 418) وبيعيد بناء الشجرة.
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
     const observer = new MutationObserver(schedule);
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
     return () => {
