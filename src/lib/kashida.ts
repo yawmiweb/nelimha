@@ -132,6 +132,11 @@ export function kashidaTitle(text: string): string {
   return text;
 }
 
+/** نص الجسم واللابلز والأزرار: مدّة على حوالي تلتين الكلمات (كلمة من كل تلاتة بتفضل زي ما هي). */
+export function bodyKashida(text: string): string {
+  return justifyRaw(text);
+}
+
 export function displayKashida(text: string): string {
   return text
     .split(" ")

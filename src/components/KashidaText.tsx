@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { displayKashida } from "@/lib/kashida";
+import { bodyKashida, displayKashida } from "@/lib/kashida";
 
 /**
  * الكشيدة على مستوى المنصة كلها: بتمشي على نصوص الصفحة بعد ما تترسم،
@@ -64,7 +64,9 @@ export function KashidaText() {
             const raw = (node.nodeValue || "").replace(TATWEEL, "");
             const isHeading = !!node.parentElement?.closest(HEADING);
             // الجسم مابيتغيّرش خالص: لا تطويل ولا شيل تشكيل. اسم المنصة بيفضل بتشكيله زي ما الكود كتبه.
-            const base = isHeading ? displayKashida(raw) : raw;
+            // قرار المالك (22 ديسمبر): المدّة على نصوص المنصة كلها، مش العناوين بس.
+            // العناوين بتاخد مدّة على كل كلمة تنفع، وباقي النص على حوالي تلتين الكلمات.
+            const base = isHeading ? displayKashida(raw) : bodyKashida(raw);
             // الأرقام بتتساب زي ما الكود كتبها، التحويل ليه مصدر واحد (ar في format).
             const next = base;
             if (next !== node.nodeValue) node.nodeValue = next;

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Alexandria", system-ui, sans-serif;
+  --font-sans: "Nelimha Text", "Alexandria", system-ui, sans-serif;
   --font-display: "Nelimha Display", "Alexandria", system-ui, sans-serif;
 }
 

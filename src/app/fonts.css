@@ -17,3 +17,20 @@
 @font-face { font-family: 'Nelimha Display'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/hand-600.woff2') format('woff2'); }
 @font-face { font-family: 'Nelimha Display'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/hand-700.woff2') format('woff2'); }
 @font-face { font-family: 'Nelimha Display'; font-style: normal; font-weight: 900; font-display: swap; src: url('/fonts/hand-900.woff2') format('woff2'); }
+
+/* v70 — عيلة نص واحدة لكل المنصة: TheYearofHandicrafts لكل الحروف،
+   والأرقام بس من Alexandria (خط الخط مالوش أرقام لاتينية، فالاحتياطي للأرقام واللاتيني).
+   الاختيار بالحرف عن طريق unicode-range، فمفيش خلط جوه الكلمة الواحدة. */
+@font-face { font-family: 'Nelimha Text'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/alex-400-lat.woff2') format('woff2'); unicode-range: U+0030-0039, U+0660-0669, U+06F0-06F9; }
+@font-face { font-family: 'Nelimha Text'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/alex-400-lat.woff2') format('woff2'); unicode-range: U+0030-0039, U+0660-0669, U+06F0-06F9; }
+@font-face { font-family: 'Nelimha Text'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/alex-600-lat.woff2') format('woff2'); unicode-range: U+0030-0039, U+0660-0669, U+06F0-06F9; }
+@font-face { font-family: 'Nelimha Text'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/alex-700-lat.woff2') format('woff2'); unicode-range: U+0030-0039, U+0660-0669, U+06F0-06F9; }
+@font-face { font-family: 'Nelimha Text'; font-style: normal; font-weight: 800; font-display: swap; src: url('/fonts/alex-800-lat.woff2') format('woff2'); unicode-range: U+0030-0039, U+0660-0669, U+06F0-06F9; }
+@font-face { font-family: 'Nelimha Text'; font-style: normal; font-weight: 900; font-display: swap; src: url('/fonts/alex-800-lat.woff2') format('woff2'); unicode-range: U+0030-0039, U+0660-0669, U+06F0-06F9; }
+
+@font-face { font-family: 'Nelimha Text'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/hand-400.woff2') format('woff2'); unicode-range: U+0000-002F, U+003A-065F, U+066A-06EF, U+06FA-10FFFF; }
+@font-face { font-family: 'Nelimha Text'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/hand-500.woff2') format('woff2'); unicode-range: U+0000-002F, U+003A-065F, U+066A-06EF, U+06FA-10FFFF; }
+@font-face { font-family: 'Nelimha Text'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/hand-600.woff2') format('woff2'); unicode-range: U+0000-002F, U+003A-065F, U+066A-06EF, U+06FA-10FFFF; }
+@font-face { font-family: 'Nelimha Text'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/hand-700.woff2') format('woff2'); unicode-range: U+0000-002F, U+003A-065F, U+066A-06EF, U+06FA-10FFFF; }
+@font-face { font-family: 'Nelimha Text'; font-style: normal; font-weight: 800; font-display: swap; src: url('/fonts/hand-700.woff2') format('woff2'); unicode-range: U+0000-002F, U+003A-065F, U+066A-06EF, U+06FA-10FFFF; }
+@font-face { font-family: 'Nelimha Text'; font-style: normal; font-weight: 900; font-display: swap; src: url('/fonts/hand-900.woff2') format('woff2'); unicode-range: U+0000-002F, U+003A-065F, U+066A-06EF, U+06FA-10FFFF; }
