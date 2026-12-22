@@ -32,10 +32,13 @@ export function PageShell({ children }: { children: React.ReactNode }) {
     const check = () => {
       const el = contentRef.current;
       const text = el ? (el.textContent ?? "").trim() : "";
-      const rich = !!el && (text.length > 400 || !!el.querySelector(".card, .stat-tile, .cover-card, .kpi, table, .soft-panel, .empty-state"));
+      // المحتوى جاهز لما يبقى فيه نص حقيقي، مش لما يطابق قايمة كلاسات محددة:
+      // صفحات زي «البحث» مافيهاش كارت ولا جدول على الحالة الافتراضية، فكانت
+      // القايمة بتفشل والهيكل يفضل لحد السقف الزمني (6 ثواني).
+      const rich = !!el && text.length > 40;
       // لازم المسار نفسه يكون وصل للهدف، وإلا كنا بنقيس محتوى الصفحة القديمة.
       const moved = !!targetRef.current && pathname === targetRef.current;
-      if ((moved && rich && Date.now() - startedAt.current > 120) || Date.now() - startedAt.current > 6000) { targetRef.current = null; setPending(false); return; }
+      if ((moved && rich && Date.now() - startedAt.current > 120) || Date.now() - startedAt.current > 1500) { targetRef.current = null; setPending(false); return; }
       raf = requestAnimationFrame(check);
     };
     raf = requestAnimationFrame(check);
