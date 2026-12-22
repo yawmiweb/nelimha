@@ -35,6 +35,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { label: "كل يوم", defaultOpen: true, items: [
           { href: "/app/student", label: "الرئيسية", icon: "dashboard" },
           { href: "/app/student/courses", label: "كورساتي", icon: "courses" },
+          { href: "/app/student/search", label: "البحث في كورساتي", icon: "search" },
           { href: "/app/student/tasks", label: "مركز المهام", icon: "clipboard" },
           { href: "/app/student/results", label: "نتائجي", icon: "results" },
           { href: "/app/student/mistakes", label: "دفتر الأخطاء", icon: "mistakes" },
@@ -46,6 +47,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         ]},
         { label: "المكتبة والفلوس", items: [
           { href: "/app/student/books", label: "الكتب والملازم", icon: "catalog" },
+          { href: "/app/student/orders", label: "طلباتي", icon: "orders" },
           { href: "/app/student/wallet", label: "المحفظة", icon: "wallet" },
           { href: "/app/student/payments", label: "الدفع", icon: "payments" },
           { href: "/app/student/activate", label: "تفعيل كود", icon: "key" },

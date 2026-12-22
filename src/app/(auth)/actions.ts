@@ -395,13 +395,14 @@ const DEMO_USERS: Record<string, string> = {
   freelancer2: "usr_fl2",
 };
 
-/** كلمة مرور الحسابات التجريبية: مش بتتعرض في الواجهة، وبتتأكد هنا قبل أي دخول. */
-const DEMO_PASSWORD = process.env.DEMO_PASSWORD || "Nelimha!2026";
+/** كلمة مرور الحسابات التجريبية بتيجي من إعدادات السيرفر، ومفيش نسخة مكتوبة في الكود. */
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD ?? "";
 
 export async function demoLoginAction(formData: FormData) {
   // المفتاح مقفول: الإجراء نفسه بيرفض، مش الواجهة بس، فمفيش طريق للدخول التجريبي.
   if (!DEMO_ACCOUNTS_ENABLED) redirect("/login");
   const typed = String(formData.get("password") ?? "");
+  if (!DEMO_PASSWORD) redirect("/login?error=" + encodeURIComponent("الدخول التجريبي مقفول على السيرفر ده."));
   if (typed !== DEMO_PASSWORD) {
     redirect("/login?error=" + encodeURIComponent("كلمة المرور مش صح. اكتب كلمة مرور الحساب التجريبي."));
   }

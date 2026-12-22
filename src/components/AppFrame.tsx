@@ -109,7 +109,8 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
         <div className="rail-scroll">
         {groups.map((g) => {
           const active = g.items.some((it) => pathname === it.href || (it.href !== homeHref && pathname.startsWith(it.href + "/")));
-          const shown = groupOpen[g.label] ?? (g.defaultOpen || active);
+          // كل الأقسام مفتوحة من الأول: الصفحات كانت موجودة بس مخفية ورا سهم القسم، فكانت بتبان ناقصة.
+          const shown = groupOpen[g.label] ?? true;
           return (
             <div key={g.label} className="rail-block">
               <button type="button" className={`rail-group ${shown ? "on" : ""}`} aria-expanded={shown} onClick={() => setGroupOpen((m) => ({ ...m, [g.label]: !shown }))}>

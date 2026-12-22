@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { db, run, get, all, id, nowIso } from "../src/lib/db.ts";
 import { hashPassword } from "../src/lib/password.ts";
@@ -10,7 +11,9 @@ import {
 import { notify, audit } from "../src/lib/system.ts";
 import { ADMIN_IDENTITY } from "../src/brand/config.ts";
 
-const PW = hashPassword("Nelimha!2026");
+// كلمة مرور الحسابات التجريبية من الإعدادات، ولو مش موجودة بنولّد واحدة عشوائية
+// ومش بنطبعها: البذور بتشتغل عادي من غير أي كلمة مرور مكتوبة في الكود.
+const PW = hashPassword(process.env.DEMO_PASSWORD || randomBytes(18).toString("base64url"));
 const day = 864e5;
 const at = (offsetDays = 0, hours = 0) => new Date(Date.now() + offsetDays * day + hours * 3600e3).toISOString();
 
