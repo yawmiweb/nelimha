@@ -17,6 +17,7 @@ import { courseNodes } from "@/lib/contentTree";
 import { createNode, deleteNode, moveNode } from "@/lib/contentTree";
 import { ensureItemNode } from "@/lib/nodes";
 import { releaseBytes, storageRoomError } from "@/lib/storage";
+import { deleteAssetIfUnused } from "@/lib/assetCleanup";
 import { parseChapters } from "@/lib/chapters";
 import {
   createAssessment, ingestPdfAsQuestions, ingestPastedQuestions, addBlankQuestion, deleteQuestion, mergeQuestions,
@@ -521,16 +522,14 @@ export async function deleteItemAction(formData: FormData) {
   assertCourseManager(user, courseOrThrow(item.course_id), "content");
   run(`DELETE FROM lecture_nodes WHERE lecture_id = ? AND content_item_id = ?`, item.lecture_id, itemId);
   const wrote = run(`DELETE FROM content_items WHERE id = ?`, itemId).changes;
-  // الملف المرفوع بيتحذف مع العنصر ومساحته بترجع: من غير كده الملف بيفضل محجوز
-  // في media_assets والعداد ما بينقصش، فالمدرس بيخسر مساحة على حاجة اتحذفت.
+  // الملف المرفوع بيتحذف مع العنصر ومساحته بترجع، لكن بشرط إن مفيش حاجة تانية
+  // بتستخدمه. التنضيف نفسه بيتأكد من كل الجداول قبل أي مسح، ولو فشل بيسب كل حاجة زي ما هي.
   if (wrote && item.media_asset_id) {
-    const still = get<any>(`SELECT COUNT(*) AS c FROM content_items WHERE media_asset_id = ?`, item.media_asset_id)?.c ?? 0;
-    const asset = get<any>(`SELECT id, owner_user_id, byte_size FROM media_assets WHERE id = ?`, item.media_asset_id);
-    if (!still && asset) {
-      run(`DELETE FROM media_blobs WHERE asset_id = ?`, asset.id);
-      run(`DELETE FROM media_assets WHERE id = ?`, asset.id);
-      releaseBytes(asset.owner_user_id, Number(asset.byte_size) || 0);
-    }
+    // عقدة الشجرة بتعمل نسخة من العنصر وبتشاور على نفس الملف، فلو العنصر الأخير
+    // اللي بيستخدم الملف اتحذف، العقدة بتتشال معاه قبل ما نحسب الملف مستخدم ولا لأ.
+    const left = get<any>(`SELECT COUNT(*) AS c FROM content_items WHERE media_asset_id = ?`, item.media_asset_id)?.c ?? 0;
+    if (!left) run(`DELETE FROM content_nodes WHERE media_asset_id = ?`, item.media_asset_id);
+    deleteAssetIfUnused(item.media_asset_id);
   }
   touchLecture(item.lecture_id);
   revalidatePath(`/app/teacher/lectures/${item.lecture_id}`);
