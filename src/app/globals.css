@@ -4888,3 +4888,9 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
 .page-skel-layer .skel-card,
 .page-skel-layer .skel-course-cover,
 .page-skel-layer .skel-row { animation: none !important; background: color-mix(in srgb, var(--ink) 13%, transparent) !important; background-size: auto !important; }
+
+/* فلتر طلابي على الموبايل: عنوان الكورس الطويل بيكسر عرض اللوحة، فبيتلف جوه الشريحة */
+@media (max-width: 640px) {
+  /* الشريحة بتاخد عرض نصها وتنزل سطر جديد، مش بتتقسم بالتساوي فتكسر اللوحة */
+  .filter-panel .fp-row > .chip { flex: 0 1 auto; min-width: 0; max-width: 100%; white-space: nowrap; }
+}

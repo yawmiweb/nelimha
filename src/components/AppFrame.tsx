@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { ar } from "@/lib/format";
 import { usePathname, useRouter } from "next/navigation";
+import { AlertDate } from "@/components/AlertDate";
 import { usePendingPath } from "@/lib/navPending";
 import { useEffect, useRef, useState } from "react";
 import { TableCards } from "./TableCards";
@@ -170,8 +171,8 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
                 <Bell size={16} />
                 {user.unread > 0 ? <span className="alert-dot" /> : null}
               </span>
-              <span className="alert-text hide-mobile" suppressHydrationWarning>
-                التنبيه <span className="alert-date">{ar(new Date().toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" }))}</span>
+              <span className="alert-text hide-mobile">
+                التنبيه <AlertDate />
               </span>
             </Link>
             {user.walletHref ? (
