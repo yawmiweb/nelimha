@@ -7,6 +7,7 @@ import { TableCards } from "./TableCards";
 import { BackButton } from "./BackButton";
 import { ThemeToggle } from "./ThemeToggle";
 import { KashidaText } from "./KashidaText";
+import { PageShell } from "./PageShell";
 import { Menu, X, LogOut, Bell, LifeBuoy, Search, Sparkles, Wallet, ChevronDown, UserRound, Eye } from "@/components/icons";
 import { iconOf } from "@/lib/icons";
 
@@ -205,7 +206,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
           </div>
         </nav>
 
-        <main className="page-wrap"><TableCards /><KashidaText />{banner}<div key={pathname} className="page-shell">{children}</div></main>
+        <main className="page-wrap"><TableCards /><KashidaText />{banner}<PageShell>{children}</PageShell></main>
       </div>
 
       {/* قالب «مركّز» على الموبايل: زرار قائمة عايم بدل الشريط السفلي */}

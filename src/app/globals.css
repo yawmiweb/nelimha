@@ -4851,3 +4851,8 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
 .skel-row { height: 58px; border-radius: 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 10%, transparent), color-mix(in srgb, var(--ink) 18%, transparent), color-mix(in srgb, var(--ink) 10%, transparent)); background-size: 200% 100%; animation: skelShine 1.1s ease-in-out infinite; border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent); }
 .skel-row.is-head { height: 38px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
 @media (prefers-reduced-motion: reduce) { .skel-row { animation: none; } }
+/* طبقة الهيكل فوق المحتوى: المحتوى بيفضل مرسوم تحتها فمفيش فراغ في أي لحظة. */
+.page-shell { position: relative; }
+.page-skel-layer { position: absolute; inset: 0; z-index: 4; background: var(--bg); }
+.page-skel-layer { transition: opacity .16s ease; }
+.page-skel-layer.is-out { opacity: 0; pointer-events: none; }
