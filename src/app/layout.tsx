@@ -5,7 +5,7 @@ import "./globals.css";
 import { CopyLock } from "@/components/CopyLock";
 import { KashidaText } from "@/components/KashidaText";
 import { PwaRegister } from "@/components/PwaRegister";
-import { BootSplashKiller } from "@/components/BootSplash";
+import { BootSplash } from "@/components/BootSplash";
 
 export const metadata: Metadata = {
   title: `${BRAND.nameAr} | ${BRAND.tagline}`,
@@ -36,14 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} /></head>
       <body><CopyLock /><KashidaText /><PwaRegister />
-        {/* أول رسم للصفحة: خلفية المنصة + الشعار والاسم، بتتشال أول ما المحتوى يبان */}
-        <div id="boot-splash" aria-hidden="true" style={{ position: "fixed", inset: 0, zIndex: 90, background: "var(--bg, #FDFAF5)", display: "grid", placeItems: "center", pointerEvents: "none" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 900, fontSize: "1.2rem", color: "var(--ink, #221B33)" }}>
-            <span style={{ width: 42, height: 42, borderRadius: 13, background: "linear-gradient(150deg, #a98bff, #8859ff)", color: "#fff", display: "grid", placeItems: "center", fontSize: "1.15rem", fontWeight: 900, boxShadow: "0 8px 18px rgba(136,89,255,.35)" }}>ن</span>
-            <span>نلمهــا</span>
-          </div>
-        </div>
-        <BootSplashKiller />
+        <BootSplash />
         {children}</body>
     </html>
   );
