@@ -772,7 +772,7 @@ input.input[dir="ltr"] { text-align: left; }
 
 /* page enter: the canvas rises once per navigation, top-level blocks follow it in */
 .page-shell { animation: page-in var(--dur-2) var(--ease-out) both; }
-@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes page-in { from { opacity: 1; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .page-shell .page > * { animation: block-in var(--dur-3) var(--ease-out) both; }
 .page-shell .page > *:nth-child(1) { animation-delay: 0ms; }
 .page-shell .page > *:nth-child(2) { animation-delay: 34ms; }
@@ -780,7 +780,7 @@ input.input[dir="ltr"] { text-align: left; }
 .page-shell .page > *:nth-child(4) { animation-delay: 84ms; }
 .page-shell .page > *:nth-child(5) { animation-delay: 102ms; }
 .page-shell .page > *:nth-child(n+6) { animation-delay: 116ms; }
-@keyframes block-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes block-in { from { opacity: 1; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 /* rail and scrim share the same curve so the drawer feels like one piece of glass */
 .rail { transition: transform var(--dur-3) var(--ease-out); }
@@ -4875,3 +4875,16 @@ html[data-template="focus"] .grid-kpi { display: grid; grid-template-columns: re
 .skel-course-body { padding: 12px 13px 14px; display: grid; gap: 8px; }
 .skel-course-foot { height: 26px; width: 58%; border-radius: 999px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
 @media (prefers-reduced-motion: reduce) { .skel-course-cover { animation: none; } }
+
+/* وقت التنقل المحتوى القديم بيتمسح قبل ما الجديد يرسم، فالحاوية بتبقى قصيرة.
+   الارتفاع الأدنى ده بيضمن إن الهيكل يغطي المنطقة في اللحظة دي. */
+.page-shell { min-height: min(72vh, 720px); }
+.page-skel-layer { min-height: min(72vh, 720px); }
+
+/* الهيكل وقت التنقل ببلاش حركة: الحركة بتخلي المتصفح يعيد رسم مساحة كبيرة كل فريم،
+   ومع بطء الجهاز بتسيب فريمات المنطقة فيها فاضية. لون ثابت بيرسم في فريم واحد. */
+.page-skel-layer .skel-line,
+.page-skel-layer .skel-tile,
+.page-skel-layer .skel-card,
+.page-skel-layer .skel-course-cover,
+.page-skel-layer .skel-row { animation: none !important; background: color-mix(in srgb, var(--ink) 13%, transparent) !important; background-size: auto !important; }
