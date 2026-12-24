@@ -7,7 +7,12 @@ import { KashidaText } from "@/components/KashidaText";
 import { PwaRegister } from "@/components/PwaRegister";
 import { BootSplash } from "@/components/BootSplash";
 
+// عنوان الموقع الأساسي: كارت المشاركة لازم يطلع بلينك كامل، مش مسار نسبي،
+// وإلا واتساب وتويتر بيعرضوا مربع فاضي.
+const SITE_URL = process.env.APP_BASE_URL ?? "https://nelimha.onrender.com";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: `${BRAND.nameAr} | ${BRAND.tagline}`,
   description: "منصة تعليمية للثانوية المصرية: كورسات، محاضرات، واجبات وامتحانات مصورة، تصحيح ونتائج، ومتابعة لولي الأمر.",
   applicationName: BRAND.nameAr,
