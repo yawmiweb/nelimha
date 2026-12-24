@@ -16,7 +16,7 @@ export default async function Home() {
 
       {/* الغلاف: كلام هادي بس، ومكان محجوز للرسمة */}
       <section className="hero is-quiet">
-        <div className="container hero-grid is-solo">
+        <div className="container hero-grid">
           <div className="hero-copy">
             <h1 className="display-title">{displayKashida("مذاكرة الثانوية، مرتّبة في مكان واحد")}</h1>
             <p className="hero-lead">
@@ -43,7 +43,10 @@ export default async function Home() {
             </p>
           </div>
 
-          <div className="hero-art is-slot" aria-hidden data-slot="landing.hero-visual" />
+          {/* الشكل: شاشة الطالب الحقيقية من المنصة نفسها، مش رسم ولا صورة عامة */}
+          <div className="hero-phone">
+            <img src="/hero/app-home.png" alt="شاشة الطالب في نِلِمّها: كورساتك ومتوسط درجاتك وتسليماتك ونقاطك" width={390} height={844} loading="lazy" />
+          </div>
         </div>
       </section>
 

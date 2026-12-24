@@ -1836,6 +1836,15 @@ main > *, .page > *, .page-shell > *, .page-wrap > *, .container > *, .card > *,
    typography alone; when the artwork lands, drop it in and give the grid its
    two columns back. */
 .hero-art.is-slot { display: none; }
+/* شاشة الطالب في الهيرو: إطار جهاز حوالين لقطة حقيقية من المنصة */
+.hero-phone { position: relative; width: 100%; max-width: 330px; justify-self: center; padding: 10px; border-radius: 36px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 26px 64px rgba(47,42,36,.16); }
+.hero-phone::before { content: ""; position: absolute; inset: -46px; border-radius: 50%; background: radial-gradient(closest-side, rgba(136,89,255,.20), transparent 78%); z-index: -1; }
+.hero-phone img { display: block; width: 100%; height: auto; border-radius: 28px; }
+/* على الموبايل الشاشة بتتقص من فوق عشان ما تدفعش باقي الصفحة لتحت */
+@media (max-width: 860px) {
+  .hero-phone { max-width: 268px; }
+  .hero-phone img { max-height: 420px; object-fit: cover; object-position: top; }
+}
 
 /* v46: house type. The display family carries the UI; Arabic joins never get
    negative tracking, and short labels get the kashida stretch by hand. */
