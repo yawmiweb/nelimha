@@ -4,7 +4,7 @@
  * عشان مفيش أيقونتين لنفس الحاجة ولا أيقونة من طقم تاني.
  */
 import {
-  AlertTriangle, AlignRight, ArrowLeft, ArrowRight, Award, BadgeCheck, BadgeDollarSign, Banknote, BarChart3, Bell, BellRing, BookOpen, Bookmark, Briefcase, CalendarDays, Camera, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, ClipboardCheck, ClipboardList, Clock, Columns2, Compass, Copy, CreditCard, Download, Eraser, ExternalLink, Eye, EyeOff, FileText, Filter, Flag, Flame, Folder, FolderOpen, FolderPlus, Gauge, GitBranch, GraduationCap, Headphones, Heart, HeartHandshake, Highlighter, History, Home, Hourglass, IdCard, Image, ImagePlus, ImageUp, Inbox, Info, KeyRound, Layers, Library, LifeBuoy, LineChart, Link2, ListChecks, Lock, LogOut, Mail, MapPin, Maximize2, Megaphone, Menu, MessageCircle, MessageSquare, MessagesSquare, Mic, Minimize2, Minus, MinusCircle, MonitorPlay, MonitorSmartphone, Moon, MoreHorizontal, NotebookPen, Package, Palette, Paperclip, Pause, PenLine, Percent, Phone, Play, Plus, Presentation, Printer, Receipt, RectangleHorizontal, RefreshCw, RotateCcw, Save, School, ScrollText, Search, Send, Settings, Share2, ShieldAlert, ShieldCheck, SlidersHorizontal, Sparkles, Square, Star, Sun, Target, Ticket, Timer, Trash2, TrendingUp, Trophy, Upload, UserCog, UserPlus, UserRound, UserX, Users, UsersRound, Volume2, VolumeX, Wallet, X, XCircle,
+  AlertTriangle, AlignRight, Atom, Brain, Calculator, Dna, FlaskConical, Globe2, Landmark, Languages, ArrowLeft, ArrowRight, Award, BadgeCheck, BadgeDollarSign, Banknote, BarChart3, Bell, BellRing, BookOpen, Bookmark, Briefcase, CalendarDays, Camera, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, ClipboardCheck, ClipboardList, Clock, Columns2, Compass, Copy, CreditCard, Download, Eraser, ExternalLink, Eye, EyeOff, FileText, Filter, Flag, Flame, Folder, FolderOpen, FolderPlus, Gauge, GitBranch, GraduationCap, Headphones, Heart, HeartHandshake, Highlighter, History, Home, Hourglass, IdCard, Image, ImagePlus, ImageUp, Inbox, Info, KeyRound, Layers, Library, LifeBuoy, LineChart, Link2, ListChecks, Lock, LogOut, Mail, MapPin, Maximize2, Megaphone, Menu, MessageCircle, MessageSquare, MessagesSquare, Mic, Minimize2, Minus, MinusCircle, MonitorPlay, MonitorSmartphone, Moon, MoreHorizontal, NotebookPen, Package, Palette, Paperclip, Pause, PenLine, Percent, Phone, Play, Plus, Presentation, Printer, Receipt, RectangleHorizontal, RefreshCw, RotateCcw, Save, School, ScrollText, Search, Send, Settings, Share2, ShieldAlert, ShieldCheck, SlidersHorizontal, Sparkles, Square, Star, Sun, Target, Ticket, Timer, Trash2, TrendingUp, Trophy, Upload, UserCog, UserPlus, UserRound, UserX, Users, UsersRound, Volume2, VolumeX, Wallet, X, XCircle,
 } from "lucide-react";
 
 
@@ -29,7 +29,9 @@ export type IconKey =
   | "star" | "stats" | "stop" | "students" | "sun" | "support" | "target" | "team"
   | "tickets" | "timer" | "trending" | "trophy" | "undo" | "upload" | "user" | "userAdd"
   | "userBlocked" | "users" | "verified" | "video" | "volume" | "wallet" | "warning" | "wide"
-  | "comment" | "xCircle";
+  | "comment" | "xCircle"
+  | "subMath" | "subPhysics" | "subChemistry" | "subBiology" | "subLanguage"
+  | "subHistory" | "subGeography" | "subPhilosophy";
 
 /** الأيقونة الرسمية لكل معنى. مفيش معنى من غير أيقونة، ومفيش أيقونتين لنفس المعنى. */
 export const ICONS: Record<IconKey, { icon: any; label: string; group: string }> = {
@@ -38,6 +40,15 @@ export const ICONS: Record<IconKey, { icon: any; label: string; group: string }>
   courses: { icon: BookOpen, label: "الكورسات", group: "تنقل" },
   catalog: { icon: Library, label: "الكتالوج", group: "تنقل" },
   book: { icon: Bookmark, label: "كتاب أو ملزمة", group: "تنقل" },
+  // المواد الدراسية: أيقونة لكل مادة، من نفس المكتبة وبنفس المقاس والسمك
+  subMath: { icon: Calculator, label: "رياضيات", group: "المواد" },
+  subPhysics: { icon: Atom, label: "فيزياء", group: "المواد" },
+  subChemistry: { icon: FlaskConical, label: "كيمياء", group: "المواد" },
+  subBiology: { icon: Dna, label: "أحياء وعلوم الحياة", group: "المواد" },
+  subLanguage: { icon: Languages, label: "لغة عربية أو أجنبية", group: "المواد" },
+  subHistory: { icon: Landmark, label: "تاريخ", group: "المواد" },
+  subGeography: { icon: Globe2, label: "جغرافيا", group: "المواد" },
+  subPhilosophy: { icon: Brain, label: "فلسفة وعلم نفس", group: "المواد" },
   file: { icon: FileText, label: "ملف", group: "محتوى" },
   video: { icon: MonitorPlay, label: "فيديو أو محاضرة", group: "محتوى" },
   exam: { icon: ClipboardCheck, label: "امتحان", group: "محتوى" },
