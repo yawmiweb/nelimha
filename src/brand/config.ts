@@ -15,7 +15,7 @@ export const BRAND = {
     icon: process.env.BRAND_ICON ?? "/icon.svg",
     favicon: process.env.BRAND_FAVICON ?? "/icon.svg",
     fontsDir: "/fonts",
-    appImages: { og: process.env.BRAND_OG_IMAGE ?? "/icon.svg" },
+    appImages: { og: process.env.BRAND_OG_IMAGE ?? "/og.png" },
   },
   /** نفس توكنز globals.css، المرجع للكود اللي بيحتاج اللون كقيمة. */
   colors: {
