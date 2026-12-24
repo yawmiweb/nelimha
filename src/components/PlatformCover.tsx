@@ -133,7 +133,7 @@ const ART: Record<CoverVariant, React.ReactNode> = {
   ),
 };
 const COPY: Record<CoverVariant, { title: string; line: string; cta: string; href: string }> = {
-  store: { title: "مكتبة الكتب", line: "كتب وملخصات توصلك لباب البيت", cta: "اتفرج على الكتب", href: "/store" },
+  store: { title: "مكتبة الكتب", line: "كتب وملخصات توصلك لباب البيت", cta: "اتفرج على الكتب", href: "/app/student/books" },
   discover: { title: "اكتشف كورسات", line: "اختار كورسك وابدأ من أول درس", cta: "شوف الكورسات", href: "#courses" },
   home: { title: "كل محتواك في شجرة واحدة", line: "مجلدات وعناصر جوه بعضها، بترتيبك", cta: "افتح كورساتي", href: "/app/student/courses" },
   wallet: { title: "محفظتك", line: "اشحن، اشترك، وتابع كل جنيه", cta: "اشحن المحفظة", href: "#topup" },
