@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { VerifiedName } from "./VerifiedName";
 import { RatingChip } from "./RatingChip";
-import { Money, Price } from "./ui";
+import { Money, Price, initialsOf } from "./ui";
 import { ar, discountedPrice, money, gradeBadge, yearRange } from "@/lib/format";
 import { Pct } from "@/components/ui";
 import { Icon } from "@/lib/icons";
@@ -25,7 +25,7 @@ export function hash(str: string) {
   return h;
 }
 
-export function CourseArt({ seed, glyph, index }: { seed: number; glyph: string; index: number }) {
+export function CourseArt({ seed, index }: { seed: number; index: number; glyph?: string }) {
   const p = PALETTES[index % PALETTES.length];
   const g = `g${seed}`, r = `r${seed}`;
   return (
@@ -48,7 +48,6 @@ export function CourseArt({ seed, glyph, index }: { seed: number; glyph: string;
       <path d="M18 44 q 28 -32 56 0 t 56 0 t 56 0" stroke="#ffffff" strokeOpacity=".26" strokeWidth="2" fill="none" />
       <circle cx="238" cy="46" r="4" fill="#ffffff" opacity=".5" />
       <circle cx="256" cy="62" r="2.5" fill="#ffffff" opacity=".38" />
-      <text x="298" y="140" textAnchor="end" fontSize="102" fontWeight="900" fill="#ffffff" opacity=".16" fontFamily="Alexandria, Cairo, sans-serif">{glyph}</text>
     </svg>
   );
 }
@@ -70,13 +69,19 @@ export function CourseCoverBox({ course, className = "" }: { course: any; classN
   if (course?.cover_svg) {
     return <div className={className} dangerouslySetInnerHTML={{ __html: course.cover_svg }} />;
   }
-  return <div className={className}><CourseArt {...courseArt(course)} /></div>;
+  // الغلاف المولّد بيعرّف المادة بأيقونتها، مش بحرف باهت: نفس أيقونة المادة اللي في الكارت والفلتر
+  return (
+    <div className={`${className} ccard-cover-gen`}>
+      <CourseArt {...courseArt(course)} />
+      <span className="ccard-cover-icon" aria-hidden><Icon k={subjectIconKey(course?.subject_name)} size={40} /></span>
+    </div>
+  );
 }
 
 export function CourseCard({ course }: { course: any }) {
   const teacher = course.teacher_display ?? course.teacher_name ?? "";
   const verified = course.teacher_user_id ? planAllows(String(course.teacher_user_id), "verified_badge") : false;
-  const initials = String(teacher).split(" ").filter(Boolean).slice(0, 2).map((w: string) => w.charAt(0)).join("");
+  const initials = initialsOf(teacher);
   const free = course.pricing_type === "free" || Number(course.price_cents ?? 0) === 0;
   const price = discountedPrice(Number(course.price_cents ?? 0), course.discount_pct);
   const { seed, index, glyph } = courseArt(course);

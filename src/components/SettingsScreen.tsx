@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Bell, IdCard, Image as ImageIcon, MessageCircle, Compass, Palette, ShieldCheck, MonitorSmartphone, LogOut } from "@/components/icons";
 import { AvatarForm } from "@/components/AvatarForm";
-import { Alert, PageHead, SectionCard } from "@/components/ui";
+import { Alert, PageHead, SectionCard, initialsOf } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireUser } from "@/lib/access";
 import { all, get } from "@/lib/db";
@@ -78,8 +78,8 @@ export async function SettingsScreen({ saved, error, theme = "light", template =
 
   const role = user.primary_role;
   const gradeText = profile?.grade_name ? plainGrade(profile.grade_name) : "";
-  const initials = (me?.full_name ?? user.full_name).trim().split(/\s+/).slice(0, 2).map((w: string) => w[0]).join("");
   const displayName = teacherProfile?.display_name ?? me?.full_name ?? user.full_name;
+  const initials = initialsOf(displayName);
   const headline = role === "teacher"
     ? [teacherProfile?.specialty, teacherProfile?.governorate, Number(teacherProfile?.years_experience ?? 0) > 0 ? `خبرة ${ar(Number(teacherProfile?.years_experience))} سنة` : null].filter(Boolean).join(" · ") || "مدرس"
     : role === "student" ? `طالب${gradeText ? " · " + gradeText : ""}`
