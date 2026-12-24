@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Alert, Empty, PageHead, Price } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireTeacherArea } from "@/lib/access";
+import { BookCover } from "@/components/BookCover";
 import { all } from "@/lib/db";
 import { agree, ar, countN, fmtDate } from "@/lib/format";
 import { BOOK_ORDER_ACTION, BOOK_ORDER_STATUS, booksOf, ordersFor } from "@/lib/books";
@@ -98,7 +99,7 @@ export default async function TeacherBooksPage({ searchParams }: {
               {/* الغلاف بنفس نسبة غلاف الكورس (16:9) وفي أول الكارت */}
               {b.cover_asset_id
                 ? <img src={`/api/files/${b.cover_asset_id}`} alt="" className="cover" />
-                : null}
+                : <BookCover title={b.title} subject={b.subject ?? b.course_title} />}
               <div className="book-row-body">
               <div className="book-top">
                 <div className="book-title-wrap">

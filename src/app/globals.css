@@ -419,6 +419,11 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .cover-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
 .cover { aspect-ratio: 16 / 9; width: 100%; object-fit: cover; display: block; background: linear-gradient(135deg, var(--role, #0b6b57), var(--role-2, #17a67f)); position: relative; }
 .cover-fallback { display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 1.4rem; letter-spacing: -.4px; text-align: center; padding: 18px; }
+.book-cover { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; padding: 12px 14px; color: #fff; }
+.book-cover::before { content: ""; position: absolute; width: 180px; height: 180px; border-radius: 50%; inset-inline-end: -50px; top: -70px; background: rgba(255,255,255,.14); }
+.cover.book-cover .book-cover-ico { position: absolute; inset-inline-start: 12px; top: 10px; width: 18px; height: 18px; opacity: .55; }
+.book-cover-subject { position: relative; z-index: 1; font-size: .95rem; font-weight: 900; }
+.book-cover-title { position: relative; z-index: 1; font-size: .72rem; font-weight: 800; opacity: .85; }
 .cover-badge { position: absolute; top: 10px; inset-inline-start: 10px; background: rgba(0,0,0,.55); color: #fff; border-radius: 999px; padding: 3px 10px; font-size: .7rem; font-weight: 800; }
 .cover-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .cover-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: .74rem; color: var(--muted); }

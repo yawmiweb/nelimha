@@ -4,6 +4,7 @@ import { Alert, Empty, PageHead, Price } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { get } from "@/lib/db";
+import { BookCover } from "@/components/BookCover";
 import { BOOK_ORDER_STATUS, storeBooksForStudent } from "@/lib/books";
 import { countN, fmtDate } from "@/lib/format";
 import { placeOrderAction } from "./actions";
@@ -92,7 +93,7 @@ export default async function StudentBooksPage({ searchParams }: {
                     {/* الغلاف بنفس نسبة غلاف الكورس (16:9) وبنفس القص والزوايا، وفي أول الكارت */}
                     {b.cover_asset_id
                       ? <img src={`/api/files/${b.cover_asset_id}`} alt="" className="cover" />
-                      : <span className="cover cover-fallback book-cover-none"><BookOpen size={26} /></span>}
+                      : <BookCover title={b.title} subject={b.subject ?? b.course_title} />}
                     <div className="card-body stack gap-10">
                       <div className="store-head">
                         <div className="stack gap-2" style={{ minWidth: 0 }}>
