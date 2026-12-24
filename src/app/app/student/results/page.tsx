@@ -42,12 +42,15 @@ export default async function ResultsList() {
                   )}
                 </div>
                 <div className="res-main">
-                  <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
-                    <span className="strong">{r.title}</span>
+                  <div className="res-title">{r.title}</div>
+                  <div className="res-tags">
                     <span className="badge">{label(r.kind)}</span>
-                    {open ? null : <StatusBadge value={r.status} />}
+                    {/* «مصحح» مش محتاجة تظهر جنب الدرجة والنسبة: الاتنين بيقولوا إنها اتصححت.
+                        بتظهر بس لما المحاولة مستنية تصحيح يدوي. */}
+                    {open || r.status === "graded" ? null : <StatusBadge value={r.status} />}
                   </div>
-                  <div className="xs muted" style={{ marginTop: 4 }}>{r.course_title} · {fmtDateTime(r.submitted_at ?? r.started_at)}</div>
+                  <div className="res-meta">{r.course_title}</div>
+                  <div className="res-meta res-when">{fmtDateTime(r.submitted_at ?? r.started_at)}</div>
                 </div>
                 <Link href={open ? `/app/student/attempts/${r.id}` : `/app/student/results/${r.id}`} className={`btn btn-sm ${open ? "btn-primary" : "btn-outline"}`}>
                   {open ? "كمّل الحل" : "التحليل"}

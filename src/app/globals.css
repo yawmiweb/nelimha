@@ -3320,7 +3320,11 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .res-score { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 74px; }
 .res-score-num { font-weight: 900; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
 .res-score-max { font-size: .85rem; color: var(--muted); font-weight: 700; }
-.res-main { min-width: 0; }
+.res-main { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: start; }
+/* العنوان في سطر، الشارات في سطر تحته، والمادة والتاريخ في سطر تالت — كله على نفس الحافة */
+.res-title { font-weight: 800; font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere; }
+.res-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.res-meta { font-size: .78rem; color: var(--muted); }
 @media (max-width: 640px) { .res-row { grid-template-columns: auto 1fr; grid-template-areas: "score main" "btn btn"; } .res-row .btn { grid-area: btn; width: 100%; } .res-score { grid-area: score; } .res-main { grid-area: main; } }
 
 /* ===== صفوف المحاضرات في باني الكورس ===== */
