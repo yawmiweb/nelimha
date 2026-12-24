@@ -311,7 +311,8 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .tab { padding: 10px 14px; font-size: .88rem; font-weight: 700; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
 .tab.active { color: var(--primary-600); border-bottom-color: var(--primary); }
 .empty { text-align: center; padding: 34px 18px; color: var(--muted); }
-.empty .empty-icon { width: 48px; height: 48px; border-radius: 14px; background: var(--bg-2); display: grid; place-items: center; margin: 0 auto 10px; color: var(--muted); }
+.empty .empty-icon { width: 56px; height: 56px; border-radius: 18px; background: linear-gradient(155deg, var(--primary-soft), var(--bg-2)); display: grid; place-items: center; margin: 0 auto 12px; color: var(--primary); box-shadow: inset 0 0 0 1px #EFE7FB; }
+.empty .empty-icon svg { width: 24px; height: 24px; }
 .list-reset { list-style: none; margin: 0; padding: 0; }
 .timeline-item { position: relative; padding-bottom: 14px; }
 .timeline-item::before { content: ""; position: absolute; inset-inline-start: -18px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); border: 2px solid #fff; }
