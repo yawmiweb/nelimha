@@ -16,6 +16,23 @@ import { RatingChip } from "@/components/RatingChip";
 import { toggleFollowTeacherAction } from "@/app/app/student/actions";
 import { num } from "@/lib/format";
 import { teacherCoverUrl } from "@/lib/teacher-cover";
+import { ogImageForSubject } from "@/lib/og";
+import type { Metadata } from "next";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const teacher = get<any>(`SELECT * FROM teacher_profiles WHERE user_id = ?`, id);
+  if (!teacher) return {};
+  const name = String(teacher.display_name ?? teacher.full_name ?? "مدرس");
+  const title = `${name} | نِلِمّها`;
+  const description = String(teacher.bio ?? `كورسات ${name} على نِلِمّها`).replace(/\s+/g, " ").slice(0, 150);
+  const image = ogImageForSubject(teacher.subject ?? teacher.specialty ?? null, name);
+  return {
+    title, description,
+    openGraph: { type: "profile", title, description, images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
+  };
+}
 
 export default async function TeacherPublicPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

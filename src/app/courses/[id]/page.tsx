@@ -12,6 +12,23 @@ import { get, all } from "@/lib/db";
 import { isEnrolled } from "@/lib/access";
 import { courseTree } from "@/lib/content";
 import { money, discountedPrice, ar, countN, poundsText, plainGrade, latinDigits, num } from "@/lib/format";
+import { ogImageForSubject } from "@/lib/og";
+import type { Metadata } from "next";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const course = getCourseRow(id);
+  if (!course) return {};
+  const subject = course.subject_id ? get<any>(`SELECT name_ar FROM subjects WHERE id = ?`, course.subject_id) : null;
+  const title = `${course.title} | نِلِمّها`;
+  const description = String(course.description ?? course.title).replace(/\s+/g, " ").slice(0, 150);
+  const image = ogImageForSubject(subject?.name_ar ?? course.title, course.title);
+  return {
+    title, description,
+    openGraph: { type: "article", title, description, images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
+  };
+}
 
 export default async function CoursePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
