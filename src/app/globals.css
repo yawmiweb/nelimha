@@ -4044,6 +4044,8 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
 .teacher-public{--tp-radius:18px}
 .tp-cover{height:200px;background-size:cover;background-position:center;background-color:var(--t-accent,#8859FF);position:relative}
 .tp-cover-fallback{position:absolute;inset:0;background:linear-gradient(120deg,var(--t-accent,#8859FF),#1e293b)}
+.tp-cover-mark{position:absolute;inset-inline-start:20px;top:18px;color:#fff;opacity:.30}
+@media (max-width:600px){.tp-cover-mark{inset-inline-start:14px;top:12px}.tp-cover-mark svg{width:52px;height:52px}}
 .tp-identity{display:flex;gap:16px;align-items:center;margin-top:-56px;position:relative;z-index:2;flex-wrap:wrap;
   background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 10px 28px rgba(15,23,42,.10)}
 .tp-avatar{border:4px solid var(--surface);border-radius:50%;background:var(--surface);box-shadow:0 6px 20px rgba(15,23,42,.12);align-self:flex-start;margin-top:-42px;flex:none}

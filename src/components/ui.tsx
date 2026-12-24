@@ -39,8 +39,16 @@ export function Alert({ tone = "info", children }: { tone?: "info" | "success" |
   return <div className={`alert alert-${tone}`}>{children}</div>;
 }
 
+const HONORIFIC = /^(أ|د|م|أ\.|د\.|م\.|dr|eng)$/i;
+export function initialsOf(name: string) {
+  const words = String(name ?? "").trim().split(/\s+/).filter((w) => w && !HONORIFIC.test(w.replace(/[.،]/g, "")));
+  // «ال» التعريف بتتشال من أول الكلمة عشان الحرف يبان حرف اسم مش حرف جر
+  const core = (w: string) => (w.length > 3 && w.startsWith("ال") ? w.slice(2) : w);
+  return (words.length ? words : String(name ?? "").trim().split(/\s+/)).slice(0, 2).map((w) => core(w)[0] ?? "").join("");
+}
+
 export function Avatar({ name, size }: { name: string; size?: "lg" }) {
-  const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("");
+  const initials = initialsOf(name);
   return <span className={`avatar ${size === "lg" ? "avatar-lg" : ""}`}>{initials}</span>;
 }
 

@@ -17,6 +17,8 @@ import { toggleFollowTeacherAction } from "@/app/app/student/actions";
 import { num } from "@/lib/format";
 import { teacherCoverUrl } from "@/lib/teacher-cover";
 import { ogImageForSubject } from "@/lib/og";
+import { Icon } from "@/lib/icons";
+import { subjectIconKey } from "@/lib/subject-icon";
 import type { Metadata } from "next";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -64,7 +66,12 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
       <PublicHeader />
       <div className={`theme-${teacher.theme_key} teacher-public`} style={{ background: "var(--t-bg, var(--bg))", minHeight: "60vh" }}>
         <div className="tp-cover" style={cover ? { backgroundImage: `url(${cover})` } : undefined}>
-          {cover ? null : <span className="tp-cover-fallback" aria-hidden="true" />}
+          {cover ? null : (
+            <>
+              <span className="tp-cover-fallback" aria-hidden="true" />
+              <span className="tp-cover-mark" aria-hidden="true"><Icon k={subjectIconKey(teacher.specialty)} size={72} /></span>
+            </>
+          )}
         </div>
         <div className="container tp-identity">
           <div className="tp-avatar"><Avatar name={teacher.display_name} size="lg" /></div>
