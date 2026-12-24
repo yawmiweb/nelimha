@@ -90,7 +90,7 @@ export function money(cents: number) {
   // والعملة على شماله، فالقراءة تبقى «200 ج.م».
   // عزل اتجاه صريح (RLI…PDI) عشان الرقم يقع على اليمين والعملة على شماله في أي مكان،
   // مهما كان اتجاه العنصر الأب. كل سعر في المنصة بيعدي من هنا.
-  return `\u2067${egp.toLocaleString("en-US")}\u2002ج.م\u2069`;
+  return `\u2067\u2066${egp.toLocaleString("en-US")}\u2069\u2002ج.م\u2069`;
 }
 
 /** مبلغ بالجنيه من رقم بالجنيه (مش سنتات)، نفس عزل money()، فالقراءة «190 ج.م» في أي اتجاه. */
@@ -101,7 +101,9 @@ export function moneyText(pounds: number) {
   // من غير فاصل ألوف: الأرقام في المنصة كلها تتقري بنفس الشكل (1200 ج.م).
   const abs = Math.abs(rounded);
   const body = Number.isInteger(abs) ? String(abs) : abs.toFixed(2).replace(/\.?0+$/, "");
-  return `${sign}${body}\u2002ج.م`;
+  // \u2066 = LTR isolate حوالين الرقم بس: الإشارة السالبة تفضل على شمال الأرقام،
+  // والوحدة تقع على شمال الرقم في السياق العربي، فالقراءة تبقى «-1725 ج.م».
+  return `\u2066${sign}${body}\u2069\u2002ج.م`;
 }
 
 export function poundsText(pounds: number) {

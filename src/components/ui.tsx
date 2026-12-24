@@ -107,7 +107,9 @@ export function DateText({ value, className = "" }: { value?: string | null; cla
 /** المصدر الوحيد لعرض أي مبلغ: فاصل ألوف واحد، والسالب شمال الرقم، واتجاه معزول. */
 export function Price({ cents, strike, className = "" }: { cents: number; strike?: boolean; className?: string }) {
   return (
-    <span dir="ltr" className={`price ${strike ? "price-strike" : ""} ${className}`.trim()}>
+    // السعر بيتقري «150 ج.م»: الرقم على اليمين والعملة على شماله. عزل RTL بيعمل ده
+    // في أي سياق، وده نفس اللي `money()` بتعمله في النصوص.
+    <span dir="rtl" className={`price ${strike ? "price-strike" : ""} ${className}`.trim()} style={{ unicodeBidi: "isolate" }}>
       {moneyText(cents / 100)}
     </span>
   );
