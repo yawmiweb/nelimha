@@ -4,6 +4,8 @@ import { RatingChip } from "./RatingChip";
 import { Money, Price } from "./ui";
 import { ar, discountedPrice, money, gradeBadge, yearRange } from "@/lib/format";
 import { Pct } from "@/components/ui";
+import { Icon } from "@/lib/icons";
+import { subjectIconKey } from "@/lib/subject-icon";
 import { planAllows } from "@/lib/plans";
 import { ratingSummary } from "@/lib/profile-extras";
 import { Star } from "@/components/icons";
@@ -90,7 +92,7 @@ export function CourseCard({ course }: { course: any }) {
       </div>
       <div className="ccard-body">
         <div className="ccard-top">
-          {course.subject_name ? <span className="ccard-subject">{course.subject_name}</span> : null}
+          {course.subject_name ? <span className="ccard-subject"><Icon k={subjectIconKey(course.subject_name)} size={12} />{course.subject_name}</span> : null}
           {course.grade_name ? <span className="ccard-grade">{gradeBadge(course.grade_name)}</span> : null}
         </div>
         <h3 className="ccard-title">

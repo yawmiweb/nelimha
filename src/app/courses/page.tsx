@@ -4,6 +4,8 @@ import { Empty } from "@/components/ui";
 import { publishedCourses, systems, grades, subjects } from "@/lib/catalog";
 import Link from "next/link";
 import { Search } from "@/components/icons";
+import { Icon } from "@/lib/icons";
+import { subjectIconKey } from "@/lib/subject-icon";
 import { PlatformCover } from "@/components/PlatformCover";
 import { countN, plainGrade } from "@/lib/format";
 
@@ -86,7 +88,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
             <div className="d-chips d-chips-scroll">
               <Link className={`chip ${!sp.subject ? "chip-on" : ""}`} href={href({ subject: undefined })}>كل المواد</Link>
               {subjectList.map((s: any) => (
-                <Link key={s.id} className={`chip ${sp.subject === s.id ? "chip-on" : ""}`} href={href({ subject: s.id })}>{s.name_ar}</Link>
+                <Link key={s.id} className={`chip ${sp.subject === s.id ? "chip-on" : ""}`} href={href({ subject: s.id })}><Icon k={subjectIconKey(s.name_ar)} size={13} />{s.name_ar}</Link>
               ))}
             </div>
           </div>
