@@ -67,6 +67,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
       groups: [
         { label: "كل يوم", defaultOpen: true, items: [
           { href: "/app/parent", label: "الأبناء", icon: "parent" },
+          { href: "/app/parent/dues", label: "المستحقات", icon: "wallet" },
           { href: "/app/parent/link", label: "ربط طالب", icon: "userAdd" },
         ]},
         { label: "الحساب", items: [

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db, get } from "@/lib/db";
+import { ensureDemoCoursesBackfill } from "@/lib/boot-backfill";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,10 @@ export async function GET() {
   } catch (e: any) {
     error = String(e?.message ?? e).slice(0, 160);
   }
+  // خطوة مرة واحدة في عمر قاعدة البيانات: تعبئة كورسات الديمو.
+  // Render بيضرب /api/health مع كل نشر، فالخطوة بتشتغل لوحدها أول ما التطبيق يقوم.
+  // العلامة في app_settings بتمنع تكرارها، وأي خطأ فيها بيتكتب ومابيأثرش على الفحص.
+  try { ensureDemoCoursesBackfill(); } catch { /* الفحص مايفشلش بسببها */ }
   return NextResponse.json({
     store: db.remote ? "turso" : "local-file",
     hasUrl: Boolean(process.env.TURSO_DATABASE_URL),

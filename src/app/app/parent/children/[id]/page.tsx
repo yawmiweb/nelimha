@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DateText, PageHead, Pct, Progress, StatusBadge } from "@/components/ui";
+import { DateText, PageHead, Pct, Price, Progress, StatusBadge } from "@/components/ui";
 import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { courseProgress, enrolledCourses, sharesProgress, studentStats } from "@/lib/student";
 import { parentCanSee } from "@/lib/parent-links";
+import { parentDues } from "@/lib/parent-dues";
 import { agree, fmtDateTime, label, plainGrade } from "@/lib/format";
 import { BookOpen, ClipboardList, Percent, ShieldCheck } from "@/components/icons";
 import { ar, degreeText } from "@/lib/format";
@@ -20,6 +21,8 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
     LEFT JOIN education_systems s ON s.id = sp.education_system_id WHERE u.id = ?`, id);
   // «تقدّمي يتشارك مع ولي أمري»، لو الطالب قافلها، الصفحة بتقول كده بدل ما تعرض الأرقام.
   const shareProgress = sharesProgress(id);
+  // المستحقات مالهاش علاقة بمشاركة التقدّم: دي فلوس، وولي الأمر لازم يشوفها.
+  const dues = parentDues(user.id).filter((d) => d.childId === id);
   const stats = studentStats(id);
   const courses = enrolledCourses(id);
   const results = all<any>(
@@ -47,6 +50,25 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
         <StatTile label={agree(courses.length, { one: "كورس مشترك فيه", two: "كورسان مشترك فيهما", few: "كورسات مشترك فيها", many: "كورسًا مشترك فيه" })} value={courses.length} icon={<BookOpen size={17} />} hint="كل الكورسات النشطة" />
         <StatTile label="حالة الحساب" value={<StatusBadge value={child?.status} />} icon={<ShieldCheck size={17} />} hint="حالة حساب الطالب" />
       </div>
+      {dues.length ? (
+        <section className="card" style={{ marginBottom: 16 }}>
+          <div className="card-head"><h3>مستحقات عليه</h3><span className="small muted">{dues.length} اشتراك</span></div>
+          <div className="card-body stack gap-10">
+            {dues.map((d) => (
+              <div key={d.orderId} className="soft-panel row between wrap gap-8">
+                <div>
+                  <div className="small strong">{d.courseTitle}</div>
+                  <div className="xs muted">{d.gives}</div>
+                </div>
+                <div className="row gap-8" style={{ alignItems: "center" }}>
+                  <Price cents={d.amountCents} />
+                  <Link href={`/app/parent/dues/${d.orderId}`} className="btn btn-primary btn-sm">ادفع</Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
       <div className="grid-2">
         <section className="card">
           <div className="card-head"><h3>النتائج</h3></div>

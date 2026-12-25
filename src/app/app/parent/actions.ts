@@ -31,3 +31,36 @@ export async function respondLinkAction(formData: FormData) {
   run(`UPDATE parent_student_links SET status = ?, decided_at = ? WHERE id = ?`, decision === "accept" ? "active" : "rejected", nowIso(), linkId);
   redirect("/app/parent/link?saved=1");
 }
+
+/**
+ * ولي الأمر بيرفع إثبات تحويل لطلب ابنه. نفس منطق الطالب بالظبط
+ * (كود المعاملة ما يتكررش، والطلب لازم يكون لابن مربوط بموافقة)،
+ * والمدرس هو اللي بيأكد في الآخر.
+ */
+export async function payChildOrderAction(formData: FormData) {
+  const { parentOwnsOrder } = await import("@/lib/parent-dues");
+  const user = await requireRoles(["parent"], "/app/parent/dues");
+  const orderId = String(formData.get("orderId") ?? "");
+  const order = parentOwnsOrder(user.id, orderId);
+  if (!order) redirect("/app/parent/dues");
+  const back = `/app/parent/dues/${orderId}`;
+  const txRefRaw = String(formData.get("transactionRef") ?? "").trim();
+  if (!txRefRaw) redirect(`${back}?error=${encodeURIComponent("اكتب رقم أو كود المعاملة اللي في رسالة التحويل.")}`);
+  const norm = txRefRaw.replace(/\s+/g, "").toUpperCase();
+  const clash = get<any>(
+    `SELECT p.id FROM payment_proofs p JOIN subscription_orders o ON o.id = p.order_id
+      WHERE REPLACE(UPPER(COALESCE(p.transaction_ref,'')), ' ', '') = ? AND p.order_id <> ? LIMIT 1`, norm, orderId
+  ) ?? get<any>(`SELECT id FROM wallet_topups WHERE REPLACE(UPPER(COALESCE(reference,'')), ' ', '') = ? LIMIT 1`, norm);
+  if (clash) redirect(`${back}?error=${encodeURIComponent("كود المعاملة ده مستخدم قبل كده في طلب تاني.")}`);
+  const { saveUpload } = await import("@/lib/media");
+  const asset = await saveUpload(formData.get("proof") as File | null, { ownerId: user.id, policy: "private", courseId: order.course_id });
+  if (!asset) redirect(`${back}?error=${encodeURIComponent("ارفع صورة إثبات التحويل.")}`);
+  run(`INSERT INTO payment_proofs (id, order_id, asset_id, transaction_ref, note, uploaded_by, created_at) VALUES (?,?,?,?,?,?,?)`,
+    id("prf"), orderId, asset!.id, txRefRaw, "رفعه ولي الأمر", user.id, nowIso());
+  run(`UPDATE subscription_orders SET status = 'proof_uploaded', updated_at = ? WHERE id = ?`, nowIso(), orderId);
+  const course = get<any>(`SELECT teacher_user_id FROM courses WHERE id = ?`, order.course_id);
+  if (course?.teacher_user_id) {
+    notify(course.teacher_user_id, "order", "إثبات تحويل جديد", `ولي أمر رفع إثبات لطلب ${order.reference}`, "/app/teacher/orders");
+  }
+  redirect(`${back}?uploaded=1`);
+}

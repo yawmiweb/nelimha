@@ -143,7 +143,7 @@ export default async function PendingMoney({ searchParams }: { searchParams: Pro
                     {ledger.map((o) => (
                       <tr key={o.id}>
                         <td><div className="small strong">{o.student_name}</div><div className="xs muted">{o.student_phone ?? "غير محدد"}</div></td>
-                        <td className="small">{o.course_title}<div className="xs muted">{o.reference}</div></td>
+                        <td className="small">{o.course_title}<div className="xs muted"><Link href={`/app/admin/orders/${o.id}`} className="strong">{o.reference}</Link></div></td>
                         <td><Money cents={Number(o.amount_cents)} /></td>
                         <td className="xs">{o.method_label ?? "غير محدد"}{o.account_value ? <div className="muted">{o.account_value}</div> : null}</td>
                         <td className="xs">{o.tx_ref || "غير محدد"}</td>
