@@ -270,7 +270,7 @@ export function adminPlanGroups(): { teacher: AdminPlan[]; other: AdminPlan[] } 
   const STORAGE_PLANS_PAUSED = true;
   return {
     teacher: withFeatures.filter((p) => p.plan_kind === "teacher"),
-    other: withFeatures.filter((p) => p.plan_kind !== "teacher" && !(STORAGE_PLANS_PAUSED && p.plan_kind === "storage")),
+    other: withFeatures.filter((p) => p.plan_kind !== "teacher" && !(STORAGE_PLANS_PAUSED && p.plan_kind === "storage") && !(p.feature_key === "whatsapp" || p.feature_key === "sms")),
   };
 }
 

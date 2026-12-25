@@ -15,34 +15,20 @@ import { buildQueue, queueCounts } from "@/lib/wa-sender";
 import { connectionCredentials, connectionTokenTail, getConnection, killSwitchOn, listAutomations, listLog, listTemplates } from "@/lib/whatsapp-store";
 import { all } from "@/lib/db";
 
-/** شاشة الخدمة لما المدرس مش مشترك: المستويات وأسعارها وطلب التفعيل. */
-function ServiceGate({ levels, current }: { levels: ReturnType<typeof levelsForSale>; current: ReturnType<typeof teacherService> }) {
-  const state = current?.status;
+/** شاشة الخدمة لما الإرسال الخارجي مش متاح: مفيش مستويات ولا أسعار، رسالة صريحة بس. */
+function ServiceGate({ state }: { state?: "active" | "expired" | "paused" }) {
   return (
     <div className="svc-gate">
       <div className="card card-pad stack gap-8">
-        <span className="strong">{state === "paused" ? "خدمة الرسايل موقوفة على حسابك" : state === "expired" ? "اشتراك خدمة الرسايل انتهى" : "خدمة رسايل واتساب مش شغالة على حسابك"}</span>
+        <span className="strong">{state === "paused" ? "خدمة الرسايل موقوفة على حسابك" : state === "expired" ? "اشتراك خدمة الرسايل انتهى" : "الإرسال على واتساب أو SMS مش متاح دلوقتي"}</span>
         <p className="small muted" style={{ margin: 0 }}>
-          {state === "expired" || state === "paused"
-            ? "جدّد الاشتراك من صفحة المساحة والرسائل، وهيشتغل تاني أول ما الإدارة تعتمده."
-            : "اختار المستوى اللي يناسبك من تحت واطلبه، والإدارة بتفعّله. رسوم الرسايل نفسها بتتحسب على حسابك انت عند ميتا، مش على نلمها."}
+          إرسال رسايل واتساب أو SMS بره المنصة محتاج حساب مزوّد ورسوم على كل رسالة، وده لسه مش متظبط عندنا،
+          فمبنبيعش الخدمة دي لحد ما يبقى الإرسال شغال فعلًا.
         </p>
-      </div>
-      <div className="planx-grid">
-        {levels.map((l) => (
-          <section className="planx" key={l.key}>
-            <div className="planx-badge-slot" />
-            <h3 className="planx-name">{l.name_ar}</h3>
-            <p className="planx-desc">{l.tagline}</p>
-            <div className="planx-price">
-              {l.price_cents > 0 ? <Price cents={l.price_cents} className="planx-amount" /> : null}
-              {l.price_cents > 0 ? <i>{l.months === 1 ? "شهريًا" : `كل ${ar(l.months)} شهور`}</i> : <i className="is-missing">السعر لسه متحدد</i>}
-            </div>
-            <a className="btn btn-primary btn-block" href="/app/teacher/storage">اختار المستوى</a>
-            <div className="planx-list-title">اللي فيه</div>
-            <ul className="planx-feats">{l.features.map((f) => <li key={f}>{f}</li>)}</ul>
-          </section>
-        ))}
+        <p className="small muted" style={{ margin: 0 }}>
+          اللي شغال ومجاني: رسايل المنصة بينك وبين طلابك، والإشعارات جوه الموقع، وسجل الرسايل.
+        </p>
+        <a className="btn btn-outline btn-block" href="/app/teacher/messages?tab=log">افتح سجل الرسايل</a>
       </div>
     </div>
   );
@@ -69,7 +55,9 @@ export default async function TeacherMessagesPage({ searchParams }: {
   const tab = ["send", "templates", "log", "scheduled", "number"].includes(sp.tab ?? "") ? String(sp.tab) : "send";
   // مستوى الخدمة: كل ميزة بتتفتح بمستوى، والقفل بيقول المستوى اللي بيفتحها.
   const svc = teacherService(user.id);
-  const live = activeService(user.id);
+  // الإرسال الخارجي (واتساب/SMS) مقفول بالكامل: مفيش مزوّد متظبط ولا رصيد مدفوع.
+  const EXTERNAL_SENDING_AVAILABLE: boolean = false;
+  const live = EXTERNAL_SENDING_AVAILABLE ? activeService(user.id) : null;
   const on = (f: Parameters<typeof canUse>[1]) => Boolean(live) && canUse(user.id, f);
   const groups = on("groups") ? teacherGroups(user.id) : [];
   // تعديل مجموعة: نفس الفورم بيتحمّل فيها اسمها وأعضاؤها.
@@ -124,7 +112,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
       <div className="page stack gap-16">
         <PageHead title="الرسايل" sub="خدمة رسايل واتساب لطلابك، اشتراك على الخدمة، ورسوم الرسايل على حسابك انت عند ميتا." />
         {alerts}
-        <ServiceGate levels={levelsForSale()} current={svc} />
+        <ServiceGate state={svc?.status} />
       </div>
     );
   }
