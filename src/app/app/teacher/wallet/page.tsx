@@ -59,9 +59,14 @@ export default async function TeacherWallet() {
                 <div className="mh-label">الصافي المستحق ليك</div>
                 <div className="mh-value"><Price cents={Math.max(0, netNow)} /></div>
                 <p className="mh-note">
-                  {netNow >= 0
-                    ? "مبيعاتك بعد عمولة المنصة، ناقص اللي اتحوّل لك."
-                    : "المستحق للمنصة أكتر من مبيعاتك، الفرق في سطر «مستحق للمنصة» تحت."}
+                  {netNow >= 0 ? (
+                    <>
+                      مبيعاتك بعد عمولة المنصة (<Price cents={led.credit} />) ناقص اللي اتحوّل لك (<Price cents={led.paidNet} />)
+                      {led.owedToPlatform > 0 ? <> وناقص المستحق للمنصة (<Price cents={led.owedToPlatform} />)</> : null}.
+                    </>
+                  ) : (
+                    <>المستحق للمنصة (<Price cents={led.owedToPlatform} />) أكتر من صافي مبيعاتك بعد التحويلات، الفرق في السطور تحت.</>
+                  )}
                 </p>
               </div>
               <a className="btn btn-outline btn-sm" href="/app/teacher/finance">تفاصيل الأرباح</a>

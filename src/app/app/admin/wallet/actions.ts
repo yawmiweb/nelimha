@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdminArea } from "@/lib/access";
 import { audit } from "@/lib/system";
+import { setResult } from "@/lib/result-flash";
 import {
   approveTopup, rejectTopup, upsertMethod, deleteMethod, setMoneySetting,
   setTeacherMoney, settlePayout, setPayoutDay, MONEY_DEFAULTS,
@@ -24,6 +25,7 @@ export async function approveTopupAction(formData: FormData) {
   const to = backTo(formData);
   revalidatePath(P);
   revalidatePath(to);
+  await setResult(res.ok ? "الشحن اتأكد والرصيد زاد." : "الشحن ماتأكدش، الطلب مش في حالة تسمح بالتأكيد.", res.ok ? "success" : "danger");
   redirect(to);
 }
 
@@ -36,6 +38,7 @@ export async function rejectTopupAction(formData: FormData) {
   const to = backTo(formData);
   revalidatePath(P);
   revalidatePath(to);
+  await setResult("طلب الشحن اترفض، والسبب اتسجل في السجل.", "warn");
   redirect(to);
 }
 
@@ -43,7 +46,7 @@ export async function saveMethodAction(formData: FormData) {
   await requireAdminArea(P, ["admin"]);
   const label = String(formData.get("label") ?? "").trim();
   const kind = String(formData.get("kind") ?? "other");
-  if (!label) redirect(P);
+  if (!label) { await setResult("اكتب اسم لطريقة الدفع الأول.", "danger"); redirect(P); }
   upsertMethod({
     owner_kind: "platform", owner_user_id: null, kind, label,
     account_value: String(formData.get("account_value") ?? "").trim(),
@@ -51,6 +54,7 @@ export async function saveMethodAction(formData: FormData) {
     is_active: 1,
   });
   revalidatePath(P);
+  await setResult("طريقة الدفع اتحفظت.");
   redirect(P);
 }
 
@@ -58,6 +62,7 @@ export async function deleteMethodAction(formData: FormData) {
   await requireAdminArea(P, ["admin"]);
   deleteMethod(String(formData.get("methodId") ?? ""), null);
   revalidatePath(P);
+  await setResult("طريقة الدفع اتشالت.");
   redirect(P);
 }
 
@@ -73,6 +78,7 @@ export async function saveMoneySettingsAction(formData: FormData) {
     }
   }
   revalidatePath(P);
+  await setResult("إعدادات الفلوس اتحفظت.");
   redirect(P);
 }
 
@@ -88,6 +94,7 @@ export async function saveTeacherMoneyAction(formData: FormData) {
     });
   }
   revalidatePath(P);
+  await setResult("إعدادات المدرس اتحفظت.");
   redirect(P);
 }
 
@@ -103,6 +110,7 @@ export async function payoutAction(formData: FormData) {
     });
   }
   revalidatePath(P);
+  await setResult(ownerId ? "التحويل اتسجل باسم صاحبه." : "مفيش حساب متحدد، مفيش تحويل اتسجل.", ownerId ? "success" : "danger");
   redirect(P);
 }
 
@@ -111,5 +119,6 @@ export async function savePayoutDayAction(formData: FormData) {
   const day = Number(String(formData.get("payout_day") ?? "1"));
   if (Number.isFinite(day)) setPayoutDay(day);
   revalidatePath(P);
+  await setResult(`يوم التحويل بقى ${day}.`);
   redirect(P);
 }

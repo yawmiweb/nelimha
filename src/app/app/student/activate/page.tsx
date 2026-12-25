@@ -45,7 +45,9 @@ export default async function ActivatePage({ searchParams }: {
         <section className="card card-pad stack gap-14">
           <div className="stack gap-4">
             <h3 style={{ fontSize: "1.05rem" }}>عندك كود؟</h3>
-            <p className="small muted">الكود شكله زي NLM-9Q24-2D93 بالظبط.</p>
+            <p className="muted" style={{ fontSize: "0.95rem" }}>
+              مثال: <span style={{ fontWeight: 700, letterSpacing: "0.5px" }}>NLM-9Q24-2D93</span>
+            </p>
           </div>
           <form action={activateCodeAction} className="stack gap-12">
             <CodeInput />
