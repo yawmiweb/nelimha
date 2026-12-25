@@ -110,7 +110,7 @@ export default async function TeacherMessagesPage({ searchParams }: {
   if (!live) {
     return (
       <div className="page stack gap-16">
-        <PageHead title="الرسايل" sub="خدمة رسايل واتساب لطلابك، اشتراك على الخدمة، ورسوم الرسايل على حسابك انت عند ميتا." />
+        <PageHead title="الرسايل" sub="رسايل المنصة بينك وبين طلابك وإشعاراتهم، وسجل بكل اللي اتبعت." />
         {alerts}
         <ServiceGate state={svc?.status} />
       </div>
