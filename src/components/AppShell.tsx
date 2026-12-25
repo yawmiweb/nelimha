@@ -173,7 +173,8 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
         { href: "/app/admin/events", label: "أحداث التقويم العام", icon: "calendar" },
       ]},
       { label: "الفلوس", items: [
-        { href: "/app/admin/subscriptions", label: "اشتراكات التخزين", icon: "layers" },
+        { href: "/app/admin/subscriptions", label: "الاشتراكات والتحصيل", icon: "layers" },
+        { href: "/app/admin/plans", label: "الخطط والأسعار", icon: "percent" },
         { href: "/app/admin/usage", label: "إحصائيات الاستهلاك", icon: "chart" },
         { href: "/app/admin/finance", label: "أرباح المنصة", icon: "money" },
         { href: "/app/admin/stats", label: "الإحصائيات", icon: "stats" },

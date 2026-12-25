@@ -89,7 +89,7 @@ export default async function AdminWallet() {
           <label className="field"><span className="label">اشتراك شهري للاستلام المباشر (ج.م)</span><input className="input" name="direct_monthly_cents" type="number" step="1" defaultValue={money.direct_monthly_cents / 100} /></label>
           {/* حدود الباقات وسعرها مكانها جدول الخطط، مش هنا: رقمين لنفس الحاجة في مكانين بيتناقضوا. */}
           <p className="small muted" style={{ gridColumn: "1 / -1", margin: 0 }}>
-            حدود الباقات وعدد الكورسات والطلاب وأسعارها بتتظبط من <Link href="/app/admin/subscriptions" className="link-strong">صفحة الاشتراكات، الخطط</Link>.
+            حدود الباقات وعدد الكورسات والطلاب وأسعارها بتتظبط من <Link href="/app/admin/plans" className="link-strong">صفحة الخطط والأسعار</Link>.
           </p>
           <SubmitButton className="btn btn-primary btn-block">احفظ الأرقام</SubmitButton>
         </form>

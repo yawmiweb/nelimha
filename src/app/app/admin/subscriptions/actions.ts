@@ -34,7 +34,7 @@ export async function saveStoragePlanAction(formData: FormData) {
     const courseLimit = String(formData.get("tcourse") ?? "").trim() === "" ? null : Math.max(0, Number(formData.get("tcourse")));
     const studentLimit = String(formData.get("tstudents") ?? "").trim() === "" ? null : Math.max(0, Number(formData.get("tstudents")));
     const days = String(formData.get("tdays") ?? "").trim() === "" ? null : Math.max(0, Number(formData.get("tdays")));
-    if (!tPrice && tPrice !== 0) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("سعر الخطة مطلوب"));
+    if (!tPrice && tPrice !== 0) redirect("/app/admin/plans?error=" + encodeURIComponent("سعر الخطة مطلوب"));
     const newId = id("pln");
     run(`INSERT INTO plans (id, name_ar, price_cents, cost_cents, margin_cents, duration_days, course_limit, student_limit, is_active, position, note, discount_pct, plan_kind, months, storage_gb, whatsapp_messages, created_at, updated_at)
          VALUES (?,?,?,0,0,?,?,?,1,?,NULL,0,'teacher',0,0,0,?,?)`,
@@ -43,7 +43,7 @@ export async function saveStoragePlanAction(formData: FormData) {
     audit(user.id, "plan.create", "plan", newId, { name, kind: "teacher" });
     revalidatePath("/app/admin/subscriptions");
     revalidatePath("/app/teacher/plan");
-    redirect("/app/admin/subscriptions?saved=1");
+    redirect("/app/admin/plans?saved=1");
   }
   const iconKey = String(formData.get("iconKey") ?? "") || null;
   const colorKey = String(formData.get("colorKey") ?? "") || null;
@@ -54,10 +54,10 @@ export async function saveStoragePlanAction(formData: FormData) {
   const validityDays = Number(formData.get("validityDays") ?? 0);
   // خطة من غير اسم أو من غير مساحة (وخطة تشغيل من غير مدة) مابتنحفظش.
   // الميزة الإضافية مساحتها صفر بطبيعتها، فشرطها إن ليها ميزة محددة أو وحدات رسائل.
-  if (!name.trim()) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("اكتب اسم الخطة"));
-  if (kind === "storage" && (!gb || !months)) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("خطة التشغيل لازم مساحة أكبر من صفر ومدة بالشهور"));
-  if (kind === "feature" && !featureKey && !messages) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("الميزة الإضافية لازم يكون لها ميزة محددة أو عدد وحدات"));
-  if (kind === "storage" && gb <= 0) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("المساحة لازم أكبر من صفر"));
+  if (!name.trim()) redirect("/app/admin/plans?error=" + encodeURIComponent("اكتب اسم الخطة"));
+  if (kind === "storage" && (!gb || !months)) redirect("/app/admin/plans?error=" + encodeURIComponent("خطة التشغيل لازم مساحة أكبر من صفر ومدة بالشهور"));
+  if (kind === "feature" && !featureKey && !messages) redirect("/app/admin/plans?error=" + encodeURIComponent("الميزة الإضافية لازم يكون لها ميزة محددة أو عدد وحدات"));
+  if (kind === "storage" && gb <= 0) redirect("/app/admin/plans?error=" + encodeURIComponent("المساحة لازم أكبر من صفر"));
   if (planId) {
     // من صفحة التعديل بس بنغيّر الإظهار؛ فورم الإضافة الجديدة بيسيبها ظاهرة.
     const editMode = formData.get("editMode") ? 1 : 0;
@@ -76,7 +76,7 @@ export async function saveStoragePlanAction(formData: FormData) {
   revalidatePath("/app/admin/subscriptions");
   revalidatePath("/app/teacher");
   if (planId && formData.get("editMode")) redirect(`/app/admin/subscriptions/plans/${planId}?saved=1`);
-  redirect("/app/admin/subscriptions?saved=1");
+  redirect("/app/admin/plans?saved=1");
 }
 
 export async function decideStorageAction(formData: FormData) {
@@ -86,12 +86,12 @@ export async function decideStorageAction(formData: FormData) {
   const note = String(formData.get("note") ?? "").trim();
   if (decision === "approve") {
     const res = approveStorage(requestId, user.id, note);
-    if (!res.ok) redirect("/app/admin/subscriptions?error=" + encodeURIComponent(res.error));
+    if (!res.ok) redirect("/app/admin/plans?error=" + encodeURIComponent(res.error));
     const req = get<any>(`SELECT teacher_user_id FROM storage_requests WHERE id = ?`, requestId);
     notify(req.teacher_user_id, "approval", "اشتراك التخزين اتفعّل", note || "تقدر ترفع مساحة أكبر من دلوقتي.", "/app/teacher");
   } else {
     // الرفض لازم يبقى معاه سبب: المدرس بيشوف السبب نفسه، مش رسالة عامة.
-    if (!note) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("اكتب سبب الرفض، المدرس بيشوفه."));
+    if (!note) redirect("/app/admin/plans?error=" + encodeURIComponent("اكتب سبب الرفض، المدرس بيشوفه."));
     run(`UPDATE storage_requests SET status = 'rejected', decided_by = ?, decided_at = ?, decision_note = ? WHERE id = ?`,
       user.id, nowIso(), note, requestId);
     const req = get<any>(`SELECT teacher_user_id FROM storage_requests WHERE id = ?`, requestId);
@@ -116,11 +116,11 @@ export async function deleteStoragePlanAction(formData: FormData) {
   const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const planId = String(formData.get("planId") ?? "");
   const used = get<any>(`SELECT COUNT(*) AS n FROM teacher_storage WHERE plan_id = ?`, planId);
-  if (Number(used?.n ?? 0) > 0) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("الخطة مستخدمة في اشتراك، أوقفها بدل ما تمسحها"));
+  if (Number(used?.n ?? 0) > 0) redirect("/app/admin/plans?error=" + encodeURIComponent("الخطة مستخدمة في اشتراك، أوقفها بدل ما تمسحها"));
   run(`UPDATE plans SET is_active = 0 WHERE id = ?`, planId);
   audit(user.id, "storage_plan.disable", "plan", planId, {});
   revalidatePath("/app/admin/subscriptions");
-  redirect("/app/admin/subscriptions?saved=1");
+  redirect("/app/admin/plans?saved=1");
 }
 
 /** روابط المزودين، بتظهر للأدمن بس جنب الميزات. */
@@ -132,7 +132,7 @@ export async function saveProviderLinksAction(formData: FormData) {
   }
   audit(user.id, "provider_links.save", "app_settings", "provider_urls", {});
   revalidatePath("/app/admin/subscriptions");
-  redirect("/app/admin/subscriptions?saved=1");
+  redirect("/app/admin/plans?saved=1");
 }
 
 /** نمط الدفع: صفحات وأماكن بس، مفيش منطق تحصيل في الكود لسه. */
@@ -155,7 +155,7 @@ export async function decidePlanRequestAction(formData: FormData) {
   audit(user.id, decision === "approve" ? "plan.approve" : "plan.reject", "plan_request", requestId, { ok: res.ok });
   revalidatePath("/app/admin/subscriptions");
   revalidatePath("/app/teacher/plan");
-  redirect("/app/admin/subscriptions?saved=1");
+  redirect("/app/admin/plans?saved=1");
 }
 
 /** بيانات تحصيل المنصة: بتظهر للمدرس في صفحة المساحة. */
@@ -177,34 +177,34 @@ export async function savePayDetailsAction(formData: FormData) {
 export async function savePlanCoverAction(formData: FormData) {
   const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const planId = String(formData.get("planId") ?? "");
-  if (!planId) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("الخطة مش محددة"));
+  if (!planId) redirect("/app/admin/plans?error=" + encodeURIComponent("الخطة مش محددة"));
   if (String(formData.get("remove") ?? "") === "1") {
     run(`UPDATE plans SET cover_key = NULL WHERE id = ?`, planId);
     audit(user.id, "storage_plan.cover_remove", "plan", planId, {});
     revalidatePath("/app/admin/subscriptions");
     revalidatePath("/app/teacher");
-    redirect("/app/admin/subscriptions?saved=1");
+    redirect("/app/admin/plans?saved=1");
   }
   const file = formData.get("cover");
   const { asset, error } = await trySaveUpload(file instanceof File ? file : null, { ownerId: user.id, policy: "public", kindHint: "image" });
-  if (error || !asset) redirect("/app/admin/subscriptions?error=" + encodeURIComponent(error ?? "اختار صورة الأول"));
+  if (error || !asset) redirect("/app/admin/plans?error=" + encodeURIComponent(error ?? "اختار صورة الأول"));
   run(`UPDATE plans SET cover_key = ? WHERE id = ?`, asset.id, planId);
   audit(user.id, "storage_plan.cover", "plan", planId, { assetId: asset.id });
   revalidatePath("/app/admin/subscriptions");
   revalidatePath("/app/teacher");
-  redirect("/app/admin/subscriptions?saved=1");
+  redirect("/app/admin/plans?saved=1");
 }
 
 /** قراءة سعر المزود دلوقتي، يدوي، ومابيغيّرش أي سعر. */
 export async function checkProviderNowAction(formData: FormData) {
   const user = await requireAdminArea("/app/admin/subscriptions", ["admin"]);
   const key = String(formData.get("provider") ?? "");
-  if (!["whatsapp", "sms", "hosting"].includes(key)) redirect("/app/admin/subscriptions?error=" + encodeURIComponent("مزود غير معروف"));
+  if (!["whatsapp", "sms", "hosting"].includes(key)) redirect("/app/admin/plans?error=" + encodeURIComponent("مزود غير معروف"));
   const { checkProvider } = await import("@/lib/provider-price");
   const res = await checkProvider(key as any);
   audit(user.id, "provider_price.check", "app_settings", key, { status: res.status, price: res.price, diff: res.diff });
   revalidatePath("/app/admin/subscriptions");
-  redirect("/app/admin/subscriptions?saved=1");
+  redirect("/app/admin/plans?saved=1");
 }
 
 /** تطبيق سعر الأساس على خطة، بقرار الأدمن بس، مفيش تغيير تلقائي. */
@@ -214,11 +214,11 @@ export async function applyBasePriceAction(formData: FormData) {
   const cents = Math.round(Number(formData.get("base") ?? 0)) * 100;
   const { applyBasePrice } = await import("@/lib/provider-price");
   const res = applyBasePrice(planId, cents, user.id);
-  if (!res.ok) redirect("/app/admin/subscriptions?error=" + encodeURIComponent(res.error));
+  if (!res.ok) redirect("/app/admin/plans?error=" + encodeURIComponent(res.error));
   audit(user.id, "provider_price.apply", "plan", planId, { cents });
   revalidatePath("/app/admin/subscriptions");
   revalidatePath("/app/teacher");
-  redirect("/app/admin/subscriptions?saved=1");
+  redirect("/app/admin/plans?saved=1");
 }
 
 /** سعر بديل يدوي لمزود، بيتسجل مين دخّله وامتى، ومابيغيّرش سعر أي خطة. */
@@ -227,13 +227,13 @@ export async function setProviderFallbackAction(formData: FormData) {
   const key = String(formData.get("provider") ?? "");
   const cents = Math.round(Number(formData.get("fallback") ?? 0)) * 100;
   if (!["whatsapp", "sms", "hosting"].includes(key) || cents <= 0) {
-    redirect("/app/admin/subscriptions?error=" + encodeURIComponent("اكتب سعر بديل أكبر من صفر"));
+    redirect("/app/admin/plans?error=" + encodeURIComponent("اكتب سعر بديل أكبر من صفر"));
   }
   const { setProviderFallback } = await import("@/lib/provider-price");
   setProviderFallback(key as any, cents, user.id);
   audit(user.id, "provider_price.fallback", "app_settings", key, { cents });
   revalidatePath("/app/admin/subscriptions");
-  redirect("/app/admin/subscriptions?saved=1");
+  redirect("/app/admin/plans?saved=1");
 }
 
 /** زيادة رصيد رسايل مدرس يدويًا، الرصيد بيتقرأ ويتصرف من message_credits. */
