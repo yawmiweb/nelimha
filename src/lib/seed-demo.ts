@@ -283,6 +283,15 @@ function ensureDemoTeachers() {
       run(`INSERT INTO courses (id, teacher_user_id, title, slug, description, education_system_id, grade_level_id, subject_id, pricing_type, price_cents, status, theme_key, created_at, published_at)
            VALUES (?,?,?,?,?, 'sys_general_secondary', 'grd_sys_general_secondary_3', ?, 'paid', ?, 'published', ?, ?, ?) ON CONFLICT(id) DO NOTHING`,
         `crs_${theme}_demo`, userId, courseTitle, `crs-${theme}-demo`, `${courseTitle} مع ${name}.`, subjectId, price, theme, nowIso(), nowIso());
+      // الكورس المنشور لازم يكون فيه محاضرة منشورة، وإلا بيبقى معروض للبيع وفاضي،
+      // وده نفس الشرط اللي بيوقف المدرس الحقيقي عند النشر.
+      run(`INSERT INTO course_units (id, course_id, title, position) VALUES (?,?,?,?) ON CONFLICT(id) DO NOTHING`,
+        `unit_${theme}_demo`, `crs_${theme}_demo`, "الوحدة الأولى", 1);
+      run(`INSERT INTO lectures (id, unit_id, title, summary, position, is_published, open_all, updated_at)
+           VALUES (?,?,?,?,?,1,0,?) ON CONFLICT(id) DO NOTHING`,
+        `lec_${theme}_demo`, `unit_${theme}_demo`, `${courseTitle}، المحاضرة الأولى`, "مقدمة الكورس وخطة المذاكرة.", 1, nowIso());
+      run(`INSERT INTO lecture_sections (id, lecture_id, title, position, is_visible) VALUES (?,?,?,?,1) ON CONFLICT(id) DO NOTHING`,
+        `sec_${theme}_demo`, `lec_${theme}_demo`, "المقدمة", 1);
     } catch { /* المدرس مش حرج */ }
   }
 }

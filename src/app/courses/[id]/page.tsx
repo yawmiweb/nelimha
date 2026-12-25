@@ -110,7 +110,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
               <div className="card-head"><h3>طريقة الدفع</h3></div>
               <div className="card-body">
                 <p className="small muted" style={{ marginBottom: 10 }}>
-                  الدفع يتم مباشرة للمدرس عبر الطرق التي أتاحها. نِلِمّها لا تحتفظ بأموال المدرسين، والاشتراك يُفعّل بعد مراجعة المدرس لإثبات التحويل.
+                  حوّل للمدرس مباشرة على الطرق اللي أتاحها هنا، والاشتراك بيتفعّل بعد ما يتأكد من التحويل. ولو فضّلت تدفع من محفظتك، نِلِمّها بتستلم المبلغ وبتوصّله للمدرس بعد خصم عمولتها.
                 </p>
                 <div className="row gap-8 wrap">
                   {methods.map((m) => <span key={m.id} className="badge badge-info">{m.label}</span>)}

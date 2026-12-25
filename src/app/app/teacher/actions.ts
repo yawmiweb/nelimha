@@ -207,6 +207,11 @@ export async function toggleCoursePublishAction(formData: FormData) {
     if (!approved) redirect(`/app/teacher/courses/${courseId}?error=${encodeURIComponent("لا يمكن نشر الكورس قبل اعتماد حساب المدرس أو الفريلانسر.")}`);
     const lectures = get<any>(`SELECT COUNT(*) c FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE u.course_id = ? AND l.is_published = 1`, courseId)?.c ?? 0;
     if (lectures === 0) redirect(`/app/teacher/courses/${courseId}?error=${encodeURIComponent("أضف محاضرة منشورة واحدة على الأقل قبل النشر.")}`);
+    // كورس مدفوع من غير طريقة دفع = معروض للبيع ومش قابل للشراء.
+    if (Number(course.price_cents ?? 0) > 0) {
+      const methods = get<any>(`SELECT COUNT(*) c FROM teacher_payment_methods WHERE teacher_user_id = ? AND is_active = 1`, course.teacher_user_id)?.c ?? 0;
+      if (methods === 0) redirect(`/app/teacher/courses/${courseId}?error=${encodeURIComponent("أضف طريقة دفع واحدة على الأقل قبل نشر كورس مدفوع، عشان الطالب يعرف يحوّل إزاي.")}`);
+    }
     wrote = run(`UPDATE courses SET status = 'published', published_at = ? WHERE id = ?`, nowIso(), courseId).changes;
     audit(user.actorId, "course.publish", "course", courseId, { lectures });
   }
