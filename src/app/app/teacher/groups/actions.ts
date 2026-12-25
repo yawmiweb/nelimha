@@ -14,7 +14,7 @@ const BACK = "/app/teacher/groups";
 export async function saveGroupAction(formData: FormData) {
   const user = await requireTeacherArea(BACK, ["teacher", "teacher_team"]);
   if (!canUse(user.id, "groups")) {
-    redirect(`${BACK}?error=` + encodeURIComponent("الجروبات في مستوى الاحتراف. رقّي مستواك من صفحة المساحة والرسائل."));
+    redirect(`${BACK}?error=` + encodeURIComponent("الجروبات في مستوى الاحتراف. رقّي مستواك من صفحة الخطط."));
   }
   const name = String(formData.get("groupName") ?? "").trim();
   const groupId = String(formData.get("groupId") ?? "");

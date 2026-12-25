@@ -60,7 +60,7 @@ export async function scheduleMessagesAction(formData: FormData) {
   const sendHour = String(formData.get("sendHour") ?? "").trim();
   const sendAt = sendDate && sendHour ? `${sendDate}T${sendHour.padStart(2, "0")}:00` : "";
   if (!canUse(user.id, "schedule")) {
-    redirect("/app/teacher/messages?error=" + encodeURIComponent("جدولة الرسائل في المستوى المتقدم. رقّي مستواك من صفحة المساحة والرسائل."));
+    redirect("/app/teacher/messages?error=" + encodeURIComponent("جدولة الرسائل في المستوى المتقدم. رقّي مستواك من صفحة الخطط."));
   }
   if (!audience || !body) redirect("/app/teacher/messages?error=" + encodeURIComponent("اختار القايمة واكتب الرسالة الأول."));
   if (!sendAt) redirect("/app/teacher/messages?error=" + encodeURIComponent("حدد وقت الإرسال."));
@@ -117,7 +117,7 @@ export async function clearWhatsAppNumberAction() {
 export async function createGroupAction(formData: FormData) {
   const user = await requireTeacherArea("/app/teacher/messages", ["teacher", "teacher_team"]);
   if (!canUse(user.id, "groups")) {
-    redirect("/app/teacher/messages?error=" + encodeURIComponent("المجموعات في مستوى الاحتراف. رقّي مستواك من صفحة المساحة والرسائل."));
+    redirect("/app/teacher/messages?error=" + encodeURIComponent("المجموعات في مستوى الاحتراف. رقّي مستواك من صفحة الخطط."));
   }
   const name = String(formData.get("groupName") ?? "").trim();
   const groupId = String(formData.get("groupId") ?? "");
