@@ -6,6 +6,7 @@ import { addLog, clearConnectionCredentials, connectionCredentials, saveConnecti
 import { deliverMessage, outgoingUrl, withFooter } from "@/lib/send-channel";
 import { cancelSchedule, createGroup, createSchedule, deleteGroup, teacherSupport, updateGroup } from "@/lib/wa-outreach";
 import { activeService, canUse } from "@/lib/wa-service";
+import { setResult } from "@/lib/result-flash";
 
 /**
  * الأكشن الوحيد في كارت المستلم: بيسجل إن الرسالة خرجت لده الطالب، وبعدها بيفتح واتساب
@@ -75,6 +76,7 @@ export async function cancelScheduleAction(formData: FormData) {
   const scheduleId = String(formData.get("scheduleId") ?? "");
   if (scheduleId) cancelSchedule(user.id, scheduleId);
   revalidatePath("/app/teacher/messages");
+  await setResult(scheduleId ? "الجدولة اتلغت، الرسالة مش هتخرج." : "مفيش جدولة اتلغت.", scheduleId ? "success" : "danger");
   redirect("/app/teacher/messages");
 }
 
@@ -107,6 +109,7 @@ export async function clearWhatsAppNumberAction() {
   const user = await requireTeacherArea("/app/teacher/messages", ["teacher", "teacher_team"]);
   clearConnectionCredentials(user.id);
   revalidatePath("/app/teacher/messages");
+  await setResult("الرقم والتوكن اتشالوا من حسابك.");
   redirect("/app/teacher/messages?tab=number");
 }
 
@@ -131,5 +134,6 @@ export async function deleteGroupAction(formData: FormData) {
   const groupId = String(formData.get("groupId") ?? "");
   if (groupId) deleteGroup(user.id, groupId);
   revalidatePath("/app/teacher/messages");
+  await setResult(groupId ? "المجموعة اتشالت، والطلاب نفسهم مالهمش حاجة اتغيرت." : "مفيش مجموعة اتشالت.", groupId ? "success" : "danger");
   redirect("/app/teacher/messages");
 }
