@@ -382,7 +382,8 @@ export async function signupAction(formData: FormData) {
   });
 
   await createSession(userId);
-  // تأكيد وسيلة الاتصال مش مفعّل: الحساب بيمشي لحالته العادية (المراجعة أو مساحته).
+  // المدرس أول حاجة يشوفها هي شاشة «طلبك قيد المراجعة»، وفيها إنه يقدر يجهّز كورسه.
+  if (role === "teacher" || role === "academy") redirect("/review/pending");
   redirect("/app");
 }
 

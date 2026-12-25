@@ -83,9 +83,12 @@ export default async function TeacherHome() {
         actions={<div className="page-tabs"><span className="ptab active">لوحة التحكم</span><Link href="/app/teacher/stats" className="ptab">الإحصائيات</Link><Link href="/app/teacher/courses" className="ptab">إدارة الكورسات</Link></div>}
       />
       {profile && profile.status !== "approved" ? (
-        <div className="alert alert-warn">
-          حالة الاعتماد: {profile.status === "pending" ? "قيد المراجعة" : profile.status === "needs_info" ? "يحتاج استكمال" : profile.status}
-          {profile.decision_note ? `, ${profile.decision_note}` : ""}. تقدر تجهز الكورسات كمسودة، والنشر بعد الاعتماد.
+        <div className="alert alert-warn" style={{ display: "grid", gap: 8 }}>
+          <span>
+            حالة الاعتماد: {profile.status === "pending" ? "قيد المراجعة" : profile.status === "needs_info" ? "يحتاج استكمال" : profile.status}
+            {profile.decision_note ? `, ${profile.decision_note}` : ""}. المراجعة بتتم عادةً خلال 48 ساعة، وتقدر تجهز الكورسات كمسودة، والنشر بعد الاعتماد.
+          </span>
+          <Link href="/review/pending" className="btn btn-outline btn-sm" style={{ justifySelf: "start" }}>تفاصيل الطلب</Link>
         </div>
       ) : null}
 

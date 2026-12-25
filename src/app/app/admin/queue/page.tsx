@@ -29,7 +29,13 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
           <div key={r.id} className="card card-pad stack gap-8">
             <div className="row between wrap gap-8">
               <span className="strong">{r.full_name}، {r.kind === "student" ? "طلب طالب" : r.kind === "teacher" ? "طلب مدرس" : r.kind === "freelancer" ? "طلب فريلانسر" : "طلب فريلانسر"}</span>
-              <span className="row gap-6"><StatusBadge value={r.status} /><span className="xs muted">{fmtDateTime(r.created_at)}</span></span>
+              <span className="row gap-6">
+                <StatusBadge value={r.status} />
+                {r.status === "pending" && Date.now() - new Date(r.created_at).getTime() > 48 * 3600e3
+                  ? <span className="badge badge-danger">متأخر عن 48 ساعة</span>
+                  : null}
+                <span className="xs muted">{fmtDateTime(r.created_at)}</span>
+              </span>
             </div>
             <div className="row gap-12 wrap small muted">
               <span className="mono">{r.phone ?? "غير محدد"}</span>
