@@ -2,7 +2,17 @@ import Link from "next/link";
 import { countN, latinDigits } from "@/lib/format";
 import { PublicFooter, PublicHeader } from "@/components/PublicChrome";
 import { Avatar } from "@/components/ui";
+import { Icon } from "@/lib/icons";
+import { subjectIconKey } from "@/lib/subject-icon";
 import { all } from "@/lib/db";
+import { PALETTES } from "@/components/CourseCard";
+
+// لون ثابت لكل مادة: كل مدرسي الكيمياء بنفس اللون، والفيزياء بلون تاني.
+const SUBJECT_COLOR: Record<string, number> = {
+  subMath: 0, subPhysics: 1, subChemistry: 2, subBiology: 3,
+  subLanguage: 4, subHistory: 5, subGeography: 1, subPhilosophy: 5, catalog: 0,
+};
+const coverColor = (specialty?: string | null) => PALETTES[SUBJECT_COLOR[subjectIconKey(specialty)] ?? 0];
 
 export const metadata = { title: "المدرسون | نِلِمّها" };
 
@@ -20,19 +30,32 @@ export default async function TeachersPage() {
         <p className="muted small" style={{ marginTop: 4, marginBottom: 18 }}>كل مدرس له صفحة عامة، كورسات، ووسائل دعم يحددها بنفسه.</p>
         <div className="grid-cards">
           {teachers.map((t) => (
-            <Link key={t.user_id} href={`/teachers/${t.user_id}`} className={`card card-pad hoverable theme-${t.theme_key}`} style={{ display: "block" }}>
-              <div className="row gap-12">
-                <Avatar name={t.display_name} size="lg" />
-                <div>
-                  <div className="strong">{t.display_name}</div>
-                  <div className="xs muted">{t.headline}</div>
-                </div>
+            <Link key={t.user_id} href={`/teachers/${t.user_id}`} className={`card tcard hoverable theme-${t.theme_key}`}>
+              {/* غلاف المدرس زي غلاف صفحته: صورته لو رفعها، وأيقونة مادته لو ما رفعش */}
+              <div
+                className="tcard-cover"
+                style={t.cover_asset_id
+                  ? { backgroundImage: `url(/api/files/${t.cover_asset_id})` }
+                  : { backgroundImage: `linear-gradient(120deg, ${coverColor(t.specialty).c1}, ${coverColor(t.specialty).c2})` }}
+              >
+                {t.cover_asset_id ? null : (
+                  <span className="tcard-cover-mark" aria-hidden="true"><Icon k={subjectIconKey(t.specialty)} size={44} /></span>
+                )}
               </div>
-              <p className="small muted" style={{ marginTop: 10, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{latinDigits(t.bio)}</p>
-              <div className="row gap-6 wrap" style={{ marginTop: 10 }}>
-                <span className="badge badge-success">معتمد</span>
-                <span className="badge">{countN(t.courses_count, "course")}</span>
-                {t.governorate ? <span className="badge">{t.governorate}</span> : null}
+              <div className="tcard-body">
+                <div className="tcard-head">
+                  <span className="tcard-avatar"><Avatar name={t.display_name} size="lg" /></span>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="strong">{t.display_name}</div>
+                    <div className="xs muted">{t.headline}</div>
+                  </div>
+                </div>
+                <p className="small muted tcard-bio">{latinDigits(t.bio)}</p>
+                <div className="row gap-6 wrap">
+                  <span className="badge badge-success">معتمد</span>
+                  <span className="badge">{countN(t.courses_count, "course")}</span>
+                  {t.governorate ? <span className="badge">{t.governorate}</span> : null}
+                </div>
               </div>
             </Link>
           ))}

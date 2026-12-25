@@ -4061,6 +4061,16 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
 @media (min-width:900px){.support-chat-page .chat{min-height:300px}}
 /* --- صفحة المدرس العامة بشكل بروفايل: غلاف + هوية + أرقام + صف دعم مضغوط --- */
 .teacher-public{--tp-radius:18px}
+/* كارت المدرس في صفحة المدرسين: غلاف فوق وأفاتار على حد الغلاف */
+.tcard { display: block; padding: 0; overflow: hidden; }
+.tcard-cover { position: relative; height: 88px; background-size: cover; background-position: center; background-color: var(--t-accent, #8859FF); }
+.tcard-cover-fallback { position: absolute; inset: 0; background: linear-gradient(120deg, var(--t-accent, #8859FF), #1e293b); }
+.tcard-cover-mark { position: absolute; inset-inline-start: 14px; top: 12px; color: #fff; opacity: .32; }
+.tcard-body { padding: 0 14px 14px; }
+.tcard-head { display: flex; align-items: flex-end; gap: 12px; margin-top: -24px; }
+.tcard-avatar { flex: none; border: 3px solid var(--surface); border-radius: 50%; background: var(--surface); box-shadow: 0 4px 14px rgba(15,23,42,.10); }
+.tcard-avatar .avatar { width: 54px; height: 54px; font-size: 1.05rem; }
+.tcard-bio { margin: 10px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tp-cover{height:200px;background-size:cover;background-position:center;background-color:var(--t-accent,#8859FF);position:relative}
 .tp-cover-fallback{position:absolute;inset:0;background:linear-gradient(120deg,var(--t-accent,#8859FF),#1e293b)}
 .tp-cover-mark{position:absolute;inset-inline-start:20px;top:18px;color:#fff;opacity:.30}

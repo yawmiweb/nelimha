@@ -10,7 +10,7 @@ import { planAllows } from "@/lib/plans";
 import { ratingSummary } from "@/lib/profile-extras";
 import { Star } from "@/components/icons";
 
-const PALETTES = [
+export const PALETTES = [
   { c1: "#5b2ee0", c2: "#9b7bff" },
   { c1: "#2f6bd8", c2: "#7aa8ff" },
   { c1: "#1c6b50", c2: "#5fc39a" },
@@ -53,6 +53,11 @@ export function CourseArt({ seed, index }: { seed: number; index: number; glyph?
 }
 
 /** مصدر واحد لرسم الغلاف: نفس البذرة ونفس لوحة اللون ونفس الحرف في الكارت وصفحة الكورس. */
+/** لون الغلاف من مفتاح حر (مادة أو تخصص): نفس اللوحة اللي أغلفة الكورسات بتستخدمها. */
+export function paletteFor(key: string) {
+  return PALETTES[hash(String(key ?? "x")) % PALETTES.length];
+}
+
 export function courseArt(course: any) {
   const seed = hash(String(course.id));
   const key = String(course.subject_id ?? course.subject_name ?? course.title ?? "x");
