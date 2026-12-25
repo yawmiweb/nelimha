@@ -1,4 +1,5 @@
 import { all, get, id, nowIso, run } from "./db";
+import { teacherApproved } from "@/lib/review";
 
 /**
  * أكواد السنتر: المدرس بيولّد كود لعدد طلاب محدد (كرسي لكل طالب)، والطالب بيفعّله
@@ -75,8 +76,12 @@ export function redeemCode(studentUserId: string, rawCode: string): RedeemResult
   if (Number(row.used) >= Number(row.seats)) return { ok: false, error: "الكود خلص، كل الكراسي اتاخدت." };
   const again = get<any>(`SELECT 1 AS x FROM center_code_uses WHERE code_id = ? AND student_user_id = ?`, row.id, studentUserId);
   if (again) return { ok: false, error: "انت فعّلت الكود ده قبل كده." };
-  const course = row.course_id ? get<any>(`SELECT id, title FROM courses WHERE id = ?`, row.course_id) : null;
+  const course = row.course_id ? get<any>(`SELECT id, title, teacher_user_id FROM courses WHERE id = ?`, row.course_id) : null;
   if (!course) return { ok: false, error: "الكود مش مربوط بكورس صالح. كلّم المدرس." };
+  // كورس مدرس لسه تحت المراجعة مابيستقبلش طلاب، حتى بكود السنتر.
+  if (course.teacher_user_id && !teacherApproved(course.teacher_user_id)) {
+    return { ok: false, error: "الكورس ده لسه مش متاح، المدرس حسابه تحت المراجعة." };
+  }
   const existing = get<any>(`SELECT id, status FROM enrollments WHERE course_id = ? AND student_user_id = ?`, course.id, studentUserId);
   if (existing && existing.status === "active") return { ok: false, error: "انت مشترك في الكورس ده بالفعل." };
   const now = nowIso();

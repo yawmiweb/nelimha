@@ -27,3 +27,15 @@ export function reviewState(userId: string): ReviewState {
     kind: row.kind ?? null,
   };
 }
+
+/** المدرس المعتمد بس هو اللي ينشر ويستقبل طلاب. الحساب المعلّق بيجهّز مسودات بس. */
+export function teacherApproved(userId: string): boolean {
+  try {
+    const row = get<any>(`SELECT status FROM teacher_profiles WHERE user_id = ?`, userId);
+    return row?.status === "approved";
+  } catch {
+    return false;
+  }
+}
+
+export const TEACHER_WAITING_MSG = "حسابك لسه قيد المراجعة، فالنشر واستقبال الطلاب بيتفتحوا بعد الاعتماد. تقدر تجهّز الكورس كمسودة.";

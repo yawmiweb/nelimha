@@ -1,5 +1,6 @@
 "use server";
 import { recordSale } from "@/lib/wallet";
+import { TEACHER_WAITING_MSG, teacherApproved } from "@/lib/review";
 import { redirect } from "next/navigation";
 import { savedParam } from "@/lib/save";
 import { revalidatePath } from "next/cache";
@@ -330,6 +331,10 @@ export async function toggleLecturePublishAction(formData: FormData) {
   assertCourseManager(user, lectureCourse, "content");
   // فورم المحاضرة بيبعت lectureId بس، فالكورس بيتاخد من المحاضرة نفسها.
   { const ro = readOnlyBlock(lectureCourse.teacher_user_id, lectureCourse.id); if (ro) redirect(`/app/teacher/courses?error=${encodeURIComponent(ro)}`); }
+  // النشر بيتفتح بعد اعتماد المدرس، والإخفاء مسموح دايمًا.
+  if (!lecture.is_published && user.primary_role !== "admin" && !teacherApproved(lectureCourse.teacher_user_id)) {
+    redirect(`/app/teacher/lectures/${lectureId}?error=${encodeURIComponent(TEACHER_WAITING_MSG)}`);
+  }
   const wrote = run(`UPDATE lectures SET is_published = ? WHERE id = ?`, lecture.is_published ? 0 : 1, lectureId).changes;
   revalidatePath(`/app/teacher/lectures/${lectureId}`);
   redirect(`/app/teacher/lectures/${lectureId}?${savedParam(wrote)}`);
@@ -878,6 +883,9 @@ export async function reviewOrderAction(formData: FormData) {
   const course = courseOrThrow(order.course_id);
   assertCourseManager(user, course, "payments");
   if (decision === "confirm") {
+    if (user.primary_role !== "admin" && !teacherApproved(course.teacher_user_id)) {
+      redirect(`${back}?error=${encodeURIComponent(TEACHER_WAITING_MSG)}`);
+    }
     const block = studentLimitBlock(course.teacher_user_id, order.student_user_id);
     if (block) redirect(`${back}?error=${encodeURIComponent(block)}`);
     tx(() => {
@@ -1258,6 +1266,9 @@ export async function togglePublishAction(formData: FormData) {
   assertCourseManager(user, course, "content");
   const nodeId = String(formData.get("nodeId") ?? "");
   const next = String(formData.get("next") ?? "0") === "1" ? 1 : 0;
+  if (next === 1 && user.primary_role !== "admin" && !teacherApproved(course.teacher_user_id)) {
+    redirect(`/app/teacher/courses/${courseId}/content?error=${encodeURIComponent(TEACHER_WAITING_MSG)}`);
+  }
   run(`UPDATE content_nodes SET is_published = ? WHERE id = ? AND course_id = ?`, next, nodeId, courseId);
   audit(user.actorId, "content.node.publish", "course", courseId, { nodeId, published: next });
   revalidatePath(`/app/teacher/courses/${courseId}/content`);
