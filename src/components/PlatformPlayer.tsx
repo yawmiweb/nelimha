@@ -47,6 +47,8 @@ export function PlatformPlayer({
   const lastSaved = useRef(0);
 
   const [started, setStarted] = useState(false);
+  // تنبيه حد التشغيل: الدرس على جهازين تانيين.
+  const [playLimit, setPlayLimit] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(startAt);
   const [duration, setDuration] = useState(durationHint || 0);
@@ -156,7 +158,16 @@ export function PlatformPlayer({
         const r = await fetch(ticketHref, { cache: "no-store" });
         const j = await r.json();
         const v = hostRef.current?.querySelector("video") as HTMLVideoElement | null;
-        if (!j?.ok || !j?.url) return;
+        if (!j?.ok) {
+          // الدرس شغال على جهازين تانيين: بنوقف ونقول السبب بهدوء.
+          if (j?.error) {
+            setPlayLimit(String(j.error));
+            v?.pause();
+          }
+          return;
+        }
+        if (!j?.url) return;
+        setPlayLimit(null);
         if (v) {
           const at = v.currentTime;
           const wasPlaying = !v.paused;
@@ -271,6 +282,12 @@ export function PlatformPlayer({
         )}
         <div className="pp-surface" onClick={onSurfaceClick} onDoubleClick={onSurfaceDouble} aria-hidden="true" />
         {failed ? <div className="pp-error"><p>{failed}</p></div> : null}
+        {playLimit ? (
+          <div className="pp-error" role="alert">
+            <p>{playLimit}</p>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => window.location.reload()}>حدّث الصفحة</button>
+          </div>
+        ) : null}
         {flash ? (
           <div key={flash.id} className={`pp-flash pp-flash-${flash.dir > 0 ? "fwd" : "back"}`}>
             {flash.dir > 0 ? <RotateCw size={17} strokeWidth={2} /> : <RotateCcw size={17} strokeWidth={2} />}

@@ -6,6 +6,7 @@ import { requireRoles } from "@/lib/access";
 import { get } from "@/lib/db";
 import { parentOwnsOrder } from "@/lib/parent-dues";
 import { payChildOrderAction } from "../../actions";
+import { ProofUpload } from "@/components/ProofUpload";
 
 export const metadata = { title: "دفع مستحق | نِلِمّها" };
 
@@ -50,11 +51,7 @@ export default async function PayChildDuePage({ params, searchParams }: {
               <span className="label">رقم أو كود المعاملة</span>
               <input className="input mono" name="transactionRef" required placeholder="زي اللي في رسالة التحويل" />
             </label>
-            <label className="field">
-              <span className="label">صورة إثبات التحويل</span>
-              <input className="input" type="file" name="proof" accept="image/*,application/pdf" required />
-            </label>
-            <SubmitButton className="btn btn-primary">أرسل الإثبات للمدرس</SubmitButton>
+            <ProofUpload submitLabel="أرسل الإثبات للمدرس" hint="اختار صورة إثبات التحويل الأول" />
           </form>
         </section>
       )}

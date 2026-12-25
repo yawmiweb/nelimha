@@ -380,6 +380,12 @@ export async function addItemAction(formData: FormData) {
     if (type === "video_youtube") {
       const m = url.match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{11})/);
       if (!m) redirect(`/app/teacher/lectures/${section.lecture_id}?error=${encodeURIComponent("رابط يوتيوب غير صالح")}`);
+      // كورس مدفوع + فيديو يوتيوب = درس مش محمي. لازم المدرس يأكد إنه فاهم قبل الحفظ.
+      const paid = Number(course.price_cents ?? 0) > 0;
+      const ack = String(formData.get("yt_ack") ?? "") === "1";
+      if (paid && !ack) {
+        redirect(`/app/teacher/lectures/${section.lecture_id}?error=${encodeURIComponent("ده كورس مدفوع: فيديو يوتيوب بيبقى قابل للتحميل والانتشار ومش محمي زي الفيديو اللي عندنا. علّم على «فاهم ومسؤول» قبل الحفظ، أو ارفع الفيديو عندنا.")}`);
+      }
       payload = { video_id: m![1], url };
     } else payload = { url };
   } else if (["pdf", "image", "video_file"].includes(type)) {

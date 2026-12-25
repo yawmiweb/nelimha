@@ -370,6 +370,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                   ) : null}
 
                   {sp.add === "video" && sp.sec === s.id ? (
+                    <>
                     <form action={addItemAction} className="add-node-form">
                       <input type="hidden" name="sectionId" value={s.id} />
                       <input type="hidden" name="type" value="video_file" />
@@ -377,6 +378,26 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                       <label className="field"><span className="label">ملف الفيديو</span><FilePick name="file" accept="video/mp4,video/webm" label="اختار فيديو" /></label>
                       <SubmitButton className="btn btn-primary btn-sm">أضف الفيديو</SubmitButton>
                     </form>
+                    <form action={addItemAction} className="add-node-form" style={{ marginTop: 12 }}>
+                      <input type="hidden" name="sectionId" value={s.id} />
+                      <input type="hidden" name="type" value="video_youtube" />
+                      <label className="field"><span className="label">أو رابط يوتيوب</span><input className="input mono" name="url" dir="ltr" placeholder="https://youtu.be/..." /></label>
+                      <label className="field"><span className="label">العنوان</span><input className="input" name="title" placeholder="اسم الفيديو" /></label>
+                      {Number(course?.price_cents ?? 0) > 0 ? (
+                        <div className="alert alert-warn" style={{ display: "grid", gap: 6 }}>
+                          <span className="small">
+                            الكورس ده مدفوع. فيديو يوتيوب بيبقى قابل للتحميل والانتشار، ومش محمي زي الفيديو اللي بيترفع عندنا:
+                            أي حد يقدر يشارك رابطه أو ينزّله من يوتيوب.
+                          </span>
+                          <label className="row gap-8 small" style={{ alignItems: "center" }}>
+                            <input type="checkbox" name="yt_ack" value="1" required />
+                            <span>فاهم إن الدرس ده مش محمي، ومسؤول عن اختيار يوتيوب في كورس مدفوع.</span>
+                          </label>
+                        </div>
+                      ) : null}
+                      <SubmitButton className="btn btn-outline btn-sm">أضف فيديو يوتيوب</SubmitButton>
+                    </form>
+                    </>
                   ) : null}
 
                   {(sp.add === "homework" || sp.add === "exam") && sp.sec === s.id ? (
