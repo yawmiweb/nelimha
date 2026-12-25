@@ -1,7 +1,8 @@
 import { Alert, PageHead } from "@/components/ui";
+import { CollapseGroup } from "@/components/CollapseGroup";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireAdminArea } from "@/lib/access";
-import { ar, fmtDate } from "@/lib/format";
+import { ar, fmtDate, poundsText } from "@/lib/format";
 import {
   EVENT_LABELS, SERVICE_LEVELS, levelName, levelsForSale, pendingServiceRequests,
   serviceEvents, serviceSendLog, serviceSummary, serviceTeachers,
@@ -68,31 +69,36 @@ export default async function AdminWaService({ searchParams }: { searchParams: P
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <span className="strong">المستويات والأسعار</span>
         <p className="small muted" style={{ margin: "6px 0 0" }}>الميزات ثابتة في كل مستوى، واللي بتحدده هنا السعر والمدة والإتاحة.</p>
-        <div className="stack gap-8" style={{ marginTop: 10 }}>
-          {levels.map((l) => (
-            <form key={l.key} action={saveLevelAction} className="soft-panel stack gap-12" style={{ padding: "12px 14px" }}>
-              <input type="hidden" name="levelKey" value={l.key} />
-              <div className="row wrap gap-10" style={{ alignItems: "center" }}>
-                <span className="small strong">{l.name_ar}</span>
-                <label className="sale-toggle">
-                  <span>متاح للبيع</span>
-                  <input type="checkbox" name="isActive" value="1" defaultChecked={!!l.is_active} />
-                </label>
-              </div>
-              <div className="stack gap-10">
-                <label className="field" style={{ margin: 0 }}>
-                  <span className="label">السعر (ج.م)</span>
-                  <input className="input" name="price" inputMode="numeric" defaultValue={l.price_cents > 0 ? String(l.price_cents / 100) : ""} />
-                </label>
-                <label className="field" style={{ margin: 0 }}>
-                  <span className="label">المدة (شهر)</span>
-                  <input className="input" name="months" inputMode="numeric" defaultValue={String(l.months)} />
-                </label>
-                <SubmitButton className="btn btn-primary btn-block">حفظ</SubmitButton>
-              </div>
-              <ul className="planx-feats">{l.features.map((f) => <li key={f}>{f}</li>)}</ul>
-            </form>
-          ))}
+        <div style={{ marginTop: 10 }}>
+          <CollapseGroup
+            items={levels.map((l) => ({
+              id: String(l.key),
+              title: String(l.name_ar),
+              badge: { text: l.is_active ? "متاح للبيع" : "مقفول", tone: l.is_active ? "badge-success" : "" },
+              value: `${poundsText(Number(l.price_cents) / 100)} / ${ar(l.months)} شهر`,
+              body: (
+                <form action={saveLevelAction} className="stack gap-12">
+                  <input type="hidden" name="levelKey" value={l.key} />
+                  <label className="sale-toggle">
+                    <span>متاح للبيع</span>
+                    <input type="checkbox" name="isActive" value="1" defaultChecked={!!l.is_active} />
+                  </label>
+                  <div className="stack gap-10">
+                    <label className="field" style={{ margin: 0 }}>
+                      <span className="label">السعر (ج.م)</span>
+                      <input className="input" name="price" inputMode="numeric" defaultValue={l.price_cents > 0 ? String(l.price_cents / 100) : ""} />
+                    </label>
+                    <label className="field" style={{ margin: 0 }}>
+                      <span className="label">المدة (شهر)</span>
+                      <input className="input" name="months" inputMode="numeric" defaultValue={String(l.months)} />
+                    </label>
+                    <SubmitButton className="btn btn-primary btn-block">حفظ</SubmitButton>
+                  </div>
+                  <ul className="planx-feats">{l.features.map((f) => <li key={f}>{f}</li>)}</ul>
+                </form>
+              ),
+            }))}
+          />
         </div>
       </div>
 

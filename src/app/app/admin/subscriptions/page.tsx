@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Alert, PageHead } from "@/components/ui";
+import { CollapseGroup } from "@/components/CollapseGroup";
 import { SubmitButton } from "@/components/SubmitButton";
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { requireAdminArea } from "@/lib/access";
@@ -180,29 +181,26 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <span className="strong">رصيد رسايل المدرسين</span>
         <p className="xs muted" style={{ margin: "6px 0 10px" }}>كل رسالة واتساب بتتبعت فعلًا بتنقص واحد من الرصيد. لما يخلص، الإرسال بيقف لحد ما يتزود. الزيادة من هنا بتتسجل في سجل التدقيق.</p>
-        <div className="stack gap-6">
-          {creditTeachers.length === 0 ? <p className="small muted">مفيش مدرسين لسه.</p> : creditTeachers.map((t: any) => {
-            const sum = creditsSummary(t.id, "whatsapp");
-            return (
-              <div key={t.id} className="soft-panel row-split" style={{ padding: "10px 12px" }}>
-                <div style={{ minWidth: 0 }}>
-                  <span className="strong">{t.full_name}</span>
-                  <div className="xs muted" style={{ marginTop: 2 }}>
-                    {sum ? `فاضل ${ar(sum.remaining)} من ${ar(sum.total)} رسالة` : "مفيش رصيد واتساب"}
-                    {sum?.expires_at ? ` · بينتهي ${fmtDate(sum.expires_at)}` : ""}
-                    {sum?.statusText ? ` · ${sum.statusText}` : ""}
-                  </div>
-                </div>
-                <form action={grantMessageCreditsAction} className="row gap-6 wrap credit-form" style={{ alignItems: "center" }}>
-                  <input type="hidden" name="teacherUserId" value={t.id} />
-                  <input className="input" name="units" type="number" min={1} max={100000} placeholder="عدد الرسايل" style={{ width: 130 }} required />
-                  <input className="input" name="days" type="number" min={1} max={365} placeholder="صلاحية بالأيام" style={{ width: 140 }} />
-                  <SubmitButton className="btn btn-primary btn-sm">زود الرصيد</SubmitButton>
-                </form>
-              </div>
-            );
-          })}
-        </div>
+        {creditTeachers.length === 0 ? <p className="small muted">مفيش مدرسين لسه.</p> : (
+          <CollapseGroup
+            items={creditTeachers.map((t: any) => {
+              const sum = creditsSummary(t.id, "whatsapp");
+              return {
+                id: String(t.id),
+                title: String(t.full_name),
+                note: `${sum ? `فاضل ${ar(sum.remaining)} من ${ar(sum.total)} رسالة` : "مفيش رصيد واتساب"}${sum?.expires_at ? ` · بينتهي ${fmtDate(sum.expires_at)}` : ""}${sum?.statusText ? ` · ${sum.statusText}` : ""}`,
+                body: (
+                  <form action={grantMessageCreditsAction} className="stack gap-10">
+                    <input type="hidden" name="teacherUserId" value={t.id} />
+                    <input className="input" name="units" type="number" min={1} max={100000} placeholder="عدد الرسايل" required />
+                    <input className="input" name="days" type="number" min={1} max={365} placeholder="صلاحية بالأيام" />
+                    <SubmitButton className="btn btn-primary btn-block">زود الرصيد</SubmitButton>
+                  </form>
+                ),
+              };
+            })}
+          />
+        )}
       </div>
 
       <div className="card card-pad" id="teacher-plans" style={{ marginBottom: 14 }}>

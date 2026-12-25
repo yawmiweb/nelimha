@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Empty, PageHead } from "@/components/ui";
 import { ScrollText } from "@/components/icons";
 import { actionLabel } from "@/lib/audit-labels";
@@ -121,6 +122,9 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
     const s = p.toString();
     return s ? `/app/admin/audit?${s}` : "/app/admin/audit";
   };
+
+  // صفحة أكبر من آخر صفحة: نرجّعه لآخر صفحة بدل ما يشوف صفحة فاضية وأرقام متضاربة.
+  if (pageNo > pages) redirect(qs({ page: String(pages) }));
 
   return (
     <div className="page">

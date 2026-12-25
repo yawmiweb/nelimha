@@ -138,6 +138,7 @@ img, svg { max-width: 100%; }
 .collapse-card.is-open .collapse-chev { transform: rotate(180deg); }
 .collapse-body { padding: 10px 12px 12px; border-top: 1px solid var(--line); }
 .collapse-body[hidden] { display: none; }
+.collapse-note { padding: 0 12px 10px; margin-top: -2px; }
 
 .hoverable { transition: .18s ease; }
 .hoverable:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); border-color: var(--line-2); }
