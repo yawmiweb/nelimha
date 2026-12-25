@@ -265,9 +265,12 @@ export function adminPlanGroups(): { teacher: AdminPlan[]; other: AdminPlan[] } 
     ...p,
     features: Object.fromEntries(feats.filter((f) => f.plan_id === p.id).map((f) => [f.feature_key, Number(f.is_on) === 1])),
   }));
+  // باقات التخزين المدفوعة موقوفة دلوقتي: مفيش استضافة مدفوعة تحتها،
+  // فمابنعرضهاش للبيع. الصفوف نفسها في القاعدة زي ما هي، والرجوع بسطر واحد.
+  const STORAGE_PLANS_PAUSED = true;
   return {
     teacher: withFeatures.filter((p) => p.plan_kind === "teacher"),
-    other: withFeatures.filter((p) => p.plan_kind !== "teacher"),
+    other: withFeatures.filter((p) => p.plan_kind !== "teacher" && !(STORAGE_PLANS_PAUSED && p.plan_kind === "storage")),
   };
 }
 

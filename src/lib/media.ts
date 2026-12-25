@@ -4,10 +4,22 @@ import { execFileSync } from "node:child_process";
 import { get, id, nowIso, run } from "./db";
 import type { AssetRow } from "./access";
 import { s3Enabled, putFileSync, getFileSync, storageKeyFor } from "./s3";
-import { releaseBytes, reserveBytes } from "./storage";
+import { releaseBytes, reserveBytes, settingNumber } from "./storage";
 
 export const UPLOAD_DIR = process.env.UPLOAD_DIR ?? path.join(process.cwd(), "data", "uploads");
 const MAX_BYTES = 40 * 1024 * 1024;
+
+/**
+ * سقف الملف الواحد بيتقري من الإعدادات (storage_max_video_mb و storage_max_doc_mb)،
+ * وبيرتفع تلقائيًا لما التخزين الخارجي (B2) يبقى مفعّل، لأن الملف وقتها مش
+ * معتمد على قرص السيرفر اللي بيتمسح مع كل نشر.
+ */
+export function uploadCapMb(kind: "video" | "doc" | "other"): number {
+  const external = s3Enabled;
+  if (kind === "video") return settingNumber("storage_max_video_mb", external ? 300 : 40);
+  if (kind === "doc") return settingNumber("storage_max_doc_mb", external ? 50 : 40);
+  return settingNumber("storage_max_file_mb", 40);
+}
 // كل الملفات بقت بتترفع على التخزين الدائم (B2) فبتعيش بعد أي إعادة نشر.
 // نسخة قاعدة البيانات بقت للملفات الصغيرة بس (صور بروفايل وإثباتات تحويل)
 // عشان الداتابيز تفضل خفيفة.
@@ -45,7 +57,17 @@ export interface SaveOptions {
 }
 
 export function saveBuffer(buf: Buffer, opts: SaveOptions): AssetRow {
-  if (buf.length > MAX_BYTES) throw new Error("حجم الملف أكبر من الحد المسموح (40 ميجابايت).");
+  const kind = sniff(buf);
+  const bucket = kind === "mp4" || kind === "webm" ? "video" : kind === "pdf" || kind === "png" || kind === "jpg" || kind === "webp" ? "doc" : "other";
+  const capMb = uploadCapMb(bucket as "video" | "doc" | "other");
+  if (buf.length > capMb * 1024 * 1024) {
+    // التخزين الخارجي مش متظبط: الملف الكبير هيفضل على قرص السيرفر ويروح مع أول نشر،
+    // فبنرفضه برسالة صريحة بدل ما نوهم المدرس إنه اتحفظ.
+    const why = s3Enabled
+      ? ""
+      : " التخزين الخارجي لسه مش متظبط على السيرفر ده، فالحد الآمن 40 ميجابايت. أكبر من كده ممكن يضيع مع أول نشر، فبنرفضه بدل ما نحفظه ونوهمك إنه اتحفظ.";
+    throw new Error(`حجم الملف أكبر من الحد المسموح (${capMb} ميجابايت).${why}`);
+  }
   // بوابة المساحة هنا، عند نقطة الكتابة الوحيدة: أي مسار رفع جديد بياخد الفحص تلقائي.
   // الفحص للمدرس بس، لأن الكوتة بتاعة اشتراك التخزين ومحدش تاني ليه كوتة.
   const ownerId = opts.ownerId;

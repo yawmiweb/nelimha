@@ -1,0 +1,11 @@
+import { chromium } from 'playwright';
+const B='http://localhost:3999';
+const b = await chromium.launch();
+const p = await (await b.newContext()).newPage();
+await p.goto(B+'/login',{waitUntil:'domcontentloaded'});
+await p.locator('form.auth-demo-form:has(input[name="role"][value="teacher"]) input[name="password"]').fill('Nelimha!2026');
+await p.locator('form.auth-demo-form:has(input[name="role"][value="teacher"]) button').click();
+await p.waitForURL(u=>!u.pathname.startsWith('/login'),{timeout:30000});
+const r = await p.evaluate(async ()=>{ const res = await fetch('/api/files/ast_dac76d42586f40708a1539',{cache:'no-store'}); const buf = await res.arrayBuffer(); return {status:res.status, bytes: buf.byteLength, type: res.headers.get('content-type')}; });
+console.log('after disk delete:', JSON.stringify(r));
+await b.close();

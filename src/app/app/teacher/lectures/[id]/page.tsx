@@ -7,6 +7,7 @@ import { Breadcrumb } from "@/components/Breadcrumb";
 import { SubmitButton } from "@/components/SubmitButton";
 import { DateField } from "@/components/DateField";
 import { coursePermissions, getCourseRow, requireTeacherArea } from "@/lib/access";
+import { uploadCapMb } from "@/lib/media";
 import { all, get } from "@/lib/db";
 import { getRule } from "@/lib/content";
 import {
@@ -89,6 +90,8 @@ export default async function LectureEditor({ params, searchParams }: { params: 
   const lecture = get<any>(`SELECT l.*, u.course_id FROM lectures l JOIN course_units u ON u.id = l.unit_id WHERE l.id = ?`, id);
   if (!lecture) notFound();
   const course = getCourseRow(lecture.course_id);
+  const videoCapMb = uploadCapMb("video");
+  const docCapMb = uploadCapMb("doc");
   if (!course) notFound();
   if (!coursePermissions(user, course).canManage) redirect(`/app/teacher/courses/${course.id}`);
   const sections = all<any>(`SELECT * FROM lecture_sections WHERE lecture_id = ? ORDER BY position`, id);
@@ -375,7 +378,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                       <input type="hidden" name="sectionId" value={s.id} />
                       <input type="hidden" name="type" value="video_file" />
                       <label className="field"><span className="label">العنوان</span><input className="input" name="title" placeholder="اسم الفيديو" /></label>
-                      <label className="field"><span className="label">ملف الفيديو</span><FilePick name="file" accept="video/mp4,video/webm" label="اختار فيديو" /></label>
+                      <label className="field"><span className="label">ملف الفيديو</span><FilePick name="file" accept="video/mp4,video/webm" label="اختار فيديو" hint={`MP4 أو WebM، لحد ${videoCapMb} ميجابايت`} maxMb={videoCapMb} /></label>
                       <SubmitButton className="btn btn-primary btn-sm">أضف الفيديو</SubmitButton>
                     </form>
                     <form action={addItemAction} className="add-node-form" style={{ marginTop: 12 }}>
@@ -428,7 +431,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                       </label>
                       <label className="field"><span className="label">العنوان</span><input className="input" name="title" placeholder="اسم الملف" /></label>
                       <label className="field"><span className="label">الرابط (لو اخترت رابط خارجي)</span><input className="input" name="url" placeholder="https://..." /></label>
-                      <label className="field"><span className="label">أو ارفع ملف</span><FilePick name="file" accept=".pdf,image/*" label="اختار ملف" /></label>
+                      <label className="field"><span className="label">أو ارفع ملف</span><FilePick name="file" accept=".pdf,image/*" label="اختار ملف" hint={`PDF أو صورة، لحد ${docCapMb} ميجابايت`} maxMb={docCapMb} /></label>
                       <SubmitButton className="btn btn-primary btn-sm">أضف الملف</SubmitButton>
                     </form>
                   ) : null}
