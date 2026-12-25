@@ -79,5 +79,15 @@ export function freelancerSpecialties(): { id: string; name_ar: string; group_ar
 
 /** المحافظات المصرية، من الجدول، فالإضافة صف واحد. */
 export function governorates(): { id: string; name_ar: string }[] {
-  return all<{ id: string; name_ar: string }>(`SELECT id, name_ar FROM governorates ORDER BY sort`);
+  const rows = all<{ id: string; name_ar: string }>(`SELECT id, name_ar FROM governorates ORDER BY sort`);
+  // لو الجدول فاضي (قاعدة قديمة اتعملت قبل ما المحافظات تتزرع)، بنرجع القايمة
+  // الثابتة بدل ما نسيب المستخدم قدام قايمة فاضية مايقدرش يكمل تسجيله.
+  return rows.length ? rows : FALLBACK_GOVERNORATES;
 }
+
+const FALLBACK_GOVERNORATES: { id: string; name_ar: string }[] = [
+  "القاهرة", "الجيزة", "الإسكندرية", "القليوبية", "الشرقية", "الدقهلية", "البحيرة", "المنوفية",
+  "الغربية", "كفر الشيخ", "دمياط", "بورسعيد", "الإسماعيلية", "السويس", "شمال سيناء", "جنوب سيناء",
+  "بني سويف", "الفيوم", "المنيا", "أسيوط", "سوهاج", "قنا", "الأقصر", "أسوان", "البحر الأحمر",
+  "الوادي الجديد", "مطروح",
+].map((name, i) => ({ id: `gov_${String(i + 1).padStart(2, "0")}`, name_ar: name }));
