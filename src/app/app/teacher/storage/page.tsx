@@ -1,57 +1,14 @@
 import { Alert, PageHead, Price } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireTeacherArea } from "@/lib/access";
-import { all } from "@/lib/db";
 import { ar, countN, fmtDate, pct as pctText } from "@/lib/format";
-import { requestServiceAction, requestStorageAction } from "./actions";
+import { requestServiceAction } from "./actions";
 import { levelsForSale, teacherService } from "@/lib/wa-service";
 import { currentStorage, freeAllowance, gbText, payDetails, remainingPercent, storagePercent, usedBytes } from "@/lib/storage";
-
-type Pkg = {
-  id: string; name_ar: string; price_cents: number; storage_gb: number; months: number;
-  whatsapp_messages: number; units_included: number; validity_days: number;
-  plan_kind: string; feature_key: string | null;
-};
-
-function daysOf(p: Pkg) {
-  const months = Number(p.months ?? 0);
-  if (months > 0) return months * 30;
-  return Number(p.validity_days ?? 0);
-}
-
-function Card({ p, rows, period }: { p: Pkg; rows: { label: string; value: string; off?: boolean }[]; period: string }) {
-  return (
-    <section className="planx">
-      <div className="planx-badge-slot" />
-      <h3 className="planx-name">{p.name_ar}</h3>
-      <div className="planx-price">
-        {Number(p.price_cents) > 0 ? <Price cents={p.price_cents} className="planx-amount" /> : null}
-        {Number(p.price_cents) > 0 ? <i>{period}</i> : <i className="is-missing">السعر لسه متحدد</i>}
-      </div>
-      <form action={requestStorageAction}>
-        <input type="hidden" name="planId" value={p.id} />
-        <SubmitButton className="btn btn-primary btn-block">اطلب</SubmitButton>
-      </form>
-      <div className="planx-list-title">اللي فيها</div>
-      <div className="planx-rows">
-        {rows.map((r) => (
-          <div className="planx-row" key={r.label}>
-            <span className="planx-lbl">{r.label}</span>
-            <span className={r.off ? "planx-v is-off" : "planx-v"}>{r.value}</span>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 export default async function TeacherStoragePage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
   const user = await requireTeacherArea("/app/teacher/storage", ["teacher"]);
-  const storage = all<Pkg>(
-    `SELECT id, name_ar, price_cents, storage_gb, months, whatsapp_messages, units_included, validity_days, plan_kind, feature_key
-       FROM plans WHERE plan_kind = 'storage' AND is_active = 1 ORDER BY position, price_cents`
-  );
   // خدمة الرسايل بقت مستويات، مش باقات عدد رسايل، الباقات القديمة اتشالت من الصفحة.
   const levels = levelsForSale();
   const mine = teacherService(user.id);
@@ -77,8 +34,8 @@ export default async function TeacherStoragePage({ searchParams }: { searchParam
         <div style={{ marginBottom: 14 }}>
           <Alert tone="warn">
             {pct >= 95
-              ? `مساحتك على وشك تخلص (${pctText(pct)}). اطلب مساحة إضافية من تحت عشان الرفع ما يقفش.`
-              : `مساحتك قربت تخلص (${pctText(pct)}). تقدر تطلب مساحة إضافية من تحت في أي وقت.`}
+              ? `مساحتك على وشك تخلص (${pctText(pct)}). كلم الدعم عشان تزوّد المساحة قبل ما الرفع يقف.`
+              : `مساحتك قربت تخلص (${pctText(pct)}). تقدر تكلم الدعم في أي وقت تزوّد المساحة.`}
           </Alert>
         </div>
       ) : null}
@@ -96,28 +53,17 @@ export default async function TeacherStoragePage({ searchParams }: { searchParam
           {storageNow
             ? (daysLeft !== null && daysLeft > 0
               ? <>اشتراكك <strong>{storageNow.plan_name ?? "مساحة إضافية"}</strong> بينتهي في {fmtDate(storageNow.ends_at)}، فاضل {countN(daysLeft, "day")}.</>
-              : <>اشتراكك <strong>{storageNow.plan_name ?? "مساحة إضافية"}</strong> كان بينتهي في {fmtDate(storageNow.ends_at)}، وخلص. اطلب تجديد من تحت.</>)
+              : <>اشتراكك <strong>{storageNow.plan_name ?? "مساحة إضافية"}</strong> كان بينتهي في {fmtDate(storageNow.ends_at)}، وخلص. كلم الدعم لو عايز تجدد.</>)
             : (freeBytes > 0
-              ? <>مفيش اشتراك مساحة على حسابك. عندك {gbText(freeBytes)} مساحة مجانية، ولو خلصت اطلب باقة من تحت.</>
-              : <>مفيش اشتراك مساحة على حسابك، والرفع مقفول لحد ما تطلب باقة من تحت.</>)}
+              ? <>مفيش اشتراك مساحة على حسابك. عندك {gbText(freeBytes)} مساحة مجانية، ولو خلصت كلم الدعم ونزوّدها لك.</>
+              : <>مفيش اشتراك مساحة على حسابك، والرفع مقفول لحد ما تزوّد المساحة مع الدعم.</>)}
         </p>
       </div>
 
       <div className="planx-sec"><h2>مساحة التخزين</h2></div>
-      <p className="planx-sub">مساحة إضافية على حسابك الحالي، تختار الباقة اللي تناسبك.</p>
-      <div className="planx-grid is-two">
-        {storage.map((p) => (
-          <Card
-            key={p.id}
-            p={p}
-            period="مرة واحدة"
-            rows={[
-              { label: "المساحة الإضافية", value: `${ar(Number(p.storage_gb))} جيجا` },
-              { label: "المدة", value: `${ar(daysOf(p))} يومًا` },
-            ]}
-          />
-        ))}
-      </div>
+      <p className="planx-sub">
+        المساحة المجانية كافية للبداية، ومفيش باقات مساحة للبيع دلوقتي. لو محتاج مساحة أكبر، ابعت تذكرة دعم وقولنا محتاج كام، وهنظبطها معاك.
+      </p>
 
       <div className="card card-pad" style={{ marginBottom: 14 }}>
         <span className="strong">إزاي تدفع</span>
@@ -129,10 +75,10 @@ export default async function TeacherStoragePage({ searchParams }: { searchParam
                 <span className="small" dir={d.key === "pay_note" ? undefined : "ltr"}>{d.value}</span>
               </div>
             ))}
-            <p className="xs muted" style={{ margin: 0 }}>بعد التحويل ابعت صورة التحويل في تذكرة دعم، والمساحة بتتفعّل بعد ما الإدارة تراجعها.</p>
+            <p className="xs muted" style={{ margin: 0 }}>بعد التحويل ابعت صورة التحويل في تذكرة دعم، والطلب بيتفعّل بعد ما الإدارة تراجعه.</p>
           </div>
         ) : (
-          <p className="small muted" style={{ marginTop: 8 }}>بيانات التحصيل لسه مش متظبطة من الإدارة. اطلب الباقة، وهنبلّغك بطريقة الدفع.</p>
+          <p className="small muted" style={{ marginTop: 8 }}>بيانات التحصيل لسه مش متظبطة من الإدارة. ابعت تذكرة دعم وهنبلّغك بطريقة الدفع.</p>
         )}
       </div>
 
