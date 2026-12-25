@@ -19,7 +19,7 @@ export async function openWhatsAppAction(formData: FormData) {
   const body = String(formData.get("body") ?? "").trim();
   if (!studentId || !body) redirect("/app/teacher/messages?error=" + encodeURIComponent("مفيش رسالة تتبعت."));
   if (!activeService(user.id)) {
-    redirect("/app/teacher/messages?error=" + encodeURIComponent("خدمة الرسايل مش مفعّلة على حسابك. فعّلها من صفحة المساحة والرسائل."));
+    redirect("/app/teacher/messages?error=" + encodeURIComponent("الإرسال الخارجي على واتساب أو SMS مش متاح دلوقتي. رسايل المنصة شغالة من غير اشتراك."));
   }
   if (!phone) redirect("/app/teacher/messages?error=" + encodeURIComponent("الطالب ده مفيش رقم واتساب على حسابه."));
   const finalBody = withFooter(body, teacherSupport(user.id));
@@ -38,7 +38,7 @@ export async function markMessageSentAction(formData: FormData) {
   if (!studentId || !body) redirect("/app/teacher/messages?error=" + encodeURIComponent("مفيش رسالة تتبعت."));
   // الخدمة نفسها هي البوابة: مستوى شغال = يقدر يبعت، وتكلفة الرسالة على حسابه عند ميتا.
   if (!activeService(user.id)) {
-    redirect("/app/teacher/messages?error=" + encodeURIComponent("خدمة الرسايل مش مفعّلة على حسابك. فعّلها من صفحة المساحة والرسائل."));
+    redirect("/app/teacher/messages?error=" + encodeURIComponent("الإرسال الخارجي على واتساب أو SMS مش متاح دلوقتي. رسايل المنصة شغالة من غير اشتراك."));
   }
   const finalBody = withFooter(body, teacherSupport(user.id));
   const sent = await deliverMessage(String(formData.get("phone") ?? ""), finalBody, connectionCredentials(user.id));

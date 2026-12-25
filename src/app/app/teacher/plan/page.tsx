@@ -77,7 +77,7 @@ export default async function TeacherPlansPage({ searchParams }: { searchParams:
     <div className="page">
       <PageHead
         title="الخطط"
-        sub="كل خطة تفتح لك مميزات في المنصة. المساحة والرسائل تُطلب منفصلة."
+        sub="كل خطة تفتح لك مميزات في المنصة. المساحة بتتطلب لوحدها من صفحة المساحة."
         actions={
           <div className="planx-toggle">
             {yearly ? <a href="/app/teacher/plan?period=monthly">شهري</a> : <span className="is-on">شهري</span>}
@@ -132,7 +132,7 @@ export default async function TeacherPlansPage({ searchParams }: { searchParams:
         })}
       </div>
 
-      <p className="planx-foot">المساحة والرسائل مش جزء من أي خطة، بتتطلب لوحدها من صفحة «المساحة والرسائل».</p>
+      <p className="planx-foot">المساحة مش جزء من أي خطة، بتتطلب لوحدها من صفحة «المساحة».</p>
     </div>
   );
 }

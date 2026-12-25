@@ -110,7 +110,7 @@ export default async function GroupsPage({ searchParams }: {
           ) : (
             <div className="stack gap-8" style={{ marginTop: 10 }}>
               <p className="small muted">لما الخدمة تتفعّل هتقدر تعمل مجموعات من هنا.</p>
-              <a className="btn btn-outline btn-sm" href="/app/teacher/storage">المساحة والرسائل</a>
+              <a className="btn btn-outline btn-sm" href="/app/teacher/storage">المساحة</a>
             </div>
           )}
         </section>
