@@ -157,9 +157,10 @@ export default async function SignupRolePage({ params, searchParams }: { params:
             </div>
             <label className="field">
               <span className="label">
-                {kashida("نبذة عن طريقة التدريس")} <span className="label-tag">{kashida("اختياري")}</span>
+                {kashida("نبذة عن طريقة التدريس")} <span className="label-tag">{kashida("مطلوب")}</span>
               </span>
-              <textarea className="textarea" name="bio" placeholder="اشرح أسلوبك وطريقة المتابعة." />
+              <textarea className="textarea" name="bio" required placeholder="اشرح أسلوبك وطريقة المتابعة." />
+              <span className="hint">{kashida("بتظهر على صفحتك للطلاب، وسطرين كفاية.")}</span>
             </label>
             <DocumentDropzone label="صورة بطاقة الرقم القومي" hint="بتتشاف من فريق المراجعة بس، ومش بتظهر لأي طالب." />
           </section>
