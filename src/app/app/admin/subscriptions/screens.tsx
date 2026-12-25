@@ -102,7 +102,7 @@ export async function SubsScreens({ sp, screen }: { sp: { saved?: string; error?
             <ArabicNumberInput name="poolGb" defaultValue={String(Math.round(pool.totalBytes / (1024 * 1024 * 1024)))} />
           </label>
           <SubmitButton className="btn btn-primary btn-block">حفظ الرصيد</SubmitButton>
-          <a href="/app/admin/usage" className="btn btn-outline btn-block">إحصائيات الاستهلاك</a>
+          <a href="/app/admin/usage" className="btn btn-outline btn-block">استهلاك المساحة</a>
         </form>
       </div>
 

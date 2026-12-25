@@ -43,7 +43,7 @@ export default async function AdminUsage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="page">
-      <PageHead title="إحصائيات الاستهلاك" sub="كل بند بيتحسب على المدرس: المستهلك، الحد الأقصى، المتاح، وآخر 30 يوم" />
+      <PageHead title="استهلاك المساحة" sub="كل بند بيتحسب على المدرس: المستهلك، الحد الأقصى، المتاح، وآخر 30 يوم" />
 
       <form className="card card-pad" style={{ marginBottom: 14 }}>
         <div className="row gap-8 wrap search-card" style={{ alignItems: "flex-end" }}>

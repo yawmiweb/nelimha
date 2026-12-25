@@ -135,7 +135,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
         <div className="rail-foot">
           {/* الدعم في آخر القايمة مرة واحدة لكل الأدوار، وجنب تسجيل الخروج */}
           <Link href="/app/support" className={`rail-item ${pathname.startsWith("/app/support") ? "active" : ""}`} onClick={() => setOpen(false)}>
-            <LifeBuoy size={17} /><span>الدعم</span>
+            <LifeBuoy size={17} /><span>صفحة الدعم</span>
           </Link>
           <form action="/api/auth/logout" method="post">
             <button type="submit" className="rail-item" style={{ width: "100%", background: "transparent", border: 0, cursor: "pointer", textAlign: "start" }}>

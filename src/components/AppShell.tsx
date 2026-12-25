@@ -175,9 +175,9 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
       { label: "الفلوس", items: [
         { href: "/app/admin/subscriptions", label: "الاشتراكات والتحصيل", icon: "layers" },
         { href: "/app/admin/plans", label: "الخطط والأسعار", icon: "percent" },
-        { href: "/app/admin/usage", label: "إحصائيات الاستهلاك", icon: "chart" },
+        { href: "/app/admin/usage", label: "استهلاك المساحة", icon: "chart" },
         { href: "/app/admin/finance", label: "أرباح المنصة", icon: "money" },
-        { href: "/app/admin/stats", label: "الإحصائيات", icon: "stats" },
+        { href: "/app/admin/stats", label: "إحصائيات المنصة", icon: "stats" },
       ]},
       { label: "واتساب", items: [
         { href: "/app/admin/wa-service", label: "إدارة خدمة واتساب", icon: "messages" },
@@ -186,7 +186,7 @@ export function buildNav(user: SessionUser): { groups: NavGroup[]; home: string 
       ]},
       { label: "النظام", items: [
         { href: "/app/admin/audit", label: "سجل التدقيق", icon: "audit" },
-        { href: "/app/admin/support", label: "نصوص الدعم", icon: "help" },
+        { href: "/app/admin/support", label: "نصوص صفحة الدعم", icon: "help" },
         { href: "/app/admin/team", label: "حسابات الإدارة", icon: "team" },
         { href: "/app/admin/settings/points", label: "إعدادات النقاط", icon: "points" },
         { href: "/app/admin/password-resets", label: "استعادة كلمة المرور", icon: "key" },
