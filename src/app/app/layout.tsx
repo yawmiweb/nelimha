@@ -8,6 +8,8 @@ import { dueAnnouncements } from "@/lib/announcements";
 import { all } from "@/lib/db";
 import { Suspense } from "react";
 import AppLoading from "./loading";
+import { ResultFlash } from "@/components/ResultFlash";
+
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser("/app");
@@ -33,6 +35,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <AppShell user={user} banner={banners.length ? <AnnouncementBanner items={banners} /> : null}>
       {/* هيكل التحميل بيغطي أول تحميل للصفحة كمان، مش التنقل بس: الشل مابيظهرش فاضي أبدًا. */}
+      <ResultFlash />
       <Suspense fallback={<AppLoading />}>{children}</Suspense>
     </AppShell>
   );

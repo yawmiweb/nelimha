@@ -9,7 +9,7 @@ import { X } from "@/components/icons";
  * لو `confirm` متحدد، الضغطة بتفتح مودال بتاعنا، والتأكيد هو اللي بيسلّم الفورم.
  */
 export function SubmitButton({
-  children, className = "btn btn-primary", pendingText, confirm, confirmTitle = "تأكيد", confirmOk = "أيوه، كمّل",
+  children, className = "btn btn-primary", pendingText, confirm, confirmTitle = "تأكيد", confirmOk = "أيوه، اعملها",
 }: {
   children: ReactNode;
   className?: string;
