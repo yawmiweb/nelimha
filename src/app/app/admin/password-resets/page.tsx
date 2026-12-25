@@ -27,7 +27,7 @@ export default async function PasswordResetsPage() {
       </Alert>
       <section className="stack gap-12" style={{ marginTop: 14 }}>
         {open.length === 0 ? (
-          <div className="card"><Empty title="مفيش طلبات استعادة مفتوحة" /></div>
+          <div className="card"><Empty title="مفيش طلبات استعادة مفتوحة" hint="أي طالب يطلب استعادة كلمة المرور هيتحط هنا لحد ما تتحل." /></div>
         ) : (
           open.map((r) => (
             <div key={r.id} className="card card-pad stack gap-10">

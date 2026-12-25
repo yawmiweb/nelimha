@@ -158,7 +158,7 @@ export default async function PendingMoney({ searchParams }: { searchParams: Pro
             )}
           </SectionCard>
           <SectionCard title="سجل شحن المحفظة">
-            {topupLedger.length === 0 ? <Empty title="مفيش عمليات شحن" /> : (
+            {topupLedger.length === 0 ? <Empty title="مفيش عمليات شحن" hint="أول شحن مؤكد هيظهر هنا في السجل." /> : (
               <div className="table-wrap">
                 <table className="table">
                   <thead><tr><th>الطالب</th><th>المبلغ</th><th>الطريقة</th><th>المرجع</th><th>الإثبات</th><th>الحالة</th><th>مين راجع</th></tr></thead>

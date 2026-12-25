@@ -148,12 +148,12 @@ export default async function AdminWallet() {
               )}
             </div>
           ))}
-          {!settlement.length && <Empty title="مفيش مدرسين" />}
+          {!settlement.length && <Empty title="مفيش مدرسين" hint="لسه مفيش مدرس عنده رصيد مستحق في الحساب." />}
         </div>
       </SectionCard>
 
       <SectionCard title="الاشتراكات">
-        {subs.length === 0 ? <Empty title="مفيش اشتراكات مؤكدة" /> : (
+        {subs.length === 0 ? <Empty title="مفيش اشتراكات مؤكدة" hint="أي اشتراك باقة يتأكد هيظهر هنا بمبلغه." /> : (
           <div className="stack gap-6">
             {subs.map((s) => (
               <div key={s.id} className="row between" style={{ padding: "8px 2px", borderBottom: "1px solid var(--line)" }}>

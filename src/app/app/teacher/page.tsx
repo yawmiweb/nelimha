@@ -124,7 +124,7 @@ export default async function TeacherHome() {
             <Link href="/app/teacher/orders" className="small">الكل</Link>
           </div>
           <div className="card-body">
-            {pendingOrders.length === 0 ? <Empty title="لا طلبات معلقة" /> : pendingOrders.map((o) => (
+            {pendingOrders.length === 0 ? <Empty title="لا طلبات معلقة" hint="كل طلبات الكتب اتنفذت، مفيش حاجة مستنية منك." /> : pendingOrders.map((o) => (
               <Link key={o.id} href="/app/teacher/orders" className="sub-row">
                 <span className="sub-main">
                   <span className="sub-name">{o.full_name}</span>
@@ -144,7 +144,7 @@ export default async function TeacherHome() {
           <Link href="/app/teacher/students" className="small">الطلاب</Link>
         </div>
         <div className="card-body">
-          {attempts.length === 0 ? <Empty title="لا تسليمات بعد" /> : attempts.map((a) => (
+          {attempts.length === 0 ? <Empty title="لا تسليمات بعد" hint="أول ما طالب يسلّم واجب أو امتحان، التسليم هيتحط هنا للتصحيح." /> : attempts.map((a) => (
             <div key={a.id} className="sub-row">
               <span className="sub-main">
                 <span className="sub-name">{a.full_name}</span>
