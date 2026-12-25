@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Alert, Empty, PageHead, StatusBadge } from "@/components/ui";
+import { CheckCircle2 } from "@/components/icons";
 import { requireAdminArea } from "@/lib/access";
 import { all } from "@/lib/db";
 import { reviewVerificationAction } from "../actions";
@@ -24,7 +25,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
       <PageHead title="قائمة الانتظار والمراجعة" sub="لا قبول تلقائي، كل طلب يحتاج قرارًا موثقًا" />
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم تسجيل القرار.</Alert></div> : null}
       <section className="stack gap-12">
-        {pending.length === 0 ? <div className="card"><Empty title="لا طلبات معلقة" /></div> : pending.map((r) => (
+        {pending.length === 0 ? <div className="card"><Empty title="لا طلبات معلقة" hint="كل الطلبات اتراجعت، مفيش حاجة مستنية قرارك." icon={<CheckCircle2 size={20} />} /></div> : pending.map((r) => (
           <div key={r.id} className="card card-pad stack gap-8">
             <div className="row between wrap gap-8">
               <span className="strong">{r.full_name}، {r.kind === "student" ? "طلب طالب" : r.kind === "teacher" ? "طلب مدرس" : r.kind === "freelancer" ? "طلب فريلانسر" : "طلب فريلانسر"}</span>

@@ -176,7 +176,7 @@ export default async function StudentWallet({ searchParams }: { searchParams: Pr
 
       <div className="card card-pad">
         <div className="card-head"><h3>الحركات</h3><Receipt size={16} color="var(--accent)" /></div>
-        {txns.length === 0 ? <Empty title="مفيش حركات لسه" hint="أول شحن هيظهر هنا بالطريقة والمرجع." /> : (
+        {txns.length === 0 ? <Empty title="مفيش حركات لسه" hint="أول شحن هيظهر هنا بالطريقة والمرجع." icon={<Wallet size={20} />} action={<Link href="/app/support" className="btn btn-primary btn-sm">اطلب شحن</Link>} /> : (
           <div className="stack gap-8">
             {txns.map((t) => (
               <div key={t.id} className="row between" style={{ padding: "8px 2px", borderBottom: "1px solid var(--line)" }}>

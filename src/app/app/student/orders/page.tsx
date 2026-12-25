@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen } from "@/components/icons";
+import { BookOpen, Receipt } from "@/components/icons";
 import { requireRoles } from "@/lib/access";
 import { Empty, PageHead, Price } from "@/components/ui";
 import { BOOK_ORDER_STATUS, ordersForStudent } from "@/lib/books";
@@ -30,7 +30,7 @@ export default async function StudentOrdersPage() {
         </div>
         <div className="card-body stack gap-8">
           {orders.length === 0 ? (
-            <Empty title="مفيش طلبات لسه" hint="اختار كتاب من المتجر واطلبه، والطلب هيظهر هنا بحالته." />
+            <Empty title="مفيش طلبات لسه" hint="اختار كتاب من المتجر واطلبه، والطلب هيظهر هنا بحالته." icon={<Receipt size={20} />} action={<Link href="/app/student/books" className="btn btn-primary btn-sm">روح للمتجر</Link>} />
           ) : orders.map((o) => {
             // سطر واحد بيقول للطالب هو واقف فين، لكل حالة في النظام.
             const HINTS: Record<string, string> = {

@@ -38,7 +38,7 @@ export default async function PointsPage() {
         <section className="card">
           <div className="card-head"><h3>سجل النقاط</h3><Flame size={16} color="var(--accent)" /></div>
           <div className="card-body stack gap-8">
-            {ledger.length === 0 ? <Empty title="مفيش حركة نقاط لسه" hint="كل نقطة بتاخدها بتتسجل هنا بسببها." icon={<Flame size={18} />} /> : ledger.map((l) => (
+            {ledger.length === 0 ? <Empty title="مفيش حركة نقاط لسه" hint="كل نقطة بتاخدها بتتسجل هنا بسببها." icon={<Flame size={18} />} action={<a href="/app/student/courses" className="btn btn-primary btn-sm">كورساتي</a>} /> : ledger.map((l) => (
               <div key={l.id} className="row between gap-8">
                 <span className="small">{l.note || l.reason_key}</span>
                 <span className="row gap-8"><span className="xs muted">{fmtDate(l.created_at)}</span><span className="badge badge-success">{ar(l.points)}+</span></span>
@@ -49,7 +49,7 @@ export default async function PointsPage() {
         <section className="card">
           <div className="card-head"><h3>شاراتي</h3><Award size={16} /></div>
           <div className="card-body stack gap-8">
-            {achievements.length === 0 ? <Empty title="مفيش شارات لسه" hint="كمّل كل تقييماتك واجتازها عشان تفتح شارات." icon={<Award size={18} />} /> : achievements.map((a) => (
+            {achievements.length === 0 ? <Empty title="مفيش شارات لسه" hint="كمّل كل تقييماتك واجتازها عشان تفتح شارات." icon={<Award size={18} />} action={<a href="/app/student/tasks" className="btn btn-primary btn-sm">شوف تقييماتك</a>} /> : achievements.map((a) => (
               <div key={a.id} className="soft-panel">
                 <div className="small strong">{a.name_ar}</div>
                 <div className="xs muted">{a.description}</div>
@@ -111,7 +111,7 @@ export default async function PointsPage() {
 
       {!ps.enabled ? (
         <div className="card"><Empty title="لوحة الأوائل مقفولة" hint="الإدارة قافلة الترتيب العام دلوقتي. نقاطك وسجلّك لسه بيتسجلوا عادي." icon={<Trophy size={20} />} /></div>
-      ) : boards.length === 0 ? <div className="card"><Empty title="مفيش كورسات لسه" hint="اشترك في كورس عشان تدخل لوحة الأوائل." icon={<Trophy size={20} />} /></div> : null}
+      ) : boards.length === 0 ? <div className="card"><Empty title="مفيش كورسات لسه" hint="اشترك في كورس عشان تدخل لوحة الأوائل." icon={<Trophy size={20} />} action={<a href="/courses" className="btn btn-primary btn-sm">اكتشف كورسات</a>} /></div> : null}
     </div>
   );
 }
