@@ -43,13 +43,9 @@ export default async function TeachersPage() {
                 )}
               </div>
               <div className="tcard-body">
-                <div className="tcard-head">
-                  <span className="tcard-avatar"><Avatar name={t.display_name} size="lg" /></span>
-                  <div style={{ minWidth: 0 }}>
-                    <div className="strong">{t.display_name}</div>
-                    <div className="xs muted">{t.headline}</div>
-                  </div>
-                </div>
+                <span className="tcard-avatar"><Avatar name={t.display_name} size="lg" /></span>
+                <div className="tcard-name">{t.display_name}</div>
+                <div className="xs muted">{t.headline}</div>
                 <p className="small muted tcard-bio">{latinDigits(t.bio)}</p>
                 <div className="row gap-6 wrap">
                   <span className="badge badge-success">معتمد</span>
