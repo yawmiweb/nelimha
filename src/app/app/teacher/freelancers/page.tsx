@@ -1,4 +1,5 @@
 import { Alert, Badge, Empty, PageHead, Price } from "@/components/ui";
+import { Briefcase } from "@/components/icons";
 import { SubmitButton } from "@/components/SubmitButton";
 import { DateField } from "@/components/DateField";
 import { FreelanceDealCard } from "@/components/FreelanceDealCard";
@@ -27,7 +28,7 @@ export default async function TeacherFreelancersPage({ searchParams }: {
       {sp.saved ? <Alert tone="success">تم الحفظ.</Alert> : null}
       {sp.error ? <Alert tone="danger">{sp.error}</Alert> : null}
 
-      <section className="card card-pad">
+      <section id="new-request" className="card card-pad">
         <h3 style={{ fontSize: "1rem" }}>طلب شغل جديد</h3>
         <form action={createRequestAction} className="form-grid" style={{ marginTop: 10 }}>
           <label className="field"><span className="label">عنوان الطلب</span><input className="input" name="title" required placeholder="مثال: 6 بوستات للكورس" /></label>
@@ -55,7 +56,12 @@ export default async function TeacherFreelancersPage({ searchParams }: {
           <span className="xs muted">{countN(requests.length, "order")}</span>
         </div>
         {requests.length === 0 ? (
-          <Empty title="مفيش طلبات لسه" hint="انشر أول طلب من الفورم اللي فوق، وأول ما يوصل عرض هيتفتح هنا." />
+          <Empty
+            title="مفيش طلبات لسه"
+            hint="انشر أول طلب من الفورم اللي فوق، وأول ما يوصل عرض هيتفتح هنا."
+            icon={<Briefcase size={18} />}
+            action={<a href="#new-request" className="btn btn-primary btn-sm">انشر طلب</a>}
+          />
         ) : requests.map((r) => {
           const offers = offersForRequest(r.id);
           const deal = dealByRequest.get(r.id);

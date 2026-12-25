@@ -1,4 +1,5 @@
 import { Alert, Empty, PageHead } from "@/components/ui";
+import { Camera } from "@/components/icons";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FilePick } from "@/components/FilePick";
 import { requireTeacherArea } from "@/lib/access";
@@ -38,7 +39,7 @@ export default async function StoryPage({ searchParams }: { searchParams: Promis
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
 
       <div className="grid-2">
-        <section className="card card-pad">
+        <section id="compose" className="card card-pad">
           <h3 style={{ fontSize: "1rem" }}>ستوري جديد</h3>
           <p className="xs muted" style={{ marginTop: 4 }}>
             {plan ? <>الباقة الحالية: <strong>{plan.name_ar}</strong> · الحد اليومي {limit > 0 ? `${ar(limit)} ستوري` : "مش متاح في الباقة"}</> : "مفيش باقة مفعّلة على حسابك."}
@@ -66,7 +67,12 @@ export default async function StoryPage({ searchParams }: { searchParams: Promis
           </div>
           <div className="card-body stack gap-8">
             {stories.length === 0 ? (
-              <Empty title="لسه مفيش ستوري" hint="أول ستوري تنشره هيظهر هنا ومعاه عدد اللي شافوه." />
+              <Empty
+                title="لسه مفيش ستوري"
+                hint="أول ستوري تنشره هيظهر هنا ومعاه عدد اللي شافوه."
+                icon={<Camera size={18} />}
+                action={<a href="#compose" className="btn btn-primary btn-sm">انشر ستوري</a>}
+              />
             ) : stories.map((s) => {
               const live = s.expires_at > new Date().toISOString();
               return (

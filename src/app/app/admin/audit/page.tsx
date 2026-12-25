@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Empty, PageHead } from "@/components/ui";
+import { ScrollText } from "@/components/icons";
 import { actionLabel } from "@/lib/audit-labels";
 import { metaSummary, subjectOf } from "@/lib/audit-meta";
 import { requireAdminArea } from "@/lib/access";
@@ -156,14 +157,19 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
         </div>
       ) : null}
 
-      <p className="audit-count">
-        {total === 0
-          ? "مفيش عمليات مطابقة."
-          : `بتبص على ${countN(total, "operation")}، بتبدأ من الأحدث${pages > 1 ? `، صفحة ${num(pageNo)} من ${num(pages)}` : ""}.`}
-      </p>
+      {total > 0 ? (
+        <p className="audit-count">
+          {`بتبص على ${countN(total, "operation")}، بتبدأ من الأحدث${pages > 1 ? `، صفحة ${num(pageNo)} من ${num(pages)}` : ""}.`}
+        </p>
+      ) : null}
 
       {rows.length === 0 ? (
-        <Empty title="مفيش عمليات هنا" hint="جرّب «كل حاجة» أو امسح البحث." />
+        <Empty
+            title="مفيش عمليات هنا"
+            hint="جرّب «كل حاجة» أو امسح البحث."
+            icon={<ScrollText size={18} />}
+            action={<Link href="/app/admin/audit" className="btn btn-outline btn-sm">شوف كل حاجة</Link>}
+          />
       ) : (
         <div className="table-wrap">
           <table className="table">

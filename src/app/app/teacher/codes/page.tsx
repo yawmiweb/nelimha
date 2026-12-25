@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Alert, Empty, PageHead, Pct } from "@/components/ui";
+import { Ticket } from "@/components/icons";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Copyable } from "@/components/Copyable";
 import { requireTeacherArea } from "@/lib/access";
@@ -86,7 +87,7 @@ export default async function CenterCodesPage({ searchParams }: {
       </div>
 
       <div className="codes-grid">
-        <section className="card card-pad stack gap-10 no-print">
+        <section id="generate" className="card card-pad stack gap-10 no-print">
           <div className="stack gap-2">
             <h3 style={{ fontSize: "1rem" }}>توليد كودات</h3>
             <p className="xs muted">اختار الكورس وعدد الكودات، وكل كود بكام كرسي.</p>
@@ -124,7 +125,14 @@ export default async function CenterCodesPage({ searchParams }: {
           </div>
           {shown.length === 0 ? (
             <div className="card-body">
-              <Empty title="مفيش كودات هنا" hint={show === "all" ? "أول ما تولّد كودات هتلاقيها هنا مع عدد الكراسي اللي اتاخدت." : "مفيش كودات في الحالة دي."} />
+              <Empty
+                title="مفيش كودات هنا"
+                hint={show === "all" ? "أول ما تولّد كودات هتلاقيها هنا مع عدد الكراسي اللي اتاخدت." : "مفيش كودات في الحالة دي."}
+                icon={<Ticket size={18} />}
+                action={show === "all"
+                  ? <a href="#generate" className="btn btn-primary btn-sm">ولّد كودات</a>
+                  : <Link href="/app/teacher/codes" className="btn btn-outline btn-sm">شوف كل الكودات</Link>}
+              />
             </div>
           ) : (
             <div className="table-wrap" style={{ border: 0, borderRadius: 0 }}>

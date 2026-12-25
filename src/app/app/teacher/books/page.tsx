@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Alert, Empty, PageHead, Price } from "@/components/ui";
+import { BookOpen } from "@/components/icons";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireTeacherArea } from "@/lib/access";
 import { BookCover } from "@/components/BookCover";
@@ -94,7 +95,14 @@ export default async function TeacherBooksPage({ searchParams }: {
             {q || statusFilter ? <Link href={BOOKS_LIST} scroll={false} className="btn btn-ghost btn-sm">مسح</Link> : null}
           </form>
         <div className="stack gap-8">
-          {shown.length === 0 ? <Empty title={books.length ? "مفيش كتاب بالفلتر ده" : "لسه مفيش كتب"} hint={books.length ? "جرّب فلتر تاني أو امسح البحث." : "أول كتاب تضيفه هيظهر هنا، وكل الطلاب هيشوفوه في المتجر."} /> : shown.map((b) => (
+          {shown.length === 0 ? <Empty
+            title={books.length ? "مفيش كتاب بالفلتر ده" : "لسه مفيش كتب"}
+            hint={books.length ? "جرّب فلتر تاني أو امسح البحث." : "أول كتاب تضيفه هيظهر هنا، وكل الطلاب هيشوفوه في المتجر."}
+            icon={<BookOpen size={18} />}
+            action={books.length
+              ? <Link href={BOOKS_LIST} scroll={false} className="btn btn-outline btn-sm">امسح الفلتر</Link>
+              : <Link href="/app/teacher/books/new" className="btn btn-primary btn-sm">ضيف كتاب</Link>}
+          /> : shown.map((b) => (
             <div key={b.id} className="soft-panel book-row">
               {/* الغلاف بنفس نسبة غلاف الكورس (16:9) وفي أول الكارت */}
               {b.cover_asset_id

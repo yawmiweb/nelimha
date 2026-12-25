@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Alert, Badge, Empty, PageHead } from "@/components/ui";
+import { GraduationCap, MessageCircle } from "@/components/icons";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireTeacherArea, requireUser } from "@/lib/access";
 import { hasRole } from "@/lib/auth";
@@ -36,11 +37,16 @@ export default async function ForumPage({ searchParams }: {
       {sp.error ? <Alert tone="danger">{sp.error}</Alert> : null}
 
       {courses.length === 0 ? (
-        <Empty title="مفيش كورسات لسه" hint={teacher ? "افتح كورس الأول، وبعدها أسئلة الطلاب هتظهر هنا." : "اشترك في كورس الأول، وبعدها تقدر تسأل في منتداه."} />
+        <Empty
+          title="مفيش كورسات لسه"
+          hint={teacher ? "افتح كورس الأول، وبعدها أسئلة الطلاب هتظهر هنا." : "اشترك في كورس الأول، وبعدها تقدر تسأل في منتداه."}
+          icon={<GraduationCap size={18} />}
+          action={<Link href={teacher ? "/app/teacher/courses" : "/app/student/courses"} className="btn btn-primary btn-sm">شوف الكورسات</Link>}
+        />
       ) : (
         <>
           {teacher ? null : (
-          <section className="card card-pad">
+          <section id="ask" className="card card-pad">
             <h3 style={{ fontSize: "1rem" }}>سؤال جديد</h3>
             <form action={createTopicAction} className="form-grid" style={{ marginTop: 10 }}>
               <label className="field">
@@ -63,7 +69,12 @@ export default async function ForumPage({ searchParams }: {
               <span className="xs muted">{countN(topics.length, "question")}</span>
             </div>
             {topics.length === 0 ? (
-              <Empty title="مفيش أسئلة لسه" hint="أول سؤال هيفتح الموضوع، وكل رد بيظهر تحته." />
+              <Empty
+                title="مفيش أسئلة لسه"
+                hint="أول سؤال هيفتح الموضوع، وكل رد بيظهر تحته."
+                icon={<MessageCircle size={18} />}
+                action={teacher ? undefined : <a href="#ask" className="btn btn-primary btn-sm">اسأل أول سؤال</a>}
+              />
             ) : topics.map((t) => (
               <Link key={t.id} href={`/app/forum/${t.id}`} className="card card-pad" style={{ display: "grid", gap: 6, textDecoration: "none" }}>
                 <div className="row between wrap">
