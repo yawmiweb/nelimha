@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, IdCard, Image as ImageIcon, MessageCircle, Compass, Palette, ShieldCheck, MonitorSmartphone, LogOut } from "@/components/icons";
+import { ChevronDown, Bell, IdCard, Image as ImageIcon, MessageCircle, Compass, Palette, ShieldCheck, MonitorSmartphone, LogOut } from "@/components/icons";
 import { AvatarForm } from "@/components/AvatarForm";
 import { Alert, PageHead, SectionCard, initialsOf } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -104,9 +104,13 @@ export async function SettingsScreen({ saved, error, theme = "light", template =
       {saved ? <Alert tone="success">تم حفظ التفضيلات.</Alert> : null}
       {error ? <Alert tone="danger">{error}</Alert> : null}
 
-      <section className="set-sec">
-        <h2 className="set-sec-title">حسابك</h2>
-        <p className="set-sec-sub">صورتك وبياناتك الأساسية اللي بتظهر للمدرس والطلاب.</p>
+      <details className="soft-panel set-sec">
+        <summary className="set-sum">
+          <span className="strong">حسابك</span>
+          <ChevronDown size={16} className="collapse-chev" />
+          <span className="xs muted set-sum-sub">صورتك وبياناتك الأساسية اللي بتظهر للمدرس والطلاب.</span>
+        </summary>
+        <div className="set-body stack gap-12">
       <SectionCard title="صورة البروفايل" action={<ImageIcon size={16} color="var(--accent)" />} pad>
           <AvatarForm back="/app/settings" currentUrl={me?.avatar_asset_id ? `/api/files/${me.avatar_asset_id}` : null} />
       </SectionCard>
@@ -160,11 +164,16 @@ export async function SettingsScreen({ saved, error, theme = "light", template =
           <p className="xs muted" style={{ marginTop: 10 }}>رقم الهاتف بيتغيّر من تذكرة دعم لأنه محتاج تحقق.</p>
       </SectionCard>
 
-      </section>
+        </div>
+      </details>
 
-      <section className="set-sec">
-        <h2 className="set-sec-title">الخصوصية والأمان</h2>
-        <p className="set-sec-sub">مين يشوف إيه عنك، والأجهزة اللي داخلة على حسابك، وموافقتك على رسايل واتساب.</p>
+      <details className="soft-panel set-sec">
+        <summary className="set-sum">
+          <span className="strong">الخصوصية والأمان</span>
+          <ChevronDown size={16} className="collapse-chev" />
+          <span className="xs muted set-sum-sub">مين يشوف إيه عنك، والأجهزة اللي داخلة على حسابك، وموافقتك على رسايل واتساب.</span>
+        </summary>
+        <div className="set-body stack gap-12">
       {isStudent ? (
       <SectionCard title="الخصوصية" action={<ShieldCheck size={16} color="var(--accent)" />} pad>
           <form action={savePrivacyAction} className="stack gap-8">
@@ -213,11 +222,16 @@ export async function SettingsScreen({ saved, error, theme = "light", template =
         </SectionCard>
       ) : null}
 
-      </section>
+        </div>
+      </details>
 
-      <section className="set-sec">
-        <h2 className="set-sec-title">التفضيلات</h2>
-        <p className="set-sec-sub">شكل المنصة، والإشعارات اللي توصلك، واختصارات دورك.</p>
+      <details className="soft-panel set-sec">
+        <summary className="set-sum">
+          <span className="strong">التفضيلات</span>
+          <ChevronDown size={16} className="collapse-chev" />
+          <span className="xs muted set-sum-sub">شكل المنصة، والإشعارات اللي توصلك، واختصارات دورك.</span>
+        </summary>
+        <div className="set-body stack gap-12">
       <SectionCard title="القالب والسمة" action={<Palette size={16} color="var(--accent)" />} pad>
           <p className="small muted">القالب بيغيّر شكل التنقل وترتيب القوايم وأيقوناتها. السمة بتغيّر الألوان بس، وبتشتغل مع أي قالب.</p>
           {canTheme ? null : (
@@ -303,11 +317,16 @@ export async function SettingsScreen({ saved, error, theme = "light", template =
             ))}
         </SectionCard>
       ) : null}
-      </section>
+        </div>
+      </details>
 
-      <section className="set-sec">
-        <h2 className="set-sec-title">شكل حسابك لغيرك</h2>
-        <p className="set-sec-sub">ده اللي بيشوفه غيرك عنك في المنصة، وبيتغيّر مع أي تعديل فوق.</p>
+      <details className="soft-panel set-sec">
+        <summary className="set-sum">
+          <span className="strong">شكل حسابك لغيرك</span>
+          <ChevronDown size={16} className="collapse-chev" />
+          <span className="xs muted set-sum-sub">ده اللي بيشوفه غيرك عنك في المنصة، وبيتغيّر مع أي تعديل فوق.</span>
+        </summary>
+        <div className="set-body stack gap-12">
         <div className="set-preview">
           <div className="set-pv">
             <span className="set-pv-tag">من ناحية الطالب</span>
@@ -346,7 +365,8 @@ export async function SettingsScreen({ saved, error, theme = "light", template =
             </div>
           </div>
         </div>
-      </section>
+        </div>
+      </details>
     </div>
   </>
   );
