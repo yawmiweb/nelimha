@@ -387,6 +387,53 @@ export async function signupAction(formData: FormData) {
   redirect("/app");
 }
 
+/** المدرس اللي طلبه محتاج استكمال: بيعدّل بياناته ويبعت الطلب تاني بنفس رقم الطلب الجديد. */
+export async function resubmitVerificationAction(formData: FormData) {
+  const { getSessionUser } = await import("@/lib/auth");
+  const user = await getSessionUser();
+  if (!user) redirect("/login");
+  const profile = get<any>(`SELECT * FROM teacher_profiles WHERE user_id = ?`, user.id);
+  if (!profile) redirect("/app");
+
+  const displayName = String(formData.get("display_name") ?? "").replace(/\s+/g, " ").trim();
+  const headline = String(formData.get("headline") ?? "").replace(/\s+/g, " ").trim();
+  const bio = String(formData.get("bio") ?? "").trim();
+  const governorate = String(formData.get("governorate") ?? "").trim();
+  const specialty = String(formData.get("specialty") ?? "").trim();
+  const years = Number(formData.get("years") ?? 0);
+  const youtube = String(formData.get("youtube") ?? "").trim();
+  const note = String(formData.get("note") ?? "").replace(/\s+/g, " ").trim();
+
+  const nameProblem = nameError(displayName);
+  if (nameProblem) redirect(await err(nameProblem, "/review/pending"));
+  if (!specialty) redirect(await err("التخصص مطلوب.", "/review/pending"));
+
+  let docAssetId: string | null = null;
+  try {
+    const doc = await readIdDocument(formData.get("document"));
+    if (doc) docAssetId = saveIdDocument(doc.buf, user.id, doc.name).id;
+  } catch (e: any) {
+    redirect(await err(String(e?.message ?? "المستند مش مقروء."), "/review/pending"));
+  }
+  if (!docAssetId) {
+    const last = get<any>(`SELECT document_asset_id FROM verification_requests WHERE user_id = ? ORDER BY created_at DESC LIMIT 1`, user.id);
+    docAssetId = last?.document_asset_id ?? null;
+  }
+
+  const rid = id("vrq");
+  tx(() => {
+    run(`UPDATE teacher_profiles SET display_name = ?, headline = ?, bio = ?, governorate = ?, specialty = ?, years_experience = ?, youtube_channel = ?, status = 'pending', submitted_at = ? WHERE user_id = ?`,
+      displayName, headline, bio, governorate || null, specialty, years, youtube || null, nowIso(), user.id);
+    run(`INSERT INTO verification_requests (id, user_id, kind, payload_json, document_asset_id, status, created_at) VALUES (?,?,?,?,?,?,?)`,
+      rid, user.id, "teacher", JSON.stringify({ specialty, years, governorate, resubmitted: true, note: note || null }), docAssetId, "pending", nowIso());
+    run(`INSERT INTO approval_history (id, request_id, actor_id, action, note, created_at) VALUES (?,?,?,?,?,?)`,
+      id("ah"), rid, user.id, "resubmit", note || "استكمال بيانات وإعادة إرسال", nowIso());
+  });
+  audit(user.id, "verification.resubmit", "user", user.id, { requestId: rid });
+  notify(user.id, "review", "طلبك رجع للمراجعة", "وصلنا استكمال بياناتك، وهنراجعه عادةً خلال 48 ساعة.", "/review/pending");
+  redirect("/review/pending?saved=1");
+}
+
 const DEMO_USERS: Record<string, string> = {
   student: "usr_student", teacher: "usr_teacher", parent: "usr_parent",
   admin: "usr_admin", academy: "usr_academy", team: "usr_team", support: "usr_support",

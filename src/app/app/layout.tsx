@@ -19,7 +19,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!roles.includes("admin") && !roles.includes("support")) {
     const state = reviewState(user.id);
     if (state.status === "rejected") redirect("/review/rejected");
-    if (state.status === "pending" || state.status === "needs_info") redirect("/review/pending");
+    // المدرس اللي لسه تحت المراجعة بيدخل يجهّز مسودات؛ النشر واستقبال الطلاب
+    // مقفولين على السيرفر في review.ts. باقي الأدوار بتستنى بره لحد الاعتماد.
+    const canDraft = roles.some((r) => r === "teacher" || r === "academy" || r === "teacher_team");
+    if (!canDraft && (state.status === "pending" || state.status === "needs_info")) redirect("/review/pending");
   }
   const enrolled = all<any>(
     `SELECT course_id FROM enrollments WHERE student_user_id = ? AND status = 'active'`, user.id

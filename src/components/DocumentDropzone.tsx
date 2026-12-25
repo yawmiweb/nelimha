@@ -27,9 +27,11 @@ function prettySize(bytes: number) {
 export function DocumentDropzone({
   label,
   hint,
+  optional = false,
 }: {
   label: string;
   hint?: string;
+  optional?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const camRef = useRef<HTMLInputElement>(null);
@@ -88,7 +90,7 @@ export function DocumentDropzone({
   return (
     <div className="field">
       <span className="label">
-        {kashida(label)} <span className="label-tag">{kashida("مطلوب")}</span>
+        {kashida(label)} {optional ? null : <span className="label-tag">{kashida("مطلوب")}</span>}
       </span>
       <input
         ref={inputRef}

@@ -76,7 +76,12 @@ export default async function TeacherHome() {
 
   return (
     <div className="page stack gap-16">
-      <PlatformCover variant="teacher" />
+      <PlatformCover
+        variant="teacher"
+        {...(profile?.status === "approved"
+          ? {}
+          : { line: "معاينة لصفحتك بس، محدش شايفها غيرك لحد ما يتم الاعتماد", cta: "اعرض المعاينة" })}
+      />
       <PageHead
         title={`أهلًا ${profile?.display_name ?? user.full_name}`}
         sub={profile?.status === "approved" ? "حسابك معتمد، وتقدر تنشر كورساتك" : "حسابك لسه مش معتمد، ومش هتقدر تنشر كورسات"}
