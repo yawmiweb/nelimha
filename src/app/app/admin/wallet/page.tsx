@@ -10,6 +10,7 @@ import Link from "next/link";
 import { StyledSelect } from "@/components/StyledSelect";
 import { ar, poundsText } from "@/lib/format";
 import { Copyable } from "@/components/Copyable";
+import { SettlementList } from "@/components/SettlementList";
 
 export const metadata = { title: "الفلوس | نِلِمّها" };
 
@@ -103,51 +104,54 @@ export default async function AdminWallet() {
           <SubmitButton className="btn btn-outline btn-block">احفظ اليوم</SubmitButton>
         </form>
         <div className="stack gap-10">
-          {settlement.map((t: any) => (
-            <div key={t.id} className="soft-panel" style={{ padding: 12, display: "grid", gap: 8 }}>
-              <div className="row between" style={{ flexWrap: "wrap" }}>
-                <span className="small strong">{t.full_name}</span>
-                <span className="xs muted">
-                  محفظة: {poundsText(t.credit / 100)} · عليه للمنصة: {poundsText(t.owedToPlatform / 100)} · الصافي: {poundsText(t.net / 100)}
-                </span>
-              </div>
-              <div className="xs muted">
-                مبيعات مباشرة {poundsText(t.directGross / 100)} (عمولة مستحقة {poundsText(t.directDebt / 100)}) · مبيعات محفظة {poundsText(t.walletGross / 100)} (عمولة مخصومة {poundsText(t.walletCommission / 100)}) · اتصرف قبل كده {poundsText(t.paidNet / 100)}
-              </div>
-              <div className="stack gap-10">
-                <form action={saveTeacherMoneyAction} className="stack gap-8">
-                  <input type="hidden" name="userId" value={t.id} />
-                  <label className="field" style={{ margin: 0 }}>
-                    <span className="label">نسبة العمولة %</span>
-                    <input className="input" name="commission_rate" type="number" step="0.5" defaultValue={t.rate} />
-                  </label>
-                  <label className="field" style={{ margin: 0 }}>
-                    <span className="label">الباقة</span>
-                    <StyledSelect className="input" name="plan" defaultValue={t.plan}>
-                      <option value="free">مجاني</option>
-                      <option value="paid">المحترف</option>
-                      <option value="academy">بريميوم</option>
-                    </StyledSelect>
-                  </label>
-                  <SubmitButton className="btn btn-outline btn-block">احفظ نسبة العمولة والباقة</SubmitButton>
-                </form>
-                <form action={payoutAction} className="stack gap-8">
-                  <input type="hidden" name="ownerId" value={t.id} />
-                  <input className="input" name="deduction" type="number" placeholder="خصم (ج.م)" title="خصم من المستحق للمنصة (ج.م)" />
-                  <input className="input" name="method" placeholder="طريقة الدفع" />
-                  <input className="input" name="reference" placeholder="مرجع التحويل" />
-                  <SubmitButton className="btn btn-primary btn-block">سجّل تحويل الصافي</SubmitButton>
-                </form>
-              </div>
-              {t.payouts.length > 0 && (
-                <div className="xs muted">
-                  آخر تحويل: {Math.round(Number(t.payouts[0].net_cents || t.payouts[0].amount_cents) / 100)} ج
-                  {Number(t.payouts[0].deduction_cents) ? ` (خصم ${Math.round(Number(t.payouts[0].deduction_cents) / 100)} ج)` : ""}
-                  {t.payouts[0].confirmed_at ? " · المدرس أكّد الاستلام" : " · لسه ما أكّدش الاستلام"}
+          <SettlementList
+            items={settlement.map((t: any) => ({
+              id: String(t.id),
+              name: String(t.full_name ?? ""),
+              state: Number(t.net) > 0 ? "due" as const : Number(t.net) < 0 ? "owed" as const : "settled" as const,
+              amount: poundsText(Math.abs(Number(t.net)) / 100),
+              body: (
+                <div className="stack gap-10">
+                  <div className="xs muted">
+                    محفظة: {poundsText(t.credit / 100)} · عليه للمنصة: {poundsText(t.owedToPlatform / 100)} · الصافي: {poundsText(t.net / 100)}
+                  </div>
+                  <div className="xs muted">
+                    مبيعات مباشرة {poundsText(t.directGross / 100)} (عمولة مستحقة {poundsText(t.directDebt / 100)}) · مبيعات محفظة {poundsText(t.walletGross / 100)} (عمولة مخصومة {poundsText(t.walletCommission / 100)}) · اتصرف قبل كده {poundsText(t.paidNet / 100)}
+                  </div>
+                  <form action={saveTeacherMoneyAction} className="stack gap-8">
+                    <input type="hidden" name="userId" value={t.id} />
+                    <label className="field" style={{ margin: 0 }}>
+                      <span className="label">نسبة العمولة %</span>
+                      <input className="input" name="commission_rate" type="number" step="0.5" defaultValue={t.rate} />
+                    </label>
+                    <label className="field" style={{ margin: 0 }}>
+                      <span className="label">الباقة</span>
+                      <StyledSelect className="input" name="plan" defaultValue={t.plan}>
+                        <option value="free">مجاني</option>
+                        <option value="paid">المحترف</option>
+                        <option value="academy">بريميوم</option>
+                      </StyledSelect>
+                    </label>
+                    <SubmitButton className="btn btn-outline btn-block">احفظ نسبة العمولة والباقة</SubmitButton>
+                  </form>
+                  <form action={payoutAction} className="stack gap-8">
+                    <input type="hidden" name="ownerId" value={t.id} />
+                    <input className="input" name="deduction" type="number" placeholder="خصم (ج.م)" title="خصم من المستحق للمنصة (ج.م)" />
+                    <input className="input" name="method" placeholder="طريقة الدفع" />
+                    <input className="input" name="reference" placeholder="مرجع التحويل" />
+                    <SubmitButton className="btn btn-primary btn-block">سجّل تحويل الصافي</SubmitButton>
+                  </form>
+                  {t.payouts.length > 0 && (
+                    <div className="xs muted">
+                      آخر تحويل: {Math.round(Number(t.payouts[0].net_cents || t.payouts[0].amount_cents) / 100)} ج
+                      {Number(t.payouts[0].deduction_cents) ? ` (خصم ${Math.round(Number(t.payouts[0].deduction_cents) / 100)} ج)` : ""}
+                      {t.payouts[0].confirmed_at ? " · المدرس أكّد الاستلام" : " · لسه ما أكّدش الاستلام"}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          ))}
+              ),
+            }))}
+          />
           {!settlement.length && <Empty title="مفيش مدرسين" hint="لسه مفيش مدرس عنده رصيد مستحق في الحساب." />}
         </div>
       </SectionCard>

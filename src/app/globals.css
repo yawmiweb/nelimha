@@ -126,6 +126,19 @@ img, svg { max-width: 100%; }
 .q-head .q-acts { flex-wrap: wrap; row-gap: 6px; justify-content: flex-end; }
 .card-body { padding: 20px; }
 .soft-panel { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
+/* ===== كروت بتفتح وتقفل (تسوية المدرسين) ===== */
+.collapse-list { display: grid; gap: 10px; }
+.collapse-card { padding: 0; overflow: hidden; }
+.collapse-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; background: transparent; border: 0; font: inherit; color: inherit; text-align: start; cursor: pointer; }
+.collapse-head:hover { background: var(--bg-2); }
+.collapse-id { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.collapse-id .strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.collapse-sum { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.collapse-chev { color: var(--ink-2); transition: transform .18s ease; }
+.collapse-card.is-open .collapse-chev { transform: rotate(180deg); }
+.collapse-body { padding: 10px 12px 12px; border-top: 1px solid var(--line); }
+.collapse-body[hidden] { display: none; }
+
 .hoverable { transition: .18s ease; }
 .hoverable:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); border-color: var(--line-2); }
 
