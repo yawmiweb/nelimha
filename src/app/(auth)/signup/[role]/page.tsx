@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { readAuthFlash } from "@/lib/auth-flash";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { signupAction } from "../../actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { PasswordField } from "@/components/PasswordField";
@@ -37,6 +37,9 @@ export default async function SignupRolePage({ params, searchParams }: { params:
   const flash = await readAuthFlash();
   const errs = flash.errs ?? {};
   if (!TITLES[role]) notFound();
+  // دور الأكاديمية اتشال من المنتج، وكان بيفشل على السيرفر (مفيش صف ليه في جدول الأدوار).
+  // بنقفل الصفحة بدل ما نسيب زرار بيقف ساكت.
+  if (role === "academy") redirect("/signup");
   // مساحة الفريلانسر لسه بتتبني، فمفيش فورم تسجيل ليه لحد ما تفتح.
   if (role === "freelancer") {
     return (

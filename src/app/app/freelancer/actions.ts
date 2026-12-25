@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { setResult } from "@/lib/result-flash";
 import { revalidatePath } from "next/cache";
 import { requireRoles } from "@/lib/access";
 import { createOffer, dealById, offerOf, requestById, saveFreelancerProfile, setDealStatus } from "@/lib/freelance";
@@ -34,7 +35,8 @@ export async function createOfferAction(formData: FormData) {
   const oid = createOffer(requestId, user.id, { priceCents, days, note });
   audit(user.id, "freelance.offer_create", "freelance_offers", oid, { requestId, priceCents });
   revalidatePath(BACK);
-  redirect(`${BACK}?saved=1`);
+  await setResult("وصل عرضك للمعلن، وهتلاقيه في «عروضي» لحد ما يرد.");
+  redirect(`${BACK}`);
 }
 
 const DEALS = "/app/freelancer/deals";

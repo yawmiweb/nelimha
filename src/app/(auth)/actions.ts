@@ -161,6 +161,7 @@ export async function signupAction(formData: FormData) {
   const back = `/signup/${role}`;
   // مساحة الفريلانسر لسه بتتبني: التسجيل مقفول من الفورم والسيرفر مع بعض.
   if (role === "freelancer") redirect(`/signup/freelancer`);
+  if (role === "academy") redirect(await err("حساب الأكاديمية مش متاح دلوقتي. اختار نوع حساب تاني.", "/signup"));
   const fullName = String(formData.get("full_name") ?? "").replace(/\s+/g, " ").trim();
   const phone = normalizePhone(String(formData.get("phone") ?? ""));
   const guardianPhone = normalizePhone(String(formData.get("guardian_phone") ?? ""));
