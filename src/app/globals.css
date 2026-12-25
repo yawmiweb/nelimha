@@ -302,7 +302,13 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .theme-dark .card, .theme-dark .feature { background: #241a3f; border-color: #382a5e; color: #efe9ff; }
 .theme-dark .muted { color: #b6a8d6; }
 .theme-fresh { --t-bg: #FBF4EE; --t-head: linear-gradient(135deg,var(--accent-ink),#8859FF); --t-accent: var(--accent-ink); }
-.theme-head { background: var(--t-head); color: #fff; padding: 28px 0; }
+/* كل مادة ليها غلافها الداكن، وأي مفتاح مش معروف بياخد التدرج الافتراضي بدل ما يبقى شفاف */
+.theme-math { --t-bg: #F6F7FF; --t-head: linear-gradient(135deg,#2b3a72,#4a5fd0); --t-accent: #3b4fa8; }
+.theme-physics { --t-bg: #F3F8FB; --t-head: linear-gradient(135deg,#1f4a5c,#2f7d99); --t-accent: #2b6f8a; }
+.theme-chemistry { --t-bg: #F4FAF5; --t-head: linear-gradient(135deg,#1f5136,#2f8a5b); --t-accent: #2b7a50; }
+.theme-biology { --t-bg: #F6FAF3; --t-head: linear-gradient(135deg,#3a5122,#6d8f3a); --t-accent: #5b7a2e; }
+.theme-english { --t-bg: #FBF6F4; --t-head: linear-gradient(135deg,#5a2a3a,#94465f); --t-accent: #8a3f56; }
+.theme-head { background: var(--t-head, linear-gradient(135deg,#3b2a63,#5b3fa8)); color: #fff; padding: 28px 0; }
 .theme-dark.theme-head { color: #f3eeff; }
 
 /* ===== Assessment solve ===== */

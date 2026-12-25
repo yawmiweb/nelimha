@@ -65,20 +65,24 @@ export async function destroySession() {
   jar.delete(SESSION_COOKIE);
 }
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+/**
+ * قراءة الجلسة من غير فلتر حالة الحساب. الحساب اللي لسه تحت المراجعة عنده جلسة
+ * سليمة، والفرق بينه وبين الجلسة الملغية مهم: الأول بيتودّى لشاشة طلبه،
+ * والتاني بس هو اللي بيقول «اتفتح على جهاز تاني».
+ */
+export async function getSessionLookup(): Promise<{ user: SessionUser | null; inactive: boolean }> {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
-  if (!token) return null;
+  if (!token) return { user: null, inactive: false };
   const row = get<any>(
     `SELECT u.*, s.id AS session_id, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = ?`, sha256(token)
   );
-  if (!row) return null;
+  if (!row) return { user: null, inactive: false };
   if (new Date(row.expires_at).getTime() < Date.now()) {
     run(`DELETE FROM sessions WHERE id = ?`, row.session_id);
-    return null;
+    return { user: null, inactive: false };
   }
-  if (row.status !== "active") return null;
   const roles = all<{ role: Role; scope_type: string; scope_id: string | null }>(
     `SELECT role, scope_type, scope_id FROM user_roles WHERE user_id = ?`, row.id
   );
@@ -91,10 +95,18 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     priority.find((r) => roles.some((x) => x.role === r)) ??
     "student";
   return {
-    id: row.id, full_name: row.full_name, phone: row.phone, email: row.email,
-    status: row.status, phone_verified_at: row.phone_verified_at, avatar_asset_id: row.avatar_asset_id ?? null, roles, primary_role: primary,
-    is_demo: Number(row.is_demo ?? 0) === 1,
+    inactive: row.status !== "active",
+    user: {
+      id: row.id, full_name: row.full_name, phone: row.phone, email: row.email,
+      status: row.status, phone_verified_at: row.phone_verified_at, avatar_asset_id: row.avatar_asset_id ?? null, roles, primary_role: primary,
+      is_demo: Number(row.is_demo ?? 0) === 1,
+    },
   };
+}
+
+export async function getSessionUser(): Promise<SessionUser | null> {
+  const look = await getSessionLookup();
+  return look.user && !look.inactive ? look.user : null;
 }
 
 export function hasRole(user: SessionUser | null, ...roles: Role[]): boolean {

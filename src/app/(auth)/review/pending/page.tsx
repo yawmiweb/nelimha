@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSessionUser } from "@/lib/auth";
+import { getSessionLookup } from "@/lib/auth";
 import { reviewState } from "@/lib/review";
 import { logoutAction, resubmitVerificationAction } from "../../actions";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -17,7 +17,8 @@ export const metadata = { title: "طلبك قيد المراجعة | نِلِم�
 export default async function ReviewPendingPage({ searchParams }: { searchParams?: Promise<{ saved?: string; error?: string }> }) {
   const sp = (await searchParams) ?? {};
   const flash = await readAuthFlash();
-  const user = await getSessionUser();
+  const look = await getSessionLookup();
+  const user = look.user;
   if (!user) redirect("/login");
   const state = reviewState(user.id);
   if (state.status === "rejected") redirect("/review/rejected");

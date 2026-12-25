@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { SESSION_COOKIE, getSessionUser, hasRole, Role, SessionUser } from "./auth";
+import { SESSION_COOKIE, getSessionLookup, getSessionUser, hasRole, Role, SessionUser } from "./auth";
 import { get } from "./db";
 import { accountOwnerId, adminAllowedPaths, adminMembershipOf, adminOwnerId, teacherAllowedPaths } from "./team";
 import { pathAllowed } from "./specialties";
@@ -14,7 +14,10 @@ export class AppError extends Error {
 }
 
 export async function requireUser(next = "/app"): Promise<SessionUser> {
-  const u = await getSessionUser();
+  // الجلسة السليمة لحساب لسه تحت المراجعة مش جلسة ملغية: صاحبها بيتودّى لشاشة طلبه.
+  const look = await getSessionLookup();
+  if (look.user && look.inactive) redirect("/review/pending");
+  const u = look.user;
   if (!u) {
     // فيه كوكي جلسة بس مش معروف: يا إما انتهت، يا إما الحساب اتفتح في مكان تاني.
     const jar = await cookies();

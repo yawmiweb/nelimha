@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSessionUser } from "@/lib/auth";
+import { getSessionLookup } from "@/lib/auth";
 import { reviewState } from "@/lib/review";
 import { logoutAction } from "../../actions";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -12,7 +12,8 @@ export const metadata = { title: "حالة الطلب | نِلِمّها" };
 
 
 export default async function ReviewRejectedPage() {
-  const user = await getSessionUser();
+  const look = await getSessionLookup();
+  const user = look.user;
   if (!user) redirect("/login");
   const state = reviewState(user.id);
   if (state.status === "pending" || state.status === "needs_info") redirect("/review/pending");
