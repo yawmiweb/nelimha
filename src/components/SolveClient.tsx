@@ -256,7 +256,7 @@ export function SolveClient({ attemptId, title, template, kind, questions, start
             <div className="xs muted">السؤال {index + 1} من {questions.length} · جاوبت {answeredCount}</div>
           </div>
           <div className="row gap-8">
-            {timeText ? <span className={`badge ${left !== null && left < 120 ? "badge-danger" : "badge-warn"}`}><Timer size={12} /> {timeText}</span> : null}
+            {timeText ? <span className={`badge ${left !== null && left < 120 ? "badge-danger" : "badge-warn"}`}><Timer size={14} /> {timeText}</span> : null}
             <span className="xs muted">{saving === "saving" ? "جارٍ الحفظ…" : saving === "saved" ? "محفوظ ✓" : ""}</span>
           </div>
         </div>

@@ -49,10 +49,10 @@ export function ResultView({ detail, viewer, appealForm }: { detail: any; viewer
         <div className="row gap-12 wrap small muted" style={{ marginTop: 14 }}>
           {showAnalysis ? (
             <>
-              <span className="row gap-6"><CheckCircle2 size={15} /> {ar(attempt.correct_count)} صحيحة</span>
-              <span className="row gap-6"><XCircle size={15} /> {ar(attempt.wrong_count)} خطأ</span>
-              <span className="row gap-6"><MinusCircle size={15} /> {ar(attempt.unanswered_count)} لم تجب</span>
-              {pendingManual > 0 ? <span className="row gap-6"><Clock size={15} /> {ar(pendingManual)} بانتظار تصحيح المدرس</span> : null}
+              <span className="row gap-6"><CheckCircle2 size={14} /> {ar(attempt.correct_count)} صحيحة</span>
+              <span className="row gap-6"><XCircle size={14} /> {ar(attempt.wrong_count)} خطأ</span>
+              <span className="row gap-6"><MinusCircle size={14} /> {ar(attempt.unanswered_count)} لم تجب</span>
+              {pendingManual > 0 ? <span className="row gap-6"><Clock size={14} /> {ar(pendingManual)} بانتظار تصحيح المدرس</span> : null}
             </>
           ) : null}
           {attempt.is_late ? <span className="badge badge-warn">{attempt.late_reason === "network" ? "تسليم متأخر · النت اتقطع (حسب الجهاز)" : "تسليم متأخر"}</span> : null}

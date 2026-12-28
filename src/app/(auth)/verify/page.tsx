@@ -35,7 +35,7 @@ export default async function VerifyPage() {
     <div className="card card-pad" style={{ width: "100%", maxWidth: 520, padding: 26 }}>
       <div className="row gap-10" style={{ alignItems: "center", marginBottom: 6 }}>
         <span className="soft-panel" style={{ padding: 8, borderRadius: 12, display: "inline-flex" }} aria-hidden>
-          <ShieldCheck size={20} />
+          <ShieldCheck size={22} />
         </span>
         <span className="badge" style={{ background: "var(--bg-2)", color: "var(--muted)" }}>
           {kashida("غير مفعّل حاليًا")}

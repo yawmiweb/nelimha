@@ -45,10 +45,10 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
       {shareProgress ? (
       <>
       <div className="grid-kpi" style={{ marginBottom: 16 }}>
-        <StatTile label="متوسط الدرجات" value={<Pct value={stats.avg} />} icon={<Percent size={17} />} hint="متوسط كل التقييمات المسلّمة" />
-        <StatTile label={agree(stats.done, { one: "تقييم مسلّم", two: "تقييمان مسلّمان", few: "تقييمات مسلّمة", many: "تقييمًا مسلّمًا" })} value={stats.done} icon={<ClipboardList size={17} />} hint="محاولات مصححة" />
-        <StatTile label={agree(courses.length, { one: "كورس مشترك فيه", two: "كورسان مشترك فيهما", few: "كورسات مشترك فيها", many: "كورسًا مشترك فيه" })} value={courses.length} icon={<BookOpen size={17} />} hint="كل الكورسات النشطة" />
-        <StatTile label="حالة الحساب" value={<StatusBadge value={child?.status} />} icon={<ShieldCheck size={17} />} hint="حالة حساب الطالب" />
+        <StatTile label="متوسط الدرجات" value={<Pct value={stats.avg} />} icon={<Percent size={18} />} hint="متوسط كل التقييمات المسلّمة" />
+        <StatTile label={agree(stats.done, { one: "تقييم مسلّم", two: "تقييمان مسلّمان", few: "تقييمات مسلّمة", many: "تقييمًا مسلّمًا" })} value={stats.done} icon={<ClipboardList size={18} />} hint="محاولات مصححة" />
+        <StatTile label={agree(courses.length, { one: "كورس مشترك فيه", two: "كورسان مشترك فيهما", few: "كورسات مشترك فيها", many: "كورسًا مشترك فيه" })} value={courses.length} icon={<BookOpen size={18} />} hint="كل الكورسات النشطة" />
+        <StatTile label="حالة الحساب" value={<StatusBadge value={child?.status} />} icon={<ShieldCheck size={18} />} hint="حالة حساب الطالب" />
       </div>
       {dues.length ? (
         <section className="card" style={{ marginBottom: 16 }}>

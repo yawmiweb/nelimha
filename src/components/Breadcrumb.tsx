@@ -13,14 +13,14 @@ export function Breadcrumb({ items }: { items: { label: string; href?: string }[
         {items.map((it, i) => (
           <span key={`${it.label}-${i}`} className="row gap-6">
             {it.href ? <Link href={it.href} className="link-quiet">{tidyAr(it.label)}</Link> : <span>{tidyAr(it.label)}</span>}
-            {i < items.length - 1 ? <ChevronLeft size={13} style={{ opacity: .5 }} /> : null}
+            {i < items.length - 1 ? <ChevronLeft size={14} style={{ opacity: .5 }} /> : null}
           </span>
         ))}
       </span>
       <span className="crumbs-compact">
         {parent?.href ? (
           <Link href={parent.href} className="crumbs-back">
-            <ArrowRight size={13} aria-hidden />
+            <ArrowRight size={14} aria-hidden />
             <span>{tidyAr(last.label)}</span>
           </Link>
         ) : (

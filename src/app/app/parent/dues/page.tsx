@@ -27,7 +27,7 @@ export default async function ParentDuesPage() {
       />
       {dues.length === 0 ? (
         <div className="card card-pad">
-          <Empty title="مفيش مستحقات" hint="أي اشتراك لابنك لسه متدفعش هيظهر هنا بمبلغه وزرار الدفع." icon={<Wallet size={20} />} />
+          <Empty title="مفيش مستحقات" hint="أي اشتراك لابنك لسه متدفعش هيظهر هنا بمبلغه وزرار الدفع." icon={<Wallet size={22} />} />
         </div>
       ) : (
         <>

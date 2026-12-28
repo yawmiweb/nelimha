@@ -90,7 +90,7 @@ export function DateField({
         aria-expanded={open}
         aria-label={label ?? placeholder}
       >
-        <CalendarDays size={15} aria-hidden />
+        <CalendarDays size={14} aria-hidden />
         <span>{shown}</span>
       </button>
       {open ? (
@@ -121,7 +121,7 @@ export function DateField({
           </div>
           <div className="datefield-foot">
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setValue(""); setOpen(false); }}>
-              <X size={13} aria-hidden /> مسح
+              <X size={14} aria-hidden /> مسح
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => { const t = new Date(); setView({ y: t.getFullYear(), m: t.getMonth() }); setValue(today); setOpen(false); }}>
               النهارده

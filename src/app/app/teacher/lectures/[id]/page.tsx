@@ -336,7 +336,7 @@ export default async function LectureEditor({ params, searchParams }: { params: 
                     scroll={false}
                     className={`add-node-btn${sp.add && sp.sec === s.id ? " open" : ""}`}
                   >
-                    <Plus size={15} /> إضافة
+                    <Plus size={14} /> إضافة
                   </Link>
 
                   {sp.add && sp.sec === s.id ? (

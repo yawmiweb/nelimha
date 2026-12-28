@@ -18,7 +18,7 @@ export function AccountId({ id, size = "sm" }: { id: string; size?: "sm" | "md" 
     <span className={`acct-id${size === "md" ? " acct-id-md" : ""}`} dir="ltr">
       <span className="acct-id-text">{id}</span>
       <button type="button" className="acct-id-copy" onClick={copy} aria-label={`نسخ ${id}`} title="نسخ">
-        {copied ? <Check size={12} aria-hidden /> : <Copy size={12} aria-hidden />}
+        {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
       </button>
     </span>
   );

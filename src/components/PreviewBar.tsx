@@ -5,7 +5,7 @@ export function PreviewBar({ label, exitHref }: { label: string; exitHref: strin
   return (
     <div className="preview-bar">
       <p className="preview-bar-text">
-        <span className="badge"><Eye size={13} /> معاينة</span>
+        <span className="badge"><Eye size={14} /> معاينة</span>
         {" "}
         {label}، كده بالظبط اللي الطالب هيشوفه. التعديلات مش بتظهر للطلاب قبل النشر.
       </p>

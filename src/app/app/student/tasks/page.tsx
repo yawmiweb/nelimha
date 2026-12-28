@@ -73,7 +73,7 @@ export default async function StudentTasks({ searchParams }: { searchParams: Pro
           <Empty
             title={filter === "done" ? "مفيش حاجة مسلّمة لسه" : "مفيش مهام مطلوبة دلوقتي"}
             hint={filter === "done" ? "أول ما تسلّم واجب هيظهر هنا بنتيجته." : "كل الواجبات والامتحانات المفتوحة خلصتها. تصفح كورساتك لو فيه جديد."}
-            icon={<CheckCircle2 size={20} />}
+            icon={<CheckCircle2 size={22} />}
             action={<Link href="/app/student/courses" className="btn btn-primary btn-sm">كورساتي</Link>}
           />
         </div>
@@ -86,7 +86,7 @@ export default async function StudentTasks({ searchParams }: { searchParams: Pro
                   <div className="row gap-8 wrap" style={{ alignItems: "center" }}>
                     <span className="badge">{label(t.kind)}</span>
                     {t.attempt_status ? <StatusBadge value={t.attempt_status} /> : null}
-                    {t.late ? <span className="badge badge-danger"><AlertTriangle size={12} /> انتهى وقت التسليم</span> : null}
+                    {t.late ? <span className="badge badge-danger"><AlertTriangle size={14} /> انتهى وقت التسليم</span> : null}
                   </div>
                   <div className="strong" style={{ marginTop: 6 }}>{stripKindPrefix(t.title, label(t.kind))}</div>
                   <div className="xs muted" style={{ marginTop: 2 }}>
@@ -104,13 +104,13 @@ export default async function StudentTasks({ searchParams }: { searchParams: Pro
                     </span>
                   ) : null}
                   {t.attempt_status === "in_progress" ? (
-                    <Link href={`/app/student/attempts/${t.attempt_id}`} className="btn btn-primary btn-sm"><PlayCircle size={15} /> كمّل الحل</Link>
+                    <Link href={`/app/student/attempts/${t.attempt_id}`} className="btn btn-primary btn-sm"><PlayCircle size={14} /> كمّل الحل</Link>
                   ) : t.done ? (
                     <Link href={`/app/student/results/${t.attempt_id}`} className="btn btn-outline btn-sm">شوف النتيجة</Link>
                   ) : t.closed || !t.open ? (
-                    <span className="xs muted"><Clock size={13} /> مش متاح دلوقتي</span>
+                    <span className="xs muted"><Clock size={14} /> مش متاح دلوقتي</span>
                   ) : (
-                    <Link href={`/app/student/assessments/${t.id}`} className="btn btn-primary btn-sm"><PlayCircle size={15} /> {t.tries ? "حاول تاني" : "ابدأ الحل"}</Link>
+                    <Link href={`/app/student/assessments/${t.id}`} className="btn btn-primary btn-sm"><PlayCircle size={14} /> {t.tries ? "حاول تاني" : "ابدأ الحل"}</Link>
                   )}
                 </div>
               </div>

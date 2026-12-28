@@ -22,7 +22,7 @@ export default function SignupChooser() {
           const soon = Boolean((r as { soon?: boolean }).soon);
           const inner = (
             <>
-              <div className="feature-icon"><Icon size={20} /></div>
+              <div className="feature-icon"><Icon size={22} /></div>
               <h3>{kashida(r.title)}</h3>
               <p className="small muted" style={{ marginTop: 4 }}>{r.desc}</p>
               <span className="small strong" style={{ color: soon ? "var(--ink-3)" : "var(--primary)", display: "inline-block", marginTop: 10 }}>

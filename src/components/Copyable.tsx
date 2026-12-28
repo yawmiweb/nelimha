@@ -33,7 +33,7 @@ export function Copyable({
       title="اضغط للنسخ"
     >
       <span className={mono ? "mono" : ""} dir="ltr">{ar(raw)}</span>
-      {done ? <Check size={13} aria-hidden /> : <Copy size={13} aria-hidden />}
+      {done ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
     </button>
   );
 }

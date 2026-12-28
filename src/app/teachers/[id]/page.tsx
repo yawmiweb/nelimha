@@ -105,7 +105,7 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
             <div className="tp-support-row">
               {channels.filter((c) => c.kind === "whatsapp" || c.kind === "telegram").map((c) => (
                 <a key={c.id} href={c.value} target="_blank" rel="noreferrer" className="tp-chip">
-                  {c.kind === "whatsapp" ? <MessageCircle size={13} /> : <Send size={13} />} {c.label || (c.kind === "whatsapp" ? "واتساب" : "تليجرام")}
+                  {c.kind === "whatsapp" ? <MessageCircle size={14} /> : <Send size={14} />} {c.label || (c.kind === "whatsapp" ? "واتساب" : "تليجرام")}
                 </a>
               ))}
               {channels.filter((c) => c.kind !== "whatsapp" && c.kind !== "telegram").map((c) => (
@@ -113,7 +113,7 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
               ))}
               {groups.map((g: any) => (
                 <a key={g.id} href={g.value} target="_blank" rel="noreferrer" className="tp-chip">
-                  {g.kind === "group_whatsapp" ? <MessageCircle size={13} /> : <Send size={13} />} {g.kind === "group_whatsapp" ? "جروب واتساب" : "جروب تليجرام"}
+                  {g.kind === "group_whatsapp" ? <MessageCircle size={14} /> : <Send size={14} />} {g.kind === "group_whatsapp" ? "جروب واتساب" : "جروب تليجرام"}
                 </a>
               ))}
             </div>

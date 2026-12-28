@@ -214,15 +214,15 @@ export function VideoPlayer({ kind, videoId, src, chapters, itemId, initialPosit
 
         <div className="vctrls">
           <button type="button" className="vbtn" onClick={toggle} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"}>
-            {playing ? <Pause size={15} /> : <Play size={15} fill="currentColor" />}
+            {playing ? <Pause size={14} /> : <Play size={14} fill="currentColor" />}
           </button>
           <span className="vtime" dir="ltr"><span className="num-ltr"><span>{fmt(current)}</span><span aria-hidden>/</span><span>{fmt(duration)}</span></span></span>
           <span className="grow" />
           <button type="button" className="vbtn" onClick={toggleMute} aria-label={muted ? "إلغاء الكتم" : "كتم"}>
-            {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+            {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
           </button>
           <button type="button" className="vbtn" onClick={fullscreen} aria-label="شاشة كاملة">
-            <Maximize2 size={15} />
+            <Maximize2 size={14} />
           </button>
         </div>
       </div>

@@ -146,7 +146,7 @@ export function DocumentDropzone({
             // eslint-disable-next-line @next/next/no-img-element
             <img className="dz-thumb" src={preview} alt="" />
           ) : (
-            <span className="dz-thumb dz-thumb-pdf" aria-hidden><FileText size={20} /></span>
+            <span className="dz-thumb dz-thumb-pdf" aria-hidden><FileText size={22} /></span>
           )}
           <span className="dz-meta">
             <span className="dz-name">{friendlyName(file)}</span>

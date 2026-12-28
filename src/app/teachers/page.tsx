@@ -39,7 +39,7 @@ export default async function TeachersPage() {
                   : { backgroundImage: `linear-gradient(120deg, ${coverColor(t.specialty).c1}, ${coverColor(t.specialty).c2})` }}
               >
                 {t.cover_asset_id ? null : (
-                  <span className="tcard-cover-mark" aria-hidden="true"><Icon k={subjectIconKey(t.specialty)} size={44} /></span>
+                  <span className="tcard-cover-mark" aria-hidden="true"><Icon k={subjectIconKey(t.specialty)} size={40} /></span>
                 )}
               </div>
               <div className="tcard-body">

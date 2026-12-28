@@ -100,10 +100,10 @@ export function ChatComposer({
         <div className="chat-files">
           {files.map((f, i) => (
             <span key={`${f.name}-${i}`} className="chat-file-chip">
-              {f.type.startsWith("audio/") ? <Mic size={13} /> : <ImagePlus size={13} />}
+              {f.type.startsWith("audio/") ? <Mic size={14} /> : <ImagePlus size={14} />}
               <span>{f.type.startsWith("audio/") ? "تسجيل صوتي" : f.name.slice(0, 24)}</span>
               <button type="button" className="chat-file-x" onClick={() => setFiles(files.filter((_, j) => j !== i))} aria-label="شيل المرفق">
-                <X size={13} />
+                <X size={14} />
               </button>
             </span>
           ))}
@@ -148,7 +148,7 @@ function SendButton({ recording }: { recording: boolean }) {
   return (
     <button type="submit" className="btn btn-primary btn-sm chat-send" disabled={pending || recording}>
       {pending ? "بيتبعت…" : "إرسال"}
-      {pending ? null : <Send size={15} />}
+      {pending ? null : <Send size={14} />}
     </button>
   );
 }

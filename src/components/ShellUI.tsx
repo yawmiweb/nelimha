@@ -50,7 +50,7 @@ export function ShellUI({ groups, user, children, homeHref }: { groups: NavGroup
               const active = pathname === it.href || (it.href !== homeHref && pathname.startsWith(it.href));
               return (
                 <Link key={it.href} href={it.href} className={`nav-item ${active ? "active" : ""}`} onClick={() => setOpen(false)}>
-                  <Icon size={17} />
+                  <Icon size={18} />
                   <span>{it.label}</span>
                   {it.count ? <span className="count">{ar(it.count)}</span> : null}
                 </Link>
@@ -59,10 +59,10 @@ export function ShellUI({ groups, user, children, homeHref }: { groups: NavGroup
           </div>
         ))}
         <div style={{ marginTop: "auto", paddingTop: 14 }}>
-          <Link href="/app/support" className="nav-item"><Headphones size={17} /><span>الدعم</span></Link>
+          <Link href="/app/support" className="nav-item"><Headphones size={18} /><span>الدعم</span></Link>
           <form action="/api/auth/logout" method="post">
             <button type="submit" className="nav-item" style={{ width: "100%", background: "transparent", border: 0, cursor: "pointer", textAlign: "start" }}>
-              <LogOut size={17} /><span>تسجيل الخروج</span>
+              <LogOut size={18} /><span>تسجيل الخروج</span>
             </button>
           </form>
         </div>
@@ -70,9 +70,9 @@ export function ShellUI({ groups, user, children, homeHref }: { groups: NavGroup
 
       <div className="app-main">
         <header className="topbar">
-          <button className="btn btn-ghost btn-sm mobile-nav" onClick={() => setOpen(true)} aria-label="فتح القائمة"><Menu size={20} /></button>
+          <button className="btn btn-ghost btn-sm mobile-nav" onClick={() => setOpen(true)} aria-label="فتح القائمة"><Menu size={22} /></button>
           <Link href={homeHref} className="row gap-6 small strong hide-mobile" style={{ color: "var(--muted)" }}>
-            <Home size={15} /> {user.roleLabel}
+            <Home size={14} /> {user.roleLabel}
           </Link>
           <div className="row gap-12" style={{ marginInlineStart: "auto" }}>
             <Link href={user.notificationsHref} className="btn btn-ghost btn-sm" aria-label="الإشعارات" style={{ position: "relative" }}>
@@ -96,7 +96,7 @@ export function ShellUI({ groups, user, children, homeHref }: { groups: NavGroup
           const active = pathname === it.href;
           return (
             <Link key={it.href} href={it.href} className={active ? "active" : ""}>
-              <Icon size={20} />
+              <Icon size={22} />
               <span>{it.label}</span>
             </Link>
           );

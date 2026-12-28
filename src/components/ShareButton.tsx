@@ -19,7 +19,7 @@ export function ShareButton({ title, className = "btn btn-outline btn-sm" }: { t
   };
   return (
     <button type="button" className={className} onClick={share}>
-      {done ? <Check size={15} /> : <Share2 size={15} />} {done ? "اتنسخ الرابط" : "شارك الكورس"}
+      {done ? <Check size={14} /> : <Share2 size={14} />} {done ? "اتنسخ الرابط" : "شارك الكورس"}
     </button>
   );
 }

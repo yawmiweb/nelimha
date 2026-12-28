@@ -65,7 +65,7 @@ export default async function StudentBooksPage({ searchParams }: {
           <div className="store-bar">
             <form className="store-search" action="/app/student/books">
               {subjectKey ? <input type="hidden" name="subject" value={subjectKey} /> : null}
-              <Search size={15} />
+              <Search size={14} />
               <input className="input input-sm" name="q" defaultValue={q} placeholder="ابحث باسم الكتاب أو المدرس" />
               <button className="btn btn-outline btn-sm" type="submit">بحث</button>
             </form>

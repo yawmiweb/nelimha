@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Alert, PageHead } from "@/components/ui";
+import { ExternalLink } from "@/components/icons";
 import { CollapseGroup } from "@/components/CollapseGroup";
 import { SubmitButton } from "@/components/SubmitButton";
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
@@ -438,7 +439,7 @@ export async function SubsScreens({ sp, screen }: { sp: { saved?: string; error?
                 <span className="label">{l.label}</span>
                 {l.url ? (
                   <>
-                    <a className="btn btn-outline btn-sm" href={l.url} target="_blank" rel="noopener noreferrer">افتح صفحة {l.label} ↗</a>
+                    <a className="btn btn-outline btn-sm" href={l.url} target="_blank" rel="noopener noreferrer">افتح صفحة {l.label} <ExternalLink size={14} aria-hidden /></a>
                     <details style={{ marginTop: 6 }}>
                       <summary className="xs muted" style={{ cursor: "pointer" }}>تغيير اللينك</summary>
                       <input className="input input-sm" name={l.key} defaultValue={l.url} dir="ltr" placeholder="حط لينك الصفحة هنا" aria-label={l.label} style={{ marginTop: 6 }} />
@@ -465,7 +466,7 @@ export async function SubsScreens({ sp, screen }: { sp: { saved?: string; error?
               <span className="small strong">{PROVIDER_LABELS[k]}</span>
               <span className="small">
                 {url
-                  ? <a className="link-quiet" href={url} target="_blank" rel="noopener noreferrer">صفحة أسعار {PROVIDER_LABELS[k]} ↗</a>
+                  ? <a className="link-quiet" href={url} target="_blank" rel="noopener noreferrer">صفحة أسعار {PROVIDER_LABELS[k]} <ExternalLink size={14} aria-hidden /></a>
                   : <span className="xs muted">مفيش لينك محفوظ</span>}
               </span>
               <span className="small provider-status">

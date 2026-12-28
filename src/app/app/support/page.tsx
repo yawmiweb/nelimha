@@ -67,7 +67,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
         </div>
 
         <div className="support-welcome" style={{ marginBottom: 12 }}>
-          <span className="support-welcome-dot" aria-hidden="true"><LifeBuoy size={15} /></span>
+          <span className="support-welcome-dot" aria-hidden="true"><LifeBuoy size={14} /></span>
           <p className="small" style={{ margin: 0 }}>{welcome}</p>
         </div>
 
@@ -162,7 +162,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
 
       <div className="support-welcome" style={{ marginBottom: 14 }}>
-        <span className="support-welcome-dot" aria-hidden="true"><LifeBuoy size={15} /></span>
+        <span className="support-welcome-dot" aria-hidden="true"><LifeBuoy size={14} /></span>
         <p className="small" style={{ margin: 0 }}>{welcome}</p>
       </div>
 
@@ -185,7 +185,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
         <div className="card-head"><h3>محادثاتي</h3>{totalUnread > 0 ? <span className="chat-unread">{ar(totalUnread)}</span> : null}</div>
         <div className="card-body stack gap-8">
           {tickets.length === 0 ? (
-            <Empty title="مفيش محادثات لسه" hint="افتح محادثة لو عندك مشكلة أو سؤال." icon={<LifeBuoy size={20} />} />
+            <Empty title="مفيش محادثات لسه" hint="افتح محادثة لو عندك مشكلة أو سؤال." icon={<LifeBuoy size={22} />} />
           ) : tickets.map((t) => {
             const n = unread[t.id] ?? 0;
             const snippet = String(t.last_body ?? "").trim() || (t.last_kind === "audio" ? "تسجيل صوتي" : t.last_kind === "image" ? "صورة" : "مرفق");
@@ -237,7 +237,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
             <textarea className="textarea" name="body" placeholder="اشرح المشكلة بالتفصيل، وتقدر ترفق صورة كمان." defaultValue={sp.ask ? `عندي سؤال: ${sp.ask}` : ""} />
           </label>
           <label className="field">
-            <span className="label"><Paperclip size={13} /> صورة (اختياري)</span>
+            <span className="label"><Paperclip size={14} /> صورة (اختياري)</span>
             <label className="btn btn-outline btn-block" style={{ cursor: "pointer" }}>
               اختار صورة من جهازك
               <input type="file" name="attachments" accept="image/*" multiple className="sr-only" />

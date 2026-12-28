@@ -46,11 +46,11 @@ export function PhotoTrial() {
         />
         <div className="row gap-8 wrap">
           <button type="button" className="btn btn-outline btn-sm" onClick={() => inputRef.current?.click()}>
-            <Camera size={15} /> صوّر أو اختار صورة
+            <Camera size={14} /> صوّر أو اختار صورة
           </button>
           {url ? (
             <button type="button" className="btn btn-danger-soft btn-sm" onClick={() => { URL.revokeObjectURL(url); setUrl(null); setInfo(""); }}>
-              <X size={15} /> امسح التجربة
+              <X size={14} /> امسح التجربة
             </button>
           ) : null}
         </div>
@@ -58,7 +58,7 @@ export function PhotoTrial() {
         {url ? (
           <div className="stack gap-6">
             <img src={url} alt="الصورة اللي جربت بيها" style={{ maxWidth: 260, maxHeight: 200, objectFit: "contain", borderRadius: 10, border: "1px solid var(--line, #e6e1f2)", background: "var(--surface-2, #f7f5fc)" }} />
-            <span className="xs" style={{ color: "var(--success, #067647)" }}><Check size={13} aria-hidden /> {info}</span>
+            <span className="xs" style={{ color: "var(--success, #067647)" }}><Check size={14} aria-hidden /> {info}</span>
           </div>
         ) : (
           <span className="xs muted row gap-6"><ImageUp size={14} /> لسه مجربتش، مفيش صورة.</span>

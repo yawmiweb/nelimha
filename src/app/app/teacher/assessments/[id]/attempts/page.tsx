@@ -35,7 +35,7 @@ export default async function AttemptsPage({ params, searchParams }: { params: P
     <div className="page">
       <PageHead title={`محاولات: ${assessment.title}`} sub={countN(attempts.length, "attempt")} actions={<Link href={`/app/teacher/assessments/${id}`} className="btn btn-outline btn-sm">محرر التقييم</Link>} />
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم حفظ التصحيح.</Alert></div> : null}
-      {attempts.length === 0 ? <div className="card"><Empty title="لا محاولات بعد" icon={<ClipboardList size={20} />} /></div> : (
+      {attempts.length === 0 ? <div className="card"><Empty title="لا محاولات بعد" icon={<ClipboardList size={22} />} /></div> : (
         <div className="table-wrap">
           <table className="table">
             <thead><tr><th>الطالب</th><th>المحاولة</th><th>التسليم</th><th>الدرجة</th><th>صح / خطأ / فراغ</th><th>الحالة</th><th>التفاصيل</th></tr></thead>

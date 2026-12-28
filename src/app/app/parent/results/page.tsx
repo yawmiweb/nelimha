@@ -32,7 +32,7 @@ export default async function ParentResultsPage() {
           <Empty
             title="مفيش نتائج لسه"
             hint={granted.length ? "أول ما الطالب يسلّم امتحان أو واجب، النتيجة هتظهر هنا." : "اربط حساب ابنك الأول عشان تشوف نتايجه."}
-            icon={<ClipboardList size={20} />}
+            icon={<ClipboardList size={22} />}
             action={<Link href="/app/parent/link" className="btn btn-primary btn-sm">ربط طالب</Link>}
           />
         </div>

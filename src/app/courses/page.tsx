@@ -54,7 +54,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
           {sp.grade ? <input type="hidden" name="grade" value={sp.grade} /> : null}
           {sp.subject ? <input type="hidden" name="subject" value={sp.subject} /> : null}
           {sp.price ? <input type="hidden" name="price" value={sp.price} /> : null}
-          <Search size={17} className="d-search-icon" />
+          <Search size={18} className="d-search-icon" />
           <input className="d-search-input" name="q" defaultValue={sp.q ?? ""} placeholder="ابحث عن كورس أو مدرس..." aria-label="بحث" />
         </form>
 
@@ -88,7 +88,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
             <div className="d-chips d-chips-scroll">
               <Link className={`chip ${!sp.subject ? "chip-on" : ""}`} href={href({ subject: undefined })}>كل المواد</Link>
               {subjectList.map((s: any) => (
-                <Link key={s.id} className={`chip ${sp.subject === s.id ? "chip-on" : ""}`} href={href({ subject: s.id })}><Icon k={subjectIconKey(s.name_ar)} size={13} />{s.name_ar}</Link>
+                <Link key={s.id} className={`chip ${sp.subject === s.id ? "chip-on" : ""}`} href={href({ subject: s.id })}><Icon k={subjectIconKey(s.name_ar)} size={14} />{s.name_ar}</Link>
               ))}
             </div>
           </div>

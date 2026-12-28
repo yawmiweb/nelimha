@@ -60,7 +60,7 @@ export default async function AssessmentIntro({ params, searchParams }: { params
     <div className="page stack gap-16">
       <div className="row between wrap gap-8">
         <div className="stack gap-2">
-          <Link href={`/app/student/courses/${course.id}`} className="xs muted row gap-4"><ChevronRight size={13} /> {course.title}</Link>
+          <Link href={`/app/student/courses/${course.id}`} className="xs muted row gap-4"><ChevronRight size={14} /> {course.title}</Link>
           <h1 className="page-title">{assessment.title}</h1>
           <span className="small muted">{label(assessment.kind)}</span>
         </div>

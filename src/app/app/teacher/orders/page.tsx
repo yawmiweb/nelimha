@@ -34,7 +34,7 @@ export default async function TeacherOrders({ searchParams }: { searchParams: Pr
       {sp.saved ? <div style={{ marginBottom: 14 }}><Alert tone="success">تم تحديث الطلب.</Alert></div> : null}
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       <section className="stack gap-12">
-        {pending.length === 0 ? <div className="card"><Empty title="لا طلبات معلقة" icon={<Wallet size={20} />} /></div> : pending.map((o) => (
+        {pending.length === 0 ? <div className="card"><Empty title="لا طلبات معلقة" icon={<Wallet size={22} />} /></div> : pending.map((o) => (
           <div key={o.id} className="card card-pad stack gap-8">
             <div className="row between wrap gap-8">
               <span className="strong">{o.full_name}, {o.course_title}</span>

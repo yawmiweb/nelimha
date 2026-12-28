@@ -46,7 +46,7 @@ export default async function StudentFilePage({ params, searchParams }: {
         </Link>
         <span className="filepage-title">{item?.title ?? asset.original_name ?? "ملف"}</span>
         <a className="btn btn-outline btn-sm" href={`/api/files/${id}?download=1`} download>
-          <Download size={15} /> تحميل
+          <Download size={14} /> تحميل
         </a>
       </header>
       <FullPdfViewer assetId={id} title={item?.title ?? asset.original_name ?? "ملف"} pageCount={asset.page_count ?? null} initialNotes={notes} />

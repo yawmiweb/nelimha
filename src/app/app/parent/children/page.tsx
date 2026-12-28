@@ -23,7 +23,7 @@ export default async function ParentChildrenPage() {
           <Empty
             title="مفيش أبناء مرتبطين"
             hint="اربط حساب ابنك برقم هاتفه، وهو هيوافق من حسابه."
-            icon={<Users size={20} />}
+            icon={<Users size={22} />}
             action={<Link href="/app/parent/link" className="btn btn-primary btn-sm">ربط طالب</Link>}
           />
         </div>

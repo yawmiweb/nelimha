@@ -44,7 +44,7 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
         </div>
         <div className="card-body">
           {courses.length === 0 ? (
-            <Empty title="لا كورسات بعد" hint="أنشئ أول كورس من النموذج تحت." icon={<BookOpen size={20} />} />
+            <Empty title="لا كورسات بعد" hint="أنشئ أول كورس من النموذج تحت." icon={<BookOpen size={22} />} />
           ) : (
             <div className="course-table">
               <div className="course-head">

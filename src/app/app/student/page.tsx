@@ -88,10 +88,10 @@ export default async function StudentHome() {
       ) : null}
 
       <div className="grid-kpi">
-        <StatTile href="/app/student/courses" label="كورساتي" value={ar(stats.courses)} icon={<BookOpen size={17} />} hint="كل الكورسات المشترك فيها" />
-        <StatTile href="/app/student/results" label="متوسط الدرجات" value={pct(stats.avg)} icon={<Award size={17} />} hint="متوسط كل التقييمات المسلّمة" />
-        <StatTile href="/app/student/results" label={agree(stats.done, { one: "تقييم مسلّم", two: "تقييمان مسلّمان", few: "تقييمات مسلّمة", many: "تقييمًا مسلّمًا" })} value={ar(stats.done)} icon={<ClipboardList size={17} />} hint="اضغط تشوف كل محاولاتك" />
-        <StatTile href="/app/student/points" label="نقاطي" value={ar(stats.points)} icon={<Flame size={17} />} hint="نقاط تحفيزية لا تغيّر درجاتك" />
+        <StatTile href="/app/student/courses" label="كورساتي" value={ar(stats.courses)} icon={<BookOpen size={18} />} hint="كل الكورسات المشترك فيها" />
+        <StatTile href="/app/student/results" label="متوسط الدرجات" value={pct(stats.avg)} icon={<Award size={18} />} hint="متوسط كل التقييمات المسلّمة" />
+        <StatTile href="/app/student/results" label={agree(stats.done, { one: "تقييم مسلّم", two: "تقييمان مسلّمان", few: "تقييمات مسلّمة", many: "تقييمًا مسلّمًا" })} value={ar(stats.done)} icon={<ClipboardList size={18} />} hint="اضغط تشوف كل محاولاتك" />
+        <StatTile href="/app/student/points" label="نقاطي" value={ar(stats.points)} icon={<Flame size={18} />} hint="نقاط تحفيزية لا تغيّر درجاتك" />
       </div>
 
       <div className="grid-2">
@@ -109,14 +109,14 @@ export default async function StudentHome() {
           </div>
         </div>
       ) : (
-        <div className="card"><Empty title="لا يوجد محتوى متبقٍ" hint="كل المحاضرات المفتوحة أكملتها. شوف نتائجك أو اكتشف كورس جديد." icon={<CheckCircle2 size={20} />} /></div>
+        <div className="card"><Empty title="لا يوجد محتوى متبقٍ" hint="كل المحاضرات المفتوحة أكملتها. شوف نتائجك أو اكتشف كورس جديد." icon={<CheckCircle2 size={22} />} /></div>
       )}
 
           <section className="card">
             <div className="card-head"><h3>كورساتي المشترك فيها</h3><div className="row gap-8"><Link href="/courses" className="btn btn-outline btn-sm"><Sparkles size={14} /> اكتشف كورسات</Link><Link href="/app/student/courses" className="btn btn-outline btn-sm">كل الكورسات</Link></div></div>
             <div className="card-body stack gap-8">
               {courses.length === 0 ? (
-                <Empty title="لسه مشترك في كورس" hint="اكتشف كورسات المدرسين وابدأ بأقرب واحد ليك." icon={<BookOpen size={20} />} action={<Link href="/courses" className="btn btn-primary btn-sm">اكتشف كورسات</Link>} />
+                <Empty title="لسه مشترك في كورس" hint="اكتشف كورسات المدرسين وابدأ بأقرب واحد ليك." icon={<BookOpen size={22} />} action={<Link href="/courses" className="btn btn-primary btn-sm">اكتشف كورسات</Link>} />
               ) : courses.slice(0, 6).map((c) => {
                 const p = courseProgress(user.id, c.id);
                 return (
@@ -146,7 +146,7 @@ export default async function StudentHome() {
           <section className="card">
             <div className="card-head"><h3>مهام اليوم</h3><Link href="/app/student/courses" className="small">كل كورساتي</Link></div>
             <div className="card-body stack gap-8">
-              {tasks.length === 0 ? <Empty title="مفيش مهام مفتوحة دلوقتي" hint="لما المدرس ينزّل واجب أو امتحان هتلاقيه هنا." icon={<ClipboardList size={20} />} /> : tasks.map((t) => (
+              {tasks.length === 0 ? <Empty title="مفيش مهام مفتوحة دلوقتي" hint="لما المدرس ينزّل واجب أو امتحان هتلاقيه هنا." icon={<ClipboardList size={22} />} /> : tasks.map((t) => (
                 <Link key={t.id} href={`/app/student/assessments/${t.id}`} className="soft-panel row between gap-8 hoverable">
                   <span className="row gap-8 task-main">
                     <span className="badge badge-warn">{label(t.kind)}</span>
@@ -160,7 +160,7 @@ export default async function StudentHome() {
           <section className="card">
             <div className="card-head"><h3>آخر النتائج</h3><Link href="/app/student/results" className="small">كل النتائج</Link></div>
             <div className="card-body stack gap-8">
-              {results.length === 0 ? <Empty title="لسه مفيش نتائج" hint="حل أول واجب وهتشوف تصحيحك هنا فورًا." icon={<Award size={20} />} /> : results.map((r) => (
+              {results.length === 0 ? <Empty title="لسه مفيش نتائج" hint="حل أول واجب وهتشوف تصحيحك هنا فورًا." icon={<Award size={22} />} /> : results.map((r) => (
                 <Link key={r.id} href={`/app/student/results/${r.id}`} className="soft-panel row between gap-8 hoverable">
                   <span>
                     <div className="small strong">{latinDigits(r.title)}</div>
@@ -175,7 +175,7 @@ export default async function StudentHome() {
           <section className="card">
             <div className="card-head"><h3>إشعارات</h3><Link href="/app/notifications" className="small">الكل</Link></div>
             <div className="card-body stack gap-8">
-              {notifications.length === 0 ? <Empty title="مفيش إشعارات" hint="أي جديد في كورساتك هيوصلك هنا." icon={<Bell size={20} />} /> : notifications.map((n) => (
+              {notifications.length === 0 ? <Empty title="مفيش إشعارات" hint="أي جديد في كورساتك هيوصلك هنا." icon={<Bell size={22} />} /> : notifications.map((n) => (
                 <Link key={n.id} href="/app/notifications" className="soft-panel row between gap-8 hoverable">
                   <span>
                     <div className="small strong">{n.title}</div>

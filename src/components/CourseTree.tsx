@@ -94,7 +94,7 @@ export function CourseTree({
                 <span className="kind-name">{l}</span>
                 <span className="kind-hint">{KIND_HINT[v]}</span>
               </span>
-              <ChevronDown size={15} className="kind-go" aria-hidden />
+              <ChevronDown size={14} className="kind-go" aria-hidden />
             </button>
           ))}
         </div>
@@ -171,7 +171,7 @@ export function CourseTree({
             <span className="tree-type">{KIND_LABEL[n.kind] ?? "عنصر"}</span>
             {line ? <span className="tree-dot" aria-hidden>·</span> : null}
             {line ? <span className="tree-line">{line}</span> : null}
-            {isDone ? <span className="tree-done"><CheckCircle2 size={12} aria-hidden /> خلصته</span> : null}
+            {isDone ? <span className="tree-done"><CheckCircle2 size={14} aria-hidden /> خلصته</span> : null}
           </span>
         </span>
       </>
@@ -287,8 +287,8 @@ export function CourseTree({
         {isFolder && isOpen(n.id) ? (
           <div className="tree-kids">
             <div className="tree-kids-head">
-              <span className="tree-kids-label"><FolderOpen size={13} color="var(--accent)" aria-hidden /> جوّه المجلد</span>
-              <button type="button" className="tree-close" onClick={() => toggle(n.id)}><X size={13} aria-hidden /> إغلاق</button>
+              <span className="tree-kids-label"><FolderOpen size={14} color="var(--accent)" aria-hidden /> جوّه المجلد</span>
+              <button type="button" className="tree-close" onClick={() => toggle(n.id)}><X size={14} aria-hidden /> إغلاق</button>
             </div>
             {kids.length === 0 ? (
               <p className="xs muted" style={{ padding: "4px 0" }}>المجلد ده فاضي.</p>
@@ -306,7 +306,7 @@ export function CourseTree({
     <div className={`stack gap-12 tree-root${canManage ? " is-teacher" : ""}`}>
       <div className="tree-head">
         <h3 className="row gap-8" style={{ alignItems: "center" }}>
-          <FolderOpen size={17} color="var(--accent)" aria-hidden /> محتوى الكورس
+          <FolderOpen size={18} color="var(--accent)" aria-hidden /> محتوى الكورس
         </h3>
         <span className="xs muted">{roots.length === 0 ? "لسه مفيش محتوى" : countN(roots.length, "element")}</span>
       </div>

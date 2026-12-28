@@ -27,7 +27,7 @@ export function KPI({ label: l, value, hint, icon }: { label: string; value: Rea
 export function Empty({ title, hint, icon, action }: { title: string; hint?: string; icon?: ReactNode; action?: ReactNode }) {
   return (
     <div className="empty">
-      <div className="empty-icon">{icon ?? <Inbox size={20} />}</div>
+      <div className="empty-icon">{icon ?? <Inbox size={22} />}</div>
       <p className="strong">{title}</p>
       {hint ? <p className="small muted" style={{ marginTop: 4 }}>{hint}</p> : null}
       {action ? <div style={{ marginTop: 12 }}>{action}</div> : null}

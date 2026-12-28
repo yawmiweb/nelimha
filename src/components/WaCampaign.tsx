@@ -233,7 +233,7 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
         </div>
         <div className="wac-save">
           <input value={presetName} onChange={(e) => setPresetName(e.target.value)} placeholder="اسم الفلتر (مثال: متأخرين رياضيات 3)" />
-          <button type="button" className="btn ghost" onClick={savePresetNow}><Save size={15} /> احفظ الفلتر</button>
+          <button type="button" className="btn ghost" onClick={savePresetNow}><Save size={14} /> احفظ الفلتر</button>
         </div>
         {!!presets.length && (
           <div className="wac-vars">
@@ -265,7 +265,7 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
                 <span className="small muted">{r.resolved_lecture_name ? `محاضرة: ${r.resolved_lecture_name}` : ""}</span>
               </div>
               <div className="wac-state">
-                {r.state === "sent" ? <span className="pill ok"><Check size={13} /> تم الإرسال</span>
+                {r.state === "sent" ? <span className="pill ok"><Check size={14} /> تم الإرسال</span>
                   : r.state === "replied" ? <span className="pill ok">رد</span>
                   : <span className="pill">لسه</span>}
               </div>
@@ -274,8 +274,8 @@ export function WaCampaign({ kind, courses, lectures, presets: initialPresets }:
                   <a className="btn ghost small" href={`/r/${r.report_token}`} target="_blank" rel="noopener noreferrer"><Link2 size={14} /> التقرير</a>
                 )}
                 {r.phone_ok
-                  ? <button type="button" className="btn primary" onClick={() => send(r)}><MessageCircle size={15} /> واتساب</button>
-                  : <span className="pill warn"><AlertTriangle size={13} /> رقم ناقص</span>}
+                  ? <button type="button" className="btn primary" onClick={() => send(r)}><MessageCircle size={14} /> واتساب</button>
+                  : <span className="pill warn"><AlertTriangle size={14} /> رقم ناقص</span>}
               </div>
             </div>
           ))}

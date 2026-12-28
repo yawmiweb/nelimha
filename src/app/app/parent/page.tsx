@@ -30,7 +30,7 @@ export default async function ParentHome() {
         </div>
       ) : null}
       {active.length === 0 ? (
-        <div className="card"><Empty title="لا أبناء مرتبطون" hint="اربط حساب ابنك برقم هاتفه لمتابعة نتائجه." icon={<Users size={20} />} action={<Link href="/app/parent/link" className="btn btn-primary btn-sm">ربط طالب</Link>} /></div>
+        <div className="card"><Empty title="لا أبناء مرتبطون" hint="اربط حساب ابنك برقم هاتفه لمتابعة نتائجه." icon={<Users size={22} />} action={<Link href="/app/parent/link" className="btn btn-primary btn-sm">ربط طالب</Link>} /></div>
       ) : (
         <div className="stack gap-16">
           {active.map((l) => {
@@ -67,10 +67,10 @@ export default async function ParentHome() {
                   {share ? (
                   <>
                   <div className="grid-kpi kpi-compact" style={{ marginBottom: 12 }}>
-                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label="متوسط الدرجات" value={<Pct value={stats.avg} />} icon={<Percent size={17} />} compact />
-                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label={agree(stats.done, { one: "تقييم مسلّم", two: "تقييمان مسلّمان", few: "تقييمات مسلّمة", many: "تقييمًا مسلّمًا" })} value={stats.done} icon={<ClipboardList size={17} />} compact />
-                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label={agree(stats.courses, { one: "كورس", two: "كورسان", few: "كورسات", many: "كورسًا" })} value={stats.courses} icon={<BookOpen size={17} />} compact />
-                    <StatTile label={agree(stats.points, { one: "نقطة", two: "نقطتان", few: "نقاط", many: "نقطة" })} value={stats.points} icon={<Flame size={17} />} compact />
+                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label="متوسط الدرجات" value={<Pct value={stats.avg} />} icon={<Percent size={18} />} compact />
+                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label={agree(stats.done, { one: "تقييم مسلّم", two: "تقييمان مسلّمان", few: "تقييمات مسلّمة", many: "تقييمًا مسلّمًا" })} value={stats.done} icon={<ClipboardList size={18} />} compact />
+                    <StatTile href={`/app/parent/children/${l.student_user_id}`} label={agree(stats.courses, { one: "كورس", two: "كورسان", few: "كورسات", many: "كورسًا" })} value={stats.courses} icon={<BookOpen size={18} />} compact />
+                    <StatTile label={agree(stats.points, { one: "نقطة", two: "نقطتان", few: "نقاط", many: "نقطة" })} value={stats.points} icon={<Flame size={18} />} compact />
                   </div>
                   <div className={results.length === 0 ? "stack gap-8" : "grid-2"}>
                     {results.length === 0 ? null : (

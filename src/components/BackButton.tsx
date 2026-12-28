@@ -18,7 +18,7 @@ export function BackButton({ fallback, className = "btn btn-outline btn-sm", lab
         else router.push(fallback);
       }}
     >
-      <ArrowRight size={15} /> {label}
+      <ArrowRight size={14} /> {label}
     </button>
   );
 }

@@ -9,20 +9,20 @@ import { label, ar } from "@/lib/format";
 import { PERIOD_OPTIONS, type IconKey, type StatsPayload } from "@/lib/stats";
 
 const ICONS: Record<IconKey, React.ReactNode> = {
-  students: <Users size={17} />,
-  users: <UserPlus size={17} />,
-  money: <Wallet size={17} />,
-  attempts: <ClipboardCheck size={17} />,
-  check: <CheckCircle2 size={17} />,
-  clock: <Clock size={17} />,
-  course: <BookOpen size={17} />,
-  trend: <TrendingUp size={17} />,
-  ticket: <LifeBuoy size={17} />,
-  flag: <Flag size={17} />,
-  play: <PlayCircle size={17} />,
-  alert: <AlertTriangle size={17} />,
-  branch: <MapPin size={17} />,
-  teacher: <GraduationCap size={17} />,
+  students: <Users size={18} />,
+  users: <UserPlus size={18} />,
+  money: <Wallet size={18} />,
+  attempts: <ClipboardCheck size={18} />,
+  check: <CheckCircle2 size={18} />,
+  clock: <Clock size={18} />,
+  course: <BookOpen size={18} />,
+  trend: <TrendingUp size={18} />,
+  ticket: <LifeBuoy size={18} />,
+  flag: <Flag size={18} />,
+  play: <PlayCircle size={18} />,
+  alert: <AlertTriangle size={18} />,
+  branch: <MapPin size={18} />,
+  teacher: <GraduationCap size={18} />,
 };
 
 export function PeriodBar({ base, active }: { base: string; active: string }) {

@@ -1,7 +1,7 @@
 import { FileFrame } from "@/components/FileFrame";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, CheckCircle2, Lock, Play } from "@/components/icons";
+import { ArrowRight, CheckCircle2, Lock, Play, ChevronLeft } from "@/components/icons";
 import { PdfViewer } from "@/components/PdfViewer";
 import { Protected } from "@/components/Protect";
 import { WatchPlayer } from "@/components/WatchPlayer";
@@ -61,17 +61,17 @@ export default async function StudentNodePage({ params, searchParams }: {
       <nav className="watch-crumbs" aria-label="المسار">
         <span className="crumbs-wide">
           <Link href="/app/student/courses">كورساتي</Link>
-          <span aria-hidden="true">›</span>
+          <ChevronLeft size={14} aria-hidden className="crumb-sep" />
           <Link href={`/app/student/courses/${course.id}`}>{tidyAr(course.title)}</Link>
           {trail.map((t) => (
             <span key={t.id} className="watch-crumb-part">
-              <span aria-hidden="true">›</span>
+              <ChevronLeft size={14} aria-hidden className="crumb-sep" />
               <span>{tidyAr(t.title)}</span>
             </span>
           ))}
         </span>
         <Link href={`/app/student/courses/${course.id}`} className="crumbs-back">
-          <ArrowRight size={13} aria-hidden />
+          <ArrowRight size={14} aria-hidden />
           <span>{tidyAr(trail.length >= 2 ? trail[trail.length - 2].title : (trail[0]?.title ?? course.title))}</span>
         </Link>
       </nav>
@@ -166,7 +166,7 @@ export default async function StudentNodePage({ params, searchParams }: {
           <section className="watch-foot">
             <div className="watch-foot-info">
               {done ? (
-                <span className="row gap-6 small watch-done"><CheckCircle2 size={15} aria-hidden /> خلصت العنصر ده</span>
+                <span className="row gap-6 small watch-done"><CheckCircle2 size={14} aria-hidden /> خلصت العنصر ده</span>
               ) : (
                 <span className="small muted">العنصر ده لسه ما اتخلصش</span>
               )}

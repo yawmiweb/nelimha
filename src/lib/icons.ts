@@ -12,6 +12,14 @@ import {
 export const ICON_SIZE = 18;
 export const ICON_STROKE = 2;
 
+/**
+ * سلّم المقاسات الوحيد: أي أيقونة في المنصة بتاخد واحد من الخمسة دول وبس.
+ * inline: جوه سطر نص أو وسم صغير · sm: زر صغير أو سطر قائمة · md: الافتراضي
+ * lg: زر كبير أو رأس قسم · xl: صورة حالة فراغ أو غلاف.
+ */
+export const ICON_SIZES = { inline: 14, sm: 16, md: 18, lg: 22, xl: 40 } as const;
+export type IconSizeName = keyof typeof ICON_SIZES;
+
 export type IconKey =
   | "academy" | "add" | "alignRight" | "announce" | "audit" | "back" | "book" | "branches"
   | "briefcase" | "calendar" | "camera" | "catalog" | "chart" | "chat" | "check" | "clipboard"

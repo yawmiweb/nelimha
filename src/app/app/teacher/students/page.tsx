@@ -127,7 +127,7 @@ export default async function TeacherStudents({ searchParams }: { searchParams: 
         </div>
       </div>
       {filtered.length === 0 ? (
-        <div className="card"><Empty title="لا طلاب في هذا الفلتر" hint="جرّب فلتر تاني أو استنى أول اشتراك مؤكد." icon={<Users size={20} />} /></div>
+        <div className="card"><Empty title="لا طلاب في هذا الفلتر" hint="جرّب فلتر تاني أو استنى أول اشتراك مؤكد." icon={<Users size={22} />} /></div>
       ) : (
         <div className="table-wrap">
           <table className="table students-table">

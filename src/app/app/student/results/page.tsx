@@ -25,7 +25,7 @@ export default async function ResultsList() {
           : "كل المحاولات والدرجات"}
       />
       {rows.length === 0 ? (
-        <div className="card"><Empty title="لا توجد نتائج بعد" hint="حل أول واجب من كورساتك." icon={<ClipboardList size={20} />} action={<Link href="/app/student/courses" className="btn btn-primary btn-sm">كورساتي</Link>} /></div>
+        <div className="card"><Empty title="لا توجد نتائج بعد" hint="حل أول واجب من كورساتك." icon={<ClipboardList size={22} />} action={<Link href="/app/student/courses" className="btn btn-primary btn-sm">كورساتي</Link>} /></div>
       ) : (
         <div className="stack gap-10">
           {rows.map((r) => {

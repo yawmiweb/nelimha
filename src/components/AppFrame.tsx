@@ -135,11 +135,11 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
         <div className="rail-foot">
           {/* الدعم في آخر القايمة مرة واحدة لكل الأدوار، وجنب تسجيل الخروج */}
           <Link href="/app/support" className={`rail-item ${pathname.startsWith("/app/support") ? "active" : ""}`} onClick={() => setOpen(false)}>
-            <LifeBuoy size={17} /><span>صفحة الدعم</span>
+            <LifeBuoy size={18} /><span>صفحة الدعم</span>
           </Link>
           <form action="/api/auth/logout" method="post">
             <button type="submit" className="rail-item" style={{ width: "100%", background: "transparent", border: 0, cursor: "pointer", textAlign: "start" }}>
-              <LogOut size={17} /><span>تسجيل الخروج</span>
+              <LogOut size={18} /><span>تسجيل الخروج</span>
             </button>
           </form>
         </div>
@@ -150,7 +150,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
         <header className="appbar">
           <div className="appbar-inner">
             <div className="appbar-zone appbar-start">
-            <button className="appbar-btn mobile-nav" onClick={() => setOpen(true)} aria-label="فتح القائمة"><Menu size={20} /></button>
+            <button className="appbar-btn mobile-nav" onClick={() => setOpen(true)} aria-label="فتح القائمة"><Menu size={22} /></button>
             {depth >= 4 ? <BackButton fallback={homeHref} className="appbar-btn appbar-back" label="رجوع" /> : null}
             <Link href={homeHref} className="appbar-crumb">
               <span className="crumb-root">نلمها</span>
@@ -160,7 +160,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
             </div>
             <div className="appbar-zone appbar-mid">
             <form className="appbar-search" onSubmit={submitSearch} role="search">
-              <button type="submit" className="search-submit" aria-label="بحث"><Search size={17} className="search-ico" /></button>
+              <button type="submit" className="search-submit" aria-label="بحث"><Search size={18} className="search-ico" /></button>
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن كورس أو مدرس…" aria-label="بحث" />
             </form>
             </div>
@@ -227,7 +227,7 @@ stats: "الإحصائيات", queue: "قائمة الانتظار", users: "ا�
           const active = pathname === it.href;
           return (
             <Link key={it.href} href={it.href} className={active ? "active" : ""}>
-              <Icon size={20} />
+              <Icon size={22} />
               <span>{it.shortLabel ?? it.label}</span>
             </Link>
           );

@@ -58,7 +58,7 @@ export default async function PreviewCourse({ params }: { params: Promise<{ id: 
                     <div className="row between"><span className="small strong">{l.title}</span><span className="badge">{l.is_published ? "منشورة" : "مسودة"}</span></div>
                     {items.filter((i) => i.lecture_id === l.id).map((i) => (
                       <Link key={i.id} href={`/app/teacher/preview/lecture/${i.id}`} className="lesson-row">
-                        <span className="lesson-num">{i.type.startsWith("video") ? <PlayCircle size={13} /> : <FileText size={13} />}</span>
+                        <span className="lesson-num">{i.type.startsWith("video") ? <PlayCircle size={14} /> : <FileText size={14} />}</span>
                         <span className="small grow">{i.title}</span>
                         <span className="xs muted">{i.is_visible ? "ظاهر" : "مخفي"}</span>
                       </Link>

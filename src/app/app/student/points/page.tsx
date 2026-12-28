@@ -29,9 +29,9 @@ export default async function PointsPage() {
     <div className="page">
       <PageHead title="النقاط والأوائل" sub="نقاط تحفيزية منفصلة تمامًا عن درجاتك الأكاديمية" />
       <div className="grid-kpi" style={{ marginBottom: 16 }}>
-        <StatTile label="إجمالي النقاط" value={ar(stats.points)} icon={<Flame size={17} />} hint="من التسليم والاجتياز والدرجات الكاملة" />
-        <StatTile label={agree(stats.done, { one: "تقييم مسلّم", two: "تقييمان مسلّمان", few: "تقييمات مسلّمة", many: "تقييمًا مسلّمًا" })} value={ar(stats.done)} icon={<Trophy size={17} />} hint="كل المحاولات اللي سلّمتها" />
-        <StatTile label={agree(achievements.length, { one: "شارة", two: "شارتان", few: "شارات", many: "شارة" })} value={ar(achievements.length)} icon={<Award size={17} />} hint="الشارات اللي كسبتها" />
+        <StatTile label="إجمالي النقاط" value={ar(stats.points)} icon={<Flame size={18} />} hint="من التسليم والاجتياز والدرجات الكاملة" />
+        <StatTile label={agree(stats.done, { one: "تقييم مسلّم", two: "تقييمان مسلّمان", few: "تقييمات مسلّمة", many: "تقييمًا مسلّمًا" })} value={ar(stats.done)} icon={<Trophy size={18} />} hint="كل المحاولات اللي سلّمتها" />
+        <StatTile label={agree(achievements.length, { one: "شارة", two: "شارتان", few: "شارات", many: "شارة" })} value={ar(achievements.length)} icon={<Award size={18} />} hint="الشارات اللي كسبتها" />
       </div>
 
       <div className="grid-2" style={{ marginBottom: 16 }}>
@@ -110,8 +110,8 @@ export default async function PointsPage() {
       ) : null}
 
       {!ps.enabled ? (
-        <div className="card"><Empty title="لوحة الأوائل مقفولة" hint="الإدارة قافلة الترتيب العام دلوقتي. نقاطك وسجلّك لسه بيتسجلوا عادي." icon={<Trophy size={20} />} /></div>
-      ) : boards.length === 0 ? <div className="card"><Empty title="مفيش كورسات لسه" hint="اشترك في كورس عشان تدخل لوحة الأوائل." icon={<Trophy size={20} />} action={<a href="/courses" className="btn btn-primary btn-sm">اكتشف كورسات</a>} /></div> : null}
+        <div className="card"><Empty title="لوحة الأوائل مقفولة" hint="الإدارة قافلة الترتيب العام دلوقتي. نقاطك وسجلّك لسه بيتسجلوا عادي." icon={<Trophy size={22} />} /></div>
+      ) : boards.length === 0 ? <div className="card"><Empty title="مفيش كورسات لسه" hint="اشترك في كورس عشان تدخل لوحة الأوائل." icon={<Trophy size={22} />} action={<a href="/courses" className="btn btn-primary btn-sm">اكتشف كورسات</a>} /></div> : null}
     </div>
   );
 }

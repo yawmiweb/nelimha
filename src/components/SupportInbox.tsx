@@ -15,7 +15,7 @@ export function SupportInbox({
   emptyHint?: string;
 }) {
   if (rows.length === 0) {
-    return <div className="card"><Empty title={emptyTitle} hint={emptyHint} icon={<MessageSquare size={20} />} /></div>;
+    return <div className="card"><Empty title={emptyTitle} hint={emptyHint} icon={<MessageSquare size={22} />} /></div>;
   }
   return (
     <div className="stack gap-8">

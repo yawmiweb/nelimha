@@ -28,7 +28,7 @@ export function FavoriteButton({ courseId, initial }: { courseId: string; initia
   return (
     <span className="row gap-6">
       <button type="button" className={`btn btn-sm ${on ? "btn-primary" : "btn-outline"}`} onClick={toggle} disabled={pending} aria-pressed={on}>
-        <Heart size={15} fill={on ? "currentColor" : "none"} /> {on ? "في المفضلة" : "أضف للمفضلة"}
+        <Heart size={14} fill={on ? "currentColor" : "none"} /> {on ? "في المفضلة" : "أضف للمفضلة"}
       </button>
       {err ? <span className="xs" style={{ color: "var(--danger)" }}>{err}</span> : null}
     </span>

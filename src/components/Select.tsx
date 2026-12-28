@@ -141,7 +141,7 @@ export function Select({ name, options, defaultValue = "", placeholder = "اخت
                   onMouseDown={(e) => { e.preventDefault(); commit(idx); }}
                 >
                   <span>{o.label}</span>
-                  {o.value === value ? <Check size={15} aria-hidden /> : null}
+                  {o.value === value ? <Check size={14} aria-hidden /> : null}
                 </div>
               </li>
             );

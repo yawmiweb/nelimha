@@ -56,7 +56,7 @@ export function NodeRows({ nodes, depth = 0, currentId, nextId }: { nodes: LNode
         return (
           <details key={n.id} open={currentId && holdsCurrent(n, currentId) ? true : undefined} className={`nrow t-${n.type}${n.locked ? " is-locked" : ""}${n.done ? " is-done" : ""}${currentId && n.content_item_id === currentId ? " is-current" : ""}`}>
             <summary className="nrow-head">
-              <span className="nrow-ico"><Icon size={15} /></span>
+              <span className="nrow-ico"><Icon size={14} /></span>
               <span className="nrow-main">
                 <span className="nrow-title">{cleanTitle(n.title)}</span>
                 <span className={`nrow-meta${n.locked ? " is-lock" : ""}`}>
@@ -66,7 +66,7 @@ export function NodeRows({ nodes, depth = 0, currentId, nextId }: { nodes: LNode
               <span className="nrow-side">
                 {nextId && n.content_item_id === nextId ? <span className="nrow-next">كمّل من هنا</span> : null}
                 {currentId && n.content_item_id === currentId ? <span className="nrow-now">إنت هنا</span> : null}
-                {n.done ? <Check size={13} className="nrow-done" /> : null}
+                {n.done ? <Check size={14} className="nrow-done" /> : null}
                 {isSection ? <ChevronDown size={14} className="nrow-chev" />
                   : n.locked ? null : (
                     <Link href={hrefFor(n)} className="nrow-act" onClick={(e) => e.stopPropagation()}>
@@ -80,7 +80,7 @@ export function NodeRows({ nodes, depth = 0, currentId, nextId }: { nodes: LNode
                 n.children.length ? <NodeRows nodes={n.children} depth={depth + 1} currentId={currentId} nextId={nextId} />
                   : <p className="nrow-empty">القسم ده لسه فاضي.</p>
               ) : n.locked ? (
-                <p className="nrow-lockednote"><Lock size={12} /> {n.reason}</p>
+                <p className="nrow-lockednote"><Lock size={14} /> {n.reason}</p>
               ) : (
                 <div className="nrow-content">
                   <p className="nrow-desc">

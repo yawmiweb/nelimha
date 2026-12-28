@@ -170,7 +170,7 @@ export function StyledSelect({
         onKeyDown={onKeyDown}
       >
         <span className="sel-value">{selected ? selected.label : options.find((o) => !o.disabled)?.label ?? ""}</span>
-        <ChevronDown size={15} className="sel-chevron" aria-hidden />
+        <ChevronDown size={14} className="sel-chevron" aria-hidden />
       </button>
       {open ? (
         <ul className={`sel-panel${up ? " is-up" : ""}`} role="listbox" tabIndex={-1} aria-label={ariaLabel}>

@@ -102,7 +102,7 @@ export function CourseCard({ course }: { course: any }) {
       </div>
       <div className="ccard-body">
         <div className="ccard-top">
-          {course.subject_name ? <span className="ccard-subject"><Icon k={subjectIconKey(course.subject_name)} size={12} />{course.subject_name}</span> : null}
+          {course.subject_name ? <span className="ccard-subject"><Icon k={subjectIconKey(course.subject_name)} size={14} />{course.subject_name}</span> : null}
           {course.grade_name ? <span className="ccard-grade">{gradeBadge(course.grade_name)}</span> : null}
         </div>
         <h3 className="ccard-title">

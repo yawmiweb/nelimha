@@ -159,12 +159,12 @@ export function WatchPlayer({
         ) : (
           <span className="wp-time wp-time-note">الفيديو ده بيتشغّل من عند المستضيف</span>
         )}
-        {caps.seek ? <button type="button" className="wp-btn" onClick={() => seekBy(-10)} aria-label="رجوع 10 ثواني"><RotateCcw size={15} aria-hidden /><span className="wp-skip-n" aria-hidden>10</span></button> : null}
-        {caps.seek ? <button type="button" className="wp-btn" onClick={() => seekBy(10)} aria-label="تقديم 10 ثواني"><RotateCw size={15} aria-hidden /><span className="wp-skip-n" aria-hidden>10</span></button> : null}
+        {caps.seek ? <button type="button" className="wp-btn" onClick={() => seekBy(-10)} aria-label="رجوع 10 ثواني"><RotateCcw size={14} aria-hidden /><span className="wp-skip-n" aria-hidden>10</span></button> : null}
+        {caps.seek ? <button type="button" className="wp-btn" onClick={() => seekBy(10)} aria-label="تقديم 10 ثواني"><RotateCw size={14} aria-hidden /><span className="wp-skip-n" aria-hidden>10</span></button> : null}
         <span className="wp-grow" />
         {caps.mute ? (
           <button type="button" className="wp-btn" onClick={toggleMute} aria-label={muted ? "إلغاء الكتم" : "كتم"}>
-            {muted ? <VolumeX size={15} aria-hidden /> : <Volume2 size={15} aria-hidden />}
+            {muted ? <VolumeX size={14} aria-hidden /> : <Volume2 size={14} aria-hidden />}
           </button>
         ) : null}
         {caps.rate ? (
@@ -172,7 +172,7 @@ export function WatchPlayer({
             {SPEEDS.map((v) => <option key={v} value={v}>{arDigits(String(v))}×</option>)}
           </select>
         ) : null}
-        <button type="button" className="wp-btn" onClick={full} aria-label="ملء الشاشة"><Maximize2 size={15} aria-hidden /></button>
+        <button type="button" className="wp-btn" onClick={full} aria-label="ملء الشاشة"><Maximize2 size={14} aria-hidden /></button>
       </div>
     </div>
   );

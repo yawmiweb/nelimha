@@ -146,7 +146,7 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
           <Link href={`/teachers/${course.teacher_user_id}`} className="crs-teacher-line">
             <span className="crs-teacher-ava">{teacherInitials || "ن"}</span>
             <VerifiedName name={teacherName} verified={!!teacher?.is_verified} size={15} textClass="crs-teacher-name" />
-            <ChevronLeft size={15} style={{ marginInlineStart: "auto", opacity: .5 }} />
+            <ChevronLeft size={14} style={{ marginInlineStart: "auto", opacity: .5 }} />
           </Link>
           <div className="crs-badges">
             <span className="badge badge-success">{pct(progress.percent)} مكتمل</span>
@@ -156,7 +156,7 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
         </div>
         {hasSplit ? (
           <Link className="btn btn-outline btn-sm crs-split-btn" href={`/app/student/courses/${course.id}/split`}>
-            <Columns2 size={15} /> الشاشة المقسومة: فيديو وملف جانب بعض
+            <Columns2 size={14} /> الشاشة المقسومة: فيديو وملف جانب بعض
           </Link>
         ) : null}
       </header>
@@ -199,10 +199,10 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
                     <summary className="lec-acc-head">
                       <span className="lec-acc-text">
                         <span className="lec-acc-title">{l.title}</span>
-                        {lecLock ? <span className="lec-lock-line"><Lock size={12} /> {lecLock}</span> : null}
+                        {lecLock ? <span className="lec-lock-line"><Lock size={14} /> {lecLock}</span> : null}
                         {l.summary && !lecLock ? <LectureDesc text={l.summary} /> : null}
                       </span>
-                      {lecLock ? <span className="lec-lock" title={lecLock} aria-label="مقفولة"><Lock size={13} /></span> : null}
+                      {lecLock ? <span className="lec-lock" title={lecLock} aria-label="مقفولة"><Lock size={14} /></span> : null}
                       {l.id === nextLectureId && !lecLock ? <span className="nrow-next lec-next">كمّل من هنا</span> : null}
                       <ChevronDown size={16} className="lec-acc-chev" />
                     </summary>

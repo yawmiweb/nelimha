@@ -66,9 +66,9 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
             <h1 style={{ color: "inherit" }}>{course.title}</h1>
             <p style={{ opacity: .85, marginTop: 8, maxWidth: "65ch" }}>{course.description}</p>
             <div className="row gap-16 wrap small" style={{ marginTop: 14, opacity: .9 }}>
-              <span className="row gap-6"><Users size={15} /> {countN(studentsCount, "student")} في الكورس</span>
-              <span className="row gap-6"><PlayCircle size={15} /> {countN(lectures.length, "lecture")}</span>
-              <span className="row gap-6"><FileText size={15} /> {countN(chapters, "element")} في المحتوى</span>
+              <span className="row gap-6"><Users size={14} /> {countN(studentsCount, "student")} في الكورس</span>
+              <span className="row gap-6"><PlayCircle size={14} /> {countN(lectures.length, "lecture")}</span>
+              <span className="row gap-6"><FileText size={14} /> {countN(chapters, "element")} في المحتوى</span>
               <ShareButton title={course.title} className="btn btn-outline btn-sm" />
               {user ? <FavoriteButton courseId={course.id} initial={isFavorite(user.id, course.id)} /> : null}
             </div>
@@ -143,9 +143,9 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
               {enrolled ? <p className="xs muted center-text" style={{ marginTop: 8 }}>أنت مشترك في هذا الكورس.</p> : null}
               <div className="divider" />
               <div className="stack gap-8 small">
-                <span className="row gap-6"><CheckCircle2 size={15} color="#0f9d58" /> واجبات مصورة وتصحيح فوري</span>
-                <span className="row gap-6"><CheckCircle2 size={15} color="#0f9d58" /> فيديوهات بفصول وملازم PDF</span>
-                <span className="row gap-6"><CheckCircle2 size={15} color="#0f9d58" /> متابعة ولي الأمر</span>
+                <span className="row gap-6"><CheckCircle2 size={14} color="#0f9d58" /> واجبات مصورة وتصحيح فوري</span>
+                <span className="row gap-6"><CheckCircle2 size={14} color="#0f9d58" /> فيديوهات بفصول وملازم PDF</span>
+                <span className="row gap-6"><CheckCircle2 size={14} color="#0f9d58" /> متابعة ولي الأمر</span>
               </div>
             </div>
 

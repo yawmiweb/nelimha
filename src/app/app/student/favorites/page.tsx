@@ -25,7 +25,7 @@ export default async function FavoritesPage() {
     <div className="page">
       <PageHead title="المفضلة" sub="الكورسات اللي حفظتها للرجوع ليها" />
       {rows.length === 0 ? (
-        <div className="card"><Empty title="مفيش كورسات في المفضلة" hint="افتح أي كورس واضغط «أضف للمفضلة» وهتلاقيه هنا." icon={<Heart size={20} />} action={<Link href="/courses" className="btn btn-primary btn-sm">تصفح الكورسات</Link>} /></div>
+        <div className="card"><Empty title="مفيش كورسات في المفضلة" hint="افتح أي كورس واضغط «أضف للمفضلة» وهتلاقيه هنا." icon={<Heart size={22} />} action={<Link href="/courses" className="btn btn-primary btn-sm">تصفح الكورسات</Link>} /></div>
       ) : (
         <div className="grid-cards">
           {rows.map((c) => (

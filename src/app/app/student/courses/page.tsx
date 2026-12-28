@@ -13,7 +13,7 @@ export default async function MyCourses() {
     <div className="page">
       <PageHead title="كورساتي" sub="كل الكورسات المشترك بها حاليًا" />
       {courses.length === 0 ? (
-        <div className="card"><Empty title="لا توجد كورسات بعد" hint="اختار مدرس وكورس وابدأ." icon={<BookOpen size={20} />} action={<Link href="/courses" className="btn btn-primary btn-sm">تصفح الكورسات</Link>} /></div>
+        <div className="card"><Empty title="لا توجد كورسات بعد" hint="اختار مدرس وكورس وابدأ." icon={<BookOpen size={22} />} action={<Link href="/courses" className="btn btn-primary btn-sm">تصفح الكورسات</Link>} /></div>
       ) : (
         <div className="grid-cards">
           {courses.map((c) => {
@@ -42,7 +42,7 @@ export default async function MyCourses() {
             );
           })}
           <Link href="/courses" className="discover-tile">
-            <span className="discover-ico"><BookOpen size={20} /></span>
+            <span className="discover-ico"><BookOpen size={22} /></span>
             <span className="strong">اكتشف كورس جديد</span>
             <span className="xs muted">تصفح كورسات المدرسين المتاحة واشترك في اللي يناسبك.</span>
           </Link>

@@ -44,7 +44,7 @@ export default async function MistakesPage() {
           : "كل سؤال أخطأت فيه، عشان تراجعه قبل الامتحان"}
       />
       {rows.length === 0 ? (
-        <div className="card"><Empty title="لا أخطاء مسجلة" hint="أي سؤال تخطئ فيه هيظهر هنا تلقائيًا." icon={<NotebookPen size={20} />} action={<Link href="/app/student/courses" className="btn btn-primary btn-sm">كورساتي</Link>} /></div>
+        <div className="card"><Empty title="لا أخطاء مسجلة" hint="أي سؤال تخطئ فيه هيظهر هنا تلقائيًا." icon={<NotebookPen size={22} />} action={<Link href="/app/student/courses" className="btn btn-primary btn-sm">كورساتي</Link>} /></div>
       ) : (
         <div className="stack gap-16">
           {[...groups.values()].map((g) => (

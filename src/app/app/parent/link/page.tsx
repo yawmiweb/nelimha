@@ -30,7 +30,7 @@ export default async function ParentLink({ searchParams }: { searchParams: Promi
       <section className="card">
         <div className="card-head"><h3>الطلبات والروابط</h3><span className="xs muted">{ar(links.length)}</span></div>
         <div className="card-body stack gap-8">
-          {links.length === 0 ? <Empty title="لا روابط" hint="اربط حساب ابنك برقم هاتفه، وهتشوف نتائجه وواجباته هنا." icon={<Users size={20} />} /> : links.map((l) => (
+          {links.length === 0 ? <Empty title="لا روابط" hint="اربط حساب ابنك برقم هاتفه، وهتشوف نتائجه وواجباته هنا." icon={<Users size={22} />} /> : links.map((l) => (
             <div key={l.id} className="soft-panel row between gap-8" style={{ flexWrap: "wrap" }}>
               <span style={{ minWidth: 0 }}>
                 <div className="small strong">{l.full_name}</div>

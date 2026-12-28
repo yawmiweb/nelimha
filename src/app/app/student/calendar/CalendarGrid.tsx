@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { CalendarDays, ClipboardList, PlayCircle, Sparkles, X, ArrowLeft } from "@/components/icons";
+import { CalendarDays, ClipboardList, PlayCircle, Sparkles, X, ArrowLeft, ChevronRight, ChevronLeft } from "@/components/icons";
 
 export type DayEvent = {
   id: string;
@@ -47,12 +47,12 @@ export default function CalendarGrid({ cells, monthLabel, weekNames, prevHref, n
   return (
     <div className="calwrap">
       <div className="calhead">
-        <Link href={prevHref} className="cal-nav" aria-label="الشهر السابق">›</Link>
+        <Link href={prevHref} className="cal-nav" aria-label="الشهر السابق"><ChevronRight size={18} aria-hidden /></Link>
         <div className="cal-title">
           <span>{monthLabel}</span>
           <Link href={todayHref} className="cal-today-btn">النهارده</Link>
         </div>
-        <Link href={nextHref} className="cal-nav" aria-label="الشهر التالي">‹</Link>
+        <Link href={nextHref} className="cal-nav" aria-label="الشهر التالي"><ChevronLeft size={18} aria-hidden /></Link>
       </div>
 
       <div className="calweek">
@@ -90,7 +90,7 @@ export default function CalendarGrid({ cells, monthLabel, weekNames, prevHref, n
       <div className="callegend">
         {legend.map((l) => {
           const Icon = KIND_ICON[l.kind];
-          return <span key={l.kind} className="callegend-i"><Icon size={13} /> {l.label}</span>;
+          return <span key={l.kind} className="callegend-i"><Icon size={14} /> {l.label}</span>;
         })}
       </div>
 
@@ -116,7 +116,7 @@ export default function CalendarGrid({ cells, monthLabel, weekNames, prevHref, n
                   const Icon = KIND_ICON[e.kind];
                   return (
                     <div key={`${e.id}-${i}`} className={`calrow ${KIND_CLASS[e.kind]}`}>
-                      <span className="calrow-ico"><Icon size={17} /></span>
+                      <span className="calrow-ico"><Icon size={18} /></span>
                       <div className="calrow-body">
                         <div className="calrow-top">
                           <span className="calrow-kind">{e.label}</span>

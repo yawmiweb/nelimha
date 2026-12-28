@@ -54,7 +54,7 @@ export function LectureView(props: LectureViewProps) {
           كان بيكرر نفس المسار ويدفع الفيديو لتحت. */}
       <nav className="crumbs" aria-label="مسار المحاضرة">
         <Link href={courseHref}>{course.title}</Link>
-        <ChevronLeft size={13} />
+        <ChevronLeft size={14} />
         <span>{lecture.title}</span>
       </nav>
 
@@ -63,7 +63,7 @@ export function LectureView(props: LectureViewProps) {
           <span className="lec-kicker">المحاضرة {ar(lectureNumber)}</span>
           <h1 className="lec-title">{lecture.title}</h1>
           <div className="lec-meta">
-            {completion ? <span className="pill-ok"><Check size={12} /> تم تسجيل تقدمك</span> : <span className="pill-soft">{TYPE_LABEL[item.type] ?? "محتوى"}</span>}
+            {completion ? <span className="pill-ok"><Check size={14} /> تم تسجيل تقدمك</span> : <span className="pill-soft">{TYPE_LABEL[item.type] ?? "محتوى"}</span>}
             {doneCount && totalCount ? <span className="pill-soft">خلصت {ar(doneCount)} من {ar(totalCount)}</span> : null}
           </div>
         </div>
@@ -71,7 +71,7 @@ export function LectureView(props: LectureViewProps) {
 
       {locked ? (
         <div className="lec-lock">
-          <div className="row gap-8"><Lock size={17} color="#6a3fd6" /><span className="strong">المحتوى ده مقفول</span></div>
+          <div className="row gap-8"><Lock size={18} color="#6a3fd6" /><span className="strong">المحتوى ده مقفول</span></div>
           <ul className="lec-lock-list">
             {reasons.map((r, i) => <li key={i} className="small muted">{r}</li>)}
           </ul>
@@ -123,7 +123,7 @@ export function LectureView(props: LectureViewProps) {
                 <PdfBlock assetId={assetId} title={item.title} pageCount={pages ?? item.page_count ?? 0} />
                 <div className="row gap-8 wrap" style={{ marginTop: 10 }}>
                   <a className="btn btn-outline btn-sm" href={`/api/files/${assetId}?download=1`} download>
-                    <Download size={15} /> تحميل الملف
+                    <Download size={14} /> تحميل الملف
                   </a>
                 </div>
               </Protected>
@@ -140,7 +140,7 @@ export function LectureView(props: LectureViewProps) {
           {item.type === "link" ? (
             <div className="lec-note">
               <p className="small muted">رابط خارجي يفتح في تبويب جديد.</p>
-              <a className="btn btn-primary btn-sm" href={payload.url} target="_blank" rel="noreferrer" style={{ marginTop: 8 }}><FileText size={15} /> فتح الرابط</a>
+              <a className="btn btn-primary btn-sm" href={payload.url} target="_blank" rel="noreferrer" style={{ marginTop: 8 }}><FileText size={14} /> فتح الرابط</a>
             </div>
           ) : null}
         </div>
@@ -149,7 +149,7 @@ export function LectureView(props: LectureViewProps) {
       {item.type === "video_youtube" || item.type === "video_file" || item.type === "pdf" || item.type === "analysis_file" ? (
         <div className="row gap-8 wrap" style={{ marginTop: 10 }}>
           <Link className="btn btn-outline btn-sm" href={`/app/student/courses/${course.id}/split?a=${item.id}`}>
-            <Columns2 size={15} /> افتح الشاشة المقسومة مع ملف أو فيديو تاني
+            <Columns2 size={14} /> افتح الشاشة المقسومة مع ملف أو فيديو تاني
           </Link>
         </div>
       ) : null}
@@ -173,14 +173,14 @@ export function LectureView(props: LectureViewProps) {
       <nav className="lec-nav" aria-label="التنقل بين المحتوى">
         {prev ? (
           <Link href={prev.href} className="lec-nav-btn is-prev">
-            <ArrowRight size={15} />
+            <ArrowRight size={14} />
             <span className="lec-nav-text"><span className="lec-nav-kicker">السابق</span><span className="lec-nav-title">{prev.title}</span></span>
           </Link>
         ) : <span className="lec-nav-gap" />}
         {next ? (
           <Link href={next.href} className="lec-nav-btn is-next">
             <span className="lec-nav-text"><span className="lec-nav-kicker">التالي</span><span className="lec-nav-title">{next.title}</span></span>
-            <ArrowLeft size={15} />
+            <ArrowLeft size={14} />
           </Link>
         ) : null}
       </nav>

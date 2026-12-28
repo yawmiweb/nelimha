@@ -151,7 +151,7 @@ export function Protected({
       {notice && !blackout ? <div className="protect-note" role="status">{notice}</div> : null}
       {note ? (
         <div className="protect-note">
-          <ShieldAlert size={15} style={{ flex: "0 0 auto", marginTop: 2 }} />
+          <ShieldAlert size={14} style={{ flex: "0 0 auto", marginTop: 2 }} />
           <span>
             {label ?? "المحتوى محمي"}: علامة مائية متحركة باسمك ورقمك فوق المحتوى، ومنع للنسخ والطباعة والقائمة اليمنى وأدوات المطوّر،
             وتعطيم تلقائي لو الصفحة اتخفت أو النافذة فقدت التركيز أو فتحت الطباعة.

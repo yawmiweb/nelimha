@@ -133,7 +133,7 @@ export default async function TeacherStudentFile({ params }: { params: Promise<{
 
         <SectionCard title="كورساتك مع الطالب">
           {rows.length === 0 ? (
-            <Empty title="مفيش كورس مشترك" hint="الطالب مش مشترك في أي كورس من كورساتك." icon={<UserRound size={20} />} />
+            <Empty title="مفيش كورس مشترك" hint="الطالب مش مشترك في أي كورس من كورساتك." icon={<UserRound size={22} />} />
           ) : (
             <div className="stack gap-10">
               {rows.map((c) => (
