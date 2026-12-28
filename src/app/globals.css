@@ -1071,10 +1071,10 @@ input.input[dir="ltr"] { text-align: left; }
 .ccard-art-svg { width: 100%; height: 100%; display: block; }
 /* الغلاف المولّد: أيقونة المادة في الركن، بمقاس بيكبر مع الغلاف */
 .ccard-cover-gen { position: relative; }
-.ccard-cover-icon { position: absolute; inset-inline-start: 12px; bottom: 10px; width: 13%; min-width: 24px; max-width: 58px; aspect-ratio: 1; color: #fff; opacity: .9; filter: drop-shadow(0 2px 6px rgba(24,12,52,.35)); }
+.ccard-cover-icon { position: absolute; inset-inline-end: 14px; bottom: 12px; width: 17%; min-width: 34px; max-width: 58px; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; padding: 9px; box-sizing: border-box; color: #fff; opacity: .95; border-radius: 16px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); box-shadow: 0 8px 20px rgba(15,23,42,.16); backdrop-filter: blur(4px); }
 /* الصور المصغّرة في القوائم أصغر من إنها تشيل أيقونة، والسطر جنبها بيقول المادة */
 .course-thumb-inner .ccard-cover-icon { display: none; }
-.ccard-cover-icon svg { width: 100%; height: 100%; stroke-width: 1.7; }
+.ccard-cover-icon svg { width: 100%; height: 100%; stroke-width: 2; }
 .ccard-art-svg svg { width: 100%; height: 100%; display: block; }
 .ccard-badge { position: absolute; top: 8px; inset-inline-end: 8px; background: var(--card); color: var(--pos); font-size: .66rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
 .ccard-body { display: flex; flex-direction: column; gap: 5px; padding: 10px 11px 11px; }
@@ -4093,17 +4093,17 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
 /* كارت المدرس في صفحة المدرسين: غلاف فوق وأفاتار على حد الغلاف */
 .tcard { display: block; padding: 0; overflow: hidden; }
 .tcard-cover { position: relative; height: 88px; background-size: cover; background-position: center; background-color: var(--t-accent, #8859FF); }
-.tcard-cover-fallback { position: absolute; inset: 0; background: linear-gradient(120deg, var(--t-accent, #8859FF), #1e293b); }
-.tcard-cover-mark { position: absolute; inset-inline-start: 14px; top: 12px; color: #fff; opacity: .32; }
+.tcard-cover-fallback { position: absolute; inset: 0; background: radial-gradient(110% 150% at 86% -30%, rgba(255,255,255,.32), rgba(255,255,255,0) 60%), linear-gradient(135deg, var(--t-accent, #8859FF), color-mix(in srgb, var(--t-accent, #8859FF) 55%, #191434)); }
+.tcard-cover-mark { position: absolute; inset-inline-start: 12px; top: 10px; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; color: #fff; opacity: .92; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); box-shadow: 0 6px 16px rgba(15,23,42,.16); }
 .tcard-body { padding: 0 14px 14px; }
 .tcard-avatar { display: inline-flex; margin-top: -30px; border: 3px solid var(--surface); border-radius: 50%; background: var(--surface); box-shadow: 0 4px 14px rgba(15,23,42,.10); }
 .tcard-avatar .avatar { width: 54px; height: 54px; font-size: 1.05rem; }
 .tcard-name { font-weight: 800; margin-top: 6px; }
 .tcard-bio { margin: 10px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tp-cover{height:200px;background-size:cover;background-position:center;background-color:var(--t-accent,#8859FF);position:relative}
-.tp-cover-fallback{position:absolute;inset:0;background:linear-gradient(120deg,var(--t-accent,#8859FF),#1e293b)}
-.tp-cover-mark{position:absolute;inset-inline-start:20px;top:18px;color:#fff;opacity:.30}
-@media (max-width:600px){.tp-cover-mark{inset-inline-start:14px;top:12px}.tp-cover-mark svg{width:52px;height:52px}}
+.tp-cover-fallback{position:absolute;inset:0;background:radial-gradient(120% 160% at 88% -20%,rgba(255,255,255,.34),rgba(255,255,255,0) 58%),linear-gradient(135deg,var(--t-accent,#8859FF) 0%,color-mix(in srgb,var(--t-accent,#8859FF) 58%,#191434) 100%)}
+.tp-cover-mark{position:absolute;inset-inline-start:24px;top:22px;display:inline-flex;align-items:center;justify-content:center;width:88px;height:88px;border-radius:26px;color:#fff;opacity:.92;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 26px rgba(15,23,42,.18);backdrop-filter:blur(6px)}
+@media (max-width:600px){.tp-cover-mark{inset-inline-start:14px;top:12px;width:60px;height:60px;border-radius:18px}.tp-cover-mark svg{width:30px;height:30px}}
 .tp-identity{display:flex;gap:16px;align-items:center;margin-top:-56px;position:relative;z-index:2;flex-wrap:wrap;
   background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 10px 28px rgba(15,23,42,.10)}
 .tp-avatar{border:4px solid var(--surface);border-radius:50%;background:var(--surface);box-shadow:0 6px 20px rgba(15,23,42,.12);align-self:flex-start;margin-top:-42px;flex:none}
@@ -4126,7 +4126,8 @@ html[data-theme="dark"] .ccard-cta { background: linear-gradient(160deg, #a98bff
   .tp-name{font-size:1.3rem}
   .tp-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
 }
-.cover-preview{height:150px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(120deg,#8859FF,#1e293b);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center}
+.cover-preview{height:150px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(120deg,#8859FF,#1e293b);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;position:relative}
+.cover-preview-mark{position:absolute;inset-inline-start:16px;top:16px;display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:18px;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);box-shadow:0 8px 20px rgba(15,23,42,.16)}
 /* --- كتب المدرس: صفوف كاملة العرض على الموبايل بدل أعمدة مضغوطة --- */
 .book-top{display:flex;gap:10px;align-items:flex-start}
 .book-title-wrap{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}

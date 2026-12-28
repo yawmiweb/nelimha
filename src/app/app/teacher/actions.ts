@@ -79,9 +79,10 @@ export async function saveCourseCoverAction(formData: FormData) {
   const course = courseOrThrow(courseId);
   assertCourseManager(user, course, "manage");
   const { coverByKey } = await import("@/lib/covers");
+  const { toneForSubjectId } = await import("@/lib/cover-tone");
   const key = String(formData.get("cover") ?? "");
   // «بدون غلاف» بيرجّع الرسم المولّد الافتراضي.
-  const preset = key === "none" ? null : coverByKey(key);
+  const preset = key === "none" ? null : coverByKey(key, toneForSubjectId(course.subject_id));
   if (key !== "none" && !preset) redirect(`/app/teacher/courses/${courseId}?error=` + encodeURIComponent("اختار غلاف من المعروض"));
   const wrote = run(`UPDATE courses SET cover_svg = ? WHERE id = ?`, preset ? preset.svg : null, courseId).changes;
   audit(user.actorId, "course.cover", "course", courseId, { title: course.title, cover: preset?.key ?? "بدون" });

@@ -22,7 +22,7 @@ export default async function TeacherProfile({ searchParams }: { searchParams: P
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       <div className="card card-pad stack gap-12" style={{ marginBottom: 16 }}>
         <h3 style={{ fontSize: "1rem" }}>غلاف الصفحة</h3>
-        <CoverForm currentUrl={teacherCoverUrl(user.id)} />
+        <CoverForm currentUrl={teacherCoverUrl(user.id)} specialty={profile?.specialty ?? null} />
       </div>
       <div className="card card-pad stack gap-12" style={{ marginBottom: 16 }}>
         <h3 style={{ fontSize: "1rem" }}>صورة البروفايل</h3>

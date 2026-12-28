@@ -1,6 +1,7 @@
 import { ArabicNumberInput } from "@/components/ArabicNumberInput";
 import { DateField } from "@/components/DateField";
-import { COVER_PRESETS, coverKeyOf } from "@/lib/covers";
+import { coverKeyOf, coverPresets } from "@/lib/covers";
+import { toneForSubjectId } from "@/lib/cover-tone";
 import { releaseAtFor, scheduleSlots, WEEKDAYS } from "@/lib/release";
 import { whenLabel } from "@/lib/when";
 import Link from "next/link";
@@ -128,7 +129,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
                   <span className="xs muted" style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 132, height: 66, borderRadius: 10, border: "1px dashed var(--line)" }}>بدون غلاف</span>
                   <span className="xs muted">الافتراضي</span>
                 </label>
-                {COVER_PRESETS.map((c) => (
+                {coverPresets(toneForSubjectId(course.subject_id)).map((c) => (
                   <label key={c.key} className="stack gap-6" style={{ cursor: "pointer" }}>
                     <input type="radio" name="cover" value={c.key} defaultChecked={coverKeyOf(course.cover_svg) === c.key} />
                     <span style={{ display: "block", width: 132, height: 66, borderRadius: 10, overflow: "hidden", border: "1px solid var(--line)" }} dangerouslySetInnerHTML={{ __html: c.svg }} />
