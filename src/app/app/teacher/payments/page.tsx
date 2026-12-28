@@ -24,7 +24,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
       {sp.error ? <div style={{ marginBottom: 14 }}><Alert tone="danger">{sp.error}</Alert></div> : null}
       <div className="grid-2">
         <section className="card">
-          <div className="card-head"><h3>الطرق الحالية</h3><span className="xs muted">{pl(methods.length, "طريقة واحدة", "طريقتان", "طرق")}</span></div>
+          <div className="card-head"><h3>الطرق الحالية</h3>{methods.length === 0 ? null : <span className="xs muted">{pl(methods.length, "طريقة واحدة", "طريقتان", "طرق")}</span>}</div>
           <div className="card-body stack gap-8">
             {methods.length === 0 ? <Empty icon={<CreditCard size={22} />} title="مفيش طرق دفع لسه" hint="زوّد طريقة دفع واحدة على الأقل عشان الطلاب يقدروا يشتروا منك." /> : methods.map((m) => (
               <div key={m.id} className="soft-panel row between gap-8 pm-row">
