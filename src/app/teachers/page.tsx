@@ -6,7 +6,6 @@ import { Icon } from "@/lib/icons";
 import { subjectIconKey } from "@/lib/subject-icon";
 import { all } from "@/lib/db";
 import { toneForSubject } from "@/lib/cover-tone";
-import { PALETTES } from "@/components/CourseCard";
 
 // لون ثابت لكل مادة: كل مدرسي الكيمياء بنفس اللون، والفيزياء بلون تاني.
 const SUBJECT_COLOR: Record<string, number> = {

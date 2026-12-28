@@ -1,6 +1,7 @@
+import { Receipt } from "@/components/icons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Alert, PageHead, Price } from "@/components/ui";
+import { Alert, PageHead, Price, Empty } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireRoles } from "@/lib/access";
 import { get } from "@/lib/db";
@@ -124,7 +125,7 @@ export default async function StudentOrderPage({ params, searchParams }: {
                 {e.note ? <span className="xs muted">{e.note}</span> : null}
               </div>
             ))}
-            {events.length === 0 ? <p className="small muted">مفيش تحديثات على الطلب لسه.</p> : null}
+            {events.length === 0 ? <Empty icon={<Receipt size={22} />} title="مفيش تحديثات على الطلب لسه" hint="أول ما الإدارة تراجع الدفع، الحالة هتتحدث هنا." /> : null}
           </div>
         </section>
 

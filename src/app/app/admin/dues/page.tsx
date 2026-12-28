@@ -1,4 +1,5 @@
-import { Alert, PageHead } from "@/components/ui";
+import { Wallet } from "@/components/icons";
+import { Alert, PageHead, Empty } from "@/components/ui";
 import { requireAdminArea } from "@/lib/access";
 import { ar, countN, fmtDate, poundsText } from "@/lib/format";
 import { BLOCK_AFTER_WARN_DAYS, WARN_AFTER_DAYS, duesOverview, paidChargesTotal } from "@/lib/dues";
@@ -47,7 +48,7 @@ export default async function AdminDues({ searchParams }: { searchParams: Promis
         ))}
       </div>
 
-      {rows.length === 0 ? <p className="small muted">مفيش متأخرات.</p> : (
+      {rows.length === 0 ? <Empty icon={<Wallet size={22} />} title="مفيش متأخرات" hint="كل المدرسين مسددين. أي متأخر هيظهر هنا أول ما يستحق." /> : (
         <div className="stack gap-8">
           {rows.map((r) => (
             <div key={r.teacher_user_id} className="card card-pad">

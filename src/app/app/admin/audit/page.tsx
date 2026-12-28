@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Empty, PageHead } from "@/components/ui";
-import { ScrollText } from "@/components/icons";
+import { ScrollText, ShieldCheck } from "@/components/icons";
 import { actionLabel } from "@/lib/audit-labels";
 import { metaSummary, subjectOf } from "@/lib/audit-meta";
 import { requireAdminArea } from "@/lib/access";
@@ -217,7 +217,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           قرارات اعتماد الحسابات
           <span className="audit-fold-n">{approvals.length ? countN(approvals.length, "decision") : "مفيش"}</span>
         </summary>
-        {approvals.length === 0 ? <p className="small muted">مفيش قرارات اعتماد لسه.</p> : (
+        {approvals.length === 0 ? <Empty icon={<ShieldCheck size={22} />} title="مفيش قرارات اعتماد لسه" hint="أي موافقة أو رفض على حساب مدرس بتتسجل هنا بوقتها." /> : (
           <div className="table-wrap">
             <table className="table">
               <thead><tr><th>الوقت</th><th>القرار</th><th>على العنصر</th><th>النوع</th><th>القرار أخذه</th><th>السبب</th></tr></thead>
@@ -243,7 +243,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           قرارات المحتوى
           <span className="audit-fold-n">{keyChanges.length ? countN(keyChanges.length, "decision") : "مفيش"}</span>
         </summary>
-        {keyChanges.length === 0 ? <p className="small muted">مفيش قرارات محتوى لسه.</p> : (
+        {keyChanges.length === 0 ? <Empty icon={<ScrollText size={22} />} title="مفيش قرارات محتوى لسه" hint="قرارات مراجعة الكورسات والمحتوى بتظهر هنا." /> : (
           <div className="table-wrap">
             <table className="table">
               <thead><tr><th>الوقت</th><th>القرار</th><th>التقييم</th><th>القرار أخذه</th><th>السبب</th></tr></thead>

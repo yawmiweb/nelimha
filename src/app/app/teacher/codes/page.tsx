@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Alert, Empty, PageHead, Pct } from "@/components/ui";
-import { Ticket } from "@/components/icons";
+import { Ticket, BookOpen } from "@/components/icons";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Copyable } from "@/components/Copyable";
 import { requireTeacherArea } from "@/lib/access";
@@ -92,7 +92,7 @@ export default async function CenterCodesPage({ searchParams }: {
             <h3 style={{ fontSize: "1rem" }}>توليد كودات</h3>
             <p className="xs muted">اختار الكورس وعدد الكودات، وكل كود بكام كرسي.</p>
           </div>
-          {courses.length === 0 ? <p className="small muted">مفيش كورسات على حسابك لسه.</p> : (
+          {courses.length === 0 ? <Empty icon={<BookOpen size={22} />} title="مفيش كورسات لسه" hint="اعمل كورس الأول، وبعدها تقدر تعمل أكواد تفعيل له." /> : (
             <form action={generateCodesAction} className="stack gap-10">
               <label className="field">
                 <span className="label">الكورس</span>

@@ -87,7 +87,7 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
         <section className="card">
           <div className="card-head"><h3>التقدم في الكورسات</h3></div>
           <div className="card-body stack gap-12">
-            {courses.length === 0 ? <p className="small muted">لا كورسات.</p> : courses.map((c) => {
+            {courses.length === 0 ? <Empty icon={<BookOpen size={22} />} title="مفيش كورسات لسه" hint="الكورسات اللي ابنك مشترك فيها بتظهر هنا مع نسبة تقدمه." /> : courses.map((c) => {
               const p = courseProgress(id, c.id);
               return (
                 <div key={c.id} className="stack gap-4">

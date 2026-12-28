@@ -1,4 +1,5 @@
-import { PageHead } from "@/components/ui";
+import { Users } from "@/components/icons";
+import { PageHead, Empty } from "@/components/ui";
 import { requireAdminArea } from "@/lib/access";
 import { ar } from "@/lib/format";
 import { gbText, poolStats } from "@/lib/storage";
@@ -94,7 +95,7 @@ export default async function AdminUsage({ searchParams }: { searchParams: Promi
       </div>
 
       <div className="stack gap-8">
-        {sorted.length === 0 ? <p className="small muted">مفيش مدرسين.</p> : sorted.map((t: any) => (
+        {sorted.length === 0 ? <Empty icon={<Users size={22} />} title="مفيش مدرسين لسه" hint="أول ما مدرس يرفع ملف، استهلاكه هيظهر هنا." /> : sorted.map((t: any) => (
           <div key={t.id} className="card card-pad">
             <div className="row between wrap gap-8">
               <span className="strong">{t.full_name}</span>

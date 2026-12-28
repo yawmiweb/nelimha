@@ -11,15 +11,6 @@ import { planAllows } from "@/lib/plans";
 import { ratingSummary } from "@/lib/profile-extras";
 import { Star } from "@/components/icons";
 
-export const PALETTES = [
-  { c1: "#5b2ee0", c2: "#9b7bff" },
-  { c1: "#2f6bd8", c2: "#7aa8ff" },
-  { c1: "#1c6b50", c2: "#5fc39a" },
-  { c1: "#b8488a", c2: "#f08cbb" },
-  { c1: "#8a5a06", c2: "#f0b93c" },
-  { c1: "#3a2a63", c2: "#7a5bd6" },
-];
-
 export function hash(str: string) {
   let h = 0;
   for (let i = 0; i < str.length; i += 1) h = (h * 31 + str.charCodeAt(i)) % 100000;
@@ -54,18 +45,10 @@ export function CourseArt({ seed, subject }: { seed: number; subject?: string | 
   );
 }
 
-/** مصدر واحد لرسم الغلاف: نفس البذرة ونفس لوحة اللون ونفس الحرف في الكارت وصفحة الكورس. */
-/** لون الغلاف من مفتاح حر (مادة أو تخصص): نفس اللوحة اللي أغلفة الكورسات بتستخدمها. */
-export function paletteFor(key: string) {
-  return PALETTES[hash(String(key ?? "x")) % PALETTES.length];
-}
-
 export function courseArt(course: any) {
   const seed = hash(String(course.id));
-  const key = String(course.subject_id ?? course.subject_name ?? course.title ?? "x");
-  const index = hash(key) % PALETTES.length;
   const glyph = String(course.subject_name ?? course.title ?? "ن").trim().charAt(0);
-  return { seed, index, glyph };
+  return { seed, glyph };
 }
 
 /**
@@ -91,7 +74,7 @@ export function CourseCard({ course }: { course: any }) {
   const initials = initialsOf(teacher);
   const free = course.pricing_type === "free" || Number(course.price_cents ?? 0) === 0;
   const price = discountedPrice(Number(course.price_cents ?? 0), course.discount_pct);
-  const { seed, index, glyph } = courseArt(course);
+  const { seed, glyph } = courseArt(course);
   const rating = course.teacher_user_id ? ratingSummary(String(course.teacher_user_id), String(course.id)) : { avg: 0, count: 0 };
   const cohort = yearRange(course.year_label);
 

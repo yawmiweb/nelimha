@@ -1,7 +1,7 @@
-import { pl } from "@/components/ui";
+import { pl, Empty } from "@/components/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, FileText, PlayCircle } from "@/components/icons";
+import { CheckCircle2, FileText, PlayCircle, BookOpen } from "@/components/icons";
 import { requireTeacherArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { PreviewBar } from "@/components/PreviewBar";
@@ -29,7 +29,7 @@ export default async function PreviewCourse({ params }: { params: Promise<{ id: 
             {course.cover_svg ? (
               <div className="ccard-art-svg" dangerouslySetInnerHTML={{ __html: course.cover_svg }} />
             ) : (
-              <CourseArt seed={courseArt(course).seed} glyph={courseArt(course).glyph} index={courseArt(course).index} />
+              <CourseArt seed={courseArt(course).seed} subject={(course)?.subject_name ?? (course)?.title} />
             )}
           </div>
           <div className="cover-body">
@@ -67,7 +67,7 @@ export default async function PreviewCourse({ params }: { params: Promise<{ id: 
                 ))}
               </div>
             ))}
-            {items.length === 0 ? <p className="small muted">لا يوجد محتوى بعد. أضف محاضرات من محرر الكورس.</p> : null}
+            {items.length === 0 ? <Empty icon={<BookOpen size={22} />} title="مفيش محتوى لسه" hint="ضيف محاضرات من محرر الكورس، وهتظهر هنا بالشكل اللي الطالب هيشوفه." /> : null}
           </div>
         </section>
         <div className="row gap-8"><CheckCircle2 size={16} color="#0f9d58" /><span className="small muted">دي نفس الشاشة اللي الطالب هيشوفها بعد الاشتراك.</span></div>

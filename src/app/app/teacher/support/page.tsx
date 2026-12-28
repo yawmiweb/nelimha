@@ -1,5 +1,6 @@
+import { Headphones } from "@/components/icons";
 import Link from "next/link";
-import { PageHead, Tabs } from "@/components/ui";
+import { PageHead, Tabs, Empty } from "@/components/ui";
 import { requireTeacherArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { agree, countPhrase, latinDigits } from "@/lib/format";
@@ -53,7 +54,7 @@ export default async function TeacherSupport({ searchParams }: { searchParams: P
       <section className="card card-pad" style={{ marginTop: 16 }}>
         <h3 style={{ fontSize: "1rem" }}>وسائل دعمك الظاهرة للطلاب</h3>
         <div className="stack gap-8" style={{ marginTop: 8 }}>
-          {channels.length === 0 ? <p className="small muted">مفيش وسائل مضافة. أضفها من صفحتك العامة عشان الطلاب يوصلوك برة المنصة كمان.</p> : channels.map((c) => (
+          {channels.length === 0 ? <Empty icon={<Headphones size={22} />} title="مفيش وسائل تواصل مضافة" hint="ضيفها من صفحتك العامة عشان الطلاب يوصلوك برة المنصة كمان." /> : channels.map((c) => (
             <div key={c.id} className="row between gap-8" style={{ padding: "6px 2px", borderBottom: "1px solid var(--line)" }}>
               <span className="small muted">{c.label}</span>
               <span className="small strong" style={{ wordBreak: "break-word", textAlign: "start" }}>{latinDigits(c.value)}</span>

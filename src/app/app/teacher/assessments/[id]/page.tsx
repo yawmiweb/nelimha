@@ -1,8 +1,9 @@
+import { ClipboardCheck } from "@/components/icons";
 import { FilePick } from "@/components/FilePick";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SaveBanner } from "@/components/SaveBanner";
-import { Alert, PageHead, StatusBadge } from "@/components/ui";
+import { Alert, PageHead, StatusBadge, Empty } from "@/components/ui";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { BackLink } from "@/components/BackLink";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -207,7 +208,7 @@ export default async function AssessmentEditor({ params, searchParams }: { param
                 </div>
               );
             })}
-            {questions.length === 0 ? <div className="card card-pad"><p className="small muted">لا أسئلة بعد. ارفع PDF أو أضف سؤالًا.</p></div> : null}
+            {questions.length === 0 ? <div className="card card-pad"><Empty icon={<ClipboardCheck size={22} />} title="مفيش أسئلة لسه" hint="ارفع PDF الأسئلة أو ضيف سؤال واحد بإيدك، وهيتحفظ هنا." /></div> : null}
           </section>
         </div>
 

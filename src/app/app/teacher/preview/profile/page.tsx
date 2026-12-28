@@ -34,7 +34,7 @@ export default async function PreviewProfile() {
                   {c.cover_svg ? (
                     <div className="ccard-art-svg" dangerouslySetInnerHTML={{ __html: c.cover_svg }} />
                   ) : (
-                    <CourseArt seed={courseArt(c).seed} glyph={courseArt(c).glyph} index={courseArt(c).index} />
+                    <CourseArt seed={courseArt(c).seed} subject={(c)?.subject_name ?? (c)?.title} />
                   )}
                 </div>
                 <div className="cover-body"><h3 style={{ fontSize: ".95rem" }}>{c.title}</h3></div>
