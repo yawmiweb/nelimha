@@ -6,6 +6,7 @@ import { ar, discountedPrice, money, gradeBadge, yearRange } from "@/lib/format"
 import { Pct } from "@/components/ui";
 import { Icon } from "@/lib/icons";
 import { subjectIconKey } from "@/lib/subject-icon";
+import { toneForSubject } from "@/lib/cover-tone";
 import { planAllows } from "@/lib/plans";
 import { ratingSummary } from "@/lib/profile-extras";
 import { Star } from "@/components/icons";
@@ -25,15 +26,16 @@ export function hash(str: string) {
   return h;
 }
 
-export function CourseArt({ seed, index }: { seed: number; index: number; glyph?: string }) {
-  const p = PALETTES[index % PALETTES.length];
+export function CourseArt({ seed, subject }: { seed: number; subject?: string | null; index?: number; glyph?: string }) {
+  // اللون بييجي من المادة من دالة واحدة (cover-tone)، زي غلاف صفحة المدرس وزي قوالب الغلاف.
+  const p = toneForSubject(subject);
   const g = `g${seed}`, r = `r${seed}`;
   return (
     <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden className="ccard-art-svg">
       <defs>
         <linearGradient id={g} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={p.c1} />
-          <stop offset="1" stopColor={p.c2} />
+          <stop offset="0" stopColor={p.from} />
+          <stop offset="1" stopColor={p.to} />
         </linearGradient>
         <radialGradient id={r} cx="82%" cy="2%" r="85%">
           <stop offset="0" stopColor="#ffffff" stopOpacity=".38" />
@@ -77,7 +79,7 @@ export function CourseCoverBox({ course, className = "" }: { course: any; classN
   // الغلاف المولّد بيعرّف المادة بأيقونتها، مش بحرف باهت: نفس أيقونة المادة اللي في الكارت والفلتر
   return (
     <div className={`${className} ccard-cover-gen`}>
-      <CourseArt {...courseArt(course)} />
+      <CourseArt seed={courseArt(course).seed} subject={course?.subject_name ?? course?.title} />
       <span className="ccard-cover-icon" aria-hidden><Icon k={subjectIconKey(course?.subject_name)} size={40} /></span>
     </div>
   );

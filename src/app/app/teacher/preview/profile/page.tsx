@@ -1,3 +1,5 @@
+import { BookOpen } from "@/components/icons";
+import { Empty } from "@/components/ui";
 import { requireTeacherArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
 import { PreviewBar } from "@/components/PreviewBar";
@@ -38,7 +40,7 @@ export default async function PreviewProfile() {
                 <div className="cover-body"><h3 style={{ fontSize: ".95rem" }}>{c.title}</h3></div>
               </div>
             ))}
-            {courses.length === 0 ? <p className="small muted">لا كورسات منشورة بعد.</p> : null}
+            {courses.length === 0 ? <Empty icon={<BookOpen size={22} />} title="مفيش كورسات منشورة" hint="الكورسات اللي تنشرها هيظهر هنا بالشكل اللي الطالب هيشوفه." /> : null}
           </div>
         </section>
       </div>

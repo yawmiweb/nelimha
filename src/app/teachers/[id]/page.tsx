@@ -19,6 +19,7 @@ import { teacherCoverUrl } from "@/lib/teacher-cover";
 import { ogImageForSubject } from "@/lib/og";
 import { Icon } from "@/lib/icons";
 import { subjectIconKey } from "@/lib/subject-icon";
+import { toneForSubject } from "@/lib/cover-tone";
 import type { Metadata } from "next";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -68,7 +69,7 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
         <div className="tp-cover" style={cover ? { backgroundImage: `url(${cover})` } : undefined}>
           {cover ? null : (
             <>
-              <span className="tp-cover-fallback" aria-hidden="true" />
+              <span className="tp-cover-fallback" aria-hidden="true" style={{ background: `radial-gradient(120% 160% at 88% -20%, rgba(255,255,255,.34), rgba(255,255,255,0) 58%), linear-gradient(135deg, ${toneForSubject(teacher.specialty).from}, ${toneForSubject(teacher.specialty).to})` }} />
               <span className="tp-cover-mark" aria-hidden="true"><Icon k={subjectIconKey(teacher.specialty)} size={72} /></span>
             </>
           )}

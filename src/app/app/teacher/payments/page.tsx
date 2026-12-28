@@ -1,4 +1,5 @@
-import { Alert, PageHead, StatusBadge, pl } from "@/components/ui";
+import { CreditCard } from "@/components/icons";
+import { Alert, PageHead, StatusBadge, pl, Empty } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireTeacherArea } from "@/lib/access";
 import { all } from "@/lib/db";
@@ -25,7 +26,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
         <section className="card">
           <div className="card-head"><h3>الطرق الحالية</h3><span className="xs muted">{pl(methods.length, "طريقة واحدة", "طريقتان", "طرق")}</span></div>
           <div className="card-body stack gap-8">
-            {methods.length === 0 ? <p className="small muted">لا طرق دفع. أضف واحدة ليتمكن الطلاب من الاشتراك.</p> : methods.map((m) => (
+            {methods.length === 0 ? <Empty icon={<CreditCard size={22} />} title="مفيش طرق دفع لسه" hint="زوّد طريقة دفع واحدة على الأقل عشان الطلاب يقدروا يشتروا منك." /> : methods.map((m) => (
               <div key={m.id} className="soft-panel row between gap-8 pm-row">
                 <span>
                   <div className="small strong">{latinDigits(m.label)}</div>

@@ -7,7 +7,7 @@ import { whenLabel } from "@/lib/when";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SaveBanner } from "@/components/SaveBanner";
-import { Alert, PageHead, Price, StatusBadge, pl } from "@/components/ui";
+import { Alert, PageHead, Price, StatusBadge, pl, Empty } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { assertCourseManager, coursePermissions, getCourseRow, requireTeacherArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
@@ -19,7 +19,7 @@ import {
 import { ar, countN, discountedPrice, fmtDateTime, fmtRelative, formatTime, HALF_HOURS, money } from "@/lib/format";
 import { PLAYER_LAYOUTS } from "@/lib/appearance";
 
-import { ExternalLink } from "@/components/icons";
+import { ExternalLink, Users, ClipboardCheck, BookOpen } from "@/components/icons";
 import { StyledSelect } from "@/components/StyledSelect";
 import { AcademicFields } from "@/components/AcademicFields";
 import { planAllows, readOnlyBlock } from "@/lib/plans";
@@ -209,7 +209,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
               <Link href={`/app/teacher/students?course=${course.id}`} className="btn btn-outline btn-sm">متابعة الطلاب</Link>
             </div>
             <div className="stack gap-6" style={{ marginTop: 8 }}>
-              {students.length === 0 ? <p className="small muted">لا طلاب بعد.</p> : students.map((s) => (
+              {students.length === 0 ? <Empty icon={<Users size={22} />} title="مفيش طلاب لسه" hint="أول ما طالب يشترك في الكورس، اسمه ومتابعته هيظهروا هنا." /> : students.map((s) => (
                 <div key={s.id} className="row between gap-8 small">
                   <span>{s.full_name}</span>
                   <span className="xs muted mono">{s.phone}</span>
@@ -372,7 +372,7 @@ export default async function CourseBuilder({ params, searchParams }: { params: 
             </form>)}
             <div className="card-body stack gap-8">
               <p className="xs muted">بعد الإنشاء ارفع ملف الـ PDF من داخل التقييم: كل صفحة تتحول لسؤال، وبعدها اضبط مفتاح الإجابة وانشر.</p>
-              {assessments.length === 0 ? <p className="small muted">لا تقييمات بعد، أنشئ أول واحد من الفورم فوق.</p> : assessments.map((a) => (
+              {assessments.length === 0 ? <Empty icon={<ClipboardCheck size={22} />} title="مفيش تقييمات لسه" hint="اعمل أول واجب أو امتحان من الفورم اللي فوق، وهيتصحح لوحده." /> : assessments.map((a) => (
                 <Link key={a.id} href={`/app/teacher/assessments/${a.id}`} className="soft-panel row between gap-8 hoverable">
                   <span className="small strong">{a.title}</span>
                   <StatusBadge value={a.status} />

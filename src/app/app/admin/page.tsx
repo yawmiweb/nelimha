@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AlertTriangle, ClipboardList, MessageSquare, ShieldCheck, Users } from "@/components/icons";
-import { PageHead, StatusBadge } from "@/components/ui";
+import { PageHead, StatusBadge, Empty } from "@/components/ui";
 import { StatTile } from "@/components/StatTile";
 import { requireAdminArea } from "@/lib/access";
 import { all, get } from "@/lib/db";
@@ -46,7 +46,7 @@ export default async function AdminHome() {
       <section className="card">
         <div className="card-head"><h3>أحدث الطلبات</h3><Link href="/app/admin/queue" className="small">الكل</Link></div>
         <div className="card-body stack gap-8">
-          {queue.length === 0 ? <p className="small muted">لا طلبات معلقة.</p> : queue.map((q) => (
+          {queue.length === 0 ? <Empty icon={<ClipboardList size={22} />} title="مفيش طلبات مستنية" hint="كل طلبات المدرسين اتراجعت، وأي طلب جديد هيظهر هنا على طول." /> : queue.map((q) => (
             <div key={q.id} className="soft-panel row between gap-8">
               <span>
                 <div className="small strong">{q.full_name}، {q.kind === "student" ? "طالب" : q.kind === "teacher" ? "مدرس" : "فريلانسر"}</div>

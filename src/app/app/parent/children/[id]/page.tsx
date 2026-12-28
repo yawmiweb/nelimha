@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DateText, PageHead, Pct, Price, Progress, StatusBadge } from "@/components/ui";
+import { DateText, PageHead, Pct, Price, Progress, StatusBadge, Empty } from "@/components/ui";
 import { StatTile } from "@/components/StatTile";
 import { requireRoles } from "@/lib/access";
 import { all, get } from "@/lib/db";
@@ -8,7 +8,7 @@ import { courseProgress, enrolledCourses, sharesProgress, studentStats } from "@
 import { parentCanSee } from "@/lib/parent-links";
 import { parentDues } from "@/lib/parent-dues";
 import { agree, fmtDateTime, label, plainGrade } from "@/lib/format";
-import { BookOpen, ClipboardList, Percent, ShieldCheck } from "@/components/icons";
+import { BookOpen, ClipboardList, Percent, ShieldCheck, ListChecks } from "@/components/icons";
 import { ar, degreeText } from "@/lib/format";
 
 export default async function ChildPage({ params }: { params: Promise<{ id: string }> }) {
@@ -73,7 +73,7 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
         <section className="card">
           <div className="card-head"><h3>النتائج</h3></div>
           <div className="card-body stack gap-8">
-            {results.length === 0 ? <p className="small muted">لا نتائج بعد.</p> : results.map((r) => (
+            {results.length === 0 ? <Empty icon={<ListChecks size={22} />} title="مفيش نتائج لسه" hint="أول امتحان ابنك يسلّمه، درجته وتحليل إجاباته هيبانوا هنا." /> : results.map((r) => (
               <Link key={r.id} href={`/app/parent/results/${r.id}`} className="soft-panel row between gap-8 hoverable">
                 <span>
                   <div className="small strong">{r.title}</div>

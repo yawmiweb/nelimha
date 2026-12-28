@@ -86,7 +86,7 @@ export default async function ParentHome() {
                     )}
                     <div className="stack gap-8">
                       <div className="small strong">تقدم الكورسات</div>
-                      {courses.length === 0 ? <p className="small muted">لا كورسات.</p> : courses.map((c) => {
+                      {courses.length === 0 ? <Empty icon={<BookOpen size={22} />} title="مفيش كورسات لسه" hint="أول ما ابنك يشترك في كورس، هيظهر هنا بمتابعته." /> : courses.map((c) => {
                         const p = courseProgress(l.student_user_id, c.id);
                         return (
                           <div key={c.id} className="stack gap-4">

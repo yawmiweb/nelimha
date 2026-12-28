@@ -5,6 +5,7 @@ import { Avatar } from "@/components/ui";
 import { Icon } from "@/lib/icons";
 import { subjectIconKey } from "@/lib/subject-icon";
 import { all } from "@/lib/db";
+import { toneForSubject } from "@/lib/cover-tone";
 import { PALETTES } from "@/components/CourseCard";
 
 // لون ثابت لكل مادة: كل مدرسي الكيمياء بنفس اللون، والفيزياء بلون تاني.
@@ -12,7 +13,7 @@ const SUBJECT_COLOR: Record<string, number> = {
   subMath: 0, subPhysics: 1, subChemistry: 2, subBiology: 3,
   subLanguage: 4, subHistory: 5, subGeography: 1, subPhilosophy: 5, catalog: 0,
 };
-const coverColor = (specialty?: string | null) => PALETTES[SUBJECT_COLOR[subjectIconKey(specialty)] ?? 0];
+const coverColor = (specialty?: string | null) => { const t = toneForSubject(specialty); return { c1: t.from, c2: t.to }; };
 
 export const metadata = { title: "المدرسون | نِلِمّها" };
 
