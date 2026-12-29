@@ -117,8 +117,8 @@ function scopeAggregates(courseIds: string[] | null, p: Period) {
     : get<{ c: number }>(`SELECT COUNT(DISTINCT student_user_id) c FROM enrollments WHERE status='active'`)?.c ?? 0;
 
   const newStudents = scoped
-    ? get<{ c: number }>(`SELECT COUNT(*) c FROM enrollments WHERE 1=1 ${enrollFilter} ${hasFrom ? "AND created_at >= ?" : ""}`, ...ids, ...(hasFrom ? [from] : []))?.c ?? 0
-    : get<{ c: number }>(`SELECT COUNT(*) c FROM enrollments WHERE 1=1 ${hasFrom ? "AND created_at >= ?" : ""}`, ...(hasFrom ? [from] : []))?.c ?? 0;
+    ? get<{ c: number }>(`SELECT COUNT(DISTINCT student_user_id) c FROM enrollments WHERE 1=1 ${enrollFilter} ${hasFrom ? "AND created_at >= ?" : ""}`, ...ids, ...(hasFrom ? [from] : []))?.c ?? 0
+    : get<{ c: number }>(`SELECT COUNT(DISTINCT student_user_id) c FROM enrollments WHERE 1=1 ${hasFrom ? "AND created_at >= ?" : ""}`, ...(hasFrom ? [from] : []))?.c ?? 0;
 
   const attemptFilter = scoped ? `AND a.course_id IN (${ph})` : "";
   const attemptWhere = `WHERE at.status <> 'in_progress' ${attemptFilter} ${hasFrom ? "AND at.submitted_at >= ?" : ""}`;
@@ -162,8 +162,8 @@ function scopeAggregates(courseIds: string[] | null, p: Period) {
 
   // سلاسل يومية
   const enrollDays = scoped
-    ? all<{ d: string; v: number }>(`SELECT substr(created_at,1,10) d, COUNT(*) v FROM enrollments WHERE 1=1 ${enrollFilter} ${hasFrom ? "AND created_at >= ?" : ""} GROUP BY d`, ...ids, ...(hasFrom ? [from] : []))
-    : all<{ d: string; v: number }>(`SELECT substr(created_at,1,10) d, COUNT(*) v FROM enrollments WHERE 1=1 ${hasFrom ? "AND created_at >= ?" : ""} GROUP BY d`, ...(hasFrom ? [from] : []));
+    ? all<{ d: string; v: number }>(`SELECT substr(created_at,1,10) d, COUNT(DISTINCT student_user_id) v FROM enrollments WHERE 1=1 ${enrollFilter} ${hasFrom ? "AND created_at >= ?" : ""} GROUP BY d`, ...ids, ...(hasFrom ? [from] : []))
+    : all<{ d: string; v: number }>(`SELECT substr(created_at,1,10) d, COUNT(DISTINCT student_user_id) v FROM enrollments WHERE 1=1 ${hasFrom ? "AND created_at >= ?" : ""} GROUP BY d`, ...(hasFrom ? [from] : []));
 
   const attemptDays = all<{ d: string; v: number }>(
     `SELECT substr(at.submitted_at,1,10) d, COUNT(*) v
@@ -385,7 +385,7 @@ export function platformStats(key: PeriodKey): StatsPayload {
         (SELECT COUNT(*) FROM users) AS users,
         (SELECT COUNT(*) FROM users WHERE 1=1 ${andFrom("created_at")}) AS new_users,
         (SELECT COUNT(DISTINCT student_user_id) FROM enrollments WHERE status='active') AS active_students,
-        (SELECT COUNT(*) FROM enrollments WHERE 1=1 ${andFrom("created_at")}) AS new_students,
+        (SELECT COUNT(DISTINCT student_user_id) FROM enrollments WHERE 1=1 ${andFrom("created_at")}) AS new_students,
         (SELECT COUNT(*) FROM assessment_attempts at JOIN assessments a ON a.id = at.assessment_id WHERE at.status <> 'in_progress' ${andFrom("at.submitted_at")}) AS attempts,
         (SELECT AVG(at.score * 100.0 / NULLIF(at.max_score,0)) FROM assessment_attempts at JOIN assessments a ON a.id = at.assessment_id WHERE at.status <> 'in_progress' ${andFrom("at.submitted_at")}) AS avg_score,
         (SELECT COUNT(*) FROM assessment_attempts at JOIN assessments a ON a.id = at.assessment_id WHERE at.status = 'graded' ${andFrom("at.submitted_at")}) AS graded,

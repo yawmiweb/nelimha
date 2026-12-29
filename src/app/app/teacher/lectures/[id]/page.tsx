@@ -23,7 +23,7 @@ import {
 } from "@/components/icons";
 
 const TYPES: [string, string][] = [
-  ["video_youtube", "فيديو YouTube"], ["video_file", "رفع فيديو"], ["pdf", "ملف PDF"],
+  ["video_youtube", "فيديو يوتيوب"], ["video_file", "رفع فيديو"], ["pdf", "ملف PDF"],
   ["image", "صورة"], ["link", "رابط خارجي"], ["announcement", "تعليمات/إعلان"], ["assessment", "واجب أو امتحان"],
 ];
 
