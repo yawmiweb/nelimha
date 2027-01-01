@@ -21,10 +21,13 @@ export function BootSplash() {
   useEffect(() => {
     let raf = 0;
     const t0 = Date.now();
+    const self = document.getElementById("boot-splash");
     const tick = () => {
-      const main = document.querySelector("main") ?? document.querySelector(".page-shell");
-      const text = main ? (main.textContent ?? "").trim() : "";
-      if (text.length > 40 || document.querySelector(".skel-page") || Date.now() - t0 > 8000) { setDone(true); return; }
+      // بنقيس نص الصفحة الحقيقي: نص الـbody من غير نص السبلاش نفسه.
+      const all = (document.body?.innerText ?? "").trim();
+      const own = self ? (self.innerText ?? "").trim() : "";
+      const text = own && all.length >= own.length ? all.length - own.length : all.length;
+      if (text > 40 || Date.now() - t0 > 2500) { setDone(true); return; }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
