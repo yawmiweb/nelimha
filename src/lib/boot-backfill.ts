@@ -46,7 +46,7 @@ export function ensureDemoCoursesBackfill() {
     }
     run(`INSERT INTO app_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
       MARK, `${nowIso()} · كورسات: ${courses.length} · تغييرات: ${touched}`);
-    console.log(`  تعبئة كورسات الديمو: ${courses.length} كورس، ${touched} تغيير`);
+    console.log(`  تعبئة كورسات الديمو: كورسات ${courses.length} · تغييرات ${touched}`);
   } catch (e) {
     console.error("  ⚠ تعبئة كورسات الديمو ماحصلتش: " + (e as Error).message);
   }

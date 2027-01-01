@@ -95,6 +95,7 @@ export const ACTION_LABELS: Record<string, string> = {
   "verification.approved": "اعتماد حساب",
   "verification.rejected": "رفض حساب",
   "verification.needs_info": "طلب استكمال بيانات",
+  "verification.resubmit": "إعادة إرسال طلب توثيق",
   "storage_plan.create": "إضافة خطة تخزين",
   "storage_plan.update": "تعديل خطة تخزين",
   "storage_plan.disable": "إيقاف خطة تخزين",

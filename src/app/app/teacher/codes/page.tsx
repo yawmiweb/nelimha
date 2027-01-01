@@ -131,7 +131,7 @@ export default async function CenterCodesPage({ searchParams }: {
                 icon={<Ticket size={18} />}
                 action={show === "all"
                   ? <a href="#generate" className="btn btn-primary btn-sm">ولّد كودات</a>
-                  : <Link href="/app/teacher/codes" className="btn btn-outline btn-sm">شوف كل الكودات</Link>}
+                  : <Link href="/app/teacher/codes?show=all" className="btn btn-outline btn-sm">شوف كل الكودات</Link>}
               />
             </div>
           ) : (

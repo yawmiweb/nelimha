@@ -172,7 +172,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
             title="مفيش عمليات هنا"
             hint="جرّب «كل حاجة» أو امسح البحث."
             icon={<ScrollText size={18} />}
-            action={<Link href="/app/admin/audit" className="btn btn-outline btn-sm">شوف كل حاجة</Link>}
+            action={<Link href="/app/admin/audit?scope=all" className="btn btn-outline btn-sm">شوف كل حاجة</Link>}
           />
       ) : (
         <div className="table-wrap">
